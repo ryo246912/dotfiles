@@ -891,7 +891,8 @@ AI の契約は T3 Code が使っているものをそのまま使う。
 ### 導入
 
 Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
-`threebot` コマンド本体は、公式の手順（[リリース](https://github.com/n1stal/threebot/releases)のバイナリ、または公式インストーラー）で別途導入しておく。
+`threebot` コマンド本体は、公式の手順で別途導入しておく。macOS / Linux は公式インストーラー（`install.sh`）だけで、`curl -fsSL https://raw.githubusercontent.com/n1stal/threebot/main/install.sh | sh` を実行する。
+[リリース](https://github.com/n1stal/threebot/releases)の macOS / Linux 向け asset は `threebot-<version>.tar.gz`（`server/` と `install.sh`）だけで、実行できるバイナリは含まれない。`.exe` / zip は Windows 向けのみ。
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
