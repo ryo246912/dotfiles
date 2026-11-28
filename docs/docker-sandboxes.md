@@ -1358,14 +1358,14 @@ devcontainer との違いは 2 点です。
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
-> **gh の公式 extension として template（image）のビルド時に入れています**
-> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install github/gh-stack --pin ...`）。
+> `gh actions-lock` とともに **mise 管理のバイナリを template（image）のビルド時にローカル extension として登録しています**
+> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install .`）。
 > gh 2.102 以降、`stack` は「公式 extension を入れてください」と表示して exit 1 するだけの
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
 >
-> - mise には gh extension を入れる backend が無いため、mise ではなく Dockerfile で入れています。
->   バージョンは `ARG GH_STACK_VERSION` で固定し、renovate が追従します。
+> - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
+>   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。devcontainer で
 >   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても image のものが見えます。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
