@@ -884,7 +884,7 @@ mise bootstrap dotfiles apply
 
 ## Threebot
 
-[Threebot](https://github.com/RokaSwK/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
+[Threebot](https://github.com/n1stal/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
 Bot は T3 スレッドとして、メモリは Threebot のデータ（Markdown）として保存される。Bot のスレッドは T3 Code からいつでも開ける。
 AI の契約は T3 Code が使っているものをそのまま使う。
 
@@ -916,7 +916,7 @@ threebot help     # その他のコマンド
 ```
 
 Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
-[self-hosting](https://github.com/RokaSwK/threebot/blob/main/docs/self-hosting.md) の手順に従う。
+[self-hosting](https://github.com/n1stal/threebot/blob/main/docs/self-hosting.md) の手順に従う。
 
 ### この構成での注意
 
@@ -928,7 +928,19 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   起動済みなら `threebot service restart` で反映する。
 - **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
   sbx 内の T3 は認証情報が別なので、ホストで発行したトークンは通らない可能性が高い。
-  先に sbx 内で `t3 auth session issue --ttl 365d --label threebot --token-only` を実行し、出力を `~/.threebot/t3-token` に保存してから `threebot up` を実行する。
+  sbx の T3 は `T3CODE_HOME=${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<プロファイル>/t3` を使う（`t3-sandbox` の実装で確認）。
+  先にこのディレクトリを指定してトークンを発行し、`~/.threebot/t3-token` に保存してから `threebot up` を実行する。
+  `<プロファイル>` は `ls ~/.local/share/t3-sandbox/` で確認する。
+
+  ```sh
+  mkdir -p ~/.threebot
+  T3CODE_HOME="$HOME/.local/share/t3-sandbox/<プロファイル>/t3" \
+    t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
+  chmod 600 ~/.threebot/t3-token
+  threebot up --t3-url http://127.0.0.1:3800
+  ```
+
+  ホストの `t3` でこの発行が通るかは未確認。通らない場合は sbx 内で同じコマンドを実行して出力を保存する。
   すでに `up` 済みなら、そのファイルを sbx のトークンに置き換えて `threebot service restart` する。
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する（`SBX_AGENT_MOUNTS` など。既存の sandbox は作り直しが必要）。

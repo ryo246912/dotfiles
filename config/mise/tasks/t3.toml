@@ -32,7 +32,7 @@ commit=8bd3d6a71b3cb8ca4644fae91b3d2a6599cfedd1 # v0.1.17
 sha256=bac429c49df525b5dcd602a6fd5c13f161c85beff85cd1c61fd90d40c978272e
 installer="$(mktemp)"
 trap 'rm -f "$installer"' EXIT
-curl -fsSL --retry 3 -o "$installer" "https://raw.githubusercontent.com/RokaSwK/threebot/$commit/install.sh"
+curl -fsSL --retry 3 -o "$installer" "https://raw.githubusercontent.com/n1stal/threebot/$commit/install.sh"
 if command -v sha256sum >/dev/null 2>&1; then actual="$(sha256sum "$installer" | cut -d' ' -f1)"; else actual="$(shasum -a 256 "$installer" | cut -d' ' -f1)"; fi
 [ "$actual" = "$sha256" ] || { echo "install.sh checksum mismatch: $actual" >&2; exit 1; }
 THREEBOT_VERSION="${THREEBOT_VERSION:-0.1.17}" sh "$installer"
