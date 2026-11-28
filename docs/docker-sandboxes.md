@@ -1882,9 +1882,10 @@ state まで共有している場合は、`XDG_STATE_HOME` を共有領域の外
 エラーには、該当するファイルまたは state のパスと mount を表示します。
 fnox の実行ファイル・設定・provider の依存先も書き込み可能な共有領域の外に配置します。
 
-初回は plan の承認が必要です。`sbx settings set env.rememberHostCommands true` で
-承認を記憶でき、今回の plan を非対話で承認する場合は `--env-force` を使います。
-`sandbox:sbx-settings` は承認の記憶を有効にします。`--env-force` は明示した場合だけ使います。
+`sbx-agent` は作成時に既定で `sbx env create --force` を使い、plan を非対話で承認します。
+ホスト権限で実行されるコマンドも承認されるため、信頼できる環境定義だけを使用してください。
+確認したい場合は `--env-confirm`、変更内容だけを見たい場合は `--env-plan` を使います。
+`sandbox:sbx-settings` は `env.rememberHostCommands` を有効にし、対話的に承認したホストコマンドを記憶します。`--force` による承認はその回限りです。
 `sbx env` は引き続き experimental です。
 
 0.50.1 は起動不具合の修正、0.50.0 は kit の host mount、永続 volume の保持、
