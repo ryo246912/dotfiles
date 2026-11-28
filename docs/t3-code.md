@@ -881,3 +881,47 @@ mise bootstrap dotfiles apply
 参考: [公式 README](https://github.com/pingdotgg/t3code)、
 [リモートアクセス](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md)、
 [worktree 設定](https://github.com/pingdotgg/t3code/blob/main/docs/user/project-settings.md)。
+
+## Threebot
+
+[Threebot](https://github.com/RokaSwK/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
+Bot・メモリ・Routine は通常の T3 スレッドとして保存されるので、T3 Code からいつでも開ける。
+AI の契約は T3 Code が使っているものをそのまま使う。
+
+### 導入
+
+Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
+Threebot はリリースアーカイブに完成済みの `threebot` コマンドを含まない。
+公式インストーラーがチェックサム検証・サーバーの npm 依存導入・コマンド作成を行うので、`mise` の `[tools]` ではなく mise タスクから呼ぶ。
+
+```sh
+mise run threebot:install
+```
+
+`~/.threebot` に導入し、`threebot` コマンドを `~/.local/bin` に置く。
+バージョンを固定する場合は `THREEBOT_VERSION=<version> mise run threebot:install`。同じタスクの再実行で更新もできる。
+
+### 使い方
+
+1. T3 Code を起動し、プロバイダーにサインインしておく。
+2. `threebot up` を実行する。T3 Code からトークンを取得してバックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。
+3. そのアドレスを開き、最初の Bot を作る。Bot はスレッドとして T3 Code のサイドバーにも出る。
+4. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
+
+```sh
+threebot up       # 初回設定とバックグラウンド起動
+threebot update   # 新しいリリースへ更新（Settings → Updates からも可）
+threebot help     # その他のコマンド
+```
+
+Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
+[self-hosting](https://github.com/RokaSwK/threebot/blob/main/docs/self-hosting.md) の手順に従う。
+
+### この構成での注意
+
+- Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
+  この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
+  接続先は `T3_URL` で指定する（例: `oauth` なら `http://127.0.0.1:3800`）。
+  インストーラー経由で入れたときに `threebot up` が `T3_URL` を読むかは未確認。
+- T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
+- 実機（`mise run threebot:install` の実行、`threebot up`、sbx 側 T3 への接続）は、この作業環境では未確認。

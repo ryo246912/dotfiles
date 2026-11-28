@@ -17,3 +17,18 @@ description = "Remove a T3 sandbox and its registration for the selected account
 dir         = "{{cwd}}"
 raw         = true
 run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
+
+# Threebot: T3 Code の上で動く個人用 Bot アプリ。
+# リリースアーカイブには完成した `threebot` コマンドが含まれないため、`github:` バックエンドでは
+# 導入できない。公式 install.sh がチェックサム検証・サーバーの npm 依存導入・起動コマンド作成まで行う。
+# Node.js 22.18 以上が必要（config/mise/config.toml の core:node で満たす）。
+["threebot:install"]
+description = "Install or update Threebot with the official installer (THREEBOT_VERSION pins a version)"
+run = '''
+set -euo pipefail
+installer="$(mktemp)"
+trap 'rm -f "$installer"' EXIT
+curl -fsSL --retry 3 -o "$installer" https://raw.githubusercontent.com/RokaSwK/threebot/main/install.sh
+sh "$installer"
+'''
+shell = "bash -c"
