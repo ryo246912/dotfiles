@@ -127,7 +127,8 @@ setup_lefthook_worktree_include() {
         log_warn "lefthook-worktree-include の symlink に失敗しました"
     fi
 
-    # symlink を張れなかった sandbox でも、source 時の存在チェックで LEFTHOOK_BIN は設定されない
+    # symlink を張れなかった sandbox でも、source 時の存在チェックで LEFTHOOK_BIN は設定されない。
+    # -L も見るのは、上で張らなかった既存の通常ファイルを LEFTHOOK_BIN に使わないため
     if [ -r "$file" ] && grep -qF "$marker" "$file"; then
         log_skip "LEFTHOOK_BIN の設定は既に ${file} にあります"
         return 0
@@ -138,8 +139,8 @@ setup_lefthook_worktree_include() {
     fi
     if sudo tee -a "$file" >/dev/null <<'SH'; then
 # dotfiles: lefthook-worktree-include
-if [ -x "$HOME/.local/bin/lefthook-worktree-include" ]; then
-    export LEFTHOOK_BIN="$HOME/.local/bin/lefthook-worktree-include"
+if [ -L "$HOME/.local/bin/lefthook-worktree-include" ] && [ -x "$HOME/.local/bin/lefthook-worktree-include" ]; then
+    export LEFTHOOK_BIN="${LEFTHOOK_BIN-$HOME/.local/bin/lefthook-worktree-include}"
 fi
 SH
         log_ok "LEFTHOOK_BIN の設定を ${file} に追加しました"
