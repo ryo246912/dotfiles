@@ -23,12 +23,18 @@ run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
 # 導入できない。公式 install.sh がチェックサム検証・サーバーの npm 依存導入・起動コマンド作成まで行う。
 # Node.js 22.18 以上が必要（config/mise/config.toml の core:node で満たす）。
 ["threebot:install"]
-description = "Install or update Threebot with the official installer (THREEBOT_VERSION pins a version)"
+description = "Install Threebot with the pinned official installer (THREEBOT_VERSION overrides the release)"
 run = '''
 set -euo pipefail
+# install.sh は commit に固定し、SHA-256 を検証してから実行する。更新するときは
+# 新しい tag の commit と `curl -fsSL <url> | shasum -a 256` の値、既定の version を一緒に書き換える。
+commit=8bd3d6a71b3cb8ca4644fae91b3d2a6599cfedd1 # v0.1.17
+sha256=bac429c49df525b5dcd602a6fd5c13f161c85beff85cd1c61fd90d40c978272e
 installer="$(mktemp)"
 trap 'rm -f "$installer"' EXIT
-curl -fsSL --retry 3 -o "$installer" https://raw.githubusercontent.com/RokaSwK/threebot/main/install.sh
-sh "$installer"
+curl -fsSL --retry 3 -o "$installer" "https://raw.githubusercontent.com/RokaSwK/threebot/$commit/install.sh"
+if command -v sha256sum >/dev/null 2>&1; then actual="$(sha256sum "$installer" | cut -d' ' -f1)"; else actual="$(shasum -a 256 "$installer" | cut -d' ' -f1)"; fi
+[ "$actual" = "$sha256" ] || { echo "install.sh checksum mismatch: $actual" >&2; exit 1; }
+THREEBOT_VERSION="${THREEBOT_VERSION:-0.1.17}" sh "$installer"
 '''
 shell = "bash -c"

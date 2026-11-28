@@ -885,7 +885,7 @@ mise bootstrap dotfiles apply
 ## Threebot
 
 [Threebot](https://github.com/RokaSwK/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
-Bot・メモリ・Routine は通常の T3 スレッドとして保存されるので、T3 Code からいつでも開ける。
+Bot は T3 スレッドとして、メモリは Threebot のデータ（Markdown）として保存される。Bot のスレッドは T3 Code からいつでも開ける。
 AI の契約は T3 Code が使っているものをそのまま使う。
 
 ### 導入
@@ -900,7 +900,7 @@ mise run threebot:install
 ```
 
 `~/.threebot` に導入し、`threebot` コマンドを `~/.local/bin` に置く。
-バージョンを固定する場合は `THREEBOT_VERSION=<version> mise run threebot:install`。同じタスクの再実行で更新もできる。
+`install.sh` は commit と SHA-256 で固定してあり、既定は v0.1.17。別のバージョンは `THREEBOT_VERSION=<version> mise run threebot:install` で入れられる（`install.sh` 自体の固定値はタスク内の `commit` / `sha256` を更新する）。導入後の更新は `threebot update`。
 
 ### 使い方
 
@@ -922,7 +922,8 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
   この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
-  接続先は `T3_URL` で指定する（例: `oauth` なら `http://127.0.0.1:3800`）。
-  インストーラー経由で入れたときに `threebot up` が `T3_URL` を読むかは未確認。
+  接続先は `threebot up --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される（`cli.mts` の実装で確認）。
+  `threebot up` はホストの `t3` コマンドでトークンを発行する。sbx 内の T3 サーバーは認証が別のため、そのトークンが通るかは未確認。
+  通らない場合は sbx 内で発行したトークンを `~/.threebot/.env` の `T3_TOKEN` に設定する。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
 - 実機（`mise run threebot:install` の実行、`threebot up`、sbx 側 T3 への接続）は、この作業環境では未確認。
