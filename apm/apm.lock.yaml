@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-28T14:30:09.840550+00:00'
+generated_at: '2026-11-28T15:54:20.734680+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -1227,6 +1227,7 @@ dependencies:
   name: competitor-profiling
   host: github.com
   resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
   version: unknown
   virtual_path: skills/competitor-profiling
   is_virtual: true
@@ -1256,6 +1257,7 @@ dependencies:
   name: customer-research
   host: github.com
   resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
   version: unknown
   virtual_path: skills/customer-research
   is_virtual: true
@@ -1285,6 +1287,7 @@ dependencies:
   name: pricing
   host: github.com
   resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
   version: unknown
   virtual_path: skills/pricing
   is_virtual: true
@@ -1341,6 +1344,7 @@ dependencies:
   name: feature-investment-advisor
   host: github.com
   resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
   version: unknown
   virtual_path: skills/feature-investment-advisor
   is_virtual: true
@@ -1363,6 +1367,7 @@ dependencies:
   name: problem-framing-canvas
   host: github.com
   resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
   version: unknown
   virtual_path: skills/problem-framing-canvas
   is_virtual: true
@@ -1389,6 +1394,7 @@ dependencies:
   name: product-strategy-session
   host: github.com
   resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
   version: unknown
   virtual_path: skills/product-strategy-session
   is_virtual: true
@@ -1419,6 +1425,7 @@ dependencies:
   name: workshop-facilitation
   host: github.com
   resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
   version: unknown
   virtual_path: skills/workshop-facilitation
   is_virtual: true
@@ -3851,6 +3858,7 @@ dependencies:
   name: create-prd
   host: github.com
   resolved_commit: 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef
+  resolved_ref: v2.3.0
   version: unknown
   virtual_path: pm-execution/skills/create-prd
   is_virtual: true
