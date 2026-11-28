@@ -946,7 +946,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
   sbx 内の T3 は認証情報が別なので、ホストで発行したトークンは通らない可能性が高い。
   sbx の T3 は `T3CODE_HOME=${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<プロファイル>/t3` を使う（`t3-sandbox` の実装で確認）。
-  先にこのディレクトリを指定してトークンを発行し、`~/.threebot/t3-token` に保存してから `threebot up` を実行する。
+  先にこのディレクトリを指定してトークンを発行し、`~/.threebot/t3-token` に保存する。起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
   `<プロファイル>` は `ls ~/.local/share/t3-sandbox/` で確認する。
 
   ```sh
@@ -954,11 +954,10 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   T3CODE_HOME="$HOME/.local/share/t3-sandbox/<プロファイル>/t3" \
     t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
   chmod 600 ~/.threebot/t3-token
-  mise run threebot:up -- --t3-url http://127.0.0.1:3800
   ```
 
   ホストの `t3` でこの発行が通るかは未確認。通らない場合は sbx 内で同じコマンドを実行して出力を保存する。
-  すでに `up` 済みなら、その
+  すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run threebot:service -- restart` する。
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
