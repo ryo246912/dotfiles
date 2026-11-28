@@ -134,7 +134,9 @@ RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry
 # mise 管理のバイナリをローカル gh extension として登録する。
 RUN set -eu; \
     tmp_config="$(mktemp -d)"; \
+    install -d -o agent -g agent "${AGENT_HOME}/.local/share/gh" "${AGENT_HOME}/.local/share/gh-local-extensions"; \
     for extension in gh-stack gh-actions-lock; do \
+      if [ ! -x "/mise/data/shims/$extension" ]; then continue; fi; \
       ext_dir="${AGENT_HOME}/.local/share/gh-local-extensions/$extension"; \
       mkdir -p "$ext_dir"; \
       ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension"; \
