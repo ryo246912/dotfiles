@@ -104,7 +104,10 @@ copy_worktree_includes() {
 }
 
 if ! real=$(find_real_lefthook); then
-	printf 'lefthook-worktree-include: 本物の lefthook が見つからない（LEFTHOOK_REAL_BIN で指定できる）\n' >&2
+	printf '%s\n' \
+		'lefthook-worktree-include: 本物の lefthook が見つからない。次のどちらかで回復できる' \
+		'  LEFTHOOK_REAL_BIN=/path/to/lefthook git ...   # lefthook の場所を指定する' \
+		'  LEFTHOOK_BIN= git ...                         # このラッパーを使わず、lefthook 標準の探索に戻す' >&2
 	exit 127
 fi
 
