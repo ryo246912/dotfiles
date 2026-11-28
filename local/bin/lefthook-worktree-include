@@ -1,5 +1,5 @@
 #!/bin/sh
-# lefthook が生成する hook から LEFTHOOK_BIN 経由で呼ばれるラッパー（docs/lefthook-worktree-include.md）。
+# lefthook が生成する hook から LEFTHOOK_BIN 経由で呼ばれるラッパー。
 # worktree を作った直後の post-checkout でだけ、メインの checkout から .worktreeinclude のファイルをコピーし、
 # その後は常に本物の lefthook へ引き継ぐ。
 # - .git/hooks を書き換えないのは、lefthook install が既存の hook を .old にずらして実行しなくなるため

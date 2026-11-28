@@ -102,8 +102,8 @@ SH
 # ---------------------------------------------------------------------------
 # lefthook-worktree-include
 # ---------------------------------------------------------------------------
-# sandbox 内の git worktree add でも .worktreeinclude のファイルをコピーする
-# （docs/lefthook-worktree-include.md）。image に COPY せず、マウント済みの dotfiles の実体を
+# sandbox 内の git worktree add でも .worktreeinclude のファイルをコピーする。
+# image に COPY せず、マウント済みの dotfiles の実体を
 # ~/.local/bin から参照させる（agent-lessons-context と同じ）。
 # LEFTHOOK_BIN は /etc/sandbox-persistent.sh に書く。agent の Bash ツール（BASH_ENV）・zsh
 # （/etc/zsh/zshenv）・t3-sandbox の起動シェルがここを読むため。image の ENV にしないのは、

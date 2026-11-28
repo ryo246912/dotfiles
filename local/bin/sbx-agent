@@ -720,7 +720,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # dotfiles リポジトリにある実体を sandbox 内の ~/.local/bin から参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-context" ]] \
         && add_env SBX_HOST_AGENT_LESSONS_CONTEXT "${dotfiles_repo}/local/bin/agent-lessons-context"
-    # worktree 作成時の .worktreeinclude コピー（docs/lefthook-worktree-include.md）も同じ理由で
+    # worktree 作成時の .worktreeinclude コピーも同じ理由で
     # dotfiles の実体を参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/lefthook-worktree-include" ]] \
         && add_env SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE "${dotfiles_repo}/local/bin/lefthook-worktree-include"
