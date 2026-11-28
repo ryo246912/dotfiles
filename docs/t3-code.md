@@ -891,29 +891,45 @@ AI の契約は T3 Code が使っているものをそのまま使う。
 ### 導入
 
 Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
-Threebot はリリースアーカイブに完成済みの `threebot` コマンドを含まない。
-公式インストーラーがチェックサム検証・サーバーの npm 依存導入・コマンド作成を行うので、`mise` の `[tools]` ではなく mise タスクから呼ぶ。
+`threebot` コマンド本体は、公式の手順（[リリース](https://github.com/n1stal/threebot/releases)のバイナリ、または公式インストーラー）で別途導入しておく。
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
+導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
-```sh
-mise run threebot:install
-```
-
-`~/.threebot` に導入し、`threebot` コマンドを `~/.local/bin` に置く。
-`install.sh` は commit と SHA-256 で固定してあり、既定は v0.1.17。別のバージョンは `THREEBOT_VERSION=<version> mise run threebot:install` で入れられる（`install.sh` 自体の固定値はタスク内の `commit` / `sha256` を更新する）。導入後の更新は `threebot update`。
+| タスク | 中身 |
+| --- | --- |
+| `mise run threebot:up -- <引数>` | `threebot up`。初回設定とバックグラウンドサービスの起動 |
+| `mise run threebot:update` | `threebot update`。新しいリリースへ更新 |
+| `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall` |
 
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
-2. `threebot up` を実行する。T3 Code からトークンを取得してバックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。
-3. そのアドレスを開き、最初の Bot を作る。Bot はスレッドとして T3 Code のサイドバーにも出る。
+2. `mise run threebot:up` を実行する。T3 Code からトークンを取得してバックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。この構成では下の「この構成での注意」の `--t3-url` とトークンの準備が先に必要。
+3. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 4. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
 
-```sh
-threebot up       # 初回設定とバックグラウンド起動
-threebot update   # 新しいリリースへ更新（Settings → Updates からも可）
-threebot help     # その他のコマンド
-```
+更新は `mise run threebot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+
+### Bot の作り方
+
+**Create New Bot** で作る。入力は次のとおり。
+
+- **一行の役割**（任意）: Bot の名前札になる。例: 「PR レビュー係」「調べもの担当」。
+- **Add more detail**: Bot が何をするか、何をしないか、どう話すかを自分の言葉で書く。ここは Details › Instructions に保存され、新しいセッションの開始時に読まれる。後からいつでも編集できる（`/clear` で今のチャットにも反映）。
+
+Bot は一つの仕事に絞ると使いやすい。仕事ごとに Bot を分け、迷う判断は Bot に任せず「確認する」と書いておく。例:
+
+| 作る Bot | 役割に書く例 | 詳細に書くこと |
+| --- | --- | --- |
+| PR・CI の見張り番 | PR レビュー係 | 対象リポジトリ、CI が落ちたら原因を調べて報告する、push・マージはしない |
+| 調べもの担当 | 技術リサーチ | 結論を先に、出典の URL を付ける、推測と事実を分ける、日本語で簡潔に |
+| 毎朝のまとめ役 | 朝のブリーフ | 昨日の変更とやり残しを短くまとめる。**Routine**（「平日の朝 8 時に」のように頼む）で定期実行する |
+| 設定メンテ係 | dotfiles 係 | このリポジトリの `CLAUDE.md` のルールに従う、配置済みファイルは直接編集せずリポジトリ内のソースを直す、変更は先に提案する |
+
+Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
+定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
+Bot 同士の連携や Vault（ログイン情報）、Projects ボード（beta、既定はオフ）は、必要になってから
+[公式の README](https://github.com/n1stal/threebot#whats-in-it) を見て設定する。
 
 Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
 [self-hosting](https://github.com/n1stal/threebot/blob/main/docs/self-hosting.md) の手順に従う。
@@ -922,10 +938,10 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
   この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
-- **接続先**: `threebot up --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される。
+- **接続先**: `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される。
   `.env` は初回の `threebot up` で作られ、以降の `up` で更新されるのは `--t3-url` と `--port` の指定だけ。
   環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
-  起動済みなら `threebot service restart` で反映する。
+  起動済みなら `mise run threebot:service -- restart` で反映する。
 - **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
   sbx 内の T3 は認証情報が別なので、ホストで発行したトークンは通らない可能性が高い。
   sbx の T3 は `T3CODE_HOME=${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<プロファイル>/t3` を使う（`t3-sandbox` の実装で確認）。
@@ -937,11 +953,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   T3CODE_HOME="$HOME/.local/share/t3-sandbox/<プロファイル>/t3" \
     t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
   chmod 600 ~/.threebot/t3-token
-  threebot up --t3-url http://127.0.0.1:3800
+  mise run threebot:up -- --t3-url http://127.0.0.1:3800
   ```
 
   ホストの `t3` でこの発行が通るかは未確認。通らない場合は sbx 内で同じコマンドを実行して出力を保存する。
-  すでに `up` 済みなら、そのファイルを sbx のトークンに置き換えて `threebot service restart` する。
+  すでに `up` 済みなら、その
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する（`SBX_AGENT_MOUNTS` など。既存の sandbox は作り直しが必要）。
   `~/.threebot` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
@@ -949,4 +965,4 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   sbx からホストの 3780 に届く URL を `BOT_MCP_URL` に設定するか、届く経路を用意する。
   `BOT_MCP_URL` は `~/.threebot/.env` の値として読まれる実装だが、この構成で届くかは未確認。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
-- 実機（`mise run threebot:install` の実行、`threebot up`、sbx 側 T3 への接続）は、この作業環境では未確認。
+- 実機（`threebot` の導入、`mise run threebot:up`、sbx 側 T3 への接続）は、この作業環境では未確認。
