@@ -986,18 +986,22 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
 
   ```sh
+  set -o pipefail
+  umask 077
   mkdir -p ~/.threebot
-  mise run t3:cli -- --sbx oauth auth session issue --ttl 365d --label threebot --token-only \
-    | tail -n 1 > ~/.threebot/t3-token
-  chmod 600 ~/.threebot/t3-token
+  token="$(mise run t3:cli -- --sbx oauth auth session issue --ttl 365d --label threebot --token-only | tail -n 1)" \
+    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token
   ```
 
-  ホストの `t3` からも発行できる。`T3CODE_HOME` を sbx の保存先に向けると、sbx と同じ鍵で署名されるため、既定の `~/.t3` で発行した場合とは違って通る。`<プロファイル>` は `ls ~/.local/share/t3-sandbox/` で確認する。
+  発行に失敗したときはファイルを作らない。成功したかは `test -s ~/.threebot/t3-token` で確認する。
+
+  ホストの `t3` からも発行できる。`T3CODE_HOME` を sbx の保存先に向けると、sbx と同じ鍵で署名されるため、既定の `~/.t3` で発行した場合とは違って通る。`<プロファイル>` は `ls "${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/"` で確認する（`t3-sandbox` は `XDG_DATA_HOME` を使う）。
 
   ```sh
-  T3CODE_HOME="$HOME/.local/share/t3-sandbox/<プロファイル>/t3" \
+  umask 077
+  mkdir -p ~/.threebot
+  T3CODE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/<プロファイル>/t3" \
     t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
-  chmod 600 ~/.threebot/t3-token
   ```
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
@@ -1010,14 +1014,18 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   ```sh
   mkdir -p "$HOME/.threebot/bots"
-  SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup
+  SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --sbx oauth
   ```
+
+  この環境変数は、同じ `t3:setup` の実行で作る**すべての sandbox** に効き、mount は**書き込み可能**になる。
+  Bot のデータが他のアカウントの sandbox に渡らないよう、`--sbx` で Bot を動かすアカウントだけを指定して実行する。
 
   既存の sandbox には反映されない。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直す。実機では未確認。
   `~/.threebot` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
 
-- **Bot の MCP**: Bot のツールの接続先は既定で `http://127.0.0.1:3780/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指す。
-  sbx からホストの 3780 に届く URL を `BOT_MCP_URL` に設定するか、届く経路を用意する。
-  `BOT_MCP_URL` は `~/.threebot/.env` の値として読まれる実装だが、この構成で届くかは未確認。
+- **Bot の MCP**: Bot のツール（Vault と Projects）の接続先は既定で `http://127.0.0.1:3780/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指すので、そのままでは gateway に届かない。
+  sbx からホストへは `host.docker.internal` で届き、network policy で `localhost:3780` を許可する必要がある（[Docker Sandboxes](docker-sandboxes.md) の「ホスト連携」）。
+  この経路を使うなら `~/.threebot/.env` に `BOT_MCP_URL=http://host.docker.internal:3780/mcp/bot` を設定する。
+  ただし gateway は非 loopback からの呼び出しを拒否する実装なので、この経路で通るかは未確認。通らない場合、Bot のチャット・メモリ・Routine は使えるが、Vault と Projects のツールは使えない。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
 - 実機（`threebot` の導入、`mise run threebot:up`、sbx 側 T3 への接続）は、この作業環境では未確認。
