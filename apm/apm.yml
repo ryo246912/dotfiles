@@ -21,6 +21,14 @@ dependencies:
   # - tag が無い依存は ref を書かず、apm.lock.yaml の resolved_commit で pin する。
   #   Renovate の lockFileMaintenance が定期的に最新 commit へ更新する。
   apm:
+    # プロダクトデザインの専門レビュー。取得したコミットは lockfile に固定する。
+    - deanpeters/Product-Manager-Skills/skills/problem-framing-canvas
+    - deanpeters/Product-Manager-Skills/skills/product-strategy-session
+    - deanpeters/Product-Manager-Skills/skills/feature-investment-advisor
+    - coreyhaines31/marketingskills/skills/customer-research
+    - coreyhaines31/marketingskills/skills/competitor-profiling
+    - coreyhaines31/marketingskills/skills/pricing
+    - phuryn/pm-skills/pm-execution/skills/create-prd
     # pr-author-all-review から対象差分に応じて使う専門レビュー。
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
