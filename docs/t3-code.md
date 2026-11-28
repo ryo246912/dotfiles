@@ -895,18 +895,19 @@ Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
-| タスク | 中身 |
-| --- | --- |
-| `mise run threebot:up -- <引数>` | `threebot up`。初回設定とバックグラウンドサービスの起動 |
-| `mise run threebot:update` | `threebot update`。新しいリリースへ更新 |
+| タスク                                | 中身                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| `mise run threebot:up -- <引数>`      | `threebot up`。初回設定とバックグラウンドサービスの起動                 |
+| `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                 |
 | `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall` |
 
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
-2. `mise run threebot:up` を実行する。T3 Code からトークンを取得してバックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。この構成では下の「この構成での注意」の `--t3-url` とトークンの準備が先に必要。
-3. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
-4. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
+2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
+3. `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（ポートは対象の sbx に合わせる）を実行する。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
+4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
+5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
 
 更新は `mise run threebot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
 
@@ -919,12 +920,12 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 
 Bot は一つの仕事に絞ると使いやすい。仕事ごとに Bot を分け、迷う判断は Bot に任せず「確認する」と書いておく。例:
 
-| 作る Bot | 役割に書く例 | 詳細に書くこと |
-| --- | --- | --- |
-| PR・CI の見張り番 | PR レビュー係 | 対象リポジトリ、CI が落ちたら原因を調べて報告する、push・マージはしない |
-| 調べもの担当 | 技術リサーチ | 結論を先に、出典の URL を付ける、推測と事実を分ける、日本語で簡潔に |
-| 毎朝のまとめ役 | 朝のブリーフ | 昨日の変更とやり残しを短くまとめる。**Routine**（「平日の朝 8 時に」のように頼む）で定期実行する |
-| 設定メンテ係 | dotfiles 係 | このリポジトリの `CLAUDE.md` のルールに従う、配置済みファイルは直接編集せずリポジトリ内のソースを直す、変更は先に提案する |
+| 作る Bot          | 役割に書く例  | 詳細に書くこと                                                                                                            |
+| ----------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| PR・CI の見張り番 | PR レビュー係 | 対象リポジトリ、CI が落ちたら原因を調べて報告する、push・マージはしない                                                   |
+| 調べもの担当      | 技術リサーチ  | 結論を先に、出典の URL を付ける、推測と事実を分ける、日本語で簡潔に                                                       |
+| 毎朝のまとめ役    | 朝のブリーフ  | 昨日の変更とやり残しを短くまとめる。**Routine**（「平日の朝 8 時に」のように頼む）で定期実行する                          |
+| 設定メンテ係      | dotfiles 係   | このリポジトリの `CLAUDE.md` のルールに従う、配置済みファイルは直接編集せずリポジトリ内のソースを直す、変更は先に提案する |
 
 Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
 定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
@@ -958,9 +959,20 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   ホストの `t3` でこの発行が通るかは未確認。通らない場合は sbx 内で同じコマンドを実行して出力を保存する。
   すでに `up` 済みなら、その
+
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
-  sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する（`SBX_AGENT_MOUNTS` など。既存の sandbox は作り直しが必要）。
+  sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
+  `sbx-agent` は存在しないパスの mount をスキップするので、ディレクトリを先に作ってから `t3:setup` を実行する。
+  `t3-sandbox` は環境変数を `sbx-agent` にそのまま渡すため、`SBX_AGENT_MOUNTS`（`,` 区切り）で追加できる。
+
+  ```sh
+  mkdir -p "$HOME/.threebot/bots"
+  SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup
+  ```
+
+  既存の sandbox には反映されない。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直す。実機では未確認。
   `~/.threebot` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
+
 - **Bot の MCP**: Bot のツールの接続先は既定で `http://127.0.0.1:3780/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指す。
   sbx からホストの 3780 に届く URL を `BOT_MCP_URL` に設定するか、届く経路を用意する。
   `BOT_MCP_URL` は `~/.threebot/.env` の値として読まれる実装だが、この構成で届くかは未確認。
