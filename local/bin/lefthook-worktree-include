@@ -14,7 +14,9 @@ is_real_lefthook() {
 }
 
 # LEFTHOOK_BIN を設定すると hook は lefthook 側のフォールバックを使わなくなる。
-# ここで見つからないと lefthook を使う全リポジトリの hook が止まるため、探す先を多めに持つ
+# ここで見つからないと lefthook を使う全リポジトリの hook が止まるため、探す先を多めに持つ。
+# lefthook 標準の `bundle exec` / `go tool` / `uv run` などは実行ファイルのパスを返せないため探さない。
+# それらでしか lefthook を用意しないリポジトリでは LEFTHOOK_REAL_BIN を指定するか LEFTHOOK_BIN を空にする
 find_real_lefthook() {
 	if [ -n "${LEFTHOOK_REAL_BIN-}" ]; then
 		printf '%s\n' "$LEFTHOOK_REAL_BIN"
@@ -78,7 +80,8 @@ list_include_files() {
 			[ -e "$src" ] || continue
 			rel=${src#"$main"/}
 			if [ -d "$src" ]; then
-				(cd "$main" && find "$rel" -type f)
+				# パターンに直接一致した symlink と同じく、ディレクトリ配下の symlink もコピーする
+				(cd "$main" && find "$rel" \( -type f -o -type l \))
 			else
 				printf '%s\n' "$rel"
 			fi
