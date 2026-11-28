@@ -893,6 +893,7 @@ AI の契約は T3 Code が使っているものをそのまま使う。
 Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
 Threebot はリリースアーカイブに完成済みの `threebot` コマンドを含まない。
 公式インストーラーがチェックサム検証・サーバーの npm 依存導入・コマンド作成を行うので、`mise` の `[tools]` ではなく mise タスクから呼ぶ。
+Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 
 ```sh
 mise run threebot:install
