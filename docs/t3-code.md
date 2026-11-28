@@ -945,7 +945,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
   起動済みなら `mise run threebot:service -- restart` で反映する。
 - **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
-  sbx の T3 は自分専用の保存先を持ち、トークンはその署名鍵で検証される。ホストの `t3` で発行したトークンは通らない前提で扱う。
+  sbx の T3 は自分専用の保存先を持ち、トークンはその署名鍵で検証される。ホストの既定の保存先（`~/.t3`）で発行したトークンは通らない前提で扱う。
   sbx 側で発行するには、`t3:cli` で対象の sandbox の T3 に `auth session issue` を渡す（`--sbx` は `oauth` などアカウント名）。
   `t3:cli` は先頭に `Sandbox: ... / Command: ...` の行を出すため、トークンは最後の行だけを保存する。
   起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
@@ -957,11 +957,12 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   chmod 600 ~/.threebot/t3-token
   ```
 
-  ホストの `t3` から保存先を直接指定する方法もある。`<プロファイル>` は `ls ~/.local/share/t3-sandbox/` で確認する。
+  ホストの `t3` からも発行できる。`T3CODE_HOME` を sbx の保存先に向けると、sbx と同じ鍵で署名されるため、既定の `~/.t3` で発行した場合とは違って通る。`<プロファイル>` は `ls ~/.local/share/t3-sandbox/` で確認する。
 
   ```sh
   T3CODE_HOME="$HOME/.local/share/t3-sandbox/<プロファイル>/t3" \
     t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
+  chmod 600 ~/.threebot/t3-token
   ```
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
