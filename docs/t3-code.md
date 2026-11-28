@@ -1000,8 +1000,9 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   ```sh
   umask 077
   mkdir -p ~/.threebot
-  T3CODE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/<プロファイル>/t3" \
-    t3 auth session issue --ttl 365d --label threebot --token-only > ~/.threebot/t3-token
+  token="$(T3CODE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/<プロファイル>/t3" \
+    t3 auth session issue --ttl 365d --label threebot --token-only)" \
+    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token
   ```
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。

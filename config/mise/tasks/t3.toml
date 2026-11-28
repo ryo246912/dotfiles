@@ -47,6 +47,11 @@ for path in sorted(glob.glob(sys.argv[1] + "/*.json")):
   port="${choice%%$(printf '\t')*}"
   exec threebot up --t3-url "http://127.0.0.1:$port" "$@"
 fi
+# sandbox が登録済みなのに選べないときは、黙ってホストの T3（3773）につながないよう止める。
+if compgen -G "$profiles/*.json" >/dev/null; then
+  echo "sbx の T3 を選べません（対話できる端末と fzf が必要です）。--t3-url を指定してください" >&2
+  exit 1
+fi
 exec threebot up "$@"
 '''
 
