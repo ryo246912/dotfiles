@@ -23,8 +23,10 @@ run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
 ["threebot:up"]
 description = "Set up Threebot and start its service (fzf picks the T3 sandbox unless --t3-url is given)"
 # fzf で選ぶために対話できる端末が要る。
+# mise は shebang の無い run には引数を末尾に足すだけで `$@` が空になるため、shebang で引数を受ける。
 raw = true
 run = '''
+#!/usr/bin/env bash
 set -euo pipefail
 # --t3-url を指定した場合は選ばず、そのまま渡す。
 for arg in "$@"; do
@@ -47,7 +49,6 @@ for path in sorted(glob.glob(sys.argv[1] + "/*.json")):
 fi
 exec threebot up "$@"
 '''
-shell = "bash -c"
 
 ["threebot:update"]
 description = "Update Threebot to the newest release"
