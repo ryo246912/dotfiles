@@ -922,8 +922,19 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
   この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
-  接続先は `threebot up --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される（`cli.mts` の実装で確認）。
-  `threebot up` はホストの `t3` コマンドでトークンを発行する。sbx 内の T3 サーバーは認証が別のため、そのトークンが通るかは未確認。
-  通らない場合は sbx 内で発行したトークンを `~/.threebot/.env` の `T3_TOKEN` に設定する。
+- **接続先**: `threebot up --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される。
+  `.env` は初回の `threebot up` で作られ、以降の `up` で更新されるのは `--t3-url` と `--port` の指定だけ。
+  環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
+  起動済みなら `threebot service restart` で反映する。
+- **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
+  sbx 内の T3 は認証情報が別なので、ホストで発行したトークンは通らない可能性が高い。
+  先に sbx 内で `t3 auth session issue --ttl 365d --label threebot --token-only` を実行し、出力を `~/.threebot/t3-token` に保存してから `threebot up` を実行する。
+  すでに `up` 済みなら、そのファイルを sbx のトークンに置き換えて `threebot service restart` する。
+- **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
+  sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する（`SBX_AGENT_MOUNTS` など。既存の sandbox は作り直しが必要）。
+  `~/.threebot` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
+- **Bot の MCP**: Bot のツールの接続先は既定で `http://127.0.0.1:3780/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指す。
+  sbx からホストの 3780 に届く URL を `BOT_MCP_URL` に設定するか、届く経路を用意する。
+  `BOT_MCP_URL` は `~/.threebot/.env` の値として読まれる実装だが、この構成で届くかは未確認。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
 - 実機（`mise run threebot:install` の実行、`threebot up`、sbx 側 T3 への接続）は、この作業環境では未確認。
