@@ -120,6 +120,13 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh --shims)"
 fi
 
+# worktree 作成時に .worktreeinclude のファイルをコピーする（docs/lefthook-worktree-include.md）。
+# lefthook の hook は LEFTHOOK_BIN が指すファイルが無くてもフォールバックしないため、
+# 存在するときだけ設定する（未 apply の環境で全リポジトリの hook を壊さない）
+if [ -x "$HOME/.local/bin/lefthook-worktree-include" ]; then
+  export LEFTHOOK_BIN="$HOME/.local/bin/lefthook-worktree-include"
+fi
+
 # Editor
 if command -v nvim >/dev/null 2>&1; then
   export EDITOR=nvim
