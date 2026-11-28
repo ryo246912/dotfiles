@@ -25,7 +25,8 @@
 #   --no-template      template を指定せず sbx の既定 template で起動する
 #   --env-file FILE    環境定義（既定: ~/.config/sbx/sbxenv.yaml）
 #   --env-plan         環境ファイル方式の plan だけ表示する（作成・削除しない）
-#   --env-force        環境ファイルの plan を今回だけ非対話で承認する
+#   --env-force        環境ファイルの plan を非対話で承認する（既定）
+#   --env-confirm      環境ファイルの plan の承認を sbx に任せる
 #   --publish SPEC     ポート公開（host:sandbox、複数指定可）
 #   --skills MODE      共有 skills store の扱い（off|readonly|readwrite、既定: readonly）
 #   --static-mcp NAMES ホストに登録済みの MCP サーバを読み込む（`,` 区切り、複数指定可）
@@ -105,7 +106,7 @@ WRITABLE_DOTFILES=false
 HOST_BRIDGE=true
 ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sbx/sbxenv.yaml"
 ENV_PLAN=false
-ENV_FORCE=false
+ENV_FORCE=true
 EXTRA_MOUNTS=()
 PUBLISH_PORTS=()
 STATIC_MCP=()
@@ -223,6 +224,7 @@ while [[ $# -gt 0 ]]; do
         --env-file=*) ENV_FILE="${1#*=}" ;;
         --env-plan) ENV_PLAN=true ;;
         --env-force) ENV_FORCE=true ;;
+        --env-confirm) ENV_FORCE=false ;;
         --mount)
             shift && require_value --mount $#
             EXTRA_MOUNTS+=("$1")
@@ -277,7 +279,7 @@ log_info "sbx-agent の準備を開始します"
 
 # sandbox:recreate が作成時と同じ指定で作り直せるよう、解釈した引数を記録用に控えておく
 # （下で既定値が埋まる前の、呼び出し側が明示した値だけにする）。--name / --workspace は
-# 解決後の値を記録時に足す。--new / --rm / --setup-only / --env-plan / --env-force はその回だけの指定なので含めない。
+# 解決後の値を記録時に足す。--new / --rm / --setup-only / --env-plan / --env-force / --env-confirm はその回だけの指定なので含めない。
 REPLAY_ARGS=("$AGENT" --skills "$SKILLS")
 [[ -n "$CONFIG_DIR" ]] && REPLAY_ARGS+=(--config-dir "$CONFIG_DIR")
 [[ -n "$CLAUDE_ACCOUNT" ]] && REPLAY_ARGS+=(--claude-account "$CLAUDE_ACCOUNT")
