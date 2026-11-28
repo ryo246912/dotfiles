@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-28T14:27:41.093203+00:00'
+generated_at: '2026-11-28T14:30:09.840550+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -1414,6 +1414,28 @@ dependencies:
     .claude/skills/product-strategy-session/examples/sample.md: sha256:67c7ef4e28a416776022a1d34afa2cc446470bec54653a61fece4adb9e9b5d4f
     .claude/skills/product-strategy-session/template.md: sha256:4eeaa60ec253dd7d2def4994fb8625311f2289b38153b321862bc86e3759e5bb
   content_hash: sha256:9aad0e22c3d0ceeca4eba8b5123327332863aa854dc5fd566198f2eae0a9f22e
+- repo_url: deanpeters/product-manager-skills
+  materialization_repo_url: deanpeters/Product-Manager-Skills
+  name: workshop-facilitation
+  host: github.com
+  resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  version: unknown
+  virtual_path: skills/workshop-facilitation
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/workshop-facilitation
+  - .agents/skills/workshop-facilitation/SKILL.md
+  - .agents/skills/workshop-facilitation/examples/inline-input-flow.md
+  - .claude/skills/workshop-facilitation
+  - .claude/skills/workshop-facilitation/SKILL.md
+  - .claude/skills/workshop-facilitation/examples/inline-input-flow.md
+  deployed_file_hashes:
+    .agents/skills/workshop-facilitation/SKILL.md: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+    .agents/skills/workshop-facilitation/examples/inline-input-flow.md: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+    .claude/skills/workshop-facilitation/SKILL.md: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+    .claude/skills/workshop-facilitation/examples/inline-input-flow.md: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+  content_hash: sha256:3cb7978d2e6f2ab3f2bfc20fb5a0ba99abbfc64100d5519b154c4fd45a878ce3
 - repo_url: dietrichgebert/ponytail
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
@@ -15179,6 +15201,33 @@ deployments:
   active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
   content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
 - kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+- kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation/examples/inline-input-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+- kind: project-relative
   target: codex
   value: .agents/skills/ai-qa-review
   runtime: null
@@ -24979,6 +25028,33 @@ deployments:
   - vercel-labs/agent-skills/skills/web-design-guidelines
   active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
   content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation/examples/inline-input-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
 - kind: project-relative
   target: cursor
   value: .cursor/commands/auto-debug.md

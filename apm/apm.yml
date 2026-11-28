@@ -25,6 +25,7 @@ dependencies:
     - deanpeters/Product-Manager-Skills/skills/problem-framing-canvas
     - deanpeters/Product-Manager-Skills/skills/product-strategy-session
     - deanpeters/Product-Manager-Skills/skills/feature-investment-advisor
+    - deanpeters/Product-Manager-Skills/skills/workshop-facilitation
     - coreyhaines31/marketingskills/skills/customer-research
     - coreyhaines31/marketingskills/skills/competitor-profiling
     - coreyhaines31/marketingskills/skills/pricing
