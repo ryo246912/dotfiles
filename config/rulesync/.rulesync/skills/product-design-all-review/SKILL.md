@@ -10,6 +10,10 @@ targets:
 
 ## 引数
 
+使い方は `/product-design-all-review <依頼> [--select <観点名または番号の一覧>]`。Codex では先頭を `$product-design-all-review` にする。
+
+例は `$product-design-all-review <チケットURL> --select 2,4` または `$product-design-all-review 承認フローの競合と価格を見て`。
+
 チケット URL・識別子、Slack リンク、直接の要望を受け取る。確認したい観点は名前か段階表の番号で複数指定できる。`-h` / `--help` は他の引数より優先し、使い方と観点一覧を示して終了する。不明なオプションでもレビューを始めず、使い方を示す。
 
 ## 選択と実行
