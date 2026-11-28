@@ -97,8 +97,8 @@ RUN set -eu; \
       ext_dir="$HOME/.local/share/gh-local-extensions/$extension"; \
       mkdir -p "$ext_dir"; \
       ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension"; \
-      MISE_TRUSTED_CONFIG_PATHS=/mise XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" \
-        /mise/data/shims/gh extension install "$ext_dir"; \
+      (cd "$ext_dir" && MISE_TRUSTED_CONFIG_PATHS=/mise XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" \
+        /mise/data/shims/gh extension install .); \
     done; \
     rm -rf "$tmp_config"
 
