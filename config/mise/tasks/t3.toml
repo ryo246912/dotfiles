@@ -21,9 +21,33 @@ run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
 # Threebot: T3 Code の上で動く個人用 Bot アプリ。`threebot` コマンドは別途導入済みの前提で、
 # 日常の操作だけを mise タスクにする（導入方法は docs/t3-code.md）。引数は `mise run <task> -- <args>`。
 ["threebot:up"]
-description = "Set up Threebot and start its background service (e.g. -- --t3-url http://127.0.0.1:3800)"
-run         = 'exec threebot up "$@"'
-shell       = "bash -c"
+description = "Set up Threebot and start its service (fzf picks the T3 sandbox unless --t3-url is given)"
+# fzf で選ぶために対話できる端末が要る。
+raw = true
+run = '''
+set -euo pipefail
+# --t3-url を指定した場合は選ばず、そのまま渡す。
+for arg in "$@"; do
+  case "$arg" in --t3-url | --t3-url=*) exec threebot up "$@" ;; esac
+done
+# t3:setup が登録した sandbox（アカウント・名前・公開ポート）を fzf で選ぶ。
+profiles="${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles"
+if [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null 2>&1 && compgen -G "$profiles/*.json" >/dev/null; then
+  choice="$(python3 -c '
+import glob, json, sys
+for path in sorted(glob.glob(sys.argv[1] + "/*.json")):
+    d = json.load(open(path))
+    print("{}\t{:<8} {}  127.0.0.1:{}".format(d["port"], d["account"], d["name"], d["port"]))
+' "$profiles" | fzf --no-multi --layout=reverse --prompt="T3 (sbx)> " --delimiter="$(printf '\t')" --with-nth=2)" || {
+    echo "選択をキャンセルしました" >&2
+    exit 1
+  }
+  port="${choice%%$(printf '\t')*}"
+  exec threebot up --t3-url "http://127.0.0.1:$port" "$@"
+fi
+exec threebot up "$@"
+'''
+shell = "bash -c"
 
 ["threebot:update"]
 description = "Update Threebot to the newest release"

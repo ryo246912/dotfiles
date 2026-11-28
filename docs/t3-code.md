@@ -921,17 +921,17 @@ Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
-| タスク                                | 中身                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------- |
-| `mise run threebot:up -- <引数>`      | `threebot up`。初回設定とバックグラウンドサービスの起動                 |
-| `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                 |
-| `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall` |
+| タスク                                | 中身                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `mise run threebot:up -- <引数>`      | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
+| `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                                            |
+| `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall`                            |
 
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
-3. `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（ポートは対象の sbx に合わせる）を実行する。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
+3. `mise run threebot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
 
@@ -975,7 +975,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
   この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
-- **接続先**: `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で指定する。値は `~/.threebot/.env` の `T3_URL` に保存される。
+- **接続先**: `mise run threebot:up` の fzf で sbx を選ぶ（`~/.local/state/t3-sandbox/profiles/*.json` の登録内容から候補を作る）。直接指定するなら `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で、そのときは選択を省く。値は `~/.threebot/.env` の `T3_URL` に保存される。
   `.env` は初回の `threebot up` で作られ、以降の `up` で更新されるのは `--t3-url` と `--port` の指定だけ。
   環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
   起動済みなら `mise run threebot:service -- restart` で反映する。
