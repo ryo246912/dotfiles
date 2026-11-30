@@ -101,6 +101,12 @@ chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側
 `hooks` / `permissions` 部分は rulesync の出力なので、直接編集せず source 側を編集して generate すること
 （それ以外のキー、例えば `claude/settings.json` の `env` や `statusLine` は手で編集してよい）。
 
+rulesync v43.13.0 以降、これらを更新する generate では `"~/.claude/settings.json" is a symbolic link to ...;
+files rulesync writes through it land there` のような warning が出るが、repo へ書き込む想定どおりの動作なので無視してよい。
+一方、checkout が `$HOME` の外にあり symlink の参照先が `$HOME` の外になる場合、rulesync は
+`Refusing to write ... through a symbolic link` として書き込みを拒否する（最後に `All files are up to date` と出ても
+実際には更新されていない）。その場合は `~/dotfiles` など `$HOME` 配下の checkout から apply する。
+
 ### hooks（`config/rulesync/.rulesync/hooks.json`）
 
 CodeRabbit CLI のローカルレビューは Claude Code・Codex CLI・Copilot CLI の
