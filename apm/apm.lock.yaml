@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-28T10:47:03.739120+00:00'
+generated_at: '2026-11-30T08:36:43.286303+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -4689,8 +4689,8 @@ dependencies:
 - repo_url: vercel-labs/skills
   name: find-skills
   host: github.com
-  resolved_commit: 50894c1d98bc45ca1ab127213e59d6525065b5e7
-  resolved_ref: v1.9.0
+  resolved_commit: e7fd0e9e52f029fe87729d8185cb8caf7049f678
+  resolved_ref: v1.9.1
   version: unknown
   virtual_path: skills/find-skills
   is_virtual: true
