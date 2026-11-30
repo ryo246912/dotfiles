@@ -984,7 +984,7 @@ Renovate のブランチには commit しない。Renovate は自分以外の co
 - jdx/mise / github:dyoshikawa/rulesync / github:docker/sbx-releases / npm:t3
 
 手順:
-1. 作業フォルダの repos/dotfiles に clone が無ければ `gh repo clone ryo246912/dotfiles repos/dotfiles` で作る。あれば `git fetch origin` して main を最新にする。
+1. 作業フォルダの repos/dotfiles に clone が無ければ `gh repo clone ryo246912/dotfiles repos/dotfiles` で作る。あれば `git -C repos/dotfiles fetch origin && git -C repos/dotfiles switch main && git -C repos/dotfiles pull --ff-only origin main` で main を最新にする（作業フォルダ自体は Git リポジトリではないので、git は `-C repos/dotfiles` を付けて実行する）。
 2. `gh pr list --repo ryo246912/dotfiles --author app/renovate --state open --json number,title,body,url` で対象 PR を探す。
 3. メモリの「確認済み」に同じ PR 番号とバージョンがあれば飛ばす。
 4. PR 本文の Release Notes を読む。本文が切り詰められている（"truncated"）ときは `gh release view <tag> --repo <owner>/<repo>` で、現在のバージョンから新しいバージョンまでの全リリースを読む。
@@ -997,7 +997,7 @@ Renovate のブランチには commit しない。Renovate は自分以外の co
 7. PR 番号、バージョン、コメントの URL をメモリの「確認済み」に書く。
 
 実装を頼まれたとき（例: 「#1721 の案 1 と 3 を入れて」）:
-- main から `bot/<ツール>-<バージョン>` ブランチを切り、リポジトリの CLAUDE.md と docs/ のルールに従って変更する。
+- 先に手順 1 で main を最新にし、`git -C repos/dotfiles switch -c bot/<ツール>-<バージョン>` で main から作業ブランチを切り、リポジトリの CLAUDE.md と docs/ のルールに従って変更する。
 - 新バージョンが必要な案は、Renovate PR がマージされるまで待ち、待っていることを伝える。
 - PR を作り、元の Renovate PR へのリンクを本文に書く。PR の URL を返す。
 
