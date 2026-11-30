@@ -20,7 +20,7 @@ run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
 
 # Threebot: T3 Code の上で動く個人用 Bot アプリ。`threebot` コマンドは別途導入済みの前提で、
 # 日常の操作だけを mise タスクにする（導入方法は docs/t3-code.md）。引数は `mise run <task> -- <args>`。
-["threebot:up"]
+["t3bot:up"]
 description = "Set up Threebot and start its service (fzf picks the T3 sandbox unless --t3-url is given)"
 # fzf で選ぶために対話できる端末が要る。
 # mise は shebang の無い run には引数を末尾に足すだけで `$@` が空になるため、shebang で引数を受ける。

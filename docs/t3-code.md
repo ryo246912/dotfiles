@@ -923,7 +923,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 
 | タスク                                | 中身                                                                                               |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `mise run threebot:up -- <引数>`      | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
+| `mise run t3bot:up -- <引数>`         | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
 | `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                                            |
 | `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall`                            |
 
@@ -931,7 +931,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
-3. `mise run threebot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
+3. `mise run t3bot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
    sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
    すでに起動済みのサービスは、macOS では `up` で再起動されるが、Linux では再起動されない（`systemctl --user enable --now` は動いている unit を再起動しない）。接続先やトークンを変えたあとは、続けて `mise run threebot:service -- restart` を実行する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
@@ -1024,7 +1024,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`。
   この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
-- **接続先**: `mise run threebot:up` の fzf で sbx を選ぶ（`~/.local/state/t3-sandbox/profiles/*.json` の登録内容から候補を作る）。直接指定するなら `mise run threebot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で、そのときは選択を省く。値は `~/.threebot/.env` の `T3_URL` に保存される。
+- **接続先**: `mise run t3bot:up` の fzf で sbx を選ぶ（`~/.local/state/t3-sandbox/profiles/*.json` の登録内容から候補を作る）。直接指定するなら `mise run t3bot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で、そのときは選択を省く。値は `~/.threebot/.env` の `T3_URL` に保存される。
   `.env` は初回の `threebot up` で作られ、以降の `up` で更新されるのは `--t3-url` と `--port` の指定だけ。
   環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
   起動済みなら `mise run threebot:service -- restart` で反映する。
@@ -1032,7 +1032,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   sbx の T3 は自分専用の保存先を持ち、トークンはその署名鍵で検証される。ホストの既定の保存先（`~/.t3`）で発行したトークンは通らない前提で扱う。
   sbx 側で発行するには、`t3:cli` で対象の sandbox の T3 に `auth session issue` を渡す（`--sbx` は `oauth` などアカウント名）。
   `t3:cli` は先頭に `Sandbox: ... / Command: ...` の行を出すため、トークンは最後の行だけを保存する。
-  起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
+  起動（`t3bot:up`）は mount のあとに、上の使い方の手順で行う。
   ここの手順は共有環境が対象。専用環境（`--repo`）を使う場合は、対象リポジトリ内で `mise run t3:cli -- --repo --sbx oauth auth session issue ...` と `mise run t3:setup -- --repo --sbx oauth` を使う（実機では未確認）。
 
   ```sh
@@ -1044,7 +1044,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
     || { echo "トークンの発行に失敗しました。t3-token は更新されていません" >&2; false; }
   ```
 
-  発行に失敗したときは、メッセージを出して既存の `t3-token` には触れない。古いトークンが残ったままなので、メッセージが出たら起動（`threebot:up`）に進まない。
+  発行に失敗したときは、メッセージを出して既存の `t3-token` には触れない。古いトークンが残ったままなので、メッセージが出たら起動（`t3bot:up`）に進まない。
 
   ホストの `t3` からも発行できる。`T3CODE_HOME` を sbx の保存先に向けると、sbx と同じ鍵で署名されるため、既定の `~/.t3` で発行した場合とは違って通る。`<プロファイル>` は `ls "${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/"` で確認する（`t3-sandbox` は `XDG_DATA_HOME` を使う）。
 
@@ -1059,7 +1059,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
   すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run threebot:service -- restart` する。
-  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`threebot:up` を実行し直し、続けて `mise run threebot:service -- restart` を実行する（トークンは sbx ごとの鍵で検証される。Linux では `up` だけでは起動済みのサービスが再起動されない）。
+  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`t3bot:up` を実行し直し、続けて `mise run threebot:service -- restart` を実行する（トークンは sbx ごとの鍵で検証される。Linux では `up` だけでは起動済みのサービスが再起動されない）。
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
@@ -1083,4 +1083,4 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   この経路を使うなら `~/.threebot/.env` に `BOT_MCP_URL=http://host.docker.internal:3780/mcp/bot` を設定する。
   ただし gateway は非 loopback からの呼び出しを拒否する実装なので、この経路で通るかは未確認。通らない場合、Bot のチャット・メモリ・Routine は使えるが、Vault と Projects のツールは使えない。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
-- 実機（`threebot` の導入、`mise run threebot:up`、sbx 側 T3 への接続）は、この作業環境では未確認。
+- 実機（`threebot` の導入、`mise run t3bot:up`、sbx 側 T3 への接続）は、この作業環境では未確認。
