@@ -177,8 +177,6 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
 aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
 auto_install = false
-auto_update = true
-auto_update_check_duration = "7d"
 disable_default_registry = true
 disable_update_warning = true
 experimental = true
@@ -186,6 +184,7 @@ gpg_verify = true
 lockfile = true
 minimum_release_age = "7d"
 not_found_system_fallback = false
+self_update.auto = "7d"
 trusted_config_paths = [
     "~/dotfiles",
     "~/.local/share/worktrees",
