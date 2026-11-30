@@ -1,5 +1,5 @@
 ---
-name: security-review
+name: repo-security-review
 description: 指定リポジトリの全体を対象に、構成と信頼境界を整理し、防御目的の静的セキュリティレビューを行う。
 targets:
   - claudecode
