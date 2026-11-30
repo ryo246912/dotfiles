@@ -3,8 +3,8 @@
     git diff origin/main...FETCH_HEAD | python3 split_hunks.py --out hunks.json --index
 
 --index を付けると、hunk ごとに 1 行の一覧（ID・ファイル・行範囲・増減・最初の変更行）を標準出力に出す。
-変更グループへの振り分けは、この一覧を見て行う。hunk の無いファイル（バイナリ・改名だけ・モード変更だけ）も
-1 件の hunk として ID を振る。
+hunk の無いファイル（バイナリ・改名だけ・モード変更だけ）も 1 件の hunk として ID を振る。
+出力は score_hunks.py の候補選びと、pr-brief の差分表に使う。
 """
 
 import argparse

@@ -12,7 +12,7 @@ pr-brief skill の段階 1。軽いモデル（Haiku）で行う前提で、**�
 | ----------------- | -------------------------------------------------------------------------- |
 | `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                               |
 | `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head） |
-| `hunks.json`      | `split_hunks.py` の出力                                                    |
+| `hunks.json`      | pr-code-why の `split_hunks.py` の出力                                     |
 | `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                 |
 | `groups.json`     | 変更グループの下書き（id・title・kind・hunks・prs だけ）                   |
 | `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                        |
@@ -39,7 +39,7 @@ git fetch origin <diff_base>
 git fetch origin pull/<top_pr>/head   # 別々に取る（まとめて取ると FETCH_HEAD の 1 行目が base 側になる）
 git rev-parse FETCH_HEAD              # target.json の top_head_sha と一致すること
 git diff origin/<diff_base>...FETCH_HEAD > <work>/diff.patch
-python3 <skill>/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
+python3 <skill>/../pr-code-why/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
 ```
 
 根拠のリンクがずれないよう、変更前の SHA（merge base）と head の SHA を固定して記録する。
