@@ -80,7 +80,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定で **0.1.10** に固定している。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で同じバージョンに固定し、Renovate で更新する。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
