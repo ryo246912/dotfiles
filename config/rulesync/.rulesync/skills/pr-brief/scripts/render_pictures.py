@@ -37,8 +37,10 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 """
 
 import html
+import re
 
 esc = html.escape
+URL_PATTERN = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]")
 
 FONT = 14
 SMALL = 12
@@ -50,6 +52,14 @@ GAP_Y = 28
 MIN_BOX_W = 108
 SIDE_BY_SIDE_MAX = 960
 STATUSES = ("same", "changed", "added", "removed")
+
+
+def link_urls(text: str) -> str:
+    out, pos = [], 0
+    for m in URL_PATTERN.finditer(text):
+        out += [esc(text[pos : m.start()]), f'<a href="{esc(m.group(0))}">{esc(m.group(0))}</a>']
+        pos = m.end()
+    return "".join(out + [esc(text[pos:])])
 
 
 def text_width(text: str, size: int = FONT) -> float:
@@ -362,8 +372,10 @@ def render_picture(spec: dict, index: int) -> str:
     else:
         raise ValueError(f"絵の type は before_after / layers / flow のどれか: {kind}")
     wide = " wide" if spec.get("wide", wide_default) else ""
-    lead = f'<p class="lead">{esc(spec["lead"])}</p>' if spec.get("lead") else ""
-    caption = f"<figcaption>{esc(spec['caption'])}</figcaption>" if spec.get("caption") else ""
+    lead = f'<p class="lead">{link_urls(spec["lead"])}</p>' if spec.get("lead") else ""
+    caption = (
+        f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
+    )
     return (
         f'<figure class="picture{wide}"><h3>{esc(spec["title"])}</h3>{lead}'
         f"{canvas.svg(width, height, spec['title'])}{caption}</figure>"

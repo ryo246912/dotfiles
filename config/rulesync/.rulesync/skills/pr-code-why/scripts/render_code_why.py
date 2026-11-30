@@ -93,21 +93,29 @@ class CodeWhyError(Exception):
 
 
 def inline(text: str) -> str:
-    """`code` と [文字](URL) だけを HTML にする。"""
+    """`code`・[文字](URL)・裸の URL だけを HTML にする。"""
     parts = re.split(r"(`[^`]+`)", text or "")
     out = []
     for part in parts:
         if part.startswith("`") and part.endswith("`") and len(part) > 1:
             out.append(f"<code>{esc(part[1:-1])}</code>")
         else:
-            out.append(
-                re.sub(
-                    r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-                    r'<a href="\2">\1</a>',
-                    esc(part),
-                )
-            )
+            out.append(link_urls(part))
     return "".join(out)
+
+
+URL_PATTERN = re.compile(
+    r"\[([^\]]+)\]\((https?://[^)\s]+)\)|https?://[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]"
+)
+
+
+def link_urls(text: str) -> str:
+    out, pos = [], 0
+    for m in URL_PATTERN.finditer(text):
+        url = m.group(2) or m.group(0)
+        out += [esc(text[pos : m.start()]), f'<a href="{esc(url)}">{esc(m.group(1) or url)}</a>']
+        pos = m.end()
+    return "".join(out + [esc(text[pos:])])
 
 
 def safe_url(url: str | None) -> str | None:

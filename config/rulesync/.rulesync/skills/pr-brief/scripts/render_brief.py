@@ -119,17 +119,34 @@ esc = html.escape
 
 
 def inline(text: str) -> str:
-    """`code`・**強調**・[文字](URL) だけを HTML にする。"""
+    """`code`・**強調**・[文字](URL)・裸の URL だけを HTML にする。"""
     codes: list[str] = []
 
     def keep(match: re.Match) -> str:  # コードの中は強調・リンクにしないよう、先に取り出しておく
         codes.append(match.group(1))
         return f"\0{len(codes) - 1}\0"
 
-    out = esc(re.sub(r"`([^`]+)`", keep, text.replace("\0", "")))  # 目印に使う NUL は入力から除く
-    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
-    out = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+    def plain(part: str) -> str:
+        return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", esc(part))
+
+    source = text.replace("\0", "")  # 目印に使う NUL は入力から除く
+    out = link_urls(re.sub(r"`([^`]+)`", keep, source), plain)
     return re.sub(r"\0(\d+)\0", lambda m: f"<code>{esc(codes[int(m.group(1))])}</code>", out)
+
+
+URL_PATTERN = re.compile(
+    r"\[([^\]]+)\]\((https?://[^)\s]+)\)|https?://[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]"
+)
+
+
+def link_urls(text: str, plain=esc) -> str:
+    out, pos = [], 0
+    for m in URL_PATTERN.finditer(text):
+        url = m.group(2) or m.group(0)
+        label = plain(m.group(1)) if m.group(2) else esc(url)
+        out += [plain(text[pos : m.start()]), f'<a href="{esc(url)}">{label}</a>']
+        pos = m.end()
+    return "".join(out + [plain(text[pos:])])
 
 
 def blob_link(brief: dict, path: str, lines: str | None, side: str) -> str:
@@ -300,7 +317,11 @@ def page_ref(brief: dict, page_id: str | None, where: str | None = None) -> str:
     parts = []
     if page_id:
         page = pages[page_id]
-        url = f" <code>{esc(page['url'])}</code>" if page.get("url") else ""
+        url = (
+            f" {link(page['url'], '<code>' + esc(page['url']) + '</code>')}"
+            if page.get("url")
+            else ""
+        )
         parts.append(f'<a href="#page-{esc(page_id)}">{esc(page.get("name") or page_id)}</a>{url}')
     if where:
         parts.append(inline(where))

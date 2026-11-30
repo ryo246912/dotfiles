@@ -8,7 +8,15 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from render_code_why import CodeWhyError, build_page, check_out, load, nav_links, render_cards
+from render_code_why import (
+    CodeWhyError,
+    build_page,
+    check_out,
+    inline,
+    load,
+    nav_links,
+    render_cards,
+)
 
 
 def card(**extra):
@@ -28,6 +36,14 @@ def card(**extra):
 
 
 class RenderTest(unittest.TestCase):
+    def test_inline_links_bare_and_markdown_urls(self):
+        out = inline(
+            "経緯は https://example.com/pr/1 と [Issue](https://example.com/i/2)。`https://x.test`"
+        )
+        self.assertIn('<a href="https://example.com/pr/1">https://example.com/pr/1</a> と', out)
+        self.assertIn('<a href="https://example.com/i/2">Issue</a>。', out)
+        self.assertIn("<code>https://x.test</code>", out)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
