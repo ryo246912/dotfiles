@@ -1437,7 +1437,6 @@ dependencies:
   name: security-review
   host: github.com
   resolved_commit: a582c51ee29d0f35e6ac321340796f77d43da733
-  resolved_ref: a582c51ee29d0f35e6ac321340796f77d43da733
   version: unknown
   virtual_path: skills/security-review
   is_virtual: true
