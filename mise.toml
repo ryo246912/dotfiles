@@ -41,8 +41,7 @@ lefthook install
 [[watch_files]]
 patterns = ["lefthook.yml"]
 run = '''
-root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-cd "$root" || exit 0
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 [ -f "${LEFTHOOK_CONFIG:-lefthook.yml}" ] || exit 0
 lefthook install
 '''
