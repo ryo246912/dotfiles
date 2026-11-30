@@ -100,6 +100,57 @@ SH
 }
 
 # ---------------------------------------------------------------------------
+# lefthook-worktree-include
+# ---------------------------------------------------------------------------
+# sandbox 内の git worktree add でも .worktreeinclude のファイルをコピーする。
+# image に COPY せず、マウント済みの dotfiles の実体を
+# ~/.local/bin から参照させる（agent-lessons-context と同じ）。
+# LEFTHOOK_BIN は /etc/sandbox-persistent.sh に書く。agent の Bash ツール（BASH_ENV）・zsh
+# （/etc/zsh/zshenv）・t3-sandbox の起動シェルがここを読むため。image の ENV にしないのは、
+# symlink が無い sandbox で LEFTHOOK_BIN がリンク切れになり、全リポジトリの hook が止まるため。
+# 同じ理由で、存在チェックは書き込み時ではなく source のたびに行う。
+setup_lefthook_worktree_include() {
+    local host_wrapper="${SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE:-}"
+    local link="${HOME}/.local/bin/lefthook-worktree-include"
+    local file=/etc/sandbox-persistent.sh
+    local marker='# dotfiles: lefthook-worktree-include'
+
+    if [ -z "$host_wrapper" ] || [ ! -x "$host_wrapper" ]; then
+        log_skip "lefthook-worktree-include が渡されていないためスキップしました（SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE=${host_wrapper:-未設定}）"
+    elif [ -L "$link" ] && [ "$(readlink "$link")" = "$host_wrapper" ]; then
+        log_skip "lefthook-worktree-include の symlink は既に存在します"
+    elif [ -e "$link" ] && [ ! -L "$link" ]; then
+        log_warn "既存の ${link} があるため lefthook-worktree-include の symlink を張りませんでした"
+    elif mkdir -p "$(dirname "$link")" && ln -sfn "$host_wrapper" "$link"; then
+        log_ok "lefthook-worktree-include を配置しました: ${link} -> ${host_wrapper}"
+    else
+        log_warn "lefthook-worktree-include の symlink に失敗しました"
+    fi
+
+    # symlink を張れなかった sandbox でも、source 時の存在チェックで LEFTHOOK_BIN は設定されない。
+    # -L も見るのは、上で張らなかった既存の通常ファイルを LEFTHOOK_BIN に使わないため
+    if [ -r "$file" ] && grep -qF "$marker" "$file"; then
+        log_skip "LEFTHOOK_BIN の設定は既に ${file} にあります"
+        return 0
+    fi
+    if ! sudo -n true 2>/dev/null; then
+        log_warn "パスワード無しの sudo が使えないため LEFTHOOK_BIN を設定できませんでした"
+        return 1
+    fi
+    if sudo tee -a "$file" >/dev/null <<'SH'; then
+# dotfiles: lefthook-worktree-include
+if [ -L "$HOME/.local/bin/lefthook-worktree-include" ] && [ -x "$HOME/.local/bin/lefthook-worktree-include" ]; then
+    export LEFTHOOK_BIN="${LEFTHOOK_BIN-$HOME/.local/bin/lefthook-worktree-include}"
+fi
+SH
+        log_ok "LEFTHOOK_BIN の設定を ${file} に追加しました"
+        return 0
+    fi
+    log_warn "LEFTHOOK_BIN の設定に失敗しました（${file}）"
+    return 1
+}
+
+# ---------------------------------------------------------------------------
 # crit
 # ---------------------------------------------------------------------------
 # devcontainer では post-start.sh が `docker port` で host port を調べていたが、sandbox では
@@ -117,12 +168,12 @@ EOF
         log_skip "~/.crit.config.json は既に存在します"
     fi
 
-    if [ -n "${SBX_CRIT_HOST_PORT:-}" ]; then
+    if [[ "${SBX_CRIT_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
         printf '%s\n' "$SBX_CRIT_HOST_PORT" >"${HOME}/.crit-host-port"
         log_ok "crit の host port (${SBX_CRIT_HOST_PORT}) を ~/.crit-host-port に記録しました"
     else
         rm -f "${HOME}/.crit-host-port"
-        log_skip "crit の host port が渡されていないため記録をスキップしました"
+        log_skip "crit の有効な host port がないため記録をスキップしました"
     fi
 }
 
@@ -146,70 +197,6 @@ setup_agent_configs() {
     # CLAUDE_CONFIG_DIR はホストのパスを指す（sbx-agent が --env で設定）。
     # そのディレクトリ配下の projects / settings.json などはホストと共有されるため、
     # devcontainer のような account2/work3 への symlink 共有は不要。
-}
-
-# ---------------------------------------------------------------------------
-# lefthook（AI エージェント用の pre-commit lint）
-# ---------------------------------------------------------------------------
-# devcontainer の post-create.sh と同じ判定: multi-worktree の task root は
-# ccmanager 用の synthetic git repository なので、その場合は直下の各リポジトリを対象にする。
-install_lefthook_all() {
-    local template="${HOME}/.config/devcontainer/lefthook.local.yml"
-
-    # 既定では lefthook.local.yml のコピーと hook のインストールを行わない。
-    # 有効にする場合はホストで INSTALL_LOCAL_LEFTHOOK=1 を設定する（sbx-agent が --env で渡す）。
-    if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" != "1" ]; then
-        log_skip "INSTALL_LOCAL_LEFTHOOK が 1 ではないため lefthook.local.yml の配置をスキップしました"
-        return 0
-    fi
-    if ! command -v lefthook >/dev/null 2>&1; then
-        log_skip "lefthook が無いため hook のインストールをスキップしました（template をビルドしてください）"
-        return 0
-    fi
-    if [ ! -f "$template" ]; then
-        log_skip "lefthook.local.yml が無いため hook のインストールをスキップしました"
-        return 0
-    fi
-
-    local workspace_root workspace_branch
-    workspace_root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-    [ -z "$workspace_root" ] && {
-        log_skip "git リポジトリではないため lefthook のインストールをスキップしました"
-        return 0
-    }
-    workspace_branch="$(git -C "$workspace_root" branch --show-current 2>/dev/null || true)"
-
-    local -a repo_roots=()
-    if [[ "$workspace_branch" == multi-worktree-* ]]; then
-        local child_git child_root
-        for child_git in "${PWD}"/*/.git; do
-            [ -e "$child_git" ] || continue
-            child_root="$(dirname "$child_git")"
-            git -C "$child_root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || continue
-            repo_roots+=("$child_root")
-        done
-    else
-        repo_roots+=("$workspace_root")
-    fi
-
-    local repo_root config git_exclude
-    for repo_root in ${repo_roots[@]+"${repo_roots[@]}"}; do
-        config="${repo_root}/lefthook.local.yml"
-        if [ ! -e "$config" ] && ! cp "$template" "$config"; then
-            log_warn "${repo_root} への lefthook.local.yml の配置に失敗しました"
-            continue
-        fi
-        if git_exclude="$(git -C "$repo_root" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null)"; then
-            mkdir -p "$(dirname "$git_exclude")"
-            grep -Fxq "lefthook.local.yml" "$git_exclude" 2>/dev/null \
-                || echo "lefthook.local.yml" >>"$git_exclude"
-        fi
-        if (cd "$repo_root" && LEFTHOOK_CONFIG="$config" lefthook install >/dev/null 2>&1); then
-            log_ok "${repo_root} に Lefthook をインストールしました"
-        else
-            log_warn "${repo_root} への Lefthook のインストールに失敗しました"
-        fi
-    done
 }
 
 # ---------------------------------------------------------------------------
@@ -343,11 +330,11 @@ fi
 
 setup_nvim
 setup_agent_lessons
+setup_lefthook_worktree_include
 setup_no_proxy
 setup_ssh_config
 setup_crit
 setup_agent_configs
-install_lefthook_all
 
 # plannotator のホスト側トンネルは mac-host 経由。スクリプト自体は image に入っている。
 if [ -x "${scripts_dir}/ensure-plannotator-tunnel" ]; then

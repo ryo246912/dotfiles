@@ -18,13 +18,15 @@
 #   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3 など）
 #   --claude-oauth      通常の OAuth 用。ホストの Claude 設定・認証を共有しない
 #   --config-dir DIR   agent の設定ディレクトリ（既定: agent ごとの標準パス）
+#   --writable-dotfiles 検出した dotfiles を読み書き可能で追加マウント
 #   --mount PATH       追加 workspace（複数指定可、`:ro` 接尾辞で read-only）
 #   --branch NAME      branch mode で起動する（auto を渡すと sbx が命名）
 #   --template REF     sandbox template の OCI 参照（既定: sbx-agent:<agent>）
 #   --no-template      template を指定せず sbx の既定 template で起動する
 #   --env-file FILE    環境定義（既定: ~/.config/sbx/sbxenv.yaml）
 #   --env-plan         環境ファイル方式の plan だけ表示する（作成・削除しない）
-#   --env-force        環境ファイルの plan を今回だけ非対話で承認する
+#   --env-force        環境ファイルの plan を非対話で承認する（既定）
+#   --env-confirm      環境ファイルの plan の承認を sbx に任せる
 #   --publish SPEC     ポート公開（host:sandbox、複数指定可）
 #   --skills MODE      共有 skills store の扱い（off|readonly|readwrite、既定: readonly）
 #   --static-mcp NAMES ホストに登録済みの MCP サーバを読み込む（`,` 区切り、複数指定可）
@@ -44,7 +46,6 @@
 #   SBX_AGENT_TEMPLATE  既定で使う sandbox template（未指定なら sbx-agent:<agent>。全 agent に効く）
 #   SBX_AGENT_STATIC_MCP  --static-mcp の既定値（`,` 区切り。未指定なら読み込まない）
 #   SBX_AGENT_SIGNING_KEY  コミット署名に使う SSH 鍵（既定 ~/.ssh/id_ed25519。GitHub に Signing key として登録した鍵）
-#   INSTALL_LOCAL_LEFTHOOK  1 のとき sandbox 作成時に lefthook.local.yml を配置して hook をインストールする（既定: 無効）
 #   CLAUDE_CODE_ENABLE_CFC  明示された値だけ Claude sandbox へ転送（既定値なし）
 #
 # sandbox を作成したときの呼び出しを ${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox 名>.sh に
@@ -101,10 +102,11 @@ SETUP_ONLY=false
 FORCE_NEW=false
 REMOVE_ON_EXIT=false
 MOUNT_CONFIG=true
+WRITABLE_DOTFILES=false
 HOST_BRIDGE=true
 ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sbx/sbxenv.yaml"
 ENV_PLAN=false
-ENV_FORCE=false
+ENV_FORCE=true
 EXTRA_MOUNTS=()
 PUBLISH_PORTS=()
 STATIC_MCP=()
@@ -222,6 +224,7 @@ while [[ $# -gt 0 ]]; do
         --env-file=*) ENV_FILE="${1#*=}" ;;
         --env-plan) ENV_PLAN=true ;;
         --env-force) ENV_FORCE=true ;;
+        --env-confirm) ENV_FORCE=false ;;
         --mount)
             shift && require_value --mount $#
             EXTRA_MOUNTS+=("$1")
@@ -255,6 +258,7 @@ while [[ $# -gt 0 ]]; do
         --rm) REMOVE_ON_EXIT=true ;;
         --new) FORCE_NEW=true ;;
         --setup-only) SETUP_ONLY=true ;;
+        --writable-dotfiles) WRITABLE_DOTFILES=true ;;
         --no-config) MOUNT_CONFIG=false ;;
         --no-host-bridge) HOST_BRIDGE=false ;;
         -h | --help)
@@ -275,7 +279,7 @@ log_info "sbx-agent の準備を開始します"
 
 # sandbox:recreate が作成時と同じ指定で作り直せるよう、解釈した引数を記録用に控えておく
 # （下で既定値が埋まる前の、呼び出し側が明示した値だけにする）。--name / --workspace は
-# 解決後の値を記録時に足す。--new / --rm / --setup-only / --env-plan / --env-force はその回だけの指定なので含めない。
+# 解決後の値を記録時に足す。--new / --rm / --setup-only / --env-plan / --env-force / --env-confirm はその回だけの指定なので含めない。
 REPLAY_ARGS=("$AGENT" --skills "$SKILLS")
 [[ -n "$CONFIG_DIR" ]] && REPLAY_ARGS+=(--config-dir "$CONFIG_DIR")
 [[ -n "$CLAUDE_ACCOUNT" ]] && REPLAY_ARGS+=(--claude-account "$CLAUDE_ACCOUNT")
@@ -290,6 +294,7 @@ for _spec in ${STATIC_MCP[@]+"${STATIC_MCP[@]}"}; do REPLAY_ARGS+=(--static-mcp 
 [[ -n "$CPUS" ]] && REPLAY_ARGS+=(--cpus "$CPUS")
 [[ -n "$MEMORY" ]] && REPLAY_ARGS+=(--memory "$MEMORY")
 [[ "$MOUNT_CONFIG" == false ]] && REPLAY_ARGS+=(--no-config)
+[[ "$WRITABLE_DOTFILES" == true ]] && REPLAY_ARGS+=(--writable-dotfiles)
 [[ "$HOST_BRIDGE" == false ]] && REPLAY_ARGS+=(--no-host-bridge)
 
 # sandbox 内の固定パス・固定ポート
@@ -362,7 +367,17 @@ fi
 case "$AGENT" in
     claude)
         if [[ "$CLAUDE_OAUTH" != true ]]; then
-            : "${CONFIG_DIR:=${HOME}/.claude}"
+            if [[ -z "$CONFIG_DIR" ]]; then
+                case "$CLAUDE_ACCOUNT" in
+                    "" | account1) CONFIG_DIR="${HOME}/.claude" ;;
+                    account2) CONFIG_DIR="${HOME}/.claude-account2" ;;
+                    work3) CONFIG_DIR="${HOME}/.claude-work3" ;;
+                    *)
+                        log_error "このアカウントでは --config-dir を指定してください: $CLAUDE_ACCOUNT"
+                        exit 1
+                        ;;
+                esac
+            fi
             AGENT_CONFIG_ENV="CLAUDE_CONFIG_DIR"
         fi
         ;;
@@ -437,6 +452,15 @@ fi
 # ---------------------------------------------------------------------------
 log_info "ホスト設定と共有 mount を確認します"
 MOUNTS=()
+# 会話ログは選択したホストアカウントの projects に残す。
+CLAUDE_PROJECTS_HOST=""
+if [[ "$AGENT" == claude ]] && ! [[ "$MOUNT_CONFIG" == true && -n "$AGENT_CONFIG_ENV" && -n "$CONFIG_DIR" ]]; then
+    CLAUDE_PROJECTS_HOST="${CONFIG_DIR:-${HOME}/.claude}/projects"
+    if ! mkdir -p "$CLAUDE_PROJECTS_HOST"; then
+        log_error "会話ログの保存先を作成できません: $CLAUDE_PROJECTS_HOST"
+        exit 1
+    fi
+fi
 add_mount() {
     local spec="$1"
     local path="$spec"
@@ -482,11 +506,20 @@ for spec in ${EXTRA_MOUNTS[@]+"${EXTRA_MOUNTS[@]}"}; do
     add_mount "$spec"
 done
 
+writable_dotfiles=""
+if [[ "$WRITABLE_DOTFILES" == true ]]; then
+    dotfiles_repo=$(find_dotfiles_repo) || {
+        log_error "dotfiles が見つかりません。DOTFILES_DIR に checkout のパスを設定してください"
+        exit 1
+    }
+    writable_dotfiles=$(cd "$dotfiles_repo" && pwd -P) || exit 1
+    add_mount "$dotfiles_repo"
+fi
+
 if [[ "$MOUNT_CONFIG" == true ]]; then
     # devcontainer.json の mounts に対応するホスト設定
-    add_mount "${HOME}/.config/git/config:ro"
-    add_mount "${HOME}/.config/git/gitignore:ro"
-    add_mount "${HOME}/.config/git/attributes:ro"
+    # ファイル単位では checkout や設定再生成による inode の置換に追従できない。
+    add_mount "${HOME}/.config/git:ro"
     add_mount "${HOME}/.aws/config:ro"
     add_mount "${HOME}/.agents:ro"
     add_mount "${HOME}/.ssh/known_hosts:ro"
@@ -511,12 +544,12 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     [[ -n "$CONFIG_DIR" ]] && add_mount "$CONFIG_DIR"
     # 上のホスト設定は mise の [dotfiles] が symlink-each で配置しているため、中身は
     # dotfiles リポジトリを指す symlink になっている。リポジトリも同じ絶対パスへ
-    # read-only で渡さないと、sandbox 内では全てリンク切れになる。
-    if dotfiles_repo=$(find_dotfiles_repo); then
+    # 渡さないと sandbox 内ではリンク切れになる。既定では read-only にする。
+    if [[ -n "$writable_dotfiles" ]] || dotfiles_repo=$(find_dotfiles_repo); then
         # 省略するのは workspace がリポジトリ root そのもののときだけ（既に rw でマウント
         # 済み）。サブディレクトリを workspace にした場合は root が見えないため、
         # ~/.config 配下の symlink を解決するにはリポジトリの追加マウントが必要になる。
-        if [[ "$WORKSPACE" != "$dotfiles_repo" ]]; then
+        if [[ "$WORKSPACE" != "$dotfiles_repo" && "$(cd "$dotfiles_repo" && pwd -P)" != "$writable_dotfiles" ]]; then
             add_mount "${dotfiles_repo}:ro"
         fi
     else
@@ -531,9 +564,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # skills などがリンク切れで見つからなくなる。devcontainer と同じく書き込み可で渡す。
     # 対象は claude-share-config が共有する entry に限る（任意の symlink を辿ると、認証情報など
     # 意図しないホストのファイルを書き込み可で sandbox に渡しかねないため）。
-    # 最終的に dotfiles リポジトリ内を指すディレクトリは read-only にする。書き込み可で渡すと、
-    # 上の `${dotfiles_repo}:ro` より子のマウントが優先され、sandbox からホストの dotfiles を
-    # 書き換えられてしまう。
+    # dotfiles 内を指す子マウントは、親と同じ書き込みポリシーにする。
     if [[ -n "$CONFIG_DIR" && -d "$CONFIG_DIR" ]]; then
         config_dir_real=$(cd "$CONFIG_DIR" && pwd -P)
         dotfiles_repo_real=""
@@ -564,7 +595,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
             # （~/.claude/settings.json など）は "exists but is not a directory" で作成ごと失敗する。
             # ファイル（settings.json）はリンク先のあるディレクトリ（~/.claude）を read-only で
             # 足して、symlink の連鎖ごと sandbox 内で解決させる。dotfiles リポジトリ内なら
-            # 上の `${dotfiles_repo}:ro` で既に解決するので足さない。
+            # 上の dotfiles マウントで既に解決するので足さない。
             if [[ ! -d "$target" ]]; then
                 [[ -n "$dotfiles_repo_real" && ("$target_parent" == "$dotfiles_repo_real" || "$target_parent" == "$dotfiles_repo_real"/*) ]] \
                     || add_mount "${target_parent}:ro"
@@ -573,7 +604,8 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
 
             # symlink の連鎖を辿りきった実体の場所で read-only にするか決める
             final=$(cd "$target" 2>/dev/null && pwd -P) || continue
-            if [[ -n "$dotfiles_repo_real" && ("$final" == "$dotfiles_repo_real" || "$final" == "$dotfiles_repo_real"/*) ]]; then
+            if [[ -n "$dotfiles_repo_real" && "$dotfiles_repo_real" != "$writable_dotfiles" &&
+                  ("$final" == "$dotfiles_repo_real" || "$final" == "$dotfiles_repo_real"/*) ]]; then
                 add_mount "${target}:ro"
             else
                 add_mount "$target"
@@ -614,11 +646,26 @@ fi
 # workspace が linked worktree の場合、.git file は common git dir を絶対パスで参照する。
 # sbx はホストと同じ絶対パスにマウントするため、これも渡さないと sandbox 内で git が壊れる
 # （公式ドキュメントの "Host worktree" の制限を回避する方法。docs/docker-sandboxes.md 参照）。
-if grep -q '^gitdir: [^/]' "${WORKSPACE}/.git" 2>/dev/null; then
-    log_warn "workspace が relative-paths 形式の worktree のため、sandbox 内で git が使えません"
-elif common_git_dir=$(git -C "$WORKSPACE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
-    [[ "$common_git_dir" != "${WORKSPACE}/.git" ]] && add_mount "$common_git_dir"
+mount_worktree_git_dir() {
+    local workspace="$1" suffix="${2:-}" common_git_dir workspace_git_dir
+    if grep -q '^gitdir: [^/]' "${workspace}/.git" 2>/dev/null; then
+        log_warn "$workspace が relative-paths 形式の worktree のため、sandbox 内で git が使えません"
+    elif common_git_dir=$(git -C "$workspace" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+        if [[ "$common_git_dir" != "${workspace}/.git" ]]; then
+            if [[ "$suffix" == :ro ]]; then
+                workspace_git_dir=$(git -C "$WORKSPACE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || workspace_git_dir=""
+                [[ "$common_git_dir" != "$workspace_git_dir" ]] || return 0
+            fi
+            add_mount "${common_git_dir}${suffix}"
+        fi
+    fi
+}
+if [[ -n "$writable_dotfiles" ]]; then
+    mount_worktree_git_dir "$writable_dotfiles"
+elif [[ -n "${dotfiles_repo:-}" && "$WORKSPACE" != "$dotfiles_repo" ]]; then
+    mount_worktree_git_dir "$dotfiles_repo" :ro
 fi
+mount_worktree_git_dir "$WORKSPACE"
 
 # ---------------------------------------------------------------------------
 # sandbox の環境変数
@@ -645,8 +692,6 @@ if [[ "$AGENT" == claude && -n "${CLAUDE_CODE_ENABLE_CFC+x}" ]]; then
     # 明示された値だけ sandbox の環境へ渡し、daemon / worker にも継承させる。
     add_env CLAUDE_CODE_ENABLE_CFC "$CLAUDE_CODE_ENABLE_CFC"
 fi
-# lefthook.local.yml の配置は既定で無効。ホストで INSTALL_LOCAL_LEFTHOOK=1 のときだけ有効にする
-add_env INSTALL_LOCAL_LEFTHOOK "${INSTALL_LOCAL_LEFTHOOK:-0}"
 # workspace の mise 設定を信頼し、非対話実行で trust prompt が出ないようにする
 add_env MISE_TRUSTED_CONFIG_PATHS "/mise:$WORKSPACE"
 if [[ "$HOST_BRIDGE" == true ]]; then
@@ -675,6 +720,10 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # dotfiles リポジトリにある実体を sandbox 内の ~/.local/bin から参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-context" ]] \
         && add_env SBX_HOST_AGENT_LESSONS_CONTEXT "${dotfiles_repo}/local/bin/agent-lessons-context"
+    # worktree 作成時の .worktreeinclude コピーも同じ理由で
+    # dotfiles の実体を参照させる
+    [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/lefthook-worktree-include" ]] \
+        && add_env SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE "${dotfiles_repo}/local/bin/lefthook-worktree-include"
 fi
 
 # 設定ディレクトリをマウントしていない場合は env を設定しない。
@@ -793,7 +842,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
             grep -qxF "$signer_line" "$allowed_signers" || printf '%s\n' "$signer_line" >>"$allowed_signers"
         fi
         if [[ -s "$allowed_signers" ]]; then
-            add_mount "${allowed_signers}:ro"
+            add_mount "${HOME}/.config/git:ro"
             add_git_config gpg.ssh.allowedSignersFile "$allowed_signers"
         fi
     else
@@ -831,10 +880,14 @@ sandbox_exists() {
 # 既存 sandbox に対しては無視されるため、sbx ports を使う）
 republish_ports() {
     [[ "$HOST_BRIDGE" != true ]] && return 0
-    local port
+    local port host_port
     for port in "$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT"; do
-        [[ -n "$(sandbox_host_port "$port")" ]] && continue
-        sbx ports "$SANDBOX_NAME" --publish "$port" >/dev/null 2>&1 || true
+        if host_port=$(sandbox_host_port "$port") && [[ -n "$host_port" ]]; then
+            continue
+        fi
+        # host port を省略すると、sbx が loopback に空きポートを割り当てる。
+        sbx ports "$SANDBOX_NAME" --publish "$port" >/dev/null \
+            || log_warn "sandbox port $port の再公開に失敗しました: $SANDBOX_NAME"
     done
 }
 
@@ -847,31 +900,47 @@ load_static_mcp() {
     done
 }
 
-# sandbox 内の指定ポートに割り当てられた host port を調べる
+# sbx ports --json の安定したフィールドから割り当て済み TCP host port を調べる。
+# 未公開の host_port (null / 0 / "-") と UDP を除外する。
 sandbox_host_port() {
     local sandbox_port="$1"
-    sbx ports "$SANDBOX_NAME" 2>/dev/null \
-        | awk -v p="$sandbox_port" 'NR > 1 && $3 == p { print $2; exit }'
+    sbx ports "$SANDBOX_NAME" --json 2>/dev/null \
+        | jq -r --argjson p "$sandbox_port" '
+            .[]
+            | select((.sandbox_port | tonumber?) == $p)
+            | select((.protocol | ascii_downcase | test("^tcp(4|6)?$")))
+            | (.host_port | tonumber?) as $port
+            | select($port != null and $port > 0 and $port <= 65535)
+            | $port
+        ' | head -n 1
 }
 
 # アタッチ時の port / mount 復旧も必要なので、作成時 lifecycle だけに任せず毎回実行する
 # （sbx exec -d は 0.45.0 で非対応になったので前景で実行する）
 #
 # --no-host-bridge でもスキップしない。初期化スクリプトの中身は nvim 設定の共有・生成物の
-# 分離・lefthook といったホスト連携と無関係な処理も含んでおり、mac-host 関連は
+# 分離といったホスト連携と無関係な処理も含んでおり、mac-host 関連は
 # SBX_HOST_SSH_KEY が無ければスクリプト側で自動的にスキップされる。
 run_post_create() {
-    local -a env_args=()
-    local crit_host_port
+    local crit_host_port="" attempt
     if [[ "$HOST_BRIDGE" == true ]]; then
-        crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT")
-        [[ -n "$crit_host_port" ]] && env_args+=(--env "SBX_CRIT_HOST_PORT=${crit_host_port}")
+        # env create または republish_ports の公開結果が反映されるまで短時間待つ。
+        for attempt in 1 2 3 4 5; do
+            if crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") && [[ -n "$crit_host_port" ]]; then
+                break
+            fi
+            crit_host_port=""
+            [[ "$attempt" -eq 5 ]] || sleep 1
+        done
+        if [[ -z "$crit_host_port" ]]; then
+            log_warn "crit の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
+        fi
     fi
 
     log_info "sandbox の初期化を実行します"
     # `if ! cmd; then` の中で $? を読むと `! cmd` の結果（常に 0）になるため、先に保存する
     local rc=0
-    sbx exec ${env_args[@]+"${env_args[@]}"} "$SANDBOX_NAME" \
+    sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" "$SANDBOX_NAME" \
         bash -lc "[ -x '$SANDBOX_POST_CREATE' ] || exit 97; '$SANDBOX_POST_CREATE'" || rc=$?
     if [[ $rc -ne 0 ]]; then
         if [[ $rc -eq 97 ]]; then
@@ -886,7 +955,7 @@ run_post_create() {
 # 作成したときの呼び出しを、そのまま実行できる bash スクリプトとして記録する。
 # 追加の引数（"$@"）は agent 引数の `--` より前に入るので、--new --setup-only を後から足せる。
 # 記録に失敗しても sandbox 自体は使えるため warning 止まりにする。
-readonly REPLAY_ENV_VARS=(SBX_AGENT_MOUNTS SBX_AGENT_TEMPLATE SBX_AGENT_STATIC_MCP SBX_AGENT_SIGNING_KEY INSTALL_LOCAL_LEFTHOOK)
+readonly REPLAY_ENV_VARS=(SBX_AGENT_MOUNTS SBX_AGENT_TEMPLATE SBX_AGENT_STATIC_MCP SBX_AGENT_SIGNING_KEY SBX_AGENT_HOST_PROFILE)
 record_invocation() {
     local dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sbx-agent" file var
     file="${dir}/${SANDBOX_NAME}.sh"
@@ -968,6 +1037,9 @@ prepare_env_files() {
     mkdir -p "$state_dir" || exit 1
     state_dir=$(cd "$state_dir" && pwd -P)
     assert_env_path_unmounted "$state_dir"
+    if [[ -n "${SBX_AGENT_HOST_PROFILE:-}" ]]; then
+        assert_env_path_unmounted "$SBX_AGENT_HOST_PROFILE"
+    fi
     # mise の symlink-each で配った標準設定は dotfiles 自身を指す。
     # dotfiles を workspace にしても使えるよう、相対 kit 参照を保ってホスト専用の
     # snapshot に展開する。任意の --env-file は参照先の構成を推測せず、そのまま検証する。
@@ -990,7 +1062,7 @@ prepare_env_files() {
     assert_env_path_unmounted "$ENV_FILE"
     [[ -z "$SUBSCRIPTION_KIT" ]] || assert_env_path_unmounted "$SUBSCRIPTION_KIT"
     ENV_OVERLAY="$state_dir/runtime.yaml"
-    local env_json='{}' mounts_json='[]' ports_json='[]' options_json
+    local env_json='{}' mounts_json='[]' ports_json='[]' options_json target
     local i=0
     while [[ $i -lt ${#ENV_ARGS[@]} ]]; do
         item="${ENV_ARGS[i + 1]}"
@@ -1001,8 +1073,30 @@ prepare_env_files() {
     done
     for spec in ${MOUNTS[@]+"${MOUNTS[@]}"}; do
         path="${spec%:ro}"
-        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$path" --argjson ro "$([[ "$spec" == *:ro ]] && echo true || echo false)" '$m + [{path:$p,readOnly:$ro}]') || exit 1
+        target=""
+        if [[ -n "$writable_dotfiles" && "$path" == "$dotfiles_repo" && "$path" != "$writable_dotfiles" ]]; then
+            target="$path"
+            path="$writable_dotfiles"
+        fi
+        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$path" --arg t "$target" --argjson ro "$([[ "$spec" == *:ro ]] && echo true || echo false)" '$m + [{path:$p,readOnly:$ro} + (if $t=="" then {} else {target:$t} end)]') || exit 1
     done
+    if [[ -n "$CLAUDE_PROJECTS_HOST" ]]; then
+        # 別 target の rw mount で、明示された read-only mount を迂回しない。
+        if ! python3 - "$CLAUDE_PROJECTS_HOST" ${MOUNTS[@]+"${MOUNTS[@]}"} <<'PYPROJECTS'
+import os, sys
+projects = os.path.realpath(sys.argv[1])
+for spec in sys.argv[2:]:
+    if not spec.endswith(":ro"):
+        continue
+    readonly = os.path.realpath(spec[:-3])
+    if os.path.commonpath([projects, readonly]) in (projects, readonly):
+        sys.exit("projects の永続化と read-only mount が競合します: " + spec)
+PYPROJECTS
+        then
+            exit 1
+        fi
+        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$CLAUDE_PROJECTS_HOST" '$m + [{path:$p,target:"/home/agent/.claude/projects",readOnly:false}]') || exit 1
+    fi
     if [[ "$HOST_BRIDGE" == true ]]; then
         PUBLISH_PORTS+=("$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT")
     fi
@@ -1138,7 +1232,6 @@ if [[ "$FORCE_NEW" == true ]] || ! sandbox_exists; then
 else
     [[ -n "$CLAUDE_ACCOUNT" ]] && register_subscription_secret
     log_info "既存の sandbox を再利用します: $SANDBOX_NAME"
-    republish_ports
     load_static_mcp
 fi
 
@@ -1149,6 +1242,7 @@ fi
 
 # 初期化は作成時だけでなくアタッチごとに実行する。bind mount による生成物の分離と
 # 公開ポートは sandbox の停止で失われるため、毎回張り直す必要がある（全処理は冪等）。
+republish_ports
 run_post_create
 
 # ブラウザーログインは新規作成時だけ試し、失敗しても sandbox の利用を続ける。
