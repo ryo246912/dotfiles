@@ -933,6 +933,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
 3. `mise run threebot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
    sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
+   すでに起動済みのサービスは、macOS では `up` で再起動されるが、Linux では再起動されない（`systemctl --user enable --now` は動いている unit を再起動しない）。接続先やトークンを変えたあとは、続けて `mise run threebot:service -- restart` を実行する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
 
@@ -1058,7 +1059,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
   すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run threebot:service -- restart` する。
-  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`threebot:up` を実行し直す（トークンは sbx ごとの鍵で検証される）。
+  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`threebot:up` を実行し直し、続けて `mise run threebot:service -- restart` を実行する（トークンは sbx ごとの鍵で検証される。Linux では `up` だけでは起動済みのサービスが再起動されない）。
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
@@ -1070,6 +1071,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --sbx oauth
   ```
 
+  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `... mise run t3:setup -- --repo --sbx oauth` にする。`--repo` が無いと共有 sandbox に mount され、専用環境の Bot からは `~/.threebot/bots` が見えない（実機では未確認）。
   この環境変数は、同じ `t3:setup` の実行で作る**すべての sandbox** に効き、mount は**書き込み可能**になる。
   Bot のデータが他のアカウントの sandbox に渡らないよう、`--sbx` で Bot を動かすアカウントだけを指定して実行する。
 
