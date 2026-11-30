@@ -1,39 +1,37 @@
 (() => {
-  const draw = async (card) => {
-    const pending = [...card.querySelectorAll("pre.cw-mermaid:not([data-processed])")];
-    if (!pending.length || !window.mermaid) return;
-    await window.mermaid.run({ nodes: pending });
+  const reveal = (element) => {
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      if (node.tagName === "DETAILS") node.open = true;
+    }
   };
   const show = (button) => {
-    const card = button.closest("details.cw-card");
-    for (const panel of card.querySelectorAll(".cw-panel")) panel.hidden = panel.id !== button.dataset.reason;
-    for (const line of card.querySelectorAll(".cw-line")) {
-      line.classList.toggle("cw-active", line.querySelector(".cw-ln")?.dataset.reason === button.dataset.reason);
-    }
-    const hint = card.querySelector(".cw-hint");
-    if (hint) hint.hidden = true;
+    const row = document.getElementById(button.dataset.reason);
+    if (!row) return;
+    for (const active of document.querySelectorAll(".cw-table tr.cw-active")) active.classList.remove("cw-active");
+    reveal(row);
+    row.classList.add("cw-active");
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
   };
   const init = () => {
-    for (const card of document.querySelectorAll("details.cw-card")) {
-      card.addEventListener("toggle", () => card.open && draw(card));
-      for (const button of card.querySelectorAll(".cw-ln[data-reason]")) {
-        button.addEventListener("click", () => show(button));
-      }
+    for (const button of document.querySelectorAll(".cw-ln[data-reason]")) {
+      button.addEventListener("click", () => show(button));
+    }
+    for (const button of document.querySelectorAll(".cw-open-all")) {
+      button.addEventListener("click", () => {
+        const all = [...document.querySelectorAll("details.cw-explain")];
+        const open = all.some((details) => !details.open);
+        for (const details of all) details.open = open;
+        button.textContent = open ? "すべての解説を閉じる" : "すべての解説を開く";
+      });
     }
     const open = () => {
       const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      const card = target?.closest?.("details.cw-card");
-      if (card) {
-        card.open = true;
-        card.scrollIntoView();
-      }
+      if (!target) return;
+      reveal(target);
+      target.scrollIntoView();
     };
     addEventListener("hashchange", open);
     open();
-    // mermaid は module で後から読まれるため、読み終わった時点で開いているカードの図を描く
-    document.addEventListener("mermaid:ready", () => {
-      for (const card of document.querySelectorAll("details.cw-card[open]")) draw(card);
-    });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

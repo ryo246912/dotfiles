@@ -14,13 +14,12 @@ from render_code_why import CodeWhyError, build_page, check_out, load, nav_links
 def card(**extra):
     base = {
         "id": "c1",
-        "title": "共有の Promise",
-        "summary": "同時の呼び出しを 1 本にまとめる",
+        "title": "`share`: 共有の Promise",
         "kinds": ["A"],
         "location": {"path": "a.ts", "lines": [1, 3]},
-        "problem": {"premise": "2 つの 401 が同時に来る", "if_absent": "発行が 2 回走る"},
+        "explain": ["2 つの 401 が同時に来る", "- 発行が 2 回走る"],
         "reasons": [
-            {"id": "r1", "lines": [2, 2], "code": "count -= 1", "breaks": "止まったままになる"}
+            {"id": "r1", "lines": [2, 2], "code": "count -= 1", "why": "止まったままになる"}
         ],
         "verdict": "best",
         "verdict_reason": "代替案はどれも劣る",
@@ -45,6 +44,7 @@ class RenderTest(unittest.TestCase):
             "repo_root": str(self.root),
             "target": {"kind": "path", "label": "a.ts"},
             "verify": "run",
+            "overview": "このファイルは 1 つの部品でできています。",
             "cards": cards,
         }
         (self.work / "code-why.json").write_text(json.dumps(data), encoding="utf-8")
@@ -72,6 +72,44 @@ class RenderTest(unittest.TestCase):
         self.assertIn("失敗 1 件", html)
         self.assertIn('data-reason="cw-c1-r1"', html)
         self.assertIn("&lt;b&gt;", html)
+        self.assertIn('<tr id="cw-c1-r1">', html)
+
+    def test_code_stays_visible_and_only_explanation_folds(self):
+        self.write([card(notes=[{"line": 2, "text": "ここで減らす"}])])
+        html = render_cards(load(self.work))
+        explain = html.index('<details class="cw-explain">')
+        self.assertLess(html.index('<div class="cw-code">'), explain)
+        self.assertIn("// ここで減らす", html)
+        self.assertLess(explain, html.index("<ul><li>発行が 2 回走る</li></ul>"))
+
+    def test_parts_premise_timeline_and_flow(self):
+        part = {
+            "title": "`count`: 件数で持つ",
+            "code": [[1, 1], [3, 3]],
+            "timeline": {"steps": ["ログアウトする", "← 残る"]},
+            "reasons": [{"id": "r2", "lines": [3, 3], "code": "<b>", "why": "x"}],
+        }
+        self.write([card(parts=[part])])
+        data = json.loads((self.work / "code-why.json").read_text(encoding="utf-8"))
+        data["premise"] = {"title": "なぜ要るか", "points": ["Cookie が消える"]}
+        data["flow"] = {"title": "全体の流れ", "tree": "a\n└─ b", "notes": ["分ける理由"]}
+        (self.work / "code-why.json").write_text(json.dumps(data), encoding="utf-8")
+        data = load(self.work)
+        html = render_cards(data)
+        self.assertIn("1-a. <code>count</code>: 件数で持つ", html)
+        self.assertIn("cw-gap", html)
+        self.assertIn("①</span>ログアウトする", html)
+        self.assertIn("前提: なぜ要るか", html)
+        self.assertIn('<pre class="cw-tree">a\n└─ b</pre>', html)
+        self.assertEqual(
+            [anchor for anchor, _ in nav_links(data)], ["cw-premise", "cw-c1", "cw-flow"]
+        )
+
+    def test_reason_ids_are_unique_across_parts(self):
+        part = {"title": "p", "reasons": [card()["reasons"][0]]}
+        self.write([card(parts=[part])])
+        with self.assertRaises(CodeWhyError):
+            load(self.work)
 
     def test_survived_mutation_requires_survivor(self):
         self.write([card()], self.result("survived", 0))
@@ -114,11 +152,11 @@ class RenderTest(unittest.TestCase):
         data = load(self.work)
         page = build_page(data, None, "2026-11-30 10:00")
         self.assertIn('href="#cw-c1"', page)
-        self.assertIn("cw-card", page)
+        self.assertIn("cw-explain", page)
         self.assertIn("修正の上塗り", page)
         self.assertNotIn("javascript:", page)
         self.assertNotIn("{{", page)
-        self.assertEqual(nav_links(data), [("cw-c1", "1. 共有の Promise（最善）")])
+        self.assertEqual(nav_links(data), [("cw-c1", "1. share: 共有の Promise（最善）")])
 
     def test_refuses_tracked_or_symlink_output(self):
         repo = self.root / "repo"

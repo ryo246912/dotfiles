@@ -12,13 +12,10 @@ from render_brief import build
 CARD = {
     "id": "c1",
     "title": "共有の Promise",
-    "summary": "同時の呼び出しを 1 本にまとめる",
     "kinds": ["A"],
     "location": {"path": "a.ts", "lines": [1, 2]},
-    "problem": {"premise": "2 つの 401 が同時に来る", "if_absent": "発行が 2 回走る"},
-    "reasons": [
-        {"id": "r1", "lines": [2, 2], "code": "count -= 1", "breaks": "止まったままになる"}
-    ],
+    "explain": ["2 つの 401 が同時に来ると、発行が 2 回走る"],
+    "reasons": [{"id": "r1", "lines": [2, 2], "code": "count -= 1", "why": "止まったままになる"}],
     "verdict": "best",
     "verdict_reason": "代替案はどれも劣る",
 }
@@ -43,6 +40,7 @@ class CodeWhySectionTest(unittest.TestCase):
                     "title": "t",
                     "repo_root": str(self.work),
                     "target": {"kind": "pr", "label": "#1"},
+                    "overview": "1 つの部品でできています。",
                     "cards": cards,
                 }
             ),
@@ -58,6 +56,7 @@ class CodeWhySectionTest(unittest.TestCase):
         self.assertLess(page.index('id="code-why"'), page.index('id="focus"'))
         self.assertIn('href="#cw-c1"', page)
         self.assertIn("cw-card", page)
+        self.assertIn("1 つの部品でできています。", page)
         self.assertNotIn("{{extras}}", page)
 
     def test_invalid_cards_are_errors(self):

@@ -233,10 +233,7 @@
       const dark =
         document.documentElement.dataset.theme === "dark" ||
         (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-      mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "default" });
-      window.mermaid = mermaid;
-      if (document.querySelector("pre.mermaid")) await mermaid.run({ querySelector: "pre.mermaid" });
-      document.dispatchEvent(new Event("mermaid:ready"));
+      mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
     </script>
   </body>
 </html>
