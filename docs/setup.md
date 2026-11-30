@@ -553,7 +553,7 @@
   - [ ] 指紋認証
     - [ ] 「TouchIDとパスワード」→指紋追加
   - [ ] Dock
-    - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.macos.dock]` で管理している
+    - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.settings.macos.dock]` で管理している
     - [ ] 適用して Dock を再起動する
 
       ```sh

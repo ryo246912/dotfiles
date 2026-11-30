@@ -16,7 +16,7 @@
 3. `[bootstrap.repos]` — リポジトリの clone/更新
 4. `[dotfiles]` — dotfile 配置
 5. `[bootstrap.mise_shell_activate]` — シェル activation
-6. `[bootstrap.macos.defaults]`（および friendly section の `[bootstrap.macos.finder]` 等）— macOS defaults
+6. `[bootstrap.settings.macos.defaults]`（および friendly section の `[bootstrap.settings.macos.finder]` 等）— macOS defaults
 7. `[bootstrap.macos.launchd.agents]` — macOS LaunchAgent
 8. `[bootstrap.linux.systemd.units]` — Linux systemd user unit
 9. `[bootstrap.user]` — ログインシェル（`chsh`）
@@ -98,40 +98,46 @@ mise bootstrap macos defaults apply
 mise bootstrap macos defaults apply --dry-run
 ```
 
-### `[bootstrap.macos.*]` の書き方
+### `[bootstrap.settings.macos.*]` の書き方
 
-`[bootstrap.macos.dock]` / `[bootstrap.macos.finder]` / `[bootstrap.macos.keyboard]` /
-`[bootstrap.macos.trackpad]` は主要な設定を分かりやすいキー名で書ける friendly section。
-それ以外は `[bootstrap.macos.defaults]` にドメイン単位の raw key-value を書く
+mise 2026.11.8 で macOS の設定テーブルは `[bootstrap.macos.*]` から
+`[bootstrap.settings.macos.*]` へ移った（旧表記は 2027.5.0 から警告対象）。
+新表記は 2026.11.8 より古い mise では無視されるが、`min_version` で 2026.11.14 以上を要求しているため旧表記は残さない。
+`[bootstrap.macos.launchd.agents]` だけは移動していない。
+
+`[bootstrap.settings.macos.dock]` / `[bootstrap.settings.macos.finder]` /
+`[bootstrap.settings.macos.keyboard]` / `[bootstrap.settings.macos.trackpad]` は
+主要な設定を分かりやすいキー名で書ける friendly section。
+それ以外は `[bootstrap.settings.macos.defaults]` にドメイン単位の raw key-value を書く
 （値の TOML 型がそのまま `defaults write` の型 `-bool`/`-int`/`-float`/`-string` に対応）。
 
 ```toml
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 show_pathbar = true
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 key_repeat = 2
 initial_key_repeat = 15
 
-[bootstrap.macos.defaults]
+[bootstrap.settings.macos.defaults]
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }
 "NSGlobalDomain" = { "com.apple.swipescrolldirection" = false }
 ```
 
 `defaults -currentHost` 相当のホスト固有設定は、
-`[[bootstrap.macos.defaults_entries]]` に `host = "current"` を指定する。
+`[[bootstrap.settings.macos.defaults_entries]]` に `host = "current"` を指定する。
 メニューバーの余白は `config/mise/config.toml`（配置先:
 `~/.config/mise/config.toml`）で次のように管理している。
 
 ```toml
-[[bootstrap.macos.defaults_entries]]
+[[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
 host = "current"
 key = "NSStatusItemSelectionPadding"
 value = 6
 
-[[bootstrap.macos.defaults_entries]]
+[[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
 host = "current"
 key = "NSStatusItemSpacing"
@@ -145,9 +151,11 @@ value = 10
 **制約**（このリポジトリで実際に踏んだもの）:
 
 - 値は bool/int/float/string のみ。array/dict（キーボードショートカットの割り当てなど）は非対応。
-- macOS の「ログイン項目」に相当する設定はない。`[bootstrap.macos.launchd.agents]` は
-  実行ファイル起動用の LaunchAgent 定義で、`.app` バンドルを「ログイン項目」として登録する
-  ものではない（システム設定の「ログイン項目」一覧にも出てこない）。
+- `[bootstrap.macos.launchd.agents]` は実行ファイル起動用の LaunchAgent 定義で、
+  `.app` バンドルを「ログイン項目」として登録するものではない（システム設定の「ログイン項目」一覧にも出てこない）。
+  mise 2026.10.9 で `[bootstrap.settings.macos.login_items]` が追加されたが、
+  Docker.app は macOS defaults の適用より後に走るカスタム bootstrap task（`brew install --cask docker-desktop`）で入るため、
+  初回 bootstrap での挙動が未検証であり、`bootstrap:mac-defaults` タスクの osascript のまま残している。
 
 ## 既に brew で導入済みの状態からのマイグレーション手順
 
