@@ -8,6 +8,9 @@ B のカードで書き換え案（`rewrite`）を出したなら、その案で
 
 ## 1. テストの走らせ方を決める
 
+- `mutate.py` は作業ツリーのファイルを写すため、`<repo>` の `git rev-parse HEAD` が `shas.json` の `head_sha` と違う、または
+  `git status --porcelain -- <対象のファイル>` に対象のファイルが出るときは走らせない（`dirty` で作業ツリーを解説するときを除く）。
+  各行を未検証にし、`verify_note` に HEAD と `head_sha` の違いを書く。checkout を切り替えて合わせることもしない
 - 対象のファイルを import しているテストを探す（`git grep -n -l -e '<ファイル名から拡張子を除いたもの>' -- '*test*'`）。
   見つからなければ、そのカードの各行は未検証にし、`verify_note` に「テストが無い」と探したコマンドを書く
 - パッケージのテストの走らせ方を、近い `package.json` の `scripts.test`・`pyproject.toml`・`pytest.ini` から読む。対象のテストファイル
