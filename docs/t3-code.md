@@ -1032,7 +1032,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   sbx 側で発行するには、`t3:cli` で対象の sandbox の T3 に `auth session issue` を渡す（`--sbx` は `oauth` などアカウント名）。
   `t3:cli` は先頭に `Sandbox: ... / Command: ...` の行を出すため、トークンは最後の行だけを保存する。
   起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
-  ここの手順は共有環境が対象。専用環境（`--repo`）を使う場合は、対象リポジトリ内で `t3:cli -- --repo --sbx oauth auth session issue ...` と `t3:setup -- --repo --sbx oauth` を使う（実機では未確認）。
+  ここの手順は共有環境が対象。専用環境（`--repo`）を使う場合は、対象リポジトリ内で `mise run t3:cli -- --repo --sbx oauth auth session issue ...` と `mise run t3:setup -- --repo --sbx oauth` を使う（実機では未確認）。
 
   ```sh
   set -o pipefail
