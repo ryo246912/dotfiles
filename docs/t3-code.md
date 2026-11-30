@@ -932,6 +932,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 1. T3 Code を起動し、プロバイダーにサインインしておく。
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
 3. `mise run threebot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
+   sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
 
@@ -1031,16 +1032,18 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   sbx 側で発行するには、`t3:cli` で対象の sandbox の T3 に `auth session issue` を渡す（`--sbx` は `oauth` などアカウント名）。
   `t3:cli` は先頭に `Sandbox: ... / Command: ...` の行を出すため、トークンは最後の行だけを保存する。
   起動（`threebot:up`）は mount のあとに、上の使い方の手順で行う。
+  ここの手順は共有環境が対象。専用環境（`--repo`）を使う場合は、対象リポジトリ内で `t3:cli -- --repo --sbx oauth auth session issue ...` と `t3:setup -- --repo --sbx oauth` を使う（実機では未確認）。
 
   ```sh
   set -o pipefail
   umask 077
   mkdir -p ~/.threebot
   token="$(mise run t3:cli -- --sbx oauth auth session issue --ttl 365d --label threebot --token-only | tail -n 1)" \
-    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token
+    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token \
+    || { echo "トークンの発行に失敗しました。t3-token は更新されていません" >&2; false; }
   ```
 
-  発行に失敗したときはファイルを作らない。成功したかは `test -s ~/.threebot/t3-token` で確認する。
+  発行に失敗したときは、メッセージを出して既存の `t3-token` には触れない。古いトークンが残ったままなので、メッセージが出たら起動（`threebot:up`）に進まない。
 
   ホストの `t3` からも発行できる。`T3CODE_HOME` を sbx の保存先に向けると、sbx と同じ鍵で署名されるため、既定の `~/.t3` で発行した場合とは違って通る。`<プロファイル>` は `ls "${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/"` で確認する（`t3-sandbox` は `XDG_DATA_HOME` を使う）。
 
@@ -1049,11 +1052,13 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   mkdir -p ~/.threebot
   token="$(T3CODE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/<プロファイル>/t3" \
     t3 auth session issue --ttl 365d --label threebot --token-only)" \
-    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token
+    && [ -n "$token" ] && printf '%s\n' "$token" > ~/.threebot/t3-token \
+    || { echo "トークンの発行に失敗しました。t3-token は更新されていません" >&2; false; }
   ```
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
   すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run threebot:service -- restart` する。
+  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`threebot:up` を実行し直す（トークンは sbx ごとの鍵で検証される）。
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
