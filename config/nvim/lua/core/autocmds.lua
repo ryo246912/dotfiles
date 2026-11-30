@@ -165,3 +165,19 @@ vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufRead' }, {
     vim.bo[args.buf].filetype = inner and (inner .. '.tera') or 'tera'
   end,
 })
+
+-- *.example（例: config.toml.example, .env.example）は、.example を外したファイル名から
+-- filetype を判定して syntax highlight を効かせる。
+-- vim-polyglot が filetypedetect を消しているため、上の tera と同様に自前の autocmd で設定する。
+local example_group = vim.api.nvim_create_augroup('ExampleFile', { clear = true })
+vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufRead' }, {
+  group = example_group,
+  pattern = '*.example',
+  callback = function(args)
+    local path = vim.fn.fnamemodify(args.file, ':p'):gsub('%.example$', '')
+    local inner = vim.filetype.match({ filename = path })
+    if inner then
+      vim.bo[args.buf].filetype = inner
+    end
+  end,
+})
