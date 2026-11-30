@@ -988,7 +988,7 @@ Renovate のブランチには commit しない。Renovate は自分以外の co
 1. 作業フォルダの repos/dotfiles に clone が無ければ `gh repo clone ryo246912/dotfiles repos/dotfiles` で作る。あれば `git -C repos/dotfiles fetch origin && git -C repos/dotfiles switch main && git -C repos/dotfiles pull --ff-only origin main` で main を最新にする（作業フォルダ自体は Git リポジトリではないので、git は `-C repos/dotfiles` を付けて実行する）。
 2. `gh pr list --repo ryo246912/dotfiles --author app/renovate --state open --json number,title,body,url` で対象 PR を探す。
 3. メモリの「確認済み」に同じ PR 番号とバージョンがあれば飛ばす。
-4. PR 本文の Release Notes を読む。本文が切り詰められている（"truncated"）ときは `gh release view <tag> --repo <owner>/<repo>` で、現在のバージョンから新しいバージョンまでの全リリースを読む。
+4. PR 本文の Release Notes を読む。本文が切り詰められている（"truncated"）ときは、`gh release list --repo <owner>/<repo> --limit 50` でタグを並べ、現在のバージョンから新しいバージョンまでのタグを選び、それぞれ `gh release view <tag> --repo <owner>/<repo>` で読む（`gh release view` は1つのタグしか返さない）。
 5. repos/dotfiles の該当する設定とドキュメントを読み、次を探す。
    - 破壊的変更や非推奨で、このリポジトリが影響を受ける箇所
    - このリポジトリの使い方で役に立つ新しい設定・オプション・コマンド
