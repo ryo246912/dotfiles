@@ -8,16 +8,16 @@ pr-brief skill の段階 1。軽いモデル（Haiku）で行う前提で、**�
 
 出力（すべて `<work>` に置く）:
 
-| ファイル          | 中身                                                                       |
-| ----------------- | -------------------------------------------------------------------------- |
-| `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                               |
-| `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head） |
-| `hunks.json`      | pr-code-why の `split_hunks.py` の出力                                     |
-| `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                 |
-| `groups.json`     | 変更グループの下書き（id・title・kind・hunks・prs だけ）                   |
-| `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                        |
-| `shas.json`       | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）             |
-| `ticket.json`     | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）       |
+| ファイル          | 中身                                                                        |
+| ----------------- | --------------------------------------------------------------------------- |
+| `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                                |
+| `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head）  |
+| `hunks.json`      | pr-code-why の `split_hunks.py` の出力                                      |
+| `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                  |
+| `code-why/`       | pr-code-why に渡す材料と、コード解説の候補（`code_why` が true のときだけ） |
+| `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                         |
+| `shas.json`       | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）              |
+| `ticket.json`     | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）        |
 
 ## 1. PR の情報を取る
 
@@ -56,22 +56,25 @@ printf '{"base_sha": "%s", "head_sha": "%s"}\n' "$(git merge-base origin/<diff_b
 `shas.json` の `base_sha` は `gh api repos/<owner>/<repo>/compare/<diff_base>...<top_head_sha> --jq .merge_base_commit.sha`、
 `head_sha` は `top_head_sha` にする。
 
-## 3. 変更グループの下書きを作る
+## 3. コード解説の候補を点数付けする
 
-`hunks-index.txt` を見て、hunk を**同じ意図で一緒に読むと分かる変更**のまとまりに振り分け、`<work>/groups.json` に書く。
-書式は `<skill>/scripts/render_groups.py` の冒頭。この段階では `id`・`title`・`kind`・`hunks`（stack なら `prs` も）だけを書く。
+`target.json` の `code_why` が false なら飛ばす。pr-code-why の段階 2 が読む材料を `<work>/code-why/` に置く。
+前回の結果が混ざらないよう、先に `rm -rf <work>/code-why` で消してから作る。
 
-- ファイル単位ではない。1 つのファイルの hunk が複数のグループに分かれてよい。迷ったら、変更行の中身を `diff.patch` で見る
-- `title` は何をする変更かが分かる短い名前（「URL 生成の共通化」など）
-- **読む順に並べる**: 土台（共通処理・型・スキーマ）→ それを使う側 → 周辺 → テスト・ドキュメント
-- lockfile・生成物・スナップショットは `kind: "generated"` の 1 グループにまとめ、**最後に置く**（並び順がそのまま
-  資料のグループ番号になるため）
-- stack なら `prs` に、そのグループの hunk がどの PR の変更か（各 `pr-<N>.json` の `files` と突き合わせる）を入れる
-- 書いたら検査し、エラーが無くなるまで直す
+- `threads.json`: `target.json` の `prs` の各 PR について、`<skill>/../pr-code-why/references/collect.md` の 2. と同じ問い合わせで
+  レビュースレッドを取り、配列をつなげて 1 つにする（`jq -s 'add'`）
+- `shas.json`: `<work>/shas.json` の値に `"dirty": false` を足したもの
+- `candidates.json`: 次のコマンドで作る
 
   ```bash
-  python3 <skill>/scripts/render_groups.py --hunks <work>/hunks.json --groups <work>/groups.json --check draft
+  python3 <skill>/../pr-code-why/scripts/score_hunks.py --repo <リポジトリのルート> --hunks <work>/hunks.json \
+    --threads <work>/code-why/threads.json --rev-range <base_sha>..<head_sha> \
+    --out <work>/code-why/candidates.json --index > <work>/code-why/candidates.txt
   ```
+
+- `target.json`: `{"kind": "pr", "repo_root": "<リポジトリのルート>", "repo": "<owner/name>", "label": "#<最上位の PR 番号>",
+  "pr": <最上位の PR 番号>, "files": [], "ranged": false, "comment": null, "doc": null, "max": 3, "verify": true,
+  "mode": "auto", "selected": [<candidates.json の上位 3 件の id>]}`。候補が無ければ `selected` は `[]`
 
 ## 4. 関連するチケットを取る
 
@@ -130,4 +133,4 @@ PR に紐づくチケット（Linear・Notion・Jira・GitHub Issue など）を
 
 ## 終わり方
 
-最後に 1 行だけ返す: `files=<数> hunks=<数> lines=<追加+削除> groups=<数>`。
+最後に 1 行だけ返す: `files=<数> hunks=<数> lines=<追加+削除> candidates=<数>`。
