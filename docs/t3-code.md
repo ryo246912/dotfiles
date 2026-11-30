@@ -1071,7 +1071,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --sbx oauth
   ```
 
-  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `... mise run t3:setup -- --repo --sbx oauth` にする。`--repo` が無いと共有 sandbox に mount され、専用環境の Bot からは `~/.threebot/bots` が見えない（実機では未確認）。
+  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --repo --sbx oauth` にする。`--repo` が無いと共有 sandbox に mount され、専用環境の Bot からは `~/.threebot/bots` が見えない（実機では未確認）。
   この環境変数は、同じ `t3:setup` の実行で作る**すべての sandbox** に効き、mount は**書き込み可能**になる。
   Bot のデータが他のアカウントの sandbox に渡らないよう、`--sbx` で Bot を動かすアカウントだけを指定して実行する。
 
