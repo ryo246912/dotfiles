@@ -926,6 +926,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 | `mise run t3bot:up -- <引数>`         | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
 | `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                                            |
 | `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall`                            |
+| `mise run t3bot:tailscale -- <操作>`  | `threebot tailscale`。`on`（既定）・`off`・`status`                                                |
 
 ### 使い方
 
@@ -936,8 +937,21 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
    すでに起動済みのサービスは、macOS では `up` で再起動されるが、Linux では再起動されない（`systemctl --user enable --now` は動いている unit を再起動しない）。接続先やトークンを変えたあとは、続けて `mise run threebot:service -- restart` を実行する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
+   Tailscale はコマンドでも設定できる（下の「スマホから開く（Tailscale）」）。
 
 更新は `mise run threebot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+
+### スマホから開く（Tailscale）
+
+前提は「Tailscale で接続する場合」と同じ（Mac とスマホを同じ tailnet にログインし、MagicDNS と HTTPS Certificates を有効にし、Mac の Tailscale を接続しておく）。
+
+1. Mac で `mise run t3bot:tailscale` を実行する。Threebot は `PORT + 1`（既定 3781）に tailnet 用の listener を開き、`tailscale serve --bg --https=<ポート>` で 443・8443・8444・8445・9443 のうち空いている最初のポートに出す。
+   `Threebot on your tailnet: https://<MagicDNS名>:<ポート> (only <ログイン名>)` と表示し、サービスを再起動する。
+2. スマホの Tailscale の VPN をオンにし、表示された URL をブラウザーで開く。入れるのは、Mac と同じ Tailscale ユーザーでログインした端末だけ。
+3. ホーム画面に追加すると、アプリ（PWA）として使える。通知も HTTPS が前提なので、この経路で受け取れる。
+
+URL は `mise run t3bot:tailscale -- status` で再表示できる。やめるときは `mise run t3bot:tailscale -- off`（Threebot が作った route だけを消す）。
+`t3:cli` の `tailscale`（T3 Code アプリ用の環境の追加）とは別の route で、HTTPS ポートが重なると Threebot は次の空きポートを使う。
 
 ### Bot の作り方
 

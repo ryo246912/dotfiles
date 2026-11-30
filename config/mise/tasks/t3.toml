@@ -66,3 +66,10 @@ shell       = "bash -c"
 description = "Manage the Threebot background service (status is the default; restart, install, uninstall)"
 run         = 'exec threebot service "$@"'
 shell       = "bash -c"
+
+["t3bot:tailscale"]
+description = "Serve Threebot on your tailnet (on is the default; off, status)"
+run = '''
+#!/usr/bin/env bash
+exec threebot tailscale "${@:-on}"
+'''
