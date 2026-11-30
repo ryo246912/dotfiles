@@ -74,6 +74,7 @@ lefthook install
 #    たびに install しないよう DOTFILES_SKIP_TOOLS_INSTALL=1 で抑止する。
 #    MISE_LOCKED=1 は lockfile 未登録の tool があると install が失敗するので、install の後で付ける。
 [bootstrap.hooks.post-dotfiles]
+description = "ツールを導入して APM / rulesync を同期する"
 run = """
 set -e
 if [ "${DOTFILES_SKIP_TOOLS_INSTALL:-}" != 1 ]; then
@@ -112,10 +113,12 @@ fi
 #      2回目は差分ゼロの冪等チェックのみで即座に完了する（ダウンロード等の
 #      実処理は発生しない）。これは意図した挙動であり、削減する手段は無い。
 [bootstrap.hooks.pre-tools]
-run = "bash scripts/bootstrap-tools-install.sh"
+description = "gh を導入・認証し、GITHUB_TOKEN 付きでツールを導入する"
+run         = "bash scripts/bootstrap-tools-install.sh"
 
 # 3) post-tools: 新規環境など、post-dotfiles時点でtoolが未導入だった場合にも同期する。
 [bootstrap.hooks.post-tools]
+description = "APM / rulesync を同期する"
 run = """
 set -e
 export MISE_LOCKED=1 MISE_LOG_LEVEL=error
