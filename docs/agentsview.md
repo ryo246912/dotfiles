@@ -1349,7 +1349,7 @@ session未選択時のトップ画面。tokenではなく「どう使ってい�
 | Agent Comparison           | agentごとのsession数・応答時間・tool利用                                               |
 | Session Health             | health score、completed／erroredの数、tool失敗率、compaction回数（特に作業途中のもの） |
 
-**Export CSV**でsummary／activity／projects／tools／velocityをまとめてCSV出力できる。ほかに**More → Trends**で任意の単語（例: `flaky`、`timeout`）の出現頻度の推移を描ける。
+**Export CSV**でsummary／activity／projects／tools／velocityをまとめてCSV出力できる。任意の単語（例: `flaky`、`timeout`）の出現頻度の推移は、Cloud Run（0.39.0 image）では**More → Trends**で描ける。0.48.0以降のlocal `agentsview serve`ではTrends画面が削除されたため、MCPの`get_term_trends`で取る。
 
 > [!NOTE]
 > **More → Insights**（AIによる要約生成）はread-onlyの`pg serve`では無効。Cloud Run UIでは既存のinsightを見るだけになる。生成したい場合は、そのPCでlocalの`agentsview serve`を使う。
