@@ -75,9 +75,9 @@ Bitwarden は 2 系統あります（Password Manager と Secrets Manager の違
   ホストだけ `FNOX_PROFILE=work` を export する（`MISE_ENV` を `HOST_ENV` から導出しているのと
   同じ仕組み）。
 
-## fnox 1.45.0 への更新
+## fnox の更新
 
-グローバル設定の `import` は [1.35.2 の修正](https://github.com/jdx/fnox/pull/818)で対応済みです。1.45.0 では profile の定義を
+グローバル設定の `import` は [1.35.2 の修正](https://github.com/jdx/fnox/pull/818)で対応済みです。profile の定義を
 上記ファイルへ分離しても、通常の `fnox get --profile ...` で読み込めます。
 `--config` の追加指定は不要です。
 
@@ -85,16 +85,26 @@ Bitwarden は 2 系統あります（Password Manager と Secrets Manager の違
 mise bootstrap dotfiles apply
 mise install github:jdx/fnox
 exec zsh
+fnox check --strict
 ```
 
 既存の age 暗号文、鍵ファイル、Bitwarden Secrets Manager の provider / access token は
-そのまま利用でき、今回の更新のための再暗号化・再登録は不要です。
+そのまま利用でき、更新のための再暗号化・再登録は不要です。
 fnox daemon を有効にしている場合は、更新前に `fnox daemon stop` で停止してください。
 更新後に必要に応じて自動起動されます。
 
+`fnox check --strict`（1.50.0 で追加）は warning も error として扱い、設定を解決できない provider があると
+exit 1 になります。secret の値を取得しに行かないため、Bitwarden Secrets Manager の token が無い環境でも
+設定の確認に使えます。
+
+1.50.0 から、provider 自身の設定値（例: `endpoint = { secret = "..." }`）を解決できないと、
+secret 側の `if_missing = "ignore"` / `"warn"` に関係なく `exec` / `export` / `get` が失敗します。
+このリポジトリの provider（`age` / `bitwarden` / `bitwarden-sm`）は設定値を直接書いているので影響しません。
+provider の設定値を secret から読む構成を足すときは、その secret を必ず設定するか `default` を付けてください。
+
 `fnox exec` の出力マスクは `--redact` / `redact_exec = true` / `FNOX_EXEC_REDACT=1` で
 明示的に有効化する機能です。既定では既存の出力を変えません。
-新しい MCP / proxy 機能も、今回の sbx の設定に追加する必要はありません。
+MCP / proxy / `fnox push` は、このリポジトリの設定では使っていません。
 
 ## CodeRabbit
 
