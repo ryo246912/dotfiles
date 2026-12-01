@@ -70,10 +70,9 @@ customCommands:
 promptToReturnFromSubprocess: false
 gui:
   language: "ja"
-  showIcons: true
+  nerdFontsVersion: "2"
   splitDiff: "always"
 git:
-  pagers:
-    - colorArg: always
-      pager: delta --paging=never --no-gitconfig
+  diffRenderers:
+    - command: delta --paging=never --no-gitconfig
   overrideGpg: true
