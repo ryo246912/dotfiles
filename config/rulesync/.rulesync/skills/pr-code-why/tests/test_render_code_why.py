@@ -16,6 +16,7 @@ from render_code_why import (
     load,
     nav_links,
     render_cards,
+    source_html,
 )
 
 
@@ -36,6 +37,13 @@ def card(**extra):
 
 
 class RenderTest(unittest.TestCase):
+    def test_source_link_encodes_path(self):
+        out = source_html(
+            {"repo": "o/r", "sha": "abc"},
+            {"kind": "file", "path": "docs/a#b?.md", "lines": [3, 4]},
+        )
+        self.assertIn('href="https://github.com/o/r/blob/abc/docs/a%23b%3F.md#L3-L4"', out)
+
     def test_inline_links_bare_and_markdown_urls(self):
         out = inline(
             "経緯は https://example.com/pr/1 と [Issue](https://example.com/i/2)。`https://x.test`"

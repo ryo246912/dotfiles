@@ -64,6 +64,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_VERSION = "1.1"
@@ -277,13 +278,13 @@ def source_html(data: dict, source: dict) -> str:
     label = esc(source.get("ref") or source.get("path") or source["kind"])
     url = safe_url(source.get("url"))
     if not url and data.get("repo") and source["kind"] == "commit" and source.get("ref"):
-        url = f"https://github.com/{data['repo']}/commit/{source['ref']}"
+        url = f"https://github.com/{data['repo']}/commit/{quote(source['ref'], safe='')}"
     if not url and data.get("repo") and data.get("sha") and source.get("path"):
         anchor = ""
         if source.get("lines"):
             first, last = source["lines"][0], source["lines"][-1]
             anchor = f"#L{first}" + (f"-L{last}" if last != first else "")
-        url = f"https://github.com/{data['repo']}/blob/{data['sha']}/{source['path']}{anchor}"
+        url = f"https://github.com/{data['repo']}/blob/{data['sha']}/{quote(source['path'], safe='/')}{anchor}"
     body = f'<a href="{esc(url)}">{label}</a>' if url else f"<code>{label}</code>"
     return f'<span class="cw-source">{esc(source["kind"])}: {body}</span>'
 
