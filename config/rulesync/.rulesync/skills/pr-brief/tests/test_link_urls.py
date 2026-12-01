@@ -38,6 +38,13 @@ class InlineUrlTest(unittest.TestCase):
         self.assertIn("<strong>注意</strong>", out)
         self.assertIn('<a href="https://example.com/s">', out)
 
+    def test_strong_spanning_url(self):
+        out = inline("**詳しくは https://example.com/a を見て**")
+        self.assertEqual(
+            out,
+            '<strong>詳しくは <a href="https://example.com/a">https://example.com/a</a> を見て</strong>',
+        )
+
     def test_balanced_parentheses_stay_in_url(self):
         wiki = "https://en.wikipedia.org/wiki/Foo_(bar)"
         self.assertIn(f'<a href="{wiki}">{wiki}</a>', inline(f"{wiki} を参照"))

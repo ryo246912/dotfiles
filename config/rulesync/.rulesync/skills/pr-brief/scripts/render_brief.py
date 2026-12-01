@@ -126,11 +126,10 @@ def inline(text: str) -> str:
         codes.append(match.group(1))
         return f"\0{len(codes) - 1}\0"
 
-    def plain(part: str) -> str:
-        return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", esc(part))
-
     source = text.replace("\0", "")  # 目印に使う NUL は入力から除く
-    out = link_urls(re.sub(r"`([^`]+)`", keep, source), plain)
+    # 強調はリンク化の後にまとめて置き換える。断片ごとだと URL をまたぐ **…** が閉じない
+    out = link_urls(re.sub(r"`([^`]+)`", keep, source))
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
     return re.sub(r"\0(\d+)\0", lambda m: f"<code>{esc(codes[int(m.group(1))])}</code>", out)
 
 
@@ -139,14 +138,13 @@ URL_PATTERN = re.compile(
 )
 
 
-def link_urls(text: str, plain=esc) -> str:
+def link_urls(text: str) -> str:
     out, pos = [], 0
     for m in URL_PATTERN.finditer(text):
         url = m.group(2) or m.group(0)
-        label = plain(m.group(1)) if m.group(2) else esc(url)
-        out += [plain(text[pos : m.start()]), f'<a href="{esc(url)}">{label}</a>']
+        out += [esc(text[pos : m.start()]), f'<a href="{esc(url)}">{esc(m.group(1) or url)}</a>']
         pos = m.end()
-    return "".join(out + [plain(text[pos:])])
+    return "".join(out + [esc(text[pos:])])
 
 
 def blob_link(brief: dict, path: str, lines: str | None, side: str) -> str:
