@@ -96,6 +96,7 @@ dependencies:
 - **object 形式で ref が無い依存**: `fkubota/understand-mode` は `targets: [claude]` を指定するため、object 形式で宣言します。
   apm manager による version 更新の対象外ですが、lockFileMaintenance の `apm install --update` で
   `resolved_commit` が upstream の既定ブランチの最新 commit に再解決されます。
+  `classmethod/tsumiki` も `targets` から `claude` を外すため object 形式で、同じく lockFileMaintenance で更新されます。
 - **object 形式で ref を固定する依存**: `terminal-browser` は object 形式なので対象外です。desloppify も object 形式ですが、
   `.github/renovate.json` の regex manager が `ref` だけを更新し、mise の `pipx:desloppify` と同じPRにまとめます。
   組み込みの apm manager ではないため lockfile は再生成されず、そのPRのブランチで
@@ -111,6 +112,17 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 - **`targets` に `copilot` を含めない**: copilot は scope によって配布先が異なり（project scope は `.github/`、
   user scope は `~/.copilot/`）、tsumiki の commands の配布先が lockfile に入るため、
   scope ごとに lockfile が変わってしまいます。`claude`・`codex`・`cursor` は両 scope で同じ内容になります。
+- **Claude Code plugin 形式の package を Claude へ配布しない**: APM 0.38 以降は、`.claude-plugin/plugin.json` を持つ
+  package を Claude 向けに native plugin（`.agents/plugins/` と `settings.json` の `enabledPlugins`）として配布します。
+  native plugin の marketplace 名は scope ごとに異なる（project scope は `apm-p-…`、user scope は `apm-u-…`）ため、
+  Renovate が作った lockfile では `apm install -g` が「Native plugin declaration failed」で失敗します。
+  `skills: ["*"]` で通常の skill として配布させる方法は project scope でしか効かず、user scope では
+  「Parked native plugin」として Claude への配布が保留されます。そのため次のようにしています。
+  - skill だけが必要な package（`soudai/postgresql-use-improve-agents-skill`）は、skill directory ごとに
+    virtual package として宣言する。
+  - commands も必要な tsumiki は package 全体を `targets: [codex, cursor]` で宣言し、Claude Code へは
+    `mise run apm:sync-commands` が `~/.apm/apm_modules/classmethod/tsumiki/skills/` を `~/.claude/skills/` へ
+    コピーする（command は従来どおり rulesync で配布する）。コピー対象はタスク内の `skill_sources` で宣言する。
 - **APM CLI の version を揃える**: lockfile の `apm_version` が mise の APM と一致しないと
   `mise run apm:validate-lock-version` が失敗します。そのため mise の `aqua:microsoft/apm`、
   `.github/renovate.json` の `constraints.apm`（Renovate が `apm install` に使う version）、
@@ -120,6 +132,10 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
   書き換えた lockfile で `apm install -g --frozen` が成功し、lockfile の内容も変わらないことを確認済み）。
   新しい APM で content hash の計算方法などが変わり install が失敗する場合は、ローカルで
   `mise run apm:lock-local --update` を実行して `apm/apm.lock.yaml` を再生成してから commit してください。
+  依存の commit を変えずに作り直すだけなら `--update` を付けずに実行します（0.33.0 → 0.39.1 では、lockfile が
+  `lockfile_version: '4'` に上がり、native plugin への切り替えで `apm install -g --frozen` が失敗したため、
+  `--update` なしで再生成した）。lockfile v4 は APM 0.36 以前では読めず、APM 0.39.2 が書き直した lockfile は
+  0.37.0〜0.39.1 では読めないため、mise・`constraints.apm`・lockfile の version は必ず同じPRで揃えます。
   このタスクは一時ディレクトリで project scope の `apm install` を実行するだけで、`~/.apm` には触れないため、
   feature ブランチの worktree でも現在の checkout の `apm/apm.yml` から lockfile を作れます。
 - **project scope の生成物を commit しない**: `apm install` は `apm/` 配下に `.claude/`・`.agents/`・
@@ -151,7 +167,8 @@ apm install -g
 `apm install -g` は cwd に依存せず `~/.apm/apm.yml` を読み、`targets` に応じた各エージェントの user scope
 ディレクトリ（`claude` なら `~/.claude/skills/`、その他は `~/.agents/skills/`）へスキルを配置します。
 `mise run apm:install` は続けて tsumiki commands を rulesync source へ同期し、Claude Codeにはcommand、
-Codexにはskillとして配布します。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
+Codexにはskillとして配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
+（理由は「Renovate が lockfile を生成する仕組みと制約」を参照）。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
 `$tsumiki-init-tech-stack` のように呼び出します。Codexのcustom prompt（`/prompts:...`）には依存しません。
 `mise bootstrap` の `[bootstrap.hooks.final]` は `~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
 前回の成功時と比較し、変更がない場合はこの install・command 同期・command生成をスキップします。

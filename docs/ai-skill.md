@@ -552,7 +552,7 @@ Dev Skills以外にも、目的別のcommandを使用できます。
 | error対応           | `auto-debug`、`build-fix`、`env-fix`、`flaky-fix`、`timeout-fix`         | test、build、環境、flaky test、timeoutの修正             |
 | reverse engineering | `rev-tasks`、`rev-design`、`rev-specs`、`rev-requirements`               | 既存codeからtask、設計、test仕様、要件を逆生成           |
 
-このdotfilesではTsumiki commandをRulesync経由でも配布します。Claude Codeでは`/tsumiki-<name>`、Codexでは
+このdotfilesではTsumiki commandをRulesync経由で配布します。Claude Codeでは`/tsumiki-<name>`、Codexでは
 `$tsumiki-<name>`として呼び出します。たとえばhelpは`/tsumiki-help`または`$tsumiki-help`です。詳細は
 [`docs/rulesync.md`](rulesync.md)を参照してください。
 
