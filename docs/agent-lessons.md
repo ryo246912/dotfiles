@@ -260,9 +260,10 @@ mise run lessons:setup
 mise --cd "$HOME" run rulesync:generate   # SessionStart hook と skill を配る
 ```
 
-`lessons:setup` は clone（空のリポジトリなら最初の commit と push も）、Basic Memory への project 登録、設定（日本語の教訓を英語専用の embedding で引かないよう
-semantic search を切る・自動更新を切る）、インデックス作成を行う。この 2 つの設定は Basic Memory 全体に効くため、
-Basic Memory を他の用途でも使っていて semantic search が要るなら、`lessons:setup` のあとで戻す。
+`lessons:setup` は clone（空のリポジトリなら最初の commit と push も）、Basic Memory への project 登録、設定（自動更新を切る）、
+インデックス作成を行う。自動更新の設定は Basic Memory 全体に効く。Basic Memory 0.24 以降は semantic search を切れないため、
+初回の索引作成で embedding model（既定は英語用の `bge-small-en-v1.5`）をダウンロードする。教訓はメタデータと全文検索で引くので、
+model が英語用でも SessionStart の注入には影響しない。
 
 ### 3. 週次の定期タスクを作る（集計を回す端末で 1 回）
 

@@ -35,7 +35,7 @@ if ! git -C "$dir" ls-remote --exit-code origin refs/heads/main >/dev/null; then
 fi
 
 # 同名のクラウド project が複数の workspace にあると行が増えるので、ローカルの登録先だけを見る
-registered=$(basic-memory tool list-projects | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
+registered=$(basic-memory tool project list --json | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
 if [ -z "$registered" ]; then
   basic-memory project add agent-lessons "$dir"
 elif [ "$(realpath "$registered")" != "$(realpath "$dir")" ]; then
@@ -43,9 +43,6 @@ elif [ "$(realpath "$registered")" != "$(realpath "$dir")" ]; then
   exit 1
 fi
 
-# 教訓は日本語で書くため、英語専用の既定 embedding model（bge-small-en）は使わず、メタデータと全文検索で引く。
-# 初回の model ダウンロードも不要になる。この設定は project ごとではなく Basic Memory 全体に効く。
-basic-memory config set semantic_search_enabled false
 # バージョンは mise で固定しているため、Basic Memory 自身の自動更新は止める。
 basic-memory config set auto_update false
 basic-memory reindex --search -p agent-lessons
