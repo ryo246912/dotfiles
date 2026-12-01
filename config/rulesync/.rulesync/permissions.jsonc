@@ -37,7 +37,9 @@
   },
   "claudecode": {
     "permission": {
-      // Claude Code の Read deny は Read ツールだけに効くため、ファイル名に token/key を含むものも広く塞ぐ。
+      // Claude Code の Read deny は Read・Grep・Glob と同じパスの Edit・Write に効くが Bash のサブプロセスには効かないため、
+      // ファイル名に token を含むものと鍵ファイルらしい名前も塞ぐ。
+      // *key* や keys.* にしないのは、key_bindings.ron・keymap.toml・keys.lua などの設定ファイルまで読み書きできなくなるため。
       // Codex ではサンドボックス全体（シェルコマンドを含む）に効き、keyboard.ts 等まで読めなくなるので共通側には置かない。
       // tool-scoped category は共通側の同名 category を丸ごと置き換えるため、共通の read ルールも再掲する。
       "read": {
@@ -56,9 +58,33 @@
         "~/.ssh/id_rsa": "deny",
         "~/.ssh/id_ed25519": "deny",
         "**/*token*": "deny",
-        "**/*key*": "deny",
+        "**/*.key": "deny",
+        "**/key": "deny",
+        "**/key.*": "deny",
+        "**/keyfile*": "deny",
+        "**/keys": "deny",
+        "**/keys/**": "deny",
+        "**/*_key": "deny",
+        "**/*_key.*": "deny",
+        "**/*-key": "deny",
+        "**/*-key.*": "deny",
+        "**/*apikey*": "deny",
+        "**/*api_key*": "deny",
+        "**/*api-key*": "deny",
         "~/**/*token*": "deny",
-        "~/**/*key*": "deny",
+        "~/**/*.key": "deny",
+        "~/**/key": "deny",
+        "~/**/key.*": "deny",
+        "~/**/keyfile*": "deny",
+        "~/**/keys": "deny",
+        "~/**/keys/**": "deny",
+        "~/**/*_key": "deny",
+        "~/**/*_key.*": "deny",
+        "~/**/*-key": "deny",
+        "~/**/*-key.*": "deny",
+        "~/**/*apikey*": "deny",
+        "~/**/*api_key*": "deny",
+        "~/**/*api-key*": "deny",
       },
     },
   },
