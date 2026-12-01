@@ -707,6 +707,8 @@ if [[ "$HOST_BRIDGE" == true ]]; then
     add_env PLANNOTATOR_REMOTE 0
     add_env PLANNOTATOR_PORT "$PLANNOTATOR_SANDBOX_PORT"
     add_env PLANNOTATOR_BROWSER "${SANDBOX_SCRIPTS_DIR}/plannotator-browser"
+    # version は mise で固定し Renovate で上げるため、自身の更新通知と GitHub への問い合わせを止める
+    add_env PLANNOTATOR_UPDATE_CHECK 0
     [[ -n "$HOST_SSH_KEY" ]] && add_env SBX_HOST_SSH_KEY "$HOST_SSH_KEY"
 fi
 
