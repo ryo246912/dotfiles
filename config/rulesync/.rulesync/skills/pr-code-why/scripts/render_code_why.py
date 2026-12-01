@@ -64,7 +64,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_VERSION = "1.1"
@@ -126,6 +126,32 @@ def url_end(text: str, pos: int, markdown: bool) -> int | None:
     return None if markdown else end
 
 
+SECRET_KEY = re.compile(r"token|key|secret|signature|password|passwd|credential|code", re.IGNORECASE)
+
+
+def mask_secrets(url: str) -> str | None:
+    """認証情報や秘密のクエリ・フラグメントを *** にした URL を返す。秘密が無ければ None。"""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return re.sub(r"[?#].*", "?***", url)
+    found = "@" in parts.netloc
+    netloc = "***@" + parts.netloc.rpartition("@")[2] if found else parts.netloc
+
+    def mask(params: str) -> str:
+        nonlocal found
+        out = []
+        for param in params.split("&"):
+            name, sep, value = param.partition("=")
+            if sep and value and SECRET_KEY.search(unquote(name)):
+                param, found = f"{name}=***", True
+            out.append(param)
+        return "&".join(out)
+
+    masked = urlunsplit((parts.scheme, netloc, parts.path, mask(parts.query), mask(parts.fragment)))
+    return masked if found else None
+
+
 def url_spans(text: str):
     """文中の URL ごとに (開始, 終了, リンクの HTML) を返す。"""
     pos = 0
@@ -137,7 +163,11 @@ def url_spans(text: str):
             continue
         url = text[m.end() : end] if label is not None else text[m.start() : end]
         pos = end + (label is not None)
-        yield m.start(), pos, f'<a href="{esc(url)}">{esc(label or url)}</a>'
+        masked = mask_secrets(url)
+        if masked is None:
+            yield m.start(), pos, f'<a href="{esc(url)}">{esc(label or url)}</a>'
+        else:  # HTML は共有されるので、秘密を含む URL はリンクにも文字にも残さない
+            yield m.start(), pos, esc(f"{label} ({masked})" if label else masked)
 
 
 def link_urls(text: str) -> str:

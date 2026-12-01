@@ -69,6 +69,24 @@ class InlineUrlTest(unittest.TestCase):
         self.assertIn(f'<a href="{nested}">x</a>', inline(f"[x]({nested})"))
         self.assertEqual(inline("https://"), "https://")
 
+    def test_url_with_secret_is_masked_and_not_linked(self):
+        cases = {
+            "https://example.com/?token=(secret) を参照": "https://example.com/?token=*** を参照",
+            "https://example.com/cb?state=1&code=abc": "https://example.com/cb?state=1&amp;code=***",
+            "https://u:pw@example.com/a": "https://***@example.com/a",
+            "https://example.com/#access_token=abc": "https://example.com/#access_token=***",
+            "[資料](https://s3.example.com/f?X-Amz-Signature=abc)": "資料 (https://s3.example.com/f?X-Amz-Signature=***)",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text):
+                out = inline(text)
+                self.assertNotIn("<a ", out)
+                self.assertEqual(out, expected)
+        self.assertEqual(
+            link_urls("https://example.com/a?page=2"),
+            '<a href="https://example.com/a?page=2">https://example.com/a?page=2</a>',
+        )
+
     def test_hunk_link_encodes_path(self):
         hunk = {
             "path": "docs/a b#%.md",
