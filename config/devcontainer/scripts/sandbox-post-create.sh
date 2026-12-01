@@ -231,6 +231,27 @@ setup_nvim() {
 }
 
 # ---------------------------------------------------------------------------
+# Codex のユーザー共通 skills
+# ---------------------------------------------------------------------------
+# ホストの .agents は同じ絶対パスに read-only でマウントされるが、sandbox の HOME は別。
+# Codex が読む sandbox 側の ~/.agents/skills からホストの skills を参照させる。
+setup_codex_skills() {
+    local source="${SBX_HOST_CODEX_SKILLS:-}"
+    local target="${HOME}/.agents/skills"
+    if [ -z "$source" ] || [ ! -d "$source" ]; then
+        log_skip "ホストの Codex skills が渡されていないためスキップしました"
+    elif [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+        log_skip "Codex skills の symlink は既に存在します"
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+        log_warn "既存の ${target} を維持します。ホストの skills を使うには配置を確認してください"
+    elif mkdir -p "$(dirname "$target")" && ln -s "$source" "$target"; then
+        log_ok "Codex skills を共有しました: ${target} -> ${source}（新しい Codex セッションで反映）"
+    else
+        log_warn "Codex skills の symlink に失敗しました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # agent-lessons
 # ---------------------------------------------------------------------------
 # ホストの ~/.local/share/agent-lessons は書き込み可でホストと同じ絶対パスにマウントされる。
@@ -274,6 +295,22 @@ setup_agent_lessons() {
     else
         log_warn "agent-lessons-context の symlink に失敗しました"
     fi
+
+    local source target_path
+    for source in "${SBX_HOST_AGENT_LESSONS_SYNC:-}" "${SBX_HOST_SECRETLINT_CONFIG:-}"; do
+        [ -f "$source" ] || continue
+        case "$source" in
+            */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
+            *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
+        esac
+        if [ -e "$target_path" ] && [ ! -L "$target_path" ]; then
+            log_warn "既存の ${target_path} を維持します"
+        elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
+            log_ok "${target_path} -> ${source}"
+        else
+            log_warn "${target_path} の symlink に失敗しました"
+        fi
+    done
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
         log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
@@ -329,6 +366,7 @@ if [ "${1:-}" = --agent-lessons-index ]; then
 fi
 
 setup_nvim
+setup_codex_skills
 setup_agent_lessons
 setup_lefthook_worktree_include
 setup_no_proxy

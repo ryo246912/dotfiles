@@ -109,7 +109,8 @@ EOF
 ## 3. 同期する
 
 ```bash
-mise run lessons:sync
+agent-lessons-sync
 ```
 
+コマンドが無い sandbox ではホストで `mise run lessons:sync` を実行するよう案内する。
 commit・pull・push・再インデックスまでを行う。secretlint で止まったら、該当箇所を書き直してから再実行する。

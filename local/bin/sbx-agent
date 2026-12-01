@@ -713,6 +713,7 @@ fi
 # nvim / .claude.json はホスト設定のマウント（--no-config で止まる側）に属するため、
 # ホスト連携の有無ではなく MOUNT_CONFIG で判定する。
 if [[ "$MOUNT_CONFIG" == true ]]; then
+    [[ -d "${HOME}/.agents/skills" ]] && add_env SBX_HOST_CODEX_SKILLS "${HOME}/.agents/skills"
     [[ -d "${HOME}/.config/nvim" ]] && add_env SBX_HOST_NVIM_CONFIG "${HOME}/.config/nvim"
     [[ "$CLAUDE_OAUTH" != true && -f "${HOME}/.claude.json" ]] && add_env SBX_HOST_CLAUDE_JSON "${HOME}/.claude.json"
     [[ -d "${HOME}/.local/share/agent-lessons" ]] && add_env SBX_HOST_AGENT_LESSONS "${HOME}/.local/share/agent-lessons"
@@ -720,6 +721,10 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # dotfiles リポジトリにある実体を sandbox 内の ~/.local/bin から参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-context" ]] \
         && add_env SBX_HOST_AGENT_LESSONS_CONTEXT "${dotfiles_repo}/local/bin/agent-lessons-context"
+    [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-sync" ]] \
+        && add_env SBX_HOST_AGENT_LESSONS_SYNC "${dotfiles_repo}/local/bin/agent-lessons-sync"
+    [[ -n "${dotfiles_repo:-}" && -f "${dotfiles_repo}/config/secretlint/secretlintrc.json" ]] \
+        && add_env SBX_HOST_SECRETLINT_CONFIG "${dotfiles_repo}/config/secretlint/secretlintrc.json"
     # worktree 作成時の .worktreeinclude コピーも同じ理由で
     # dotfiles の実体を参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/lefthook-worktree-include" ]] \

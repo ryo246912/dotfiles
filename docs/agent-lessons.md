@@ -488,7 +488,7 @@ mise run lessons:sync
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
   sandbox ごとに登録して、アタッチのたびに索引を作り直す（索引の SQLite はホストと共有しない）。sandbox で書いた観察は
-  ホストの clone に直接入り、`mise run lessons:sync` はホストでも sandbox でも実行できる。週次収集は skill のブランチ・PR 手順に従う。
+  ホストの clone に直接入り、sandbox では `agent-lessons-sync` で同期できる。コマンドが無い既存 sandbox は作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集は skill のブランチ・PR 手順に従う。
   以前の `.git` が read-only の sandbox やマウントの無い sandbox は、`sbx-agent <agent> --new` で作り直す。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
   `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）は、後続のホスト側 Git 操作
