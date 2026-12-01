@@ -57,8 +57,11 @@ RAN = [
     re.compile(r"=+ (?:.*?\s)?(\d+) passed", re.MULTILINE),  # pytest
     re.compile(r"^Ran (\d+) tests?", re.MULTILINE),  # unittest
 ]
-# 変異で構文や型が壊れてもテストは落ちるが、その行の理由を確かめたことにはならない
-BROKEN = re.compile(r"\bSyntaxError\b|\berror TS\d+|\bIndentationError\b")
+# 変異で構文・型・import・名前の解決が壊れてもテストは落ちるが、その行の理由を確かめたことにはならない
+BROKEN = re.compile(
+    r"\bSyntaxError\b|\berror TS\d+|\bIndentationError\b|\bImportError\b|\bModuleNotFoundError\b"
+    r"|Cannot find module|Failed to import test module|\bNameError\b|\bReferenceError\b"
+)
 
 
 class SpecError(Exception):
@@ -269,7 +272,7 @@ def main() -> int:
             outcome = run(spec["command"], cwd, min(args.timeout, remaining))
             record.update(outcome, status=judge(outcome))
             if record["status"] == "error":
-                record["why"] = "テストが落ちた件数を読めないか、構文・型のエラーで落ちた"
+                record["why"] = "テストが落ちた件数を読めないか、構文・型・import・名前の解決のエラーで落ちた"
             result["mutants"].append(record)
     finally:
         if not args.keep:

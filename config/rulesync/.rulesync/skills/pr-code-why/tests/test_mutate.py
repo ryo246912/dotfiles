@@ -137,6 +137,14 @@ class MutateTest(unittest.TestCase):
         data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
         self.assertEqual(data["mutants"][0]["status"], "error")
 
+    def test_import_error_is_not_a_kill(self):
+        spec = self.spec(
+            [{"id": "m1", "file": "pkg/calc.py", "lines": [1, 1], "find": "def clamp", "replace": "def clamp2"}]
+        )
+        self.run_script(spec)
+        data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["mutants"][0]["status"], "error")
+
     def test_missing_runner_leaves_mutants_unrun(self):
         spec = self.spec([{"id": "m1", "file": "pkg/calc.py", "find": "n < 0", "replace": "n < 1"}])
         data = json.loads(spec.read_text(encoding="utf-8"))
