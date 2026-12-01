@@ -20,7 +20,7 @@ mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。合計は全accountの合算のままです。0.9.28からは、codeburnが2つ以上のClaude accountを観測していると`report`にaccount別の内訳（By Claude Account）が加わり、`codeburn identity list`でaccountの一覧、`codeburn sessions --identity <label|hash>`でaccountごとのsessionを見られます（0.9.28はpackageの実装で確認）。
+読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりましたが、codeburnはsessionを読み込んだconfig dir（既定は`~/.claude`だけ）とその時点のlogin accountで振り分けます。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3の内訳にはならず、その時点で`~/.claude`にloginしていたaccountにまとめて計上されます（0.9.28はpackageの実装で確認）。
 
 価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
@@ -48,7 +48,6 @@ codeburn overview
 | Shell commands                 | `npm`、`git`、`mise`などBashコマンド別の呼び出し数                                  |
 | MCP servers／Skills／Subagents | MCP server、skill、subagent種別ごとの利用                                           |
 | Models／Projects／Top sessions | model・project別costと高いsession                                                   |
-| By Claude Account              | 2つ以上のaccountを観測したときだけ出る、account別のsession数とcost                  |
 
 one-shot rateは、編集を伴うturnが「Edit → Bash（testなど）→ 再Edit」のretryなしで終わった割合です。rateが低い作業種別は、指示が曖昧かtest・lintの往復が多く、tokenを無駄にしやすい箇所です。
 
