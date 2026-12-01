@@ -58,8 +58,9 @@ printf '{"base_sha": "%s", "head_sha": "%s"}\n' "$(git merge-base origin/<diff_b
 
 ## 3. コード解説の候補を点数付けする
 
-`target.json` の `code_why` が false なら飛ばす。pr-code-why の段階 2 が読む材料を `<work>/code-why/` に置く。
-前回の結果が混ざらないよう、先に `rm -rf <work>/code-why` で消してから作る。
+前回の結果が混ざらないよう、`code_why` の値によらず先に `rm -rf <work>/code-why` で消す。`target.json` の `code_why` が
+false ならここで終える（消さないと、前回の `code-why.json` を `render_brief.py` が読んで章が残る）。true なら、pr-code-why の段階 2 が
+読む材料を `<work>/code-why/` に置く。
 
 - `threads.json`: `target.json` の `prs` の各 PR について、`<skill>/../pr-code-why/references/collect.md` の 2. と同じ問い合わせで
   レビュースレッドを取り、配列をつなげて 1 つにする（`jq -s 'add'`）
