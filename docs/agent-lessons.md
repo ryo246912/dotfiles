@@ -221,12 +221,12 @@ diff で探すもの（grep する語・コードの形）を書く。
    古いファイルは版の順に移行される（v0 → v1 → v2 …）。何度実行しても結果は変わらないように書く
 3. 書き込むスクリプトと `lessons-record` skill の雛形（`schema_version` を含む）を新しい形式にする
 
-手で移行するときは次のとおり。
+手で移行するときは次のとおり。ホストでは `mise run lessons:sync` でも同期できる。
 
 ```bash
 python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py --check   # 版ごとの件数。移行が要るなら終了コード 1
 python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py           # 今の版まで移行する
-mise run lessons:sync
+agent-lessons-sync
 ```
 
 ## セットアップ
@@ -362,7 +362,7 @@ active になった後も指摘され続ける教訓は、週次の集計が Che
 1. 対象リポジトリに仕組みを入れ、`仕組み:` に内容や PR の URL を書く
 2. Patterns の各「→」の左側を違反例とし、一般化した実行可能な違反 fixture と修正版 fixture を用意する
 3. `検証:` に agent-lessons 内の検証 JSON の相対パスを書き、`[ ]` を `[x]` にする
-4. `mise run lessons:sync` が検証を実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
+4. `agent-lessons-sync` が検証を実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
 
 検証 JSON の例（`fixtures/private-import.json`）:
 
@@ -476,10 +476,10 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --full
 python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 
 # 手で編集したあと・他の端末の変更を取り込むとき
-mise run lessons:sync
+agent-lessons-sync
 ```
 
-教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `mise run lessons:sync`）。
+教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `agent-lessons-sync`）。
 
 ## 制約と注意
 

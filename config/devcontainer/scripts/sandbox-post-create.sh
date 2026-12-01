@@ -266,6 +266,22 @@ setup_agent_lessons() {
     local host_lessons="${SBX_HOST_AGENT_LESSONS:-}"
     local target="${HOME}/.local/share/agent-lessons"
 
+    local source target_path
+    for source in "${SBX_HOST_AGENT_LESSONS_SYNC:-}" "${SBX_HOST_SECRETLINT_CONFIG:-}"; do
+        [ -f "$source" ] || continue
+        case "$source" in
+            */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
+            *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
+        esac
+        if [ -e "$target_path" ] && [ ! -L "$target_path" ]; then
+            log_warn "既存の ${target_path} を維持します"
+        elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
+            log_ok "${target_path} -> ${source}"
+        else
+            log_warn "${target_path} の symlink に失敗しました"
+        fi
+    done
+
     if [ -z "$host_lessons" ] || [ ! -d "$host_lessons" ]; then
         log_skip "agent-lessons が渡されていないためスキップしました（SBX_HOST_AGENT_LESSONS=${host_lessons:-未設定}）"
         return 0
@@ -295,22 +311,6 @@ setup_agent_lessons() {
     else
         log_warn "agent-lessons-context の symlink に失敗しました"
     fi
-
-    local source target_path
-    for source in "${SBX_HOST_AGENT_LESSONS_SYNC:-}" "${SBX_HOST_SECRETLINT_CONFIG:-}"; do
-        [ -f "$source" ] || continue
-        case "$source" in
-            */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
-            *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
-        esac
-        if [ -e "$target_path" ] && [ ! -L "$target_path" ]; then
-            log_warn "既存の ${target_path} を維持します"
-        elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
-            log_ok "${target_path} -> ${source}"
-        else
-            log_warn "${target_path} の symlink に失敗しました"
-        fi
-    done
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
         log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
