@@ -178,7 +178,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 （tool-scoped の category は共通側の同名 category を丸ごと置き換えるので、共通のルールも再掲している）。
 
 - Claude Code: `~/.claude/settings.json` の `permissions.deny` に生成する。ファイル名に `token` を含むファイルと、
-  `key.*`・`keyfile*`・`keys/`・`*.key`・`*_key`・`*-key`・`*apikey*` など鍵ファイルらしい名前も Read 禁止にしている。
+  `key`・`key.*`・`keyfile*`・`keys`・`keys/`・`*.key`・`*_key`・`*-key`・`*apikey*` など鍵ファイルらしい名前も Read 禁止にしている。
   Claude Code の Read deny は Read・Grep・Glob・`@` メンションと同じパスの Edit・Write（v2.1.228 以降）に効くが、
   Bash で起動したサブプロセスには効かないため、Codex より影響が小さい。`*key*` や `keys.*` にすると
   `key_bindings.ron`・`keymap.toml`・`keys.lua` などの設定ファイルまで Read・Write できなくなるため使っていない。
