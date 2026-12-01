@@ -162,8 +162,9 @@ codeburn yield -p 30days
 # 生のtoken値とcodeburnのcost計算の照合（数字が怪しいとき）
 codeburn audit
 
-# CSV／JSONで書き出す。JSONはcamelCaseの固定key（`codeburn.export.v3`）
+# CSV／JSONで書き出す（既定はCSV）。JSONのtop-levelの`schema`は`codeburn.export.v3`で、各フィールドはcamelCaseの固定key
 codeburn export
+codeburn export --format json
 ```
 
 ## 改善の進め方
