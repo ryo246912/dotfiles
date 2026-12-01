@@ -3,7 +3,7 @@
     python3 mutate.py --repo REPO --sandbox WORK/mutants/c1 --spec WORK/mutations/c1.json \\
         --out WORK/mutations/c1.result.json [--budget 240] [--timeout 120] [--keep]
 
-作業ツリーのファイルは書き換えない。--sandbox にリポジトリと同じ構成を作り、spec の copy に挙げたファイルと
+変異は作業ツリーではなく写しに入れる。--sandbox にリポジトリと同じ構成を作り、spec の copy に挙げたファイルと
 その親ディレクトリ、cwd とその親ディレクトリだけを実体で置き、それ以外（node_modules など）は元の場所への symlink にする。
 テストはこの写しの中で spec の command を実行する。終わったら --sandbox を消す（--keep で残す）。
 
@@ -28,7 +28,8 @@ result の書式:
 status は killed（テストが落ちた）、survived（通った）、timeout、error（適用できない・実行できない・
 構文エラーなどでテストの失敗を確かめられない）、not-run（予算切れ）。baseline が通らないか、通ったテストの数を
 読めなければ変異は走らせず、すべて not-run にする。終わったとき、写しの外（symlink の先）で追跡中・未追跡の
-ファイルが変わっていれば結果を書かずに終了コード 3 で止める。無視対象のファイルへの書き込みは検出しない。
+ファイルが変わっていれば結果を書かずに終了コード 3 で止める。テストの書き込みを防いだり元に戻したりはせず、
+無視対象のファイルへの書き込みは検出しない。
 """
 
 import argparse
