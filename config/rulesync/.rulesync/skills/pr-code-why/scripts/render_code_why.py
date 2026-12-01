@@ -161,6 +161,8 @@ def validate(data: dict) -> list[str]:
         location = card.get("location") or {}
         if not location.get("path") or len(location.get("lines") or []) != 2:
             errors.append(f"{where}: location は path と lines [開始, 終了]")
+        elif Path(location["path"]).is_absolute() or ".." in Path(location["path"]).parts:
+            errors.append(f"{where}: location.path は repo_root からの相対パスにする")
         for part in card.get("parts") or []:
             if not part.get("title"):
                 errors.append(f"{where}: parts の title が無い")
@@ -233,8 +235,11 @@ def merge_results(data: dict, workdir: Path) -> None:
 
 def load(workdir: Path) -> dict:
     data = json.loads((workdir / "code-why.json").read_text(encoding="utf-8"))
-    merge_results(data, workdir)
-    errors = validate(data)
+    try:
+        merge_results(data, workdir)
+        errors = validate(data)
+    except (AttributeError, TypeError, KeyError) as error:
+        raise CodeWhyError(f"code-why.json の形が不正: {error!r}") from error
     if errors:
         raise CodeWhyError("code-why.json が不正:\n" + "\n".join(f"- {e}" for e in errors))
     return data
@@ -250,17 +255,18 @@ def read_code(data: dict, path: str, repo: Path | None) -> list[str] | None:
             capture_output=True,
             check=False,
         )
-        if result.returncode == 0:
-            return result.stdout.decode("utf-8", errors="replace").splitlines()
-    file = root / path
-    if file.is_file():
-        return file.read_bytes().decode("utf-8", errors="replace").splitlines()
-    return None
+        if result.returncode != 0:
+            return None
+        return result.stdout.decode("utf-8", errors="replace").splitlines()
+    file = (root / path).resolve()
+    if not file.is_relative_to(root.resolve()) or not file.is_file():
+        return None
+    return file.read_bytes().decode("utf-8", errors="replace").splitlines()
 
 
 def guard(mutation: dict | None) -> tuple[str, str]:
     status = (mutation or {}).get("status")
-    if status in ("killed", "timeout"):
+    if status == "killed":
         return "guarded", "守られている"
     if status == "survived":
         return "unguarded", "守られていない"
@@ -643,6 +649,13 @@ def build_page(data: dict, repo: Path | None, generated: str) -> str:
 def check_out(out: Path) -> str | None:
     if out.is_symlink():
         return f"{out} は symlink なので書かない"
+    # 作業ディレクトリより上（macOS の /tmp など）は環境の symlink がありうるので、下の階層だけを見る
+    base = Path.cwd()
+    for parent in out.absolute().parents:
+        if parent == base or not parent.is_relative_to(base):
+            break
+        if parent.is_symlink():
+            return f"{parent} が symlink なので {out} に書かない"
     tracked = subprocess.run(
         ["git", "-C", str(out.parent), "ls-files", "--error-unmatch", out.name],
         capture_output=True,
@@ -672,11 +685,11 @@ def main() -> int:
         return 0
     if not args.out:
         parser.error("--out か --check を指定する")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     problem = check_out(args.out)
     if problem:
         print(problem, file=sys.stderr)
         return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
     args.out.write_text(build_page(data, args.repo, generated), encoding="utf-8")
     print(args.out)

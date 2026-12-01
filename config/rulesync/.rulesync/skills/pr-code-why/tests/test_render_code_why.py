@@ -1,6 +1,7 @@
 """render_code_why.py の検証・変異の結果の読み込み・出力先の守りのテスト。"""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,7 @@ from render_code_why import (
     inline,
     load,
     nav_links,
+    read_code,
     render_cards,
     source_html,
 )
@@ -40,9 +42,9 @@ class RenderTest(unittest.TestCase):
     def test_source_link_encodes_path(self):
         out = source_html(
             {"repo": "o/r", "sha": "abc"},
-            {"kind": "file", "path": "docs/a#b?.md", "lines": [3, 4]},
+            {"kind": "file", "path": "docs/a b%#?.md", "lines": [3, 4]},
         )
-        self.assertIn('href="https://github.com/o/r/blob/abc/docs/a%23b%3F.md#L3-L4"', out)
+        self.assertIn('href="https://github.com/o/r/blob/abc/docs/a%20b%25%23%3F.md#L3-L4"', out)
 
     def test_inline_links_bare_and_markdown_urls(self):
         out = inline(
@@ -166,6 +168,30 @@ class RenderTest(unittest.TestCase):
                 with self.assertRaises(CodeWhyError):
                     load(self.work)
 
+    def test_timeout_is_not_guarded(self):
+        self.write([card()], self.result("timeout", None))
+        html = render_cards(load(self.work))
+        self.assertIn('<span class="cw-guard cw-unverified">未検証</span>', html)
+        self.assertNotIn("cw-guarded", html)
+
+    def test_malformed_json_is_a_validation_error(self):
+        self.write(["not a card"])
+        with self.assertRaises(CodeWhyError):
+            load(self.work)
+        self.write([card(location={"path": "../secret", "lines": [1, 1]})])
+        with self.assertRaises(CodeWhyError):
+            load(self.work)
+
+    def test_reads_code_only_inside_repo_and_at_the_sha(self):
+        (self.root / "outside.txt").write_text("secret", encoding="utf-8")
+        repo = self.root / "repo"
+        repo.mkdir()
+        (repo / "link.txt").symlink_to(self.root / "outside.txt")
+        (repo / "a.ts").write_text("worktree", encoding="utf-8")
+        self.assertIsNone(read_code({"repo_root": str(repo)}, "link.txt", None))
+        self.assertEqual(read_code({"repo_root": str(repo)}, "a.ts", None), ["worktree"])
+        self.assertIsNone(read_code({"repo_root": str(repo), "sha": "0" * 40}, "a.ts", None))
+
     def test_unverified_without_results(self):
         self.write([card(verify_note="テストが無い")])
         html = render_cards(load(self.work))
@@ -197,6 +223,15 @@ class RenderTest(unittest.TestCase):
         self.assertIsNotNone(check_out(repo / "tracked.html"))
         self.assertIsNotNone(check_out(repo / "link.html"))
         self.assertIsNone(check_out(repo / "new.html"))
+
+    def test_refuses_output_under_symlinked_directory(self):
+        (self.root / "elsewhere").mkdir()
+        (self.root / "plan").symlink_to(self.root / "elsewhere")
+        cwd = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, cwd)
+        self.assertIsNotNone(check_out(Path("plan/out.html")))
+        self.assertIsNone(check_out(Path("work/out.html")))
 
 
 if __name__ == "__main__":
