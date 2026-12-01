@@ -64,6 +64,10 @@ class InlineUrlTest(unittest.TestCase):
             inline("(see https://example.com/a)"),
         )
         self.assertIn('<a href="https://example.com/(x)">', link_urls("https://example.com/(x)"))
+        nested = "https://example.com/a_(b_(c))"
+        self.assertIn(f'<a href="{nested}">{nested}</a>)', inline(f"({nested})"))
+        self.assertIn(f'<a href="{nested}">x</a>', inline(f"[x]({nested})"))
+        self.assertEqual(inline("https://"), "https://")
 
     def test_hunk_link_encodes_path(self):
         hunk = {

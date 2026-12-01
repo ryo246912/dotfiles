@@ -105,16 +105,39 @@ def inline(text: str) -> str:
     return "".join(out)
 
 
-URL_PATTERN = re.compile(
-    r"\[([^\]]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)|https?://(?:[A-Za-z0-9\-._~:/?#@!$&+,;=%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))*(?:[A-Za-z0-9\-_~/#=&%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))"
-)
+URL_START = re.compile(r"\[([^\]]+)\]\((?=https?://)|https?://")
+URL_CHAR = re.compile(r"[A-Za-z0-9\-._~:/?#@!$&+,;=%]")
+URL_LAST = re.compile(r"[A-Za-z0-9\-_~/#=&%)]")  # 文末の句読点や閉じていない括弧は URL に含めない
+
+
+def url_end(text: str, pos: int, markdown: bool) -> int | None:
+    """括弧の対応を取りながら URL の終わりを探す。markdown ではリンクを閉じる ) の位置を返す。"""
+    depth, end = 0, None
+    for i in range(pos, len(text)):
+        ch = text[i]
+        if ch == ")" and depth == 0:
+            return i if markdown else end
+        if ch in "()":
+            depth += 1 if ch == "(" else -1
+        elif ch.isspace() if markdown else not URL_CHAR.match(ch):
+            break
+        if depth == 0 and URL_LAST.match(ch):
+            end = i + 1
+    return None if markdown else end
 
 
 def url_spans(text: str):
     """文中の URL ごとに (開始, 終了, リンクの HTML) を返す。"""
-    for m in URL_PATTERN.finditer(text):
-        url = m.group(2) or m.group(0)
-        yield m.start(), m.end(), f'<a href="{esc(url)}">{esc(m.group(1) or url)}</a>'
+    pos = 0
+    while m := URL_START.search(text, pos):
+        label = m.group(1)
+        end = url_end(text, m.end(), label is not None)
+        if end is None:
+            pos = m.end()
+            continue
+        url = text[m.end() : end] if label is not None else text[m.start() : end]
+        pos = end + (label is not None)
+        yield m.start(), pos, f'<a href="{esc(url)}">{esc(label or url)}</a>'
 
 
 def link_urls(text: str) -> str:
