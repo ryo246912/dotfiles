@@ -325,9 +325,10 @@ command_sources = [
 skill_sources = [
     {"module_path": "classmethod/tsumiki/skills", "directory": ".claude/skills"},
 ]
-# 以前のRulesyncが使っていた生成先。state manifestに残る旧pathを削除できるよう管理対象に含める。
+# 現在の設定から外れた生成先・コピー先。state manifestに残る旧pathを削除できるよう管理対象に含める。
 # Rulesync v9.1.0でCodex skillsの生成先が`.codex/skills`から`.agents/skills`へ移動した。
-legacy_generated_directories = [".codex/skills"]
+# `.claude/skills`はskill_sourcesからpackageを外した後も、前回コピーしたskillを削除できるよう常に含める。
+legacy_generated_directories = [".codex/skills", ".claude/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
