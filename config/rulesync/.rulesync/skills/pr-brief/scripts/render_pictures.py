@@ -37,12 +37,14 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 """
 
 import html
-import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-code-why" / "scripts"))
+
+from render_code_why import link_urls
 
 esc = html.escape
-URL_PATTERN = re.compile(
-    r"https?://(?:[A-Za-z0-9\-._~:/?#@!$&+,;=%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))*(?:[A-Za-z0-9\-_~/#=&%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))"
-)
 
 FONT = 14
 SMALL = 12
@@ -54,14 +56,6 @@ GAP_Y = 28
 MIN_BOX_W = 108
 SIDE_BY_SIDE_MAX = 960
 STATUSES = ("same", "changed", "added", "removed")
-
-
-def link_urls(text: str) -> str:
-    out, pos = [], 0
-    for m in URL_PATTERN.finditer(text):
-        out += [esc(text[pos : m.start()]), f'<a href="{esc(m.group(0))}">{esc(m.group(0))}</a>']
-        pos = m.end()
-    return "".join(out + [esc(text[pos:])])
 
 
 def text_width(text: str, size: int = FONT) -> float:
