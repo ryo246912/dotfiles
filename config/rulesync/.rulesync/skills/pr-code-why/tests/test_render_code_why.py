@@ -214,6 +214,20 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(read_code({"repo_root": str(repo)}, "a.ts", None), ["worktree"])
         self.assertIsNone(read_code({"repo_root": str(repo), "sha": "0" * 40}, "a.ts", None))
 
+    def test_reads_code_at_the_sha_not_the_worktree(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+        (repo / "a.ts").write_text("committed\n", encoding="utf-8")
+        git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.test"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "add", "a.ts"], check=True)
+        subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-qm", "a"], check=True)
+        sha = subprocess.run(
+            [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        (repo / "a.ts").write_text("worktree\n", encoding="utf-8")
+        self.assertEqual(read_code({"repo_root": str(repo), "sha": sha}, "a.ts", None), ["committed"])
+
     def test_unverified_without_results(self):
         self.write([card(verify_note="テストが無い")])
         html = render_cards(load(self.work))
