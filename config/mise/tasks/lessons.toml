@@ -54,4 +54,4 @@ shell = "bash -c"
 
 ["lessons:sync"]
 description = "Commit local agent-lessons changes, pull, rule lessons checked in escalation/<scope_key>.md, push, and reindex Basic Memory"
-run = 'agent-lessons-sync'
+run         = 'agent-lessons-sync'
