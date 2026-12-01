@@ -160,9 +160,10 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 
 ```bash
 mise --cd "$HOME" run apm:install
-# または
-apm install -g
 ```
+
+`apm install -g` を単体で実行すると APM パッケージの配置だけで終わり、下記の tsumiki の command 同期と
+Claude Code 向け skill のコピーは行われないため、`mise run apm:install` を使います。
 
 `apm install -g` は cwd に依存せず `~/.apm/apm.yml` を読み、`targets` に応じた各エージェントの user scope
 ディレクトリ（`claude` なら `~/.claude/skills/`、その他は `~/.agents/skills/`）へスキルを配置します。
