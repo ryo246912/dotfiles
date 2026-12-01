@@ -58,10 +58,24 @@ ctx show event <ctx-event-id> --window 3
 ctx show session <ctx-session-id>
 ```
 
-ローカル DB を read-only SQL で確認できます。
+最近の session を新しい順に一覧します。
 
 ```bash
-ctx sql "SELECT provider, COUNT(*) AS sessions FROM ctx_sessions GROUP BY provider"
+ctx sessions --since 2d --no-subagents
+ctx sessions --provider codex --workspace dotfiles --limit 20
+```
+
+集計や加工をしたいときは、`ctx list events` を JSON / JSONL で出力して `jq` で処理します（ctx 1.0 で `ctx sql` は廃止されました）。
+
+```bash
+ctx list events --provider claude --since 2026-11-01T00:00:00Z --until 2026-11-02T00:00:00Z --content none --format jsonl
+```
+
+過去の作業が絡むコードは、どの session で書かれたかを `ctx blame` で辿れます。
+
+```bash
+ctx blame file path/to/file --lines 10:40
+ctx blame commit <sha>
 ```
 
 ctx 自身のドキュメントも CLI から参照できます。
@@ -74,4 +88,6 @@ ctx docs show cli-reference
 ## 注意点
 
 - ctx はローカル履歴を扱います。検索結果や `ctx show` の出力を外部へ共有する前に、パス・秘密情報・個人情報が含まれていないか確認してください。
-- 公式 installer 管理の binary では `ctx upgrade` が使えますが、この dotfiles では mise と Renovate で version を管理するため、原則として設定ファイルを更新します。
+- mise で入れた binary は ctx から見て unmanaged install です。`ctx upgrade` と自動 upgrade は効かない（実効値が `off`）ため、version は mise と Renovate で管理し、設定ファイルを更新します。
+- ctx の公式手順にある `ctx integrations install skill` は実行しません。bundled の `ctx` skill は APM で配布しており（`apm/apm.yml`）、ctx に管理させると二重管理になるためです。
+- `ctx setup` は既定で常駐 daemon を起動します。mise で古い version の binary を削除する（`mise uninstall` / `mise prune`）前に、その version の ctx で `ctx daemon disable --prepare-uninstall --format=json` を実行して daemon を止めます（[Package Managers And Unmanaged Installs](https://github.com/ctxrs/ctx/blob/main/docs/unmanaged-installs.md)）。
