@@ -1202,7 +1202,7 @@ PYTOKEN
     fi
 }
 
-# 削除前に同じ名前の sandbox 専用の退避ファイルを作る。作成や復元に失敗した場合も再試行で使う。
+# 削除前に同じ名前の sandbox 専用の退避ファイルを作る。失敗時は保持し、既存 sandbox との共存を確認する。
 secondary_login() {
     sbx exec -i -u agent "$SANDBOX_NAME" python3 -I -c '
 import json, os, sys, tempfile
