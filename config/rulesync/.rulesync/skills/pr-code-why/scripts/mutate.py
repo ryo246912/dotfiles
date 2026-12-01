@@ -4,7 +4,7 @@
         --out WORK/mutations/c1.result.json [--budget 240] [--timeout 120] [--keep]
 
 作業ツリーのファイルは書き換えない。--sandbox にリポジトリと同じ構成を作り、spec の copy に挙げたファイルと
-その親ディレクトリだけを実体で置き、それ以外（node_modules など）は元の場所への symlink にする。
+その親ディレクトリ、cwd とその親ディレクトリだけを実体で置き、それ以外（node_modules など）は元の場所への symlink にする。
 テストはこの写しの中で spec の command を実行する。終わったら --sandbox を消す（--keep で残す）。
 
 spec の書式:
@@ -76,14 +76,15 @@ def inside(sandbox: Path, path: Path) -> Path:
     return resolved
 
 
-def build_sandbox(repo: Path, sandbox: Path, copy: list[str]) -> None:
+def build_sandbox(repo: Path, sandbox: Path, copy: list[str], cwd: str) -> None:
     if sandbox.exists():
         if not (sandbox / MARKER).exists():
             raise SpecError(f"{sandbox} は既にあり、このスクリプトが作ったものではない")
         shutil.rmtree(sandbox)
     sandbox.mkdir(parents=True)
     (sandbox / MARKER).write_text("", encoding="utf-8")
-    real_dirs = {Path()}
+    # cwd が symlink だと、テストが写しでなく元の場所のコードを読む
+    real_dirs = {Path(), Path(cwd), *Path(cwd).parents}
     for item in copy:
         real_dirs.update(Path(item).parents)
     copies = {Path(item) for item in copy}
@@ -232,13 +233,12 @@ def main() -> int:
         originals = [repo / item for item in spec["copy"]]
         before = digest(originals)
         state = worktree_state(repo, sandbox)
-        build_sandbox(repo, sandbox, spec["copy"])
+        build_sandbox(repo, sandbox, spec["copy"], spec["cwd"])
     except (SpecError, OSError, json.JSONDecodeError) as error:
         print(error, file=sys.stderr)
         return 2
 
     cwd = sandbox / spec["cwd"]
-    pristine = {item: (sandbox / item).read_bytes() for item in spec["copy"]}
     result = {"card": spec["card"], "command": spec["command"], "mutants": []}
     deadline = time.monotonic() + args.budget
     try:
@@ -258,11 +258,11 @@ def main() -> int:
                 )
                 result["mutants"].append(record)
                 continue
-            for item, data in pristine.items():
-                inside(sandbox, sandbox / item).write_bytes(data)
             try:
+                # 前の変異の実行が写しに残したファイル（キャッシュなど）を持ち込まないよう、毎回作り直す
+                build_sandbox(repo, sandbox, spec["copy"], spec["cwd"])
                 apply(sandbox, mutant)
-            except SpecError as error:
+            except (SpecError, OSError) as error:
                 record.update(status="error", why=str(error))
                 result["mutants"].append(record)
                 continue

@@ -82,22 +82,31 @@ class MutateTest(unittest.TestCase):
 
     def test_sandbox_copies_targets_and_links_the_rest(self):
         sandbox = self.work / "box"
-        build_sandbox(self.repo, sandbox, ["pkg/calc.py"])
+        build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg")
         self.assertFalse((sandbox / "pkg").is_symlink())
         self.assertFalse((sandbox / "pkg" / "calc.py").is_symlink())
         self.assertTrue((sandbox / "pkg" / "deps").is_symlink())
         self.assertTrue((sandbox / "pkg" / "test_calc.py").is_symlink())
 
+    def test_sandbox_makes_cwd_real_and_starts_clean(self):
+        sandbox = self.work / "box"
+        build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg/deps")
+        self.assertFalse((sandbox / "pkg" / "deps").is_symlink())
+        self.assertTrue((sandbox / "pkg" / "deps" / "big.txt").is_symlink())
+        (sandbox / "pkg" / "left.txt").write_text("x", encoding="utf-8")
+        build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg")
+        self.assertFalse((sandbox / "pkg" / "left.txt").exists())
+
     def test_sandbox_under_repo_plan_skips_its_own_ancestors(self):
         sandbox = self.repo / "plan" / ".pr-code-why" / "box"
         sandbox.parent.mkdir(parents=True)
-        build_sandbox(self.repo, sandbox, ["pkg/calc.py"])
+        build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg")
         self.assertFalse((sandbox / "plan").exists())
         self.assertTrue((sandbox / "pkg" / "deps").is_symlink())
 
     def test_refuses_to_write_through_symlink(self):
         sandbox = self.work / "box"
-        build_sandbox(self.repo, sandbox, ["pkg/calc.py"])
+        build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg")
         mutant = {"file": "pkg/test_calc.py", "find": "clamp(-1)", "replace": "clamp(1)"}
         with self.assertRaises(SpecError):
             apply(sandbox, mutant)
