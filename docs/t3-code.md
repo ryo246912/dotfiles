@@ -80,7 +80,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定で **0.1.10** に固定している。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で同じバージョンに固定し、Renovate で更新する。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
@@ -291,6 +291,23 @@ T3 サーバーも provider も terminal も sbx 内で動く。ホストの Loc
 
 追加プロジェクトはアプリの Add Project で clone できる。T3 データ領域内の projects など、
 sandbox に渡したディレクトリへ保存する。ホストの任意の別ディレクトリは見えない。
+
+### PR 作成時の push フックの承認
+
+T3 Code v0.1.13 以降、**Full access** 未満（Plan モードを含む）のスレッドで T3 の PR 作成ツールが
+ブランチを push するとき、その push で `pre-push` などのローカルの Git フックが実行される場合は、
+push の前に毎回承認を求める。フックが実行されない push では承認を求めない。
+このリポジトリや lefthook の global 設定を入れたリポジトリでは、lefthook の `pre-push` が対象になる。
+
+- 承認カードにはブランチ名と実行されるフックが表示される。**Approve** で push とフックを実行し、
+  **Decline** / **Cancel** では push しない。「常に許可」はない。
+- 承認カードを出せない provider では、フックを実行せずに push する。pre-push の lint が
+  走らないため、必要ならエージェントに `mise run lint:all` などを実行させる。
+- エージェントがシェルで `git push` や `gh pr create` を直接実行する場合は、この承認ではなく
+  provider のコマンド承認に従う。
+
+[Git push hooks below Full access](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/permission-modes.md#git-push-hooks-below-full-access) ·
+[変更 PR #42535](https://github.com/pingdotgg/t3code/pull/42535)
 
 ### 差分を見て行を指定し、エージェントに依頼する
 
