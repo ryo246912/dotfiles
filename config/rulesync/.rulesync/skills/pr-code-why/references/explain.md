@@ -120,7 +120,7 @@ git grep -n -i -e '<関数名や用語>' -- '.kiro/specs/**/requirements.md' '.k
 
 - 外部の制約（ライブラリ・ブラウザ・API の仕様）は、根拠になる文書の URL か、`node_modules` 内の定義の場所を出典にする
 - テストは、その書き方を守るテストの名前と場所を出典にする
-- `source.kind` は `commit`・`pr`・`review`・`ticket`・`spec`・`external`・`test` のどれか
+- 各項目は `what`（何が起きたか）と `source`（出典）を持つ。`source.kind` は `commit`・`pr`・`review`・`ticket`・`spec`・`external`・`test` のどれか
 
 **原因の分類**（`cause`）は 1 つ選び、`detail` と `followup` に次を書く。
 

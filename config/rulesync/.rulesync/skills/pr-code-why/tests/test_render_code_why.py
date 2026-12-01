@@ -152,6 +152,11 @@ class RenderTest(unittest.TestCase):
             "B に history が無い": card(kinds=["B"], cause={"category": "legacy"}),
             "improvable に diff が無い": card(verdict="improvable"),
             "needs-spec に spec_change が無い": card(verdict="needs-spec"),
+            "history に what が無い": card(
+                kinds=["B"],
+                history=[{"source": {"kind": "commit"}}],
+                cause={"category": "legacy"},
+            ),
             "不明な cause": card(kinds=["B"], history=[{"what": "x", "source": {"kind": "commit"}}])
             | {"cause": {"category": "other"}},
         }

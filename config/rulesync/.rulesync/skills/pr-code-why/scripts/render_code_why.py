@@ -179,6 +179,8 @@ def validate(data: dict) -> list[str]:
             if (card.get("cause") or {}).get("category") not in CAUSES:
                 errors.append(f"{where}: cause.category は {'・'.join(CAUSES)} のどれか")
         for item in card.get("history") or []:
+            if not isinstance(item.get("what"), str) or not item["what"].strip():
+                errors.append(f"{where}: history の各項目には what（何が起きたか）が要る")
             if (item.get("source") or {}).get("kind") not in SOURCES:
                 errors.append(f"{where}: history の source.kind は {'・'.join(sorted(SOURCES))}")
         reason_ids = [reason.get("id") for reason in reasons]
