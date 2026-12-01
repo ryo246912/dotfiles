@@ -13,12 +13,15 @@ FROM mcr.microsoft.com/vscode/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9ca
 # apt のパッケージリストと .deb は BuildKit の cache mount に置く（layer に残らないので
 # apt-get clean / rm -rf /var/lib/apt/lists/* は不要。Dockerfile.sandbox と同じ）。
 # docker-clean は install 後に .deb を消して cache を無効にするため外しておく。
+# libatomic1 は base image の構成に任せず明示する。Node.js 25 以降の公式 Linux バイナリが
+# libatomic.so.1 にリンクしており、無いと mise の core:node の install が失敗するため。
 RUN rm -f /etc/apt/apt.conf.d/docker-clean \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
 RUN \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y \
+    libatomic1 \
     rsync \
     zsh
 ENV SHELL=/usr/bin/zsh
