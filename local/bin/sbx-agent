@@ -1254,6 +1254,11 @@ if [[ "$AGENT" == claude || "$AGENT" == codex ]]; then
     login_state_dir="${ENV_OVERLAY%/*}"
     assert_env_path_unmounted "$login_state_dir" private
     LOGIN_BACKUP="$login_state_dir/secondary-login-$AGENT.json"
+    if [[ -f "$LOGIN_BACKUP" ]] && sandbox_exists; then
+        log_error "認証の退避ファイルと既存 sandbox が両方あります。現在の認証を上書きしないため中止します: $LOGIN_BACKUP"
+        log_error "退避ファイルと sandbox 内の認証を確認し、必要なものを安全に保存してから退避ファイルを移動してください"
+        exit 1
+    fi
 fi
 
 # --new は既存の環境と scoped secret を先に削除する。

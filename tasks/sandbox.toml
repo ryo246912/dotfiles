@@ -541,7 +541,7 @@ main() {
   if [ "$assume_yes" != true ]; then
     echo "次の sandbox を削除して作り直します:"
     for name in $names; do echo "  - $name"; done
-    echo "実行中のセッションは終了し、副エージェントのログインと workspace を除く sandbox 内のデータ（\$HOME の中身や後から入れたパッケージなど）は消えます。"
+    echo "実行中のセッションは終了し、副エージェントのログインと workspace を除く sandbox 内のデータ（\$HOME の中身や後から入れたパッケージなど）は消えます。既存の認証退避ファイルがある場合は中止します。"
     printf '続けますか? [y/N] '
     read -r answer || answer=""
     case "$answer" in

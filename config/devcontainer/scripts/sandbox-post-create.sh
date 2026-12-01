@@ -273,7 +273,9 @@ setup_agent_lessons() {
             */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
             *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
         esac
-        if [ -e "$target_path" ] && [ ! -L "$target_path" ]; then
+        if [ -L "$target_path" ] && [ "$(readlink "$target_path")" = "$source" ]; then
+            log_skip "${target_path} は既に設定されています"
+        elif [ -e "$target_path" ] || [ -L "$target_path" ]; then
             log_warn "既存の ${target_path} を維持します"
         elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
             log_ok "${target_path} -> ${source}"
