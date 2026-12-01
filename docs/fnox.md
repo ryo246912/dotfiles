@@ -94,8 +94,10 @@ fnox daemon を有効にしている場合は、更新前に `fnox daemon stop` 
 更新後に必要に応じて自動起動されます。
 
 `fnox check --strict`（1.50.0 で追加）は warning も error として扱い、設定を解決できない provider があると
-exit 1 になります。secret の値を取得しに行かないため、Bitwarden Secrets Manager の token が無い環境でも
-設定の確認に使えます。
+exit 1 になります。値を解決するのは `if_missing = "error"` の secret だけで、`--all` を付けると
+`warn` / `ignore` の secret も解決します。このリポジトリの secret は `if_missing` を指定しておらず既定の `warn` なので、
+`--all` を付けなければ Bitwarden Secrets Manager の token が無い環境でも設定の確認に使えます。
+`--all` や `if_missing = "error"` で `bws` の secret を解決する場合は、`BWS_ACCESS_TOKEN` を復号できる必要があります。
 
 1.50.0 から、provider 自身の設定値（例: `endpoint = { secret = "..." }`）を解決できないと、
 secret 側の `if_missing = "ignore"` / `"warn"` に関係なく `exec` / `export` / `get` が失敗します。
