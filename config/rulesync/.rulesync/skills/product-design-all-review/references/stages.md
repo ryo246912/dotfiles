@@ -1,10 +1,25 @@
 # レビュー段階一覧
 
-| 番号 | 観点             | 呼び出すスキル                                                                        | 適用の目安と返す結果                                                        |
-| ---- | ---------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 1    | 課題・顧客ニーズ | [product-design-discovery-review](../../product-design-discovery-review/SKILL.md)     | 誰の何を解くか未確定。対象ユーザー、課題、検証すべき仮説を返す。            |
-| 2    | 競合・差別化     | [product-design-positioning-review](../../product-design-positioning-review/SKILL.md) | 比較先や選ばれる理由が未確定。競合と代替手段、差別化案を返す。              |
-| 3    | 戦略・優先順位   | [product-design-strategy-review](../../product-design-strategy-review/SKILL.md)       | 投資やロードマップの判断が必要。推奨方針、機会費用、成功条件を返す。        |
-| 4    | 価格・事業性     | [product-design-pricing-review](../../product-design-pricing-review/SKILL.md)         | 料金単位やプラン、収益性が論点。価格案、事業上の前提、検証方法を返す。      |
-| 5    | UI/UX・体験      | [product-design-ux-review](../../product-design-ux-review/SKILL.md)                   | ユーザーに見える画面や操作が変わる。既存画面を土台にした案と難易度を返す。  |
-| 6    | 仕様・PRD        | [product-design-spec-review](../../product-design-spec-review/SKILL.md)               | 要件の十分性を確認したい。考慮漏れと受け入れ条件、依頼があれば PRD を返す。 |
+| 番号 | 観点             | 呼び出すスキル                                                                        | 適用の目安と返す結果                                                                                 |
+| ---- | ---------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 7    | 現状リサーチ     | [product-design-research-review](../../product-design-research-review/SKILL.md)       | 既存プロダクトを調べ、スクリーンショット・仕様・現場の声を突き合わせた現状レポートと課題候補を返す。 |
+| 1    | 課題・顧客ニーズ | [product-design-discovery-review](../../product-design-discovery-review/SKILL.md)     | 誰の何を解くか未確定。対象ユーザー、課題、検証すべき仮説を返す。                                     |
+| 2    | 競合・差別化     | [product-design-positioning-review](../../product-design-positioning-review/SKILL.md) | 比較先や選ばれる理由が未確定。競合と代替手段、差別化案を返す。                                       |
+| 3    | 戦略・優先順位   | [product-design-strategy-review](../../product-design-strategy-review/SKILL.md)       | 投資やロードマップの判断が必要。推奨方針、機会費用、成功条件を返す。                                 |
+| 4    | 価格・事業性     | [product-design-pricing-review](../../product-design-pricing-review/SKILL.md)         | 料金単位やプラン、収益性が論点。価格案、事業上の前提、検証方法を返す。                               |
+| 5    | UI/UX・体験      | [product-design-ux-review](../../product-design-ux-review/SKILL.md)                   | ユーザーの課題から体験や機能の仮説を出す。現状と案の差、検証方法を返す。                             |
+| 6    | 仕様・PRD        | [product-design-spec-review](../../product-design-spec-review/SKILL.md)               | 有力な機能仮説の最小範囲、成功条件、未決事項を定義する。依頼があれば PRD を返す。                    |
+
+## 指摘の評価軸
+
+判断したいことに応じて、主な評価軸と制約を明示する。目標が指定されていない場合は、対象ユーザーの主要タスクへの影響と根拠の確度を起点にし、事業効果は確認できた事実と仮説を分けて扱う。
+
+| 評価軸       | 確認すること                                                   |
+| ------------ | -------------------------------------------------------------- |
+| ユーザー体験 | タスク成功率、所要時間、誤操作、復旧、アクセシビリティ、信頼   |
+| 事業成果     | 獲得、初回利用、継続率、売上、粗利、解約、サポート費用への影響 |
+| 戦略・市場   | 対象顧客との適合、差別化、ロードマップとの整合、機会費用       |
+| 実現・運用   | 実装・移行・運用の負担、依存関係、戻しやすさ                   |
+| リスク・実証 | プライバシーや信頼への影響、根拠の確度、仮説を検証する方法     |
+
+指摘ごとに観察した事実、課題または機会、対象ユーザー、影響する指標、根拠と確度、推奨する検証または対応を示す。ユーザー価値と売上が両立しない場合は、それぞれの影響と優先判断の理由を示す。
