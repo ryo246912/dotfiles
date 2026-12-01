@@ -992,7 +992,7 @@ fatal: pg serve: schema migration failed: creating pg tables: context canceled
 今すぐの対応は、残っているprocessを確認して止めることである。
 
 ```sh
-ps -o pid,ppid,args -e | grep -E 'localdb.sh serve|agentsview pg' | grep -v grep
+ps -o pid,ppid,args -e | grep -E 'localdb.sh serve|agentsview (replica )?pg' | grep -v grep
 ```
 
 - PPIDが`1`の`localdb.sh serve`があれば、取り残された残骸である。そのPIDへ`kill <pid>`を送ると、scriptの後片付け（`cleanup_serve`）がwatcherと`pg serve`も止める。
