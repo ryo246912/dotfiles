@@ -490,7 +490,8 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内でも `lessons:sync` と週次収集の pull / ブランチ作成 / commit / push ができる。
+   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
+   再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
    後続のホスト側 Git 操作（SessionStart の pull や `lessons:sync`）でコード実行につながる。
@@ -815,6 +816,12 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 > read-only でマウントする（`sbx-agent` の `--skills` 既定が `readonly`）ため、上書きして
 > 揃えるのが期待する動作になります。1 つずつ確認したいときは `--force` 無しで、
 > 何が入れ替わるか見るだけなら `sbx skills import --dry-run` を手で流してください。
+
+Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を read-only で渡し、
+sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
+既存 sandbox に変更を反映するには `mise run sandbox:build-template codex` で template を再ビルドし、
+`sandbox:recreate` または `sbx-agent codex --new` で作り直してから、新しい Codex セッションを開始する。
+初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
 
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
@@ -2198,7 +2205,9 @@ OAuth / `--no-config` では `/home/agent/.claude/projects` への追加マウ�
 
 既存 sandbox は内部の会話ログと作業ファイルを退避してから、同じ起動引数に `--new` を付けて再作成します。
 `mise run sandbox:recreate <sandbox名>` は `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox名>.sh` に作成時の呼び出し記録がある場合だけ使えます。記録がない場合は警告してスキップされるため、元のコマンドを一度 `--new` 付きで実行してください。
-`--new` は既存 sandbox を削除します。退避前には実行しないでください。
+
+再作成時には、Claude テンプレート内の Codex のログインと、Codex テンプレート内の Claude のログインを、それぞれ同じ sandbox 名に引き継ぎます。対象は sandbox 内にファイルとして保存された認証です。退避ファイルはホスト側の `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/environments/<sandbox名>/` に権限 `600` で一時保存し、復元後に削除します。作成に失敗し sandbox が存在しなければ、同じ名前で再実行すると退避ファイルから復元します。退避ファイルと sandbox が両方残った場合は自動復元を中止します。両方の認証と sandbox 内の必要なデータを安全に保存してから、退避ファイルを元の場所に残したまま既存 sandbox を削除し、同じ名前で再実行すると退避ファイルから復元できます。既存 sandbox の認証を使う場合は退避ファイルを安全な場所に移してから再接続し、必要に応じて副エージェントにログインし直してください。移動するだけでは退避した認証は復元されません。
+`--new` は既存 sandbox を削除します。会話ログと作業ファイルを退避する前には実行しないでください。
 退避ログは既存ファイルと衝突しないことを確認して移します。
 再作成後は `/resume` または `claude --resume <セッションID>` で確認します。
 会話ログだけでは sandbox 内の worktree や未コミット変更は復元されません。

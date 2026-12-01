@@ -713,6 +713,7 @@ fi
 # nvim / .claude.json はホスト設定のマウント（--no-config で止まる側）に属するため、
 # ホスト連携の有無ではなく MOUNT_CONFIG で判定する。
 if [[ "$MOUNT_CONFIG" == true ]]; then
+    [[ -d "${HOME}/.agents/skills" ]] && add_env SBX_HOST_CODEX_SKILLS "${HOME}/.agents/skills"
     [[ -d "${HOME}/.config/nvim" ]] && add_env SBX_HOST_NVIM_CONFIG "${HOME}/.config/nvim"
     [[ "$CLAUDE_OAUTH" != true && -f "${HOME}/.claude.json" ]] && add_env SBX_HOST_CLAUDE_JSON "${HOME}/.claude.json"
     [[ -d "${HOME}/.local/share/agent-lessons" ]] && add_env SBX_HOST_AGENT_LESSONS "${HOME}/.local/share/agent-lessons"
@@ -720,6 +721,10 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # dotfiles リポジトリにある実体を sandbox 内の ~/.local/bin から参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-context" ]] \
         && add_env SBX_HOST_AGENT_LESSONS_CONTEXT "${dotfiles_repo}/local/bin/agent-lessons-context"
+    [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-sync" ]] \
+        && add_env SBX_HOST_AGENT_LESSONS_SYNC "${dotfiles_repo}/local/bin/agent-lessons-sync"
+    [[ -n "${dotfiles_repo:-}" && -f "${dotfiles_repo}/config/secretlint/secretlintrc.json" ]] \
+        && add_env SBX_HOST_SECRETLINT_CONFIG "${dotfiles_repo}/config/secretlint/secretlintrc.json"
     # worktree 作成時の .worktreeinclude コピーも同じ理由で
     # dotfiles の実体を参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/lefthook-worktree-include" ]] \
@@ -993,12 +998,16 @@ record_invocation() {
 assert_env_path_unmounted() {
     local item="$1" spec path
     for spec in "$WORKSPACE" ${MOUNTS[@]+"${MOUNTS[@]}"}; do
-        [[ "$spec" == *:ro ]] && continue
-        path="$spec"
+        [[ "$spec" == *:ro && "${2:-}" != private ]] && continue
+        path="${spec%:ro}"
         if [[ -d "$path" ]]; then path=$(cd "$path" && pwd -P); fi
         path="${path%/}"
         if [[ "$item" == "$path" || "$item" == "$path/"* ]]; then
-            log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            if [[ "${2:-}" == private ]]; then
+                log_error "認証の退避先は sandbox に共有されない場所に置いてください: $item"
+            else
+                log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            fi
             log_error "該当する mount: $spec"
             log_error "state が含まれる場合は XDG_STATE_HOME を共有領域の外へ変更してください"
             exit 1
@@ -1193,8 +1202,77 @@ PYTOKEN
     fi
 }
 
+# 削除前に同じ名前の sandbox 専用の退避ファイルを作る。失敗時は保持し、既存 sandbox との共存を確認する。
+secondary_login() {
+    sbx exec -i -u agent "$SANDBOX_NAME" python3 -I -c '
+import json, os, sys, tempfile
+from pathlib import Path
+
+home = Path("/home/agent")
+primary, action = sys.argv[1:]
+credential = home / (".codex/auth.json" if primary == "claude" else ".claude/.credentials.json")
+settings = home / ".claude.json"
+account_keys = ("oauthAccount", "hasCompletedOnboarding")
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+
+def write(path, data):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
+        tmp = Path(output.name)
+        try:
+            json.dump(data, output)
+            output.close()
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+try:
+    if action == "save":
+        auth = read(credential)
+        account = read(settings) if auth and primary == "codex" else {}
+        json.dump({"auth": auth, "account": {k: account[k] for k in account_keys if k in account}}, sys.stdout)
+    else:
+        state = json.load(sys.stdin)
+        if state["account"]:
+            config = read(settings)
+            config.update({k: state["account"][k] for k in account_keys if k in state["account"]})
+            write(settings, config)
+        if state["auth"]:
+            write(credential, state["auth"])
+except (OSError, ValueError, TypeError, KeyError):
+    sys.exit("副エージェントの認証ファイルを処理できません")
+' "$AGENT" "$1"
+}
+
+LOGIN_BACKUP=""
+if [[ "$AGENT" == claude || "$AGENT" == codex ]]; then
+    login_state_dir="${ENV_OVERLAY%/*}"
+    assert_env_path_unmounted "$login_state_dir" private
+    LOGIN_BACKUP="$login_state_dir/secondary-login-$AGENT.json"
+    if [[ -f "$LOGIN_BACKUP" ]] && sandbox_exists; then
+        log_error "認証の退避ファイルと既存 sandbox が両方あります。現在の認証を上書きしないため中止します: $LOGIN_BACKUP"
+        log_error "退避ファイルと sandbox 内の認証を確認し、必要なものを安全に保存してから退避ファイルを移動してください"
+        exit 1
+    fi
+fi
+
 # --new は既存の環境と scoped secret を先に削除する。
 if [[ "$FORCE_NEW" == true ]] && sandbox_exists; then
+    if [[ -n "$LOGIN_BACKUP" && ! -f "$LOGIN_BACKUP" ]]; then
+        login_tmp=$(umask 077; mktemp "${LOGIN_BACKUP}.XXXXXX") || exit 1
+        if ! secondary_login save </dev/null >"$login_tmp" ||
+            ! jq -e '(.auth | type == "object") and (.account | type == "object")' "$login_tmp" >/dev/null 2>&1 ||
+            ! mv "$login_tmp" "$LOGIN_BACKUP"; then
+            rm -f "$login_tmp"
+            log_error "副エージェントの認証を退避できなかったため、再作成を中止します"
+            exit 1
+        fi
+    fi
     log_info "既存の sandbox を削除します: $SANDBOX_NAME"
     if ! sbx env rm --force --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"; then
         log_error "既存 sandbox の削除に失敗しました: $SANDBOX_NAME"
@@ -1244,6 +1322,15 @@ fi
 # 公開ポートは sandbox の停止で失われるため、毎回張り直す必要がある（全処理は冪等）。
 republish_ports
 run_post_create
+
+if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
+    if ! secondary_login restore <"$LOGIN_BACKUP"; then
+        log_error "副エージェントの認証を復元できませんでした。退避ファイルは保持しています: $LOGIN_BACKUP"
+        log_error "復旧手順は docs/docker-sandboxes.md の認証退避ファイルについての説明を参照してください"
+        exit 1
+    fi
+    rm -f "$LOGIN_BACKUP" || exit 1
+fi
 
 # ブラウザーログインは新規作成時だけ試し、失敗しても sandbox の利用を続ける。
 if [[ "$SANDBOX_CREATED" == true ]]; then
