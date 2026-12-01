@@ -2206,7 +2206,7 @@ OAuth / `--no-config` では `/home/agent/.claude/projects` への追加マウ�
 `mise run sandbox:recreate <sandbox名>` は `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox名>.sh` に作成時の呼び出し記録がある場合だけ使えます。記録がない場合は警告してスキップされるため、元のコマンドを一度 `--new` 付きで実行してください。
 
 再作成時には、Claude テンプレート内の Codex のログインと、Codex テンプレート内の Claude のログインを、それぞれ同じ sandbox 名に引き継ぎます。対象は sandbox 内にファイルとして保存された認証です。退避ファイルはホスト側の `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/environments/<sandbox名>/` に権限 `600` で一時保存し、復元後に削除します。作成や復元に失敗した場合は、同じ名前で再実行すると退避ファイルから復元します。
-`--new` は既存 sandbox を削除します。退避前には実行しないでください。
+`--new` は既存 sandbox を削除します。会話ログと作業ファイルを退避する前には実行しないでください。
 退避ログは既存ファイルと衝突しないことを確認して移します。
 再作成後は `/resume` または `claude --resume <セッションID>` で確認します。
 会話ログだけでは sandbox 内の worktree や未コミット変更は復元されません。

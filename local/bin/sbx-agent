@@ -1313,6 +1313,11 @@ if [[ -n "$CLAUDE_ACCOUNT" ]]; then
     log_info "Claude subscription account: $CLAUDE_ACCOUNT (scoped Bearer kit)"
 fi
 
+# 初期化は作成時だけでなくアタッチごとに実行する。bind mount による生成物の分離と
+# 公開ポートは sandbox の停止で失われるため、毎回張り直す必要がある（全処理は冪等）。
+republish_ports
+run_post_create
+
 if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
     if ! secondary_login restore <"$LOGIN_BACKUP"; then
         log_error "副エージェントの認証を復元できませんでした。退避ファイルは次回の起動時に再利用します"
@@ -1320,11 +1325,6 @@ if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
     fi
     rm -f "$LOGIN_BACKUP" || exit 1
 fi
-
-# 初期化は作成時だけでなくアタッチごとに実行する。bind mount による生成物の分離と
-# 公開ポートは sandbox の停止で失われるため、毎回張り直す必要がある（全処理は冪等）。
-republish_ports
-run_post_create
 
 # ブラウザーログインは新規作成時だけ試し、失敗しても sandbox の利用を続ける。
 if [[ "$SANDBOX_CREATED" == true ]]; then
