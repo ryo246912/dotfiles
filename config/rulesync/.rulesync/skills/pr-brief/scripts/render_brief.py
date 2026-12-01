@@ -109,7 +109,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-code-why" / "scripts"))
 
 import render_code_why
-from render_code_why import link_urls
+from render_code_why import url_spans
 from render_pictures import render_picture
 
 SCHEMA_VERSION = "1.4"
@@ -121,17 +121,21 @@ esc = html.escape
 
 def inline(text: str) -> str:
     """`code`・**強調**・[文字](URL)・裸の URL だけを HTML にする。"""
-    codes: list[str] = []
+    kept: list[str] = []
 
-    def keep(match: re.Match) -> str:  # コードの中は強調・リンクにしないよう、先に取り出しておく
-        codes.append(match.group(1))
-        return f"\0{len(codes) - 1}\0"
+    def keep(html_text: str) -> str:  # コードとリンクの中は強調にしないよう、目印に置き換えておく
+        kept.append(html_text)
+        return f"\0{len(kept) - 1}\0"
 
     source = text.replace("\0", "")  # 目印に使う NUL は入力から除く
-    # 強調はリンク化の後にまとめて置き換える。断片ごとだと URL をまたぐ **…** が閉じない
-    out = link_urls(re.sub(r"`([^`]+)`", keep, source))
-    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
-    return re.sub(r"\0(\d+)\0", lambda m: f"<code>{esc(codes[int(m.group(1))])}</code>", out)
+    source = re.sub(r"`([^`]+)`", lambda m: keep(f"<code>{esc(m.group(1))}</code>"), source)
+    pieces, pos = [], 0
+    for start, end, anchor in url_spans(source):
+        pieces += [source[pos:start], keep(anchor)]
+        pos = end
+    # 強調は全体にまとめて掛ける。断片ごとだと URL をまたぐ **…** が閉じない
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", esc("".join(pieces) + source[pos:]))
+    return re.sub(r"\0(\d+)\0", lambda m: kept[int(m.group(1))], out)
 
 
 def blob_link(brief: dict, path: str, lines: str | None, side: str) -> str:

@@ -45,6 +45,16 @@ class InlineUrlTest(unittest.TestCase):
             '<strong>詳しくは <a href="https://example.com/a">https://example.com/a</a> を見て</strong>',
         )
 
+    def test_strong_does_not_enter_link_markup(self):
+        self.assertEqual(
+            inline("[資料](https://example.com/**a**)"),
+            '<a href="https://example.com/**a**">資料</a>',
+        )
+        self.assertEqual(
+            inline("**[**資料**](https://example.com/a)**"),
+            '<strong><a href="https://example.com/a">**資料**</a></strong>',
+        )
+
     def test_balanced_parentheses_stay_in_url(self):
         wiki = "https://en.wikipedia.org/wiki/Foo_(bar)"
         self.assertIn(f'<a href="{wiki}">{wiki}</a>', inline(f"{wiki} を参照"))

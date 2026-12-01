@@ -110,12 +110,18 @@ URL_PATTERN = re.compile(
 )
 
 
-def link_urls(text: str) -> str:
-    out, pos = [], 0
+def url_spans(text: str):
+    """文中の URL ごとに (開始, 終了, リンクの HTML) を返す。"""
     for m in URL_PATTERN.finditer(text):
         url = m.group(2) or m.group(0)
-        out += [esc(text[pos : m.start()]), f'<a href="{esc(url)}">{esc(m.group(1) or url)}</a>']
-        pos = m.end()
+        yield m.start(), m.end(), f'<a href="{esc(url)}">{esc(m.group(1) or url)}</a>'
+
+
+def link_urls(text: str) -> str:
+    out, pos = [], 0
+    for start, end, anchor in url_spans(text):
+        out += [esc(text[pos:start]), anchor]
+        pos = end
     return "".join(out + [esc(text[pos:])])
 
 
