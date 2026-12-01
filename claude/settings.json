@@ -34,6 +34,11 @@
       "Read(**/.env.*)",
       "Read(**/.envrc)",
       "Read(**/fnox.local.toml)",
+      "Read(**/key)",
+      "Read(**/key.*)",
+      "Read(**/keyfile*)",
+      "Read(**/keys)",
+      "Read(**/keys/**)",
       "Read(*.secret)",
       "Read(.env)",
       "Read(.env.*)",
@@ -50,6 +55,11 @@
       "Read(~/**/*api_key*)",
       "Read(~/**/*apikey*)",
       "Read(~/**/*token*)",
+      "Read(~/**/key)",
+      "Read(~/**/key.*)",
+      "Read(~/**/keyfile*)",
+      "Read(~/**/keys)",
+      "Read(~/**/keys/**)",
       "Read(~/.ssh/id_ed25519)",
       "Read(~/.ssh/id_rsa)"
     ]
