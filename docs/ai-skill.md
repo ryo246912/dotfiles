@@ -806,6 +806,7 @@ npx -y modern-web-guidance@latest retrieve "animate-to-from-top-layer"
 ### 導入
 
 `config/mise/config.toml` に `pipx:desloppify`（extras は `full`）を pin しています。Python 3.11 以上が必要です。
+既定の Python 3.15 では依存の PyYAML に wheel が無く入らないため、`python = "3.14"` を付けています。PyYAML が Python 3.15 で入るようになったら外します。
 
 ```bash
 mise bootstrap dotfiles apply

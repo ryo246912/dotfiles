@@ -45,7 +45,7 @@ experimental    = true
 "npm:oxlint"                                                = "1.95.0"
 "npm:t3"                                                    = "0.1.13"
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow", python = "3.14" }
-"pipx:desloppify"                                           = { version = "1.0", extras = "full" }
+"pipx:desloppify"                                           = { version = "1.0", extras = "full", python = "3.14" }
 
 [settings.pipx]
 uvx = true
