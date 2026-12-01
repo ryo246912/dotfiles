@@ -554,6 +554,7 @@ rm -rf "$HOME/.npm/"{_cacache,_npx,_logs}
 
 if command -v pnpm >/dev/null 2>&1; then
   pnpm store prune
+  pnpm cache prune   # 旧バージョンが残した読めないメタデータキャッシュ（v12 は <cache-dir>/v12/ に移った）
 fi
 
 if command -v yarn >/dev/null 2>&1; then
