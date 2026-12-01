@@ -95,7 +95,7 @@
     "pr-author-all-review": "name-only",
     "pr-behavior-review": "name-only",
     "pr-brief": "name-only",
-    "pr-code-why": "name-only",
+    "pr-code-structure-review": "name-only",
     "pr-crit": "name-only",
     "pr-fix": "name-only",
     "pr-library-review": "name-only",

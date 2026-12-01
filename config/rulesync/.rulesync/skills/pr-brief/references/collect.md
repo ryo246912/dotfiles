@@ -8,16 +8,16 @@ pr-brief skill の段階 1。軽いモデル（Haiku）で行う前提で、**�
 
 出力（すべて `<work>` に置く）:
 
-| ファイル          | 中身                                                                        |
-| ----------------- | --------------------------------------------------------------------------- |
-| `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                                |
-| `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head）  |
-| `hunks.json`      | pr-code-why の `split_hunks.py` の出力                                      |
-| `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                  |
-| `code-why/`       | pr-code-why に渡す材料と、コード解説の候補（`code_why` が true のときだけ） |
-| `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                         |
-| `shas.json`       | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）              |
-| `ticket.json`     | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）        |
+| ファイル          | 中身                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                                             |
+| `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head）               |
+| `hunks.json`      | pr-code-structure-review の `split_hunks.py` の出力                                      |
+| `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                               |
+| `code-why/`       | pr-code-structure-review に渡す材料と、コード解説の候補（`code_why` が true のときだけ） |
+| `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                                      |
+| `shas.json`       | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）                           |
+| `ticket.json`     | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）                     |
 
 ## 1. PR の情報を取る
 
@@ -39,7 +39,7 @@ git fetch origin <diff_base>
 git fetch origin pull/<top_pr>/head   # 別々に取る（まとめて取ると FETCH_HEAD の 1 行目が base 側になる）
 git rev-parse FETCH_HEAD              # target.json の top_head_sha と一致すること
 git diff origin/<diff_base>...FETCH_HEAD > <work>/diff.patch
-python3 <skill>/../pr-code-why/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
+python3 <skill>/../pr-code-structure-review/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
 ```
 
 根拠のリンクがずれないよう、変更前の SHA（merge base）と head の SHA を固定して記録する。
@@ -60,16 +60,16 @@ printf '{"base_sha": "%s", "head_sha": "%s"}\n' "$(git merge-base origin/<diff_b
 ## 3. コード解説の候補を点数付けする
 
 前回の結果が混ざらないよう、`code_why` の値によらず先に `rm -rf <work>/code-why` で消す。`target.json` の `code_why` が
-false ならここで終える（消さないと、前回の `code-why.json` を `render_brief.py` が読んで章が残る）。true なら、pr-code-why の段階 2 が
+false ならここで終える（消さないと、前回の `code-why.json` を `render_brief.py` が読んで章が残る）。true なら、pr-code-structure-review の段階 2 が
 読む材料を `<work>/code-why/` に置く。
 
-- `threads.json`: `target.json` の `prs` の各 PR について、`<skill>/../pr-code-why/references/collect.md` の 2. と同じ問い合わせで
+- `threads.json`: `target.json` の `prs` の各 PR について、`<skill>/../pr-code-structure-review/references/collect.md` の 2. と同じ問い合わせで
   レビュースレッドを取り、配列をつなげて 1 つにする（`jq -s 'add'`）
 - `shas.json`: `<work>/shas.json` の値に `"dirty": false` を足したもの
 - `candidates.json`: 次のコマンドで作る
 
   ```bash
-  python3 <skill>/../pr-code-why/scripts/score_hunks.py --repo <リポジトリのルート> --hunks <work>/hunks.json \
+  python3 <skill>/../pr-code-structure-review/scripts/score_hunks.py --repo <リポジトリのルート> --hunks <work>/hunks.json \
     --threads <work>/code-why/threads.json --rev-range <base_sha>..<head_sha> \
     --out <work>/code-why/candidates.json --index > <work>/code-why/candidates.txt
   ```

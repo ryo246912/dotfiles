@@ -44,7 +44,7 @@ import sys
 import time
 from pathlib import Path
 
-MARKER = ".pr-code-why-sandbox"
+MARKER = ".pr-code-structure-review-sandbox"
 MAX_MUTATIONS = 10
 FAILED = [
     re.compile(r"^(?:#|ℹ)\s*fail\s+(\d+)", re.MULTILINE),  # node:test

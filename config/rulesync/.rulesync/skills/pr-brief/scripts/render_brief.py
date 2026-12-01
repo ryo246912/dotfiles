@@ -5,7 +5,7 @@
 モデルは中身（brief.json）だけを書き、HTML・CSS・図の座標・差分の表はすべてここで作る。
 文章の中では `コード`・**強調**・[文字](URL) が使える。書くことが無い項目は省くか空にする（その章は出ない）。
 スクリーンショットは <workdir>/screenshots/manifest.json があれば、手順の id・画面の shot で対応させて埋め込む。
-<workdir>/code-why/code-why.json があれば、pr-code-why の render_code_why.py で「コード解説」の章を作る。
+<workdir>/code-why/code-why.json があれば、pr-code-structure-review の render_code_why.py で「コード解説」の章を作る。
 
 brief.json の書式:
 
@@ -106,7 +106,9 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-code-why" / "scripts"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
+)
 
 import render_code_why
 from render_code_why import url_spans

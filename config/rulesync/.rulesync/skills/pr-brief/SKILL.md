@@ -3,7 +3,7 @@ name: pr-brief
 description: >-
   GitHub PR の URL・番号、または gh stack の stack 番号を受け取り、コードベースに詳しくないレビュアーでも短時間で内容をつかめる HTML の
   解説資料（ブリーフ）を作る skill。前提となる機能・データモデル・用語、変更前後の振る舞い、画面での動作確認手順を
-  まとめ、冒頭に大きな図で「何が・どこで・どう変わるか」を示す。読み解きにくいコードは pr-code-why で、その書き方の理由・
+  まとめ、冒頭に大きな図で「何が・どこで・どう変わるか」を示す。読み解きにくいコードは pr-code-structure-review で、その書き方の理由・
   最善かどうか・込み入った経緯を根拠付きで解説する。`-be` / `--behavior` を指定すると pr-behavior-review を使って
   起動済み環境でデータ準備・実画面の動作確認まで進め、各ステップの画像・実結果・未確認事項を同じHTMLに載せる。
   gh stack の stack（分割した PR の連なり）は 1 つの PR とみなして全体を説明し、各 PR は短くまとめる。
@@ -67,13 +67,13 @@ PR・stack では段階 0〜2.5 を実施する（`--no-code-why` なら 2.5 を
 
 ## 進め方
 
-| 段階 | 担当                                                       | 読む手順                                       | 作るもの（作業ディレクトリ）                                       |
-| ---- | ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| 0    | メイン                                                     | この SKILL.md                                  | `target.json`                                                      |
-| 1    | subagent（`haiku`）                                        | `references/collect.md`                        | 差分・hunk・コード解説の候補・チケット・引き継ぎメモ               |
-| 2    | subagent（`sonnet`）                                       | `references/write.md`                          | `brief.json`・**HTML**                                             |
-| 2.5  | subagent（`sonnet`）。チケット・`--no-code-why` では飛ばす | `<skill>/../pr-code-why/references/explain.md` | `code-why/code-why.json`（コード解説のカード）                     |
-| 3    | subagent（`sonnet`）。execute / reuse 時に実施             | `references/screenshots.md`                    | behaviorによるデータ準備・実動作確認、画像・結果の統合、HTML再生成 |
+| 段階 | 担当                                                       | 読む手順                                                    | 作るもの（作業ディレクトリ）                                       |
+| ---- | ---------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| 0    | メイン                                                     | この SKILL.md                                               | `target.json`                                                      |
+| 1    | subagent（`haiku`）                                        | `references/collect.md`                                     | 差分・hunk・コード解説の候補・チケット・引き継ぎメモ               |
+| 2    | subagent（`sonnet`）                                       | `references/write.md`                                       | `brief.json`・**HTML**                                             |
+| 2.5  | subagent（`sonnet`）。チケット・`--no-code-why` では飛ばす | `<skill>/../pr-code-structure-review/references/explain.md` | `code-why/code-why.json`（コード解説のカード）                     |
+| 3    | subagent（`sonnet`）。execute / reuse 時に実施             | `references/screenshots.md`                                 | behaviorによるデータ準備・実動作確認、画像・結果の統合、HTML再生成 |
 
 ### 段階 0: 対象を決める（メイン）
 
@@ -115,7 +115,7 @@ Agent ツールで、段階ごとに subagent を **1 つずつ順に**起動す
 > 最後に、手順の「終わり方」のとおり 1 行だけ返してください。
 
 段階 2 への出力先は `<名前>_<変更内容タイトル>.html` の形式で伝え、タイトル部分を確定させる。
-段階 2.5 には、作業ディレクトリとして `<作業ディレクトリ>/code-why`、skill のディレクトリとして `<この skill のディレクトリ>/../pr-code-why` を渡し、
+段階 2.5 には、作業ディレクトリとして `<作業ディレクトリ>/code-why`、skill のディレクトリとして `<この skill のディレクトリ>/../pr-code-structure-review` を渡し、
 「pr-brief から呼ばれています。ユーザーに質問せず、`target.json` の `selected` の候補だけを解説してください」と添える。
 段階 2.5 が終わったら、メインが `python3 <この skill のディレクトリ>/scripts/render_brief.py --workdir <作業ディレクトリ> --out <段階 2 が返した HTML>` で
 HTML を作り直す（エラーが出たら段階 2.5 の subagent に直させる）。段階 2.5 が失敗しても、段階 2 の HTML は残っているため止めずに進め、失敗を伝える。

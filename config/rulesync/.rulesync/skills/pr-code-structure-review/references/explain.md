@@ -1,6 +1,6 @@
 # 段階 2: 解説を書き、変異で確かめ、HTML を作る
 
-pr-code-why skill の段階 2。選ばれた候補ごとに 1 枚のカード（1 つの部品の節）を書き、`<work>/code-why.json` にまとめて HTML を作る。
+pr-code-structure-review skill の段階 2。選ばれた候補ごとに 1 枚のカード（1 つの部品の節）を書き、`<work>/code-why.json` にまとめて HTML を作る。
 
 入力: `<この skill のディレクトリ>`（以下 `<skill>`）、`<作業ディレクトリ>`（以下 `<work>`）、出力先の接頭辞。`<work>` には
 `target.json`（`selected` に選ばれた候補の id）、`shas.json`、`candidates.json`、`threads.json`、あれば `doc_hits.json` がある。

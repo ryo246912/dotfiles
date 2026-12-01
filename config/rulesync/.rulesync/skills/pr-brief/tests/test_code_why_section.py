@@ -1,4 +1,4 @@
-"""pr-code-why の code-why.json を「コード解説」の章に入れる回帰テスト。"""
+"""pr-code-structure-review の code-why.json を「コード解説」の章に入れる回帰テスト。"""
 
 import json
 import sys

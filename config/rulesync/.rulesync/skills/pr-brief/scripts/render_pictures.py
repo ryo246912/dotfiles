@@ -40,7 +40,9 @@ import html
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-code-why" / "scripts"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
+)
 
 from render_code_why import link_urls
 

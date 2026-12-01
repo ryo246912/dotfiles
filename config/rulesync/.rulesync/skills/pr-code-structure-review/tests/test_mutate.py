@@ -98,7 +98,7 @@ class MutateTest(unittest.TestCase):
         self.assertFalse((sandbox / "pkg" / "left.txt").exists())
 
     def test_sandbox_under_repo_plan_skips_its_own_ancestors(self):
-        sandbox = self.repo / "plan" / ".pr-code-why" / "box"
+        sandbox = self.repo / "plan" / ".pr-code-structure-review" / "box"
         sandbox.parent.mkdir(parents=True)
         build_sandbox(self.repo, sandbox, ["pkg/calc.py"], "pkg")
         self.assertFalse((sandbox / "plan").exists())
@@ -154,7 +154,7 @@ class MutateTest(unittest.TestCase):
     def test_missing_runner_leaves_mutants_unrun(self):
         spec = self.spec([{"id": "m1", "file": "pkg/calc.py", "find": "n < 0", "replace": "n < 1"}])
         data = json.loads(spec.read_text(encoding="utf-8"))
-        data["command"] = ["no-such-runner-for-pr-code-why"]
+        data["command"] = ["no-such-runner-for-pr-code-structure-review"]
         spec.write_text(json.dumps(data), encoding="utf-8")
         result = self.run_script(spec)
         self.assertEqual(result.returncode, 0, result.stderr)
