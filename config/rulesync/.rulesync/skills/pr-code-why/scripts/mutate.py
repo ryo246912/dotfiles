@@ -27,8 +27,8 @@ result の書式:
 
 status は killed（テストが落ちた）、survived（通った）、timeout、error（適用できない・実行できない・
 構文エラーなどでテストの失敗を確かめられない）、not-run（予算切れ）。baseline が通らないか、通ったテストの数を
-読めなければ変異は走らせず、すべて not-run にする。終わったとき、写しの外（symlink の先）で作業ツリーが
-変わっていれば結果を書かずに終了コード 3 で止める。
+読めなければ変異は走らせず、すべて not-run にする。終わったとき、写しの外（symlink の先）で追跡中・未追跡の
+ファイルが変わっていれば結果を書かずに終了コード 3 で止める。無視対象のファイルへの書き込みは検出しない。
 """
 
 import argparse
@@ -149,7 +149,19 @@ def worktree_state(repo: Path, sandbox: Path) -> str:
         capture_output=True,
         check=False,
     )
-    return hashlib.sha256(result.stdout + b"\0" + diff.stdout).hexdigest()
+    state = hashlib.sha256(result.stdout + b"\0" + diff.stdout)
+    # 無視対象（node_modules やキャッシュ）は正当な実行でも毎回変わるため、内容は比べない
+    untracked = subprocess.run(
+        ["git", "-C", str(repo), "ls-files", "--others", "--exclude-standard", "-z", *pathspec],
+        capture_output=True,
+        check=False,
+    )
+    for name in sorted(filter(None, untracked.stdout.split(b"\0"))):
+        file = repo / os.fsdecode(name)
+        state.update(name + b"\0")
+        if file.is_file() and not file.is_symlink():
+            state.update(hashlib.sha256(file.read_bytes()).digest())
+    return state.hexdigest()
 
 
 def run(command: list[str], cwd: Path, timeout: float) -> dict:

@@ -175,6 +175,16 @@ class MutateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 3)
         self.assertFalse((self.work / "c1.result.json").exists())
 
+    def test_writes_to_existing_untracked_files_stop_the_run(self):
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        spec = self.spec([])
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        data["command"] = [sys.executable, "-c", "open('deps/big.txt', 'w').write('y')"]
+        spec.write_text(json.dumps(data), encoding="utf-8")
+        result = self.run_script(spec)
+        self.assertEqual(result.returncode, 3)
+        self.assertFalse((self.work / "c1.result.json").exists())
+
     def test_rejects_paths_outside_repo(self):
         spec = self.spec([])
         data = json.loads(spec.read_text(encoding="utf-8"))
