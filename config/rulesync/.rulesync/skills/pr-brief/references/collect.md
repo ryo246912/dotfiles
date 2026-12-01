@@ -49,7 +49,8 @@ printf '{"base_sha": "%s", "head_sha": "%s"}\n' "$(git merge-base origin/<diff_b
 ```
 
 `FETCH_HEAD` が `top_head_sha` と違えば、段階 0 のあとに PR が更新されている。`get_stack.py` を同じ引数で実行し直して
-`target.json` を上書きしてから、この手順をやり直す（資料の対象 SHA と解説する差分をそろえるため）。
+`target.json` を上書きしてから、この手順をやり直す（資料の対象 SHA と解説する差分をそろえるため）。上書きするときは、
+段階 0 でメインが追記した `behavior_mode`・`behavior_skip_reason`・`code_why` を元の値のまま残す。
 
 手元に無ければ、単体の PR は `gh pr diff <N> > <work>/diff.patch`、stack は
 `gh api repos/<owner>/<repo>/compare/<diff_base>...<top_head_sha> -H "Accept: application/vnd.github.diff"` を使う。
