@@ -30,6 +30,14 @@ agent-lessons の inbox に観察（`type: lesson_observation`）として書き
 - 秘密情報、個人名、5 行を超えるコード片。会社のリポジトリの指摘も同じリポジトリに入るため、本文はルールと
   根本原因の要約にとどめ、元の文面やコードは根拠の URL から辿れるようにする
 
+sandbox では記録前に `~/.local/share/agent-lessons` がホストの共有 clone を指す symlink で、
+リンク先の `.git` が見えることを確認する。共有が確認できなければ書き込みや同期を行わず、
+ホスト側で記録するようユーザーに伝える。ホストの通常の clone は symlink でなくてもよい。
+既に共有されていない sandbox に観察を書いていた場合は sandbox を消さず、該当する `inbox/` の
+ファイルをホストの clone の同じ相対パスへ、既存ファイルを上書きせずに移すよう案内する。
+同名ファイルがあれば内容を比較して重複を確認し、異なる場合は両方を保持する。
+移行後にホストで `mise run lessons:sync` を実行する。ホストの同期だけでは sandbox 内の観察は取り込まれない。
+
 ## 1. 項目を決める
 
 | 項目        | 決め方                                                                                                                       |
@@ -112,5 +120,5 @@ EOF
 agent-lessons-sync
 ```
 
-コマンドが無い sandbox ではホストで `mise run lessons:sync` を実行するよう案内する。
+コマンドが無い sandbox では、共有 clone を確認したうえでホストで `mise run lessons:sync` を実行するよう案内する。
 commit・pull・push・再インデックスまでを行う。secretlint で止まったら、該当箇所を書き直してから再実行する。
