@@ -390,7 +390,11 @@ subagent のリクエストはこの統計に含まれません。
 
 agent panel（プロンプト下の subagent 一覧）の各行は Claude Code 既定の表示です。
 `subagentStatusLine` は Claude Code v2.1.323 で廃止され、行に model と effort を足す自作スクリプトは使えなくなりました。
-以前の `claude/subagent-statusline.sh` を配置済みの環境では、`~/.claude/subagent-statusline.sh` に参照先の無い symlink が残ることがあるので（`symlink-each` は配置先の他のファイルを触らない）、手動で削除してください。
+以前の `claude/subagent-statusline.sh` を配置済みの環境では、参照先の無い symlink が残ります。
+
+- `~/.claude/subagent-statusline.sh`: `--prune` を付けない `mise bootstrap dotfiles apply` は、source を消したファイルの配置先を残します。
+  `mise bootstrap dotfiles apply --prune --dry-run` で削除対象を確認してから `mise bootstrap dotfiles apply --prune` で削除するか、手動で削除してください。
+- `~/.claude-*/subagent-statusline.sh`: `claude-share-config` で追加アカウントに張った共有 symlink は mise の管理外なので、手動で削除してください。
 
 ### cache を長持ちさせるための注意
 
