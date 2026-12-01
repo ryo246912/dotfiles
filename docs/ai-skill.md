@@ -152,7 +152,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `crit` / `crit-cli`
 - Tsumiki skills
 - Ponytailの6 skill
-- `ctx-agent-history-search`
+- `ctx`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
 - `find-skills`
@@ -620,20 +620,22 @@ APM は6つのスキルを個別に配布します。必要なときにスキル
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。
 Ponytail の起動・モード切替用の hooks は配布しません。
 
-## `ctx-agent-history-search`
+## `ctx`
 
 ### 用途
 
 ローカルに保存された過去のcoding-agent sessionを`ctx` CLIで検索し、以前の判断、試行、失敗理由、関連する会話を
-現在の作業前に確認するskillです。Codexでは、同じrepositoryで過去の経緯が役立つ可能性があるときに自動的に使用されます。Claude Codeでは`skillOverrides`で`user-invocable-only`にしているため自動では使われません（[skill のコンテキスト管理](#skill-のコンテキスト管理)）。
+現在の作業前に確認するskillです。ctx 1.0で`ctx-agent-history-search`から名前が変わり、履歴検索に加えて
+`ctx blame`（コードを書いたsessionの特定）、`ctx graph`（コードの依存関係）、`ctx sift`（出力の圧縮）の使い分けも
+案内します。Codexでは、同じrepositoryで過去の経緯が役立つ可能性があるときに自動的に使用されます。Claude Codeでは`skillOverrides`で`user-invocable-only`にしているため自動では使われません（[skill のコンテキスト管理](#skill-のコンテキスト管理)）。
 
 ### 使い方
 
-初回だけ`ctx setup`でindexを作成します。Claude Codeでは`/ctx-agent-history-search`で呼び出します。Codexで明示する場合は
-`$ctx-agent-history-search`を指定します。
+初回だけ`ctx setup`でindexを作成します。Claude Codeでは`/ctx`で呼び出します。Codexで明示する場合は
+`$ctx`を指定します。
 
 ```text
-$ctx-agent-history-search を使って、以前database migrationに失敗したsessionとその原因を調べてください。
+$ctx を使って、以前database migrationに失敗したsessionとその原因を調べてください。
 ```
 
 手動検索では`ctx search "query"`、詳細表示では`ctx show session <session-id>`などを使用します。setup、主要command、
