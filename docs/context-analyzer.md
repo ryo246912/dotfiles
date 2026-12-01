@@ -14,6 +14,7 @@
 ## 導入
 
 `config/mise/config.toml`で`pipx:context-tracker`としてversionをpinしています（Python 3.11以上。miseの`pipx`は`uvx = true`で`uv tool`経由で入ります）。
+既定のPython 3.15では依存のPyYAMLにwheelが無く入らないため、`python = "3.14"`を付けています。PyYAMLがPython 3.15で入るようになったら外します。
 
 ```bash
 mise install
