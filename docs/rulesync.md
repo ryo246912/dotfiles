@@ -51,6 +51,8 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
 `mise run lint:rulesync` は一時ディレクトリで再生成し、`CLAUDE.md`・`AGENTS.md`・
 `.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
+続けてプロジェクト単位（リポジトリ直下）とグローバル（`config/rulesync/`）の両方で `rulesync doctor --strict` を実行し、
+設定の問題（`$schema` の欠落、Codex が切り詰める大きさの `AGENTS.md` など）を warning 以上で失敗させます。
 CI でも毎回実行するため、ソース・設定・生成物の更新漏れを検知できます。
 
 | 種類                               | 例                                                                              | git 管理 | 理由                                                                                                                              |
@@ -98,6 +100,12 @@ chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側
 そのまま repo の `claude/settings.json`・`codex/hooks.json`・`codex/config.toml` になる。これらの
 `hooks` / `permissions` 部分は rulesync の出力なので、直接編集せず source 側を編集して generate すること
 （それ以外のキー、例えば `claude/settings.json` の `env` や `statusLine` は手で編集してよい）。
+
+rulesync v43.13.0 以降、これらを更新する generate では `"~/.claude/settings.json" is a symbolic link to ...;
+files rulesync writes through it land there` のような warning が出るが、repo へ書き込む想定どおりの動作なので無視してよい。
+一方、checkout が `$HOME` の外にあり symlink の参照先が `$HOME` の外になる場合、rulesync は
+`Refusing to write ... through a symbolic link` として書き込みを拒否する（最後に `All files are up to date` と出ても
+実際には更新されていない）。その場合は `~/dotfiles` など `$HOME` 配下の checkout から apply する。
 
 ### hooks（`config/rulesync/.rulesync/hooks.json`）
 
