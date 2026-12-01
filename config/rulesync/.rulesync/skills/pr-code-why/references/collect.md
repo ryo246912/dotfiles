@@ -21,7 +21,7 @@ pr-code-why skill の段階 1。軽いモデル（Haiku）で行う前提で、*
 手順は `target.json` の `kind` で分ける。`kind` が `path`・`review-comment` のときは、`pr` があっても PR の差分は取らない
 （`pr` はレビュースレッドを取るためだけに使う）。
 
-前回の結果が混ざらないよう、先に `rm -rf <work>/mutations <work>/mutants <work>/candidates.* <work>/doc_hits.json` で消す。
+前回の結果が混ざらないよう、先に `rm -rf <work>/mutations <work>/mutants <work>/candidates.* <work>/doc_hits.json <work>/threads.raw.json <work>/comments.json` で消す。
 
 ## 1. SHA を決める
 
@@ -30,20 +30,50 @@ pr-code-why skill の段階 1。軽いモデル（Haiku）で行う前提で、*
   `gh pr view <N> --json baseRefName,headRefOid` で取る
 - `kind: path`・`review-comment`: `head_sha` は `git rev-parse HEAD`。`base_sha` は `origin/HEAD` との merge base（取れなければ null）。
   `git status --porcelain -- <対象のファイル>` に対象のファイルが出れば `dirty: true`（段階 2 は作業ツリーのコードを読む）。
-  リポジトリ全体の `git status` では判定しない。文書へのレビューコメントでは、3. で対象のファイルを選んだ後に判定する
+  対象のファイルは `files` の各要素から `:120-160` のような範囲を除いたパスにする（範囲付きのまま渡すと pathspec が一致せず、
+  変更済みでも clean になる）。リポジトリ全体の `git status` では判定しない。文書へのレビューコメントでは、3. で対象のファイルを
+  選んだ後に判定する
+- 決めた値を `shas.json` に書く。`kind: pr` の `dirty` は false。文書へのレビューコメントでは、3. で `dirty` を決めたら書き直す
+
+  ```bash
+  jq -n --arg base '<base_sha>' --arg head '<head_sha>' --argjson dirty <true|false> \
+    '{base_sha: (if $base == "" then null else $base end), head_sha: $head, dirty: $dirty}' > <work>/shas.json
+  ```
 
 ## 2. レビュースレッドを取る
 
 `target.json` の `pr` があれば、そのレビュースレッドを `threads.json` に書く。無ければ `[]` を書く。
+スレッドは `--paginate` ですべてのページを取る。
 
 ```bash
-gh api graphql -F owner=<owner> -F name=<name> -F number=<N> -f query='
-query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){
-  reviewThreads(first:100){nodes{path line startLine originalLine originalStartLine isResolved isOutdated
-    comments(first:20){nodes{author{login} body url}}}}}}}' \
-  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | {path, line: (.line // .originalLine),
-    start_line: (.startLine // .originalStartLine), resolved: .isResolved, outdated: .isOutdated,
-    comments: [.comments.nodes[] | {author: .author.login, body, url}]}]' > <work>/threads.json
+gh api graphql --paginate --slurp -F owner=<owner> -F name=<name> -F number=<N> -f query='
+query($owner:String!,$name:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$name){
+  pullRequest(number:$number){reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
+    nodes{id path line startLine originalLine originalStartLine isResolved isOutdated
+      comments(first:100){totalCount nodes{author{login} body url}}}}}}}' \
+  | jq '[.[].data.repository.pullRequest.reviewThreads.nodes[]]' > <work>/threads.raw.json
+```
+
+`--paginate` が辿るのは外側の `reviewThreads` だけなので、コメントが 100 件を超えるスレッド
+（`jq -r '.[] | select(.comments.totalCount > 100) | .id' <work>/threads.raw.json`）は、id ごとに全件を取り直して
+`comments.nodes` を置き換える。
+
+```bash
+gh api graphql --paginate --slurp -F id=<スレッドの id> -f query='
+query($id:ID!,$endCursor:String){node(id:$id){... on PullRequestReviewThread{
+  comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{author{login} body url}}}}}' \
+  | jq '[.[].data.node.comments.nodes[]]' > <work>/comments.json
+jq --arg id '<スレッドの id>' --slurpfile c <work>/comments.json \
+  'map(if .id == $id then .comments.nodes = $c[0] else . end)' <work>/threads.raw.json > <work>/threads.tmp.json \
+  && mv <work>/threads.tmp.json <work>/threads.raw.json
+```
+
+最後に `threads.json` の形にする。
+
+```bash
+jq '[.[] | {path, line: (.line // .originalLine), start_line: (.startLine // .originalStartLine),
+  resolved: .isResolved, outdated: .isOutdated,
+  comments: [.comments.nodes[] | {author: .author.login, body, url}]}]' <work>/threads.raw.json > <work>/threads.json
 ```
 
 ## 3. 候補を点数付けする
@@ -81,8 +111,8 @@ python3 <skill>/scripts/score_hunks.py --repo <repo> --file <path[:範囲]> --th
    `doc_hits.json` に `{"terms": [...], "files": [{"path": "...", "hits": [行番号...], "definition": 行番号|null}]}` で書く
 4. 選んだファイルを `--file` に並べ、`--terms <識別子をカンマ区切り> --skip-generated` を付けて点数付けする
 
-識別子が 1 つも見つからない、またはどのファイルにも出てこなければ、`candidates.json` を `{"candidates": []}` にして、
-探した語とコマンドを `doc_hits.json` に残す。
+識別子が 1 つも見つからない、またはどのファイルにも出てこなければ、`candidates.json` を `{"candidates": []}` にし、
+`candidates.txt` を空のファイルとして作る（`: > <work>/candidates.txt`）。探した語とコマンドを `doc_hits.json` に残す。
 
 ## 終わり方
 
