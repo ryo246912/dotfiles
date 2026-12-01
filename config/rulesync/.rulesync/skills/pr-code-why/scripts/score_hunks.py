@@ -98,11 +98,15 @@ def read_lines(repo: Path, path: str, rev: str | None) -> list[str]:
 ATTACHES = re.compile(r"^\s*(?://|#|/\*|\*|@)")
 CONTINUES = re.compile(r"(?:[=,(\[{+\-*/&|?:\\]|=>)\s*$")
 CONTINUATION = re.compile(r"^(?:else|elif|except|finally|catch)\b")
+COMMENT_LINE = re.compile(r"^\s*(?:#|//|/\*|\*(?=\s|/|$)|<!--)")
 
 
 def bracket_delta(line: str) -> int:
-    # 文字列やコメントの中の括弧も数えるが、宣言の区切りを決めるだけなので厳密さは要らない
-    code = re.sub(r"(['\"`]).*?\1", "", line.split("//")[0])
+    # 正規表現リテラルや複数行の文字列の中の括弧は数えてしまうが、宣言の区切りを決めるだけなので厳密さは要らない
+    if COMMENT_LINE.match(line):
+        return 0
+    code = re.sub(r"(['\"`]).*?\1", "", line)
+    code = re.sub(r"/\*.*?\*/|<!--.*?-->|//.*|(?:^|\s)#.*", "", code)
     return sum(code.count(c) for c in "{[(") - sum(code.count(c) for c in "}])")
 
 
@@ -131,7 +135,9 @@ def split_blocks(lines: list[str]) -> list[tuple[int, int]]:
     for begin, end in blocks:
         while end > begin and not lines[end - 1].strip():
             end -= 1
-        body = [line for line in lines[begin - 1 : end] if line.strip()]
+        body = [
+            line for line in lines[begin - 1 : end] if line.strip() and not COMMENT_LINE.match(line)
+        ]
         if body and not all(re.match(r"^\s*(import|from)\b", line) for line in body):
             trimmed.append((begin, end))
     return trimmed

@@ -33,6 +33,14 @@ class SplitBlocksTest(unittest.TestCase):
     def test_splits_top_level_declarations_and_drops_imports(self):
         self.assertEqual(split_blocks(SOURCE), [(4, 16), (18, 18)])
 
+    def test_brackets_in_comments_do_not_merge_declarations(self):
+        source = ["# {", "def a():", "    return 1  # (", "", "def b():", "    return 2"]
+        self.assertEqual(split_blocks(source), [(1, 3), (5, 6)])
+
+    def test_comments_before_imports_are_not_candidates(self):
+        source = ["# License: MIT", "/* header */", "import os", "", "def a():", "    pass"]
+        self.assertEqual(split_blocks(source), [(5, 6)])
+
 
 class ScoreTest(unittest.TestCase):
     def test_splits_adjacent_declarations_without_blank_lines(self):
