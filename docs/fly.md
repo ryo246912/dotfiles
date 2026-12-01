@@ -148,7 +148,7 @@ Request Unitsは保存容量と別の上限であり、repositoryから実際の
 upstreamの対応表があっても、実アカウント／実schemaの検証なしでcutoverはしない。CockroachDB Cloud Basicの検証clusterで次を通す。
 
 1. AgentsView 0.38.1の空DB migrationと`pg push --projects <small-project>`が成功する。
-2. `agentsview pg status`、viewer、analytics、usage画面が成功する。
+2. `agentsview replica pg status`、viewer、analytics、usage画面が成功する。
 3. read-only app userとread/write push userを分けられる。owner/default privilegesはCockroachDBの権限モデルに合わせ、同一SQLの再現を要件にしない。
 4. local PCとFly／Cloud Runの両方からTLS接続でき、connection／request unit上限内である。
 5. schema単位のexportと、空の検証DBへのrestoreが成功する。
