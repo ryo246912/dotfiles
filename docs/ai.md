@@ -324,7 +324,6 @@ Claude Code はメッセージを送るたびに会話全体をモデルへ再�
 会話全体を最初から処理し直します。ステータスラインには cache の残り時間を表示し、
 cold になったら次のメッセージで再キャッシュされるトークン数を表示します。
 あわせて、git branch・モデルと effort・コンテキストの残り・session id・rate limit（5h / weekly）の残りを表示します。
-subagent が動いているときは、agent panel の各行にも model と effort を表示します（[subagent の行](#subagent-の行)）。
 
 `claude/statusline.sh`（`~/.claude/statusline.sh` に配置）が描画します。
 `claude/settings.json` の `statusLine.refreshInterval: 30` で、カウントダウンを
@@ -389,20 +388,9 @@ subagent のリクエストはこの統計に含まれません。
 
 ### subagent の行
 
-agent panel（プロンプト下の subagent 一覧）の各行は、`claude/subagent-statusline.sh`
-（`settings.json` の `subagentStatusLine`）が描画します。既定の行に、subagent の model と effort を足しています。
-
-```text
-reviewer · Reading files · haiku-5-5 low · 12k tokens
-Explore · Find callers of login · 800 tokens
-```
-
-- effort は subagent 定義の frontmatter（`effort: low` など）か、呼び出し時に指定された値です。
-  未指定のときは表示しません（セッションの effort を引き継ぐ）。数値（トークン予算）のときは `8k tok` のように表示します。
-- model は解決されるまで表示しません。色は effort はメインのステータスラインと同じ、model は紫です。
-- `claude/` に新しく追加したファイルなので、初回は `mise bootstrap dotfiles apply` で `~/.claude` へ symlink を作成します。
-
-参考: [Customize your status line — Subagent status lines](https://code.claude.com/docs/en/statusline#subagent-status-lines)
+agent panel（プロンプト下の subagent 一覧）の各行は Claude Code 既定の表示です。
+`subagentStatusLine` は Claude Code v2.1.323 で廃止され、行に model と effort を足す自作スクリプトは使えなくなりました。
+以前の `claude/subagent-statusline.sh` を配置済みの環境では、`~/.claude/subagent-statusline.sh` に参照先の無い symlink が残ることがあるので（`symlink-each` は配置先の他のファイルを触らない）、手動で削除してください。
 
 ### cache を長持ちさせるための注意
 
