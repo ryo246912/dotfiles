@@ -820,7 +820,7 @@ Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を rea
 sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
 既存 sandbox に変更を反映するには `mise run sandbox:build-template codex` で template を再ビルドし、
 `sandbox:recreate` または `sbx-agent codex --new` で作り直してから、新しい Codex セッションを開始する。
-初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。`--no-config` ではホストの skills を共有しない。
+初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
 
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
