@@ -26,6 +26,7 @@ ACCOUNT_PORTS = {
 }
 # Match the account prefixes in the CCManager presets.
 REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "oauth": "oauth"}
+THREEBOT_BOTS = Path.home() / ".threebot/bots"
 CODEX_NETWORK = "auth.openai.com:443,chatgpt.com:443,api.openai.com:443"
 T3_CONNECT_NETWORK =",".join((
     "clerk.t3.codes:443", "relay.t3.codes:443", "app.t3.codes:443",
@@ -219,6 +220,11 @@ def prepare(profile, recreate=False):
         auth_args = ["--claude-account", account, "--config-dir", Path.home() / ACCOUNTS[account]]
         environment = os.environ
     mounts = ["--mount", profile["storage"]]
+    if profile.get("threebot_bots"):
+        # Threebot runs the agent in the sandbox with the host's absolute bot path as cwd.
+        # Mount only bots/: the parent also holds .vault-key and t3-token.
+        THREEBOT_BOTS.mkdir(parents=True, exist_ok=True)
+        mounts += ["--mount", str(THREEBOT_BOTS)]
     if profile["name"] == profile_key(account, SHARED_PROFILE):
         mounts.append("--writable-dotfiles")
         environment = {**environment, "SBX_AGENT_HOST_PROFILE": str(profile_path(account, SHARED_PROFILE).resolve())}
@@ -463,7 +469,7 @@ def install_service(profile, repository, refresh=False):
         raise ValueError("自動起動は sbx が動作する macOS / Linux 環境用です")
 
 
-def account_profile(account, repository, port):
+def account_profile(account, repository, port, threebot_bots=False):
     workspace = shared_workspace() if repository == SHARED_PROFILE else repository
     if account != "oauth":
         token = Path.home() / ".local/state/sbx-agent-credentials" / f"{account}.token"
@@ -472,6 +478,8 @@ def account_profile(account, repository, port):
     storage = (Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "t3-sandbox" / profile_key(account, repository)).resolve()
     profile = {"account": account, "name": profile_key(account, repository), "workspace": str(workspace),
                "storage": str(storage), "port": port}
+    if threebot_bots:
+        profile["threebot_bots"] = True
     path = profile_path(account, repository)
     if path.is_file():
         previous = load_profile(account, repository)
@@ -574,7 +582,7 @@ def setup(args):
                 # A previous attempt may have published its port before saving the profile.
                 mapped = mapped_t3_ports(key) if key in names else []
                 port = mapped[0] if mapped else available_port(account, registered_ports)
-            profile = account_profile(account, repository, port)
+            profile = account_profile(account, repository, port, args.threebot_bots)
             owners = registered_ports.setdefault(profile["port"], set())
             if conflict := owners - {key}:
                 raise ValueError(f"port {profile['port']} は {', '.join(sorted(conflict))} に登録済みです。別の --port を指定してください")
@@ -689,6 +697,8 @@ def main():
     initial.add_argument("--workspace", help="専用 sandbox を作る Git リポジトリ")
     initial.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     initial.add_argument("--port", type=int)
+    initial.add_argument("--threebot-bots", action="store_true",
+                         help="Threebot の Bot フォルダ ~/.threebot/bots を書き込み可能で mount")
     initial.add_argument("--no-autostart", action="store_true", help="自動起動を登録しない（検証用）")
     reset_parser = sub.add_parser("reset", help="設定済みの sandbox を選び、確認後に削除")
     reset_parser.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")

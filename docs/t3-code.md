@@ -1094,19 +1094,18 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
-  `sbx-agent` は存在しないパスの mount をスキップするので、ディレクトリを先に作ってから `t3:setup` を実行する。
-  `t3-sandbox` は環境変数を `sbx-agent` にそのまま渡すため、`SBX_AGENT_MOUNTS`（`,` 区切り）で追加できる。
+  `t3:setup` の `--threebot-bots` で、`~/.threebot/bots` を sandbox に同じ絶対パスで書き込み可能 mount する（ディレクトリは無ければ作る）。
+  指定は profile に保存されるため、sandbox の再作成でも mount が維持される。`SBX_AGENT_MOUNTS` を手で組み立てる必要は無い。
 
   ```sh
-  mkdir -p "$HOME/.threebot/bots"
-  SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --sbx oauth
+  mise run t3:setup -- --sbx oauth --threebot-bots
   ```
 
-  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `SBX_AGENT_MOUNTS="${SBX_AGENT_MOUNTS:+$SBX_AGENT_MOUNTS,}$HOME/.threebot/bots" mise run t3:setup -- --repo --sbx oauth` にする。`--repo` が無いと共有 sandbox に mount され、専用環境の Bot からは `~/.threebot/bots` が見えない（実機では未確認）。
-  この環境変数は、同じ `t3:setup` の実行で作る**すべての sandbox** に効き、mount は**書き込み可能**になる。
-  Bot のデータが他のアカウントの sandbox に渡らないよう、`--sbx` で Bot を動かすアカウントだけを指定して実行する。
+  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth --threebot-bots` にする。`--repo` が無いと共有 sandbox に mount され、専用環境の Bot からは `~/.threebot/bots` が見えない（実機では未確認）。
+  mount は**書き込み可能**になる。Bot のデータが他のアカウントの sandbox に渡らないよう、`--sbx` で Bot を動かすアカウントだけを指定する。
+  未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot'` のようなエラーになる。
 
-  既存の sandbox には反映されない。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直す。実機では未確認。
+  既存の sandbox には反映されない。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから、`--threebot-bots` 付きで作り直す。作り直した後は sandbox 内で `ls ~/.threebot/bots` が見えることを確かめる。
   `~/.threebot` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
 
 - **Bot の MCP**: Bot のツール（Vault と Projects）の接続先は既定で `http://127.0.0.1:3780/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指すので、そのままでは gateway に届かない。
