@@ -61,7 +61,7 @@ skills schema version: **1.1**（生成 HTML の生成日時の横にも表示�
 | 0    | メイン               | この SKILL.md                                   | `target.json`                                               |
 | 1    | subagent（`haiku`）  | `references/collect.md`                         | 差分・hunk・レビュースレッド・文書の対応・`candidates.json` |
 | 選択 | メイン               | この SKILL.md                                   | `target.json` の `selected`                                 |
-| 2    | subagent（`sonnet`） | `references/explain.md`・`references/verify.md` | `code-why.json`・変異の結果・**HTML**                       |
+| 2    | subagent（`sonnet`） | `references/explain.md`・`references/verify.md` | `code-structure-review.json`・変異の結果・**HTML**          |
 
 ### 段階 0: 対象を決める（メイン）
 
@@ -69,8 +69,8 @@ skills schema version: **1.1**（生成 HTML の生成日時の横にも表示�
 - `<対象名>`: PR なら `pr-<N>`、ファイルなら `<ファイル名>`（範囲付きなら `<ファイル名>-L<開始>-<終了>`）、レビューコメントなら
   `rc-<ref>`。英数字・`.`・`-`・`_` 以外は `-` にする
 - **作業ディレクトリ** `<repo>/plan/.pr-code-structure-review/<対象名>/` を作る。`plan/` は global ignore の対象
-- **出力先** `<repo>/plan/code-why-<対象名>_<タイトル>.html`。`<タイトル>` は段階 2 で決める `code-why.json` の `title` を使うので、
-  メインは `<repo>/plan/code-why-<対象名>_` までを**出力先の接頭辞**として段階 2 に渡し、段階 2 が `title` を決めてから完成させる。
+- **出力先** `<repo>/plan/code-structure-review-<対象名>_<タイトル>.html`。`<タイトル>` は段階 2 で決める `code-structure-review.json` の `title` を使うので、
+  メインは `<repo>/plan/code-structure-review-<対象名>_` までを**出力先の接頭辞**として段階 2 に渡し、段階 2 が `title` を決めてから完成させる。
   ファイル名に使えない文字（`/`・`\`・`:`・`*`・`?`・`"`・`'`・`` ` ``・`$`・`<`・`>`・`|`・制御文字）は `-` に置き換え、
   前後の空白と末尾の `.` を除く。ファイル名全体（接頭辞・区切り・拡張子を含む）が UTF-8 で 255 バイト以内になるよう、タイトルの末尾を
   文字単位で切り詰める。空になった場合は `変更内容` とする
@@ -139,7 +139,7 @@ HTML のパスと、カードの一覧（番号・タイトル・判定）を短
 
 ## pr-brief から呼ばれたとき
 
-pr-brief の段階 2.5 は、この skill の `references/explain.md` を読む subagent を起動し、pr-brief の作業ディレクトリの `code-why/` を
+pr-brief の段階 2.5 は、この skill の `references/explain.md` を読む subagent を起動し、pr-brief の作業ディレクトリの `code-structure-review/` を
 作業ディレクトリにする。段階 0・1 と候補の選択は pr-brief 側で済んでいる（`mode: auto`）。出力は pr-brief の HTML の「コード解説」の章に
 入るため、この skill の HTML は作らない（explain.md の「pr-brief から呼ばれたとき」）。
 
@@ -148,4 +148,4 @@ pr-brief の段階 2.5 は、この skill の `references/explain.md` を読む 
 - 作業ツリーのファイルを書き換えない。変異は `scripts/mutate.py` が作業ディレクトリの写しに入れる
 - コードを直さない・commit / push / GitHub への投稿をしない。書き換えの案は HTML の下書きとして出すだけ
 - 根拠の無い経緯を事実として書かない（「推測」と書く）
-- HTML を手で書かない（`code-why.json` を直して `render_code_why.py` で作り直す）
+- HTML を手で書かない（`code-structure-review.json` を直して `render_code_structure_review.py` で作り直す）

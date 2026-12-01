@@ -848,7 +848,7 @@ desloppify status --json   # 状態を JSON で出力
 ```text
 /pr-brief 123                          # 解説資料
 /pr-brief 123 -be                      # 解説資料と動作確認
-/pr-brief 123 --no-code-why            # コード解説の章を省く
+/pr-brief 123 --no-code-structure-review            # コード解説の章を省く
 /pr-code-structure-review 123          # 読み解きにくいコードの書き方の理由を解説
 /pr-code-structure-review src/a.ts:13-38 # 範囲を指定して解説
 /pr-behavior-review 123                       # 動作確認だけ

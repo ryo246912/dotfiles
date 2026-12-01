@@ -44,7 +44,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
 )
 
-from render_code_why import link_urls
+from render_code_structure_review import link_urls
 
 esc = html.escape
 

@@ -1,4 +1,4 @@
-"""render_code_why.py の検証・変異の結果の読み込み・出力先の守りのテスト。"""
+"""render_code_structure_review.py の検証・変異の結果の読み込み・出力先の守りのテスト。"""
 
 import json
 import os
@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from render_code_why import (
-    CodeWhyError,
+from render_code_structure_review import (
+    CodeStructureReviewError,
     build_page,
     check_out,
     inline,
@@ -75,7 +75,7 @@ class RenderTest(unittest.TestCase):
             "overview": "このファイルは 1 つの部品でできています。",
             "cards": cards,
         }
-        (self.work / "code-why.json").write_text(json.dumps(data), encoding="utf-8")
+        (self.work / "code-structure-review.json").write_text(json.dumps(data), encoding="utf-8")
         if result:
             path = self.work / "mutations" / "c1.result.json"
             path.write_text(json.dumps(result), encoding="utf-8")
@@ -98,15 +98,15 @@ class RenderTest(unittest.TestCase):
         html = render_cards(data)
         self.assertIn("守られている", html)
         self.assertIn("失敗 1 件", html)
-        self.assertIn('data-reason="cw-c1-r1"', html)
+        self.assertIn('data-reason="csr-c1-r1"', html)
         self.assertIn("&lt;b&gt;", html)
-        self.assertIn('<tr id="cw-c1-r1">', html)
+        self.assertIn('<tr id="csr-c1-r1">', html)
 
     def test_code_stays_visible_and_only_explanation_folds(self):
         self.write([card(notes=[{"line": 2, "text": "ここで減らす"}])])
         html = render_cards(load(self.work))
-        explain = html.index('<details class="cw-explain">')
-        self.assertLess(html.index('<div class="cw-code">'), explain)
+        explain = html.index('<details class="csr-explain">')
+        self.assertLess(html.index('<div class="csr-code">'), explain)
         self.assertIn("// ここで減らす", html)
         self.assertLess(explain, html.index("<ul><li>発行が 2 回走る</li></ul>"))
 
@@ -118,25 +118,25 @@ class RenderTest(unittest.TestCase):
             "reasons": [{"id": "r2", "lines": [3, 3], "code": "<b>", "why": "x"}],
         }
         self.write([card(parts=[part])])
-        data = json.loads((self.work / "code-why.json").read_text(encoding="utf-8"))
+        data = json.loads((self.work / "code-structure-review.json").read_text(encoding="utf-8"))
         data["premise"] = {"title": "なぜ要るか", "points": ["Cookie が消える"]}
         data["flow"] = {"title": "全体の流れ", "tree": "a\n└─ b", "notes": ["分ける理由"]}
-        (self.work / "code-why.json").write_text(json.dumps(data), encoding="utf-8")
+        (self.work / "code-structure-review.json").write_text(json.dumps(data), encoding="utf-8")
         data = load(self.work)
         html = render_cards(data)
         self.assertIn("1-a. <code>count</code>: 件数で持つ", html)
-        self.assertIn("cw-gap", html)
+        self.assertIn("csr-gap", html)
         self.assertIn("①</span>ログアウトする", html)
         self.assertIn("前提: なぜ要るか", html)
-        self.assertIn('<pre class="cw-tree">a\n└─ b</pre>', html)
+        self.assertIn('<pre class="csr-tree">a\n└─ b</pre>', html)
         self.assertEqual(
-            [anchor for anchor, _ in nav_links(data)], ["cw-premise", "cw-c1", "cw-flow"]
+            [anchor for anchor, _ in nav_links(data)], ["csr-premise", "csr-c1", "csr-flow"]
         )
 
     def test_reason_ids_are_unique_across_parts(self):
         part = {"title": "p", "reasons": [card()["reasons"][0]]}
         self.write([card(parts=[part])])
-        with self.assertRaises(CodeWhyError):
+        with self.assertRaises(CodeStructureReviewError):
             load(self.work)
 
     def test_cause_and_survivor_are_checked_whenever_present(self):
@@ -145,18 +145,18 @@ class RenderTest(unittest.TestCase):
             {"reasons": [card()["reasons"][0] | {"survivor": {"verdict": "?", "why": "x"}}]},
         ):
             self.write([card(**extra)])
-            with self.assertRaises(CodeWhyError):
+            with self.assertRaises(CodeStructureReviewError):
                 load(self.work)
 
     def test_each_part_requires_code(self):
         part = {"title": "p", "reasons": [{"id": "r2", "lines": [3, 3], "why": "x"}]}
         self.write([card(parts=[part])])
-        with self.assertRaisesRegex(CodeWhyError, "code"):
+        with self.assertRaisesRegex(CodeStructureReviewError, "code"):
             load(self.work)
 
     def test_survived_mutation_requires_survivor(self):
         self.write([card()], self.result("survived", 0))
-        with self.assertRaises(CodeWhyError):
+        with self.assertRaises(CodeStructureReviewError):
             load(self.work)
         survivor = {"verdict": "missing-test", "why": "2 回目のログアウトを試すテストが無い"}
         reasons = [card()["reasons"][0] | {"survivor": survivor}]
@@ -182,26 +182,26 @@ class RenderTest(unittest.TestCase):
         for name, bad in cases.items():
             with self.subTest(name):
                 self.write([bad])
-                with self.assertRaises(CodeWhyError):
+                with self.assertRaises(CodeStructureReviewError):
                     load(self.work)
 
     def test_timeout_is_not_guarded(self):
         self.write([card()], self.result("timeout", None))
         html = render_cards(load(self.work))
-        self.assertIn('<span class="cw-guard cw-unverified">未検証</span>', html)
-        self.assertNotIn("cw-guarded", html)
+        self.assertIn('<span class="csr-guard csr-unverified">未検証</span>', html)
+        self.assertNotIn("csr-guarded", html)
 
     def test_malformed_json_is_a_decode_error(self):
-        (self.work / "code-why.json").write_text("{", encoding="utf-8")
+        (self.work / "code-structure-review.json").write_text("{", encoding="utf-8")
         with self.assertRaises(json.JSONDecodeError):
             load(self.work)
 
     def test_malformed_cards_are_validation_errors(self):
         self.write(["not a card"])
-        with self.assertRaises(CodeWhyError):
+        with self.assertRaises(CodeStructureReviewError):
             load(self.work)
         self.write([card(location={"path": "../secret", "lines": [1, 1]})])
-        with self.assertRaises(CodeWhyError):
+        with self.assertRaises(CodeStructureReviewError):
             load(self.work)
 
     def test_reads_code_only_inside_repo_and_at_the_sha(self):
@@ -242,12 +242,12 @@ class RenderTest(unittest.TestCase):
         self.write([b])
         data = load(self.work)
         page = build_page(data, None, "2026-11-30 10:00")
-        self.assertIn('href="#cw-c1"', page)
-        self.assertIn("cw-explain", page)
+        self.assertIn('href="#csr-c1"', page)
+        self.assertIn("csr-explain", page)
         self.assertIn("修正の上塗り", page)
         self.assertNotIn("javascript:", page)
         self.assertNotIn("{{", page)
-        self.assertEqual(nav_links(data), [("cw-c1", "1. share: 共有の Promise（最善）")])
+        self.assertEqual(nav_links(data), [("csr-c1", "1. share: 共有の Promise（最善）")])
 
     def test_refuses_tracked_or_symlink_output(self):
         repo = self.root / "repo"

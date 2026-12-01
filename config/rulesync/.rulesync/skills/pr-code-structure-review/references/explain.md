@@ -1,13 +1,13 @@
 # 段階 2: 解説を書き、変異で確かめ、HTML を作る
 
-pr-code-structure-review skill の段階 2。選ばれた候補ごとに 1 枚のカード（1 つの部品の節）を書き、`<work>/code-why.json` にまとめて HTML を作る。
+pr-code-structure-review skill の段階 2。選ばれた候補ごとに 1 枚のカード（1 つの部品の節）を書き、`<work>/code-structure-review.json` にまとめて HTML を作る。
 
 入力: `<この skill のディレクトリ>`（以下 `<skill>`）、`<作業ディレクトリ>`（以下 `<work>`）、出力先の接頭辞。`<work>` には
 `target.json`（`selected` に選ばれた候補の id）、`shas.json`、`candidates.json`、`threads.json`、あれば `doc_hits.json` がある。
 `target.json` の `ranged` が true なら、`candidates.json` の候補（範囲そのもの）をすべて対象にする。
 コマンドは `target.json` の `repo_root`（以下 `<repo>`）で実行する。
 
-`code-why.json` の書式は `<skill>/scripts/render_code_why.py` の冒頭にある。先に読む。
+`code-structure-review.json` の書式は `<skill>/scripts/render_code_structure_review.py` の冒頭にある。先に読む。
 
 ## 1. 読む
 
@@ -157,32 +157,32 @@ git grep -n -i -e '<関数名や用語>' -- '.kiro/specs/**/requirements.md' '.k
 ## 7. 変異で確かめる
 
 `target.json` の `verify` が true なら、`<skill>/references/verify.md` を読み、その手順で各カードの変異を走らせる。false なら
-`code-why.json` の `verify` を `skipped` にし、走らせない。
+`code-structure-review.json` の `verify` を `skipped` にし、走らせない。
 
 ## 8. HTML を作る
 
-`code-why.json` のその他の項目: `title`（何についての解説か。短く）、`repo`（`owner/name`）、`sha`（`shas.json` の `dirty` が false なら
+`code-structure-review.json` のその他の項目: `title`（何についての解説か。短く）、`repo`（`owner/name`）、`sha`（`shas.json` の `dirty` が false なら
 `head_sha`、true なら書かない）、`repo_root`、`target`（`kind`・`label`・`url`・`comment`）、`skipped`（選ばれなかった候補の場所と、
 目印・score）、`unknowns`。
 
-`code-why.json` を書き終えたら、`title` から `<タイトル>` を作り（SKILL.md の段階 0 の規則）、`<出力先の接頭辞><タイトル>.html` を
+`code-structure-review.json` を書き終えたら、`title` から `<タイトル>` を作り（SKILL.md の段階 0 の規則）、`<出力先の接頭辞><タイトル>.html` を
 `<出力先>` にする。
 
 ```bash
-python3 <skill>/scripts/render_code_why.py --workdir <work> --out <出力先>
+python3 <skill>/scripts/render_code_structure_review.py --workdir <work> --out <出力先>
 ```
 
-エラーが出たら `code-why.json` を直して、出なくなるまで繰り返す。`title` を直したら `<出力先>` も作り直す。
+エラーが出たら `code-structure-review.json` を直して、出なくなるまで繰り返す。`title` を直したら `<出力先>` も作り直す。
 
 ### pr-brief から呼ばれたとき
 
-HTML は作らず、`python3 <skill>/scripts/render_code_why.py --workdir <work> --check` が通るまで直す。HTML は pr-brief が作る。
+HTML は作らず、`python3 <skill>/scripts/render_code_structure_review.py --workdir <work> --check` が通るまで直す。HTML は pr-brief が作る。
 
 ## 終わり方
 
 最後に次の形で返す。
 
 ```text
-<出力先の HTML のパス（pr-brief から呼ばれたときは code-why.json のパス）>
+<出力先の HTML のパス（pr-brief から呼ばれたときは code-structure-review.json のパス）>
 <番号>. <カードのタイトル> [<判定>] 守られていない行: <数>
 ```

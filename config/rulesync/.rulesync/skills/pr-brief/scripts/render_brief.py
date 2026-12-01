@@ -1,11 +1,11 @@
-"""作業ディレクトリの brief.json・hunks.json・code-why/・スクリーンショットから、資料の HTML を 1 ファイルで作る。
+"""作業ディレクトリの brief.json・hunks.json・code-structure-review/・スクリーンショットから、資料の HTML を 1 ファイルで作る。
 
     python3 render_brief.py --workdir ./.pr-reviewer-artifacts/pr-123/brief --out './.pr-reviewer-artifacts/pr-123/brief/pr-123_土地一覧の検索条件を追加.html'
 
 モデルは中身（brief.json）だけを書き、HTML・CSS・図の座標・差分の表はすべてここで作る。
 文章の中では `コード`・**強調**・[文字](URL) が使える。書くことが無い項目は省くか空にする（その章は出ない）。
 スクリーンショットは <workdir>/screenshots/manifest.json があれば、手順の id・画面の shot で対応させて埋め込む。
-<workdir>/code-why/code-why.json があれば、pr-code-structure-review の render_code_why.py で「コード解説」の章を作る。
+<workdir>/code-structure-review/code-structure-review.json があれば、pr-code-structure-review の render_code_structure_review.py で「コード解説」の章を作る。
 
 brief.json の書式:
 
@@ -110,8 +110,8 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
 )
 
-import render_code_why
-from render_code_why import url_spans
+import render_code_structure_review
+from render_code_structure_review import url_spans
 from render_pictures import render_picture
 
 SCHEMA_VERSION = "1.4"
@@ -1041,12 +1041,12 @@ def build(workdir: Path) -> tuple[str, list[str]]:
     hunks = None
     if has_hunks and not ticket_mode:
         hunks = {h["id"]: h for h in json.loads(hunks_path.read_text())["hunks"]}
-    code_why = None
-    if (workdir / "code-why" / "code-why.json").exists() and not ticket_mode:
+    code_structure_review = None
+    if (workdir / "code-structure-review" / "code-structure-review.json").exists() and not ticket_mode:
         try:
-            code_why = render_code_why.load(workdir / "code-why")
-        except (render_code_why.CodeWhyError, ValueError, OSError) as error:
-            errors.append(f"code-why/: {error}")
+            code_structure_review = render_code_structure_review.load(workdir / "code-structure-review")
+        except (render_code_structure_review.CodeStructureReviewError, ValueError, OSError) as error:
+            errors.append(f"code-structure-review/: {error}")
 
     api_calls = []
     api_calls_path = workdir / "api_calls.json"
@@ -1142,12 +1142,12 @@ def build(workdir: Path) -> tuple[str, list[str]]:
         sections.append(section("manual-test", "動作確認方法", body))
     if brief.get("stack"):
         sections.append(section("stack", "スタック構成", stack_section(brief)))
-    if code_why:
+    if code_structure_review:
         sections.append(
             section(
-                "code-why",
+                "code-structure-review",
                 "コード解説",
-                render_code_why.render_cards(code_why) + render_code_why.rest_html(code_why),
+                render_code_structure_review.render_cards(code_structure_review) + render_code_structure_review.rest_html(code_structure_review),
             )
         )
     if brief.get("focus") and not ticket_mode:
@@ -1212,10 +1212,10 @@ def build(workdir: Path) -> tuple[str, list[str]]:
             )
             if links:
                 nav_items.append(f'<ul class="nav-sub">{links}</ul>')
-        if sid == "code-why":
+        if sid == "code-structure-review":
             links = "".join(
                 f'<li><a href="#{esc(anchor)}">{esc(label)}</a></li>'
-                for anchor, label in render_code_why.nav_links(code_why)
+                for anchor, label in render_code_structure_review.nav_links(code_structure_review)
             )
             nav_items.append(f'<ul class="nav-sub">{links}</ul>')
     nav = '<nav aria-label="目次">' + "".join(nav_items) + "</nav>"
@@ -1226,7 +1226,7 @@ def build(workdir: Path) -> tuple[str, list[str]]:
         "generated": dt.datetime.now().isoformat(timespec="seconds"),
         "nav": nav,
         "content": content,
-        "extras": render_code_why.assets() if code_why else "",
+        "extras": render_code_structure_review.assets() if code_structure_review else "",
     }
     # 1 回の置換で埋める（差し込んだ値の中に {{...}} があっても、それは置き換えない）
     page = re.sub(

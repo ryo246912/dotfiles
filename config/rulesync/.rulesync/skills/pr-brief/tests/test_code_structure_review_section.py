@@ -1,4 +1,4 @@
-"""pr-code-structure-review の code-why.json を「コード解説」の章に入れる回帰テスト。"""
+"""pr-code-structure-review の code-structure-review.json を「コード解説」の章に入れる回帰テスト。"""
 
 import json
 import sys
@@ -21,12 +21,12 @@ CARD = {
 }
 
 
-class CodeWhySectionTest(unittest.TestCase):
+class CodeStructureReviewSectionTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.work = Path(self.tmp.name)
         (self.work / "a.ts").write_text("let count = 0\ncount -= 1\n", encoding="utf-8")
-        (self.work / "code-why").mkdir()
+        (self.work / "code-structure-review").mkdir()
         (self.work / "api_calls.json").write_text("[]", encoding="utf-8")
 
     def tearDown(self):
@@ -34,7 +34,7 @@ class CodeWhySectionTest(unittest.TestCase):
 
     def write(self, brief: dict, cards: list[dict]) -> None:
         (self.work / "brief.json").write_text(json.dumps(brief), encoding="utf-8")
-        (self.work / "code-why" / "code-why.json").write_text(
+        (self.work / "code-structure-review" / "code-structure-review.json").write_text(
             json.dumps(
                 {
                     "title": "t",
@@ -53,9 +53,9 @@ class CodeWhySectionTest(unittest.TestCase):
         )
         page, errors = build(self.work)
         self.assertEqual(errors, [])
-        self.assertLess(page.index('id="code-why"'), page.index('id="focus"'))
-        self.assertIn('href="#cw-c1"', page)
-        self.assertIn("cw-card", page)
+        self.assertLess(page.index('id="code-structure-review"'), page.index('id="focus"'))
+        self.assertIn('href="#csr-c1"', page)
+        self.assertIn("csr-card", page)
         self.assertIn("1 つの部品でできています。", page)
         self.assertNotIn("{{extras}}", page)
 
@@ -63,13 +63,13 @@ class CodeWhySectionTest(unittest.TestCase):
         self.write({"title": "確認", "tldr": ["概要"]}, [{**CARD, "verdict": "great"}])
         page, errors = build(self.work)
         self.assertEqual(page, "")
-        self.assertTrue(any(error.startswith("code-why/") for error in errors))
+        self.assertTrue(any(error.startswith("code-structure-review/") for error in errors))
 
     def test_ticket_mode_skips_cards(self):
         self.write({"title": "確認", "tldr": ["概要"], "mode": "ticket"}, [CARD])
         page, errors = build(self.work)
         self.assertEqual(errors, [])
-        self.assertNotIn('id="code-why"', page)
+        self.assertNotIn('id="code-structure-review"', page)
 
 
 if __name__ == "__main__":

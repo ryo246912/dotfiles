@@ -1,16 +1,16 @@
-"""code-why.json と変異の結果から、コード解説の HTML を作る。
+"""code-structure-review.json と変異の結果から、コード解説の HTML を作る。
 
-    python3 render_code_why.py --workdir WORK --out plan/code-why-<対象名>_<タイトル>.html [--repo REPO]
-    python3 render_code_why.py --workdir WORK --check   # 検証だけ
+    python3 render_code_structure_review.py --workdir WORK --out plan/code-structure-review-<対象名>_<タイトル>.html [--repo REPO]
+    python3 render_code_structure_review.py --workdir WORK --check   # 検証だけ
 
 WORK/mutations/<カードの id>.result.json（mutate.py の出力）があれば、各行の変異の結果をそこから読む。
-結果を code-why.json に書き写さない。コードの行は repo_root（--repo で上書き）の sha から読み、
+結果を code-structure-review.json に書き写さない。コードの行は repo_root（--repo で上書き）の sha から読み、
 sha が無ければ作業ツリーから読む。pr-brief は load・render_cards・rest_html・nav_links・assets を import して
 自分のページに埋め込む。
 
 ページは「overview → 前提 → 部品ごとの節（コードは常に表示、解説は折りたたみ）→ 全体の流れ」の順に並ぶ。
 
-code-why.json の書式（? は省略可）:
+code-structure-review.json の書式（? は省略可）:
 
     {"title": "retry.ts", "repo": "owner/name", "sha": "fa02ea86...", "repo_root": "/abs",
      "target": {"kind": "pr|path|review-comment", "label": "#123", "url"?: "...", "comment"?: "..."},
@@ -89,7 +89,7 @@ HASH_COMMENT = {".py", ".sh", ".bash", ".zsh", ".rb", ".yaml", ".yml", ".toml", 
 DASH_COMMENT = {".sql", ".lua", ".hs"}
 
 
-class CodeWhyError(Exception):
+class CodeStructureReviewError(Exception):
     pass
 
 
@@ -298,14 +298,14 @@ def merge_results(data: dict, workdir: Path) -> None:
 
 
 def load(workdir: Path) -> dict:
-    data = json.loads((workdir / "code-why.json").read_text(encoding="utf-8"))
+    data = json.loads((workdir / "code-structure-review.json").read_text(encoding="utf-8"))
     try:
         merge_results(data, workdir)
         errors = validate(data)
     except (AttributeError, TypeError, KeyError) as error:
-        raise CodeWhyError(f"code-why.json の形が不正: {error!r}") from error
+        raise CodeStructureReviewError(f"code-structure-review.json の形が不正: {error!r}") from error
     if errors:
-        raise CodeWhyError("code-why.json が不正:\n" + "\n".join(f"- {e}" for e in errors))
+        raise CodeStructureReviewError("code-structure-review.json が不正:\n" + "\n".join(f"- {e}" for e in errors))
     return data
 
 
@@ -358,7 +358,7 @@ def source_html(data: dict, source: dict) -> str:
             anchor = f"#L{first}" + (f"-L{last}" if last != first else "")
         url = f"https://github.com/{data['repo']}/blob/{data['sha']}/{quote(source['path'], safe='/')}{anchor}"
     body = f'<a href="{esc(url)}">{label}</a>' if url else f"<code>{label}</code>"
-    return f'<span class="cw-source">{esc(source["kind"])}: {body}</span>'
+    return f'<span class="csr-source">{esc(source["kind"])}: {body}</span>'
 
 
 def code_block(code: list[str] | None, path: str, section: dict, spans: list, cid: str) -> str:
@@ -370,25 +370,25 @@ def code_block(code: list[str] | None, path: str, section: dict, spans: list, ci
     mark = comment_mark(path)
     rows = []
     if code is None:
-        rows.append('<div class="cw-line"><span></span><code>（コードを読めない）</code></div>')
+        rows.append('<div class="csr-line"><span></span><code>（コードを読めない）</code></div>')
     else:
         for index, (first, last) in enumerate(spans):
             if index:
-                rows.append('<div class="cw-line cw-gap"><span></span><code>…</code></div>')
+                rows.append('<div class="csr-line csr-gap"><span></span><code>…</code></div>')
             for number in range(first, min(last, len(code)) + 1):
                 rid = owner.get(number)
                 attr = f' data-reason="{cid}-{esc(rid)}"' if rid else ""
-                css = " cw-has-reason" if rid else ""
+                css = " csr-has-reason" if rid else ""
                 note = (
-                    f'<span class="cw-note">  {mark} {inline(notes[number])}</span>'
+                    f'<span class="csr-note">  {mark} {inline(notes[number])}</span>'
                     if number in notes
                     else ""
                 )
                 rows.append(
-                    f'<div class="cw-line{css}"><button type="button" class="cw-ln"{attr}>{number}</button>'
+                    f'<div class="csr-line{css}"><button type="button" class="csr-ln"{attr}>{number}</button>'
                     f"<code>{esc(code[number - 1])}{note}</code></div>"
                 )
-    return f'<div class="cw-code">{"".join(rows)}</div>'
+    return f'<div class="csr-code">{"".join(rows)}</div>'
 
 
 def paragraphs(items: list[str] | None) -> str:
@@ -410,11 +410,11 @@ def timeline_block(timeline: dict | None) -> str:
         return ""
     lead = f"<p>{inline(timeline['lead'])}</p>" if timeline.get("lead") else ""
     steps = "".join(
-        f'<li><span class="cw-step">{chr(0x2460 + i) if i < 20 else f"({i + 1})"}</span>'
+        f'<li><span class="csr-step">{chr(0x2460 + i) if i < 20 else f"({i + 1})"}</span>'
         f"{inline(step)}</li>"
         for i, step in enumerate(timeline["steps"])
     )
-    return f'{lead}<ol class="cw-timeline">{steps}</ol>'
+    return f'{lead}<ol class="csr-timeline">{steps}</ol>'
 
 
 def reasons_table(section: dict, cid: str) -> str:
@@ -426,19 +426,19 @@ def reasons_table(section: dict, cid: str) -> str:
         css, label = guard(reason.get("mutation"))
         survivor = reason.get("survivor")
         extra = (
-            f'<p class="cw-survivor"><strong>{esc(SURVIVORS[survivor["verdict"]])}</strong>: '
+            f'<p class="csr-survivor"><strong>{esc(SURVIVORS[survivor["verdict"]])}</strong>: '
             f"{inline(survivor['why'])}</p>"
             if survivor
             else ""
         )
         rows.append(
             f'<tr id="{cid}-{esc(reason["id"])}"><td><code>{esc(reason.get("code", ""))}</code>'
-            f'<span class="cw-lines-label">{esc(lines_label(reason["lines"]))}</span></td>'
+            f'<span class="csr-lines-label">{esc(lines_label(reason["lines"]))}</span></td>'
             f"<td>{inline(reason['why'])}{extra}</td>"
-            f'<td><span class="cw-guard cw-{css}">{label}</span></td></tr>'
+            f'<td><span class="csr-guard csr-{css}">{label}</span></td></tr>'
         )
     return (
-        "<div class='table-wrap'><table class='cw-table cw-reasons'><thead><tr>"
+        "<div class='table-wrap'><table class='csr-table csr-reasons'><thead><tr>"
         "<th>書き方</th><th>なぜ必要か</th><th>テスト</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></div>"
     )
@@ -451,7 +451,7 @@ def section_html(
     spans = section.get("code") or ([card["location"]["lines"]] if default_code else [])
     out = []
     if section.get("lead"):
-        out.append(f'<p class="cw-lead">{inline(section["lead"])}</p>')
+        out.append(f'<p class="csr-lead">{inline(section["lead"])}</p>')
     if spans:
         out.append(code_block(read_code(data, path, repo), path, section, spans, cid))
     body = (
@@ -467,8 +467,8 @@ def explain_details(body: str, label: str = "解説") -> str:
     if not body:
         return ""
     return (
-        f'<details class="cw-explain"><summary>{label}</summary>'
-        f'<div class="cw-explain-body">{body}</div></details>'
+        f'<details class="csr-explain"><summary>{label}</summary>'
+        f'<div class="csr-explain-body">{body}</div></details>'
     )
 
 
@@ -476,7 +476,7 @@ def mutation_details(card: dict) -> str:
     run = card.get("mutation_run")
     if not run:
         if card.get("verify_note"):
-            return f'<p class="cw-meta">テストでの確認: 未検証（{inline(card["verify_note"])}）</p>'
+            return f'<p class="csr-meta">テストでの確認: 未検証（{inline(card["verify_note"])}）</p>'
         return ""
     baseline = (run.get("baseline") or {}).get("status", "?")
     items = []
@@ -491,8 +491,8 @@ def mutation_details(card: dict) -> str:
             )
     note = f"<p>{inline(card['verify_note'])}</p>" if card.get("verify_note") else ""
     return (
-        '<details class="cw-mutation"><summary>変異テストの結果</summary>'
-        f'<p class="cw-meta">テスト: <code>{esc(" ".join(run.get("command") or []))}</code>'
+        '<details class="csr-mutation"><summary>変異テストの結果</summary>'
+        f'<p class="csr-meta">テスト: <code>{esc(" ".join(run.get("command") or []))}</code>'
         f"（変異なしで {esc(baseline)}）。各行を壊した写しでテストを走らせ、落ちれば「守られている」。</p>"
         f"{note}<ul>{''.join(items)}</ul></details>"
     )
@@ -507,7 +507,7 @@ def verdict_html(data: dict, card: dict) -> str:
             for a in alternatives
         )
         out.append(
-            "<h5>ほかの書き方</h5><div class='table-wrap'><table class='cw-table'><thead><tr>"
+            "<h5>ほかの書き方</h5><div class='table-wrap'><table class='csr-table'><thead><tr>"
             f"<th>別の書き方</th><th>選ばない理由</th></tr></thead><tbody>{rows}</tbody></table></div>"
         )
     history = card.get("history")
@@ -515,11 +515,11 @@ def verdict_html(data: dict, card: dict) -> str:
         items = "".join(
             f"<li>{inline(h['what'])} {source_html(data, h['source'])}</li>" for h in history
         )
-        out.append(f"<h5>経緯</h5><ol class='cw-history'>{items}</ol>")
+        out.append(f"<h5>経緯</h5><ol class='csr-history'>{items}</ol>")
     cause = card.get("cause")
     if cause:
         out.append(
-            f"<h5>こうなった原因</h5><p><span class='cw-cause'>{esc(CAUSES[cause['category']])}</span> "
+            f"<h5>こうなった原因</h5><p><span class='csr-cause'>{esc(CAUSES[cause['category']])}</span> "
             f"{inline(cause.get('detail', ''))}</p><p>{inline(cause.get('followup', ''))}</p>"
         )
     out.append(f"<h5>判定: {VERDICTS[card['verdict']]}</h5><p>{inline(card['verdict_reason'])}</p>")
@@ -536,21 +536,21 @@ def verdict_html(data: dict, card: dict) -> str:
         note = f"<p>{inline(rewrite['note'])}</p>" if rewrite.get("note") else ""
         out.append(
             f"<h5>書き換えの下書き</h5>{diff_block(rewrite['diff'])}"
-            f"<p class='cw-meta'>この書き換えで: {esc(state)}</p>{note}"
+            f"<p class='csr-meta'>この書き換えで: {esc(state)}</p>{note}"
         )
     spec = card.get("spec_change")
     if spec:
         out.append(
-            "<dl class='cw-dl'>"
+            "<dl class='csr-dl'>"
             f"<dt>要件</dt><dd>{inline(spec['requirement'])}</dd>"
             f"<dt>簡単にするなら</dt><dd>{inline(spec['simpler'])}</dd>"
             f"<dt>影響</dt><dd>{inline(spec['impact'])}</dd></dl>"
-            "<p class='cw-meta'>仕様を変えるかは人が決める。</p>"
+            "<p class='csr-meta'>仕様を変えるかは人が決める。</p>"
         )
     evidence = card.get("evidence")
     if evidence:
         out.append(
-            "<h5>根拠の補足</h5><ul class='cw-evidence'>"
+            "<h5>根拠の補足</h5><ul class='csr-evidence'>"
             + "".join(f"<li>{inline(e)}</li>" for e in evidence)
             + "</ul>"
         )
@@ -564,8 +564,8 @@ def diff_block(diff: str) -> str:
         css = {"+": "add", "-": "del", "@": "meta"}.get(line[:1], "")
         if line.startswith(("+++", "---")):
             css = "meta"
-        rows.append(f'<span class="cw-d {css}">{esc(line)}</span>')
-    return f'<pre class="cw-diff">{"".join(rows)}</pre>'
+        rows.append(f'<span class="csr-d {css}">{esc(line)}</span>')
+    return f'<pre class="csr-diff">{"".join(rows)}</pre>'
 
 
 def card_html(data: dict, card: dict, number: int, repo: Path | None, prefix: str) -> str:
@@ -575,7 +575,7 @@ def card_html(data: dict, card: dict, number: int, repo: Path | None, prefix: st
     head = []
     if card.get("question"):
         head.append(
-            f'<p class="cw-question"><strong>聞かれたこと</strong>: {inline(card["question"])}</p>'
+            f'<p class="csr-question"><strong>聞かれたこと</strong>: {inline(card["question"])}</p>'
         )
     doc = card.get("doc")
     doc_body = ""
@@ -585,7 +585,7 @@ def card_html(data: dict, card: dict, number: int, repo: Path | None, prefix: st
             f"<footer>{esc(doc.get('path', ''))} {esc(lines_label(doc.get('lines')))}</footer></blockquote>"
         )
         mismatch = (
-            f'<p class="cw-mismatch"><strong>食い違い</strong>: {inline(doc["mismatch"])}</p>'
+            f'<p class="csr-mismatch"><strong>食い違い</strong>: {inline(doc["mismatch"])}</p>'
             if doc.get("mismatch")
             else ""
         )
@@ -596,31 +596,31 @@ def card_html(data: dict, card: dict, number: int, repo: Path | None, prefix: st
     for index, part in enumerate(parts):
         part_visible, part_body = section_html(data, card, part, repo, cid, default_code=False)
         out.append(
-            f'<section class="cw-part"><h4>{number}-{chr(ord("a") + index)}. {inline(part["title"])}</h4>'
+            f'<section class="csr-part"><h4>{number}-{chr(ord("a") + index)}. {inline(part["title"])}</h4>'
             f"{part_visible}{explain_details(part_body)}</section>"
         )
     out.append(explain_details(verdict_html(data, card), "判定と経緯"))
     where = f"{location['path']}:{lines_label(location['lines'])}"
     return (
-        f'<section class="cw-card cw-verdict-{verdict}" id="{cid}">'
-        f'<h3><span class="cw-num">{number}.</span> {inline(card["title"])}'
-        f'<span class="cw-badge">{VERDICTS[verdict]}</span></h3>'
-        f'<p class="cw-where"><code>{esc(where)}</code></p>{"".join(out)}</section>'
+        f'<section class="csr-card csr-verdict-{verdict}" id="{cid}">'
+        f'<h3><span class="csr-num">{number}.</span> {inline(card["title"])}'
+        f'<span class="csr-badge">{VERDICTS[verdict]}</span></h3>'
+        f'<p class="csr-where"><code>{esc(where)}</code></p>{"".join(out)}</section>'
     )
 
 
-def render_cards(data: dict, repo: Path | None = None, prefix: str = "cw-") -> str:
-    out = [f'<p class="cw-overview">{inline(data["overview"])}</p>']
+def render_cards(data: dict, repo: Path | None = None, prefix: str = "csr-") -> str:
+    out = [f'<p class="csr-overview">{inline(data["overview"])}</p>']
     if data.get("verify") == "skipped":
-        out.append('<p class="cw-meta">--no-verify のため、変異でのテストは走らせていない。</p>')
+        out.append('<p class="csr-meta">--no-verify のため、変異でのテストは走らせていない。</p>')
     out.append(
-        '<p class="cw-tools"><button type="button" class="cw-open-all">すべての解説を開く</button></p>'
+        '<p class="csr-tools"><button type="button" class="csr-open-all">すべての解説を開く</button></p>'
     )
     premise = data.get("premise")
     if premise:
         points = "".join(f"<li>{inline(p)}</li>" for p in premise.get("points") or [])
         out.append(
-            f'<section class="cw-premise" id="{prefix}premise">'
+            f'<section class="csr-premise" id="{prefix}premise">'
             f"<h3>前提: {inline(premise['title'])}</h3><ul>{points}</ul></section>"
         )
     out.extend(
@@ -630,11 +630,11 @@ def render_cards(data: dict, repo: Path | None = None, prefix: str = "cw-") -> s
     flow = data.get("flow")
     if flow:
         out.append(
-            f'<section class="cw-flow" id="{prefix}flow"><h3>{inline(flow.get("title") or "全体の流れ")}</h3>'
-            f'<pre class="cw-tree">{esc(flow.get("tree", ""))}</pre>'
+            f'<section class="csr-flow" id="{prefix}flow"><h3>{inline(flow.get("title") or "全体の流れ")}</h3>'
+            f'<pre class="csr-tree">{esc(flow.get("tree", ""))}</pre>'
             f"{explain_details(paragraphs(flow.get('notes')))}</section>"
         )
-    return f'<div class="cw-cards">{"".join(out)}</div>'
+    return f'<div class="csr-cards">{"".join(out)}</div>'
 
 
 def rest_html(data: dict) -> str:
@@ -651,7 +651,7 @@ def rest_html(data: dict) -> str:
     return "".join(out)
 
 
-def nav_links(data: dict, prefix: str = "cw-") -> list[tuple[str, str]]:
+def nav_links(data: dict, prefix: str = "csr-") -> list[tuple[str, str]]:
     links = []
     if data.get("premise"):
         links.append((f"{prefix}premise", f"前提: {data['premise']['title'].replace('`', '')}"))
@@ -681,7 +681,7 @@ def build_page(data: dict, repo: Path | None, generated: str) -> str:
     label = esc(target.get("label", ""))
     label = f'<a href="{esc(url)}">{label}</a>' if url else label
     comment = (
-        f"<p class='cw-question'><strong>コメント</strong>: {inline(target['comment'])}</p>"
+        f"<p class='csr-question'><strong>コメント</strong>: {inline(target['comment'])}</p>"
         if target.get("comment")
         else ""
     )
@@ -741,7 +741,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         data = load(args.workdir)
-    except (CodeWhyError, OSError, json.JSONDecodeError) as error:
+    except (CodeStructureReviewError, OSError, json.JSONDecodeError) as error:
         print(error, file=sys.stderr)
         return 1
     if args.check:

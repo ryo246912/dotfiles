@@ -74,4 +74,4 @@ python3 <skill>/scripts/mutate.py --repo <repo> --sandbox <work>/mutants/<カー
 - `unnecessary`（その書き方が不要）: その書き方が無くても壊れない理由を、コードの事実（呼び出し元・型・他の守り）で示す
 
 どちらか決められなければ `missing-test` にし、`why` に決められない理由を書く。変異の結果（`killed`・`failed` の数など）は
-`code-why.json` に書き写さない。`render_code_why.py` が `<work>/mutations/*.result.json` から読み込む。
+`code-structure-review.json` に書き写さない。`render_code_structure_review.py` が `<work>/mutations/*.result.json` から読み込む。
