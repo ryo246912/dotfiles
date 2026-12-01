@@ -921,12 +921,12 @@ Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
-| タスク                                | 中身                                                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `mise run t3bot:up -- <引数>`         | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
-| `mise run threebot:update`            | `threebot update`。新しいリリースへ更新                                                            |
-| `mise run threebot:service -- <操作>` | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall`                            |
-| `mise run t3bot:tailscale -- <操作>`  | `threebot tailscale`。`on`（既定）・`off`・`status`                                                |
+| タスク                               | 中身                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `mise run t3bot:up -- <引数>`        | `threebot up`。初回設定とバックグラウンドサービスの起動。`--t3-url` を省略すると fzf で sbx を選ぶ |
+| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新                                                            |
+| `mise run t3bot:service -- <操作>`   | `threebot service`。`status`（既定）・`restart`・`install`・`uninstall`                            |
+| `mise run t3bot:tailscale -- <操作>` | `threebot tailscale`。`on`（既定）・`off`・`status`                                                |
 
 ### 使い方
 
@@ -934,12 +934,12 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の**トークンの準備**と、**Bot のデータの mount** を済ませる。
 3. `mise run t3bot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。選んだ sbx の公開ポートが `--t3-url` として渡される。バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動し、<http://127.0.0.1:3780> を表示する。トークンが未設定ならホストの T3 で発行するため、sbx では必ず上の準備を先にする。
    sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
-   すでに起動済みのサービスは、macOS では `up` で再起動されるが、Linux では再起動されない（`systemctl --user enable --now` は動いている unit を再起動しない）。接続先やトークンを変えたあとは、続けて `mise run threebot:service -- restart` を実行する。
+   すでに起動済みのサービスは、macOS では `up` で再起動されるが、Linux では再起動されない（`systemctl --user enable --now` は動いている unit を再起動しない）。接続先やトークンを変えたあとは、続けて `mise run t3bot:service -- restart` を実行する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
    Tailscale はコマンドでも設定できる（下の「スマホから開く（Tailscale）」）。
 
-更新は `mise run threebot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+更新は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
 
 ### スマホから開く（Tailscale）
 
@@ -1041,7 +1041,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - **接続先**: `mise run t3bot:up` の fzf で sbx を選ぶ（`~/.local/state/t3-sandbox/profiles/*.json` の登録内容から候補を作る）。直接指定するなら `mise run t3bot:up -- --t3-url http://127.0.0.1:3800`（例: `oauth`）で、そのときは選択を省く。値は `~/.threebot/.env` の `T3_URL` に保存される。
   `.env` は初回の `threebot up` で作られ、以降の `up` で更新されるのは `--t3-url` と `--port` の指定だけ。
   環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらないため、必ず `--t3-url` を付ける。
-  起動済みなら `mise run threebot:service -- restart` で反映する。
+  起動済みなら `mise run t3bot:service -- restart` で反映する。
 - **トークン**: `threebot up` は `~/.threebot/t3-token` が無いとホストの `t3 auth session issue` で発行する。
   sbx の T3 は自分専用の保存先を持ち、トークンはその署名鍵で検証される。ホストの既定の保存先（`~/.t3`）で発行したトークンは通らない前提で扱う。
   sbx 側で発行するには、`t3:cli` で対象の sandbox の T3 に `auth session issue` を渡す（`--sbx` は `oauth` などアカウント名）。
@@ -1072,8 +1072,8 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   ```
 
   どちらも実機では未確認（`t3-sandbox` の実装で、`T3CODE_HOME` の指定と出力の形式を確認した）。
-  すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run threebot:service -- restart` する。
-  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`t3bot:up` を実行し直し、続けて `mise run threebot:service -- restart` を実行する（トークンは sbx ごとの鍵で検証される。Linux では `up` だけでは起動済みのサービスが再起動されない）。
+  すでに `up` 済みなら、`~/.threebot/t3-token` を sbx のトークンに置き換えて `mise run t3bot:service -- restart` する。
+  接続先の sbx を変えるときも同じで、`threebot up` は `t3-token` があればそれを使うため、切り替え先の sbx でトークンを発行し直して置き換えてから、`t3bot:up` を実行し直し、続けて `mise run t3bot:service -- restart` を実行する（トークンは sbx ごとの鍵で検証される。Linux では `up` だけでは起動済みのサービスが再起動されない）。
 
 - **Bot のデータ**: Bot のメモリと指示ファイルはホストの `~/.threebot/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。

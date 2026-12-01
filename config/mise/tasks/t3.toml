@@ -57,12 +57,12 @@ fi
 exec threebot up "$@"
 '''
 
-["threebot:update"]
+["t3bot:update"]
 description = "Update Threebot to the newest release"
 run         = 'exec threebot update "$@"'
 shell       = "bash -c"
 
-["threebot:service"]
+["t3bot:service"]
 description = "Manage the Threebot background service (status is the default; restart, install, uninstall)"
 run         = 'exec threebot service "$@"'
 shell       = "bash -c"
