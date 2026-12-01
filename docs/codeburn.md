@@ -13,7 +13,7 @@ AgentsViewとの使い分けは次のとおりです。
 
 ## 導入
 
-`config/mise/config.toml`で`npm:codeburn`としてversionをpinしています。Node.js 22.13以上が必要で、miseの`core:node`で満たしています。
+`config/mise/config.toml`で`npm:codeburn`としてversionをpinしています。Node.js 22.15以上が必要で、miseの`core:node`で満たしています。versionはRenovateのPRで上げるので、`codeburn update`は使いません。
 
 ```bash
 mise install
@@ -101,13 +101,13 @@ codeburn web --port 4800 --no-open   # port指定、browserを自動で開かな
 
 ### webで見られないもの
 
-次はCLIだけの機能です（codeburn 0.9.25で確認）。
+次はCLIだけの機能です（codeburn 0.9.28で確認）。
 
 | 知りたいこと                     | コマンド                                                                                             |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | 無駄の検出と修正案（`optimize`） | `codeburn optimize`（JSONなら`--format json`）                                                       |
 | Bashコマンド別の呼び出し数       | `codeburn report`のTUIの**Shell Commands**、またはJSONの`.shellCommands`（「まず見るもの」のjqの例） |
-| sessionごとのcost一覧            | `codeburn sessions --no-pager`                                                                       |
+| sessionごとのcost・cache hit率   | `codeburn sessions --no-pager`                                                                       |
 | 期間の比較                       | `codeburn compare-periods`                                                                           |
 
 webの**Tools**はtool別（Bash、Read、Editなど）の呼び出し数までで、Bashの中身のコマンド別には分かれません。
@@ -147,7 +147,7 @@ codeburn context <session-id> --full
 ### その他の切り口
 
 ```bash
-# sessionごとのcost一覧
+# sessionごとのcost一覧。Cache列はcache hit率（JSONでは各行の`cacheHitPercent`）
 codeburn sessions -p 30days --no-pager
 
 # model別。--by-taskで作業種別ごと、--by-agentでsubagent種別ごと
@@ -162,7 +162,7 @@ codeburn yield -p 30days
 # 生のtoken値とcodeburnのcost計算の照合（数字が怪しいとき）
 codeburn audit
 
-# CSV／JSONで書き出す
+# CSV／JSONで書き出す。JSONはcamelCaseの固定key（`codeburn.export.v3`）
 codeburn export
 ```
 
