@@ -428,7 +428,7 @@ wait_exit() {
 # 後者はbashへSIGTERMを送り、cleanup_serveにwatcherとpg serveを片付けさせる。
 stop_stale_serve() {
 	# 先頭の実行file名まで含めて照合し、文字列を含むだけのshellなどに当てない。
-	pids="$(pgrep -f '^([^ ]*/)?agentsview replica pg push --watch' || true)"
+	pids="$(pgrep -f '^([^ ]*/)?agentsview (replica )?pg push --watch' || true)"
 	for pid in $pids; do
 		ppid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
 		[ -n "$ppid" ] || continue
