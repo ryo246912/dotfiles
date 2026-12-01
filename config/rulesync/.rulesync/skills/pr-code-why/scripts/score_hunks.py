@@ -95,10 +95,10 @@ def read_lines(repo: Path, path: str, rev: str | None) -> list[str]:
 
 
 # コメント・デコレータは次の宣言に、行末が演算子などの行は次の行に続く
-ATTACHES = re.compile(r"^\s*(?://|#|/\*|\*|@)")
+ATTACHES = re.compile(r"^\s*(?://|#|/\*|\*|--\s|@)")
 CONTINUES = re.compile(r"(?:[=,(\[{+\-*/&|?:\\]|=>)\s*$")
 CONTINUATION = re.compile(r"^(?:else|elif|except|finally|catch)\b")
-COMMENT_LINE = re.compile(r"^\s*(?:#|//|/\*|\*(?=\s|/|$)|<!--)")
+COMMENT_LINE = re.compile(r"^\s*(?:#|//|/\*|\*(?=\s|/|$)|<!--|--\s)")
 
 
 def bracket_delta(line: str) -> int:

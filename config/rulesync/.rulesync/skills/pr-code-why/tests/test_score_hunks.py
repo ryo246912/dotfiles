@@ -41,6 +41,10 @@ class SplitBlocksTest(unittest.TestCase):
         source = ["# License: MIT", "/* header */", "import os", "", "def a():", "    pass"]
         self.assertEqual(split_blocks(source), [(5, 6)])
 
+    def test_sql_comments_are_comment_lines(self):
+        source = ["-- (draft", "CREATE TABLE a (id int);", "", "CREATE TABLE b (id int);"]
+        self.assertEqual(split_blocks(source), [(1, 2), (4, 4)])
+
 
 class ScoreTest(unittest.TestCase):
     def test_splits_adjacent_declarations_without_blank_lines(self):
