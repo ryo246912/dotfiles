@@ -612,7 +612,7 @@ Ponytail の起動・モード切替用の hooks は配布しません。
 ローカルに保存された過去のcoding-agent sessionを`ctx` CLIで検索し、以前の判断、試行、失敗理由、関連する会話を
 現在の作業前に確認するskillです。ctx 1.0で`ctx-agent-history-search`から名前が変わり、履歴検索に加えて
 `ctx blame`（コードを書いたsessionの特定）、`ctx graph`（コードの依存関係）、`ctx sift`（出力の圧縮）の使い分けも
-案内します。Codexでは、同じrepositoryで過去の経緯が役立つ可能性があるときに自動的に使用されます。Claude Codeでは`skillOverrides`で`user-invocable-only`にしているため自動では使われません（[skill のコンテキスト管理](#skill-のコンテキスト管理)）。
+案内します。Codexでは、同じrepositoryで過去の経緯が役立つ可能性があるときに自動的に使用されます。Claude Codeでは`lessons-harvest`がセッションでの訂正を探すときにも使うため、`skillOverrides`で`name-only`にしてClaudeから呼び出せるようにしています（[skill のコンテキスト管理](#skill-のコンテキスト管理)）。
 
 ### 使い方
 
