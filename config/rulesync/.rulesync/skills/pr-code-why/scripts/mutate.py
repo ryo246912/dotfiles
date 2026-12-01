@@ -25,8 +25,10 @@ result の書式:
     {"card": "c1", "command": [...], "baseline": {"status": "passed", "failed": 0, "seconds": 3.1},
      "mutants": [{"id": "r1", ..., "status": "killed", "failed": 1, "seconds": 2.9, "output": "末尾"}]}
 
-status は killed（テストが落ちた）、survived（通った）、timeout、error（適用できない・実行できない）、
-not-run（予算切れ）。baseline が通らなければ変異は走らせず、すべて not-run にする。
+status は killed（テストが落ちた）、survived（通った）、timeout、error（適用できない・実行できない・
+構文エラーなどでテストの失敗を確かめられない）、not-run（予算切れ）。baseline が通らないか、通ったテストの数を
+読めなければ変異は走らせず、すべて not-run にする。終わったとき、写しの外（symlink の先）で作業ツリーが
+変わっていれば結果を書かずに終了コード 3 で止める。
 """
 
 import argparse
@@ -47,7 +49,16 @@ FAILED = [
     re.compile(r"^(?:#|ℹ)\s*fail\s+(\d+)", re.MULTILINE),  # node:test
     re.compile(r"Tests?:?\s+(?:.*?\s)?(\d+) failed", re.MULTILINE),  # vitest・jest
     re.compile(r"=+ (?:.*?\s)?(\d+) failed", re.MULTILINE),  # pytest
+    re.compile(r"^FAILED \((?:failures|errors)=(\d+)", re.MULTILINE),  # unittest
 ]
+RAN = [
+    re.compile(r"^(?:#|ℹ)\s*tests\s+(\d+)", re.MULTILINE),  # node:test
+    re.compile(r"Tests?:?\s+(?:.*?\s)?(\d+) (?:passed|total)", re.MULTILINE),  # vitest・jest
+    re.compile(r"=+ (?:.*?\s)?(\d+) passed", re.MULTILINE),  # pytest
+    re.compile(r"^Ran (\d+) tests?", re.MULTILINE),  # unittest
+]
+# 変異で構文や型が壊れてもテストは落ちるが、その行の理由を確かめたことにはならない
+BROKEN = re.compile(r"\bSyntaxError\b|\berror TS\d+|\bIndentationError\b")
 
 
 class SpecError(Exception):
@@ -111,15 +122,44 @@ def apply(sandbox: Path, mutant: dict) -> None:
     path.write_text("".join(head) + body + "".join(tail), encoding="utf-8")
 
 
+def count(patterns: list[re.Pattern], text: str) -> int | None:
+    for pattern in patterns:
+        found = pattern.findall(text)
+        if found:
+            return int(found[-1])
+    return None
+
+
+def worktree_state(repo: Path, sandbox: Path) -> str:
+    pathspec = ["--", "."]
+    if sandbox.resolve().is_relative_to(repo):
+        pathspec.append(f":(exclude){sandbox.resolve().relative_to(repo)}")
+    result = subprocess.run(
+        ["git", "-C", str(repo), "status", "--porcelain=v1", "-z", "--untracked-files=all"]
+        + pathspec,
+        capture_output=True,
+        check=False,
+    )
+    diff = subprocess.run(
+        ["git", "-C", str(repo), "diff", "HEAD", "--binary", *pathspec],
+        capture_output=True,
+        check=False,
+    )
+    return hashlib.sha256(result.stdout + b"\0" + diff.stdout).hexdigest()
+
+
 def run(command: list[str], cwd: Path, timeout: float) -> dict:
     started = time.monotonic()
-    process = subprocess.Popen(
-        command,
-        cwd=cwd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
+    try:
+        process = subprocess.Popen(
+            command,
+            cwd=cwd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    except OSError as error:
+        return {"status": "error", "failed": None, "ran": None, "seconds": 0, "output": str(error)}
     try:
         out, _ = process.communicate(timeout=timeout)
         status = "passed" if process.returncode == 0 else "failed"
@@ -128,18 +168,23 @@ def run(command: list[str], cwd: Path, timeout: float) -> dict:
         out, _ = process.communicate()
         status = "timeout"
     text = out.decode("utf-8", errors="replace")
-    failed = None
-    for pattern in FAILED:
-        found = pattern.findall(text)
-        if found:
-            failed = int(found[-1])
-            break
     return {
         "status": status,
-        "failed": failed,
+        "failed": count(FAILED, text),
+        "ran": count(RAN, text),
         "seconds": round(time.monotonic() - started, 1),
         "output": text[-1500:],
     }
+
+
+def judge(outcome: dict) -> str:
+    if outcome["status"] == "passed":
+        return "survived"
+    if outcome["status"] != "failed":
+        return outcome["status"]
+    if not outcome["failed"] or BROKEN.search(outcome["output"]):
+        return "error"
+    return "killed"
 
 
 def load_spec(path: Path) -> dict:
@@ -186,6 +231,7 @@ def main() -> int:
         spec = load_spec(args.spec)
         originals = [repo / item for item in spec["copy"]]
         before = digest(originals)
+        state = worktree_state(repo, sandbox)
         build_sandbox(repo, sandbox, spec["copy"])
     except (SpecError, OSError, json.JSONDecodeError) as error:
         print(error, file=sys.stderr)
@@ -197,14 +243,19 @@ def main() -> int:
     deadline = time.monotonic() + args.budget
     try:
         result["baseline"] = run(spec["command"], cwd, args.timeout)
-        healthy = result["baseline"]["status"] == "passed"
+        baseline = result["baseline"]
+        healthy = baseline["status"] == "passed" and (baseline["ran"] or 0) > 0
         for mutant in spec["mutants"]:
             record = {key: mutant.get(key) for key in ("id", "reason", "kind", "description")}
             record["kind"] = record["kind"] or "mutation"
             remaining = deadline - time.monotonic()
             if not healthy or remaining <= 0:
                 record["status"] = "not-run"
-                record["why"] = "baseline が通らない" if not healthy else "時間の予算切れ"
+                record["why"] = (
+                    "baseline が通らないか、走ったテストの数を読めない"
+                    if not healthy
+                    else "時間の予算切れ"
+                )
                 result["mutants"].append(record)
                 continue
             for item, data in pristine.items():
@@ -216,13 +267,14 @@ def main() -> int:
                 result["mutants"].append(record)
                 continue
             outcome = run(spec["command"], cwd, min(args.timeout, remaining))
-            status = {"failed": "killed", "passed": "survived"}.get(outcome["status"], "timeout")
-            record.update(outcome, status=status)
+            record.update(outcome, status=judge(outcome))
+            if record["status"] == "error":
+                record["why"] = "テストが落ちた件数を読めないか、構文・型のエラーで落ちた"
             result["mutants"].append(record)
     finally:
         if not args.keep:
             shutil.rmtree(sandbox, ignore_errors=True)
-    if digest(originals) != before:
+    if digest(originals) != before or worktree_state(repo, sandbox) != state:
         print("作業ツリーのファイルが変わった。結果は使わない", file=sys.stderr)
         return 3
     args.out.parent.mkdir(parents=True, exist_ok=True)

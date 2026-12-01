@@ -112,6 +112,52 @@ class MutateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertTrue((other / "keep.txt").exists())
 
+    def test_syntax_error_is_not_a_kill(self):
+        spec = self.spec(
+            [
+                {
+                    "id": "m1",
+                    "file": "pkg/calc.py",
+                    "lines": [2, 2],
+                    "find": "n < 0:",
+                    "replace": "n <",
+                }
+            ]
+        )
+        self.run_script(spec)
+        data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["mutants"][0]["status"], "error")
+
+    def test_missing_runner_leaves_mutants_unrun(self):
+        spec = self.spec([{"id": "m1", "file": "pkg/calc.py", "find": "n < 0", "replace": "n < 1"}])
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        data["command"] = ["no-such-runner-for-pr-code-why"]
+        spec.write_text(json.dumps(data), encoding="utf-8")
+        result = self.run_script(spec)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["baseline"]["status"], "error")
+        self.assertEqual(data["mutants"][0]["status"], "not-run")
+
+    def test_baseline_without_tests_leaves_mutants_unrun(self):
+        spec = self.spec([{"id": "m1", "file": "pkg/calc.py", "find": "n < 0", "replace": "n < 1"}])
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        data["command"] = [sys.executable, "-c", "pass"]
+        spec.write_text(json.dumps(data), encoding="utf-8")
+        self.run_script(spec)
+        data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["mutants"][0]["status"], "not-run")
+
+    def test_writes_through_links_stop_the_run(self):
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        spec = self.spec([])
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        data["command"] = [sys.executable, "-c", "open('deps/new.txt', 'w').close()"]
+        spec.write_text(json.dumps(data), encoding="utf-8")
+        result = self.run_script(spec)
+        self.assertEqual(result.returncode, 3)
+        self.assertFalse((self.work / "c1.result.json").exists())
+
     def test_rejects_paths_outside_repo(self):
         spec = self.spec([])
         data = json.loads(spec.read_text(encoding="utf-8"))
