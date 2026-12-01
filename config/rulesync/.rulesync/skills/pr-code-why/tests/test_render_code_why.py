@@ -139,6 +139,21 @@ class RenderTest(unittest.TestCase):
         with self.assertRaises(CodeWhyError):
             load(self.work)
 
+    def test_cause_and_survivor_are_checked_whenever_present(self):
+        for extra in (
+            {"cause": {"category": "?"}},
+            {"reasons": [card()["reasons"][0] | {"survivor": {"verdict": "?", "why": "x"}}]},
+        ):
+            self.write([card(**extra)])
+            with self.assertRaises(CodeWhyError):
+                load(self.work)
+
+    def test_each_part_requires_code(self):
+        part = {"title": "p", "reasons": [{"id": "r2", "lines": [3, 3], "why": "x"}]}
+        self.write([card(parts=[part])])
+        with self.assertRaisesRegex(CodeWhyError, "code"):
+            load(self.work)
+
     def test_survived_mutation_requires_survivor(self):
         self.write([card()], self.result("survived", 0))
         with self.assertRaises(CodeWhyError):

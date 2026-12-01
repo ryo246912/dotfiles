@@ -32,7 +32,7 @@ code-why.json の書式（? は省略可）:
        "reasons"?: [{"id": "r1", "lines": [21, 23], "code": "inFlight ??= ...", "why": "なぜ必要か",
                      "survivor"?: {"verdict": "missing-test|unnecessary", "why": "根拠"}}],
        "after"?: ["表の後に書く補足の段落"],
-       "parts"?: [{"title": "`inFlight`: 同時の発行を 1 本にまとめる", "lead"?, "code"?, "notes"?,
+       "parts"?: [{"title": "`inFlight`: 同時の発行を 1 本にまとめる", "lead"?, "code", "notes"?,
                    "explain"?, "timeline"?, "reasons"?, "after"?}],
        "alternatives"?: [{"approach": "別の書き方", "why_not": "選ばない理由"}],
        # B（込み入った・不要に見える箇所）
@@ -166,6 +166,8 @@ def validate(data: dict) -> list[str]:
         for part in card.get("parts") or []:
             if not part.get("title"):
                 errors.append(f"{where}: parts の title が無い")
+            if not part.get("code"):
+                errors.append(f"{where}: parts の各小節には code（表示する行）が要る")
         for section in sections(card):
             for span in section.get("code") or []:
                 if len(span) != 2 or span[0] > span[1]:
@@ -175,11 +177,12 @@ def validate(data: dict) -> list[str]:
         reasons = all_reasons(card)
         if "A" in kinds and not reasons:
             errors.append(f"{where}: A のカードには reasons が要る")
-        if "B" in kinds:
-            if not card.get("history"):
-                errors.append(f"{where}: B のカードには history が要る")
-            if (card.get("cause") or {}).get("category") not in CAUSES:
-                errors.append(f"{where}: cause.category は {'・'.join(CAUSES)} のどれか")
+        if "B" in kinds and not card.get("history"):
+            errors.append(f"{where}: B のカードには history が要る")
+        if ("B" in kinds or "cause" in card) and (card.get("cause") or {}).get(
+            "category"
+        ) not in CAUSES:
+            errors.append(f"{where}: cause.category は {'・'.join(CAUSES)} のどれか")
         for item in card.get("history") or []:
             if not isinstance(item.get("what"), str) or not item["what"].strip():
                 errors.append(f"{where}: history の各項目には what（何が起きたか）が要る")
@@ -192,12 +195,14 @@ def validate(data: dict) -> list[str]:
             for key in ("id", "lines", "why"):
                 if not reason.get(key):
                     errors.append(f"{where}: reasons の {key} が無い")
-            mutation = reason.get("mutation") or {}
-            if mutation.get("status") == "survived":
+            survived = (reason.get("mutation") or {}).get("status") == "survived"
+            if survived or "survivor" in reason:
                 survivor = reason.get("survivor") or {}
                 if survivor.get("verdict") not in SURVIVORS or not survivor.get("why"):
                     errors.append(
-                        f"{where}: {reason.get('id')} は変異が生き残ったので survivor が要る"
+                        f"{where}: {reason.get('id')} の survivor は verdict"
+                        f"（{'・'.join(SURVIVORS)}）と why が要る"
+                        + ("（変異が生き残ったので必須）" if survived else "")
                     )
         if card.get("verdict") == "improvable" and not (card.get("rewrite") or {}).get("diff"):
             errors.append(f"{where}: improvable には rewrite.diff が要る")
