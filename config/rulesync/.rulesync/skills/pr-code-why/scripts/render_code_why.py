@@ -379,7 +379,7 @@ def reasons_table(section: dict, cid: str) -> str:
             f'<td><span class="cw-guard cw-{css}">{label}</span></td></tr>'
         )
     return (
-        "<div class='table-wrap'><table class='cw-table'><thead><tr>"
+        "<div class='table-wrap'><table class='cw-table cw-reasons'><thead><tr>"
         "<th>書き方</th><th>なぜ必要か</th><th>テスト</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></div>"
     )

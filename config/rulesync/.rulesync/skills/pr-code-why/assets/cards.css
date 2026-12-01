@@ -32,7 +32,7 @@ details.cw-mutation ul { font-size: 13px; }
 .cw-meta { color: var(--muted); font-size: 13px; }
 .cw-table td:first-child { width: 34%; }
 .cw-table td:first-child code { white-space: pre-wrap; }
-.cw-table td:last-child { width: 1%; white-space: nowrap; }
+.cw-reasons td:last-child { width: 1%; white-space: nowrap; }
 .cw-table tr.cw-active td { background: var(--highlight); }
 .cw-lines-label { display: block; color: var(--muted); font-size: 12px; }
 .cw-guard { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
