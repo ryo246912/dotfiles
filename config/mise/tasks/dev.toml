@@ -488,6 +488,9 @@ for command_source, namespace, source_dir, generated_commands, generated_outputs
 
 for skill_dir, destination in prepared_skills:
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.is_symlink():
+        raise FileExistsError(f"Skill destination is a symlink: {destination}")
+    # APM 0.38 以前が配置した同名 directory を初回に引き継げるよう、既存の実 directory は拒否せず上書きする。
     shutil.copytree(skill_dir, destination, dirs_exist_ok=True)
     owned_paths.add(destination.relative_to(home).as_posix())
 

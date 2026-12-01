@@ -183,7 +183,8 @@ worktree で lockfile を生成する場合は、ホスト配置を使うこの�
 
 4. エージェントを新しいセッションで起動します。
 
-`apm install -g` だけでも配布できますが、次の command 同期まで行うには `apm:install` を使います。
+`apm install -g` を単体で実行すると APM パッケージの配置だけで終わり、下記の tsumiki の command 同期と
+Claude Code 向け skill のコピーは行われないため、`mise run apm:install` を使います。
 
 `apm install -g` は cwd に依存せず `~/.apm/apm.yml` を読み、`targets` に応じた各エージェントの user scope
 ディレクトリ（`claude` なら `~/.claude/skills/`、その他は `~/.agents/skills/`）へスキルを配置します。
