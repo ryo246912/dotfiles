@@ -275,7 +275,7 @@ Claude Desktop のサイドバーの **Routines** から新しいタスクを作
 | フォルダ     | `~/.local/share/agent-lessons` |
 | Instructions | `/lessons-harvest を実行して`  |
 
-- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `mise run lessons:sync` の
+- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `agent-lessons-sync` / `mise run lessons:sync` の
   コマンド実行と、`~/.local/share/agent-lessons`・`~/.local/state/agent-lessons` へのファイル編集の権限確認で「常に許可」を
   選んでおく。以後の週次実行は同じ操作なら確認なしで通り、許可していない操作が出たときだけ止まって承認を待つ
   （サイドバーの **Scheduled** に残る）
@@ -488,7 +488,7 @@ agent-lessons-sync
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
   sandbox ごとに登録して、アタッチのたびに索引を作り直す（索引の SQLite はホストと共有しない）。sandbox で書いた観察は
-  ホストの clone に直接入り、sandbox では `agent-lessons-sync` で同期できる。コマンドが無い既存 sandbox は作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集は skill のブランチ・PR 手順に従う。
+  ホストの clone に直接入り、sandbox では `agent-lessons-sync` で同期できる。コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集は skill のブランチ・PR 手順に従う。
   以前の `.git` が read-only の sandbox やマウントの無い sandbox は、`sbx-agent <agent> --new` で作り直す。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
   `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）は、後続のホスト側 Git 操作

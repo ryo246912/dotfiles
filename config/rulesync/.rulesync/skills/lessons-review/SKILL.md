@@ -36,7 +36,7 @@ targets:
      stash では残らないので**何もせずに終了**し、ブランチ名と commit を報告する
    - commit が無ければ、途中の変更を `git stash push -u -m "aborted <ブランチ>"` で退避し、`git switch main` して
      `git branch -D <ブランチ>` で消す。退避したことは最後に報告する（中身は次の実行で作り直される）
-2. `agent-lessons-sync` が無い場合は処理を中断し、sandbox を更新・再作成するか、ホストで収集を実行するよう案内する。利用できる場合は `agent-lessons-sync` で最新にする
+2. `agent-lessons-sync` が無い場合は処理を中断し、sandbox の template を再ビルドして再作成するか、ホストで収集を実行するよう案内する。利用できる場合は `agent-lessons-sync` で最新にする
 3. 未マージの週次 PR・見直しの PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する（未マージの教訓の上で
    統合すると、PR 同士がぶつかるため）
 

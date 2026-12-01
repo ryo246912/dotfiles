@@ -490,7 +490,7 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
+   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
    後続のホスト側 Git 操作（SessionStart の pull や `lessons:sync`）でコード実行につながる。
@@ -818,8 +818,9 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 
 Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を read-only で渡し、
 sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
-変更を反映するには更新した `sbx-agent` で sandbox に再アタッチしてから、新しい Codex セッションを開始する。
-`--no-config` ではホストの skills を共有しない。既存 sandbox にマウントが無い場合は作り直す。
+既存 sandbox に変更を反映するには `mise run sandbox:build-template codex` で template を再ビルドし、
+`sandbox:recreate` または `sbx-agent codex --new` で作り直してから、新しい Codex セッションを開始する。
+初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。`--no-config` ではホストの skills を共有しない。
 
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
