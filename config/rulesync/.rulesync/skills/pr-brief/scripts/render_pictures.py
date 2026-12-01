@@ -37,6 +37,14 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 """
 
 import html
+import sys
+from pathlib import Path
+
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
+)
+
+from render_code_structure_review import link_urls
 
 esc = html.escape
 
@@ -362,8 +370,10 @@ def render_picture(spec: dict, index: int) -> str:
     else:
         raise ValueError(f"絵の type は before_after / layers / flow のどれか: {kind}")
     wide = " wide" if spec.get("wide", wide_default) else ""
-    lead = f'<p class="lead">{esc(spec["lead"])}</p>' if spec.get("lead") else ""
-    caption = f"<figcaption>{esc(spec['caption'])}</figcaption>" if spec.get("caption") else ""
+    lead = f'<p class="lead">{link_urls(spec["lead"])}</p>' if spec.get("lead") else ""
+    caption = (
+        f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
+    )
     return (
         f'<figure class="picture{wide}"><h3>{esc(spec["title"])}</h3>{lead}'
         f"{canvas.svg(width, height, spec['title'])}{caption}</figure>"
