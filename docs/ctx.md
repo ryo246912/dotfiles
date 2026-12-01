@@ -1,6 +1,6 @@
 # ctx 導入メモ
 
-[ctx](https://github.com/ctxrs/ctx) は、ローカルに保存されている過去の AI coding agent セッション履歴を SQLite に取り込み、現在の agent から高速に検索するための CLI です。
+[ctx](https://github.com/ctxrs/ctx) は、ローカルに保存されている過去の AI coding agent セッション履歴を Tantivy の検索 index に取り込み、現在の agent から高速に検索するための CLI です。
 
 ## セットアップ
 
