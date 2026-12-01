@@ -4,6 +4,8 @@
 .cw-tools { margin: 0; }
 .cw-open-all { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .cw-premise, .cw-card, .cw-flow { scroll-margin-top: 16px; }
+/* ページ側の section の上余白を打ち消し、見出しの margin と gap で間隔を決める */
+.cw-cards section { margin-top: 0; }
 .cw-cards h3 { margin: 28px 0 4px; font-size: 18px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
 .cw-cards h4 { margin: 20px 0 4px; font-size: 16px; }
 .cw-cards h5 { margin: 16px 0 4px; font-size: 14px; }
