@@ -191,7 +191,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn('<span class="cw-guard cw-unverified">未検証</span>', html)
         self.assertNotIn("cw-guarded", html)
 
-    def test_malformed_json_is_a_validation_error(self):
+    def test_malformed_json_is_a_decode_error(self):
+        (self.work / "code-why.json").write_text("{", encoding="utf-8")
+        with self.assertRaises(json.JSONDecodeError):
+            load(self.work)
+
+    def test_malformed_cards_are_validation_errors(self):
         self.write(["not a card"])
         with self.assertRaises(CodeWhyError):
             load(self.work)
