@@ -998,12 +998,16 @@ record_invocation() {
 assert_env_path_unmounted() {
     local item="$1" spec path
     for spec in "$WORKSPACE" ${MOUNTS[@]+"${MOUNTS[@]}"}; do
-        [[ "$spec" == *:ro ]] && continue
-        path="$spec"
+        [[ "$spec" == *:ro && "${2:-}" != private ]] && continue
+        path="${spec%:ro}"
         if [[ -d "$path" ]]; then path=$(cd "$path" && pwd -P); fi
         path="${path%/}"
         if [[ "$item" == "$path" || "$item" == "$path/"* ]]; then
-            log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            if [[ "${2:-}" == private ]]; then
+                log_error "認証の退避先は sandbox に共有されない場所に置いてください: $item"
+            else
+                log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            fi
             log_error "該当する mount: $spec"
             log_error "state が含まれる場合は XDG_STATE_HOME を共有領域の外へ変更してください"
             exit 1
@@ -1198,8 +1202,72 @@ PYTOKEN
     fi
 }
 
+# 削除前に同じ名前の sandbox 専用の退避ファイルを作る。作成や復元に失敗した場合も再試行で使う。
+secondary_login() {
+    sbx exec -i -u agent "$SANDBOX_NAME" python3 -I -c '
+import json, os, sys, tempfile
+from pathlib import Path
+
+home = Path("/home/agent")
+primary, action = sys.argv[1:]
+credential = home / (".codex/auth.json" if primary == "claude" else ".claude/.credentials.json")
+settings = home / ".claude.json"
+account_keys = ("oauthAccount", "hasCompletedOnboarding")
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+
+def write(path, data):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
+        tmp = Path(output.name)
+        try:
+            json.dump(data, output)
+            output.close()
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+try:
+    if action == "save":
+        auth = read(credential)
+        account = read(settings) if auth and primary == "codex" else {}
+        json.dump({"auth": auth, "account": {k: account[k] for k in account_keys if k in account}}, sys.stdout)
+    else:
+        state = json.load(sys.stdin)
+        if state["account"]:
+            config = read(settings)
+            config.update({k: state["account"][k] for k in account_keys if k in state["account"]})
+            write(settings, config)
+        if state["auth"]:
+            write(credential, state["auth"])
+except (OSError, ValueError, TypeError, KeyError):
+    sys.exit("副エージェントの認証ファイルを処理できません")
+' "$AGENT" "$1"
+}
+
+LOGIN_BACKUP=""
+if [[ "$AGENT" == claude || "$AGENT" == codex ]]; then
+    login_state_dir="${ENV_OVERLAY%/*}"
+    assert_env_path_unmounted "$login_state_dir" private
+    LOGIN_BACKUP="$login_state_dir/secondary-login-$AGENT.json"
+fi
+
 # --new は既存の環境と scoped secret を先に削除する。
 if [[ "$FORCE_NEW" == true ]] && sandbox_exists; then
+    if [[ -n "$LOGIN_BACKUP" && ! -f "$LOGIN_BACKUP" ]]; then
+        login_tmp=$(umask 077; mktemp "${LOGIN_BACKUP}.XXXXXX") || exit 1
+        if ! secondary_login save </dev/null >"$login_tmp" ||
+            ! jq -e '(.auth | type == "object") and (.account | type == "object")' "$login_tmp" >/dev/null 2>&1 ||
+            ! mv "$login_tmp" "$LOGIN_BACKUP"; then
+            rm -f "$login_tmp"
+            log_error "副エージェントの認証を退避できなかったため、再作成を中止します"
+            exit 1
+        fi
+    fi
     log_info "既存の sandbox を削除します: $SANDBOX_NAME"
     if ! sbx env rm --force --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"; then
         log_error "既存 sandbox の削除に失敗しました: $SANDBOX_NAME"
@@ -1243,6 +1311,14 @@ fi
 if [[ -n "$CLAUDE_ACCOUNT" ]]; then
     (umask 077; mkdir -p "$(dirname "$SUBSCRIPTION_MARKER")" && printf '%s\n' "$CLAUDE_ACCOUNT" >"$SUBSCRIPTION_MARKER") || exit 1
     log_info "Claude subscription account: $CLAUDE_ACCOUNT (scoped Bearer kit)"
+fi
+
+if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
+    if ! secondary_login restore <"$LOGIN_BACKUP"; then
+        log_error "副エージェントの認証を復元できませんでした。退避ファイルは次回の起動時に再利用します"
+        exit 1
+    fi
+    rm -f "$LOGIN_BACKUP" || exit 1
 fi
 
 # 初期化は作成時だけでなくアタッチごとに実行する。bind mount による生成物の分離と
