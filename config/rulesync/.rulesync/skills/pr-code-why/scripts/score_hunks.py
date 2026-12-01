@@ -94,8 +94,14 @@ def read_lines(repo: Path, path: str, rev: str | None) -> list[str]:
     return (repo / path).read_bytes().decode("utf-8", errors="replace").splitlines()
 
 
+# コメント・デコレータは次の宣言に、行末が演算子などの行は次の行に続く
+ATTACHES = re.compile(r"^\s*(?://|#|/\*|\*|@)")
+CONTINUES = re.compile(r"(?:[=,(\[{+\-*/&|?:\\]|=>)\s*$")
+CONTINUATION = re.compile(r"^(?:else|elif|except|finally|catch)\b")
+
+
 def bracket_delta(line: str) -> int:
-    # 文字列やコメントの中の括弧も数えるが、空行で区切る位置を決めるだけなので厳密さは要らない
+    # 文字列やコメントの中の括弧も数えるが、宣言の区切りを決めるだけなので厳密さは要らない
     code = re.sub(r"(['\"`]).*?\1", "", line.split("//")[0])
     return sum(code.count(c) for c in "{[(") - sum(code.count(c) for c in "}])")
 
@@ -103,15 +109,22 @@ def bracket_delta(line: str) -> int:
 def split_blocks(lines: list[str]) -> list[tuple[int, int]]:
     """トップレベルの宣言ごとに、直前のコメントを含めた (開始行, 終了行) に分ける（1 始まり）。"""
     blocks: list[tuple[int, int]] = []
-    depth, start = 0, None
+    depth, start, previous = 0, None, ""
     for number, line in enumerate(lines, start=1):
-        is_top = depth == 0 and line[:1] not in ("", " ", "\t", "}", ")", "]")
+        is_top = (
+            depth == 0
+            and line[:1] not in ("", " ", "\t", "}", ")", "]", ".")
+            and not CONTINUATION.match(line)
+        )
+        attached = ATTACHES.match(previous) or CONTINUES.search(previous)
         if start is None and line.strip():
             start = number
-        elif start is not None and is_top and not lines[number - 2].strip():
+        elif start is not None and is_top and (not lines[number - 2].strip() or not attached):
             blocks.append((start, number - 1))
             start = number
         depth = max(depth + bracket_delta(line), 0)
+        if line.strip():
+            previous = line
     if start is not None:
         blocks.append((start, len(lines)))
     trimmed = []
@@ -252,8 +265,12 @@ def from_files(
         if skip_generated and any(GENERATED.search(line) for line in lines[:10]):
             continue
         if match[2]:
-            start = int(match[2])
-            ranges = [(start, min(int(match[3] or start), len(lines)))]
+            start, end = int(match[2]), int(match[3] or match[2])
+            if not 1 <= start <= end or start > len(lines):
+                raise ValueError(
+                    f"{spec}: 範囲は 1 <= 開始 <= 終了 で、開始は {len(lines)} 行以内にする"
+                )
+            ranges = [(start, min(end, len(lines)))]
         else:
             ranges = split_blocks(lines)
         for start, end in ranges:
@@ -320,6 +337,9 @@ def main() -> int:
             )
         except (OSError, subprocess.CalledProcessError) as error:
             print(f"ファイルを読めない: {error}", file=sys.stderr)
+            return 1
+        except ValueError as error:
+            print(error, file=sys.stderr)
             return 1
     candidates.sort(key=lambda c: (-c["score"], c["path"], c["start"]))
     candidates = [

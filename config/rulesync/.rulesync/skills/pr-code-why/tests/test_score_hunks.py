@@ -35,6 +35,31 @@ class SplitBlocksTest(unittest.TestCase):
 
 
 class ScoreTest(unittest.TestCase):
+    def test_splits_adjacent_declarations_without_blank_lines(self):
+        source = [
+            "const a = 1",
+            "const b = {",
+            "  c: 2,",
+            "}",
+            "// d の説明",
+            "@dec",
+            "class D:",
+            "    pass",
+            "def e():",
+            "    return 1",
+            "x = 1 +",
+            "y",
+        ]
+        self.assertEqual(split_blocks(source), [(1, 1), (2, 4), (5, 8), (9, 10), (11, 12)])
+
+    def test_rejects_invalid_ranges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "a.ts").write_text("a\nb\nc\n", encoding="utf-8")
+            for spec in ("a.ts:0-2", "a.ts:3-2", "a.ts:9"):
+                with self.subTest(spec), self.assertRaises(ValueError):
+                    from_files([spec], [], [], Path(tmp), None, None)
+            self.assertEqual(from_files(["a.ts:2-9"], [], [], Path(tmp), None, None)[0]["end"], 3)
+
     def test_concurrency_block_outranks_plain_block(self):
         busy, a, b = score(SOURCE[3:16], SOURCE[3:16], [], [], 0)
         plain, *_ = score(SOURCE[17:18], SOURCE[17:18], [], [], 0)
