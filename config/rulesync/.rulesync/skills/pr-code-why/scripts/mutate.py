@@ -175,7 +175,7 @@ def run(command: list[str], cwd: Path, timeout: float) -> dict:
             start_new_session=True,
         )
     except OSError as error:
-        return {"status": "error", "failed": None, "ran": None, "seconds": 0, "output": str(error)}
+        return {"status": "error", "failed": None, "ran": None, "broken": False, "seconds": 0, "output": str(error)}
     try:
         out, _ = process.communicate(timeout=timeout)
         status = "passed" if process.returncode == 0 else "failed"
@@ -188,6 +188,7 @@ def run(command: list[str], cwd: Path, timeout: float) -> dict:
         "status": status,
         "failed": count(FAILED, text),
         "ran": count(RAN, text),
+        "broken": bool(BROKEN.search(text)),
         "seconds": round(time.monotonic() - started, 1),
         "output": text[-1500:],
     }
@@ -198,7 +199,7 @@ def judge(outcome: dict) -> str:
         return "survived"
     if outcome["status"] != "failed":
         return outcome["status"]
-    if not outcome["failed"] or BROKEN.search(outcome["output"]):
+    if not outcome["failed"] or outcome["broken"]:
         return "error"
     return "killed"
 

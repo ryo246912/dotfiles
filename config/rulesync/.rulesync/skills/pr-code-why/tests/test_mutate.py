@@ -9,7 +9,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "mutate.py"
 sys.path.insert(0, str(SCRIPT.parent))
-from mutate import SpecError, apply, build_sandbox
+from mutate import SpecError, apply, build_sandbox, judge, run
 
 MODULE = "def clamp(n):\n    if n < 0:\n        return 0\n    return n\n"
 TEST = (
@@ -144,6 +144,12 @@ class MutateTest(unittest.TestCase):
         self.run_script(spec)
         data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))
         self.assertEqual(data["mutants"][0]["status"], "error")
+
+    def test_import_error_before_long_output_is_not_a_kill(self):
+        script = "print('ImportError: x'); print('.' * 5000); print('FAILED (errors=1)'); exit(1)"
+        outcome = run([sys.executable, "-c", script], self.repo, 30)
+        self.assertNotIn("ImportError", outcome["output"])
+        self.assertEqual(judge(outcome), "error")
 
     def test_missing_runner_leaves_mutants_unrun(self):
         spec = self.spec([{"id": "m1", "file": "pkg/calc.py", "find": "n < 0", "replace": "n < 1"}])
