@@ -17,3 +17,59 @@ description = "Remove a T3 sandbox and its registration for the selected account
 dir         = "{{cwd}}"
 raw         = true
 run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
+
+# Threebot: T3 Code の上で動く個人用 Bot アプリ。`threebot` コマンドは別途導入済みの前提で、
+# 日常の操作だけを mise タスクにする（導入方法は docs/t3-code.md）。引数は `mise run <task> -- <args>`。
+["t3bot:up"]
+description = "Set up Threebot and start its service (fzf picks the T3 sandbox unless --t3-url is given)"
+# fzf で選ぶために対話できる端末が要る。
+# mise は shebang の無い run には引数を末尾に足すだけで `$@` が空になるため、shebang で引数を受ける。
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# --t3-url を指定した場合は選ばず、そのまま渡す。
+for arg in "$@"; do
+  case "$arg" in --t3-url | --t3-url=*) exec threebot up "$@" ;; esac
+done
+# t3:setup が登録した sandbox（アカウント・名前・公開ポート）を fzf で選ぶ。
+profiles="${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles"
+if [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null 2>&1 && compgen -G "$profiles/*.json" >/dev/null; then
+  choice="$(python3 -c '
+import glob, json, sys
+rows = [json.load(open(path)) for path in sorted(glob.glob(sys.argv[1] + "/*.json"))]
+account_width = max(len(d["account"]) for d in rows)
+name_width = max(len(d["name"]) for d in rows)
+for d in rows:
+    print("{}\t{:<{}}  {:<{}}  127.0.0.1:{}".format(d["port"], d["account"], account_width, d["name"], name_width, d["port"]))
+' "$profiles" | fzf --no-multi --layout=reverse --prompt="T3 (sbx)> " --delimiter="$(printf '\t')" --with-nth=2)" || {
+    echo "選択をキャンセルしました" >&2
+    exit 1
+  }
+  port="${choice%%$(printf '\t')*}"
+  exec threebot up --t3-url "http://127.0.0.1:$port" "$@"
+fi
+# sandbox が登録済みなのに選べないときは、黙ってホストの T3（3773）につながないよう止める。
+if compgen -G "$profiles/*.json" >/dev/null; then
+  echo "sbx の T3 を選べません（対話できる端末と fzf が必要です）。--t3-url を指定してください" >&2
+  exit 1
+fi
+exec threebot up "$@"
+'''
+
+["t3bot:update"]
+description = "Update Threebot to the newest release"
+run         = 'exec threebot update "$@"'
+shell       = "bash -c"
+
+["t3bot:service"]
+description = "Manage the Threebot background service (status is the default; restart, install, uninstall)"
+run         = 'exec threebot service "$@"'
+shell       = "bash -c"
+
+["t3bot:tailscale"]
+description = "Serve Threebot on your tailnet (on is the default; off, status)"
+run = '''
+#!/usr/bin/env bash
+exec threebot tailscale "${@:-on}"
+'''
