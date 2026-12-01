@@ -73,7 +73,6 @@ gui:
   showIcons: true
   splitDiff: "always"
 git:
-  pagers:
-    - colorArg: always
-      pager: delta --paging=never --no-gitconfig
+  diffRenderers:
+    - command: delta --paging=never --no-gitconfig
   overrideGpg: true
