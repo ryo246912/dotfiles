@@ -242,7 +242,7 @@ def main() -> int:
     result = {"card": spec["card"], "command": spec["command"], "mutants": []}
     deadline = time.monotonic() + args.budget
     try:
-        result["baseline"] = run(spec["command"], cwd, args.timeout)
+        result["baseline"] = run(spec["command"], cwd, min(args.timeout, args.budget))
         baseline = result["baseline"]
         healthy = baseline["status"] == "passed" and (baseline["ran"] or 0) > 0
         for mutant in spec["mutants"]:
