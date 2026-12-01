@@ -17,6 +17,12 @@ zabrze の snippet で起動します。
 
 multi-worktree との組み合わせは [`docs/multi-worktree.md`](multi-worktree.md) の「ccmanager との統合」を参照してください。
 
+## 設定の変更を反映する
+
+`config/ccmanager/config.json` を編集して `mise bootstrap dotfiles apply` したあとは、起動中の ccmanager を再起動しなくても
+メニューの Configuration（multi-project では `C`、単一 project では `C` Global Configuration）から
+**Reload Config from Disk** を選ぶと読み直せます。別の ccmanager から変更した設定も同じ操作で取り込めます。
+
 ## 同じ worktree で複数セッションを立ち上げる
 
 メニューで worktree を Enter で選ぶと、その worktree で動いているセッションがあれば最初の1つにアタッチします。
