@@ -20,7 +20,7 @@ mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりましたが、codeburnはsessionを読み込んだconfig dir（既定は`~/.claude`だけ）とその時点のlogin accountで振り分けます。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3の内訳にはならず、その時点で`~/.claude`にloginしていたaccountにまとめて計上されます（0.9.28はpackageの実装で確認）。
+読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりましたが、codeburnはsessionを読み込んだconfig dir（既定は`~/.claude`だけ）とその時点のlogin accountで振り分けます。この構成では全sessionが`~/.claude`経由で読まれるためaccount2／work3の内訳にはならず、`~/.claude`で2つ以上のaccountを観測してから、その時点でloginしていたaccountごと（観測前のsessionは`UNATTRIBUTED`）にまとめて計上されます（0.9.28はpackageの実装で確認）。
 
 価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
