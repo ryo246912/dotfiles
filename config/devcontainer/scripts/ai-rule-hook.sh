@@ -351,11 +351,11 @@ run_codex_analysis() {
 	local output_path="$2"
 	local stderr_path="$3"
 
-	codex exec \
+	# -a は codex exec のオプションではなく、exec の後ろに置くと引数エラーで解析が走らない
+	codex -a never exec \
 		-C "${CWD_PATH:-$PWD}" \
 		--skip-git-repo-check \
 		-s read-only \
-		-a never \
 		-o "$output_path" \
 		- \
 		<"$prompt_path" >/dev/null 2>"$stderr_path"
