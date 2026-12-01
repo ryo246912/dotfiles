@@ -1325,7 +1325,8 @@ run_post_create
 
 if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
     if ! secondary_login restore <"$LOGIN_BACKUP"; then
-        log_error "副エージェントの認証を復元できませんでした。退避ファイルは次回の起動時に再利用します"
+        log_error "副エージェントの認証を復元できませんでした。退避ファイルは保持しています: $LOGIN_BACKUP"
+        log_error "復旧手順は docs/docker-sandboxes.md の認証退避ファイルについての説明を参照してください"
         exit 1
     fi
     rm -f "$LOGIN_BACKUP" || exit 1
