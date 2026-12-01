@@ -971,60 +971,60 @@ Bot は一つの仕事に絞ると使いやすい。仕事ごとに Bot を分�
 
 #### Renovate 追従係
 
-主要ツールの Renovate PR が出たら、リリースノートを読んで、このリポジトリに入れると良い設定を提案し、頼まれたものを別 PR で入れる Bot。
+主要ツールの Renovate PR が出たら、リリースノートを読んで新機能や設定を HTML のレポートにまとめ、Renovate PR を base にした追従 PR で、このリポジトリに入れると良い設定や非推奨への対応を入れる Bot。
 Threebot に Webhook のような起動の仕組みは見つかっていないため、PR の作成には反応できない。Routine で定期的に open PR を確認する。
 
-対象と、提案を探す場所は次のとおり。対象を増やすときは、この表と指示文の両方に足す。
-
-| ツール           | Renovate の依存名            | 設定の場所                                                                   |
-| ---------------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| mise             | `jdx/mise`（`min_version`）  | `mise*.toml`、`config/mise/`、`tasks/`                                       |
-| rulesync         | `github:dyoshikawa/rulesync` | `rulesync.jsonc`、`.rulesync/`、`config/rulesync/`                           |
-| Docker Sandboxes | `github:docker/sbx-releases` | `config-mac/mise/config.mac.toml`、`config/sbx/`、`docs/docker-sandboxes.md` |
-| T3 Code          | `npm:t3`                     | `config/mise/tasks/t3.toml`、`docs/t3-code.md`                               |
-
-Renovate のブランチには commit しない。Renovate は自分以外の commit があるブランチを更新しなくなるため、設定の追加は `main` から切った別ブランチで行う。
-新しいバージョンが必要な設定は、Renovate PR のマージ後に入れる。
+Renovate のブランチには commit しない。Renovate は自分以外の commit があるブランチを更新しなくなるため、変更は Renovate のブランチから切った追従ブランチで行う。
+Renovate が base を force-push・rebase したら、Bot は追従ブランチを載せ替える（指示文の 8）。追従 PR は gh stack に登録しない。stack だと main のルールをバイパスできず、マージできないため。
 
 **準備**（sbx 内のエージェントが使うもの。どれも実機では未確認）
 
-1. sbx 内で `gh auth status` が通ることを確認する。PR へのコメントと PR の作成に使う。
+1. sbx 内で `gh auth status` が通ることを確認する。PR の作成と push に使う。
 2. Bot の作業フォルダ `~/.threebot/bots/<slug>` は Git リポジトリではない。作業用の clone は Bot に作らせる（指示文の 1）。ホストの `~/dotfiles` は配置に使う checkout なので、Bot には触らせない。
-3. Bot を作り、**Add more detail** に次の指示文を貼る。
-4. Bot のチャットで「毎日 9 時に Renovate PR を確認して」と頼み、Routine を作らせる。最初の数回は Routine を待たず、チャットで「今すぐ確認して」と頼み、コメントの質を見る。
+3. Bot を作り、**Add more detail** に次の指示文を貼る。対象を増やすときは、指示文の「対象」に足す。
+4. Bot のチャットで「毎日 9 時に Renovate PR を確認して」と頼み、Routine を作らせる。最初の数回は Routine を待たず、チャットで「今すぐ確認して」と頼み、追従 PR の質を見る。
 
 ```text
+## What this Bot does
 あなたは ryo246912/dotfiles の Renovate 追従係です。日本語で書きます。
 
 対象: open の Renovate PR のうち、次の依存を更新するもの
-- jdx/mise / github:dyoshikawa/rulesync / github:docker/sbx-releases / npm:t3
+- jdx/mise
+- dyoshikawa/rulesync
+- docker/sbx-releases
+- t3
+- jdx/mise-action
+- pnpm
+- jdx/fnox
+- openai/codex
+- anthropics/claude-code
+- astral-sh/ruff
+- atuin
+- crit
+- plannotator
+- ccmanager
+- tmux
+- kenn-io/agentsview
+- jdx/usage
+- apm
+- basic-memory
 
 手順:
 1. 作業フォルダの repos/dotfiles に clone が無ければ `gh repo clone ryo246912/dotfiles repos/dotfiles` で作る。あれば `git -C repos/dotfiles fetch origin && git -C repos/dotfiles switch main && git -C repos/dotfiles pull --ff-only origin main` で main を最新にする（作業フォルダ自体は Git リポジトリではないので、git は `-C repos/dotfiles` を付けて実行する）。
 2. `gh pr list --repo ryo246912/dotfiles --author app/renovate --state open --json number,title,body,url` で対象 PR を探す。
 3. メモリの「確認済み」に同じ PR 番号とバージョンがあれば飛ばす。
 4. PR 本文の Release Notes を読む。本文が切り詰められている（"truncated"）ときは、`gh release list --repo <owner>/<repo> --limit 50` でタグを並べ、現在のバージョンから新しいバージョンまでのタグを選び、それぞれ `gh release view <tag> --repo <owner>/<repo>` で読む（`gh release view` は1つのタグしか返さない）。
-5. repos/dotfiles の該当する設定とドキュメントを読み、次を探す。
+5. repos/dotfiles の該当する設定とドキュメントを読み、次を探す。新しく追加された新機能や設定をまとめて HTML でレポートする。
    - 破壊的変更や非推奨で、このリポジトリが影響を受ける箇所
    - このリポジトリの使い方で役に立つ新しい設定・オプション・コマンド
    - 新しい機能で置き換えられる、自前の回避策やスクリプト
-6. 見つかったら Renovate PR にコメントする。コメントの先頭行は「**以下、AIでの返信**」にする。
-   各案に、番号、根拠のリリースノートの URL、変更するファイル、新バージョンが必要かを書く。何も無ければコメントせず、メモリにだけ残す。
-7. PR 番号、バージョン、コメントの URL をメモリの「確認済み」に書く。
+6. 見つかったら Renovate PR を base にした PR を作り、リポジトリの CLAUDE.md と docs/ のルールに従って、新規機能やおすすめの設定追加や非推奨の設定の変更を行う。新規機能のレポートは Markdown で PR 本文に全文載せる（HTML は library/ に保存するだけで、添付しない）。何も無ければ PR を作らず、メモリにだけ残す。
+7. PR 番号、バージョン、追従 PR の URL をメモリの「確認済み」に書く。
+8. 追従 PR を base に追従させる。実行のたびに、open の追従 PR ごとに `git merge-base --is-ancestor origin/<Renovateブランチ> origin/<追従ブランチ>` で確認し、Renovate が base を force-push・rebase していたら、追従ブランチだけを `git rebase --onto origin/<Renovateブランチ> <旧baseのhead> <追従ブランチ>` で載せ替えて `git push --force-with-lease` する。競合したら解消し、解消できなければ報告する。Renovate PR が新しいバージョンに上がっていたら、手順 4〜6 で追加分も確認する。GitHub の PR stack（gh stack）には登録しない（stack だと main のルールでバイパスできず ryo がマージできないため）。
 
-実装を頼まれたとき（例: 「#1721 の案 1 と 3 を入れて」）:
-- 先に手順 1 で main を最新にし、`git -C repos/dotfiles switch -c bot/<ツール>-<バージョン>` で main から作業ブランチを切り、リポジトリの CLAUDE.md と docs/ のルールに従って変更する。
-- 新バージョンが必要な案は、Renovate PR がマージされるまで待ち、待っていることを伝える。
-- PR を作り、元の Renovate PR へのリンクを本文に書く。PR の URL を返す。
-
-しないこと:
+## What this Bot doesn't do
 - Renovate のブランチへの commit、PR のマージ・close、ホストの ~/dotfiles への変更と `mise bootstrap dotfiles apply`
-- 頼まれていない案の実装
-- 判断に迷う変更（設定の削除、挙動が大きく変わる変更）は、実装せずに聞く
 ```
-
-慣れてきて、提案の質が十分なら、手順 6 のあとに「影響の小さい案は自動で実装して PR を作る」と書き足してもよい。
-最初は提案だけにして、どこまで任せるかは Bot のコメントを見て決める。
 
 Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
 定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
