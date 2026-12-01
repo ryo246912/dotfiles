@@ -37,7 +37,7 @@ pr-code-why skill の段階 1。軽いモデル（Haiku）で行う前提で、*
 
   ```bash
   jq -n --arg base '<base_sha>' --arg head '<head_sha>' --argjson dirty <true|false> \
-    '{base_sha: (if $base == "" then null else $base end), head_sha: $head, dirty: $dirty}' > <work>/shas.json
+    '{base_sha: (if $base == "" or $base == "null" then null else $base end), head_sha: $head, dirty: $dirty}' > <work>/shas.json
   ```
 
 ## 2. レビュースレッドを取る
