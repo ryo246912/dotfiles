@@ -160,7 +160,11 @@ def worktree_state(repo: Path, sandbox: Path) -> str:
         file = repo / os.fsdecode(name)
         state.update(name + b"\0")
         if file.is_file() and not file.is_symlink():
-            state.update(hashlib.sha256(file.read_bytes()).digest())
+            content = hashlib.sha256()
+            with file.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1 << 20), b""):
+                    content.update(chunk)
+            state.update(content.digest())
     return state.hexdigest()
 
 
