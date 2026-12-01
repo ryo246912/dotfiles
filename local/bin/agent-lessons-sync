@@ -76,8 +76,10 @@ fi
 
 # 仕組み化のチェックリスト（escalation/<scope_key>.md）で印を付けた教訓を ruled にする。別の端末や GitHub 上で付けた印も
 # pull の後に拾う。skill は rulesync が配る先のどちらかにある。
+verifier_found=false
 for skill in "$HOME/.claude/skills/lessons-harvest" "$HOME/.agents/skills/lessons-harvest"; do
   if [ -f "$skill/scripts/escalation.py" ]; then
+    verifier_found=true
     python3 "$skill/scripts/escalation.py" --apply
     git add --all
     if ! git diff --cached --quiet; then
@@ -88,6 +90,10 @@ for skill in "$HOME/.claude/skills/lessons-harvest" "$HOME/.agents/skills/lesson
     break
   fi
 done
+
+if [ "$verifier_found" = false ]; then
+  echo "warning: lessons-harvest の escalation.py が見つからないため、仕組み化の検証をスキップしました。skill を配置して再実行してください" >&2
+fi
 
 git push --quiet
 basic-memory reindex --search -p agent-lessons

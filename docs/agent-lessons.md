@@ -362,7 +362,7 @@ active になった後も指摘され続ける教訓は、週次の集計が Che
 1. 対象リポジトリに仕組みを入れ、`仕組み:` に内容や PR の URL を書く
 2. Patterns の各「→」の左側を違反例とし、一般化した実行可能な違反 fixture と修正版 fixture を用意する
 3. `検証:` に agent-lessons 内の検証 JSON の相対パスを書き、`[ ]` を `[x]` にする
-4. `agent-lessons-sync` が検証を実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
+4. `agent-lessons-sync` は `lessons-harvest` の `escalation.py` が利用可能な場合に検証を実行する。見つからない場合は警告して検証をスキップするため、skill を配置して再実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
 
 検証 JSON の例（`fixtures/private-import.json`）:
 
