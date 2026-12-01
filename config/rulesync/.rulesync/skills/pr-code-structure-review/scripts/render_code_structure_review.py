@@ -126,7 +126,9 @@ def url_end(text: str, pos: int, markdown: bool) -> int | None:
     return None if markdown else end
 
 
-SECRET_KEY = re.compile(r"token|key|secret|signature|password|passwd|credential|code", re.IGNORECASE)
+SECRET_KEY = re.compile(
+    r"token|key|secret|signature|password|passwd|credential|code", re.IGNORECASE
+)
 
 
 def mask_secrets(url: str) -> str | None:
@@ -303,9 +305,13 @@ def load(workdir: Path) -> dict:
         merge_results(data, workdir)
         errors = validate(data)
     except (AttributeError, TypeError, KeyError) as error:
-        raise CodeStructureReviewError(f"code-structure-review.json の形が不正: {error!r}") from error
+        raise CodeStructureReviewError(
+            f"code-structure-review.json の形が不正: {error!r}"
+        ) from error
     if errors:
-        raise CodeStructureReviewError("code-structure-review.json が不正:\n" + "\n".join(f"- {e}" for e in errors))
+        raise CodeStructureReviewError(
+            "code-structure-review.json が不正:\n" + "\n".join(f"- {e}" for e in errors)
+        )
     return data
 
 
@@ -476,7 +482,9 @@ def mutation_details(card: dict) -> str:
     run = card.get("mutation_run")
     if not run:
         if card.get("verify_note"):
-            return f'<p class="csr-meta">テストでの確認: 未検証（{inline(card["verify_note"])}）</p>'
+            return (
+                f'<p class="csr-meta">テストでの確認: 未検証（{inline(card["verify_note"])}）</p>'
+            )
         return ""
     baseline = (run.get("baseline") or {}).get("status", "?")
     items = []

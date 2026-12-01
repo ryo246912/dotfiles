@@ -180,7 +180,14 @@ def run(command: list[str], cwd: Path, timeout: float) -> dict:
             start_new_session=True,
         )
     except OSError as error:
-        return {"status": "error", "failed": None, "ran": None, "broken": False, "seconds": 0, "output": str(error)}
+        return {
+            "status": "error",
+            "failed": None,
+            "ran": None,
+            "broken": False,
+            "seconds": 0,
+            "output": str(error),
+        }
     try:
         out, _ = process.communicate(timeout=timeout)
         status = "passed" if process.returncode == 0 else "failed"
@@ -290,7 +297,9 @@ def main() -> int:
             outcome = run(spec["command"], cwd, min(args.timeout, remaining))
             record.update(outcome, status=judge(outcome))
             if record["status"] == "error":
-                record["why"] = "テストが落ちた件数を読めないか、構文・型・import・名前の解決のエラーで落ちた"
+                record["why"] = (
+                    "テストが落ちた件数を読めないか、構文・型・import・名前の解決のエラーで落ちた"
+                )
             result["mutants"].append(record)
     finally:
         if not args.keep:

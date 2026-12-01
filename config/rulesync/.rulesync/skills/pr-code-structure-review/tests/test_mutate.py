@@ -139,7 +139,15 @@ class MutateTest(unittest.TestCase):
 
     def test_import_error_is_not_a_kill(self):
         spec = self.spec(
-            [{"id": "m1", "file": "pkg/calc.py", "lines": [1, 1], "find": "def clamp", "replace": "def clamp2"}]
+            [
+                {
+                    "id": "m1",
+                    "file": "pkg/calc.py",
+                    "lines": [1, 1],
+                    "find": "def clamp",
+                    "replace": "def clamp2",
+                }
+            ]
         )
         self.run_script(spec)
         data = json.loads((self.work / "c1.result.json").read_text(encoding="utf-8"))

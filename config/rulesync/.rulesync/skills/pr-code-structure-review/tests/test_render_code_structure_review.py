@@ -226,7 +226,9 @@ class RenderTest(unittest.TestCase):
             [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True
         ).stdout.strip()
         (repo / "a.ts").write_text("worktree\n", encoding="utf-8")
-        self.assertEqual(read_code({"repo_root": str(repo), "sha": sha}, "a.ts", None), ["committed"])
+        self.assertEqual(
+            read_code({"repo_root": str(repo), "sha": sha}, "a.ts", None), ["committed"]
+        )
 
     def test_unverified_without_results(self):
         self.write([card(verify_note="テストが無い")])

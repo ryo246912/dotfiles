@@ -1042,10 +1042,18 @@ def build(workdir: Path) -> tuple[str, list[str]]:
     if has_hunks and not ticket_mode:
         hunks = {h["id"]: h for h in json.loads(hunks_path.read_text())["hunks"]}
     code_structure_review = None
-    if (workdir / "code-structure-review" / "code-structure-review.json").exists() and not ticket_mode:
+    if (
+        workdir / "code-structure-review" / "code-structure-review.json"
+    ).exists() and not ticket_mode:
         try:
-            code_structure_review = render_code_structure_review.load(workdir / "code-structure-review")
-        except (render_code_structure_review.CodeStructureReviewError, ValueError, OSError) as error:
+            code_structure_review = render_code_structure_review.load(
+                workdir / "code-structure-review"
+            )
+        except (
+            render_code_structure_review.CodeStructureReviewError,
+            ValueError,
+            OSError,
+        ) as error:
             errors.append(f"code-structure-review/: {error}")
 
     api_calls = []
@@ -1147,7 +1155,8 @@ def build(workdir: Path) -> tuple[str, list[str]]:
             section(
                 "code-structure-review",
                 "コード解説",
-                render_code_structure_review.render_cards(code_structure_review) + render_code_structure_review.rest_html(code_structure_review),
+                render_code_structure_review.render_cards(code_structure_review)
+                + render_code_structure_review.rest_html(code_structure_review),
             )
         )
     if brief.get("focus") and not ticket_mode:
