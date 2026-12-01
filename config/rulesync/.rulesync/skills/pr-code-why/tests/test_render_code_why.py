@@ -53,6 +53,8 @@ class RenderTest(unittest.TestCase):
         self.assertIn('<a href="https://example.com/pr/1">https://example.com/pr/1</a> と', out)
         self.assertIn('<a href="https://example.com/i/2">Issue</a>。', out)
         self.assertIn("<code>https://x.test</code>", out)
+        wiki = "https://en.wikipedia.org/wiki/Foo_(bar)"
+        self.assertIn(f'<a href="{wiki}">{wiki}</a>）', inline(f"（{wiki}）"))
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

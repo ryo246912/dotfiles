@@ -40,7 +40,9 @@ import html
 import re
 
 esc = html.escape
-URL_PATTERN = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]")
+URL_PATTERN = re.compile(
+    r"https?://(?:[A-Za-z0-9\-._~:/?#@!$&+,;=%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))*(?:[A-Za-z0-9\-_~/#=&%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))"
+)
 
 FONT = 14
 SMALL = 12

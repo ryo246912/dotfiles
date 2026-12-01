@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from render_brief import inline
+from render_brief import inline, render_hunk
 from render_pictures import link_urls
 
 
@@ -37,6 +37,31 @@ class InlineUrlTest(unittest.TestCase):
         out = inline("**注意** https://example.com/s")
         self.assertIn("<strong>注意</strong>", out)
         self.assertIn('<a href="https://example.com/s">', out)
+
+    def test_balanced_parentheses_stay_in_url(self):
+        wiki = "https://en.wikipedia.org/wiki/Foo_(bar)"
+        self.assertIn(f'<a href="{wiki}">{wiki}</a>', inline(f"{wiki} を参照"))
+        self.assertIn(f'<a href="{wiki}">Foo</a>', inline(f"[Foo]({wiki})"))
+        self.assertIn(
+            '<a href="https://example.com/a">https://example.com/a</a>)',
+            inline("(see https://example.com/a)"),
+        )
+        self.assertIn('<a href="https://example.com/(x)">', link_urls("https://example.com/(x)"))
+
+    def test_hunk_link_encodes_path(self):
+        hunk = {
+            "path": "docs/a b#%.md",
+            "old_path": "docs/a b#%.md",
+            "status": "modified",
+            "new_start": 3,
+            "lines": [],
+            "id": "h1",
+            "header": "",
+            "added": 0,
+            "removed": 0,
+        }
+        out = render_hunk(hunk, "https://github.com/o/r/blob/abc")
+        self.assertIn('href="https://github.com/o/r/blob/abc/docs/a%20b%23%25.md#L3"', out)
 
     def test_picture_text_links_url(self):
         self.assertEqual(

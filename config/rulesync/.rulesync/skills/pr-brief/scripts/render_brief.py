@@ -135,7 +135,7 @@ def inline(text: str) -> str:
 
 
 URL_PATTERN = re.compile(
-    r"\[([^\]]+)\]\((https?://[^)\s]+)\)|https?://[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]"
+    r"\[([^\]]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)|https?://(?:[A-Za-z0-9\-._~:/?#@!$&+,;=%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))*(?:[A-Za-z0-9\-_~/#=&%]|\([A-Za-z0-9\-._~:/?#@!$&+,;=%]*\))"
 )
 
 
@@ -201,7 +201,8 @@ def render_hunk(hunk: dict, blob_url: str | None) -> str:
     if hunk["old_path"] != hunk["path"]:
         path = f"{esc(hunk['old_path'])} → {path}"
     if blob_url and hunk["status"] != "deleted":
-        path = f'<a href="{esc(blob_url)}/{esc(hunk["path"])}#L{hunk["new_start"]}">{path}</a>'
+        href = f"{blob_url}/{quote(hunk['path'], safe='/')}#L{hunk['new_start']}"
+        path = f'<a href="{esc(href)}">{path}</a>'
     rows = []
     for sign, old_no, new_no, text in hunk["lines"]:
         kind = {"+": "add", "-": "del", "\\": "meta"}.get(sign, "ctx")
