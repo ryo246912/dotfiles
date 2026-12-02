@@ -96,7 +96,8 @@ def main():
     until = args.until if args.until is not None else time.time() + args.hours * 3600
     if not math.isfinite(until):
         parser.error('--hours is too large')
-    wait_until = min(until, time.time() + args.max_wait)
+    now = time.time()
+    wait_until = now + min(args.max_wait, max(0, until - now))
 
     def emit(events):
         print(json.dumps({'until': until, 'expired': time.time() >= until,
