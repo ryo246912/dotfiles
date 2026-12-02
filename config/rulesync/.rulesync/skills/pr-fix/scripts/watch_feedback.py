@@ -118,6 +118,9 @@ def main():
             return 0
         delay = args.interval
         while True:
+            if args.watch and time.time() >= until:
+                print(json.dumps({'until': until, 'events': []}), flush=True)
+                return 0
             try:
                 events = poll(repo['nameWithOwner'], login, state, pending,
                               pending_path, args.interval, args.pr)
@@ -133,11 +136,7 @@ def main():
                 delay = min(max(delay * 2, 60), 3600)
             if not args.watch:
                 return 0
-            remaining = until - time.time()
-            if remaining <= 0:
-                print(json.dumps({'until': until, 'events': []}), flush=True)
-                return 0
-            time.sleep(min(delay, remaining))
+            time.sleep(max(0, min(delay, until - time.time())))
 
 
 if __name__ == '__main__':
