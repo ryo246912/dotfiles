@@ -267,13 +267,6 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["pypi:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "awslogs",
-      "datasourceTemplate": "pypi"
-    },
-    {
-      "customType": "regex",
       "managerFilePatterns": ["config-mac/mise/config.mac.toml"],
       "matchStrings": [
         "\"http:terminal-browser\"\\s*=\\s*\\{\\s*version = \"(?<currentValue>[^\"]+)\""
