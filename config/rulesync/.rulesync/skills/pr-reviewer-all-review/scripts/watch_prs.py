@@ -51,15 +51,26 @@ def search(repo, query, warned):
 
 
 def view(repo, refs):
-    pulls = []
+    pulls, numbers = [], set()
     for ref in refs:
         match = (re.fullmatch(r'#?(\d+)', ref)
                  or re.fullmatch(rf'https://github\.com/{re.escape(repo)}/pull/(\d+)(?:[/?#]\S*)?', ref, re.IGNORECASE))
         if not match:
             print(f'pr-reviewer-all-review: skip {ref} (not a PR of {repo})', file=sys.stderr)
             continue
-        pr = json.loads(run('gh', 'pr', 'view', match[1], '--repo', repo,
-                            '--json', 'number,title,url,author,isDraft,state'))
+        if int(match[1]) in numbers:
+            continue
+        numbers.add(int(match[1]))
+        result = subprocess.run(['gh', 'pr', 'view', match[1], '--repo', repo,
+                                 '--json', 'number,title,url,author,isDraft,state'],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            # Skip only refs that do not exist; auth or network failures must still fail the check.
+            if 'Could not resolve to a PullRequest' in result.stderr:
+                print(f'pr-reviewer-all-review: skip {ref} (no such PR in {repo})', file=sys.stderr)
+                continue
+            raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
+        pr = json.loads(result.stdout)
         if pr['state'] == 'OPEN':
             pulls.append(pr)
     return pulls
@@ -69,7 +80,7 @@ def poll(repo, login, pulls, seen, pending, interval, stacks):
     events = {}
     now = time.time()
     for pr in pulls:
-        if pr['number'] in seen or pr['isDraft'] or pr['author']['login'] == login:
+        if pr['number'] in seen or pr['isDraft'] or (pr.get('author') or {}).get('login') == login:
             continue
         # A watcher run is bounded by --max-wait, so stale stack membership is short-lived.
         if pr['number'] not in stacks:
