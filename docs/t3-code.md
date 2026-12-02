@@ -1114,7 +1114,8 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
 
   ```sh
-  mise run t3bot:service -- stop --sbx <アカウント>
+  # --sbx は共有 sandbox しか指せないので、専用 sandbox も選べる fzf で対象を選ぶ
+  mise run t3bot:service -- stop
   # T3 の自動起動も止める。止めないと sandbox が再起動される
   case "$(uname)" in
     Darwin) launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>" ;;
@@ -1122,13 +1123,14 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   esac
   sbx stop <sandbox 名>
   data="${XDG_DATA_HOME:-$HOME/.local/share}"
-  tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C / \
-    "${HOME#/}/.threebot/sbx/<sandbox 名>" "${data#/}/t3-sandbox/<sandbox 名>/t3"
+  # Vault の鍵や token を含むので、アーカイブを本人だけが読める 0600 で作る
+  (umask 077; tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C / \
+    "${HOME#/}/.threebot/sbx/<sandbox 名>" "${data#/}/t3-sandbox/<sandbox 名>/t3")
   case "$(uname)" in
     Darwin) launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist ;;
     Linux) systemctl --user start local.t3-sandbox.<sandbox 名> ;;
   esac
-  mise run t3bot:service -- start --sbx <アカウント>
+  mise run t3bot:service -- start
   ```
 
   `.vault-key` と `session-secret` は秘密情報なので、バックアップの置き場所にも注意する。Bot 単位で残すだけなら `bots/<slug>` だけでもよい。
@@ -1136,7 +1138,8 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   復旧するときは、同じ sandbox 名・同じ絶対パスに戻す。T3 のプロジェクトは Bot のフォルダを絶対パスで持ち、`bot.json` は T3 の `projectId` と `mainThreadId` を持つため、どちらかのパスや sandbox 名が変わると繋がらない（移すときは上の「以前の `~/.threebot` からの移行」と同じ扱いになる）。
   1. Threebot のサービスと sandbox を止める（上と同じ）。
   2. 2 つのディレクトリを元のパスに展開する（`tar -xzf <バックアップ> -C /`。絶対パスから先頭の `/` を除いて固めてある）。
-  3. sandbox を `--threebot-bots` 付きで作ってあることを確かめてから、`mise run t3bot:up -- --sbx <アカウント>` を実行する。
+  3. 上のバックアップ手順の後半と同じく、OS に合わせて T3 のサービスを再開し（`launchctl bootstrap` か `systemctl --user start`）、`http://127.0.0.1:<sbx の公開ポート>` が開くことを確かめる。
+  4. sandbox を `--threebot-bots` 付きで作ってあることを確かめてから、`mise run t3bot:up` を実行し、fzf で対象の sandbox を選ぶ。
 
   T3 のデータが失われ、Threebot 側だけ残った場合も、Bot のメモリと指示ファイルは残る。Threebot は `projectId` が T3 に見つからない Bot に、新しいプロジェクトとメインスレッドを作り直す。以前の会話と Routine は戻らないので、Routine は作り直す。
   `t3:reset` は Threebot のサービスだけを消し、`~/.threebot/sbx/<sandbox 名>` は残す。ホスト側の T3 のデータも残る（「設定済み sandbox を削除する」）。
