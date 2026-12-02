@@ -938,12 +938,12 @@ Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満
 Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
-| タスク                               | 中身                                                                                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `mise run t3bot:up -- <引数>`        | sbx ごとの Threebot の初回設定とサービスの起動。`--sbx <アカウント>` か fzf で sbx を選ぶ。`--tailscale` も渡せる            |
-| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）         |
-| `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（既定。`--sbx` が無ければ全 sbx）・`restart`・`uninstall`。`--all` で登録済みすべて |
-| `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                   |
+| タスク                               | 中身                                                                                                                                                                                                                                         |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise run t3bot:up -- <引数>`        | sbx ごとの Threebot の初回設定とサービスの起動。`--sbx <アカウント>` か fzf で sbx を選ぶ。`--tailscale` も渡せる                                                                                                                            |
+| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                                                         |
+| `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
+| `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
 ### 使い方
 
@@ -1112,13 +1112,13 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `~/.local/share/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
 
   ```sh
-  # macOS。Linux は systemctl --user stop で同じ 2 つの unit を止める
-  launchctl bootout "gui/$(id -u)/local.t3-sandbox.threebot.<sandbox 名>"
-  launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>"   # T3 の自動起動。止めないと sandbox が再起動される
+  mise run t3bot:service -- stop --sbx <アカウント>
+  # T3 の自動起動。止めないと sandbox が再起動される。Linux は systemctl --user stop local.t3-sandbox.<sandbox 名>
+  launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>"
   sbx stop <sandbox 名>
   tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C ~ .threebot/sbx/<sandbox 名> .local/share/t3-sandbox/<sandbox 名>/t3
   launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist
-  mise run t3bot:up -- --sbx <アカウント>   # Threebot のサービスを登録し直して再開する
+  mise run t3bot:service -- start --sbx <アカウント>
   ```
 
   `.vault-key` と `session-secret` は秘密情報なので、バックアップの置き場所にも注意する。Bot 単位で残すだけなら `bots/<slug>` だけでもよい。

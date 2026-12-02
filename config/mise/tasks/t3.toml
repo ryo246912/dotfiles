@@ -54,7 +54,7 @@ fi
 '''
 
 ["t3bot:service"]
-description = "Manage a sandbox's Threebot service (status is the default; restart, uninstall)"
+description = "Manage a sandbox's Threebot service (fzf picks status, start, stop, restart or uninstall unless given)"
 raw = true
 run = '''
 #!/usr/bin/env bash

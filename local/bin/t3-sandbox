@@ -621,6 +621,33 @@ def threebot_service_installed(profile):
     return service_path(threebot_label(profile)).is_file()
 
 
+THREEBOT_SERVICE_ACTIONS = {
+    "status": "状態と URL を表示（--sbx が無ければ全 sandbox）",
+    "start": "起動する",
+    "stop": "停止する。登録は残すため次回ログイン時に起動する",
+    "restart": "再起動する",
+    "uninstall": "停止して登録を消す。Bot と設定は残す",
+}
+
+
+def choose_threebot_service_action():
+    if not sys.stdin.isatty():
+        return "status"
+    require("fzf")
+    rows = [f"{action}\t{action:<9}  {summary}" for action, summary in THREEBOT_SERVICE_ACTIONS.items()]
+    selection = subprocess.run(
+        ["fzf", "--no-multi", "--layout=reverse", "--prompt=Threebot> ", "--delimiter=\t", "--with-nth=2"],
+        input="\n".join(rows) + "\n", text=True, stdout=subprocess.PIPE,
+    )
+    if selection.returncode in (1, 130):
+        raise KeyboardInterrupt
+    selection.check_returncode()
+    action = selection.stdout.split("\t", 1)[0].strip()
+    if action not in THREEBOT_SERVICE_ACTIONS:
+        raise KeyboardInterrupt
+    return action
+
+
 def threebot_service(profile, action):
     label = threebot_label(profile)
     path = service_path(label)
@@ -635,6 +662,14 @@ def threebot_service(profile, action):
         if action == "status":
             state = "実行中" if loaded else "停止中"
             print(f"{profile['name']}: {state} — http://127.0.0.1:{threebot_port(profile)}")
+        elif action == "start":
+            if loaded:
+                print(f"{profile['name']}: Threebot はすでに実行中です")
+            else:
+                run(["launchctl", "bootstrap", f"gui/{os.getuid()}", path])
+        elif action == "stop":
+            if loaded:
+                run(["launchctl", "bootout", target])
         elif action == "restart":
             run(["launchctl", "kickstart", "-k", target] if loaded
                 else ["launchctl", "bootstrap", f"gui/{os.getuid()}", path])
@@ -648,8 +683,8 @@ def threebot_service(profile, action):
             active = subprocess.run(["systemctl", "--user", "is-active", "--quiet", path.name]).returncode == 0
             state = "実行中" if active else "停止中"
             print(f"{profile['name']}: {state} — http://127.0.0.1:{threebot_port(profile)}")
-        elif action == "restart":
-            run(["systemctl", "--user", "restart", path.name])
+        elif action in ("start", "stop", "restart"):
+            run(["systemctl", "--user", action, path.name])
         elif action == "uninstall":
             if path.is_file():
                 run(["systemctl", "--user", "disable", "--now", path.name])
@@ -935,9 +970,9 @@ def main():
     threebot_sub = threebot.add_subparsers(dest="operation", required=True)
     threebot_up_parser = threebot_sub.add_parser("up", help="設定を書き、サービスを登録して起動")
     threebot_up_parser.add_argument("--tailscale", action="store_true", help="tailnet にも公開")
-    threebot_service_parser = threebot_sub.add_parser("service", help="サービスの status / restart / uninstall")
-    threebot_service_parser.add_argument("service_action", nargs="?", default="status",
-                                         choices=("status", "restart", "uninstall"))
+    threebot_service_parser = threebot_sub.add_parser(
+        "service", help="サービスの status / start / stop / restart / uninstall。省略時は fzf で選択")
+    threebot_service_parser.add_argument("service_action", nargs="?", choices=tuple(THREEBOT_SERVICE_ACTIONS))
     threebot_service_parser.add_argument("--all", action="store_true", help="登録済みの sandbox すべてを対象にする")
     threebot_tailscale_parser = threebot_sub.add_parser("tailscale", help="tailnet への公開を on / off / status")
     threebot_tailscale_parser.add_argument("tailscale_action", nargs="?", default="on", choices=("on", "off", "status"))
@@ -960,6 +995,7 @@ def main():
         if args.operation == "up":
             threebot_up(choose_threebot_profiles(args.sbx)[0], args.tailscale)
         elif args.operation == "service":
+            args.service_action = args.service_action or choose_threebot_service_action()
             listing = args.service_action == "status" and not args.sbx
             profiles = choose_threebot_profiles(args.sbx, select_all=args.all or listing)
             if args.all:
