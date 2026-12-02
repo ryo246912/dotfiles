@@ -4,7 +4,7 @@ Cua Driver は Mac のネイティブアプリを操作し、ego lite はブラ�
 
 ## 導入
 
-dotfiles のチェックアウトで次を実行します。Cua Driver 単体版（macOS 14 以降）の CLI が見つからない場合は公式インストーラを実行します。ego lite の CLI がまだ使えない場合は、インストール済みのアプリか公式ダウンロードページを開きます。
+dotfiles のチェックアウトで次を実行します。Cua Driver の CLI が見つからない場合は、mise で [Homebrew の `cuadriver` cask](https://formulae.brew.sh/cask/cuadriver) を適用します。ego lite の CLI がまだ使えない場合は、インストール済みのアプリか公式ダウンロードページを開きます。
 
 ```bash
 mise bootstrap dotfiles diff
@@ -46,6 +46,18 @@ Cua Spaces で Driver をセットアップ済みの Mac は、そのアプリ�
 
 Cua Driver はアプリが公開するアクセシビリティツリーを参照し、クリックや入力をウィンドウに送れます。連続する操作はバッチで実行できます。バックグラウンドで処理できる操作はアプリと入力方式によって異なります。 [macOS の操作仕様](https://github.com/trycua/cua/blob/main/libs/cua-driver/rust/Skills/cua-driver/MACOS.md)
 
+#### Finder でダウンロードしたファイルを確認する
+
+Mac 上で Finder の「ダウンロード」フォルダを開き、Cua Driver に対象ウィンドウを指定します。Finder が公開している UI 要素を参照し、表示中のファイル名の確認や項目の選択ができます。ファイルを開く、名前を変更する、移動する操作も、対応する UI と権限が揃えば依頼できます。Finder が別のアプリを開く操作や、システムの確認ダイアログでは、ウィンドウが前面に出たり手動確認が必要になったりします。 [macOS の操作仕様](https://github.com/trycua/cua/blob/main/libs/cua-driver/rust/Skills/cua-driver/MACOS.md)
+
+> Cua Driver で Finder の「ダウンロード」ウィンドウを確認し、表示中の PDF の名前を教えて。ファイルは開かず、移動や削除もしないで。
+
+ファイル名の一覧や移動だけなら、シェルから `~/Downloads` を直接扱うほうが簡単です。Cua Driver は、Finder にどう表示されるか、アプリの設定でどの項目が選択されているかなど、GUI の状態を確認したいときに役立ちます。
+
+#### computer use との違い
+
+computer use はエージェントがデスクトップを見て操作する機能の総称で、Cua Driver はそのための実装の一つです。たとえば Anthropic の API の Computer use tool では、ホスト側の実装がスクリーンショット、マウス、キーボードの操作を実行します。Cua Driver では対象のアプリとウィンドウを指定し、対応するボタンや入力欄をアクセシビリティ要素として操作できます。座標が変わっても要素を直接扱え、対応する操作は自分が別アプリを使っている間にバックグラウンドで実行できます。UI 要素が取得できないときは、Cua Driver でも画像や座標で操作できます。 [Cua Driver の仕組み](https://cua.ai/docs/cua-driver/concepts/how-cua-driver-works) · [Anthropic の Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool)
+
 ### ego lite
 
 1. 公式ページから ego lite をインストールして起動します。初回画面で、必要なら Chrome のデータを取り込みます。ログイン状態の取り込みは初回の移行で、以降の更新はそれぞれのブラウザで管理されます。移行後に再ログインが必要なサイトもあります。
@@ -56,7 +68,13 @@ Cua Driver はアプリが公開するアクセシビリティツリーを参照
 
 > ego-browser を使って、このタスク用の新しい Space で example.com を開き、ページタイトルを教えて。
 
-Space はタブと作業を分ける単位です。Space 間のログイン状態の分離は前提にしないでください。 [ego lite 公式 README](https://github.com/citrolabs/ego-lite) · [macOS のセットアップ](https://github.com/citrolabs/ego-lite/blob/main/skills/ego-browser/references/install-macos.md)
+ページを構造化テキストの Snapshot として読み、移動・入力・クリック・待機を JavaScript でまとめて実行できます。複数ページで同じ確認を繰り返す作業に向いています。実行中の Space はブラウザから確認でき、必要なら引き継げます。 [ego lite 公式 README](https://github.com/citrolabs/ego-lite) · [macOS のセットアップ](https://github.com/citrolabs/ego-lite/blob/main/skills/ego-browser/references/install-macos.md)
+
+#### 仕事用と個人用のプロフィールを選ぶ
+
+ego lite は複数の Chrome プロフィールを取り込めます。対応バージョンでは、エージェントが `ego.listProfiles()` で候補を取得し、`ego.createTaskSpace(name, profileId)` で仕事用や個人用のプロフィールを指定して作業を始められます。指定を省略すると既定のプロフィールが使われます。同じプロフィールの Task Space は Cookie と HTTP キャッシュを共有するので、ログインを分けるには別々のプロフィールを選びます。 [複数プロフィールの取り込み](https://github.com/citrolabs/ego-lite/issues/196) · [公式 API](https://github.com/citrolabs/ego-lite/wiki/Ego-Native-API-Reference#profiles) · [Cookie の共有範囲](https://github.com/citrolabs/ego-lite/blob/main/skills/ego-browser/references/clearing-state.md)
+
+Chrome 自体は右上のプロフィールアイコンから手動で切り替えられます。Claude in Chrome は拡張機能が接続したプロフィールのログイン状態を使います。Claude Code からタスクごとにプロフィールを指定する手順は、Anthropic の公式ドキュメントでは確認できません。 [Chrome のプロフィール切り替え](https://support.google.com/chrome/answer/2364824?hl=ja) · [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome)
 
 ### T3 Code・Orca・Conductor
 
