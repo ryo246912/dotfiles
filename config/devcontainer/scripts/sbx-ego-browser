@@ -21,7 +21,7 @@ fi
 
 ssh_config="$HOME/.config/ssh/config"
 if [[ ! -r $ssh_config ]]; then
-    echo "sbx-ego-browser: mac-host の SSH 設定がありません。docs/docker-sandboxes.md を参照してください。" >&2
+    echo "sbx-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。" >&2
     exit 1
 fi
 
