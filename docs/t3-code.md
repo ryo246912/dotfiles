@@ -402,6 +402,77 @@ mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json
 1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
 CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
 
+### 1 つのスレッドから PR ごとに子スレッドへ任せる（delegate_task）
+
+複数の PR をレビューするとき、PR ごとに新規スレッドを作る代わりに、1 つのスレッドを司令塔にして
+PR ごとの作業を子スレッドへ任せられる。エージェントが T3 の MCP ツール `delegate_task` を呼ぶと、
+子スレッドが作られる。子スレッドは親の会話履歴を持たず、`task` に書いた依頼文だけを受け取って始まる。
+差分の読み込みや専門レビューは子のコンテキストで行われ、親には子の最終結果の要約だけが戻る。
+このため、PR が増えても親のコンテキストは重くなりにくい。
+
+```text
+司令塔スレッド
+ ├─ 子スレッド: #2001 のレビュー（専用 worktree）
+ ├─ 子スレッド: #2002 のレビュー（専用 worktree）
+ └─ 子スレッド: #2003 のレビュー（専用 worktree）
+```
+
+自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
+子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
+オプションは書いた順のまま子の skill に渡す。
+Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
+Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
+
+```text
+/delegate pr-author-all-review 2001 2002
+/delegate pr-reviewer-all-review 2010 2011 -br
+/delegate @opus pr-brief 2020        # 子のモデルを指定する
+```
+
+skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
+
+```text
+#2001 #2002 #2003 を delegate_task で PR ごとの子スレッドに任せて。
+各子は isolation: worktree で /pr-reviewer-all-review <PR> -nb を実行し、指摘候補の表を出したら止まる。
+私には PR ごとに must/should の件数、一番重い指摘 1 行、子スレッドのリンクだけ返して。
+```
+
+主な引数は次のとおり。エージェントが依頼文から決めるため、手で指定する必要はない。
+
+| 引数        | 意味                                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task`      | 子への依頼文。親の履歴は渡らないので、PR 番号・使うスキル・止める位置・返してほしい形式をここに書く。秘密情報は書かない                                                         |
+| `isolation` | `shared`（既定）は親と同じ checkout、`worktree` は親のコミットから新しい worktree を作る。PR ごとに checkout する作業は `worktree` にする。親の未コミットの変更は引き継がれない |
+| `mode`      | `async`（既定）は子を起動してすぐ親に戻り、完了時に親が起こされる。`wait` は結果を待つが、最大 45 秒で、子が質問や承認で止まると待ちを抜ける                                    |
+| `target`    | 子の provider・モデル・オプション。省略すると親と同じ。別モデルにしたいときはプロンプトで `@opus` のように指定する                                                              |
+| `title`     | 子スレッドの表示名。`#2001 review` のように PR が分かる名前にする                                                                                                               |
+
+子スレッドの扱いは次のとおり。
+
+- 会話中の子のカード、またはスレッドの **Agents** から子のタイムラインを開ける。
+  デスクトップと Web では右パネルのタブで開き、`Cmd`/`Ctrl` クリックでメイン表示になる。
+- 子スレッドには自分の入力欄がある。`pr-reviewer-all-review` の指摘候補の選択や壁打ちは、子スレッドを開いてそこで答える。
+  子の承認要求は子スレッドに出て、親にも表示される。
+- 子の権限モードは親を超えない。
+- 親で **Stop** を押すと子も止まる。親をアーカイブする前に、子の完了を待つか取り消す。
+- 子は T3 の PR 監視（`watch_pull_request`）を使えない。`pr-author-all-review` や `pr-fix` のように `gh` で CI や再レビューを確認しながら待つ skill は、子でもそのまま動く。
+  T3 の監視で起こしてほしい場合は、親か通常のスレッドで行う。
+
+Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブエージェントでも作業は分けられる。
+ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。
+候補の選択を待つ `pr-reviewer-all-review` には向かないため、`delegate_task` を使う。
+`t3_thread_launch` / `create_threads` は独立したトップレベルのスレッドを作るだけで、結果は親に戻らない。
+
+並列で動かすときの注意。
+
+- 実環境での動作確認（behavior）を同時に走らせると、localhost のポートや DB が衝突する。
+  並列のレビューは `-nb` で動作確認を外し、動作確認は後から 1 件ずつ行う。
+- 終わった子スレッドは settle かアーカイブにしてサイドバーを片付ける。worktree の後始末は
+  [アーカイブ・スレッド削除時の worktree](#アーカイブスレッド削除時の-worktree) を参照。
+
+[Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
+[delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。

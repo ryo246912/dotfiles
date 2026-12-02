@@ -900,6 +900,14 @@ desloppify status --json   # 状態を JSON で出力
 /pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
 ```
 
+T3 Code では、`delegate` skill で PR ごとの子スレッドに任せると、1 つのスレッドから複数の PR を回せる
+（[T3 Code の delegate_task の節](t3-code.md#1-つのスレッドから-pr-ごとに子スレッドへ任せるdelegate_task)）。
+
+```text
+/delegate pr-reviewer-all-review 123 124        # PR ごとの worktree の子スレッドでレビュー
+/delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
+```
+
 ## understand-mode
 
 Claude Code の回答、コード、PR、未コミット差分をブラウザのホワイトボードで読み、気になる箇所を選んで付箋ごとに質問できます。Node.js 18 以上が必要です。PR を指定する場合は `gh` を使います。
