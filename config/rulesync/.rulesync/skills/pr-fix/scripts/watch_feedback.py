@@ -92,6 +92,8 @@ def main():
     if args.until is not None and not math.isfinite(args.until):
         parser.error('--until must be a finite number')
     until = args.until if args.until is not None else time.time() + args.hours * 3600
+    if not math.isfinite(until):
+        parser.error('--hours is too large')
     repo = json.loads(run('gh', 'repo', 'view', '--json', 'nameWithOwner,url'))
     login = run('gh', 'api', 'user', '--jq', '.login')
     identity = hashlib.sha256(f'{repo["url"]}:{login}'.encode()).hexdigest()
@@ -124,6 +126,8 @@ def main():
             try:
                 events = poll(repo['nameWithOwner'], login, state, pending,
                               pending_path, args.interval, args.pr)
+                if events and args.watch and time.time() >= until:
+                    events = []
                 if events:
                     print(json.dumps({'until': until, 'events': events},
                                      ensure_ascii=False), flush=True)
