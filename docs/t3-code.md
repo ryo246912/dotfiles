@@ -417,7 +417,17 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
  └─ 子スレッド: #2003 のレビュー（専用 worktree）
 ```
 
-依頼はチャットに書くだけでよい。たとえば次のように頼む。
+自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
+子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
+オプションは書いた順のまま子の skill に渡す。Codex では `$delegate` で呼ぶ。
+
+```text
+/delegate pr-author-all-review 2001 2002
+/delegate pr-reviewer-all-review 2010 2011 -br
+/delegate @opus pr-reviewer-brief 2020        # 子のモデルを指定する
+```
+
+skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
 
 ```text
 #2001 #2002 #2003 を delegate_task で PR ごとの子スレッドに任せて。

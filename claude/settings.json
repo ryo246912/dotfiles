@@ -73,6 +73,7 @@
     "explain-with-slides": "user-invocable-only",
     "refactor-tests": "user-invocable-only",
     "ctx-agent-history-search": "user-invocable-only",
+    "delegate": "user-invocable-only",
     "design-artifact": "name-only",
     "desloppify": "name-only",
     "dev-context": "user-invocable-only",
