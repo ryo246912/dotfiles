@@ -420,6 +420,9 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
 自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
 子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
 オプションは書いた順のまま子の skill に渡す。
+skill 名の代わりにやってほしいことを文で書くと、1 つの子スレッドがその依頼に対応する。
+この場合、子は親と同じ checkout・ブランチで作業するため、子の完了まで親の checkout は触らない。
+先頭に `--worktree` を付けると、親のコミットから作った別の worktree で作業する。
 Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
 Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
 
@@ -427,6 +430,8 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 /delegate pr-author-all-review 2001 2002
 /delegate pr-reviewer-all-review 2010 2011 -br
 /delegate @opus pr-brief 2020        # 子のモデルを指定する
+/delegate flag-admin-bulk-add-users の分岐を削除してコミットして
+/delegate --worktree README のリンク切れを直して PR を作って
 ```
 
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
