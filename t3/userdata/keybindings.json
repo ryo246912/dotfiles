@@ -295,11 +295,13 @@
   },
   {
     "key": "mod+shift+[",
-    "command": "thread.previous"
+    "command": "thread.previous",
+    "when": "!(terminalFocus && isMac)"
   },
   {
     "key": "mod+shift+]",
-    "command": "thread.next"
+    "command": "thread.next",
+    "when": "!(terminalFocus && isMac)"
   },
   {
     "key": "mod+shift+c",
