@@ -372,10 +372,10 @@ PC の hosts で遮断している場合は、sandbox 内からの通信にも�
 `mise.toml` の `[dotfiles]` で、`~/.t3/userdata` に次の 2 ファイルを配る。
 sandbox の T3 サーバーは別の userdata を使うため対象外。
 
-| 配置先 | ソース | mode |
-| --- | --- | --- |
-| `~/.t3/userdata/keybindings.json` | `t3/userdata/keybindings.json` | symlink |
-| `~/.t3/userdata/themes/compact-sidebar.json` | `t3/userdata/themes/compact-sidebar.json` | copy |
+| 配置先                                       | ソース                                    | mode    |
+| -------------------------------------------- | ----------------------------------------- | ------- |
+| `~/.t3/userdata/keybindings.json`            | `t3/userdata/keybindings.json`            | symlink |
+| `~/.t3/userdata/themes/compact-sidebar.json` | `t3/userdata/themes/compact-sidebar.json` | copy    |
 
 - キーバインドは symlink。T3 は保存時にリンク先の実体を同じディレクトリの一時ファイルから置き換えるため、
   アプリで変えた内容がそのまま dotfiles の作業ツリーに入る。dotfiles 側を直接編集した場合は、T3 は
