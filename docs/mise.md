@@ -1052,7 +1052,7 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
 
 ## GitHub トークン（`github.credential_command`）
 
-aqua:/github: backend は GitHub API を使うため、token なしでは rate limit で install が途中から失敗する。
+`aqua:` と `github:` の backend は GitHub API を使うため、token なしでは rate limit で install が途中から失敗する。
 global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）の
 `github.credential_command = "gh auth token"` で、mise が必要なときに gh から token を取る。
 以前の `GITHUB_TOKEN=$(gh auth token) mise install` のように手で渡す必要はない。
@@ -1102,7 +1102,7 @@ sandbox から codeberg へ届かない mergiraf だけ）。provenance で inst
 - Python の CLI は `pypi:` で書く。`pipx:` は同じ backend の別名だが、mise は `pypi:x` と `pipx:x` を
   別の tool として扱う（install 先も lockfile の entry も別）。名前を変えると次の `mise install` で入れ直しになり、
   古い `pipx-*` の install は `mise prune` で消える。`extras`・`package_name`・`uvx_args`・`git+https://` の source は
-  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 45.0.0 以降
+  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 44.107.0 以降
   （hosted の Mend Renovate は最新なので問題ないが、手元の `npm:renovate` で dry-run するときは注意）。
 - `add`/`edit` はデフォルトで**グローバル設定**（`~/.config/mise/config.toml`）に書く。
   このリポジトリのように「常に dotfiles リポジトリ側の source を編集する」運用では、
