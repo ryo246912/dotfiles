@@ -1075,6 +1075,27 @@ global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）�
 zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通さず token を読むので、
 `GH_TOKEN=$(gh auth token)` などを今もそのまま渡している。
 
+## provenance の再検証（`paranoid = ["provenance"]`）
+
+global の `config/mise/config.toml` と devcontainer の `mise.toml` で `paranoid = ["provenance"]` を有効にしている。
+paranoid の 4 カテゴリのうち provenance だけを選び、次の挙動になる。
+
+- `locked_verify_provenance` が有効になり、install のたびに backend の provenance 検証（SLSA・Cosign・Minisign・
+  GitHub attestations）をやり直す。`mise.lock` に記録した結果を使い回さない。導入済みの tool は再検証しない。
+- mise-versions が「attestation なし」と答えた artifact は GitHub に確認してから検証を省く（artifact ごとに
+  GitHub API を 1 回使う。token は `github.credential_command` で取る）。
+- `npm:` は `npm.provenance` の値に関係なく Sigstore 検証を続け、aube 以外の package manager や checksum だけで
+  固定した archive など、検証できない install は失敗する。provenance の無い package は、`mise.lock` が
+  provenance の repository を固定していない限りそのまま入る。
+
+`config`（project config の内容 hash で trust）・`env_files`・`plugins` は入れていない。`config` は編集のたびに
+`mise trust` が要り、linked worktree への trust 共有も無効になるため。
+
+2026-12 に linux-arm64 の隔離環境で global・project の tool（aqua 64・github 33・npm 19・pypi 6 ほか）を
+provenance 付きで入れ直し、provenance が原因の失敗は無かった（失敗は linux-arm64 の asset が無いものと、
+sandbox から codeberg へ届かない mergiraf だけ）。provenance で install が止まったら、まず `MISE_PARANOID=0` で
+同じ install が通るかを確かめ、通るなら upstream の attestation の欠落として扱う。
+
 ## ハマりどころ
 
 - Python の CLI は `pypi:` で書く。`pipx:` は同じ backend の別名だが、mise は `pypi:x` と `pipx:x` を

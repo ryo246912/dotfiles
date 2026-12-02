@@ -185,6 +185,7 @@ gpg_verify = true
 lockfile = true
 minimum_release_age = "7d"
 not_found_system_fallback = false
+paranoid = ["provenance"]
 self_update.auto = "7d"
 trusted_config_paths = [
     "~/dotfiles",

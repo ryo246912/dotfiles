@@ -4,6 +4,7 @@ aqua.registries           = ["https://github.com/aquaproj/aqua-registry"]
 auto_install              = false
 experimental              = true
 github.credential_command = "gh auth token"
+paranoid                  = ["provenance"]
 
 [tools]
 "aqua:BurntSushi/ripgrep"                                   = "16.0.0"
