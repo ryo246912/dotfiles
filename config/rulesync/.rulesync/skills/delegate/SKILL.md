@@ -4,6 +4,8 @@ description: T3 Code で、指定した skill を PR ごとに delegate_task の
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[@モデル] <skill> <PR番号またはURL...> [skill のオプション...]"
 ---
 
 # delegate — skill を PR ごとの子スレッドに任せる
