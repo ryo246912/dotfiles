@@ -1077,25 +1077,26 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   発行し直すときは、その `t3-token` を消してから `t3bot:up` を実行する。発行に失敗した場合は止まり、サービスは登録しない。
 - **Bot のデータ**: Bot のメモリと指示ファイルは `~/.threebot/sbx/<sandbox 名>/bots`（`BOTS_ROOT`）に作られる。
   sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
-  `t3:setup` の `--threebot-bots` で、その sandbox 用の `bots/` だけを同じ絶対パスで書き込み可能 mount する（ディレクトリは無ければ作る）。
-  指定は profile に保存されるため、sandbox の再作成でも mount が維持される。`SBX_AGENT_MOUNTS` を手で組み立てる必要は無い。
+  `t3:setup` は、新しく作る sandbox に、その sandbox 用の `bots/` だけを同じ絶対パスで書き込み可能 mount する（ディレクトリは無ければ作る）。
+  mount を付けたくない sandbox は `--no-threebot-bots` を指定する。
+  設定は profile に保存されるため、sandbox の再作成でも mount が維持される。`SBX_AGENT_MOUNTS` を手で組み立てる必要は無い。
 
   ```sh
-  mise run t3:setup -- --sbx oauth --threebot-bots
+  mise run t3:setup -- --sbx oauth
   ```
 
-  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth --threebot-bots` にし、`t3bot:up` の fzf でその sandbox を選ぶ（`--sbx` が指すのは共有 sandbox だけ）。実機では未確認。
+  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth` にし、`t3bot:up` の fzf でその sandbox を選ぶ（`--sbx` が指すのは共有 sandbox だけ）。実機では未確認。
   mount は sandbox ごとに別のディレクトリなので、他の sandbox の Bot のデータは見えない。
   未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot/sbx/...'` のようなエラーになる。
 
-  既存の sandbox には反映されない。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから、`--threebot-bots` 付きで作り直す。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。
+  mount は sandbox の作成時にしか付けられないため、この変更の前に作った sandbox や `--no-threebot-bots` で作った sandbox には付いていない（再実行しても設定は変わらず、`--threebot-bots` を明示するとエラーになる）。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから、作り直す。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。
   `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
   `t3:reset` で sandbox を削除すると、その sandbox の Threebot のサービスも削除する。データは残る。
 
 - **以前の `~/.threebot` からの移行**: sbx ごとに分ける前に `~/.threebot` で動かしていた Threebot は自動では移さない。続けて使う Bot があれば、次の手順で移す（実機では未確認）。
   1. `threebot service uninstall` で既定のサービス（`3780`）を止める。
   2. `mkdir -p ~/.threebot/sbx/<sandbox 名>` を作り、`~/.threebot` の `bots/`、`vault.enc`、`.vault-key`、`.bot-mcp-token` をそこへ移す。`.env` と `t3-token` は移さない（`t3bot:up` が作り直す）。
-  3. 上の「Bot のデータ」の手順で、その sandbox を `--threebot-bots` 付きで作り直す（mount 先が変わったため）。
+  3. 上の「Bot のデータ」の手順で、その sandbox を作り直す（mount 先が変わったため。`--no-threebot-bots` は付けない）。
   4. `mise run t3bot:up -- --sbx <アカウント>` を実行する。
 
   Bot は `.bot/bot.json` の `projectId` で T3 のプロジェクトと結び付くため、移した後も同じ T3 のプロジェクトと会話に繋がる。
@@ -1141,7 +1142,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   1. Threebot のサービスと sandbox を止める（上と同じ）。
   2. 2 つのディレクトリを元のパスに展開する（`tar -xzf <バックアップ> -C /`。絶対パスから先頭の `/` を除いて固めてある）。
   3. 上のバックアップ手順の後半と同じく、OS に合わせて T3 のサービスを再開し（`launchctl bootstrap` か `systemctl --user start`）、`http://127.0.0.1:<sbx の公開ポート>` が開くことを確かめる。
-  4. sandbox を `--threebot-bots` 付きで作ってあることを確かめてから、`mise run t3bot:up` を実行し、fzf で対象の sandbox を選ぶ。
+  4. sandbox を mount 付きで作ってあることを確かめてから、`mise run t3bot:up` を実行し、fzf で対象の sandbox を選ぶ。
 
   T3 のデータが失われ、Threebot 側だけ残った場合も、Bot のメモリと指示ファイルは残る。Threebot は `projectId` が T3 に見つからない Bot に、新しいプロジェクトとメインスレッドを作り直す。以前の会話と Routine は戻らないので、Routine は作り直す。
   `t3:reset` は Threebot のサービスだけを消し、`~/.threebot/sbx/<sandbox 名>` は残す。ホスト側の T3 のデータも残る（「設定済み sandbox を削除する」）。

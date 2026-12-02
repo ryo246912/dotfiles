@@ -725,7 +725,7 @@ def threebot_tailscale(profile, action):
         threebot_service(profile, "restart")
 
 
-def account_profile(account, repository, port, threebot_bots=False):
+def account_profile(account, repository, port, threebot_bots=None):
     workspace = shared_workspace() if repository == SHARED_PROFILE else repository
     if account != "oauth":
         token = Path.home() / ".local/state/sbx-agent-credentials" / f"{account}.token"
@@ -736,7 +736,9 @@ def account_profile(account, repository, port, threebot_bots=False):
                "storage": str(storage), "port": port}
     path = profile_path(account, repository)
     previous = load_profile(account, repository) if path.is_file() else None
-    if threebot_bots or (previous or {}).get("threebot_bots"):
+    # 未指定なら、新規は mount を付け、既存は mount を後から変えられないので今の設定を保つ。
+    enabled = (previous.get("threebot_bots", False) if previous else True) if threebot_bots is None else threebot_bots
+    if enabled:
         profile["threebot_bots"] = True
     if previous is not None:
         if threebot_bots and not previous.get("threebot_bots"):
@@ -957,8 +959,9 @@ def main():
     initial.add_argument("--workspace", help="専用 sandbox を作る Git リポジトリ")
     initial.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     initial.add_argument("--port", type=int)
-    initial.add_argument("--threebot-bots", action="store_true",
-                         help="Threebot の Bot フォルダ ~/.threebot/sbx/<sandbox>/bots を書き込み可能で mount")
+    initial.add_argument("--threebot-bots", action=argparse.BooleanOptionalAction,
+                         help="Threebot の Bot フォルダ ~/.threebot/sbx/<sandbox>/bots を書き込み可能で mount"
+                              "（新規作成では既定で有効。既存の sandbox は設定を変えない）")
     initial.add_argument("--no-autostart", action="store_true", help="自動起動を登録しない（検証用）")
     reset_parser = sub.add_parser("reset", help="設定済みの sandbox を選び、確認後に削除")
     reset_parser.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
