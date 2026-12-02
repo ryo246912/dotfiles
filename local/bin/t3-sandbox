@@ -506,7 +506,11 @@ def registered_profiles():
     profiles = []
     for path in sorted((state_root() / "profiles").glob("*.json")):
         with path.open() as stream:
-            profiles.append(json.load(stream))
+            profile = json.load(stream)
+        # 旧形式の profile（3773 など）は port 枠の外で Threebot のポートを割り当てられない。
+        # 一覧に残すと、他の sandbox を選ぶ前の一覧表示で ValueError になる。
+        if any(profile["port"] in ports for ports in ACCOUNT_PORTS.values()):
+            profiles.append(profile)
     return profiles
 
 
