@@ -367,6 +367,27 @@ PC の hosts で遮断している場合は、sandbox 内からの通信にも�
 [接続時のハッシュ](https://github.com/pingdotgg/t3code/blob/84a0c051/packages/client-runtime/src/authorization/remote.ts#L45-L62) ·
 [サーバー側の無効化](https://github.com/pingdotgg/t3code/blob/84a0c051/apps/server/src/telemetry/AnalyticsService.ts#L130-L145)
 
+### テーマとキーバインドを dotfiles で配る
+
+`mise.toml` の `[dotfiles]` で、`~/.t3/userdata` に次の 2 ファイルを配る。
+sandbox の T3 サーバーは別の userdata を使うため対象外。
+
+| 配置先 | ソース | mode |
+| --- | --- | --- |
+| `~/.t3/userdata/keybindings.json` | `t3/userdata/keybindings.json` | symlink |
+| `~/.t3/userdata/themes/compact-sidebar.json` | `t3/userdata/themes/compact-sidebar.json` | copy |
+
+- キーバインドは symlink。T3 は保存時にリンク先の実体を同じディレクトリの一時ファイルから置き換えるため、
+  アプリで変えた内容がそのまま dotfiles の作業ツリーに入る。dotfiles 側を直接編集した場合は、T3 は
+  `~/.t3/userdata` の変更しか監視しないため、反映されなければ T3 を再起動する。
+- テーマは copy。T3 はテーマファイルを `O_NOFOLLOW` で開くため、symlink は読み込まれない。
+  アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
+  でソースへ書き戻す。書き戻さずに `apply` すると配置先との競合になり、`--force` を付けない限り上書きしない。
+
+`compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
+1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
+CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。
