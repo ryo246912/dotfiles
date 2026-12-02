@@ -786,3 +786,17 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 - `--user-data-dir` を普段のプロファイルと分けておくと、そのプロファイルでログインした状態のまま調査できます。
 - 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/sbx/mcp.work2.yml.example` を参考に
   `chrome-devtools-2` / `chrome-devtools-3` を追加します。
+
+## Codex CLI の設定
+
+`codex/config.toml`（`~/.codex/config.toml` に symlink-each で配置）のうち、rulesync が生成しないキーは手で編集します。
+rulesync の generate はコメントを保持しないため、設定の理由はここに書きます（permissions の生成は
+[docs/rulesync.md](./rulesync.md#hooks-と-permissionsグローバル) を参照）。
+
+| キー                                  | 理由                                                                                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/devcontainer/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う |
+| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は devcontainer / sbx sandbox と共有している                                    |
+
+設定キーの検証は、一時的な `CODEX_HOME` に `codex/config.toml` をコピーして `codex exec --strict-config` で行います
+（未知のキーがあると起動前にエラーになる）。

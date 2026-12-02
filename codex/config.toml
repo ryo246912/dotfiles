@@ -1,6 +1,10 @@
-approval_policy     = "on-request"
-approvals_reviewer  = "user"
-default_permissions = "rulesync"
+approval_policy             = "on-request"
+approvals_reviewer          = "user"
+check_for_update_on_startup = false
+default_permissions         = "rulesync"
+
+[history]
+max_bytes = 104857600
 
 [shell_environment_policy.set]
 AI_AGENT = "1"
