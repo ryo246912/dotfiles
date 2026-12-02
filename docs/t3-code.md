@@ -384,8 +384,12 @@ sandbox の T3 サーバーは別の userdata を使うため対象外。
   アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
   でソースへ書き戻す。copy の配置先は既存ファイルと内容が違っても `--force` なしで上書きされるため、
   書き戻さずに `apply` するとアプリでの変更が消える。`apply` の前に `mise bootstrap dotfiles diff` で差分を確かめる。
-  上書き直前の内容は `config/mise/config.toml` の track で history に残るため、
+  lefthook の `post-checkout`（ブランチ切り替え・worktree 作成）と `post-merge`（`git pull`）も自動で `apply` するため、
+  これらの git 操作の前にも `add` で書き戻す。
+  `config/mise/config.toml` で track しているため、手動の `apply` は上書き直前の内容を history に残し、
   消えたときは `mise bootstrap dotfiles rollback ~/.t3/userdata/themes/compact-sidebar.json` で戻せる。
+  自動の `apply` は `MISE_HISTORY_ENABLED=0` で checkpoint を作らないので、戻せるのは常駐の history-watch が
+  アプリでの変更を保存していた場合だけになる。
 
 すでにアプリで `keybindings.json` を作った端末では、初回の `apply` が既存ファイルとの競合で止まる。
 dotfiles 側の内容で置き換えてよいことを確かめてから、対象を絞って `--force` を付ける。
