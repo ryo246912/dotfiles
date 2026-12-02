@@ -12,6 +12,8 @@ import subprocess
 import sys
 import time
 
+ERRORS = (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError)
+
 
 def run(*args):
     return subprocess.check_output(args, text=True).strip()
@@ -35,13 +37,14 @@ def save(path, state):
     temporary.replace(path)
 
 
-def search(repo, query):
+def search(repo, query, warned):
     if query is None:
         return []
     pulls = json.loads(run('gh', 'pr', 'list', '--repo', repo, '--state', 'open',
                            '--search', query, '--limit', '1000',
                            '--json', 'number,title,url,author,isDraft'))
-    if len(pulls) >= 1000:
+    if len(pulls) >= 1000 and not warned:
+        warned.append(True)
         print('pr-reviewer-all-review: 1000 件の上限に達した。条件を絞らないと残りの PR を見落とす',
               file=sys.stderr)
     return pulls
@@ -62,13 +65,16 @@ def view(repo, refs):
     return pulls
 
 
-def poll(repo, login, pulls, seen, pending, interval):
+def poll(repo, login, pulls, seen, pending, interval, stacks):
     events = {}
     now = time.time()
     for pr in pulls:
         if pr['number'] in seen or pr['isDraft'] or pr['author']['login'] == login:
             continue
-        stack = stack_of(repo, pr['number'])
+        # A watcher run is bounded by --max-wait, so stale stack membership is short-lived.
+        if pr['number'] not in stacks:
+            stacks[pr['number']] = stack_of(repo, pr['number'])
+        stack = stacks[pr['number']]
         key = f'stack-{stack["number"]}' if stack else f'pr-{pr["number"]}'
         event = events.setdefault(key, {
             'stack': stack['number'] if stack else None,
@@ -148,20 +154,21 @@ def main():
                                 if not seen.issuperset(item['prs'])})
             return 0
         delay = args.interval
+        stacks, warned = {}, []
         while True:
             if args.watch and time.time() >= wait_until:
                 return emit([])
             try:
                 name = repo['nameWithOwner']
-                pulls = view(name, args.prs) if args.prs else search(name, args.query)
-                events = poll(name, login, pulls, seen, pending, args.interval)
+                pulls = view(name, args.prs) if args.prs else search(name, args.query, warned)
+                events = poll(name, login, pulls, seen, pending, args.interval, stacks)
                 if events and args.watch and time.time() >= until:
                     events = []
                 if events or args.prs:
                     save(pending_path, pending)
                     return emit(events)
                 delay = args.interval
-            except (subprocess.CalledProcessError, OSError, ValueError) as error:
+            except ERRORS as error:
                 print(f'pr-reviewer-all-review: {error}', file=sys.stderr)
                 if not args.watch:
                     return 1
@@ -176,6 +183,6 @@ if __name__ == '__main__':
         sys.exit(main())
     except KeyboardInterrupt:
         sys.exit(130)
-    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+    except ERRORS as error:
         print(f'pr-reviewer-all-review: {error}', file=sys.stderr)
         sys.exit(1)
