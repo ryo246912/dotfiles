@@ -1069,6 +1069,8 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
   `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
   `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。
+  sbx 以外の T3 につなぐときは `mise run t3bot:up -- --t3-url http://127.0.0.1:3773` のように指定する（中身は `threebot up --t3-url <URL>`）。値は `~/.threebot/.env` の `T3_URL` に保存され、以降の `up` で変わるのは `--t3-url` と `--port` を指定したときだけ。環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらない。
+  `--sbx` は sandbox 用の引数なので、sandbox が未登録でも上流の `threebot` には渡さず、`t3:setup` を先に実行するよう案内して止まる。
 
 - **トークン**: `t3bot:up` は `~/.threebot/sbx/<sandbox 名>/t3-token` が無ければ、その sbx の T3 で `auth session issue --ttl 365d --label threebot --token-only` を実行して発行する（最後の行だけを保存する）。
   `threebot up` 自身はホストの `~/.t3` で発行するが、sbx の T3 は自分専用の署名鍵で検証するため、そのトークンは通らない。
@@ -1102,22 +1104,30 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - **Bot のデータを残す・復旧する**: Bot の記憶は Threebot と T3 の 2 か所に分かれる。片方だけを戻すと、Bot が会話やプロジェクトを見失う。
 
-  | 保存先                                       | 中身                                                                                                                                                                               |
-  | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `~/.threebot/sbx/<sandbox 名>/bots/<slug>`   | Bot ごとのフォルダ。`memory/MEMORY.md`（メモリ）、`memory/log.md`（作業記録）、`AGENTS.md`（人格・指示）、`library/`、`.bot/bot.json`（名前と、T3 の `projectId`・`mainThreadId`） |
-  | `~/.threebot/sbx/<sandbox 名>/bots/.botapp`  | アプリのデータ。`threebot.db`（SQLite）、`settings.json`、`shared-memory.md`（Bot 共通のメモリ）、`access.json`、`session-secret`、`push.json`、`rooms.json`、`projects.json` など |
-  | `~/.threebot/sbx/<sandbox 名>`               | `vault.enc` と `.vault-key`（Vault。2 つ揃わないと復号できない）、`.bot-mcp-token`、`.env`、`t3-token`、`logs/`                                                                    |
-  | `~/.local/share/t3-sandbox/<sandbox 名>/t3/` | sbx の T3 のデータ。Bot のプロジェクト、会話（メインスレッド）、Routine（T3 の定期実行）はこちらにある                                                                             |
+  | 保存先                                                         | 中身                                                                                                                                                                               |
+  | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `~/.threebot/sbx/<sandbox 名>/bots/<slug>`                     | Bot ごとのフォルダ。`memory/MEMORY.md`（メモリ）、`memory/log.md`（作業記録）、`AGENTS.md`（人格・指示）、`library/`、`.bot/bot.json`（名前と、T3 の `projectId`・`mainThreadId`） |
+  | `~/.threebot/sbx/<sandbox 名>/bots/.botapp`                    | アプリのデータ。`threebot.db`（SQLite）、`settings.json`、`shared-memory.md`（Bot 共通のメモリ）、`access.json`、`session-secret`、`push.json`、`rooms.json`、`projects.json` など |
+  | `~/.threebot/sbx/<sandbox 名>`                                 | `vault.enc` と `.vault-key`（Vault。2 つ揃わないと復号できない）、`.bot-mcp-token`、`.env`、`t3-token`、`logs/`                                                                    |
+  | `${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<sandbox 名>/t3/` | sbx の T3 のデータ。Bot のプロジェクト、会話（メインスレッド）、Routine（T3 の定期実行）はこちらにある                                                                             |
 
-  残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `~/.local/share/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
+  残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
 
   ```sh
   mise run t3bot:service -- stop --sbx <アカウント>
-  # T3 の自動起動。止めないと sandbox が再起動される。Linux は systemctl --user stop local.t3-sandbox.<sandbox 名>
-  launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>"
+  # T3 の自動起動も止める。止めないと sandbox が再起動される
+  case "$(uname)" in
+    Darwin) launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>" ;;
+    Linux) systemctl --user stop local.t3-sandbox.<sandbox 名> ;;
+  esac
   sbx stop <sandbox 名>
-  tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C ~ .threebot/sbx/<sandbox 名> .local/share/t3-sandbox/<sandbox 名>/t3
-  launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C / \
+    "${HOME#/}/.threebot/sbx/<sandbox 名>" "${data#/}/t3-sandbox/<sandbox 名>/t3"
+  case "$(uname)" in
+    Darwin) launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist ;;
+    Linux) systemctl --user start local.t3-sandbox.<sandbox 名> ;;
+  esac
   mise run t3bot:service -- start --sbx <アカウント>
   ```
 
@@ -1125,7 +1135,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   復旧するときは、同じ sandbox 名・同じ絶対パスに戻す。T3 のプロジェクトは Bot のフォルダを絶対パスで持ち、`bot.json` は T3 の `projectId` と `mainThreadId` を持つため、どちらかのパスや sandbox 名が変わると繋がらない（移すときは上の「以前の `~/.threebot` からの移行」と同じ扱いになる）。
   1. Threebot のサービスと sandbox を止める（上と同じ）。
-  2. 2 つのディレクトリを元のパスに展開する（`tar -xzf ... -C ~`）。
+  2. 2 つのディレクトリを元のパスに展開する（`tar -xzf <バックアップ> -C /`。絶対パスから先頭の `/` を除いて固めてある）。
   3. sandbox を `--threebot-bots` 付きで作ってあることを確かめてから、`mise run t3bot:up -- --sbx <アカウント>` を実行する。
 
   T3 のデータが失われ、Threebot 側だけ残った場合も、Bot のメモリと指示ファイルは残る。Threebot は `projectId` が T3 に見つからない Bot に、新しいプロジェクトとメインスレッドを作り直す。以前の会話と Routine は戻らないので、Routine は作り直す。
