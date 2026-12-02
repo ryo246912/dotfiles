@@ -180,6 +180,7 @@ auto_install = false
 disable_default_registry = true
 disable_update_warning = true
 experimental = true
+github.credential_command = "gh auth token"
 gpg_verify = true
 lockfile = true
 minimum_release_age = "7d"

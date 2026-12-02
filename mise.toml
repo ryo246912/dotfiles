@@ -64,7 +64,7 @@ lefthook install
 #    無関係なtool警告だけをMISE_LOG_LEVEL=errorで隠す（task自身のstderrは隠れない）。
 #
 #    同期の前に pre-tools hook と同じ scripts/bootstrap-tools-install.sh（gh 導入・認証 →
-#    GITHUB_TOKEN 付き mise install）でツールを入れる。apm/rulesync が導入済みでも、Renovate で
+#    mise install）でツールを入れる。apm/rulesync が導入済みでも、Renovate で
 #    上げたバージョンが未導入のままだと同期でツールを解決できないため、毎回 install する。
 #    導入済みなら install は数秒で終わる（lockfile 作成直後の初回だけ数分かかる）ので、
 #    未導入時だけに絞らない。hook 内の `mise` は別プロセスなので、この apply で配置したばかりの
@@ -89,30 +89,27 @@ fi
 """
 
 # 2) pre-tools: [tools] フェーズ（native の step 15. `mise install` 相当）の前に
-#    gh を導入・認証し、GITHUB_TOKEN 付きで明示的に mise install する
+#    gh を導入・認証し、明示的に mise install する
 #    （scripts/bootstrap-tools-install.sh。hook は repo 直下で実行される）。
+#    token は global config の github.credential_command（gh auth token）で mise が gh から取る。
 #
 #    - なぜ `mise install` 単体では pre-tools が動かないのか:
 #      hook は "Hooks run only during explicit `mise bootstrap` invocations."
 #      （bootstrap.html#hooks）と明記されており、`mise install` 単体・`mise bootstrap
 #      packages` は dotfiles/hooks を一切経由しない別コマンド。これは仕様通りで
-#      バグではない。gh 認証や GITHUB_TOKEN 付き install が必要な場合は必ず
+#      バグではない。gh の導入・認証が必要な場合は必ず
 #      `mise bootstrap` 経由で実行すること（docs/setup.md 参照）。
-#    - なぜ native の tools フェーズに素通しできないのか（`mise install` を2回
-#      呼んでいる理由）: hook は "Hooks run in the current process environment"
-#      （bootstrap.html#hooks）だが、これは hook 自身が親プロセスの env を引き継ぐ
-#      という意味であり、hook 内で export した変数が親（native の tools フェーズ）
-#      へ逆伝播するわけではない（hook は子シェルプロセスであり、POSIX の
-#      プロセスモデル上、子から親の環境変数は書き換えられない）。そのため
-#      GITHUB_TOKEN を必要な install に確実に渡すには、この hook 内で明示的に
-#      `GITHUB_TOKEN=... mise install` を呼ぶ以外の方法が無い。
+#    - なぜ native の tools フェーズに任せないのか（`mise install` を2回
+#      呼んでいる理由）: global scope を repo 直下より先に install しないと、両方が
+#      宣言する tool の entry が global の lockfile に入らない（docs/mise.md 参照）。
+#      native の tools フェーズはこの順序を指定できない。
 #      結果として native の step 15（`mise install installs missing [tools]`、
 #      bootstrap.html 参照）がこの直後にもう一度走り、`mise install` は
 #      1 bootstrap あたり実質2回実行されるが、その時点では全ツール導入済みなので
 #      2回目は差分ゼロの冪等チェックのみで即座に完了する（ダウンロード等の
 #      実処理は発生しない）。これは意図した挙動であり、削減する手段は無い。
 [bootstrap.hooks.pre-tools]
-description = "gh を導入・認証し、GITHUB_TOKEN 付きでツールを導入する"
+description = "gh を導入・認証し、ツールを導入する"
 run         = "bash scripts/bootstrap-tools-install.sh"
 
 # 3) post-tools: 新規環境など、post-dotfiles時点でtoolが未導入だった場合にも同期する。

@@ -601,7 +601,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
   （`dot_`/`private_`/`executable_`/`exact_` の命名規則は廃止）から `$HOME` へ配布する。
 - 旧 `.chezmoi.toml.tmpl` の `hooks.apply.post`（約140行の bash）は、mise 自体が
   `[bootstrap.packages]`/`[tools]` フェーズをネイティブに処理するようになった分だけ
-  大幅に縮小し、`[bootstrap.hooks.pre-tools]`（gh 認証・GITHUB_TOKEN 付き mise install）・
+  大幅に縮小し、`[bootstrap.hooks.pre-tools]`（gh 認証・mise install）・
   `[bootstrap.hooks.post-dotfiles]`/`[bootstrap.hooks.post-tools]`（APM/rulesync の
   ハッシュマーカー制御）の3フックに整理した。
   mise 自体の self-update は `mise bootstrap` の外（`lefthook.yml` の `post-merge`）に切り出したため、
@@ -611,12 +611,13 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     `mise install` を単体で実行しても `pre-tools`/`post-tools` は一切走らない
     ——これは仕様通りで、gh 認証等が必要な場合は必ず `mise bootstrap` から
     実行する必要がある。
-  - `pre-tools` は GITHUB_TOKEN 付きで `mise install` を明示的に呼ぶため、
+  - `pre-tools` は `mise install` を明示的に呼ぶため、
     その直後に native の tools フェーズ（`mise install installs missing [tools]`）が
     もう一度走り、1 bootstrap あたり `mise install` は実質2回実行される。
-    hook は子シェルプロセスであり、hook 内で export した環境変数は親プロセス
-    （native フェーズ）へ伝播しないため、GITHUB_TOKEN を確実に渡すにはこの
-    二重実行が唯一の手段（詳細は `mise.toml` の `pre-tools` コメント参照）。
+    以前は hook 内で export した GITHUB_TOKEN が親プロセス（native フェーズ）へ伝播しないことが
+    この二重実行の理由だった。今は global config の `github.credential_command` で
+    どちらのプロセスも token を取れるが、global scope を repo 直下より先に install する順序
+    （lockfile の entry のため。後述）を保つために hook 側の install を残している。
     2回目は全ツール導入済みの冪等チェックのみで即座に完了するため、
     実処理としての無駄（再ダウンロード等）は発生しない。
   - git pull 後の `post-merge` にある `dotfiles-apply` job は
@@ -635,7 +636,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
     `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
   - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
-    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
+    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `mise install` を
     global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
     （`mise run bootstrap:tools:install` でも単体で実行できる）。`post-merge` の `dotfiles-apply` job は
     この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
@@ -1047,6 +1048,32 @@ git/mise/rio の各 config、`~/.zshenv`、`apm.yml`/
 secretを含むファイルを新たに track する場合は、`encrypt = true` +
 `[history.encryption].recipients` を最初の checkpoint から設定すること
 （後から暗号化しても、それ以前の平文履歴は残る）。
+
+## GitHub トークン（`github.credential_command`）
+
+aqua:/github: backend は GitHub API を使うため、token なしでは rate limit で install が途中から失敗する。
+global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）の
+`github.credential_command = "gh auth token"` で、mise が必要なときに gh から token を取る。
+以前の `GITHUB_TOKEN=$(gh auth token) mise install` のように手で渡す必要はない。
+
+- mise は `GITHUB_TOKEN` などの環境変数を先に見て、無いときだけこのコマンドを実行する。
+  失敗したり何も出力しなかったりしたときは次の取得方法へ進むだけで、install 自体は止めない。
+- 既定で有効な `github.gh_cli_tokens` は gh の `hosts.yml` しか読まない。gh が token を
+  OS の keyring（macOS の Keychain など）に保存している環境では `hosts.yml` に token が無く、
+  `gh auth token` を経由しないと取れない。
+- `credential_command` は global_only の設定なので、repo 直下の `mise.toml` には書けない。
+  `~/.config/mise/config.toml` が配置される前（`dotfiles apply` 前）の mise には効かない。
+
+| 環境                              | gh と認証の経路                                                            | mise が token を得る方法                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS ホスト                      | mise で入れた gh（`aqua:cli/cli`）。token は Keychain                      | `credential_command`。`scripts/bootstrap-tools-install.sh` は gh が未ログインなら `gh auth login` を促し、それでも token が無ければ中断する |
+| Linux ホスト                      | 同上。keyring が無ければ token は `hosts.yml`                              | `credential_command`（`gh_cli_tokens` でも取れる）                                                                                          |
+| devcontainer（実行時）            | `remoteEnv` の `GH_TOKEN` と mount した `~/.config/gh`                     | `credential_command`（`gh auth token` が `GH_TOKEN` を返す）                                                                                |
+| devcontainer / sbx（image build） | gh は未ログイン                                                            | build secret から `GITHUB_TOKEN` を export する（`Dockerfile`・`Dockerfile.sandbox`）。環境変数が優先されるので gh は呼ばれない             |
+| sbx（実行時）                     | `~/.config/gh` は mount しない。token はホスト側プロキシが送信時に注入する | `gh auth token` は失敗し、mise は次の方法へ進む（API リクエストにはプロキシが token を付ける）                                              |
+
+zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通さず token を読むので、
+`GH_TOKEN=$(gh auth token)` などを今もそのまま渡している。
 
 ## ハマりどころ
 

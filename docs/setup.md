@@ -890,7 +890,7 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
     mise trust ~/.config/mise/config.linux.toml
     ```
     ファイル配置に続けて `[bootstrap.hooks.post-dotfiles]` が
-    gh 導入（未ログインなら `gh auth login --scopes 'project'` のプロンプト）→ `GITHUB_TOKEN=$(gh auth token) mise install`
+    gh 導入（未ログインなら `gh auth login --scopes 'project'` のプロンプト）→ `mise install`（token は `github.credential_command` で gh から取る）
     → APM の user-scope dependencies・rulesync generate まで実行する（`mise install` は 2回目以降の apply でも毎回実行する）。
     このコマンドで `config/` 等の各ファイルへのシンボリックリンクが `~/.config` に張られる
     （`~/.config` は symlink-each と track の両方で宣言している。詳細は [docs/mise.md](./mise.md) の
@@ -911,7 +911,7 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
     `~/.config/mise/config.linux.toml` を正しく読める:
     1. `[bootstrap.packages]` の導入（apt。sudo プロンプトが出る）
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
-    3. `[bootstrap.hooks.pre-tools]`: gh 導入（`mise install aqua:cli/cli`）→ 未ログインなら `gh auth login --scopes 'project'` のプロンプトが出るので対話でログイン → `GITHUB_TOKEN=$(gh auth token) mise install`（初回の `dotfiles apply` で導入済みなら差分のみ）
+    3. `[bootstrap.hooks.pre-tools]`: gh 導入（`mise install aqua:cli/cli`）→ 未ログインなら `gh auth login --scopes 'project'` のプロンプトが出るので対話でログイン → `mise install`（初回の `dotfiles apply` で導入済みなら差分のみ）
     4. `[bootstrap.hooks.post-tools]`: APM の user-scope dependencies・rulesync generate を差分があるときだけ実行
 
     ```sh
