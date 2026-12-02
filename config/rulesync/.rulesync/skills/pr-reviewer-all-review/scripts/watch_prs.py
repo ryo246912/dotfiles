@@ -40,6 +40,9 @@ def poll(repo, login, query, seen, pending, interval):
     pulls = json.loads(run('gh', 'pr', 'list', '--repo', repo, '--state', 'open',
                            '--search', query, '--limit', '1000',
                            '--json', 'number,title,url,author,isDraft'))
+    if len(pulls) >= 1000:
+        print('pr-reviewer-all-review: 1000 件の上限に達した。条件を絞らないと残りの PR を見落とす',
+              file=sys.stderr)
     for pr in pulls:
         if pr['number'] in seen or pr['isDraft'] or pr['author']['login'] == login:
             continue
