@@ -79,10 +79,16 @@ def main():
     parser.add_argument('-w', '--watch', action='store_true', help='wait silently until feedback changes')
     parser.add_argument('--interval', type=int, default=300, help='seconds (default: 300)')
     parser.add_argument('--pr', type=int, help='limit to one authored PR')
+    limit = parser.add_mutually_exclusive_group()
+    limit.add_argument('--hours', type=float, default=9, help='stop watching after this many hours (default: 9)')
+    limit.add_argument('--until', type=float, metavar='EPOCH', help='stop watching at this time (from a previous output)')
     parser.add_argument('--ack', metavar='TOKEN', help='acknowledge a delivered snapshot after handling it')
     args = parser.parse_args()
     if args.interval < 30:
         parser.error('--interval must be at least 30 seconds')
+    if args.hours <= 0:
+        parser.error('--hours must be positive')
+    until = args.until or time.time() + args.hours * 3600
     repo = json.loads(run('gh', 'repo', 'view', '--json', 'nameWithOwner,url'))
     login = run('gh', 'api', 'user', '--jq', '.login')
     identity = hashlib.sha256(f'{repo["url"]}:{login}'.encode()).hexdigest()
@@ -113,7 +119,8 @@ def main():
                 events = poll(repo['nameWithOwner'], login, state, pending,
                               pending_path, args.interval, args.pr)
                 if events:
-                    print(json.dumps(events, ensure_ascii=False), flush=True)
+                    print(json.dumps({'until': until, 'events': events},
+                                     ensure_ascii=False), flush=True)
                     return 0
                 delay = args.interval
             except (subprocess.CalledProcessError, OSError, ValueError) as error:
@@ -123,7 +130,11 @@ def main():
                 delay = min(max(delay * 2, 60), 3600)
             if not args.watch:
                 return 0
-            time.sleep(delay)
+            remaining = until - time.time()
+            if remaining <= 0:
+                print(json.dumps({'until': until, 'events': []}), flush=True)
+                return 0
+            time.sleep(min(delay, remaining))
 
 
 if __name__ == '__main__':
