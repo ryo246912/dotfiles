@@ -102,7 +102,7 @@ mise bootstrap macos defaults apply --dry-run
 
 mise 2026.11.8 で macOS の設定テーブルは `[bootstrap.macos.*]` から
 `[bootstrap.settings.macos.*]` へ移った（旧表記は 2027.5.0 から警告対象）。
-新表記は 2026.11.8 より古い mise では無視されるが、`min_version` で 2026.11.14 以上を要求しているため旧表記は残さない。
+新表記は 2026.11.8 より古い mise では無視される（`min_version.soft` 未満なので警告が出る）。`ensure-mise-version` が soft まで self-update するので旧表記は残さない。
 `[bootstrap.macos.launchd.agents]` だけは移動していない。
 
 `[bootstrap.settings.macos.dock]` / `[bootstrap.settings.macos.finder]` /
