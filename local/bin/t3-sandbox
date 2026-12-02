@@ -799,6 +799,32 @@ def available_port(account, reserved):
     raise ValueError(f"{account} のポート枠（{ports.start}〜{ports.stop - 1}）に空きがありません")
 
 
+def remembered_ports():
+    try:
+        return json.loads((state_root() / "ports.json").read_text())
+    except FileNotFoundError:
+        return {}
+
+
+def remember_port(key, port):
+    save_json(state_root() / "ports.json", {**remembered_ports(), key: port})
+
+
+def wait_port_free(port, timeout=20):
+    # reset 直後は sbx のポート解放が遅れることがある。別のポートに流すと接続先が変わるので待つ。
+    deadline = time.monotonic() + timeout
+    while True:
+        with socket.socket() as listener:
+            try:
+                listener.bind(("0.0.0.0", port))
+                return True
+            except OSError:
+                pass
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(1)
+
+
 @contextmanager
 def setup_lock():
     root = state_root()
@@ -841,7 +867,16 @@ def setup(args):
             if port is None:
                 # A previous attempt may have published its port before saving the profile.
                 mapped = mapped_t3_ports(key) if key in names else []
-                port = mapped[0] if mapped else available_port(account, registered_ports)
+                remembered = remembered_ports().get(key)
+                if mapped:
+                    port = mapped[0]
+                elif remembered in ACCOUNT_PORTS[account] and remembered not in registered_ports:
+                    if not wait_port_free(remembered):
+                        raise ValueError(f"前回の port {remembered} がまだ使用中です。しばらく待って再実行するか、"
+                                         "別の port なら --port で指定してください")
+                    port = remembered
+                else:
+                    port = available_port(account, registered_ports)
             profile = account_profile(account, repository, port, args.threebot_bots)
             owners = registered_ports.setdefault(profile["port"], set())
             if conflict := owners - {key}:
@@ -888,6 +923,7 @@ def reset(repo=False):
             threebot_service(profile, "uninstall")
         if stop_sandbox(profile):
             run(["sbx", "rm", name])
+        remember_port(name, profile["port"])
         profile_path(account, repository).unlink()
     setup_command = "mise run t3:setup -- --repo" if repo else "mise run t3:setup"
     print(f"削除済み: {name}。再度使う場合は {setup_command} を実行してください。")
