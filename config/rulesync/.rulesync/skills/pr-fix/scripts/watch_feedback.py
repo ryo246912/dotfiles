@@ -47,7 +47,7 @@ def save(path, state):
     temporary.replace(path)
 
 
-def poll(repo, login, state, pending, path, interval, number=None):
+def poll(repo, login, state, pending, interval, number=None):
     # Keep delivered snapshots until explicitly acknowledged by the current session.
     events = []
     now = time.time()
@@ -70,8 +70,6 @@ def poll(repo, login, state, pending, path, interval, number=None):
         pending[token] = {'pr': key, 'feedback': current, 'delivered': now}
         events.append({'pr': pr['number'], 'url': pr['html_url'],
                        'comments': changed, 'ack': token})
-    if events:
-        save(path, pending)
     return events
 
 
@@ -134,10 +132,11 @@ def main():
                 return emit([])
             try:
                 events = poll(repo['nameWithOwner'], login, state, pending,
-                              pending_path, args.interval, args.pr)
+                              args.interval, args.pr)
                 if events and args.watch and time.time() >= until:
                     events = []
                 if events:
+                    save(pending_path, pending)
                     return emit(events)
                 delay = args.interval
             except (subprocess.CalledProcessError, OSError, ValueError) as error:
