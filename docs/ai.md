@@ -620,6 +620,14 @@ commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の
 参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
 [Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
 
+## CodeRabbit hook の起動条件
+
+Claude Code の CodeRabbit レビュー hook は、ハンドラーの `if` で `git push` と `gh pr create` のときだけ起動します。
+Bash を実行するたびに Python のプロセスを起動しないためです。
+設定のソースと注意点は [rulesync — hooks](rulesync.md#hooksconfigrulesyncrulesynchooksjson) を参照してください。
+
+参考: [Hooks reference — How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#how-if-patterns-match-bash-commands)
+
 ## スキル
 
 スキルのコンテキスト管理、配布、各スキルの使い方は [AIスキル](ai-skill.md) にまとめています。
