@@ -188,7 +188,6 @@ not_found_system_fallback = false
 self_update.auto = "7d"
 trusted_config_paths = [
     "~/dotfiles",
-    "~/.local/share/worktrees",
 ]
 
 [task_config]

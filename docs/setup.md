@@ -862,7 +862,9 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
   成功し、以後 `--yes` を付けずに呼んでもtrustエラーが出ない）。
   `config/mise/config.toml` 側で宣言している `trusted_config_paths` は、
   （dotfiles配置後に）この trust 状態を明示的な設定としても持たせるためのもので、
-  初回セットアップの成立自体には不要。
+  初回セットアップの成立自体には不要。`~/dotfiles` の linked worktree（gwq・worktrunk が作る
+  `../worktrees/...`）は、mise が main checkout の trust を共有するので `trusted_config_paths` に
+  列挙しない（`paranoid` に `config` を入れるとこの共有は無効になる）。
   直後の `mise` は `mise.run` インストーラで入れた最新版なので、`min_version` の
   更新は初回は不要（`min_version` は `{ soft, hard }` の表形式で、mise は config を読む際に
   `hard` 未満だと実行を拒否し、`soft` 未満だと警告だけ出す。新規インストール直後は両方とも満たしている）。
