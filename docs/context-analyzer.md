@@ -13,7 +13,7 @@
 
 ## 導入
 
-`config/mise/config.toml`で`pipx:context-tracker`としてversionをpinしています（Python 3.11以上。`pypi.uvx`の既定値により、miseの`pipx:`はuvがあれば`uv tool`経由で入ります）。
+`config/mise/config.toml`で`pypi:context-tracker`としてversionをpinしています（Python 3.11以上。uvがあれば`uv tool`経由で入ります）。
 
 ```bash
 mise install

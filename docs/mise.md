@@ -1077,6 +1077,11 @@ zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通
 
 ## ハマりどころ
 
+- Python の CLI は `pypi:` で書く。`pipx:` は同じ backend の別名だが、mise は `pypi:x` と `pipx:x` を
+  別の tool として扱う（install 先も lockfile の entry も別）。名前を変えると次の `mise install` で入れ直しになり、
+  古い `pipx-*` の install は `mise prune` で消える。`extras`・`package_name`・`uvx_args`・`git+https://` の source は
+  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 45.0.0 以降
+  （hosted の Mend Renovate は最新なので問題ないが、手元の `npm:renovate` で dry-run するときは注意）。
 - `add`/`edit` はデフォルトで**グローバル設定**（`~/.config/mise/config.toml`）に書く。
   このリポジトリのように「常に dotfiles リポジトリ側の source を編集する」運用では、
   `--local`（または `--path <file>`）を必ず指定すること。指定を忘れると

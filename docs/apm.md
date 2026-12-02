@@ -97,7 +97,7 @@ dependencies:
   apm manager による version 更新の対象外ですが、lockFileMaintenance の `apm install --update` で
   `resolved_commit` が upstream の既定ブランチの最新 commit に再解決されます。
 - **object 形式で ref を固定する依存**: `terminal-browser` は object 形式なので対象外です。desloppify も object 形式ですが、
-  `.github/renovate.json` の regex manager が `ref` だけを更新し、mise の `pipx:desloppify` と同じPRにまとめます。
+  `.github/renovate.json` の regex manager が `ref` だけを更新し、mise の `pypi:desloppify` と同じPRにまとめます。
   組み込みの apm manager ではないため lockfile は再生成されず、そのPRのブランチで
   `mise run apm:lock-local` を実行して lockfile を再生成し、commit します。
 - 詳細なfieldと判別規則はAPM公式の[Manifest Schema](https://github.com/microsoft/apm/blob/main/docs/src/content/docs/reference/manifest-schema.md#41-dependenciesapm----listapmdependency)を参照してください。

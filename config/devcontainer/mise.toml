@@ -45,8 +45,8 @@ github.credential_command = "gh auth token"
 "npm:oxfmt"                                                 = "0.80.0"
 "npm:oxlint"                                                = "1.95.0"
 "npm:t3"                                                    = "0.1.13"
-"pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
-"pipx:desloppify"                                           = { version = "1.0", extras = "full" }
+"pypi:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
+"pypi:desloppify"                                           = { version = "1.0", extras = "full" }
 
 [task_config]
 dir      = "{{cwd}}"
