@@ -1851,6 +1851,16 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
 
+### Cua Driver
+
+macOS ホストで [Cua Driver の導入と権限付与](computer-use.md#cua-driver)を済ませておきます。`config/sbx/mcp.yml` の `cua-driver` は stdio サーバなので、`sbx mcp` の gateway がホストで `cua-driver mcp` を起動します。Sandbox 内のエージェントはホストの Mac アプリを操作できるため、必要な Sandbox にだけ読み込みます。
+
+1. ホストで `mise run sandbox:mcp-add` を実行し、`cua-driver` を gateway に登録します。
+2. Sandbox の起動時に `sbx-agent claude --static-mcp cua-driver` で読み込みます。起動済みの Sandbox には `mise run sandbox:mcp-load` で足します。
+3. Sandbox 内のエージェントに「Cua Driver の `list_apps` で起動中のアプリを一覧して」と依頼し、ホストのアプリが返ることを確認します。
+
+`cua-driver` が見つからず登録や起動に失敗する場合は、gateway を起動したホストの PATH に Homebrew の `bin` が含まれているか確認します。権限のエラーが出る場合は、ホストで `cua-driver doctor` を実行します。
+
 ### ego lite
 
 macOS ホストで [ego lite の初回セットアップ](computer-use.md#ego-lite)を完了し、アプリを起動しておきます。Docker Sandbox では `sbx-ego-browser` が既存の `mac-host` SSH 経由でホストの CLI を実行します。Task Space とログイン状態はホストの ego lite が管理します。ブラウザ操作にはホストのネットワークと選択したプロフィールの権限が使われます。

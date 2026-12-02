@@ -6,35 +6,22 @@ Cua Driver は Mac のネイティブアプリを操作し、ego lite はブラ�
 
 ### Cua Driver
 
-Mac で [Homebrew の `cuadriver` cask](https://formulae.brew.sh/cask/cuadriver) を適用します。
+`config-mac/mise/config.mac.toml` の `[bootstrap.packages]` で [Homebrew の `cuadriver` cask](https://formulae.brew.sh/cask/cuadriver) を宣言しています。Mac で次を実行すると、他のパッケージと一緒に導入されます。
 
 ```bash
-mise bootstrap packages apply brew-cask:cuadriver
+mise bootstrap packages apply
 ```
 
 1. ローカルの Mac で `cua-driver permissions grant` を実行します。システム設定の「プライバシーとセキュリティ」で **CuaDriver** に「アクセシビリティ」と「画面とシステムオーディオ録音」を許可します。
 2. `cua-driver doctor` で状態を確認し、`cua-driver call list_apps '{}'` でアプリ一覧を取得します。
-3. Claude Code には MCP をユーザー単位で登録します。GUI から起動する場合も参照できるよう、CLI の絶対パスを渡します。
+3. Docker Sandbox のエージェントからは、`config/sbx/mcp.yml` の `cua-driver` を `sbx mcp` の gateway 経由で使います。MCP サーバはホストで動くため、Sandbox 内に Cua Driver は不要です。手順は [Docker Sandbox から Cua Driver を使う](docker-sandboxes.md#cua-driver)を参照してください。
 
-   ```bash
-   claude mcp add --scope user --transport stdio cua-driver -- "$(command -v cua-driver)" mcp
-   claude mcp get cua-driver
-   ```
+このリポジトリはホストのエージェントに MCP を登録しません（[MCP の扱い](docker-sandboxes.md#mcp-の扱い)）。ホストの Claude Code や Codex で直接使う場合は、手元で個別に追加します。
 
-4. Codex CLI では、次のようにセッション単位で有効化できます。
-
-   ```bash
-   codex -c "mcp_servers.cua-driver.command=\"$(command -v cua-driver)\"" \
-     -c 'mcp_servers.cua-driver.args=["mcp"]'
-   ```
-
-   GUI ハーネスの Codex セッションから使う場合は、起動元が読む設定に次の TOML を追加します。この dotfiles が管理する Codex の場合はリポジトリの `codex/config.toml` が編集元です。パスは `command -v cua-driver` の結果に置き換え、セッションを開き直します。
-
-   ```toml
-   [mcp_servers.cua-driver]
-   command = "/absolute/path/to/cua-driver"
-   args = ["mcp"]
-   ```
+```bash
+claude mcp add --scope user --transport stdio cua-driver -- "$(command -v cua-driver)" mcp
+codex -c "mcp_servers.cua-driver.command=\"$(command -v cua-driver)\"" -c 'mcp_servers.cua-driver.args=["mcp"]'
+```
 
 Cua Spaces で Driver をセットアップ済みの Mac は、そのアプリの **Cua Driver → Test now** で既存の接続を確認できます。設定手順は単体版向けです。 [Cua Driver](https://github.com/trycua/cua/tree/main/libs/cua-driver) · [Cua Spaces の設定](https://cua.ai/docs/cua-driver/guides/cua-spaces)
 
@@ -61,6 +48,7 @@ computer use はエージェントがデスクトップを見て操作する機�
 1. [公式ダウンロードページ](https://lite.ego.app/)から ego lite をインストールして起動します。初回画面で、必要なら Chrome のデータを取り込みます。ログイン状態の取り込みは初回の移行で、以降の更新はそれぞれのブラウザで管理されます。移行後に再ログインが必要なサイトもあります。
 2. 初回セットアップを終えたら、エージェントと同じ環境で `command -v ego-browser` と `ego-browser skill` を実行します。CLI が見つからない場合は、起動元の PATH に `~/.local/bin` が含まれているか確認します。
 3. Claude Code でスキルが表示されれば `/ego-browser`、Codex ではスキル一覧から `ego-browser` を選びます。スキル一覧に出ない場合も、シェルが使えるセッションでは `ego-browser skill` の出力に従うよう依頼できます。
+4. Docker Sandbox のエージェントからは、`sbx-ego-browser` がホストの `ego-browser` を SSH 経由で実行します。手順は [Docker Sandbox から ego lite を使う](docker-sandboxes.md#ego-lite)を参照してください。
 
 依頼例
 
@@ -76,7 +64,7 @@ Chrome 自体は右上のプロフィールアイコンから手動で切り替�
 
 ### T3 Code・Orca・Conductor
 
-ローカルの Mac 上で Claude Code または Codex を選びます。T3 Code はエージェントを実行するサーバー側、Orca は worktree のエージェントセッション側、Conductor は選択したハーネス側の設定と PATH を確認します。セッションを開き直し、Cua のアプリ一覧と ego のページタイトル取得を試します。リモートサーバーやコンテナ上のエージェントは、そのままでは手元の Mac の CLI や GUI にアクセスできません。 [T3 Code](https://t3code.org/agents) · [Orca](https://orca.dev/docs/agents/claude-code) · [Conductor](https://www.conductor.build/docs/guides/providers)
+ローカルの Mac 上で Claude Code または Codex を選びます。T3 Code はエージェントを実行するサーバー側、Orca は worktree のエージェントセッション側、Conductor は選択したハーネス側の設定と PATH を確認します。セッションを開き直し、Cua のアプリ一覧と ego のページタイトル取得を試します。リモートサーバーやコンテナ上のエージェントは、そのままでは手元の Mac の CLI や GUI にアクセスできません。Docker Sandbox からは、[Cua Driver](docker-sandboxes.md#cua-driver) と [ego lite](docker-sandboxes.md#ego-lite) をホスト経由で使えます。 [T3 Code](https://t3code.org/agents) · [Orca](https://orca.dev/docs/agents/claude-code) · [Conductor](https://www.conductor.build/docs/guides/providers)
 
 ## Claude in Chrome との使い分け
 
@@ -93,7 +81,5 @@ Chrome 自体は右上のプロフィールアイコンから手動で切り替�
 | ログイン状態     | 接続した Chrome プロフィールのログイン状態をそのまま使う            | 初回に Chrome の Cookie・拡張機能などを取り込み、その後は ego lite 側で管理する    |
 
 ego lite の一括実行は、操作ごとのモデルとツールの往復を減らし、複雑な手順で実行時間やトークン消費を抑える設計です。公式の性能値はベンダーの測定で、タスクやモデルによって結果は変わります。Mac アプリも操作する場合は、ブラウザ作業に ego lite、アプリ操作に Cua Driver を使えます。 [ego lite 公式 README](https://github.com/citrolabs/ego-lite) · [Anthropic の利用案内](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) · [対象プランと連携](https://support.claude.com/en/articles/12902405-claude-in-chrome-troubleshooting)
-
-Docker Sandbox からは、[ホストの ego lite を使う手順](docker-sandboxes.md#ego-lite)を参照してください。
 
 既存の Docker Sandboxes で Claude in Chrome を使う場合は、[Claude in Chrome の設定](docker-sandboxes.md#claude-in-chrome)を参照してください。 [Anthropic の Chrome 連携ドキュメント](https://code.claude.com/docs/en/chrome)

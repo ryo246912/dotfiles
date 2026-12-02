@@ -41,3 +41,10 @@ dependencies:
       transport: stdio
       command: npx
       args: ["-y", "@playwright/mcp@0.0.86", "--cdp-endpoint=http://localhost:9222"]
+    # ホストの Mac アプリをアクセシビリティ要素で操作する（docs/computer-use.md の「Cua Driver」参照）。
+    # gateway がホストで起動するため、CLI は config-mac/mise/config.mac.toml の brew-cask:cuadriver で入れる
+    - name: cua-driver
+      registry: false
+      transport: stdio
+      command: cua-driver
+      args: ["mcp"]
