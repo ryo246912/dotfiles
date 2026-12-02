@@ -44,6 +44,7 @@ exec threebot up "$@"
 
 ["t3bot:update"]
 description = "Update Threebot to the newest release and restart every sandbox's Threebot"
+raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
