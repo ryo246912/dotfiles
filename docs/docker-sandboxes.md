@@ -1856,8 +1856,11 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 macOS ホストで [Cua Driver の導入と権限付与](computer-use.md#cua-driver)を済ませておきます。`config/sbx/mcp.yml` の `cua-driver` は stdio サーバなので、`sbx mcp` の gateway がホストで `cua-driver mcp` を起動します。Sandbox 内のエージェントはホストの Mac アプリを操作できるため、必要な Sandbox にだけ読み込みます。
 
 1. ホストで `mise run sandbox:mcp-add` を実行し、`cua-driver` を gateway に登録します。
-2. Sandbox の起動時に `sbx-agent claude --static-mcp cua-driver` で読み込みます。起動済みの Sandbox には `mise run sandbox:mcp-load` で足します。
+2. Sandbox の起動時に `sbx-agent claude --static-mcp cua-driver` で読み込みます。起動済みの Sandbox では `mise run sandbox:mcp-load` で読み込みます。このタスクは読み込み済みの MCP を一度すべて外すため、使い続ける MCP も一緒に選び直します。
 3. Sandbox 内のエージェントに「Cua Driver の `list_apps` で起動中のアプリを一覧して」と依頼し、ホストのアプリが返ることを確認します。
+
+> [!WARNING]
+> `cua-driver` を読み込んだ Sandbox のエージェントは、ホストの Cua Driver を通じて Mac のアプリへクリックや入力を送れます。Sandbox の隔離を越えるため、信頼できるエージェントとタスクの Sandbox にだけ読み込んでください。
 
 `cua-driver` が見つからず登録や起動に失敗する場合は、gateway を起動したホストの PATH に Homebrew の `bin` が含まれているか確認します。権限のエラーが出る場合は、ホストで `cua-driver doctor` を実行します。
 

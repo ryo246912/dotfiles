@@ -21,7 +21,7 @@ fi
 
 ssh_config="$HOME/.config/ssh/config"
 if [[ ! -r $ssh_config ]]; then
-    echo "host-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。" >&2
+    echo "host-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。作り直すと workspace 外のデータは消えるため、必要なものを先に保存してください。" >&2
     exit 1
 fi
 

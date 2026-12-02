@@ -23,6 +23,16 @@ claude mcp add --scope user --transport stdio cua-driver -- "$(command -v cua-dr
 codex -c "mcp_servers.cua-driver.command=\"$(command -v cua-driver)\"" -c 'mcp_servers.cua-driver.args=["mcp"]'
 ```
 
+`codex -c` は CLI から起動したセッションだけに効きます。T3 Code・Orca・Conductor など GUI から起動する Codex で使う場合は、起動元が読む Codex の設定に次の TOML を手元で追加し、セッションを開き直します。`command` は `command -v cua-driver` の結果に置き換えます。
+
+```toml
+[mcp_servers.cua-driver]
+command = "/opt/homebrew/bin/cua-driver"
+args = ["mcp"]
+```
+
+この dotfiles では `~/.codex/config.toml` がリポジトリの `codex/config.toml` を指し、`sbx-agent codex` の Sandbox も同じ設定を読みます。Sandbox 内には Cua Driver が無いため、この追加はコミットせず、Sandbox では [gateway 経由の手順](docker-sandboxes.md#cua-driver)を使います。
+
 Cua Spaces で Driver をセットアップ済みの Mac は、そのアプリの **Cua Driver → Test now** で既存の接続を確認できます。設定手順は単体版向けです。 [Cua Driver](https://github.com/trycua/cua/tree/main/libs/cua-driver) · [Cua Spaces の設定](https://cua.ai/docs/cua-driver/guides/cua-spaces)
 
 依頼例
