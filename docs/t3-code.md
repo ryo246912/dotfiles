@@ -384,6 +384,13 @@ sandbox の T3 サーバーは別の userdata を使うため対象外。
   アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
   でソースへ書き戻す。書き戻さずに `apply` すると配置先との競合になり、`--force` を付けない限り上書きしない。
 
+すでにアプリで作った実ファイルがある端末では、初回の `apply` が既存ファイルとの競合で止まる。
+dotfiles 側の内容で置き換えてよいことを確かめてから、対象を絞って `--force` を付ける。
+
+```sh
+mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json ~/.t3/userdata/themes/compact-sidebar.json
+```
+
 `compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
 1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
 CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
