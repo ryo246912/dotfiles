@@ -15,7 +15,7 @@ includes = ["tasks/*.toml"]
 [tools]
 "aqua:awslabs/git-secrets"       = "1.3.0"
 "aqua:azu/dockerfile-pin"        = "1.7.0"
-"aqua:evilmartians/lefthook"     = "2.2.1"
+"aqua:evilmartians/lefthook"     = "2.2.4"
 "aqua:jdx/jactionlint"           = "2.7.0"
 "aqua:mvdan/sh"                  = "3.14.1"
 "aqua:secretlint/secretlint"     = "14.1.0"
