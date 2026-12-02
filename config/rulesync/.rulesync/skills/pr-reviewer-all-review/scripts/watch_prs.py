@@ -26,6 +26,7 @@ def stack_of(repo, number):
     if result.returncode != 0:
         if 'HTTP 404' in result.stderr:
             return None
+        sys.stderr.write(result.stderr)
         raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
     stacks = json.loads(result.stdout or '[]')
     return stacks[0] if stacks else None
@@ -69,6 +70,7 @@ def view(repo, refs):
             if 'Could not resolve to a PullRequest' in result.stderr:
                 print(f'pr-reviewer-all-review: skip {ref} (no such PR in {repo})', file=sys.stderr)
                 continue
+            sys.stderr.write(result.stderr)
             raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
         pr = json.loads(result.stdout)
         if pr['state'] == 'OPEN':
