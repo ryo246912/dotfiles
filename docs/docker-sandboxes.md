@@ -1851,6 +1851,25 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
 
+### ego lite
+
+macOS ホストで [ego lite の初回セットアップ](computer-use.md#ego-lite)を完了し、アプリを起動しておきます。Docker Sandbox では `sbx-ego-browser` が既存の `mac-host` SSH 経由でホストの CLI を実行します。Task Space とログイン状態はホストの ego lite が管理します。ブラウザ操作にはホストのネットワークと選択したプロフィールの権限が使われます。
+
+1. ホスト連携を準備していない場合は、ホストで `mise run sandbox:setup` を実行し、[mac-host の SSH 経路](#ホスト連携mac-host-への-ssh-経路)を確認します。
+2. ホストで `mise run sandbox:build-template` を実行し、更新済みテンプレートから新しい Sandbox を起動します。既存の作業を残す場合は、`sbx-agent claude --name-prefix ego` のように別名で起動します。
+3. Sandbox 内で接続を確認します。
+
+   ```bash
+   sbx-ego-browser skill
+   sbx-ego-browser nodejs <<'JS'
+   console.log('ego-browser ready')
+   JS
+   ```
+
+エージェントには「`sbx-ego-browser skill` の説明を読み、JavaScript は `sbx-ego-browser nodejs` の標準入力で実行して」と依頼します。ファイルで書いた場合は `sbx-ego-browser nodejs < script.js` と渡します。スクリプトはホストで実行されるため、スクリプト内で使うパスやダウンロード先はホスト側のものです。 [ego-browser CLI の構成](https://github.com/citrolabs/ego-lite/wiki/Ego-Browser-CLI-Architecture)
+
+`mac-host` に接続できない場合は、ホストでリモートログインと専用鍵の登録を確認してください。`--no-host-bridge` で起動した Sandbox では、この SSH 経路を使えません。
+
 ### 設定の正本
 
 | 設定                                         | 正本・処理                                          |

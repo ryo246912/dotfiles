@@ -56,7 +56,7 @@ Mac 上で Finder の「ダウンロード」フォルダを開き、Cua Driver 
 
 #### computer use との違い
 
-computer use はエージェントがデスクトップを見て操作する機能の総称で、Cua Driver はそのための実装の一つです。たとえば Anthropic の API の Computer use tool では、ホスト側の実装がスクリーンショット、マウス、キーボードの操作を実行します。Cua Driver では対象のアプリとウィンドウを指定し、対応するボタンや入力欄をアクセシビリティ要素として操作できます。座標が変わっても要素を直接扱え、対応する操作は自分が別アプリを使っている間にバックグラウンドで実行できます。UI 要素が取得できないときは、Cua Driver でも画像や座標で操作できます。 [Cua Driver の仕組み](https://cua.ai/docs/cua-driver/concepts/how-cua-driver-works) · [Anthropic の Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool)
+computer use はエージェントがデスクトップを見て操作する機能の総称で、Cua Driver はそのための実装の一つです。たとえば Anthropic の API の Computer use tool では、ホスト側の実装がスクリーンショット、マウス、キーボードの操作を実行します。Cua Driver では対象のアプリとウィンドウを指定し、対応するボタンや入力欄をアクセシビリティ要素として操作できます。座標が変わっても要素を直接扱え、アプリと入力方式によっては、自分が別アプリを使っている間にバックグラウンドで実行できます。UI 要素が取得できないときは、Cua Driver でも画像や座標で操作できます。 [Cua Driver の仕組み](https://cua.ai/docs/cua-driver/concepts/how-cua-driver-works) · [Anthropic の Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool)
 
 ### ego lite
 
@@ -72,7 +72,7 @@ computer use はエージェントがデスクトップを見て操作する機�
 
 #### 仕事用と個人用のプロフィールを選ぶ
 
-ego lite は複数の Chrome プロフィールを取り込めます。対応バージョンでは、エージェントが `ego.listProfiles()` で候補を取得し、`ego.createTaskSpace(name, profileId)` で仕事用や個人用のプロフィールを指定して作業を始められます。指定を省略すると既定のプロフィールが使われます。同じプロフィールの Task Space は Cookie と HTTP キャッシュを共有するので、ログインを分けるには別々のプロフィールを選びます。 [複数プロフィールの取り込み](https://github.com/citrolabs/ego-lite/issues/196) · [公式 API](https://github.com/citrolabs/ego-lite/wiki/Ego-Native-API-Reference#profiles) · [Cookie の共有範囲](https://github.com/citrolabs/ego-lite/blob/main/skills/ego-browser/references/clearing-state.md)
+ego lite は複数の Chrome プロフィールを取り込めます。対応バージョンでは、エージェントが `ego.listProfiles()` で候補を取得し、`ego.createTaskSpace(name, profileId)` で仕事用や個人用のプロフィールを指定して作業を始められます。省略時はアクティブな通常プロフィールか、最後に使った通常プロフィールが選ばれます。意図したプロフィールを使うには、一覧に出た `id` を明示します。同じプロフィールの Task Space は Cookie と HTTP キャッシュを共有します。別々のプロフィールは通常の Web ログインの使い分けに使えます。ブラウザ全体の CDP 操作も含めて認証情報を分離する必要がある場合は、別のブラウザ環境を使います。 [複数プロフィールの取り込み](https://github.com/citrolabs/ego-lite/issues/196) · [公式 API](https://github.com/citrolabs/ego-lite/wiki/Ego-Native-API-Reference#profiles) · [Cookie の共有範囲](https://github.com/citrolabs/ego-lite/blob/main/skills/ego-browser/references/clearing-state.md) · [CDP のプロフィール境界に関する報告](https://github.com/citrolabs/ego-lite/issues/319)
 
 Chrome 自体は右上のプロフィールアイコンから手動で切り替えられます。Claude in Chrome は拡張機能が接続したプロフィールのログイン状態を使います。Claude Code からタスクごとにプロフィールを指定する手順は、Anthropic の公式ドキュメントでは確認できません。 [Chrome のプロフィール切り替え](https://support.google.com/chrome/answer/2364824?hl=ja) · [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome)
 
@@ -82,10 +82,20 @@ Chrome 自体は右上のプロフィールアイコンから手動で切り替�
 
 ## Claude in Chrome との使い分け
 
-| やりたいこと                                         | 選ぶツール            | 理由                                                                                                                                                     |
-| ---------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 複数の Web タスクを並行で実行する                    | ego lite              | タスクごとの Space にタブを分けて実行できる。Claude Code と Codex の両方から同じ CLI を使える                                                            |
-| 普段の Chrome ですでにログイン済みのサイトを操作する | Claude in Chrome      | 拡張機能が今の Chrome プロフィールを使うので、初回のデータ移行が不要。Claude Code のセッションごとにタブグループを作り、作業中に別のタブへ切り替えられる |
-| Web と Mac アプリをまたいで操作する                  | ego lite + Cua Driver | Web ページを Space に分けつつ、Mac アプリの UI コントロールにもアクセスできる                                                                            |
+今開いているページで短いフォーム入力や調査を頼むなら、普段の Chrome に入れた Claude in Chrome が手軽です。ログイン済みの複数サイトで長めの作業を並行して任せたいときや、開発で使うエージェントを切り替えたいときは、ego lite の Space と CLI が役立ちます。
+
+| 項目             | Claude in Chrome                                                    | ego lite                                                                           |
+| ---------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 形態と準備       | Chrome 拡張。普段の Chrome に追加して使う                           | 独立した Chromium ブラウザ。初回セットアップ後は自分の日常ブラウザとしても使える   |
+| 操作対象         | 開いているページや、Claude がセッション用に作る Chrome タブグループ | エージェント用の Task Space。自分のタブと作業用のタブを分けられる                  |
+| 並行作業         | Claude の実行中も別のタブで作業できる                               | 複数の Task Space で作業を並行実行し、進行中の Space を確認・引き継ぎできる        |
+| 対応エージェント | Claude のサイドパネル、Claude Code、Cowork との公式連携             | Claude Code、Cursor、Codex など。シェル実行ができるエージェントは CLI を利用できる |
+| 操作方式         | Claude がページを読み、クリックや入力などの操作を進める             | Snapshot でページを読み、移動・入力・待機などを JavaScript にまとめて実行できる    |
+| 料金             | Claude の対象有料プランが必要                                       | ブラウザ自体は無料。エージェントやモデルの料金は別                                 |
+| ログイン状態     | 接続した Chrome プロフィールのログイン状態をそのまま使う            | 初回に Chrome の Cookie・拡張機能などを取り込み、その後は ego lite 側で管理する    |
+
+ego lite の一括実行は、操作ごとのモデルとツールの往復を減らし、複雑な手順で実行時間やトークン消費を抑える設計です。公式の性能値はベンダーの測定で、タスクやモデルによって結果は変わります。Mac アプリも操作する場合は、ブラウザ作業に ego lite、アプリ操作に Cua Driver を使えます。 [ego lite 公式 README](https://github.com/citrolabs/ego-lite) · [Anthropic の利用案内](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) · [対象プランと連携](https://support.claude.com/en/articles/12902405-claude-in-chrome-troubleshooting)
+
+Docker Sandbox からは、[ホストの ego lite を使う手順](docker-sandboxes.md#ego-lite)を参照してください。
 
 既存の Docker Sandboxes で Claude in Chrome を使う場合は、[Claude in Chrome の設定](docker-sandboxes.md#claude-in-chrome)を参照してください。 [Anthropic の Chrome 連携ドキュメント](https://code.claude.com/docs/en/chrome)
