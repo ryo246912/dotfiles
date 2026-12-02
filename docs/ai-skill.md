@@ -46,6 +46,44 @@ local（`.claude/settings.local.json`）のどこにでも書けます。plugin 
 
 APM で入れた upstream の skill はフロントマターを書き換えても更新で消えるため、3 は自作の skill（rulesync）でだけ使います。
 
+### rulesync で agent ごとのフロントマターを書く
+
+rulesync の skill（`.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
+（rulesync 43.16.0 で生成して確認）。
+
+```yaml
+---
+name: pr-fix
+description: ...
+targets:
+  - claudecode
+  - codexcli
+claudecode:
+  argument-hint: "[PR番号またはURL] [--watch | -w]"
+codexcli:
+  policy:
+    allow_implicit_invocation: false
+---
+```
+
+| セクション   | 渡せるフィールド                                                                                                                                                                                               | 出力先                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `claudecode` | `argument-hint`・`arguments`・`when_to_use`・`allowed-tools`・`disallowed-tools`・`model`・`effort`・`context`・`agent`・`background`・`shell`・`paths`・`hooks`・`disable-model-invocation`・`user-invocable` | `~/.claude/skills/<name>/SKILL.md` のフロントマター |
+| `codexcli`   | `short-description`（`metadata` へ）、`policy.allow_implicit_invocation`・`interface`（`agents/openai.yaml` へ）                                                                                               | `~/.agents/skills/<name>/`                          |
+
+このリポジトリでの使い方:
+
+- 引数を受け取る skill には `claudecode.argument-hint` を書き、`/` の補完に使い方を出す。`-h` / `--help` は全 skill
+  共通なので書かない。Codex には対応するフィールドが無い
+- Claude Code で自動で呼ばせるかは、フロントマターの `disable-model-invocation` ではなく `skillOverrides` で決める
+  （1 つの設定ファイルで一覧できるようにするため）。`user-invocable-only` にした skill は、Codex でも
+  `codexcli.policy.allow_implicit_invocation: false` にして `$名前` の明示呼び出しだけにそろえる
+- `effort` と `model` は呼び出し元のセッションの設定を上書きするため書かない。`allowed-tools` も書かず、許可は
+  `config/rulesync/.rulesync/permissions.jsonc` にまとめる
+- グローバルの rulesync では Copilot に skill を生成しない（`config/rulesync/rulesync.jsonc` の `targets`）ため、
+  `copilot` セクションは書かない
+
 そのほか、セッション単位で全部止めるなら `--disable-slash-commands`（skill とコマンドを全部無効）や `--bare`
 （skill・plugin・MCP・CLAUDE.md の自動読み込みを止める）があります。
 
