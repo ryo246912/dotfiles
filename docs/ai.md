@@ -793,10 +793,12 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 rulesync の generate はコメントを保持しないため、設定の理由はここに書きます（permissions の生成は
 [docs/rulesync.md](./rulesync.md#hooks-と-permissionsグローバル) を参照）。
 
-| キー                                  | 理由                                                                                                                                                                                      |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/devcontainer/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う |
-| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は devcontainer / sbx sandbox と共有している                                    |
+| キー                                  | 理由                                                                                                                                                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/devcontainer/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う                                  |
+| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は devcontainer / sbx sandbox と共有している                                                                     |
+| `web_search = "live"`                 | 既定の `cached`（OpenAI が事前に取得したインデックスの結果）では、リリース直後の情報や障害報告など鮮度が要る調査で古い結果を返すため。取得したページはプロンプトインジェクションの経路になり得るので、内容は資料として扱う |
+| `[analytics] enabled = false`         | OpenAI への利用統計の送信を止める。`[feedback]`（`/feedback` での送信）は使うときに明示的に送るものなので、既定のままにしている                                                                                            |
 
 設定キーの検証は、一時的な `CODEX_HOME` に `codex/config.toml` をコピーして `codex exec --strict-config` で行います
 （未知のキーがあると起動前にエラーになる）。
