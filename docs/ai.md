@@ -262,7 +262,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
 - `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古い版です。
-  `DISABLE_UPDATES` で `claude update` は使えないため、`mise.toml` のバージョンを上げて更新します。
+  `DISABLE_UPDATES` で `claude update` は使えないため、`config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げて更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -393,8 +393,7 @@ agent panel（プロンプト下の subagent 一覧）の各行は Claude Code �
 `subagentStatusLine` は Claude Code v2.1.323 で廃止され、行に model と effort を足す自作スクリプトは使えなくなりました。
 以前の `claude/subagent-statusline.sh` を配置済みの環境では、参照先の無い symlink が残ります。
 
-- `~/.claude/subagent-statusline.sh`: `--prune` を付けない `mise bootstrap dotfiles apply` は、source を消したファイルの配置先を残します。
-  `mise bootstrap dotfiles apply --prune --dry-run` で削除対象を確認してから `mise bootstrap dotfiles apply --prune` で削除するか、手動で削除してください。
+- `~/.claude/subagent-statusline.sh`: `~/.claude` は `symlink-each` なので、`mise bootstrap dotfiles apply` で参照先の無い symlink が削除されます。
 - `~/.claude-*/subagent-statusline.sh`: `claude-share-config` で追加アカウントに張った共有 symlink は mise の管理外なので、手動で削除してください。
 
 ### cache を長持ちさせるための注意
@@ -626,14 +625,15 @@ commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の
 Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
 `DISABLE_AUTOUPDATER` は自動更新だけを止め、`claude update` / `claude install` による手動更新は止めません。
 `DISABLE_UPDATES` は両方を止めるので、mise が固定したバージョン以外に入れ替わりません。
-更新するときは `mise.toml` のバージョンを上げます。
+更新するときは `config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げます。
 
 参考: [Environment variables](https://code.claude.com/docs/en/env-vars)
 
 ## CodeRabbit hook の起動条件
 
-Claude Code の CodeRabbit レビュー hook は、ハンドラーの `if` で `git push` と `gh pr create` のときだけ起動します。
+Claude Code の CodeRabbit レビュー hook は、ハンドラーの `if` で `git push`・`git -C <path> push`・`gh pr create` に絞って起動します。
 Bash を実行するたびに Python のプロセスを起動しないためです。
+`if` の照合はベストエフォートなので、`$()` を含むコマンドや push を引数に含む一部の git コマンドでも起動しますが、対象外なら hook 側ですぐ終了します。
 設定のソースと注意点は [rulesync — hooks](rulesync.md#hooksconfigrulesyncrulesynchooksjson) を参照してください。
 
 参考: [Hooks reference — How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#how-if-patterns-match-bash-commands)
