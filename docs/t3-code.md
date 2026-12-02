@@ -1089,7 +1089,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   mount は sandbox ごとに別のディレクトリなので、他の sandbox の Bot のデータは見えない。
   未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot/sbx/...'` のようなエラーになる。
 
-  mount は sandbox の作成時にしか付けられないため、この変更の前に作った sandbox や `--no-threebot-bots` で作った sandbox には付いていない（再実行しても設定は変わらず、`--threebot-bots` を明示するとエラーになる）。必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから、作り直す。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。
+  mount は sandbox の作成時にしか付けられません。profile に `threebot_bots: true` が保存されていない sandbox や `--no-threebot-bots` で作った sandbox には付いていないため、必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直します。既に `threebot_bots: true` が保存されている sandbox は再作成不要です。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめます。
   `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
   `t3:reset` で sandbox を削除すると、その sandbox の Threebot のサービスも削除する。データは残る。
 
