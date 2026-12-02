@@ -11,7 +11,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<PR・path・path:行範囲> [--max N] [--no-verify]"
+  argument-hint: "<PR・path・path:行範囲・レビューコメント> [--max N] [--no-verify]"
 ---
 
 ## ヘルプ・引数

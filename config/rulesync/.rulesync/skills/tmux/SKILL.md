@@ -6,7 +6,7 @@ targets:
   - codexcli
   - copilot
 claudecode:
-  argument-hint: "<pane-id>"
+  argument-hint: "[pane-id]"
 ---
 
 # ホスト側 tmux pane の確認

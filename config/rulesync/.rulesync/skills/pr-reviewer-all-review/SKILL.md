@@ -10,7 +10,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<PR番号またはURL> [-s] [-c] [-br] [-nb] [--submit [APPROVE | REQUEST_CHANGES]]"
+  argument-hint: "<PR番号またはURL> [-s | --select] [-c | --crit] [-br | --brief] [-nb | --no-behavior] [--submit [APPROVE | REQUEST_CHANGES]]"
 ---
 
 ## ヘルプ・引数
