@@ -48,7 +48,7 @@ APM で入れた upstream の skill はフロントマターを書き換えて�
 
 ### rulesync で agent ごとのフロントマターを書く
 
-rulesync の skill（`.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+rulesync の skill（全プロジェクト用は `config/rulesync/.rulesync/skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
 agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
 （rulesync 43.16.0 で生成して確認）。
 
