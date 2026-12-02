@@ -41,8 +41,8 @@ PR のレビューコメント（インラインコメント、会話コメン�
 ```bash
 python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch
 python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch --hours 5 --interval 600 --pr 123
-# 2 回目以降は前回出力の until を引き継ぐ
-python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch --until <前回出力の until>
+# 2 回目以降は --hours を前回出力の until に置き換え、--pr・--interval は初回と同じ値を渡す
+python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch --until <前回出力の until> --interval 600 --pr 123
 # 出力された各イベントへの対応が完了してから実行する
 python3 <この skill のディレクトリ>/scripts/watch_feedback.py --ack <イベントの ack トークン>
 ```
@@ -80,6 +80,7 @@ python3 <この skill のディレクトリ>/scripts/watch_feedback.py --ack <�
    修正・検証・push・必要な返信の投稿に失敗した、または報告が不明確なイベントは確定しない。確定しなかったイベントは
    監視間隔の経過後に再通知される。対応中に投稿・編集されたコメントは次回に検出される。イベントが複数あれば PR ごとに処理・確定する。
 5. 再び同じセッションから `python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch --until <前回出力の until>` を実行して待機する。
+   初回に `--pr`・`--interval` を付けた場合は同じ値を付ける。
    監視期限に達するか停止指示があるまで繰り返す。自動レビューで同じ指摘が再投稿されても、既存の対応を確認し、
    不要な修正・push を繰り返さない。
 
