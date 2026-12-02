@@ -426,7 +426,7 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 ```text
 /delegate pr-author-all-review 2001 2002
 /delegate pr-reviewer-all-review 2010 2011 -br
-/delegate @opus pr-reviewer-brief 2020        # 子のモデルを指定する
+/delegate @opus pr-brief 2020        # 子のモデルを指定する
 ```
 
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
@@ -455,7 +455,8 @@ skill を使わずに、チャットで頼んでもよい。たとえば次の�
   子の承認要求は子スレッドに出て、親にも表示される。
 - 子の権限モードは親を超えない。
 - 親で **Stop** を押すと子も止まる。親をアーカイブする前に、子の完了を待つか取り消す。
-- 子は PR を監視（watch）できない。`pr-author-fix --auto` のように CI や再レビューを待ち続ける作業は、親か通常のスレッドで行う。
+- 子は T3 の PR 監視（`watch_pull_request`）を使えない。`pr-author-all-review` や `pr-fix` のように `gh` で CI や再レビューを確認しながら待つ skill は、子でもそのまま動く。
+  T3 の監視で起こしてほしい場合は、親か通常のスレッドで行う。
 
 Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブエージェントでも作業は分けられる。
 ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。

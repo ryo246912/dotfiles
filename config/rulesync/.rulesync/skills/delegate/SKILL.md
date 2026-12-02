@@ -20,7 +20,7 @@ targets:
 ```text
 /delegate pr-author-all-review 2001 2002
 /delegate pr-reviewer-all-review 2010 2011 -br
-/delegate @opus pr-reviewer-brief https://github.com/owner/repo/pull/2020
+/delegate @opus pr-brief https://github.com/owner/repo/pull/2020
 ```
 
 `-h` / `--help` があれば、この節だけを表示して終了する。
@@ -29,7 +29,8 @@ targets:
 
 1. 先頭の `@<名前>` は子のモデル指定として取り出す。
 2. 次の 1 語を skill 名とする。先頭の `/` や `$` は外す。
-3. 残りのうち、PR 番号（数字、`#` 付き数字）と PR の URL を対象 PR とし、重複を除く。それ以外はすべて skill のオプションとして、書かれた順のまま各子に渡す。この skill はオプションを解釈・追加・削除しない。
+3. skill 名の直後から続く PR 番号（数字、`#` 付き数字）と PR の URL を対象 PR とし、重複を除く。
+4. PR 以外の語が最初に現れた位置から後ろは、数字や URL も含めてすべて skill のオプションとし、書かれた順のまま各子に渡す（`--max 3` の `3` を PR と扱わないため）。この skill はオプションを解釈・追加・削除しない。
 
 次の場合は委譲を始めず、理由とこの節の使い方を示して終了する。
 
