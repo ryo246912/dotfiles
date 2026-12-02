@@ -312,8 +312,6 @@
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "remoteControlAtStartup": true,
-  "git": {
-    "includeCoAuthor": false
-  },
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "language": "japanese"
 }
