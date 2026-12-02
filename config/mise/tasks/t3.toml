@@ -50,7 +50,7 @@ run = '''
 set -euo pipefail
 threebot update "$@"
 for arg in "$@"; do
-  case "$arg" in --check) exit 0 ;; esac
+  case "$arg" in --check | --check=true | -h | --help) exit 0 ;; esac
 done
 # threebot update が再起動するのは既定の ~/.threebot のサービスだけ。
 if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
