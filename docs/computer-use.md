@@ -4,15 +4,13 @@ Cua Driver は Mac のネイティブアプリを操作し、ego lite はブラ�
 
 ## 導入
 
-dotfiles のチェックアウトで次を実行します。Cua Driver の CLI が見つからない場合は、mise で [Homebrew の `cuadriver` cask](https://formulae.brew.sh/cask/cuadriver) を適用します。ego lite の CLI がまだ使えない場合は、インストール済みのアプリか公式ダウンロードページを開きます。
+### Cua Driver
+
+Mac で [Homebrew の `cuadriver` cask](https://formulae.brew.sh/cask/cuadriver) を適用します。
 
 ```bash
-mise bootstrap dotfiles diff
-mise bootstrap dotfiles apply
-mise run bootstrap:mac-computer-use
+mise bootstrap packages apply brew-cask:cuadriver
 ```
-
-### Cua Driver
 
 1. ローカルの Mac で `cua-driver permissions grant` を実行します。システム設定の「プライバシーとセキュリティ」で **CuaDriver** に「アクセシビリティ」と「画面とシステムオーディオ録音」を許可します。
 2. `cua-driver doctor` で状態を確認し、`cua-driver call list_apps '{}'` でアプリ一覧を取得します。
@@ -60,7 +58,7 @@ computer use はエージェントがデスクトップを見て操作する機�
 
 ### ego lite
 
-1. 公式ページから ego lite をインストールして起動します。初回画面で、必要なら Chrome のデータを取り込みます。ログイン状態の取り込みは初回の移行で、以降の更新はそれぞれのブラウザで管理されます。移行後に再ログインが必要なサイトもあります。
+1. [公式ダウンロードページ](https://lite.ego.app/)から ego lite をインストールして起動します。初回画面で、必要なら Chrome のデータを取り込みます。ログイン状態の取り込みは初回の移行で、以降の更新はそれぞれのブラウザで管理されます。移行後に再ログインが必要なサイトもあります。
 2. 初回セットアップを終えたら、エージェントと同じ環境で `command -v ego-browser` と `ego-browser skill` を実行します。CLI が見つからない場合は、起動元の PATH に `~/.local/bin` が含まれているか確認します。
 3. Claude Code でスキルが表示されれば `/ego-browser`、Codex ではスキル一覧から `ego-browser` を選びます。スキル一覧に出ない場合も、シェルが使えるセッションでは `ego-browser skill` の出力に従うよう依頼できます。
 
