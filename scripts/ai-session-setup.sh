@@ -17,6 +17,10 @@ if ! command -v mise >/dev/null 2>&1; then
 		if (match($0, /soft[[:space:]]*=[[:space:]]*"[^"]+"/)) { v = substr($0, RSTART, RLENGTH); sub(/^[^"]*"/, "", v); sub(/"$/, "", v); print v }
 		exit
 	}' mise.toml)"
+	if [ -z "$MISE_VERSION" ]; then
+		echo "error: mise.toml から min_version.soft を取得できません" >&2
+		exit 1
+	fi
 	curl -fsSL https://mise.run | MISE_VERSION="$MISE_VERSION" MISE_INSTALL_FROM_GITHUB=1 sh
 fi
 
