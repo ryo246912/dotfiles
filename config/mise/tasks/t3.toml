@@ -29,8 +29,12 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 # --t3-url を指定した場合は sandbox 用の設定を使わず、既定の ~/.threebot で起動する。
+# --sbx は t3-sandbox の引数なので、sandbox が未登録でも上流の threebot には渡さない。
 for arg in "$@"; do
-  case "$arg" in --t3-url | --t3-url=*) exec threebot up "$@" ;; esac
+  case "$arg" in
+    --t3-url | --t3-url=*) exec threebot up "$@" ;;
+    --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot up "$@" ;;
+  esac
 done
 if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
   exec "$HOME/.local/bin/t3-sandbox" threebot up "$@"
@@ -59,6 +63,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+for arg in "$@"; do
+  case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot service "$@" ;; esac
+done
 if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
   exec "$HOME/.local/bin/t3-sandbox" threebot service "$@"
 fi
@@ -71,6 +78,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+for arg in "$@"; do
+  case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@" ;; esac
+done
 if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
   exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@"
 fi

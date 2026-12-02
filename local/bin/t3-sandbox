@@ -509,7 +509,7 @@ def registered_profiles():
     return profiles
 
 
-def choose_threebot_profiles(account, select_all=False):
+def choose_threebot_profiles(account, select_all=False, fallback=""):
     profiles = registered_profiles()
     if not profiles:
         raise ValueError("登録済みの sandbox がありません。先に mise run t3:setup を実行してください")
@@ -522,7 +522,7 @@ def choose_threebot_profiles(account, select_all=False):
             raise ValueError(f"{account} の共有 sandbox は未登録です。先に mise run t3:setup を実行してください")
         return matches
     if not sys.stdin.isatty():
-        raise ValueError("対話ターミナルで実行するか --sbx を指定してください")
+        raise ValueError("対話ターミナルで実行するか --sbx を指定してください" + fallback)
     require("fzf")
     account_width = max(len(profile["account"]) for profile in profiles)
     name_width = max(len(profile["name"]) for profile in profiles)
@@ -993,7 +993,8 @@ def main():
         return
     if args.action == "threebot":
         if args.operation == "up":
-            threebot_up(choose_threebot_profiles(args.sbx)[0], args.tailscale)
+            fallback = "。sandbox を使わないなら mise run t3bot:up -- --t3-url <T3 の URL> で直接指定する"
+            threebot_up(choose_threebot_profiles(args.sbx, fallback=fallback)[0], args.tailscale)
         elif args.operation == "service":
             args.service_action = args.service_action or choose_threebot_service_action()
             listing = args.service_action == "status" and not args.sbx
