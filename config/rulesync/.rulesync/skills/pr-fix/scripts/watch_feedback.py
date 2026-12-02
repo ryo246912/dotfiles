@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -86,9 +87,11 @@ def main():
     args = parser.parse_args()
     if args.interval < 30:
         parser.error('--interval must be at least 30 seconds')
-    if args.hours <= 0:
-        parser.error('--hours must be positive')
-    until = args.until or time.time() + args.hours * 3600
+    if not (math.isfinite(args.hours) and args.hours > 0):
+        parser.error('--hours must be a positive number')
+    if args.until is not None and not math.isfinite(args.until):
+        parser.error('--until must be a finite number')
+    until = args.until if args.until is not None else time.time() + args.hours * 3600
     repo = json.loads(run('gh', 'repo', 'view', '--json', 'nameWithOwner,url'))
     login = run('gh', 'api', 'user', '--jq', '.login')
     identity = hashlib.sha256(f'{repo["url"]}:{login}'.encode()).hexdigest()
