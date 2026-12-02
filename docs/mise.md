@@ -109,7 +109,7 @@ mise 2026.11.8 で macOS の設定テーブルは `[bootstrap.macos.*]` から
 `[bootstrap.settings.macos.keyboard]` / `[bootstrap.settings.macos.trackpad]` は
 主要な設定を分かりやすいキー名で書ける friendly section。
 それ以外は `[bootstrap.settings.macos.defaults]` にドメイン単位の raw key-value を書く
-（値の TOML 型がそのまま `defaults write` の型 `-bool`/`-int`/`-float`/`-string` に対応）。
+（値の TOML 型がそのまま `defaults write` の型に対応し、array / table も再帰的に変換される）。
 
 ```toml
 [bootstrap.settings.macos.finder]
@@ -150,7 +150,8 @@ value = 10
 
 **制約**（このリポジトリで実際に踏んだもの）:
 
-- 値は bool/int/float/string のみ。array/dict（キーボードショートカットの割り当てなど）は非対応。
+- array / table の値は設定全体を置き換える（要素単位でマージしない）。辞書の 1 キーだけを変えるときは、
+  `[[bootstrap.settings.macos.defaults_entries]]` の `path` で辞書内のキーを指定する。
 - `[bootstrap.macos.launchd.agents]` は実行ファイル起動用の LaunchAgent 定義で、
   `.app` バンドルを「ログイン項目」として登録するものではない（システム設定の「ログイン項目」一覧にも出てこない）。
   mise 2026.10.9 で `[bootstrap.settings.macos.login_items]` が追加されたが、
