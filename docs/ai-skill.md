@@ -74,13 +74,15 @@ codexcli:
 
 このリポジトリでの使い方:
 
-- 引数を受け取る skill には `claudecode.argument-hint` を書き、`/` の補完に使い方を出す。`-h` / `--help` は全 skill
-  共通なので書かない。Codex には対応するフィールドが無い
+- 引数を受け取る skill には `claudecode.argument-hint` を書き、`/` の補完に使い方を出す。値は本文の使い方と
+  同じ引数・オプション（短い名前と長い名前の両方）にし、省略できる引数は `[]` で囲む。`-h` / `--help` は対応する
+  skill の本文だけに書き、補完の欄を短く保つ。Codex には対応するフィールドが無い
 - Claude Code で自動で呼ばせるかは、フロントマターの `disable-model-invocation` ではなく `skillOverrides` で決める
   （1 つの設定ファイルで一覧できるようにするため）。`user-invocable-only` にした skill は、Codex でも
   `codexcli.policy.allow_implicit_invocation: false` にして `$名前` の明示呼び出しだけにそろえる
-- `effort` と `model` は呼び出し元のセッションの設定を上書きするため書かない。`allowed-tools` も書かず、許可は
-  `config/rulesync/.rulesync/permissions.jsonc` にまとめる
+- `effort` と `model` は呼び出し元のセッションの設定を上書きするため書かない。`allowed-tools` も書かず、
+  許可確認はセッションの permission mode に任せる（`config/rulesync/.rulesync/permissions.jsonc` にまとめているのは
+  主に共通の deny で、skill ごとの許可の代わりにはならない）
 - グローバルの rulesync では Copilot に skill を生成しない（`config/rulesync/rulesync.jsonc` の `targets`）ため、
   `copilot` セクションは書かない
 
