@@ -1123,9 +1123,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   esac
   sbx stop <sandbox 名>
   data="${XDG_DATA_HOME:-$HOME/.local/share}"
-  # Vault の鍵や token を含むので、アーカイブを本人だけが読める 0600 で作る
-  (umask 077; tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C / \
+  # Vault の鍵や token を含むので、本人だけが読める 0600 にする。umask は既存のファイルに効かないため chmod も行う
+  archive=~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz
+  (umask 077; tar -czf "$archive" -C / \
     "${HOME#/}/.threebot/sbx/<sandbox 名>" "${data#/}/t3-sandbox/<sandbox 名>/t3")
+  chmod 600 "$archive"
   case "$(uname)" in
     Darwin) launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist ;;
     Linux) systemctl --user start local.t3-sandbox.<sandbox 名> ;;
