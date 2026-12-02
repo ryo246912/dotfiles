@@ -220,7 +220,7 @@
             "timeout": 600
           },
           {
-            "if": "Bash(git * push*)",
+            "if": "Bash(git -* push*)",
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600

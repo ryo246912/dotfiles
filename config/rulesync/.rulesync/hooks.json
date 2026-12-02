@@ -45,7 +45,7 @@
         },
         {
           "matcher": "Bash",
-          "if": "Bash(git * push*)",
+          "if": "Bash(git -* push*)",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
         },

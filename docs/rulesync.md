@@ -153,11 +153,13 @@ sandbox 内のフックは template に COPY されます。古いフックが H
 2回目以降は前回レビューした HEAD からの差分だけを `--base-commit` でレビューします。
 前回の HEAD が祖先でない（rebase / force push）ときは全体をレビューします。
 変更量・経過時間によるレビューの間引きは行いません。正常にレビュー済みの同一コミットのみ再実行を省略します。
-Claude Code ではハンドラーごとの `if`（`Bash(git push *)`・`Bash(git * push*)`・`Bash(gh pr create *)`）で
+Claude Code ではハンドラーごとの `if`（`Bash(git push *)`・`Bash(git -* push*)`・`Bash(gh pr create *)`）で
 push と PR 作成のときだけ hook のプロセスを起動します。
 `if` は複合コマンドのサブコマンドごとに照合されるので、commit と push の連結も従来どおり hook で止まります。
 `$()` や `$VAR` を含むコマンドは `if` で判定できないため、常に hook が起動します。
-`git * push*` は `git commit -m "push"` のような無関係なコマンドにも一致しますが、hook 側の判定で何もせず終了します。
+`git -* push*` は `git -C <path> push` などグローバルオプション付きの push を拾うためのものです。
+`git push *` と同時に一致して同じ hook が二重に起動しないよう、`git -` で始まるコマンドだけを対象にしています。
+`git -C <path> commit -m "fix push"` のような無関係なコマンドにも一致しますが、hook 側の判定で何もせず終了します。
 Codex CLI と Copilot CLI には `if` が無いため、従来どおり Bash の実行ごとに hook が起動します。
 Copilot CLI は `bash` matcher を使用し、結果を stdout の deny JSON で agent に返します。
 Claude / Codex は stderr と終了コード 2 で止めます。
