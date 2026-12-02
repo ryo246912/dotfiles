@@ -602,6 +602,24 @@ Codex CLI・Copilot CLI には登録していません。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
 
+## 応答言語と commit の attribution
+
+`claude/settings.json` の `language: "japanese"` で、応答とセッションタイトルを日本語にしています。
+共通ルール（`COMMON.md`）の「日本語で回答」を、rule を読み込む前の応答やセッションタイトルにも効かせるためです。
+
+commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の既定のままです。
+以前あった `git.includeCoAuthor` は Claude Code に存在しないキーで、効いていなかったので削除しました。
+消したい場合は `attribution` を使います（`includeCoAuthoredBy` は v2.0.62 から非推奨）。
+
+```json
+{
+  "attribution": false
+}
+```
+
+参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
+[Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
+
 ## スキル
 
 スキルのコンテキスト管理、配布、各スキルの使い方は [AIスキル](ai-skill.md) にまとめています。
