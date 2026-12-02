@@ -367,6 +367,41 @@ PC の hosts で遮断している場合は、sandbox 内からの通信にも�
 [接続時のハッシュ](https://github.com/pingdotgg/t3code/blob/84a0c051/packages/client-runtime/src/authorization/remote.ts#L45-L62) ·
 [サーバー側の無効化](https://github.com/pingdotgg/t3code/blob/84a0c051/apps/server/src/telemetry/AnalyticsService.ts#L130-L145)
 
+### テーマとキーバインドを dotfiles で配る
+
+`mise.toml` の `[dotfiles]` で、`~/.t3/userdata` に次の 2 ファイルを配る。
+sandbox の T3 サーバーは別の userdata を使うため対象外。
+
+| 配置先                                       | ソース                                    | mode    |
+| -------------------------------------------- | ----------------------------------------- | ------- |
+| `~/.t3/userdata/keybindings.json`            | `t3/userdata/keybindings.json`            | symlink |
+| `~/.t3/userdata/themes/compact-sidebar.json` | `t3/userdata/themes/compact-sidebar.json` | copy    |
+
+- キーバインドは symlink。T3 は保存時にリンク先の実体を同じディレクトリの一時ファイルから置き換えるため、
+  アプリで変えた内容がそのまま dotfiles の作業ツリーに入る。dotfiles 側を直接編集した場合は、T3 は
+  `~/.t3/userdata` の変更しか監視しないため、反映されなければ T3 を再起動する。
+- テーマは copy。T3 はテーマファイルを `O_NOFOLLOW` で開くため、symlink は読み込まれない。
+  アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
+  でソースへ書き戻す。copy の配置先は既存ファイルと内容が違っても `--force` なしで上書きされるため、
+  書き戻さずに `apply` するとアプリでの変更が消える。`apply` の前に `mise bootstrap dotfiles diff` で差分を確かめる。
+  lefthook の `post-checkout`（ブランチ切り替え・worktree 作成）と `post-merge`（`git pull`）も自動で `apply` するため、
+  これらの git 操作の前にも `add` で書き戻す（`AI_AGENT` を設定した環境では自動の `apply` は skip される）。
+  `config/mise/config.toml` で track しているため、手動の `apply` は上書き直前の内容を history に残し、
+  消えたときは `mise bootstrap dotfiles rollback ~/.t3/userdata/themes/compact-sidebar.json` で戻せる。
+  自動の `apply` は `MISE_HISTORY_ENABLED=0` で checkpoint を作らないので、戻せるのは常駐の history-watch が
+  アプリでの変更を保存していた場合だけになる。
+
+すでにアプリで `keybindings.json` を作った端末では、初回の `apply` が既存ファイルとの競合で止まる。
+dotfiles 側の内容で置き換えてよいことを確かめてから、対象を絞って `--force` を付ける。
+
+```sh
+mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json
+```
+
+`compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
+1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
+CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。

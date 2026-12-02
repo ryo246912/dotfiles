@@ -62,11 +62,12 @@ post-merge:
       # post-dotfiles フックは pull で上がった [tools] のバージョンも mise install する
       # （導入済みなら数秒で終わる）。
       run: MISE_HISTORY_ENABLED=0 mise bootstrap dotfiles apply --yes
-      # symlink-each へ変えた・新しく登録したエントリ（`~/.config`・`~/.local`・`~/.aws`）は、
+      # symlink-each へ変えた・新しく登録したエントリ（`~/.config`・`~/.local`・`~/.aws`・
+      # `~/.t3/userdata/keybindings.json`）は、
       # copy 時代や chezmoi 時代の実ファイルが残っている間だけ conflict で落ちる。force は
       # 自動では付けない（全エントリのライブ編集を巻き込むため）。移行は target を絞って
       # 1回だけ手動で流す（docs/setup.md の手順と同じコマンド）。
-      fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
+      fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
     - &lefthook-install
       name: lefthook-install
       run: |

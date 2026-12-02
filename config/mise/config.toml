@@ -258,13 +258,14 @@ value  = 10
 # checkpoint が重くなるおそれがある。narrow に保つため、個別ファイルで列挙できる
 # ものだけを対象にしている。
 [dotfiles]
-"~/.apm/apm.lock.yaml"               = { mode = "track" }
-"~/.apm/apm.yml"                     = { mode = "track" }
-"~/.claude/settings.json"            = { mode = "track" }
-"~/.codex/config.toml"               = { mode = "track" }
-"~/.codex/hooks.json"                = { mode = "track" }
-"~/.config/alacritty/alacritty.toml" = { mode = "track" }
-"~/.config/ghostty/config"           = { mode = "track" }
-"~/.config/git/config"               = { mode = "track" }
-"~/.config/rio/config.toml"          = { mode = "track" }
-"~/.zshenv"                          = { mode = "track" }
+"~/.apm/apm.lock.yaml"                       = { mode = "track" }
+"~/.apm/apm.yml"                             = { mode = "track" }
+"~/.claude/settings.json"                    = { mode = "track" }
+"~/.codex/config.toml"                       = { mode = "track" }
+"~/.codex/hooks.json"                        = { mode = "track" }
+"~/.config/alacritty/alacritty.toml"         = { mode = "track" }
+"~/.config/ghostty/config"                   = { mode = "track" }
+"~/.config/git/config"                       = { mode = "track" }
+"~/.config/rio/config.toml"                  = { mode = "track" }
+"~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }
+"~/.zshenv"                                  = { mode = "track" }
