@@ -382,13 +382,14 @@ sandbox の T3 サーバーは別の userdata を使うため対象外。
   `~/.t3/userdata` の変更しか監視しないため、反映されなければ T3 を再起動する。
 - テーマは copy。T3 はテーマファイルを `O_NOFOLLOW` で開くため、symlink は読み込まれない。
   アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
-  でソースへ書き戻す。書き戻さずに `apply` すると配置先との競合になり、`--force` を付けない限り上書きしない。
+  でソースへ書き戻す。copy の配置先は既存ファイルと内容が違っても `--force` なしで上書きされるため、
+  書き戻さずに `apply` するとアプリでの変更が消える。`apply` の前に `mise bootstrap dotfiles diff` で差分を確かめる。
 
-すでにアプリで作った実ファイルがある端末では、初回の `apply` が既存ファイルとの競合で止まる。
+すでにアプリで `keybindings.json` を作った端末では、初回の `apply` が既存ファイルとの競合で止まる。
 dotfiles 側の内容で置き換えてよいことを確かめてから、対象を絞って `--force` を付ける。
 
 ```sh
-mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json ~/.t3/userdata/themes/compact-sidebar.json
+mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json
 ```
 
 `compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
