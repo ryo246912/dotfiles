@@ -198,9 +198,6 @@ includes = ["tasks/*.toml"]
 [history]
 exclude = ["~/.config/agent-lessons/targets.*.yml"]
 
-[settings.pipx]
-uvx = true
-
 [hooks]
 postinstall = """
 command -v lefthook >/dev/null 2>&1 || exit 0

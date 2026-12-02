@@ -47,9 +47,6 @@ experimental    = true
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
 "pipx:desloppify"                                           = { version = "1.0", extras = "full" }
 
-[settings.pipx]
-uvx = true
-
 [task_config]
 dir      = "{{cwd}}"
 includes = ["/mise/tasks/*.toml"]
