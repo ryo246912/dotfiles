@@ -5,6 +5,8 @@ targets:
   - claudecode
   - codexcli
   - copilot
+claudecode:
+  argument-hint: "[PR番号またはURL] [--watch | -w]"
 ---
 
 ## ヘルプ・引数

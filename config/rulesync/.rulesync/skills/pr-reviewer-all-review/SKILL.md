@@ -9,6 +9,8 @@ description: >-
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号またはURL> [-s] [-c] [-br] [-nb] [--submit [APPROVE | REQUEST_CHANGES]]"
 ---
 
 ## ヘルプ・引数

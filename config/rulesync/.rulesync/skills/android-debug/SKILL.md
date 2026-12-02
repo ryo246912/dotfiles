@@ -4,6 +4,8 @@ description: USB で Mac に繋いだ Android 実機に、ローカルの dev se
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<URL> [port...]"
 ---
 
 # Android 実機での Web デバッグ

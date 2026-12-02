@@ -4,6 +4,8 @@ description: PRのURLまたは番号から変更内容を読み、起動済み�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号またはURL>"
 ---
 
 # PRの動作確認

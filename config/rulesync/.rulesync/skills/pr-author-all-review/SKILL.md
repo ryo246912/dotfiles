@@ -4,6 +4,8 @@ description: PR 作者向けの既存レビュースキルを順に実行する�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[PR番号またはURL] [-s | --select]"
 ---
 
 # PR 作者のレビューをまとめて実行する

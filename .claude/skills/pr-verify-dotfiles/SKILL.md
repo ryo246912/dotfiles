@@ -5,6 +5,7 @@ description: >-
   して、変更内容の動作確認を行い、不具合や不備があれば PR のブランチで修正・commit・push・PR へのコメントまで行い、結果を plan/ 配下の
   HTML に出力する。「#1234 を動作確認して」「この PR を detach で checkout して確認して」など、dotfiles の PR
   の動作確認を頼まれたときに使う。
+argument-hint: <PR番号またはURL>
 ---
 # dotfiles の PR 動作確認
 

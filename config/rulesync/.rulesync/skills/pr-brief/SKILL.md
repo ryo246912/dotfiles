@@ -14,6 +14,8 @@ description: >-
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR・stack・チケット> [-be | --behavior] [--no-code-structure-review] | --watch"
 ---
 
 ## ヘルプ・引数
