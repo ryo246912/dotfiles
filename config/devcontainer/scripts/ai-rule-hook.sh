@@ -351,8 +351,8 @@ run_codex_analysis() {
 	local output_path="$2"
 	local stderr_path="$3"
 
-	# -a は codex exec のオプションではなく、exec の後ろに置くと引数エラーで解析が走らない
-	codex -a never exec \
+	# -a never は付けない。exec の後ろでは引数エラーになり、root に置いても exec には引き継がれず、exec は既定で承認を求めない
+	codex exec \
 		-C "${CWD_PATH:-$PWD}" \
 		--skip-git-repo-check \
 		-s read-only \
