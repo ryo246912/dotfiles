@@ -963,7 +963,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 
 前提は「Tailscale で接続する場合」と同じ（Mac とスマホを同じ tailnet にログインし、MagicDNS と HTTPS Certificates を有効にし、Mac の Tailscale を接続しておく）。
 
-1. Mac で `mise run t3bot:tailscale` を実行し、fzf で sbx を選ぶ（`-- on --sbx oauth` でも指定できる）。Threebot は `PORT + 1`（`oauth` なら 3701）に tailnet 用の listener を開き、`tailscale serve --bg --https=<ポート>` で 443・8443・8444・8445・9443 のうち空いている最初のポートに出す。
+1. Mac で `mise run t3bot:tailscale` を実行し、fzf で sbx を選ぶ（`-- on --sbx oauth` でも指定できる）。Threebot は `PORT + 1`（`oauth` なら 3601）に tailnet 用の listener を開き、`tailscale serve --bg --https=<ポート>` で 443・8443・8444・8445・9443 のうち空いている最初のポートに出す。
    `Threebot on your tailnet: https://<MagicDNS名>:<ポート> (only <ログイン名>)` と表示し、サービスを再起動する。
 2. スマホの Tailscale の VPN をオンにし、表示された URL をブラウザーで開く。入れるのは、Mac と同じ Tailscale ユーザーでログインした端末だけ。
 3. ホーム画面に追加すると、アプリ（PWA）として使える。通知も HTTPS が前提なので、この経路で受け取れる。
