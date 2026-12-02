@@ -696,8 +696,9 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
   - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
     独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
     `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
-- Renovate は `min_version = { soft = "..."` の部分だけを書き換える。`soft` と `hard` が同じ値のとき
-  一致範囲に `hard` があると両方置換されるため、`soft` を先に書く。
+- Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
+  `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
+  広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
 
 ## 設定の書き方
 
