@@ -1134,6 +1134,11 @@ zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。
+- repo 直下の `mise.lock` は `mise run lint:mise-lock`（`mise lock --check`）で `mise.toml` と
+  ずれていないかを確かめる。`lint:all` と pre-push（`mise.toml`・`mise.lock`・`.mise/locks/` を
+  変えたときだけ）で走る。offline・read-only で、`mise install --locked` が拒否する状態
+  （lock に無い version、URL/checksum の欠けた platform entry、壊れた依存グラフ）を検出する。
+  ずれていたら `mise lock` で更新する。global の `~/.config/mise/mise.lock` は repo 管理外なので対象外。
 
 ## mise にない機能: chezmoi `modify_`（既存内容への部分マージ）
 
