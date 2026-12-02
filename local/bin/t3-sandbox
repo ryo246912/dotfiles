@@ -30,7 +30,8 @@ ACCOUNT_PORTS = {
 # Match the account prefixes in the CCManager presets.
 REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "oauth": "oauth"}
 # Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
-THREEBOT_PORT_BASE = 3700
+# Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
+THREEBOT_PORT_BASE = 3600
 CODEX_NETWORK = "auth.openai.com:443,chatgpt.com:443,api.openai.com:443"
 T3_CONNECT_NETWORK =",".join((
     "clerk.t3.codes:443", "relay.t3.codes:443", "app.t3.codes:443",

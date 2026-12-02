@@ -914,7 +914,7 @@ Bot の頭脳（エージェント）は T3 サーバーが動かすので、こ
 ホスト（Mac）
   ├─ T3 Code アプリ ───────────────┐
   ├─ ホストのブラウザ               │
-  │     └─ http://127.0.0.1:3700    │  sbx ごとのポート（oauth の例）
+  │     └─ http://127.0.0.1:3600    │  sbx ごとのポート（oauth の例）
   ├─ Threebot gateway（sbx ごとの launchd / systemd の常駐サービス）
   │     ├─ ~/.threebot/sbx/<sandbox 名>/（設定・Bot のフォルダ・メモリ・Vault）
   │     └─ 127.0.0.1:3800 ──────────┤  公開ポート（oauth の例）
@@ -950,7 +950,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 1. T3 Code を起動し、プロバイダーにサインインしておく。
 2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の **Bot のデータの mount** を済ませる。
 3. `mise run t3bot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。共有 sandbox なら `mise run t3bot:up -- --sbx oauth` のように指定してもよい。
-   選んだ sbx 専用の Threebot（データ・ポート・サービスを sbx ごとに分ける）を設定し、トークンが無ければその sbx の T3 で発行して、バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動する。表示されたアドレス（`oauth` なら <http://127.0.0.1:3700>）を開く。
+   選んだ sbx 専用の Threebot（データ・ポート・サービスを sbx ごとに分ける）を設定し、トークンが無ければその sbx の T3 で発行して、バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動する。表示されたアドレス（`oauth` なら <http://127.0.0.1:3600>）を開く。
    別の sbx でも `t3bot:up` を実行すると、その sbx 用の Threebot が別のポートで並んで動く。ポートの決め方は下の「この構成での注意」を参照。
    sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`、データは `~/.threebot`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
 4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
@@ -1061,11 +1061,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   | 項目               | 値                                                                                          |
   | ------------------ | ------------------------------------------------------------------------------------------- |
   | データ             | `~/.threebot/sbx/<sandbox 名>`（`THREEBOT_HOME`。`.env`・`t3-token`・`bots/`・Vault・ログ） |
-  | ポート             | `3700 + 2 ×（sbx の公開ポート − 3800）`。tailnet 用に次の番号も使う                         |
+  | ポート             | `3600 + 2 ×（sbx の公開ポート − 3800）`。tailnet 用に次の番号も使う                         |
   | サービス           | macOS は `local.t3-sandbox.threebot.<sandbox 名>`（launchd）、Linux は同名の systemd unit   |
   | 接続先（`T3_URL`） | その sbx の公開ポート（`http://127.0.0.1:<公開ポート>`）                                    |
 
-  例: `oauth`（`3800`）は `3700`、`account1`（`3810`）は `3720`、`work3`（`3839`）は `3778`。ポートは `3700–3779` に収まり、既定の `3780` とも重ならない。
+  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`。ポートは `3600–3679` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
   上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
   `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
   `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。
