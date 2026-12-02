@@ -2,6 +2,10 @@ approval_policy             = "on-request"
 approvals_reviewer          = "user"
 check_for_update_on_startup = false
 default_permissions         = "rulesync"
+web_search                  = "live"
+
+[analytics]
+enabled = false
 
 [history]
 max_bytes = 104857600
