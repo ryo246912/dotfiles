@@ -4,6 +4,9 @@ description: agent-lessons に貯めた教訓（自分が受けた・自分が�
 targets:
   - claudecode
   - codexcli
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 ---
 
 # 教訓を見直す（月次）

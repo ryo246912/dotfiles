@@ -9,6 +9,8 @@ description: >-
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号またはURL> [--submit]"
 ---
 
 # pr-crit — crit の UI で PR をレビューし、draft を作るか公開する

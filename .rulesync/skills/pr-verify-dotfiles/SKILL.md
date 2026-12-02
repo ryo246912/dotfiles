@@ -4,6 +4,8 @@ description: dotfiles リポジトリの PR を番号か URL で受け取り、P
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号またはURL>"
 ---
 
 # dotfiles の PR 動作確認

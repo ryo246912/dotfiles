@@ -4,6 +4,11 @@ description: agent-lessons の targets に並べたリポジトリから、前�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[redo YYYY-MM-DD] [--loop]"
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 ---
 
 ## ヘルプ・引数

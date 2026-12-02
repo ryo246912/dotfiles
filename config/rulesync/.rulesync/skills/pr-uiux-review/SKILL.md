@@ -4,6 +4,8 @@ description: PR、作業ブランチ、ローカル差分のWeb UI/UXを目的�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[PR番号・URL・ブランチ]"
 ---
 
 # PRのUI/UXレビュー
