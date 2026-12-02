@@ -48,7 +48,7 @@ computer use はエージェントがデスクトップを見て操作する機�
 1. [公式ダウンロードページ](https://lite.ego.app/)から ego lite をインストールして起動します。初回画面で、必要なら Chrome のデータを取り込みます。ログイン状態の取り込みは初回の移行で、以降の更新はそれぞれのブラウザで管理されます。移行後に再ログインが必要なサイトもあります。
 2. 初回セットアップを終えたら、エージェントと同じ環境で `command -v ego-browser` と `ego-browser skill` を実行します。CLI が見つからない場合は、起動元の PATH に `~/.local/bin` が含まれているか確認します。
 3. Claude Code でスキルが表示されれば `/ego-browser`、Codex ではスキル一覧から `ego-browser` を選びます。スキル一覧に出ない場合も、シェルが使えるセッションでは `ego-browser skill` の出力に従うよう依頼できます。
-4. Docker Sandbox のエージェントからは、`sbx-ego-browser` がホストの `ego-browser` を SSH 経由で実行します。手順は [Docker Sandbox から ego lite を使う](docker-sandboxes.md#ego-lite)を参照してください。
+4. Docker Sandbox のエージェントからは、`host-ego-browser` がホストの `ego-browser` を SSH 経由で実行します。手順は [Docker Sandbox から ego lite を使う](docker-sandboxes.md#ego-lite)を参照してください。
 
 依頼例
 

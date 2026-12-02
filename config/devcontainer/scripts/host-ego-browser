@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage() {
-    printf '%s\n' 'Usage: sbx-ego-browser skill | sbx-ego-browser nodejs < script.js'
+    printf '%s\n' 'Usage: host-ego-browser skill | host-ego-browser nodejs < script.js'
 }
 
 if [[ ${1-} == --help || ${1-} == -h ]]; then
@@ -21,7 +21,7 @@ fi
 
 ssh_config="$HOME/.config/ssh/config"
 if [[ ! -r $ssh_config ]]; then
-    echo "sbx-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。" >&2
+    echo "host-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。" >&2
     exit 1
 fi
 
@@ -29,7 +29,7 @@ fi
 # 非対話 SSH でも初回セットアップで作られた CLI を見つける。
 remote_command='export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 command -v ego-browser >/dev/null 2>&1 || {
-    echo "sbx-ego-browser: Mac で ego lite の初回セットアップを完了してください。" >&2
+    echo "host-ego-browser: Mac で ego lite の初回セットアップを完了してください。" >&2
     exit 127
 }
 exec ego-browser'
