@@ -15,7 +15,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+from urllib.request import urlopen
 
 ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "oauth": None}
 ACCOUNT_PORTS = {
@@ -26,7 +29,8 @@ ACCOUNT_PORTS = {
 }
 # Match the account prefixes in the CCManager presets.
 REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "oauth": "oauth"}
-THREEBOT_BOTS = Path.home() / ".threebot/bots"
+# Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
+THREEBOT_PORT_BASE = 3700
 CODEX_NETWORK = "auth.openai.com:443,chatgpt.com:443,api.openai.com:443"
 T3_CONNECT_NETWORK =",".join((
     "clerk.t3.codes:443", "relay.t3.codes:443", "app.t3.codes:443",
@@ -223,8 +227,9 @@ def prepare(profile, recreate=False):
     if profile.get("threebot_bots"):
         # Threebot runs the agent in the sandbox with the host's absolute bot path as cwd.
         # Mount only bots/: the parent also holds .vault-key and t3-token.
-        THREEBOT_BOTS.mkdir(parents=True, exist_ok=True)
-        mounts += ["--mount", str(THREEBOT_BOTS)]
+        bots = threebot_home(profile) / "bots"
+        bots.mkdir(parents=True, exist_ok=True, mode=0o700)
+        mounts += ["--mount", str(bots)]
     if profile["name"] == profile_key(account, SHARED_PROFILE):
         mounts.append("--writable-dotfiles")
         environment = {**environment, "SBX_AGENT_HOST_PROFILE": str(profile_path(account, SHARED_PROFILE).resolve())}
@@ -397,6 +402,19 @@ def service_path(label):
     raise ValueError("ホストサービスの操作は macOS / Linux 用です")
 
 
+def systemd_quote(value):
+    return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%').replace('\n', '\\n').replace('\r', '\\r') + '"'
+
+
+def systemd_command(command):
+    # systemd expands $ even without a shell. Escape it in command arguments.
+    return " ".join(systemd_quote(word).replace('$', '$$') for word in command)
+
+
+def systemd_environment(environment):
+    return "\n".join("Environment=" + systemd_quote(f"{key}={value}") for key, value in environment.items())
+
+
 def install_service(profile, repository, refresh=False):
     # Resolve tool paths through mise without exposing an extra lifecycle task.
     require("mise")
@@ -446,11 +464,8 @@ def install_service(profile, repository, refresh=False):
         if refresh and not path.is_file():
             raise ValueError("自動起動は未登録です。登録する場合は mise run t3:setup を実行してください")
         path.parent.mkdir(parents=True, exist_ok=True)
-        def quote(value):
-            return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%').replace('\n', '\\n').replace('\r', '\\r') + '"'
-        # systemd expands $ even without a shell. Escape it in command arguments.
-        invocation = " ".join(quote(word).replace('$', '$$') for word in command)
-        environment = "\n".join("Environment=" + quote(f"{key}={value}") for key, value in service_environment().items())
+        invocation = systemd_command(command)
+        environment = systemd_environment(service_environment())
         path.write_text(f"[Unit]\nDescription=T3 Code sandbox ({profile['account']})\n\n"
                         f"[Service]\nType=simple\nExecStart={invocation}\n{environment}\n"
                         "Restart=always\nRestartSec=15\nTimeoutStopSec=30\nUMask=0077\n\n"
@@ -467,6 +482,207 @@ def install_service(profile, repository, refresh=False):
         run(["systemctl", "--user", "start", path.name])
     else:
         raise ValueError("自動起動は sbx が動作する macOS / Linux 環境用です")
+
+
+def threebot_home(profile):
+    # Not under the sandbox storage: that is mounted into the sandbox, and this holds .vault-key.
+    return Path.home() / ".threebot/sbx" / profile["name"]
+
+
+def threebot_port(profile):
+    first = min(ports.start for ports in ACCOUNT_PORTS.values())
+    last = max(ports.stop for ports in ACCOUNT_PORTS.values())
+    if not first <= profile["port"] < last:
+        raise ValueError(f"{profile['name']} の port {profile['port']} は Threebot のポート割り当て範囲外です")
+    return THREEBOT_PORT_BASE + 2 * (profile["port"] - first)
+
+
+def threebot_label(profile):
+    return f"local.t3-sandbox.threebot.{profile['name']}"
+
+
+def registered_profiles():
+    profiles = []
+    for path in sorted((state_root() / "profiles").glob("*.json")):
+        with path.open() as stream:
+            profiles.append(json.load(stream))
+    return profiles
+
+
+def choose_threebot_profiles(account, select_all=False):
+    profiles = registered_profiles()
+    if not profiles:
+        raise ValueError("登録済みの sandbox がありません。先に mise run t3:setup を実行してください")
+    if select_all:
+        return profiles
+    if account:
+        name = profile_key(account, SHARED_PROFILE)
+        matches = [profile for profile in profiles if profile["name"] == name]
+        if not matches:
+            raise ValueError(f"{account} の共有 sandbox は未登録です。先に mise run t3:setup を実行してください")
+        return matches
+    if not sys.stdin.isatty():
+        raise ValueError("対話ターミナルで実行するか --sbx を指定してください")
+    require("fzf")
+    account_width = max(len(profile["account"]) for profile in profiles)
+    name_width = max(len(profile["name"]) for profile in profiles)
+    rows = [f"{profile['name']}\t{profile['account']:<{account_width}}  {profile['name']:<{name_width}}  "
+            f"T3 127.0.0.1:{profile['port']}  Threebot 127.0.0.1:{threebot_port(profile)}"
+            for profile in profiles]
+    selection = subprocess.run(
+        ["fzf", "--no-multi", "--layout=reverse", "--prompt=T3 (sbx)> ", "--delimiter=\t", "--with-nth=2"],
+        input="\n".join(rows) + "\n", text=True, stdout=subprocess.PIPE,
+    )
+    if selection.returncode in (1, 130):
+        raise KeyboardInterrupt
+    selection.check_returncode()
+    name = selection.stdout.split("\t", 1)[0].strip()
+    matches = [profile for profile in profiles if profile["name"] == name]
+    if not matches:
+        raise KeyboardInterrupt
+    return matches
+
+
+def issue_threebot_token(profile, token_file):
+    # `threebot up` would issue it from the host's ~/.t3, whose key the sandbox T3 rejects.
+    require("sbx")
+    print(f"{profile['name']} の T3 で Threebot 用のトークンを発行しています", flush=True)
+    result = subprocess.run(
+        sandbox_command(profile, ["auth", "session", "issue", "--ttl", "365d", "--label", "threebot", "--token-only"]),
+        stdout=subprocess.PIPE, text=True,
+    )
+    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    if result.returncode or not lines:
+        raise ValueError("トークンの発行に失敗しました。mise run t3:cli から server-status を確認してください")
+    fd, temporary = tempfile.mkstemp(dir=token_file.parent)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(lines[-1] + "\n")
+        os.replace(temporary, token_file)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def wait_threebot(port, timeout=45):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as response:
+                if response.status == 200:
+                    return True
+        except (URLError, OSError):
+            pass
+        time.sleep(1)
+    return False
+
+
+def install_threebot_service(profile):
+    # The service `threebot up` installs has a fixed name, so a second sandbox would replace the first.
+    require("threebot")
+    home = threebot_home(profile)
+    label = threebot_label(profile)
+    log = home / "logs/gateway.log"
+    log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    command = [shutil.which("threebot"), "serve"]
+    environment = {**service_environment(), "THREEBOT_HOME": str(home), "THREEBOT_SERVICE": "1"}
+    path = service_path(label)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "darwin":
+        require("launchctl")
+        domain = f"gui/{os.getuid()}"
+        loaded = subprocess.run(["launchctl", "print", f"{domain}/{label}"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if loaded.returncode == 0:
+            run(["launchctl", "bootout", f"{domain}/{label}"])
+        path.write_bytes(plistlib.dumps({
+            "Label": label, "ProgramArguments": command, "RunAtLoad": True, "KeepAlive": True,
+            "ThrottleInterval": 5, "ProcessType": "Interactive", "WorkingDirectory": str(home),
+            "EnvironmentVariables": environment,
+            "StandardOutPath": str(log), "StandardErrorPath": str(log),
+        }))
+        run(["launchctl", "bootstrap", domain, path])
+    elif sys.platform == "linux":
+        require("systemctl")
+        path.write_text(f"[Unit]\nDescription=Threebot ({profile['name']})\nAfter=network-online.target\n\n"
+                        f"[Service]\nExecStart={systemd_command(command)}\n"
+                        f"WorkingDirectory={systemd_quote(home)}\n{systemd_environment(environment)}\n"
+                        f"Restart=always\nRestartSec=5\nStandardOutput=append:{log}\nStandardError=append:{log}\n\n"
+                        "[Install]\nWantedBy=default.target\n")
+        run(["systemctl", "--user", "daemon-reload"])
+        run(["systemctl", "--user", "enable", path.name])
+        # enable --now leaves a running unit on the old settings.
+        run(["systemctl", "--user", "restart", path.name])
+    else:
+        raise ValueError("Threebot のサービス登録は macOS / Linux 用です")
+
+
+def threebot_service_installed(profile):
+    return service_path(threebot_label(profile)).is_file()
+
+
+def threebot_service(profile, action):
+    label = threebot_label(profile)
+    path = service_path(label)
+    if action != "uninstall" and not path.is_file():
+        print(f"{profile['name']}: Threebot は未登録です。mise run t3bot:up で登録してください")
+        return
+    if sys.platform == "darwin":
+        require("launchctl")
+        target = f"gui/{os.getuid()}/{label}"
+        loaded = subprocess.run(["launchctl", "print", target],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+        if action == "status":
+            state = "実行中" if loaded else "停止中"
+            print(f"{profile['name']}: {state} — http://127.0.0.1:{threebot_port(profile)}")
+        elif action == "restart":
+            run(["launchctl", "kickstart", "-k", target] if loaded
+                else ["launchctl", "bootstrap", f"gui/{os.getuid()}", path])
+        elif action == "uninstall":
+            if loaded:
+                run(["launchctl", "bootout", target])
+            path.unlink(missing_ok=True)
+    elif sys.platform == "linux":
+        require("systemctl")
+        if action == "status":
+            active = subprocess.run(["systemctl", "--user", "is-active", "--quiet", path.name]).returncode == 0
+            state = "実行中" if active else "停止中"
+            print(f"{profile['name']}: {state} — http://127.0.0.1:{threebot_port(profile)}")
+        elif action == "restart":
+            run(["systemctl", "--user", "restart", path.name])
+        elif action == "uninstall":
+            if path.is_file():
+                run(["systemctl", "--user", "disable", "--now", path.name])
+                path.unlink()
+                run(["systemctl", "--user", "daemon-reload"])
+    else:
+        raise ValueError("Threebot のサービス操作は macOS / Linux 用です")
+    if action == "uninstall":
+        print(f"{profile['name']}: Threebot のサービスを削除しました。Bot と設定は {threebot_home(profile)} に残っています")
+
+
+def threebot_up(profile, tailscale=False):
+    require("threebot")
+    home = threebot_home(profile)
+    home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    token_file = home / "t3-token"
+    if not token_file.is_file() or not token_file.read_text().strip():
+        issue_threebot_token(profile, token_file)
+    port = threebot_port(profile)
+    environment = {**os.environ, "THREEBOT_HOME": str(home)}
+    run(["threebot", "up", "--no-service", "--t3-url", f"http://127.0.0.1:{profile['port']}", "--port", port,
+         *(["--tailscale"] if tailscale else [])], env=environment)
+    install_threebot_service(profile)
+    if not wait_threebot(port):
+        raise ValueError(f"Threebot が port {port} で応答しません。ログ: {home / 'logs/gateway.log'}")
+    print(f"{profile['name']}: Threebot は http://127.0.0.1:{port} で動いています（Data: {home}）")
+
+
+def threebot_tailscale(profile, action):
+    require("threebot")
+    run(["threebot", "tailscale", action], env={**os.environ, "THREEBOT_HOME": str(threebot_home(profile))})
+    if action != "status":
+        threebot_service(profile, "restart")
 
 
 def account_profile(account, repository, port, threebot_bots=False):
@@ -624,6 +840,8 @@ def reset(repo=False):
             run(["systemctl", "--user", "disable", "--now", path.name])
             path.unlink(missing_ok=True)
             run(["systemctl", "--user", "daemon-reload"])
+        if threebot_service_installed(profile):
+            threebot_service(profile, "uninstall")
         if stop_sandbox(profile):
             run(["sbx", "rm", name])
         profile_path(account, repository).unlink()
@@ -698,7 +916,7 @@ def main():
     initial.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     initial.add_argument("--port", type=int)
     initial.add_argument("--threebot-bots", action="store_true",
-                         help="Threebot の Bot フォルダ ~/.threebot/bots を書き込み可能で mount")
+                         help="Threebot の Bot フォルダ ~/.threebot/sbx/<sandbox>/bots を書き込み可能で mount")
     initial.add_argument("--no-autostart", action="store_true", help="自動起動を登録しない（検証用）")
     reset_parser = sub.add_parser("reset", help="設定済みの sandbox を選び、確認後に削除")
     reset_parser.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
@@ -713,6 +931,18 @@ def main():
     cli.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     cli.add_argument("--sbx", choices=ACCOUNTS, help="対象 sandbox。省略時は fzf で選択")
     cli.add_argument("arguments", nargs=argparse.REMAINDER, help="操作または T3 CLI の引数")
+    threebot = sub.add_parser("threebot", help="sandbox ごとの Threebot を操作")
+    threebot_sub = threebot.add_subparsers(dest="operation", required=True)
+    threebot_up_parser = threebot_sub.add_parser("up", help="設定を書き、サービスを登録して起動")
+    threebot_up_parser.add_argument("--tailscale", action="store_true", help="tailnet にも公開")
+    threebot_service_parser = threebot_sub.add_parser("service", help="サービスの status / restart / uninstall")
+    threebot_service_parser.add_argument("service_action", nargs="?", default="status",
+                                         choices=("status", "restart", "uninstall"))
+    threebot_service_parser.add_argument("--all", action="store_true", help="登録済みの sandbox すべてを対象にする")
+    threebot_tailscale_parser = threebot_sub.add_parser("tailscale", help="tailnet への公開を on / off / status")
+    threebot_tailscale_parser.add_argument("tailscale_action", nargs="?", default="on", choices=("on", "off", "status"))
+    for parser_ in (threebot_up_parser, threebot_service_parser, threebot_tailscale_parser):
+        parser_.add_argument("--sbx", choices=ACCOUNTS, help="対象の共有 sandbox。省略時は fzf で選択")
     args, leading = parser.parse_known_args()
     if leading and (args.action != "cli" or "--shared" in leading):
         parser.error("unrecognized arguments: " + " ".join(leading))
@@ -725,6 +955,19 @@ def main():
         sys.exit(0 if recreate_registered(args.name) else 3)
     if args.action == "reset":
         reset(args.repo)
+        return
+    if args.action == "threebot":
+        if args.operation == "up":
+            threebot_up(choose_threebot_profiles(args.sbx)[0], args.tailscale)
+        elif args.operation == "service":
+            listing = args.service_action == "status" and not args.sbx
+            profiles = choose_threebot_profiles(args.sbx, select_all=args.all or listing)
+            if args.all:
+                profiles = [profile for profile in profiles if threebot_service_installed(profile)]
+            for profile in profiles:
+                threebot_service(profile, args.service_action)
+        else:
+            threebot_tailscale(choose_threebot_profiles(args.sbx)[0], args.tailscale_action)
         return
     if args.action == "run":
         repository = SHARED_PROFILE if args.shared else args.repository
