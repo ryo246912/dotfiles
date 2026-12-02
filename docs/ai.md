@@ -261,7 +261,8 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - セッションは別プロセスなので、増やしすぎるとメモリが枯渇します（`possibly low memory` で失敗する）。
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
-- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古い版です。`claude update` で更新します。
+- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古い版です。
+  `DISABLE_UPDATES` で `claude update` は使えないため、`mise.toml` のバージョンを上げて更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -619,6 +620,15 @@ commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の
 
 参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
 [Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
+
+## 自動更新の無効化
+
+Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
+`DISABLE_AUTOUPDATER` は自動更新だけを止め、`claude update` / `claude install` による手動更新は止めません。
+`DISABLE_UPDATES` は両方を止めるので、mise が固定したバージョン以外に入れ替わりません。
+更新するときは `mise.toml` のバージョンを上げます。
+
+参考: [Environment variables](https://code.claude.com/docs/en/env-vars)
 
 ## CodeRabbit hook の起動条件
 
