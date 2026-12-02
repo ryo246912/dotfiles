@@ -55,6 +55,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "brew-cask:chatgpt"           = "latest" # 26.727.51351
 "brew-cask:claude"            = "latest" # 1.24012.11,09114b681f6f333d10cf1a08df130fe7080ddc9b
 "brew-cask:codexbar"          = "latest" # 0.47.0
+"brew-cask:cuadriver"         = "latest" # 0.71.1
 "brew-cask:dbeaver-community" = "latest" # 26.1.4
 "brew-cask:font-hackgen"      = "latest" # 2.10.0
 "brew-cask:font-hackgen-nerd" = "latest" # 2.10.0
