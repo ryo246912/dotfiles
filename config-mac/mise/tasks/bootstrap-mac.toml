@@ -178,3 +178,28 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 163 '
   </dict>
 '
 '''
+
+["bootstrap:mac-computer-use"]
+description = "Cua Driver を導入し、ego lite の初回セットアップを案内する"
+raw = true
+run = '''
+#!/bin/bash
+set -euo pipefail
+[ "$(uname -s)" = "Darwin" ] || { echo "mac 専用タスクです" >&2; exit 1; }
+export PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v cua-driver >/dev/null; then
+  installer=$(mktemp "${TMPDIR:-/tmp}/cua-driver-install.XXXXXX")
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://cua.ai/driver/install.sh -o "$installer"
+  /bin/bash "$installer"
+fi
+
+if ! command -v ego-browser >/dev/null; then
+  if ! open -a "ego lite"; then
+    open "https://lite.ego.app/"
+  fi
+fi
+
+echo "権限付与・エージェント接続・動作確認は docs/computer-use.md を参照してください。"
+'''
