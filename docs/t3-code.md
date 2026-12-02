@@ -1092,9 +1092,46 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - **以前の `~/.threebot` からの移行**: sbx ごとに分ける前に `~/.threebot` で動かしていた Threebot は自動では移さない。続けて使う Bot があれば、次の手順で移す（実機では未確認）。
   1. `threebot service uninstall` で既定のサービス（`3780`）を止める。
-  2. `mkdir -p ~/.threebot/sbx/<sandbox 名>` を作り、`~/.threebot` の `bots/`、`vault.enc`、`.vault-key` をそこへ移す。`.env` と `t3-token` は移さない（`t3bot:up` が作り直す）。
+  2. `mkdir -p ~/.threebot/sbx/<sandbox 名>` を作り、`~/.threebot` の `bots/`、`vault.enc`、`.vault-key`、`.bot-mcp-token` をそこへ移す。`.env` と `t3-token` は移さない（`t3bot:up` が作り直す）。
   3. 上の「Bot のデータ」の手順で、その sandbox を `--threebot-bots` 付きで作り直す（mount 先が変わったため）。
   4. `mise run t3bot:up -- --sbx <アカウント>` を実行する。
+
+  Bot は `.bot/bot.json` の `projectId` で T3 のプロジェクトと結び付くため、移した後も同じ T3 のプロジェクトと会話に繋がる。
+  ただし Threebot は T3 のプロジェクトの名前とアイコンしか更新せず、プロジェクトのフォルダは古い `~/.threebot/bots/<slug>` のまま残る。古いパスは sandbox に mount されないため、そのままでは Bot が自分のメモリを読めない。
+  T3 でプロジェクトのフォルダを新しいパスに変えられない場合は、`.bot/bot.json` の `projectId` と `mainThreadId` を `null` にして `t3bot:service -- restart` する。Threebot が新しいパスでプロジェクトとメインスレッドを作り直す。メモリと指示ファイルは残るが、以前の会話はその新しいスレッドに引き継がれない。
+
+- **Bot のデータを残す・復旧する**: Bot の記憶は Threebot と T3 の 2 か所に分かれる。片方だけを戻すと、Bot が会話やプロジェクトを見失う。
+
+  | 保存先                                       | 中身                                                                                                                                                                               |
+  | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `~/.threebot/sbx/<sandbox 名>/bots/<slug>`   | Bot ごとのフォルダ。`memory/MEMORY.md`（メモリ）、`memory/log.md`（作業記録）、`AGENTS.md`（人格・指示）、`library/`、`.bot/bot.json`（名前と、T3 の `projectId`・`mainThreadId`） |
+  | `~/.threebot/sbx/<sandbox 名>/bots/.botapp`  | アプリのデータ。`threebot.db`（SQLite）、`settings.json`、`shared-memory.md`（Bot 共通のメモリ）、`access.json`、`session-secret`、`push.json`、`rooms.json`、`projects.json` など |
+  | `~/.threebot/sbx/<sandbox 名>`               | `vault.enc` と `.vault-key`（Vault。2 つ揃わないと復号できない）、`.bot-mcp-token`、`.env`、`t3-token`、`logs/`                                                                    |
+  | `~/.local/share/t3-sandbox/<sandbox 名>/t3/` | sbx の T3 のデータ。Bot のプロジェクト、会話（メインスレッド）、Routine（T3 の定期実行）はこちらにある                                                                             |
+
+  残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `~/.local/share/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
+
+  ```sh
+  # macOS。Linux は systemctl --user stop で同じ 2 つの unit を止める
+  launchctl bootout "gui/$(id -u)/local.t3-sandbox.threebot.<sandbox 名>"
+  launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>"   # T3 の自動起動。止めないと sandbox が再起動される
+  sbx stop <sandbox 名>
+  tar -czf ~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz -C ~ .threebot/sbx/<sandbox 名> .local/share/t3-sandbox/<sandbox 名>/t3
+  launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist
+  mise run t3bot:up -- --sbx <アカウント>   # Threebot のサービスを登録し直して再開する
+  ```
+
+  `.vault-key` と `session-secret` は秘密情報なので、バックアップの置き場所にも注意する。Bot 単位で残すだけなら `bots/<slug>` だけでもよい。
+
+  復旧するときは、同じ sandbox 名・同じ絶対パスに戻す。T3 のプロジェクトは Bot のフォルダを絶対パスで持ち、`bot.json` は T3 の `projectId` と `mainThreadId` を持つため、どちらかのパスや sandbox 名が変わると繋がらない（移すときは上の「以前の `~/.threebot` からの移行」と同じ扱いになる）。
+  1. Threebot のサービスと sandbox を止める（上と同じ）。
+  2. 2 つのディレクトリを元のパスに展開する（`tar -xzf ... -C ~`）。
+  3. sandbox を `--threebot-bots` 付きで作ってあることを確かめてから、`mise run t3bot:up -- --sbx <アカウント>` を実行する。
+
+  T3 のデータが失われ、Threebot 側だけ残った場合も、Bot のメモリと指示ファイルは残る。Threebot は `projectId` が T3 に見つからない Bot に、新しいプロジェクトとメインスレッドを作り直す。以前の会話と Routine は戻らないので、Routine は作り直す。
+  `t3:reset` は Threebot のサービスだけを消し、`~/.threebot/sbx/<sandbox 名>` は残す。ホスト側の T3 のデータも残る（「設定済み sandbox を削除する」）。
+  `bots/` は sandbox に書き込み可能で mount されるため、Bot のエージェントが誤ってメモリを消すこともある。メモリは Markdown のファイルなので、`bots/` を Git や定期的なバックアップで履歴を残しておくと、ファイル単位で戻せる。
+  バックアップと復旧の手順は、上流の実装（`server/main-bot.mts`・`server/provisioner.mts`・`server/gateway.mts`）から組み立てたもので、実機では未確認。
 
 - **Bot の MCP**: Bot のツール（Vault と Projects）の接続先は既定で `http://127.0.0.1:<Threebot のポート>/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指すので、そのままでは gateway に届かない。
   sbx からホストへは `host.docker.internal` で届き、network policy で `localhost:<Threebot のポート>` を許可する必要がある（[Docker Sandboxes](docker-sandboxes.md) の「ホスト連携」）。
