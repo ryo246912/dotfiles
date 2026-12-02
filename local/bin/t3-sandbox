@@ -729,11 +729,13 @@ def account_profile(account, repository, port, threebot_bots=False):
     storage = (Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "t3-sandbox" / profile_key(account, repository)).resolve()
     profile = {"account": account, "name": profile_key(account, repository), "workspace": str(workspace),
                "storage": str(storage), "port": port}
-    if threebot_bots:
-        profile["threebot_bots"] = True
     path = profile_path(account, repository)
-    if path.is_file():
-        previous = load_profile(account, repository)
+    previous = load_profile(account, repository) if path.is_file() else None
+    if threebot_bots or (previous or {}).get("threebot_bots"):
+        profile["threebot_bots"] = True
+    if previous is not None:
+        if threebot_bots and not previous.get("threebot_bots"):
+            raise ValueError("--threebot-bots は既存の sandbox に後から付けられません。sandbox を削除してから --threebot-bots 付きで作り直してください")
         if previous != profile:
             raise ValueError("このアカウントは別の workspace / port で設定済みです。既存の設定は変更していません")
     if path.resolve().is_relative_to(storage) or path.resolve().is_relative_to(workspace):
