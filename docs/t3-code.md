@@ -419,7 +419,9 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
 
 自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
 子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
-オプションは書いた順のまま子の skill に渡す。Codex では `$delegate` で呼ぶ。
+オプションは書いた順のまま子の skill に渡す。
+Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
+Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
 
 ```text
 /delegate pr-author-all-review 2001 2002
