@@ -100,6 +100,11 @@ def check_rebased(ordered: list[dict]) -> None:
             )
 
 
+def fetch(shas: set[str]) -> None:
+    unshallow = ["--unshallow"] if git("rev-parse", "--is-shallow-repository") == "true" else []
+    run("git", "fetch", "--no-tags", "--quiet", *unshallow, "origin", *sorted(shas))
+
+
 def cmd_range(args: argparse.Namespace) -> int:
     repo = args.repo or json.loads(run("gh", "repo", "view", "--json", "nameWithOwner").stdout)["nameWithOwner"]
     numbers, stack_number = resolve_numbers(repo, args)
@@ -110,8 +115,7 @@ def cmd_range(args: argparse.Namespace) -> int:
     if not prs:
         sys.exit(f"stack #{stack_number} に open の PR が無い")
     ordered = order_stack(prs)
-    shas = {sha for pr in ordered for sha in (pr["baseRefOid"], pr["headRefOid"])}
-    run("git", "fetch", "--no-tags", "--quiet", "origin", *sorted(shas))
+    fetch({sha for pr in ordered for sha in (pr["baseRefOid"], pr["headRefOid"])})
     check_rebased(ordered)
 
     entries = [

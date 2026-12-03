@@ -110,6 +110,18 @@ class MapTargetTest(unittest.TestCase):
         result = self.map(2, 2, path="z.py", stack=self.moved_stack)
         self.assertEqual((result["pr"], result["path_in_pr"], result["line_in_pr"]), (5, "y.py", 2))
 
+    def test_fetch_unshallows_so_lower_pr_head_is_an_ancestor(self):
+        origin = os.getcwd()
+        with tempfile.TemporaryDirectory() as clone:
+            git("clone", "-q", "--depth=1", f"file://{origin}", clone)
+            os.chdir(clone)
+            try:
+                lower, top = self.moved_stack["prs"][0]["head"], self.moved_stack["head"]
+                stack_review.fetch({lower, top})
+                self.assertTrue(stack_review.is_ancestor(lower, top))
+            finally:
+                os.chdir(origin)
+
     def test_unknown_path_is_reported_as_error(self):
         result = self.map(1, 1, path="missing.py")
         self.assertIsNone(result["pr"])
