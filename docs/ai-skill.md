@@ -898,6 +898,8 @@ desloppify status --json   # 状態を JSON で出力
 /pr-reviewer-all-review 123 -br -c              # 解説資料と crit
 /pr-reviewer-all-review 123 -br -c -nb          # 実環境の操作を省略
 /pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
+/pr-reviewer-all-review stack 7                 # stack 7 の PR 全体の差分をまとめてレビューし、指摘を各 PR へ投稿
+/pr-reviewer-all-review 123 -ns                 # 123 が stack に入っていても 123 だけをレビュー
 ```
 
 T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文の依頼を子スレッドに任せると、1 つのスレッドから複数の作業を回せる
@@ -905,6 +907,7 @@ T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文
 
 ```text
 /delegate pr-reviewer-all-review 123 124        # PR ごとの worktree の子スレッドでレビュー
+/delegate pr-reviewer-all-review -ns 123 124    # stack の 123・124 をまとめて 1 つの子スレッドでレビュー
 /delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
 /delegate 〇〇の分岐を削除してコミットして      # 自由文の依頼を 1 つの子スレッドに任せる
 ```
