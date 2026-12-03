@@ -14,7 +14,8 @@ stack に入っていない、または Stacked PRs が無効（API が 404）�
 map の入力は一番上の head での行番号（crit のコメントの行）。
 [{"no": 1, "path": "app/a.py", "start_line": 10, "end_line": 12}, ...]
 git blame で各行を足したコミットを探し、範囲内の行を足した PR のうち一番上の PR に振り分け、
-その PR の head での行番号に直す。stack で変わっていない行だけのコメントは pr を null にし、reason を付ける。
+その PR の head での行番号に直す。stack で変わっていない行だけのコメントと、その PR の head で同じ行が見つからないコメントは
+pr を null にし、reason を付ける。
 blame できない行は error を付け、終了コードを 1 にする。
 """
 
@@ -233,7 +234,7 @@ def map_target(stack: dict, target: dict) -> dict:
                 "start_line_in_pr": start_in_pr if start_in_pr != end_in_pr else None,
                 "line_in_pr": end_in_pr,
             }
-    return {**result, "reason": f"#{pr['number']} の head で同じ行が見つからない"}
+    return {**result, "pr": None, "reason": f"#{pr['number']} の head で同じ行が見つからない"}
 
 
 def validate_targets(targets: object) -> list[dict]:

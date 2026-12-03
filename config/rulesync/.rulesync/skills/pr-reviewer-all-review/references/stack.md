@@ -57,7 +57,7 @@ stack モードでは、`pr-info.md`・`findings.md`・`draft-review.md`・`stag
 
    - 範囲内の行を足した PR のうち、一番上の PR が `pr` になり、その PR の head での `path_in_pr`・`start_line_in_pr`・`line_in_pr` が付く
    - 終了コードが 0 でなければ（`error` が付いた No がある）、投稿せずにエラーを示す。`git fetch` や `range` の実行し直しで直らなければ、その No を手で振り分けるかユーザーに聞く
-   - `pr` が null（stack で変わっていない行だけに付いた指摘など）なら `reason` を見て、指摘の内容に関係する PR を選び、その PR の diff の外の指摘として `draft-review.md` の付け替えに従う。選んだ PR は表とあわせてユーザーに示す
+   - `pr` が null（stack で変わっていない行だけに付いた指摘、振り分け先の head で同じ行が見つからない指摘など）なら `reason` を見て、指摘の内容に関係する PR を選び、その PR の diff の外の指摘として `draft-review.md` の付け替えに従う。選んだ PR は表とあわせてユーザーに示す
    - 振り分け先が表の PR 番号と違えば、表を直し、「本PRとの関係」を振り分け先の PR で判定し直す
 
 3. PR ごとに `comments.json` を作る。`commit_id` はその PR の head、行は `path_in_pr`・`start_line_in_pr`・`line_in_pr` を使う（`start_line_in_pr` が null なら `start_line` を省く）。本文中の「この PR」は振り分け先の PR を指すように書く
