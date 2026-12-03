@@ -123,6 +123,7 @@ class ValidateTargetsTest(unittest.TestCase):
             [{"no": 1, "start_line": 1}],
             [{"no": 1, "path": "a.py", "start_line": 0}],
             [{"no": 1, "path": "a.py", "start_line": 5, "end_line": 3}],
+            [{"no": 1, "path": "a.py", "start_line": 5, "end_line": 0}],
             [{"no": 1, "path": "a.py", "start_line": "1"}],
         ):
             with self.subTest(targets=targets), self.assertRaises(SystemExit):

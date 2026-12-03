@@ -179,7 +179,7 @@ def blame(base: str, head: str, path: str, lines: tuple[int, int] | None = None)
 
 def map_target(stack: dict, target: dict) -> dict:
     start = target["start_line"]
-    end = target.get("end_line") or start
+    end = start if target.get("end_line") is None else target["end_line"]
     result = {**target, "pr": None, "path_in_pr": None, "start_line_in_pr": None, "line_in_pr": None}
     try:
         top = blame(stack["base"], stack["head"], target["path"], (start, end))
@@ -225,7 +225,8 @@ def validate_targets(targets: object) -> list[dict]:
         sys.exit("入力は配列にする")
     for i, target in enumerate(targets):
         start = target.get("start_line") if isinstance(target, dict) else None
-        end = (target.get("end_line") or start) if isinstance(target, dict) else None
+        end = target.get("end_line", start) if isinstance(target, dict) else None
+        end = start if end is None else end
         valid = (
             isinstance(target, dict)
             and isinstance(target.get("path"), str)
