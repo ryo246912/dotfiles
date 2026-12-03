@@ -70,7 +70,7 @@ ENV MISE_DATA_DIR=/mise/data \
 # crit ラッパー（scripts/crit）を mise shim より前に置く（docs/crit.md 参照）。
 ENV PATH=${AGENT_HOME}/.config/devcontainer/scripts:/mise/data/shims:$PATH
 
-RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state
+RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGENT_HOME}/.config"
 
 # mise install より前に COPY するのは mise.toml だけにする。
 # 設定ツリー全体をここで COPY すると、scripts/ を 1 行直しただけで下の重い install layer が
@@ -91,7 +91,9 @@ ARG DISABLE_TOOLS=""
 # インストール済みツール(/mise/data)を cache mount(/mise/data-cache)へ保存し、次回ビルド時に
 # 復元してから `mise install` する。差分（バージョンが変わったツール）だけが取得される。
 # cache mount は `docker builder prune` で消える（消えても初回と同じフルインストールになるだけ）。
-# root で動くツールの XDG キャッシュも cache mount に置き、agent のホームに残さない。
+# root で動くツールの XDG キャッシュ・設定も cache mount に置き、agent のホームに残さない。
+# 設定を残すと go の telemetry などが root 所有の ~/.config を作り、sandbox-post-create.sh が
+# ~/.config 配下（ssh / nvim / secretlint）を配置できなくなる。
 #
 # /run/secrets/github_token は build 時に --secret で渡されるホストの GH_TOKEN。
 # aqua:/github: backend の API レート制限回避に使う。無くてもビルドは続行する。
@@ -109,6 +111,7 @@ RUN --mount=type=secret,id=github_token \
       GOCACHE=/mise/cache/go-build \
       GOFLAGS=-modcacherw \
       XDG_CACHE_HOME=/mise/cache/xdg \
+      XDG_CONFIG_HOME=/mise/cache/xdg-config \
       BUN_INSTALL_CACHE_DIR=/mise/cache/bun; \
     if [ -s /run/secrets/github_token ]; then \
       export GITHUB_TOKEN="$(cat /run/secrets/github_token)"; \
