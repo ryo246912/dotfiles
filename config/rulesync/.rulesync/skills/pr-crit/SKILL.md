@@ -83,16 +83,41 @@ stack モード: checkout するのは一番上の PR で、`git rev-parse HEAD`
 
 ### crit を起動する
 
-`run_in_background: true` で起動する（`crit` skill の Step 2 と同じく、Finish Review まで終了しない）。
+`crit` のクライアントは Finish Review まで終了せず、SIGTERM を受けるとデーモンも止める。T3 Code などでは、ターンの終わりや
+ユーザーの割り込みで `run_in_background` のコマンドが止まるので、crit 本体をそのまま待つと UI が開けなくなる。
+そこで、`command -v crit` が devcontainer の `crit` ラッパー（`.../devcontainer/scripts/crit`）を指し、`grep -q -- --wait "$(command -v crit)"` が成功する
+（ラッパーが `--detach` / `--wait` に対応している）環境では、次の 2 つに分ける。
 
-```bash
-crit pr <N>
-```
+1. `crit --detach pr <N>` で、クライアントとデーモンを会話のセッションから切り離して起動する。起動ログを出してすぐ戻る。
+   終了コードが 0 以外なら、ログを読んで原因を確かめる
+2. 「Finish Review を待つ」の手順で、クライアントの終了を待つ
+
+ラッパーが無い環境（ホストの Mac など）や、ラッパーが `--wait` に対応していない環境（対応前の template で作った sandbox など）では、
+従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。後者では、`mise run sandbox:build-template` で
+template を再ビルドし、`mise run sandbox:recreate` で sandbox を作り直すと `--detach` を使えることもユーザーに伝える。
+作り直すと sandbox 内だけのデータは消えるので、事前に退避するようにも添える。`sandbox:recreate` は作成時の起動引数が記録された
+sandbox だけを作り直す（記録が無いと警告してスキップする）ので、記録が無い sandbox は元の起動コマンドに `--new` を付けて
+一度作り直すことも添える。
 
 `crit pr` は PR の merge-base..head を差分として開くので、表示は GitHub と一致する。起動ログの URL をユーザーへそのまま伝える。
-stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く。
-
+stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く（`--detach` も同じく先頭に付ける）。
 devcontainer 内では `crit` ラッパーが `crit UI (host): http://localhost:<port>` も出力するので、ホストのブラウザ用にはそちらを伝える。
+
+### Finish Review を待つ
+
+`--detach` で起動した場合は、`crit --wait` を `run_in_background: true`、`timeout: 7200000` で実行する。
+`--detach` で最後に起動したクライアントが終わるまで待ち、そのログ（Finish Review の結果）を出して、クライアントの終了コードで終わる。
+このコマンドは止まってもクライアントとデーモンに影響しない。ラッパーが無い・`--wait` 非対応の環境では、起動した `crit pr` /
+`crit --range` のバックグラウンドタスク自体の終了を待つ。
+
+T3 Code（`CLAUDE_CODE_ENTRYPOINT` が `t3-code`）では、ターンを終える前に必ず、このタスクの ID を `t3_background_wait` の
+`taskIds` に渡す（deferred のツールなので ToolSearch で読み込む）。渡さずにターンを終えると、待ちが止まり、Finish Review で起こされない。
+T3 Code 以外の Claude Code では、`run_in_background` のタスクがターンをまたいで残るので、`t3_background_wait` は要らない。
+
+起こされたら、出力の末尾に Finish Review の結果（`approved:` の行）があるかを見る。無い場合、待っていたタスクが時間切れなどで
+止められたなら、`crit --wait` からもう一度待つ。タスク自体が終わっていたなら（`crit --wait` が 0 以外で終わった場合など）、クライアントが
+Finish Review の前に終わったので、ログで原因を確かめて「crit を起動する」から起動し直す。
+
 複数の review session があると CLI が失敗するので、その場合は `crit status` で ID を確認し、以降の `crit comment` /
 `crit comments` に `--session <id>` を付ける。
 
@@ -129,15 +154,22 @@ crit comment --json --file <comments.json> --author 'Claude Code'
 表を出したら、ユーザーにこう伝えて**止まる**。投稿する No が決まるまで、何も投稿しない。
 
 > crit の UI で各指摘にリプライして、質問・反論・文面の相談をしてください。気になる行には新しいコメントも付けられます。
-> 書き終えたら Finish Review を押してください。何往復でもできます。
-> 壁打ちを終えるときは、コメントなしで Finish Review するか「投稿に進む」か `submit`と伝えてください。
+> 書き終えたら Finish Review を押してください。押すと私が起きて各スレッドに返信します。何往復でもできます。
+> 途中でこのスレッドにメッセージを送ると待ちが止まることがあります。その後に Finish Review を押したときは、このスレッドで「Finish しました」と伝えてください。
+> 壁打ちを終えるときは、コメントなしで Finish Review するか、「投稿に進む」か `submit` と伝えてください。
+
+表を出したら、「Finish Review を待つ」の手順で待ってからターンを終える。
 
 ### 壁打ちのやり方: Finish Review を往復する
 
-壁打ちは **Finish Review の往復**で行う。1 回の Finish Review で、その時点の未 resolve のコメントとリプライがまとめて
-この会話のエージェントに渡り、エージェントが各スレッドにリプライしてから次の Finish Review を待つ。これを何回でも繰り返せる。
+壁打ちは **Finish Review の往復**で行う。Finish Review で待っていたクライアントが終わるとエージェントが起こされ、
+その時点の未 resolve のコメントとリプライを読み、各スレッドにリプライしてから次の Finish Review を待つ。これを何回でも繰り返せる。
 
-`crit` が終了したら stdout（または `crit comments --json`）で未 resolve のコメントを読み、各スレッドに **reply で** 答える。
+待ちの出力か `crit comments --json` で未 resolve のコメントを読み、各スレッドに **reply で** 答える。
+
+ユーザーの割り込みなどで待ちが止まっても、切り離したクライアントとデーモンは残っている。ユーザーが「Finish しました」と
+伝えてきたら、`crit comments --json` を読むところから再開する。まだ Finish Review を押していない様子なら（`crit --wait` を
+実行し直すと待ち続ける）、そのまま「Finish Review を待つ」に戻る。
 
 - 根拠となるコード・テスト・ドキュメントを実際に読んでから答える。推測なら推測と書く
 - AI が書く返信の冒頭にも `**以下、AIでの返信**` を入れる
@@ -156,12 +188,18 @@ crit comment --json --file <comments.json> --author 'Claude Code'
 （追加した No、外した No とその理由、区分・本 PR との関係・指摘内容・推奨対応案を変えた No）。変更が無ければ「変更なし」と書く。
 No は振り直さない（外した No は欠番にする）。crit 上の元のコメント本文は書き換えないので、最新の内容は表と変更点を正とする。推奨対応案を追加・更新した No は、その案も変更点に書く。
 
-壁打ちを続ける場合は、表を出したら再度 `crit pr <N>`（stack モードでは `crit --range <range>`）をバックグラウンドで実行して次の Finish Review を待つ（2 回目以降は前のラウンドの
-完了を crit に伝えてから待つので、ユーザーはブラウザでそのまま続けられる）。
+壁打ちを続ける場合は、表を出したら「crit を起動する」と同じ方法で起動し直し、Finish Review を待つ。起動ログが `Connected to crit daemon` なら、前のラウンドの完了が crit に伝わり、
+ユーザーはブラウザでそのまま次のラウンドを続けられる。`Started crit daemon` ならデーモンが止まっていたので、UI の URL を伝え直す。
+クライアントがまだ Finish Review を待っている間は起動し直さない（同じラウンドを待つクライアントが増えるだけ）。
 
 ### 壁打ちを終えて、投稿する No を決めてもらう
 
 「投稿に進む」、明示的な submit 指示、またはコメントなしの Finish Review を受けたら壁打ちを終える。先に `--submit` などの公開指定を受けている場合は、No が選ばれた時点で壁打ちを終える。
+壁打ちを終えたら、T3 Code では待っていたタスクの ID を `taskIds` に渡し、`t3_background_wait` を `waiting=false` で呼んで待ちを外す。
+デーモンは 6 の投稿と crit 側の後処理を終えるまで止めない（`crit pr` / `crit --range` のセッションは、デーモンを止めると
+`crit comments` / `crit comment` から読み書きできなくなる）。未 resolve のコメントが 0 件の Finish Review（承認）では、crit が
+デーモンを止め、既定（`cleanup_on_approve: true`）では Review file（`~/.crit/reviews/<session>/`）も消すので、crit からは読めない。
+そのときは、前のラウンドまでに読んだコメント・リプライと最新の表から投稿本文を書く。
 投稿する No が未確定なら次を出して**止まり**、選んでもらう。
 
 - 最終の表
@@ -202,8 +240,12 @@ stack モードでは `<refs>/stack.md` の「PR ごとに投稿する」に従�
 
 ## 後片付け
 
-- 相手が修正を push した後に再レビューするなら、`gh pr checkout <N>` で取り直して `crit pr <N>` を開き直す。
+- 相手が修正を push した後に再レビューするなら、`gh pr checkout <N>` で取り直して「crit を起動する」と同じ方法で開き直す。
   stack モードでは `stack_review.py range` から実行し直して `crit --range <range>` を開き直す
+- 投稿と crit 側の後処理を終えたら、元のブランチへ戻る前に `crit stop` でデーモンを止め（待っているクライアントも一緒に終わる）、`crit status` が
+  `Daemon: not running` になったことを確かめる。`crit stop` は今の作業ディレクトリとブランチのデーモンだけを止める。
+  デーモンが既に止まっていれば `no running daemon` で失敗してよい。
+  投稿せずに終える場合も同じく止める
 - 終わったら、ユーザーに確認したうえで元のブランチへ戻る（`git switch -`）
 
 ## してはいけないこと

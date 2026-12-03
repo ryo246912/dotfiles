@@ -108,6 +108,19 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
 - **再レビュー待ち通知**: 既に crit daemon が `:7842` で待ち受けている状態でレビューを起動した
   （＝再レビューラウンド）場合に、`mac-host` へ SSH して `macos-notify-cli` で「再レビュー待ちです」を通知。
   `comments` / `share` / `comment` 等のサブコマンド呼び出しでは通知しない。
+- **切り離した起動（`--detach`）**: `crit --detach pr 123` のように先頭に付けると、`setsid nohup` でエージェントとは別の
+  セッションにレビューを起動し、起動ログと `crit log: <path>` を出してすぐ戻る。
+  T3 Code ではターンごとにエージェントのプロセスが終わり、`run_in_background` で起動した crit とそのデーモンも一緒に
+  止まるため、ホストのブラウザで UI を開けなくなる。切り離せばターンをまたいでもデーモンが残る。
+  止めるときは `crit stop`。
+  sandbox ではラッパーを template に焼き込むので、`--detach` / `--wait` 対応前の template で作った sandbox では使えない。
+  `mise run sandbox:build-template` で template を再ビルドし、sandbox を作り直す（`mise run sandbox:recreate`）。
+  作り直すと sandbox 内だけのデータは消えるので、事前に退避する。`sandbox:recreate` は作成時の起動引数が記録された sandbox だけを
+  作り直すので、記録が無い sandbox は元の起動コマンドに `--new` を付けて一度作り直す（[docs/docker-sandboxes.md](./docker-sandboxes.md)）。
+- **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して、
+  クライアントの終了コードで終わる。クライアントが終了コードを残さずに止まった（kill された）場合は 1 で終わる。
+  エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、
+  Finish Review で起こされる。`--wait` は止まってもクライアントとデーモンに影響しないので、ターンが切れたら実行し直せばよい。
 
 ## GitHub PRとreview commentを同期する
 
@@ -230,22 +243,29 @@ git rev-parse HEAD   # headRefOidと一致すること（critのcomment行番号
 # 2. agentが指摘候補を裏取りし、必要に応じてpr-behavior-reviewのHTMLレポートを作る
 
 # 3. PRの差分（merge-base..head、GitHubと同じ範囲）をcritで開き、指摘候補をline commentとして並べる
-crit pr 123
+crit --detach pr 123   # devcontainer・sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
+crit --wait            # ラッパーがある場合だけ。バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
 # 本文1行目は「**以下、AIでの返信**」、2行目は「No.1 [should] 一言」
 crit comment --json --file comments.json --author 'Claude Code'
 
-# 4. UIで各指摘にreplyして壁打ち → Finish Review → agentがreplyで回答 → 再度crit pr 123 … を繰り返す
+# 4. UIで各指摘にreplyして壁打ち → Finish Review → agentが起こされてreplyで回答
+#    → 手順3と同じ方法で再度crit pr 123を開き直して待つ … を繰り返す
 
 # 5. 投稿するNoを決めたら、pr-reviewer-all-review skillのscriptでreviewを作る（通常はPENDING）
 python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json --dry-run
 python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json
+
+# 6. 投稿とcrit側の後処理を終えたら、ブランチを戻す前にdaemonを止める
+crit stop
 ```
 
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
 詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
-壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すたびに、未resolveのcommentとreplyがまとめて起動元の
-agentへ渡り、agentが各threadへreplyしてから次のFinish Reviewを待ちます。何往復でもできます。
+壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すと、`crit --wait`で待っていたagentが起こされ、
+未resolveのcommentとreplyを読み、各threadへreplyしてから手順3と同じ方法で次のラウンドを開き直します。何往復でもできます。
+待っている途中でスレッドにメッセージを送るなどしてターンが切れた場合は、Finish Reviewの後にスレッドで「Finishしました」と
+伝えると、agentがcommentを読むところから再開します。
 
 devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
 `claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
