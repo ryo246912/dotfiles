@@ -1869,7 +1869,7 @@ macOS ホストで [Cua Driver の導入と権限付与](computer-use.md#cua-dri
 macOS ホストで [ego lite の初回セットアップ](computer-use.md#ego-lite)を完了し、アプリを起動しておきます。Docker Sandbox では `host-ego-browser` が既存の `mac-host` SSH 経由でホストの CLI を実行します。Task Space とログイン状態はホストの ego lite が管理します。ブラウザ操作にはホストのネットワークと選択したプロフィールの権限が使われます。
 
 1. ホスト連携を準備していない場合は、ホストで `mise run sandbox:setup` を実行し、[mac-host の SSH 経路](#ホスト連携mac-host-への-ssh-経路)を確認します。
-2. ホストで `mise run sandbox:build-template` を実行し、更新済みテンプレートから新しい Sandbox を起動します。既存の Sandbox には template の変更が反映されないため、作業を保存して `mise run sandbox:recreate` か、普段の引数に `--new` を付けた `sbx-agent`（例: `sbx-agent claude --new`）で作り直します。既存の作業を残す場合は、`sbx-agent claude --name-prefix ego` のように未使用の別名で起動します。
+2. ホストで使う agent を指定して `mise run sandbox:build-template <agent>`（例: `mise run sandbox:build-template claude codex`）を実行し、更新済みテンプレートから新しい Sandbox を起動します。引数を省くと fzf で選ぶか、fzf が使えない環境では claude だけを作ります。既存の Sandbox には template の変更が反映されないため、作業を保存して `mise run sandbox:recreate` か、普段の引数に `--new` を付けた `sbx-agent`（例: `sbx-agent claude --new`）で作り直します。`sandbox:recreate` は作成時の起動引数が記録された Sandbox だけを作り直すため、記録がない Sandbox は元のコマンドに `--new` を付けて一度作り直します。既存の作業を残す場合は、`sbx-agent claude --name-prefix ego` のように未使用の別名で起動します。
 3. Sandbox 内で接続を確認します。
 
    ```bash
