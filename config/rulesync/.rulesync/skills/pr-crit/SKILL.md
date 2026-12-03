@@ -85,14 +85,17 @@ stack モード: checkout するのは一番上の PR で、`git rev-parse HEAD`
 
 `crit` のクライアントは Finish Review まで終了せず、SIGTERM を受けるとデーモンも止める。T3 Code などでは、ターンの終わりや
 ユーザーの割り込みで `run_in_background` のコマンドが止まるので、crit 本体をそのまま待つと UI が開けなくなる。
-そこで、`command -v crit` が devcontainer の `crit` ラッパー（`.../devcontainer/scripts/crit`）を指す環境では、次の 2 つに分ける。
+そこで、`command -v crit` が devcontainer の `crit` ラッパー（`.../devcontainer/scripts/crit`）を指し、`grep -q -- --wait "$(command -v crit)"` が成功する
+（ラッパーが `--detach` / `--wait` に対応している）環境では、次の 2 つに分ける。
 
 1. `crit --detach pr <N>` で、クライアントとデーモンを会話のセッションから切り離して起動する。起動ログを出してすぐ戻る。
    終了コードが 0 以外なら、ログを読んで原因を確かめる
 2. 「Finish Review を待つ」の手順で、クライアントの終了を待つ
 
-ラッパーが無い環境（ホストの Mac など）では、従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。
-T3 Code では、このタスクの ID も「Finish Review を待つ」と同じく `t3_background_wait` に渡す。
+ラッパーが無い環境（ホストの Mac など）や、ラッパーが `--wait` に対応していない環境（対応前の template で作った sandbox など）では、
+従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。後者では、template を再ビルドして sandbox を
+作り直すと `--detach` を使えることもユーザーに伝える。T3 Code では、このタスクの ID も「Finish Review を待つ」と同じく
+`t3_background_wait` に渡す。
 
 `crit pr` は PR の merge-base..head を差分として開くので、表示は GitHub と一致する。起動ログの URL をユーザーへそのまま伝える。
 stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く（`--detach` も同じく先頭に付ける）。
@@ -189,8 +192,9 @@ No は振り直さない（外した No は欠番にする）。crit 上の元�
 「投稿に進む」、明示的な submit 指示、またはコメントなしの Finish Review を受けたら壁打ちを終える。先に `--submit` などの公開指定を受けている場合は、No が選ばれた時点で壁打ちを終える。
 壁打ちを終えたら、T3 Code では `t3_background_wait` を `waiting=false` で呼んで待ちを外す。
 デーモンは 6 の投稿と crit 側の後処理を終えるまで止めない（`crit pr` / `crit --range` のセッションは、デーモンを止めると
-`crit comments` / `crit comment` から読み書きできなくなる）。コメントが無い状態の Finish Review ではデーモンが自分で止まるので、
-そのときは起動時の `crit status` に出る Review file（`~/.crit/reviews/<session>/review.json`）の `files[].comments` から読む。
+`crit comments` / `crit comment` から読み書きできなくなる）。未 resolve のコメントが 0 件の Finish Review（承認）では、crit が
+デーモンを止め、既定（`cleanup_on_approve: true`）では Review file（`~/.crit/reviews/<session>/`）も消すので、crit からは読めない。
+そのときは、前のラウンドまでに読んだコメント・リプライと最新の表から投稿本文を書く。
 投稿する No が未確定なら次を出して**止まり**、選んでもらう。
 
 - 最終の表

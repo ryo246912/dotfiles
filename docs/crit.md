@@ -113,6 +113,8 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
   T3 Code ではターンごとにエージェントのプロセスが終わり、`run_in_background` で起動した crit とそのデーモンも一緒に
   止まるため、ホストのブラウザで UI を開けなくなる。切り離せばターンをまたいでもデーモンが残る。
   止めるときは `crit stop`。
+  sandbox ではラッパーを template に焼き込むので、`--detach` / `--wait` 対応前の template で作った sandbox では使えない。
+  `mise run sandbox:build-template` で template を再ビルドし、sandbox を作り直す（`mise run sandbox:recreate`）。
 - **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して終わる。
   エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、
   Finish Review で起こされる。`--wait` は止まってもクライアントとデーモンに影響しないので、ターンが切れたら実行し直せばよい。
