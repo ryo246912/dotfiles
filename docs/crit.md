@@ -254,6 +254,7 @@ PRの境界で途中まで作られた処理も、stack全体で成り立つか�
 ```bash
 python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py range --prs 12 > stack.json
 gh pr checkout <一番上のPR>
+git rev-parse HEAD   # stack.jsonのheadと一致すること
 crit --range <stack.jsonのrange>
 
 # 投稿時に、各指摘の行をgit blameでその行を足したPRへ振り分け、そのPRのheadの行番号に直す

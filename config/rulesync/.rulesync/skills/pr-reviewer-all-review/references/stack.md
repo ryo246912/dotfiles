@@ -35,8 +35,9 @@ stack モードでは、`pr-info.md`・`findings.md`・`draft-review.md`・`stag
 
 - **PR の情報**（`pr-info.md`）: PR ごとに集め、PR 本文から各 PR が受け持つ範囲を表にする。行番号は一番上の PR の head（`stack.json` の `head`）で数える
 - **指摘の洗い出し**（`findings.md`）: `git diff <range>` の stack 全体の差分を各レビューに渡す。指摘が stack 全体で成り立つかを見る。各候補には、その行を足した PR（`git blame <range> -- <path>` で確かめる）を表の「PR 番号」に書き、「本PRとの関係」はその PR に対して判定する
-- **brief**: `stack <stack_number>` を渡す（`stack_number` が null なら `prs` の番号を並べる）。pr-brief は `--no-stack` に対応しないので、
-  PR 1 つと `--no-stack` のときは brief の対象が stack 全体になることを伝える
+- **brief**: `stack_number` があれば `stack <stack_number>` を渡す。pr-brief は PR を 1 つしか受け取らず、stack に入った PR はその stack 全体を
+  対象にするので、`stack_number` が null（PR を複数渡した、または `--no-stack`）なら一番上の PR だけを渡し、brief の対象がレビューの対象より
+  広くなる場合はそのことをユーザーに伝える
 - **behavior**: `range`（stack 全体の差分）と一番上の head の SHA を渡し、stack 全体を入れた状態で確かめてもらう。結果は、その振る舞いを変えた PR に結びつける
 - **鮮度の確認**: `range` を同じ引数で実行し直し、どれかの PR の `head` が変わった、または PR が merge・close・追加されて `prs` が変わっていたら、
   新しい `stack.json` で候補・PR 番号・行番号を確かめ直し、変わった PR をユーザーに示す

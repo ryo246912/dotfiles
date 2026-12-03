@@ -12,7 +12,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<PR番号またはURL... | stack <番号>> [-ns | --no-stack] [-s | --select] [-c | --crit] [-br | --brief] [-nb | --no-behavior] [--submit [APPROVE | REQUEST_CHANGES]] | -w [監視するPR条件] [-h 時間]"
+  argument-hint: "<PR番号またはURL... | stack <番号>> [-ns | --no-stack] [-s | --select] [-c | --crit] [-br | --brief] [-nb | --no-behavior] [--submit [APPROVE | REQUEST_CHANGES]] | (-w | --watch) [監視するPR条件] [-h 時間]"
 ---
 
 ## ヘルプ・引数
