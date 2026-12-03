@@ -12,10 +12,11 @@ cb() {
 }
 
 open() {
-  if command -v open &> /dev/null; then
-    command open
-  elif command -v xdg-open &> /dev/null; then
-    command xdg-open
+  # command -v は関数 open 自身にも一致するため、外部コマンドだけを見る。
+  if (( $+commands[open] )); then
+    command open "$@"
+  elif (( $+commands[xdg-open] )); then
+    command xdg-open "$@"
   fi
 }
 
