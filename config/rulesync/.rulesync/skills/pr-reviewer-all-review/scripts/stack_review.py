@@ -177,6 +177,16 @@ def blame(base: str, head: str, path: str, lines: tuple[int, int] | None = None)
     return out
 
 
+def path_at(commit: str, head: str, path: str) -> str:
+    """head の path が commit で何という名前だったか（rename されていなければ path のまま）。"""
+    rows = iter(run("git", "diff", "-M", "--name-status", "-z", commit, head).stdout.split("\0"))
+    for status in rows:
+        names = [next(rows), next(rows)] if status[:1] in ("R", "C") else [next(rows, "")]
+        if status.startswith("R") and names[1] == path:
+            return names[0]
+    return path
+
+
 def map_target(stack: dict, target: dict) -> dict:
     start = target["start_line"]
     end = start if target.get("end_line") is None else target["end_line"]
@@ -201,7 +211,9 @@ def map_target(stack: dict, target: dict) -> dict:
 
     pr = stack["prs"][max(owners)]
     result["pr"] = pr["number"]
-    candidates = dict.fromkeys([target["path"], top[end][1], top[start][1]])
+    candidates = dict.fromkeys(
+        [target["path"], path_at(pr["head"], stack["head"], target["path"]), top[end][1], top[start][1]]
+    )
     for path in candidates:
         try:
             lines = blame(stack["base"], pr["head"], path)

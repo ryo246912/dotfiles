@@ -60,6 +60,22 @@ class MapTargetTest(unittest.TestCase):
             "head": renamed,
             "prs": [*cls.stack["prs"], {"number": 4, "base": pr3, "head": renamed}],
         }
+        moved_base = commit_file("x.py", ["k1", "k2"], "trunk x")
+        commit_file("x.py", ["k1", "n1", "k2"], "pr5 add")
+        git("mv", "x.py", "y.py")
+        git("commit", "-q", "-m", "pr5 rename")
+        moved_pr5 = git("rev-parse", "HEAD")
+        git("mv", "y.py", "z.py")
+        git("commit", "-q", "-m", "pr6 rename")
+        moved_pr6 = git("rev-parse", "HEAD")
+        cls.moved_stack = {
+            "base": moved_base,
+            "head": moved_pr6,
+            "prs": [
+                {"number": 5, "base": moved_base, "head": moved_pr5},
+                {"number": 6, "base": moved_pr5, "head": moved_pr6},
+            ],
+        }
 
     def map(self, start: int, end: int | None, path: str = "a.py", stack: dict | None = None) -> dict:
         target = {"no": 1, "path": path, "start_line": start, "end_line": end}
@@ -89,6 +105,10 @@ class MapTargetTest(unittest.TestCase):
     def test_line_in_renamed_file_maps_to_old_path_in_lower_pr(self):
         result = self.map(4, 4, path="b.py", stack=self.renamed_stack)
         self.assertEqual((result["pr"], result["path_in_pr"], result["line_in_pr"]), (1, "a.py", 2))
+
+    def test_line_renamed_twice_maps_to_its_path_in_the_owner_pr_head(self):
+        result = self.map(2, 2, path="z.py", stack=self.moved_stack)
+        self.assertEqual((result["pr"], result["path_in_pr"], result["line_in_pr"]), (5, "y.py", 2))
 
     def test_unknown_path_is_reported_as_error(self):
         result = self.map(1, 1, path="missing.py")
