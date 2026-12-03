@@ -252,6 +252,27 @@ devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留
 「commentに対応し、必要ならcodeを編集する」なので、PRのcodeを手元で書き換えることがあります。使うときはcommentに
 「codeは変更せず回答だけ」と書きます。
 
+### PR stackをまとめてレビューする
+
+stackに入っているPRを`/pr-crit 12`のように1つ渡すと、PRごとにcritを開かず、そのstackのopenなPRすべての差分（一番下のPRの
+merge-baseから一番上のPRのheadまで）を1つのcritで開きます。`/pr-crit stack 7`のようにstack番号でも指定できます。
+PRの境界で途中まで作られた処理も、stack全体で成り立つかを見て指摘できます。渡したPRだけを見たいときは`--no-stack`を付けます。
+`pr-reviewer-all-review`も同じ判定をし、critを使わない場合もstack全体をまとめてレビューします。
+
+```bash
+python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py range --prs 12 > stack.json
+gh pr checkout <一番上のPR>
+git rev-parse HEAD   # stack.jsonのheadと一致すること
+crit --range <stack.jsonのrange>
+
+# 投稿時に、各指摘の行をgit blameでその行を足したPRへ振り分け、そのPRのheadの行番号に直す
+python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file stack.json --input targets.json
+```
+
+振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
+付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
+外の指摘として扱います。手順の正本は`pr-reviewer-all-review`の`references/stack.md`です。
+
 ### pr-reviewer-all-reviewとの共通化
 
 指摘の区分・本PRとの関係・投稿書式・submit本文例は、critを使わない`pr-reviewer-all-review` skillと共通です。重複を避けるため、

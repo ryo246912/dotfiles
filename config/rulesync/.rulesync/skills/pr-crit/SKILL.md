@@ -3,14 +3,15 @@ name: pr-crit
 description: >-
   他人の GitHub PR を crit の UI でレビューする skill。PR へ checkout し、指摘候補（must/should/imo/nit/Q）を
   裏取りしたうえで crit のインラインコメントとして並べ、`crit pr` の UI でユーザーと壁打ちする。選ばれた指摘だけを
-  通常は draft レビューとして投稿し、ユーザーの公開指示に `submit` があれば公開する。「crit で PR をレビューしたい」
+  通常は draft レビューとして投稿し、ユーザーの公開指示に `submit` があれば公開する。stack に入っている PR は、
+  stack 全体の差分を 1 つの crit で開き、選んだ指摘をその行を足した PR へ振り分けて投稿する。「crit で PR をレビューしたい」
   「PR を crit で見て壁打ちしたい」と crit を使う指定があるときに使う。crit を使わない PR レビューは pr-reviewer-all-review、
   自分の PR に付いた指摘への対応は pr-fix を使う。
 targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<PR番号またはURL> [--submit]"
+  argument-hint: "<PR番号またはURL... | stack <番号>> [-ns | --no-stack] [--submit]"
 ---
 
 # pr-crit — crit の UI で PR をレビューし、draft を作るか公開する
@@ -40,10 +41,17 @@ claudecode:
 | 2, 4 | `<refs>/findings.md`     | 候補を crit のコメントにする（下記 4） |
 | 3    | `<refs>/stages.md`       | 段階 5 のレポートを案内する（下記 3）  |
 | 6    | `<refs>/draft-review.md` | crit のコメントから作る（下記 6）      |
+| 全体 | `<refs>/stack.md`        | stack モードの対象と投稿（下記）       |
 
 [レビュアー向けの段階一覧](../pr-reviewer-all-review/references/stages.md) と [作者向けの段階一覧](../pr-author-all-review/references/stages.md) の共通列が「レビュアー」の全行を読み、段階 3 の実行確認に従う。統合レビューから呼び出された場合は、確定した実行内容と確認済みの一覧を引き継ぐ。スキルの選択を聞き直さず、共通段階の実施結果も引き継いで重複実行を避ける。
 
 `crit` / `crit-cli` skill（APM で配布）の CLI の使い方も前提にする。
+
+## PR stack をまとめてレビューする
+
+開始時に `<refs>/stack.md` の「対象を決める」に従い、stack モードかどうかを決める。PR 1 つでも stack に入っていれば、その stack 全体を
+1 つの crit で開いてレビューする。その PR だけを見たいときは `-ns` / `--no-stack` を付けてもらう。stack モードでは `<refs>/stack.md` の
+各段階での違いに従い、crit 固有の違いは各段階の文中の「stack モード」に書く。統合レビューから呼ばれた場合は、決めた対象と `stack.json` を引き継ぎ、対象を決めるために `range` を実行し直さない（投稿前の鮮度の確認では実行し直す）。
 
 ## 1. PR の情報を集め、checkout する
 
@@ -57,6 +65,8 @@ git rev-parse HEAD   # headRefOid と一致すること
 ```
 
 crit のコメントの行番号は**手元のファイルの行番号**なので、HEAD が head の SHA と一致していないと投稿時に行がずれる。
+
+stack モード: checkout するのは一番上の PR で、`git rev-parse HEAD` が `stack.json` の `head` と一致することを確かめる。
 
 ## 2. 指摘候補を洗い出し、裏を取る
 
@@ -80,6 +90,8 @@ crit pr <N>
 ```
 
 `crit pr` は PR の merge-base..head を差分として開くので、表示は GitHub と一致する。起動ログの URL をユーザーへそのまま伝える。
+stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く。
+
 devcontainer 内では `crit` ラッパーが `crit UI (host): http://localhost:<port>` も出力するので、ホストのブラウザ用にはそちらを伝える。
 複数の review session があると CLI が失敗するので、その場合は `crit status` で ID を確認し、以降の `crit comment` /
 `crit comments` に `--session <id>` を付ける。
@@ -87,7 +99,7 @@ devcontainer 内では `crit` ラッパーが `crit UI (host): http://localhost:
 ### 指摘候補をコメントとして追加する
 
 各候補を、対象コードの行に line comment として追加する。本文は `**以下、AIでの返信**` から始め、その次の行に `No.<n> [<区分>] <一言>` を書いて、
-crit の UI と表を No で対応させる。各候補の本文に `<refs>/findings.md` の推奨対応案を含める。複数行の本文は JSON をファイルに書いて `--json --file` で一括追加する。
+crit の UI と表を No で対応させる。stack モードでは `No.<n> [<区分>] #<PR> <一言>` と投稿先の PR も書く。各候補の本文に `<refs>/findings.md` の推奨対応案を含める。複数行の本文は JSON をファイルに書いて `--json --file` で一括追加する。
 
 ```json
 [
@@ -144,7 +156,7 @@ crit comment --json --file <comments.json> --author 'Claude Code'
 （追加した No、外した No とその理由、区分・本 PR との関係・指摘内容・推奨対応案を変えた No）。変更が無ければ「変更なし」と書く。
 No は振り直さない（外した No は欠番にする）。crit 上の元のコメント本文は書き換えないので、最新の内容は表と変更点を正とする。推奨対応案を追加・更新した No は、その案も変更点に書く。
 
-壁打ちを続ける場合は、表を出したら再度 `crit pr <N>` をバックグラウンドで実行して次の Finish Review を待つ（2 回目以降は前のラウンドの
+壁打ちを続ける場合は、表を出したら再度 `crit pr <N>`（stack モードでは `crit --range <range>`）をバックグラウンドで実行して次の Finish Review を待つ（2 回目以降は前のラウンドの
 完了を crit に伝えてから待つので、ユーザーはブラウザでそのまま続けられる）。
 
 ### 壁打ちを終えて、投稿する No を決めてもらう
@@ -181,12 +193,17 @@ resolve は「このスレッドはもう話さない」という意味だけを
 - 本文は 5 の「resolve と投稿の関係」のとおり、スレッド全体を踏まえた結論で書く。壁打ちの経緯や crit 上の reply はそのまま載せない
 - ユーザーが自分で書いたコメントをそのまま投稿したいと言った場合は、`**以下、AIでの返信**` を付けずにその本文を使う
 - 投稿前に `git rev-parse HEAD` が PR の head と一致していることを確かめる。PR に新しい push があったら、
-  `gh pr checkout <N>` で取り直し、行番号を数え直す
+  `gh pr checkout <N>` で取り直し、行番号を数え直す。stack モードでは `range` を実行し直し、HEAD が新しい `stack.json` の `head`
+  と一致することを確かめる。違えば一番上の PR を `gh pr checkout` で取り直し、`crit --range` で行番号を確かめ直す
 - 投稿後、crit 側のコメントは、ユーザーに確認したうえで投稿済みのものに AI 表記を付け、レビューの状態に応じて `投稿済み（draft）` または `投稿済み（公開）` と reply し、`--resolve` で閉じてよい
+
+stack モードでは `<refs>/stack.md` の「PR ごとに投稿する」に従う。振り分けに渡す行は、選ばれた No の crit のコメントの
+`file`・`start_line`・`end_line`（一番上の PR の head の行）を使う。
 
 ## 後片付け
 
-- 相手が修正を push した後に再レビューするなら、`gh pr checkout <N>` で取り直して `crit pr <N>` を開き直す
+- 相手が修正を push した後に再レビューするなら、`gh pr checkout <N>` で取り直して `crit pr <N>` を開き直す。
+  stack モードでは `stack_review.py range` から実行し直して `crit --range <range>` を開き直す
 - 終わったら、ユーザーに確認したうえで元のブランチへ戻る（`git switch -`）
 
 ## してはいけないこと
