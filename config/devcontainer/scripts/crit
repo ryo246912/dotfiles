@@ -7,8 +7,12 @@
 #   1. post-start.shが~/.crit-host-portへ記録したhost側の公開URLを追加出力する。
 #      crit本体の出力は変更しない。
 #   2. crit daemon起動中に次のレビューを開始したとき、mac-hostへ再レビュー待ちを通知する。
+#   3. `--detach`を先頭に付けると、レビューをエージェントのセッションから切り離して起動し、起動ログを出してすぐ戻る。
 #
-# どちらの処理もbest-effortとし、失敗してもレビューループを止めない。
+# 1と2はbest-effortとし、失敗してもレビューループを止めない。
+#
+# 3は`run_in_background`で待つ代わりに使う。T3 Codeではターンごとにエージェントのプロセスが終わり、
+# バックグラウンドのcritとそのdaemonも同じセッションごと止まるため、setsidで別セッションに逃がす。
 set -uo pipefail
 
 # ラッパーはmise shimより前のPATHに置かれるため、実体は`mise which`で絶対pathを取得する。
@@ -58,6 +62,36 @@ notify_host() { # $1: 通知メッセージ
 	timeout 5 ssh -F "${ssh_config}" -o BatchMode=yes -o ConnectTimeout=2 mac-host \
 		"macos-notify-cli --title 'crit' --message '$1' --sound Glass" >/dev/null 2>&1 || true
 }
+
+if [ "${1-}" = "--detach" ]; then
+	shift
+	if ! is_review_launch "${1-}"; then
+		echo "crit: --detach はレビューの起動にだけ使えます" >&2
+		exit 2
+	fi
+	if ! command -v setsid >/dev/null 2>&1; then
+		echo "crit: --detach には setsid が必要です" >&2
+		exit 127
+	fi
+	log_file="$(mktemp "${TMPDIR:-/tmp}/crit-detach.XXXXXX")" || exit 1
+	# 非対話shellのバックグラウンドジョブはprocess group leaderではないので、setsidはforkせずexecする。
+	# そのため$!がcritクライアント自身のPIDになる。
+	setsid nohup "$0" "$@" >"${log_file}" 2>&1 </dev/null &
+	client_pid=$!
+	disown
+	for _ in $(seq 1 100); do
+		grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && break
+		kill -0 "${client_pid}" 2>/dev/null || break
+		sleep 0.2
+	done
+	cat "${log_file}"
+	printf 'crit client PID: %s\ncrit log: %s\n' "${client_pid}" "${log_file}"
+	if ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}"; then
+		echo "crit: 起動を確認できませんでした（ログを確認してください）" >&2
+		exit 1
+	fi
+	exit 0
+fi
 
 if is_review_launch "${1-}"; then
 	# 再レビューラウンドでは、差分の準備完了をhostへ通知する。
