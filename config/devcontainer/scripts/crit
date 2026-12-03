@@ -8,7 +8,7 @@
 #      crit本体の出力は変更しない。
 #   2. crit daemon起動中に次のレビューを開始したとき、mac-hostへ再レビュー待ちを通知する。
 #   3. `--detach`を先頭に付けると、レビューをエージェントのセッションから切り離して起動し、起動ログを出してすぐ戻る。
-#   4. `--wait`で、3で最後に起動したクライアントがFinish Reviewで終わるまで待ち、そのログを出す。
+#   4. `--wait`で、3で最後に起動したクライアントがFinish Reviewで終わるまで待ち、そのログを出してクライアントの終了コードで終わる。
 #
 # 1と2はbest-effortとし、失敗してもレビューループを止めない。
 #
@@ -66,6 +66,16 @@ notify_host() { # $1: 通知メッセージ
 		"macos-notify-cli --title 'crit' --message '$1' --sound Glass" >/dev/null 2>&1 || true
 }
 
+# PIDの再利用で別のプロセスを待たないよう、起動時刻（/proc/<pid>/statの22番目の欄）で同じプロセスかを確かめる。
+# 孤児を回収しないPID 1（sh など）の下ではゾンビが残るので、状態Zも終了とみなす。
+proc_starttime() { # $1: PID。生きていれば起動時刻を出す
+	local stat fields
+	stat="$(cat "/proc/$1/stat" 2>/dev/null)" || return 1
+	read -ra fields <<<"${stat##*) }"
+	[ "${fields[0]}" != "Z" ] || return 1
+	printf '%s\n' "${fields[19]}"
+}
+
 if [ "${1-}" = "--detach" ]; then
 	shift
 	if ! is_review_launch "${1-}"; then
@@ -77,11 +87,14 @@ if [ "${1-}" = "--detach" ]; then
 		exit 127
 	fi
 	log_file="$(mktemp "${TMPDIR:-/tmp}/crit-detach.XXXXXX")" || exit 1
+	status_file="${log_file}.status"
 	# 非対話shellのバックグラウンドジョブはprocess group leaderではないので、setsidはforkせずexecする。
-	# そのため$!がcritクライアント自身のPIDになる。
-	setsid nohup "$0" "$@" >"${log_file}" 2>&1 </dev/null &
+	# そのため$!が、クライアントを実行して終了コードを残すbashのPIDになる。
+	# shellcheck disable=SC2016 # 展開は子のbashで行う
+	setsid nohup bash -c '"$@"; echo "$?" >"$0"' "${status_file}" "$0" "$@" >"${log_file}" 2>&1 </dev/null &
 	client_pid=$!
 	disown
+	client_starttime="$(proc_starttime "${client_pid}")"
 	# `-q`では起動ログが出ず待っても判定できないので、すぐ落ちていないかだけ確かめる。
 	tries=100
 	for arg in "$@"; do
@@ -89,15 +102,20 @@ if [ "${1-}" = "--detach" ]; then
 	done
 	for _ in $(seq 1 "${tries}"); do
 		grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && break
-		kill -0 "${client_pid}" 2>/dev/null || break
+		[ -s "${status_file}" ] && break
 		sleep 0.2
 	done
 	cat "${log_file}"
 	printf 'crit client PID: %s\ncrit log: %s\n' "${client_pid}" "${log_file}"
-	mkdir -p "$(dirname "${detach_state_file}")" && printf '%s\n%s\n' "${client_pid}" "${log_file}" >"${detach_state_file}"
 	# `-q`では起動ログが出ないので、クライアントが生きていればFinish Review待ちとみなす。
-	if ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && ! kill -0 "${client_pid}" 2>/dev/null; then
+	if [ -s "${status_file}" ] || { ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && [ -z "${client_starttime}" ]; }; then
 		echo "crit: レビューを起動できませんでした（ログを確認してください）" >&2
+		exit 1
+	fi
+	if ! { mkdir -p "$(dirname "${detach_state_file}")" &&
+		printf '%s\n%s\n%s\n' "${client_pid}" "${client_starttime}" "${log_file}" >"${detach_state_file}.tmp" &&
+		mv "${detach_state_file}.tmp" "${detach_state_file}"; }; then
+		echo "crit: --wait 用の状態を ${detach_state_file} に保存できませんでした" >&2
 		exit 1
 	fi
 	exit 0
@@ -110,14 +128,19 @@ if [ "${1-}" = "--wait" ]; then
 	fi
 	{
 		read -r client_pid
+		read -r client_starttime
 		read -r log_file
 	} <"${detach_state_file}"
-	# PIDの再利用で別のプロセスを待たないよう、critのクライアントであることも確かめる。
-	if grep -qa crit "/proc/${client_pid}/cmdline" 2>/dev/null; then
-		tail --pid="${client_pid}" -f /dev/null
-	fi
+	status_file="${log_file}.status"
+	while [ ! -s "${status_file}" ] && [ "$(proc_starttime "${client_pid}")" = "${client_starttime}" ]; do
+		sleep 1
+	done
 	cat "${log_file}"
-	exit 0
+	if [ ! -s "${status_file}" ]; then
+		echo "crit: クライアントが終了コードを残さずに止まりました" >&2
+		exit 1
+	fi
+	exit "$(cat "${status_file}")"
 fi
 
 if is_review_launch "${1-}"; then
