@@ -109,7 +109,7 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
   （＝再レビューラウンド）場合に、`mac-host` へ SSH して `macos-notify-cli` で「再レビュー待ちです」を通知。
   `comments` / `share` / `comment` 等のサブコマンド呼び出しでは通知しない。
 - **切り離した起動（`--detach`）**: `crit --detach pr 123` のように先頭に付けると、`setsid nohup` でエージェントとは別の
-  セッションにレビューを起動し、起動ログ・`crit client PID: <pid>`・`crit log: <path>` を出してすぐ戻る。
+  セッションにレビューを起動し、起動ログと `crit log: <path>` を出してすぐ戻る。
   T3 Code ではターンごとにエージェントのプロセスが終わり、`run_in_background` で起動した crit とそのデーモンも一緒に
   止まるため、ホストのブラウザで UI を開けなくなる。切り離せばターンをまたいでもデーモンが残る。
   止めるときは `crit stop`。
