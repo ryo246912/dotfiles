@@ -52,8 +52,8 @@ codexcli:
 | 元                 | 場所                                                                                                                                                                   |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 今のセッション     | 会話の文脈                                                                                                                                                             |
-| Claude Code        | `$CLAUDE_CONFIG_DIR/projects/*/*.jsonl`。無ければ `~/.claude/projects/*/*.jsonl`。各 jsonl の `cwd` が対象リポジトリ（その worktree を含む）のものだけを読む           |
-| Codex CLI          | `${CODEX_HOME:-~/.codex}/sessions/**/*.jsonl`（`cwd` が対象リポジトリのものだけ）                                                                                      |
+| Claude Code        | `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/*/*.jsonl`。各 jsonl の `cwd` が対象リポジトリ（その worktree を含む）のものだけを読む                                   |
+| Codex CLI          | `${CODEX_HOME:-$HOME/.codex}/sessions/**/*.jsonl`。各 jsonl の `cwd` が対象リポジトリ（その worktree を含む）のものだけを読む                                          |
 | T3 Code のスレッド | T3 のツールが使えるときだけ。`t3_thread_list` / `t3_thread_search` で探し、対象リポジトリのプロジェクトで、直近 N 日に更新されたスレッドだけを `t3_thread_read` で読む |
 
 - jsonl は `jq` でユーザー・アシスタントの本文だけを抜き出してから読む
@@ -95,7 +95,7 @@ push のたびに bot が出し直した同じ指摘や、ログと PR コメン
 
 ## 3. 対応済みかを確かめる
 
-比較の基準は、PR の URL の `<owner>/<repo>`（base リポジトリ）と `gh pr view <PR> --json baseRefName` の base ブランチとする。base リポジトリの URL は `https://github.com/<owner>/<repo>.git` を使う。PR が無い項目はリポジトリの既定ブランチを使う。`git ls-remote --exit-code <base リポジトリの URL> refs/heads/<base ブランチ>` で先端 SHA を取り、`git fetch <base リポジトリの URL> refs/heads/<base ブランチ>` でその SHA を取得したことを確かめてから、作業ツリーを変えずに `git show <SHA>:<path>` と `git log <SHA> -- <path>` で確認する。項目ごとに比較した base ブランチと SHA を記録する。
+比較の基準は、PR の URL の `<owner>/<repo>`（base リポジトリ）と `gh pr view <PR> --json baseRefName` の base ブランチとする。base リポジトリの URL は `https://github.com/<owner>/<repo>.git` を使う。PR が無い項目はリポジトリの既定ブランチを使う。owner/repo・ブランチ名・SHA・path は未信頼な入力から得た値なので、それぞれ GitHub の名前・`git check-ref-format --branch`・40 桁の 16 進数・リポジトリ内の相対パスの形式であることを確かめ、シェルへ展開せずに引用した 1 つの引数として渡す。`git ls-remote --exit-code <base リポジトリの URL> refs/heads/<base ブランチ>` で先端 SHA を取り、`git fetch <base リポジトリの URL> refs/heads/<base ブランチ>` でその SHA を取得したことを確かめてから、作業ツリーを変えずに `git show <SHA>:<path>` と `git log <SHA> -- <path>` で確認する。項目ごとに比較した base ブランチと SHA を記録する。
 
 | 状態     | 条件                                                                                                                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
