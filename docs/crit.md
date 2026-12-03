@@ -244,6 +244,23 @@ python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owne
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
 詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
+### PR stackをまとめてレビューする
+
+同じstackのPRを`/pr-crit 11 12 13`のように複数渡すと、PRごとにcritを開かず、stack全体の差分（一番下のPRのmerge-baseから
+一番上のPRのheadまで）を1つのcritで開きます。PRの境界で途中まで作られた処理も、stack全体で成り立つかを見て指摘できます。
+
+```bash
+python3 <skills>/pr-crit/scripts/stack_review.py range --prs 11 12 13 > stack.json
+gh pr checkout 13
+crit --range <stack.jsonのrange>
+
+# 投稿時に、各指摘の行をgit blameでその行を足したPRへ振り分け、そのPRのheadの行番号に直す
+python3 <skills>/pr-crit/scripts/stack_review.py map --stack stack.json --input targets.json
+```
+
+振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
+付けた指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの外の指摘として扱います。
+
 壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すたびに、未resolveのcommentとreplyがまとめて起動元の
 agentへ渡り、agentが各threadへreplyしてから次のFinish Reviewを待ちます。何往復でもできます。
 
