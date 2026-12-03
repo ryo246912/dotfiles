@@ -14,10 +14,12 @@ stack に入っていない、または Stacked PRs が無効（API が 404）�
 map の入力は一番上の head での行番号（crit のコメントの行）。
 [{"no": 1, "path": "app/a.py", "start_line": 10, "end_line": 12}, ...]
 git blame で各行を足したコミットを探し、範囲内の行を足した PR のうち一番上の PR に振り分け、
-その PR の head での行番号に直す。stack で変わっていない行だけのコメントは pr を null にする。
+その PR の head での行番号に直す。stack で変わっていない行だけのコメントは pr を null にし、reason を付ける。
+blame できない行は error を付け、終了コードを 1 にする。
 """
 
 import argparse
+import itertools
 import json
 import re
 import subprocess
@@ -29,15 +31,21 @@ BLAME_HEADER = re.compile(r"^([0-9a-f]{40}) (\d+) (\d+)(?: \d+)?$")
 
 
 def run(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(args, check=check, capture_output=True, text=True)
+    result = subprocess.run(args, check=False, capture_output=True, text=True)
+    if check and result.returncode != 0:
+        sys.exit(f"{' '.join(args)} が失敗した: {result.stderr.strip()}")
+    return result
 
 
 def git(*args: str) -> str:
-    return run("git", *args).stdout.strip()
+    return run("git", "-c", "core.quotePath=false", *args).stdout.strip()
 
 
 def is_ancestor(commit: str, of: str) -> bool:
-    return run("git", "merge-base", "--is-ancestor", commit, of, check=False).returncode == 0
+    result = run("git", "merge-base", "--is-ancestor", commit, of, check=False)
+    if result.returncode not in (0, 1):
+        sys.exit(f"git merge-base --is-ancestor {commit} {of} が失敗した: {result.stderr.strip()}")
+    return result.returncode == 0
 
 
 def stacks_api(path: str) -> object | None:
@@ -56,7 +64,10 @@ def resolve_numbers(repo: str, args: argparse.Namespace) -> tuple[list[int], int
         if stack is None:
             sys.exit(f"stack #{args.stack} が見つからない（Stacked PRs が無効な repository かもしれない）")
     elif len(args.prs) == 1 and not args.no_stack:
-        found = stacks_api(f"repos/{repo}/stacks?pull_request={args.prs[0]}")
+        found = stacks_api(f"repos/{repo}/stacks?pull_request={args.prs[0]}") or []
+        if len(found) > 1:
+            numbers = ", ".join(f"#{entry['number']}" for entry in found)
+            sys.exit(f"#{args.prs[0]} が複数の stack（{numbers}）に入っている。stack 番号で指定する")
         stack = found[0] if found else None
     else:
         stack = None
@@ -70,13 +81,23 @@ def order_stack(prs: list[dict]) -> list[dict]:
     by_base = {pr["baseRefName"]: pr for pr in prs}
     heads = {pr["headRefName"] for pr in prs}
     bottoms = [pr for pr in prs if pr["baseRefName"] not in heads]
-    if len(bottoms) != 1 or len(by_base) != len(prs):
+    ordered = bottoms[:1]
+    while len(bottoms) == 1 and ordered[-1]["headRefName"] in by_base and len(ordered) <= len(prs):
+        ordered.append(by_base[ordered[-1]["headRefName"]])
+    if len(bottoms) != 1 or len(by_base) != len(prs) or len(heads) != len(prs) or len(ordered) != len(prs):
         chain = ", ".join(f'#{pr["number"]} {pr["baseRefName"]} <- {pr["headRefName"]}' for pr in prs)
         sys.exit(f"PR が 1 本の stack につながらない（途中の PR が抜けているか、分岐している）: {chain}")
-    ordered = [bottoms[0]]
-    while ordered[-1]["headRefName"] in by_base:
-        ordered.append(by_base[ordered[-1]["headRefName"]])
     return ordered
+
+
+def check_rebased(ordered: list[dict]) -> None:
+    """下の PR の head が上の PR に入っていないと、stack 全体の差分にその PR の変更が出ないので止める。"""
+    for lower, upper in itertools.pairwise(ordered):
+        if not is_ancestor(lower["headRefOid"], upper["headRefOid"]):
+            sys.exit(
+                f"#{lower['number']} の head が #{upper['number']} に入っていない。"
+                f"#{upper['number']} を #{lower['number']} の上に rebase するか、PR を分けてレビューする"
+            )
 
 
 def cmd_range(args: argparse.Namespace) -> int:
@@ -91,6 +112,7 @@ def cmd_range(args: argparse.Namespace) -> int:
     ordered = order_stack(prs)
     shas = {sha for pr in ordered for sha in (pr["baseRefOid"], pr["headRefOid"])}
     run("git", "fetch", "--no-tags", "--quiet", "origin", *sorted(shas))
+    check_rebased(ordered)
 
     entries = [
         {
@@ -125,14 +147,18 @@ def cmd_range(args: argparse.Namespace) -> int:
     return 0
 
 
+class BlameError(Exception):
+    pass
+
+
 def blame(base: str, head: str, path: str, lines: tuple[int, int] | None = None) -> dict[int, tuple]:
     """head の行番号 → (コミット, そのコミットでのファイル名, 元の行番号, 範囲の外か)。"""
-    cmd = ["git", "blame", "--porcelain"]
+    cmd = ["git", "-c", "core.quotePath=false", "blame", "--porcelain"]
     if lines:
         cmd += ["-L", f"{lines[0]},{lines[1]}"]
     result = run(*cmd, f"{base}..{head}", "--", path, check=False)
     if result.returncode != 0:
-        return {}
+        raise BlameError(result.stderr.strip())
     filenames: dict[str, str] = {}
     boundaries: set[str] = set()
     out: dict[int, tuple] = {}
@@ -155,9 +181,12 @@ def map_target(stack: dict, target: dict) -> dict:
     start = target["start_line"]
     end = target.get("end_line") or start
     result = {**target, "pr": None, "path_in_pr": None, "start_line_in_pr": None, "line_in_pr": None}
-    top = blame(stack["base"], stack["head"], target["path"], (start, end))
+    try:
+        top = blame(stack["base"], stack["head"], target["path"], (start, end))
+    except BlameError as error:
+        return {**result, "error": f"一番上の head で blame できない: {error}"}
     if len(top) != end - start + 1:
-        return {**result, "reason": "一番上の head でその行を blame できない"}
+        return {**result, "error": "一番上の head で、その行の一部を blame できない"}
 
     owners = []
     for sha, *_rest, outside in top.values():
@@ -174,7 +203,11 @@ def map_target(stack: dict, target: dict) -> dict:
     result["pr"] = pr["number"]
     candidates = dict.fromkeys([target["path"], top[end][1], top[start][1]])
     for path in candidates:
-        identities = {v[:3]: line for line, v in blame(stack["base"], pr["head"], path).items()}
+        try:
+            lines = blame(stack["base"], pr["head"], path)
+        except BlameError:
+            continue
+        identities = {v[:3]: line for line, v in lines.items()}
         start_in_pr = identities.get(top[start][:3])
         end_in_pr = identities.get(top[end][:3])
         if start_in_pr and end_in_pr:
@@ -187,12 +220,32 @@ def map_target(stack: dict, target: dict) -> dict:
     return {**result, "reason": f"#{pr['number']} の head で同じ行が見つからない"}
 
 
+def validate_targets(targets: object) -> list[dict]:
+    if not isinstance(targets, list):
+        sys.exit("入力は配列にする")
+    for i, target in enumerate(targets):
+        start = target.get("start_line") if isinstance(target, dict) else None
+        end = (target.get("end_line") or start) if isinstance(target, dict) else None
+        valid = (
+            isinstance(target, dict)
+            and isinstance(target.get("path"), str)
+            and target["path"]
+            and type(start) is int
+            and type(end) is int
+            and 1 <= start <= end
+        )
+        if not valid:
+            sys.exit(f"入力の {i} 番目が不正（path と、1 以上で start_line <= end_line の行が要る）: {target}")
+    return targets
+
+
 def cmd_map(args: argparse.Namespace) -> int:
     stack = json.loads(Path(args.range_file).read_text())
-    targets = json.loads(Path(args.input).read_text())
-    json.dump([map_target(stack, t) for t in targets], sys.stdout, ensure_ascii=False, indent=2)
+    targets = validate_targets(json.loads(Path(args.input).read_text()))
+    results = [map_target(stack, t) for t in targets]
+    json.dump(results, sys.stdout, ensure_ascii=False, indent=2)
     print()
-    return 0
+    return 1 if any("error" in r for r in results) else 0
 
 
 def main() -> int:

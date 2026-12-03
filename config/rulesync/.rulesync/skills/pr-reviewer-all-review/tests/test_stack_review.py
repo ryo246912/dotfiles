@@ -18,18 +18,23 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
-def commit(lines: list[str], message: str) -> str:
-    Path("a.py").write_text("".join(f"{line}\n" for line in lines))
-    git("add", "a.py")
+def commit_file(path: str, lines: list[str], message: str) -> str:
+    Path(path).write_text("".join(f"{line}\n" for line in lines))
+    git("add", path)
     git("commit", "-q", "-m", message)
     return git("rev-parse", "HEAD")
+
+
+def commit(lines: list[str], message: str) -> str:
+    return commit_file("a.py", lines, message)
 
 
 class MapTargetTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.cwd = os.getcwd()
         cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.addClassCleanup(os.chdir, os.getcwd())
         os.chdir(cls.tmp.name)
         git("init", "-q")
         git("config", "user.email", "t@example.com")
@@ -38,6 +43,9 @@ class MapTargetTest(unittest.TestCase):
         pr1 = commit(["c1", "p1", "c2", "c3"], "pr1")
         pr2 = commit(["p2a", "p2b", "c1", "p1", "c2", "c3"], "pr2")
         pr3 = commit(["p2a", "p2b", "c1", "p1", "c2", "c3", "p3"], "pr3")
+        git("mv", "a.py", "b.py")
+        git("commit", "-q", "-m", "rename")
+        renamed = commit_file("b.py", ["p2a", "p2b", "c1", "p1", "c2", "c3", "p3", "p4"], "pr4")
         cls.stack = {
             "base": base,
             "head": pr3,
@@ -47,14 +55,15 @@ class MapTargetTest(unittest.TestCase):
                 {"number": 3, "base": pr2, "head": pr3},
             ],
         }
+        cls.renamed_stack = {
+            "base": base,
+            "head": renamed,
+            "prs": [*cls.stack["prs"], {"number": 4, "base": pr3, "head": renamed}],
+        }
 
-    @classmethod
-    def tearDownClass(cls):
-        os.chdir(cls.cwd)
-        cls.tmp.cleanup()
-
-    def map(self, start: int, end: int) -> dict:
-        return stack_review.map_target(self.stack, {"no": 1, "path": "a.py", "start_line": start, "end_line": end})
+    def map(self, start: int, end: int | None, path: str = "a.py", stack: dict | None = None) -> dict:
+        target = {"no": 1, "path": path, "start_line": start, "end_line": end}
+        return stack_review.map_target(stack or self.stack, target)
 
     def test_line_shifted_by_later_pr_maps_to_its_line_in_the_pr_that_added_it(self):
         result = self.map(4, 4)
@@ -72,6 +81,52 @@ class MapTargetTest(unittest.TestCase):
         result = self.map(5, 6)
         self.assertIsNone(result["pr"])
         self.assertIn("変わっていない", result["reason"])
+
+    def test_missing_end_line_maps_single_line(self):
+        result = self.map(7, None)
+        self.assertEqual((result["pr"], result["start_line_in_pr"], result["line_in_pr"]), (3, None, 7))
+
+    def test_line_in_renamed_file_maps_to_old_path_in_lower_pr(self):
+        result = self.map(4, 4, path="b.py", stack=self.renamed_stack)
+        self.assertEqual((result["pr"], result["path_in_pr"], result["line_in_pr"]), (1, "a.py", 2))
+
+    def test_unknown_path_is_reported_as_error(self):
+        result = self.map(1, 1, path="missing.py")
+        self.assertIsNone(result["pr"])
+        self.assertIn("blame できない", result["error"])
+
+    def test_unmerged_stack_exits(self):
+        ordered = [
+            {"number": 1, "headRefOid": self.stack["prs"][2]["head"]},
+            {"number": 2, "headRefOid": self.stack["prs"][0]["head"]},
+        ]
+        with self.assertRaises(SystemExit):
+            stack_review.check_rebased(ordered)
+
+    def test_rebased_stack_passes(self):
+        ordered = [{"number": pr["number"], "headRefOid": pr["head"]} for pr in self.stack["prs"]]
+        stack_review.check_rebased(ordered)
+
+    def test_unknown_commit_in_ancestry_check_exits(self):
+        with self.assertRaises(SystemExit):
+            stack_review.is_ancestor("0" * 40, self.stack["head"])
+
+
+class ValidateTargetsTest(unittest.TestCase):
+    def test_accepts_target_without_end_line(self):
+        targets = [{"no": 1, "path": "a.py", "start_line": 3}]
+        self.assertEqual(stack_review.validate_targets(targets), targets)
+
+    def test_rejects_invalid_targets(self):
+        for targets in (
+            {"path": "a.py"},
+            [{"no": 1, "start_line": 1}],
+            [{"no": 1, "path": "a.py", "start_line": 0}],
+            [{"no": 1, "path": "a.py", "start_line": 5, "end_line": 3}],
+            [{"no": 1, "path": "a.py", "start_line": "1"}],
+        ):
+            with self.subTest(targets=targets), self.assertRaises(SystemExit):
+                stack_review.validate_targets(targets)
 
 
 class ResolveNumbersTest(unittest.TestCase):
@@ -104,6 +159,10 @@ class ResolveNumbersTest(unittest.TestCase):
         (numbers, stack), _ = self.resolve(self.STACK, stack=7)
         self.assertEqual((numbers, stack), ([11, 12, 13], 7))
 
+    def test_pr_in_multiple_stacks_exits(self):
+        with self.assertRaises(SystemExit):
+            self.resolve([self.STACK, {**self.STACK, "number": 8}], prs=[12])
+
 
 class OrderStackTest(unittest.TestCase):
     def test_orders_by_branch_chain(self):
@@ -121,6 +180,49 @@ class OrderStackTest(unittest.TestCase):
         ]
         with self.assertRaises(SystemExit):
             stack_review.order_stack(prs)
+
+    def test_branching_stack_exits(self):
+        prs = [
+            {"number": 1, "baseRefName": "main", "headRefName": "b1"},
+            {"number": 2, "baseRefName": "b1", "headRefName": "b2"},
+            {"number": 3, "baseRefName": "b1", "headRefName": "b3"},
+        ]
+        with self.assertRaises(SystemExit):
+            stack_review.order_stack(prs)
+
+    def test_cycle_exits(self):
+        prs = [
+            {"number": 1, "baseRefName": "main", "headRefName": "b1"},
+            {"number": 2, "baseRefName": "b2", "headRefName": "b3"},
+            {"number": 3, "baseRefName": "b3", "headRefName": "b2"},
+        ]
+        with self.assertRaises(SystemExit):
+            stack_review.order_stack(prs)
+
+    def test_duplicate_head_branch_exits(self):
+        prs = [
+            {"number": 1, "baseRefName": "main", "headRefName": "b1"},
+            {"number": 2, "baseRefName": "b1", "headRefName": "b1"},
+        ]
+        with self.assertRaises(SystemExit):
+            stack_review.order_stack(prs)
+
+
+class StacksApiTest(unittest.TestCase):
+    def call(self, returncode: int, stdout: str = "", stderr: str = ""):
+        result = subprocess.CompletedProcess([], returncode, stdout, stderr)
+        with mock.patch.object(stack_review.subprocess, "run", return_value=result):
+            return stack_review.stacks_api("repos/o/r/stacks/7")
+
+    def test_returns_json(self):
+        self.assertEqual(self.call(0, '{"number": 7}'), {"number": 7})
+
+    def test_not_found_is_none(self):
+        self.assertIsNone(self.call(1, stderr="gh: Not Found (HTTP 404)"))
+
+    def test_other_failure_exits(self):
+        with self.assertRaises(SystemExit):
+            self.call(1, stderr="gh: Bad credentials (HTTP 401)")
 
 
 if __name__ == "__main__":
