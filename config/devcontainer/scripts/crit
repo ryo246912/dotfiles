@@ -82,7 +82,12 @@ if [ "${1-}" = "--detach" ]; then
 	setsid nohup "$0" "$@" >"${log_file}" 2>&1 </dev/null &
 	client_pid=$!
 	disown
-	for _ in $(seq 1 100); do
+	# `-q`では起動ログが出ず待っても判定できないので、すぐ落ちていないかだけ確かめる。
+	tries=100
+	for arg in "$@"; do
+		case "${arg}" in -q | -quiet | --quiet) tries=5 ;; esac
+	done
+	for _ in $(seq 1 "${tries}"); do
 		grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && break
 		kill -0 "${client_pid}" 2>/dev/null || break
 		sleep 0.2
