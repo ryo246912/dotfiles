@@ -5,6 +5,7 @@ pr-code-structure-review skill の段階 1。軽いモデル（Haiku）で行う
 
 入力: `<この skill のディレクトリ>`（以下 `<skill>`）と `<作業ディレクトリ>`（以下 `<work>`）。`<work>/target.json` に対象がある。
 コマンドは `target.json` の `repo_root`（以下 `<repo>`）で実行する。
+ファイル探索では `find /` や `bfs /` などルートからの全体検索を使わず、`<repo>` 配下の `git ls-files`・`git grep` か `<skill>`・`<work>` の既知のパスを使う。依存インストールと I/O が競合して負荷を上げ、サンドボックスが応答しなくなるため。
 
 出力（すべて `<work>` に置く）:
 
