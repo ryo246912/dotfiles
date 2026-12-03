@@ -63,5 +63,7 @@ stack モードでは、`pr-info.md`・`findings.md`・`draft-review.md`・`stag
 3. PR ごとに `comments.json` を作る。`commit_id` はその PR の head、行は `path_in_pr`・`start_line_in_pr`・`line_in_pr` を使う（`start_line_in_pr` が null なら `start_line` を省く）。本文中の「この PR」は振り分け先の PR を指すように書く
 4. すべての PR の `post_draft_review.py --dry-run` が通ってから、PR ごとに投稿する（途中の PR だけ投稿された状態を避けるため）。指摘が 0 件の PR には投稿しない。
    公開指定があるときは、submit の種別と本文を PR ごとに、その PR の指摘と確認内容で決める（`REQUEST_CHANGES` は必須の指摘がある PR だけにする）。
-   途中で投稿に失敗したら、投稿済みの PR と残りの PR を示して止める
+   途中で投稿に失敗したら、投稿済みの PR と残りの PR を示して止める。
+   複数の PR の行にまたがる指摘は、下の PR の行が振り分け先の PR の diff の外になり、dry-run で弾かれることがある。
+   その場合は範囲を振り分け先の PR が足した行に狭めて `map` からやり直すか、その PR の diff の外の指摘として扱う
 5. 投稿の報告には、PR ごとのレビューの URL と、No・区分・PR・ファイル:行の対応表を出す
