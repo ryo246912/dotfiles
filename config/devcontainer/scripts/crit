@@ -8,11 +8,13 @@
 #      crit本体の出力は変更しない。
 #   2. crit daemon起動中に次のレビューを開始したとき、mac-hostへ再レビュー待ちを通知する。
 #   3. `--detach`を先頭に付けると、レビューをエージェントのセッションから切り離して起動し、起動ログを出してすぐ戻る。
+#   4. `--wait`で、3で最後に起動したクライアントがFinish Reviewで終わるまで待ち、そのログを出す。
 #
 # 1と2はbest-effortとし、失敗してもレビューループを止めない。
 #
-# 3は`run_in_background`で待つ代わりに使う。T3 Codeではターンごとにエージェントのプロセスが終わり、
-# バックグラウンドのcritとそのdaemonも同じセッションごと止まるため、setsidで別セッションに逃がす。
+# 3と4は、crit本体を`run_in_background`で待つ代わりに使う。待っているクライアントはSIGTERMを受けると
+# daemonも止めるため、T3 Codeのようにターンの終わりやユーザーの割り込みでバックグラウンドのコマンドが止まる環境では、
+# UIが開けなくなる。クライアントはsetsidで別セッションに逃がし、止まってもよい`--wait`だけをバックグラウンドで待つ。
 set -uo pipefail
 
 # ラッパーはmise shimより前のPATHに置かれるため、実体は`mise which`で絶対pathを取得する。
@@ -36,6 +38,7 @@ unset __np_host
 export NO_PROXY no_proxy
 
 host_port_file="${HOME}/.crit-host-port"
+detach_state_file="${HOME}/.crit/detach-client"
 ssh_config="${HOME}/.config/ssh/config"
 
 # 通知不要な補助subcommandではなく、レビューの開始・継続かを判定する。
@@ -86,11 +89,29 @@ if [ "${1-}" = "--detach" ]; then
 	done
 	cat "${log_file}"
 	printf 'crit client PID: %s\ncrit log: %s\n' "${client_pid}" "${log_file}"
+	mkdir -p "$(dirname "${detach_state_file}")" && printf '%s\n%s\n' "${client_pid}" "${log_file}" >"${detach_state_file}"
 	# `-q`では起動ログが出ないので、クライアントが生きていればFinish Review待ちとみなす。
 	if ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && ! kill -0 "${client_pid}" 2>/dev/null; then
 		echo "crit: レビューを起動できませんでした（ログを確認してください）" >&2
 		exit 1
 	fi
+	exit 0
+fi
+
+if [ "${1-}" = "--wait" ]; then
+	if [ ! -s "${detach_state_file}" ]; then
+		echo "crit: --detach で起動したクライアントがありません" >&2
+		exit 1
+	fi
+	{
+		read -r client_pid
+		read -r log_file
+	} <"${detach_state_file}"
+	# PIDの再利用で別のプロセスを待たないよう、critのクライアントであることも確かめる。
+	if grep -qa crit "/proc/${client_pid}/cmdline" 2>/dev/null; then
+		tail --pid="${client_pid}" -f /dev/null
+	fi
+	cat "${log_file}"
 	exit 0
 fi
 

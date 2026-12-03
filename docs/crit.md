@@ -112,8 +112,10 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
   セッションにレビューを起動し、起動ログ・`crit client PID: <pid>`・`crit log: <path>` を出してすぐ戻る。
   T3 Code ではターンごとにエージェントのプロセスが終わり、`run_in_background` で起動した crit とそのデーモンも一緒に
   止まるため、ホストのブラウザで UI を開けなくなる。切り離せばターンをまたいでもデーモンが残る。
-  代わりに Finish Review で crit が終わってもエージェントは起こされないので、ユーザーがスレッドで伝え、
-  エージェントは `crit comments --json` でコメントを読む。止めるときは `crit stop`。
+  止めるときは `crit stop`。
+- **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して終わる。
+  エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、
+  Finish Review で起こされる。`--wait` は止まってもクライアントとデーモンに影響しないので、ターンが切れたら実行し直せばよい。
 
 ## GitHub PRとreview commentを同期する
 
