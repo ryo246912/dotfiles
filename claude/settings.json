@@ -122,6 +122,7 @@
     "pr-brief": "name-only",
     "pr-code-structure-review": "name-only",
     "pr-crit": "name-only",
+    "pr-deferred-followups": "user-invocable-only",
     "pr-fix": "name-only",
     "pr-library-review": "name-only",
     "pr-lessons-review": "name-only",
