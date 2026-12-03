@@ -239,11 +239,12 @@ git rev-parse HEAD   # headRefOidと一致すること（critのcomment行番号
 
 # 3. PRの差分（merge-base..head、GitHubと同じ範囲）をcritで開き、指摘候補をline commentとして並べる
 crit --detach pr 123   # devcontainer・sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
+crit --wait            # バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
 # 本文1行目は「**以下、AIでの返信**」、2行目は「No.1 [should] 一言」
 crit comment --json --file comments.json --author 'Claude Code'
 
-# 4. UIで各指摘にreplyして壁打ち → Finish Review → スレッドで伝える → agentがreplyで回答
-#    → 手順3と同じ方法で再度crit pr 123を開き直す … を繰り返す
+# 4. UIで各指摘にreplyして壁打ち → Finish Review → agentが起こされてreplyで回答
+#    → 手順3と同じ方法で再度crit pr 123を開き直して待つ … を繰り返す
 
 # 5. 投稿するNoを決めたら、pr-reviewer-all-review skillのscriptでreviewを作る（通常はPENDING）
 python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json --dry-run
@@ -256,10 +257,10 @@ crit stop
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
 詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
-壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押したらスレッドで「Finishしました」と伝えると、agentが
+壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すと、`crit --wait`で待っていたagentが起こされ、
 未resolveのcommentとreplyを読み、各threadへreplyしてから手順3と同じ方法で次のラウンドを開き直します。何往復でもできます。
-ターンをまたいでもバックグラウンドのコマンドが残る環境（T3 Code以外のClaude Codeなど）では、agentがcritの終了を
-バックグラウンドで待つので、Finish Reviewだけでagentへ渡ります。
+待っている途中でスレッドにメッセージを送るなどしてターンが切れた場合は、Finish Reviewの後にスレッドで「Finishしました」と
+伝えると、agentがcommentを読むところから再開します。
 
 devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
 `claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
