@@ -555,9 +555,8 @@ cloudflared が接続先を発見できない問題が報告されている。
 `ResolveSRV` / `ResolveTXT` 処理が 0.55.0-rc4 に含まれることを確認した。
 ただし、この作業環境では macOS の既存 sandbox からの実接続は検証できていない。
 
-このため macOS の mise 設定は **0.55.0-rc4（正式版ではない）** に固定する。
-最新の正式版 0.54.0 へ更新するだけでは、この修正は取り込まれない。
-正式版 0.55.0 以降の公開時には、収録状況を確認して固定バージョンを更新する。
+macOS の mise 設定は **正式版 0.55.0** に固定する。
+このバージョンには [CVE-2026-136998 の修正](https://docs.docker.com/security/security-announcements/#docker-sandboxes-0550-security-update-cve-2026-136998) も含まれる。
 
 更新は実行中の全 sandbox の作業を保存・終了してから行う。
 sbx のデーモンはホストで共有され、再起動の影響は T3 のアカウントだけに限られない。
@@ -571,7 +570,7 @@ sbx daemon restart
 sbx diagnose
 ```
 
-`sbx version` が 0.55.0-rc4 を示し、`sbx diagnose` で CLI とデーモンの
+`sbx version` が 0.55.0 を示し、`sbx diagnose` で CLI とデーモンの
 バージョンが一致することを確認する。インストールだけでは、旧デーモンが
 動いたままの可能性がある。別のインストール先の sbx を使っている場合は
 `command -v sbx` も確認する。
