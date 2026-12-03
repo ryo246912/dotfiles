@@ -31,7 +31,7 @@ command = "/opt/homebrew/bin/cua-driver"
 args = ["mcp"]
 ```
 
-この dotfiles では `~/.codex/config.toml` がリポジトリの `codex/config.toml` を指し、`sbx-agent codex` の Sandbox も同じ設定を読みます。Sandbox 内には Cua Driver が無いため、この追加はコミットせず、Sandbox では [gateway 経由の手順](docker-sandboxes.md#cua-driver)を使います。
+この dotfiles では `~/.codex/config.toml` がリポジトリの `codex/config.toml` への symlink なので、追記先はこの tracked ファイルになります。この追加はコミットしません。`sbx-agent codex` の Sandbox は同じファイルをマウントして読むため、未コミットでも Sandbox の Codex が、Sandbox 内に無い `cua-driver` を起動しようとします。`sbx-agent codex` を使う間は、追加した節に `enabled = false` を足すか節を外し、Sandbox では [gateway 経由の手順](docker-sandboxes.md#cua-driver)を使います。
 
 Cua Spaces で Driver をセットアップ済みの Mac は、そのアプリの **Cua Driver → Test now** で既存の接続を確認できます。設定手順は単体版向けです。 [Cua Driver](https://github.com/trycua/cua/tree/main/libs/cua-driver) · [Cua Spaces の設定](https://cua.ai/docs/cua-driver/guides/cua-spaces)
 
