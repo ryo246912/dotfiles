@@ -115,7 +115,8 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
   止めるときは `crit stop`。
   sandbox ではラッパーを template に焼き込むので、`--detach` / `--wait` 対応前の template で作った sandbox では使えない。
   `mise run sandbox:build-template` で template を再ビルドし、sandbox を作り直す（`mise run sandbox:recreate`）。
-  作り直すと sandbox 内だけのデータは消えるので、事前に退避する。
+  作り直すと sandbox 内だけのデータは消えるので、事前に退避する。`sandbox:recreate` は作成時の起動引数が記録された sandbox だけを
+  作り直すので、記録が無い sandbox は元の起動コマンドに `--new` を付けて一度作り直す（[docs/docker-sandboxes.md](./docker-sandboxes.md)）。
 - **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して、
   クライアントの終了コードで終わる。クライアントが終了コードを残さずに止まった（kill された）場合は 1 で終わる。
   エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、

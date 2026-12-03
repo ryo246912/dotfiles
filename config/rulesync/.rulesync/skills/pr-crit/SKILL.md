@@ -95,7 +95,9 @@ stack モード: checkout するのは一番上の PR で、`git rev-parse HEAD`
 ラッパーが無い環境（ホストの Mac など）や、ラッパーが `--wait` に対応していない環境（対応前の template で作った sandbox など）では、
 従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。後者では、`mise run sandbox:build-template` で
 template を再ビルドし、`mise run sandbox:recreate` で sandbox を作り直すと `--detach` を使えることもユーザーに伝える。
-作り直すと sandbox 内だけのデータは消えるので、事前に退避するようにも添える。
+作り直すと sandbox 内だけのデータは消えるので、事前に退避するようにも添える。`sandbox:recreate` は作成時の起動引数が記録された
+sandbox だけを作り直す（記録が無いと警告してスキップする）ので、記録が無い sandbox は元の起動コマンドに `--new` を付けて
+一度作り直すことも添える。
 
 `crit pr` は PR の merge-base..head を差分として開くので、表示は GitHub と一致する。起動ログの URL をユーザーへそのまま伝える。
 stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く（`--detach` も同じく先頭に付ける）。
@@ -193,7 +195,7 @@ No は振り直さない（外した No は欠番にする）。crit 上の元�
 ### 壁打ちを終えて、投稿する No を決めてもらう
 
 「投稿に進む」、明示的な submit 指示、またはコメントなしの Finish Review を受けたら壁打ちを終える。先に `--submit` などの公開指定を受けている場合は、No が選ばれた時点で壁打ちを終える。
-壁打ちを終えたら、T3 Code では `t3_background_wait` を `waiting=false` で呼んで待ちを外す。
+壁打ちを終えたら、T3 Code では待っていたタスクの ID を `taskIds` に渡し、`t3_background_wait` を `waiting=false` で呼んで待ちを外す。
 デーモンは 6 の投稿と crit 側の後処理を終えるまで止めない（`crit pr` / `crit --range` のセッションは、デーモンを止めると
 `crit comments` / `crit comment` から読み書きできなくなる）。未 resolve のコメントが 0 件の Finish Review（承認）では、crit が
 デーモンを止め、既定（`cleanup_on_approve: true`）では Review file（`~/.crit/reviews/<session>/`）も消すので、crit からは読めない。
