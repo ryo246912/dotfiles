@@ -1,11 +1,14 @@
 """stack 全体の差分に付けたコメントが、その行を足した PR の行へ振り分けられることのテスト。"""
 
+import argparse
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import stack_review
@@ -69,6 +72,37 @@ class MapTargetTest(unittest.TestCase):
         result = self.map(5, 6)
         self.assertIsNone(result["pr"])
         self.assertIn("変わっていない", result["reason"])
+
+
+class ResolveNumbersTest(unittest.TestCase):
+    STACK: ClassVar[dict] = {"number": 7, "pull_requests": [{"number": 11}, {"number": 12}, {"number": 13}]}
+
+    def resolve(self, api_result, **args):
+        namespace = argparse.Namespace(**{"prs": None, "stack": None, "no_stack": False, **args})
+        with mock.patch.object(stack_review, "stacks_api", return_value=api_result) as api:
+            return stack_review.resolve_numbers("o/r", namespace), api
+
+    def test_single_pr_expands_to_its_stack(self):
+        (numbers, stack), _ = self.resolve([self.STACK], prs=[12])
+        self.assertEqual((numbers, stack), ([11, 12, 13], 7))
+
+    def test_no_stack_keeps_single_pr(self):
+        (numbers, stack), api = self.resolve([self.STACK], prs=[12], no_stack=True)
+        self.assertEqual((numbers, stack), ([12], None))
+        api.assert_not_called()
+
+    def test_multiple_prs_are_kept_as_given(self):
+        (numbers, stack), api = self.resolve([self.STACK], prs=[13, 12])
+        self.assertEqual((numbers, stack), ([13, 12], None))
+        api.assert_not_called()
+
+    def test_single_pr_without_stack_api_stays_single(self):
+        (numbers, stack), _ = self.resolve(None, prs=[12])
+        self.assertEqual((numbers, stack), ([12], None))
+
+    def test_stack_number_selects_whole_stack(self):
+        (numbers, stack), _ = self.resolve(self.STACK, stack=7)
+        self.assertEqual((numbers, stack), ([11, 12, 13], 7))
 
 
 class OrderStackTest(unittest.TestCase):
