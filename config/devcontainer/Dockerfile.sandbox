@@ -70,7 +70,7 @@ ENV MISE_DATA_DIR=/mise/data \
 # crit ラッパー（scripts/crit）を mise shim より前に置く（docs/crit.md 参照）。
 ENV PATH=${AGENT_HOME}/.config/devcontainer/scripts:/mise/data/shims:$PATH
 
-RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state
+RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGENT_HOME}/.config"
 
 # mise install より前に COPY するのは mise.toml だけにする。
 # 設定ツリー全体をここで COPY すると、scripts/ を 1 行直しただけで下の重い install layer が
