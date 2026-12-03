@@ -244,6 +244,14 @@ python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owne
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
 詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
+壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すたびに、未resolveのcommentとreplyがまとめて起動元の
+agentへ渡り、agentが各threadへreplyしてから次のFinish Reviewを待ちます。何往復でもできます。
+
+devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
+`claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
+「commentに対応し、必要ならcodeを編集する」なので、PRのcodeを手元で書き換えることがあります。使うときはcommentに
+「codeは変更せず回答だけ」と書きます。
+
 ### PR stackをまとめてレビューする
 
 stackに入っているPRを`/pr-crit 12`のように1つ渡すと、PRごとにcritを開かず、そのstackのopenなPRすべての差分（一番下のPRの
@@ -264,14 +272,6 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
 付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
 外の指摘として扱います。手順の正本は`pr-reviewer-all-review`の`references/stack.md`です。
-
-壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すたびに、未resolveのcommentとreplyがまとめて起動元の
-agentへ渡り、agentが各threadへreplyしてから次のFinish Reviewを待ちます。何往復でもできます。
-
-devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
-`claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
-「commentに対応し、必要ならcodeを編集する」なので、PRのcodeを手元で書き換えることがあります。使うときはcommentに
-「codeは変更せず回答だけ」と書きます。
 
 ### pr-reviewer-all-reviewとの共通化
 
