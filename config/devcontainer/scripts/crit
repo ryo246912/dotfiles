@@ -86,8 +86,9 @@ if [ "${1-}" = "--detach" ]; then
 	done
 	cat "${log_file}"
 	printf 'crit client PID: %s\ncrit log: %s\n' "${client_pid}" "${log_file}"
-	if ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}"; then
-		echo "crit: 起動を確認できませんでした（ログを確認してください）" >&2
+	# `-q`では起動ログが出ないので、クライアントが生きていればFinish Review待ちとみなす。
+	if ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && ! kill -0 "${client_pid}" 2>/dev/null; then
+		echo "crit: レビューを起動できませんでした（ログを確認してください）" >&2
 		exit 1
 	fi
 	exit 0
