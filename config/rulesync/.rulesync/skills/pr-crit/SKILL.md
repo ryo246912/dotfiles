@@ -93,9 +93,9 @@ stack モード: checkout するのは一番上の PR で、`git rev-parse HEAD`
 2. 「Finish Review を待つ」の手順で、クライアントの終了を待つ
 
 ラッパーが無い環境（ホストの Mac など）や、ラッパーが `--wait` に対応していない環境（対応前の template で作った sandbox など）では、
-従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。後者では、template を再ビルドして sandbox を
-作り直すと `--detach` を使えることもユーザーに伝える。T3 Code では、このタスクの ID も「Finish Review を待つ」と同じく
-`t3_background_wait` に渡す。
+従来どおり `crit pr <N>` を `run_in_background: true` で起動し、その終了を待つ。後者では、`mise run sandbox:build-template` で
+template を再ビルドし、`mise run sandbox:recreate` で sandbox を作り直すと `--detach` を使えることもユーザーに伝える。
+作り直すと sandbox 内だけのデータは消えるので、事前に退避するようにも添える。
 
 `crit pr` は PR の merge-base..head を差分として開くので、表示は GitHub と一致する。起動ログの URL をユーザーへそのまま伝える。
 stack モードでは `crit pr <N>` の代わりに `crit --range <stack.json の range>` で stack 全体の差分を開く（`--detach` も同じく先頭に付ける）。
@@ -103,15 +103,18 @@ devcontainer 内では `crit` ラッパーが `crit UI (host): http://localhost:
 
 ### Finish Review を待つ
 
-`crit --wait` を `run_in_background: true`、`timeout: 7200000` で実行する。`--detach` で最後に起動したクライアントが終わるまで待ち、
-そのログ（Finish Review の結果）を出して終わる。このコマンドは止まってもクライアントとデーモンに影響しない。
+`--detach` で起動した場合は、`crit --wait` を `run_in_background: true`、`timeout: 7200000` で実行する。
+`--detach` で最後に起動したクライアントが終わるまで待ち、そのログ（Finish Review の結果）を出して、クライアントの終了コードで終わる。
+このコマンドは止まってもクライアントとデーモンに影響しない。ラッパーが無い・`--wait` 非対応の環境では、起動した `crit pr` /
+`crit --range` のバックグラウンドタスク自体の終了を待つ。
 
 T3 Code（`CLAUDE_CODE_ENTRYPOINT` が `t3-code`）では、ターンを終える前に必ず、このタスクの ID を `t3_background_wait` の
 `taskIds` に渡す（deferred のツールなので ToolSearch で読み込む）。渡さずにターンを終えると、待ちが止まり、Finish Review で起こされない。
 T3 Code 以外の Claude Code では、`run_in_background` のタスクがターンをまたいで残るので、`t3_background_wait` は要らない。
 
-起こされたら、出力の末尾に Finish Review の結果（`approved:` の行）があるかを見る。無ければ時間切れなどで待ちだけが止まったので、
-もう一度 `crit --wait` から待つ。
+起こされたら、出力の末尾に Finish Review の結果（`approved:` の行）があるかを見る。無い場合、待っていたタスクが時間切れなどで
+止められたなら、`crit --wait` からもう一度待つ。タスク自体が終わっていたなら（`crit --wait` が 0 以外で終わった場合など）、クライアントが
+Finish Review の前に終わったので、ログで原因を確かめて「crit を起動する」から起動し直す。
 
 複数の review session があると CLI が失敗するので、その場合は `crit status` で ID を確認し、以降の `crit comment` /
 `crit comments` に `--session <id>` を付ける。

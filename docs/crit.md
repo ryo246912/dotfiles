@@ -115,7 +115,9 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
   止めるときは `crit stop`。
   sandbox ではラッパーを template に焼き込むので、`--detach` / `--wait` 対応前の template で作った sandbox では使えない。
   `mise run sandbox:build-template` で template を再ビルドし、sandbox を作り直す（`mise run sandbox:recreate`）。
-- **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して終わる。
+  作り直すと sandbox 内だけのデータは消えるので、事前に退避する。
+- **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して、
+  クライアントの終了コードで終わる。クライアントが終了コードを残さずに止まった（kill された）場合は 1 で終わる。
   エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、
   Finish Review で起こされる。`--wait` は止まってもクライアントとデーモンに影響しないので、ターンが切れたら実行し直せばよい。
 
@@ -241,7 +243,7 @@ git rev-parse HEAD   # headRefOidと一致すること（critのcomment行番号
 
 # 3. PRの差分（merge-base..head、GitHubと同じ範囲）をcritで開き、指摘候補をline commentとして並べる
 crit --detach pr 123   # devcontainer・sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
-crit --wait            # バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
+crit --wait            # ラッパーがある場合だけ。バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
 # 本文1行目は「**以下、AIでの返信**」、2行目は「No.1 [should] 一言」
 crit comment --json --file comments.json --author 'Claude Code'
 
