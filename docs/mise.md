@@ -1102,8 +1102,8 @@ sandbox から codeberg へ届かない mergiraf だけ）。provenance で inst
 - Python の CLI は `pypi:` で書く。`pipx:` は同じ backend の別名だが、mise は `pypi:x` と `pipx:x` を
   別の tool として扱う（install 先も lockfile の entry も別）。名前を変えると次の `mise install` で入れ直しになり、
   古い `pipx-*` の install は `mise prune` で消える。`extras`・`package_name`・`uvx_args`・`git+https://` の source は
-  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 44.107.0 以降
-  （hosted の Mend Renovate は最新なので問題ないが、手元の `npm:renovate` で dry-run するときは注意）。
+  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 44.107.0 以降なので、
+  手元の `npm:renovate` をそれより古い版に戻すと dry-run で `pypi:` の tool が更新対象から外れる。
 - `add`/`edit` はデフォルトで**グローバル設定**（`~/.config/mise/config.toml`）に書く。
   このリポジトリのように「常に dotfiles リポジトリ側の source を編集する」運用では、
   `--local`（または `--path <file>`）を必ず指定すること。指定を忘れると
