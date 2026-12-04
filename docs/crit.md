@@ -191,6 +191,7 @@ crit push --event request-changes -m "未対応の指摘があります"
 
 `--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
 `crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
+新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedの印は付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
 
 ```bash
 crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
