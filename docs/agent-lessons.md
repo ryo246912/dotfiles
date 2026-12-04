@@ -260,9 +260,10 @@ mise run lessons:setup
 mise --cd "$HOME" run rulesync:generate   # SessionStart hook と skill を配る
 ```
 
-`lessons:setup` は clone（空のリポジトリなら最初の commit と push も）、Basic Memory への project 登録、設定（日本語の教訓を英語専用の embedding で引かないよう
-semantic search を切る・自動更新を切る）、インデックス作成を行う。この 2 つの設定は Basic Memory 全体に効くため、
-Basic Memory を他の用途でも使っていて semantic search が要るなら、`lessons:setup` のあとで戻す。
+`lessons:setup` は clone（空のリポジトリなら最初の commit と push も）、Basic Memory への project 登録、設定（自動更新を切る）、
+インデックス作成を行う。自動更新の設定は Basic Memory 全体に効く。Basic Memory 0.24 以降は semantic search を切れないため、
+初回の索引作成で embedding model（既定は英語用の `bge-small-en-v1.5`）をダウンロードする。教訓はメタデータで絞るため、
+model が英語用でも SessionStart の注入には影響しない。
 
 ### 3. 週次の定期タスクを作る（集計を回す端末で 1 回）
 
@@ -500,7 +501,7 @@ agent-lessons-sync
   push 前の `pr-lessons-review` が diff に関係するものだけ読む。常に上限を超えるなら、lint などで防げる教訓を `escalation/<scope_key>.md` から仕組み化して `ruled` にし、減らす
 - **ファイル名は ASCII にする。** Basic Memory はパスから permalink を作るため、日本語のファイル名だとローマ字混じりの
   壊れた permalink になる。名付けは書き手ごとに違う。タイトルは frontmatter の `title` に日本語で書く
-  - `lessons-record`: `<日付>-<category>-<evidence の sha1>.md`。`basic-memory tool write-note` を使わず直接書くのもこのため
+  - `lessons-record`: `<日付>-<category>-<evidence の sha1>.md`。`basic-memory tool write` を使わず直接書くのもこのため
   - 週次の `lessons-harvest`（`write_observations.py`）: `<日付>-<from か category の ASCII slug>-<バッチ>-<連番>.md`
   - 教訓: 英語のケバブケースの key（`apply_plan.py` は `[A-Za-z0-9_-]` 以外を拒否する）
 
@@ -548,7 +549,6 @@ agent-lessons-sync
 - **昇格を PR にする理由。** 提案をファイルに溜めて人が見に行く方式は回らなかった。PR なら普段の通知で届き、
   diff で確認できる
 - **教訓を項目単位で更新する理由。** LLM にファイル全体を書き直させると、根拠や細部が少しずつ失われる
-- `basic-memory` 0.23.2 は fastmcp のプレリリース版に固定されているため、mise の設定で `uvx_args = "--prerelease=allow"` を付けている
 
 ## 作者向けレビューの実行
 
