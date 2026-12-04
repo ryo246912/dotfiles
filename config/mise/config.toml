@@ -131,7 +131,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:superfly/flyctl"                                    = "0.4.29"
 "github:theseus-rs/postgresql-binaries"                     = { version = "19.0.0", bin_path = "bin", strip_components = 1 }
 "github:tomasz-tomczyk/crit"                                = "0.24.0"
-"github:trasta298/keifu"                                    = "0.3.0"
+"github:trasta298/keifu"                                    = "0.7.0"
 "go:codeberg.org/gpanders/ijq"                              = "1.4.2"
 "go:github.com/air-verse/air"                               = "1.67.4"
 "go:github.com/atotto/clipboard/cmd/gocopy"                 = "0.1.4"
