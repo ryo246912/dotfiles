@@ -122,6 +122,7 @@
     "pr-brief": "name-only",
     "pr-code-structure-review": "name-only",
     "pr-crit": "name-only",
+    "pr-deferred-followups": "user-invocable-only",
     "pr-fix": "name-only",
     "pr-library-review": "name-only",
     "pr-lessons-review": "name-only",
@@ -216,6 +217,27 @@
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__wrap_up",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
           }
         ]
       }

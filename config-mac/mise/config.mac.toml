@@ -5,10 +5,10 @@
 PGSSLROOTCERT = "/etc/ssl/cert.pem"
 
 [tools]
-# Docker Sandboxes (sbx)。Apple Silicon 専用。T3 Connect が使う SRV/TXT の修正は
-# v0.55.0-rc4 に収録（0.53/0.54 は未対応）。正式版 0.55.0 以降が出たら更新する。
+# Docker Sandboxes (sbx)。Apple Silicon 専用。0.55.0 は CVE-2026-136998 の修正版。
+# T3 Connect が使う SRV/TXT の修正は v0.55.0-rc4 から収録。
 # https://github.com/docker/sbx-releases/issues/791
-"github:docker/sbx-releases" = { version = "0.55.0-rc4", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
+"github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 "github:hzqtc/taproom"       = { version = "0.7.2", bin = "taproom" }
 "http:terminal-browser"      = { version = "0.16.3", platforms.macos-arm64 = { url = "https://terminal-browser.sh/install/dl/stable/v{{ version }}/terminal-browser-darwin-arm64.tar.gz", strip_components = 1, bin_path = "bin" } }
 
