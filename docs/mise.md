@@ -847,8 +847,15 @@ chezmoi の `.chezmoiignore` OS 条件分岐に相当する「このファイル
 ```sh
 mise.toml        # 共通（全 OS で配る）
 mise.mac.toml     # MISE_ENV に "mac" を含むときだけ追加で読まれる
-mise.linux.toml   # MISE_ENV に "linux" を含むときだけ追加で読まれる
+mise.linux.toml   # MISE_ENV に "linux" を含むとき、または Linux 上で追加で読まれる
 ```
+
+`.miserc.toml` の `auto_env = true` で、OS 名（`linux` / `macos`）を `MISE_ENV` に自動で足している。
+mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（devcontainer・sbx・`HOST_ENV` 反映前の
+ホスト）では `mise.linux.toml` について「2027.6.0 から自動で読み込む」警告が mise の実行のたびに出るため、
+既定になる挙動を先に有効にした。macOS の OS 名は `macos` なので `mise.mac.toml` は今まで通り `MISE_ENV=mac`
+で読まれる。project の `.miserc.toml` は global の `config.linux.toml` を読ませないので、global 側は
+引き続き `MISE_ENV` で選ぶ。
 
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが
 中身が違う）は、この振り分けではなく Tera テンプレートの `{% if os() == ... %}` を使う。
