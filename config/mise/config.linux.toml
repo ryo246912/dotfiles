@@ -3,10 +3,11 @@
 "github:git-ecosystem/git-credential-manager" = "3.0.2"
 
 [bootstrap.packages]
-"apt:colordiff" = "latest"
-"apt:ffmpeg"    = "latest"
-"apt:goaccess"  = "latest"
-"apt:pass"      = "latest"
-"apt:tig"       = "latest"
-"apt:tree"      = "latest"
-"apt:ugrep"     = "latest"
+"apt:colordiff"  = "latest"
+"apt:ffmpeg"     = "latest"
+"apt:goaccess"   = "latest"
+"apt:libatomic1" = "latest"
+"apt:pass"       = "latest"
+"apt:tig"        = "latest"
+"apt:tree"       = "latest"
+"apt:ugrep"      = "latest"
