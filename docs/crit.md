@@ -189,12 +189,13 @@ crit push --event request-changes -m "未対応の指摘があります"
 
 ### `--viewed`: Viewedの印を同期する
 
-`--viewed`を付けると、commentではなくfileのViewedの印をGitHub PRと同期します（GitHubのみ）。
+`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
+`crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
 
 ```bash
 crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
 crit push --viewed --dry-run
-crit push --viewed        # localでViewedにしたfileをGitHub PRでもViewedにする
+crit push --viewed        # commentを投稿し、localでViewedにしたfileをGitHub PRでもViewedにする
 ```
 
 Viewedの印はreview fileに保存されるため、critを再起動しても残ります。印を付けた後に内容が変わったfileはpushされません。
@@ -360,7 +361,7 @@ jq -r '
 調査日: 2026-08-11
 
 比較表は調査日時点のupstream release（difit 5.0.11、crit 0.18.4、Plannotator 0.26.8）を対象にしています。
-このrepositoryで実際にpinしているcritはv0.18.2のため、version差がある機能は本文で区別します。
+調査日時点でこのrepositoryがpinしていたcritはv0.18.2のため、version差がある機能は本文で区別します。
 
 ### 結論
 
