@@ -54,7 +54,6 @@ __zsh-auto-notify_atload() {
       "git log"
       "git show"
       "git rebase"
-      "gh-actions-dash"
       "lazygit"
       "gh pr create"
       "gh pr diff"

@@ -302,11 +302,6 @@ snippet = "gh status"
 trigger = "ghs"
 
 [[snippets]]
-name    = "gh-actions-dash"
-snippet = "gh-actions-dash"
-trigger = "ghad"
-
-[[snippets]]
 name    = "gh-poi"
 snippet = "gh-poi"
 trigger = "ghp"
