@@ -127,3 +127,32 @@ exclude_commands = ["git diff"]
 ```
 
 環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
+
+### 既存の設定fileからの移行（初回のみ）
+
+以前に`rtk config --create`や手動で設定fileを作った環境では、通常のapplyは既存の実ファイルと衝突して停止します。次の操作はworktreeではなく`~/dotfiles`で行ってください。
+
+1. 既存fileと正本の差分を確認します（`diff`の終了コード1は差分ありを示します）。Linuxでは次を実行します。
+
+   ```bash
+   cd ~/dotfiles
+   diff -u rtk/config.toml "$HOME/.config/rtk/config.toml"
+   ```
+
+   macOSでは`diff -u rtk/config.toml "$HOME/Library/Application Support/rtk/config.toml"`で確認します。macOSでも`~/.config/rtk/config.toml`に既存fileがある場合は、そちらも比較してください。
+
+2. 既存fileだけにある`exclude_commands`など、残したい設定をrepoの`rtk/config.toml`へ取り込みます。`suppress_hook_warning = true`は維持してください。**内容の統合前に`--force`を使うと、既存の独自設定が失われます。**
+3. 差分を確認してから、RTKのtargetだけを指定してリンクへ置き換えます。
+
+   ```bash
+   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
+   ```
+
+   macOSでは追加で次を実行します。
+
+   ```bash
+   mise bootstrap dotfiles apply --force --yes "~/Library/Application Support/rtk/config.toml"
+   ```
+
+targetは宣言したキーと完全一致で指定します。`"~/.config"`だけではRTKのentryは対象になりません。移行後は通常の`mise bootstrap dotfiles apply`で更新でき、`--force`は不要です。
