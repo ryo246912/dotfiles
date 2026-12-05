@@ -34,7 +34,21 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesync
 - hookは書き換え後のコマンドを返すだけで、permissionの判定は変えません。
 - telemetryは既定で無効です（`rtk telemetry status`で確認できます）。
 
-hookを入れたあとはClaude Codeを再起動します。
+### 同期後のhook登録確認
+
+警告の抑制はhook登録の成功を保証しません。rulesyncの同期に失敗した場合はそのエラーを解消し、同期後に、Claude Codeが読む設定にBash用のRTK hookがあることと、`rtk`が実行可能なことを確認します。
+
+```bash
+command -v rtk
+jq -e 'any(.hooks.PreToolUse[]?;
+  .matcher == "Bash" and any(.hooks[]?;
+    .type == "command" and (.command | contains("rtk hook claude"))))' \
+  "$HOME/.claude/settings.json"
+```
+
+`command -v`が成功し、`jq`が`true`を出して終了コード0になれば登録済みです。`false`や非0終了なら、`config/rulesync/.rulesync/hooks.json`と同期結果を確認してください。`rtk init --show`は上記のguard付きhookを検出できないため、この確認の代わりにはなりません。
+
+登録確認後はClaude Codeを再起動し、新しいセッションで`git status`を実行して`rtk gain`の利用回数が増えることを確認します。登録確認だけでは、Claude Codeによる実際の呼び出しまで保証しません。
 
 ## 何が変わるか
 
@@ -126,7 +140,7 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。既存コンテナは設定変更後に再作成してください。現在の設定は`rtk config`で確認できます。
 
 ### 既存の設定fileからの移行（初回のみ）
 
