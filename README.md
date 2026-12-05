@@ -1,6 +1,6 @@
 # ryo's dotfiles
 
-- dotfile manager: [chezmoi](https://github.com/twpayne/chezmoi)
+- dotfile manager: [mise](https://mise.jdx.dev/) (`[dotfiles]` / `mise bootstrap`)
 
 - OS: MacOS/Windows(WSL2)
 - shell: zsh
@@ -11,5 +11,4 @@
 
 # Setup
 
-- [setup](setup.md)
-- [rulesync usage](dot_config/rulesync/README.md)
+- [setup](docs/setup.md)
