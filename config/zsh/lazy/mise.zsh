@@ -88,6 +88,18 @@ if command -v delta >/dev/null 2>&1; then
     compdef _gnu_generic delta
 fi
 
+# ezlo
+if command -v ezlo >/dev/null 2>&1; then
+    # Ctrl-G は navi（widget.zsh）、Ctrl-R は fzf / atuin に残し、ezlo の recipe picker は空いているキーに置く
+    zstyle ':ezlo:keys' search ''
+    if [ "$(uname)" = "Darwin" ]; then
+        zstyle ':ezlo:keys' pick '^Q^E'
+    else
+        zstyle ':ezlo:keys' pick '^[Q^[E'
+    fi
+    eval "$(ezlo init zsh)"
+fi
+
 # fnox
 if command -v fnox >/dev/null 2>&1; then
     # BWS_ACCESS_TOKEN は bws provider 自体が要求する bootstrap 値なので、fnox activate より前に
