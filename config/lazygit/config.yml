@@ -7,10 +7,6 @@ customCommands:
     context: "files, worktrees, localBranches, remotes, tags"
     output: terminal
     key: c
-  - command: gitui
-    context: "files"
-    output: terminal
-    key: u
   - command: lazychezmoi
     context: "files, worktrees, localBranches, remotes, tags"
     output: terminal

@@ -56,7 +56,6 @@ __zsh-auto-notify_atload() {
       "git rebase"
       "gh-actions-dash"
       "lazygit"
-      "gitui"
       "gh pr create"
       "gh pr diff"
       "gh pr edit"
