@@ -16,7 +16,7 @@
 3. `[bootstrap.repos]` — リポジトリの clone/更新
 4. `[dotfiles]` — dotfile 配置
 5. `[bootstrap.mise_shell_activate]` — シェル activation
-6. `[bootstrap.macos.defaults]`（および friendly section の `[bootstrap.macos.finder]` 等）— macOS defaults
+6. `[bootstrap.settings.macos.defaults]`（および friendly section の `[bootstrap.settings.macos.finder]` 等）— macOS defaults
 7. `[bootstrap.macos.launchd.agents]` — macOS LaunchAgent
 8. `[bootstrap.linux.systemd.units]` — Linux systemd user unit
 9. `[bootstrap.user]` — ログインシェル（`chsh`）
@@ -98,40 +98,46 @@ mise bootstrap macos defaults apply
 mise bootstrap macos defaults apply --dry-run
 ```
 
-### `[bootstrap.macos.*]` の書き方
+### `[bootstrap.settings.macos.*]` の書き方
 
-`[bootstrap.macos.dock]` / `[bootstrap.macos.finder]` / `[bootstrap.macos.keyboard]` /
-`[bootstrap.macos.trackpad]` は主要な設定を分かりやすいキー名で書ける friendly section。
-それ以外は `[bootstrap.macos.defaults]` にドメイン単位の raw key-value を書く
-（値の TOML 型がそのまま `defaults write` の型 `-bool`/`-int`/`-float`/`-string` に対応）。
+mise 2026.11.8 で macOS の設定テーブルは `[bootstrap.macos.*]` から
+`[bootstrap.settings.macos.*]` へ移った（旧表記は 2027.5.0 から警告対象）。
+新表記は 2026.11.8 より古い mise では無視される（`min_version.soft` 未満なので警告が出る）。`ensure-mise-version` が soft まで self-update するので旧表記は残さない。
+`[bootstrap.macos.launchd.agents]` だけは移動していない。
+
+`[bootstrap.settings.macos.dock]` / `[bootstrap.settings.macos.finder]` /
+`[bootstrap.settings.macos.keyboard]` / `[bootstrap.settings.macos.trackpad]` は
+主要な設定を分かりやすいキー名で書ける friendly section。
+それ以外は `[bootstrap.settings.macos.defaults]` にドメイン単位の raw key-value を書く
+（値の TOML 型がそのまま `defaults write` の型に対応し、array / table も再帰的に変換される）。
 
 ```toml
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 show_pathbar = true
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 key_repeat = 2
 initial_key_repeat = 15
 
-[bootstrap.macos.defaults]
+[bootstrap.settings.macos.defaults]
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }
 "NSGlobalDomain" = { "com.apple.swipescrolldirection" = false }
 ```
 
 `defaults -currentHost` 相当のホスト固有設定は、
-`[[bootstrap.macos.defaults_entries]]` に `host = "current"` を指定する。
+`[[bootstrap.settings.macos.defaults_entries]]` に `host = "current"` を指定する。
 メニューバーの余白は `config/mise/config.toml`（配置先:
 `~/.config/mise/config.toml`）で次のように管理している。
 
 ```toml
-[[bootstrap.macos.defaults_entries]]
+[[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
 host = "current"
 key = "NSStatusItemSelectionPadding"
 value = 6
 
-[[bootstrap.macos.defaults_entries]]
+[[bootstrap.settings.macos.defaults_entries]]
 domain = "NSGlobalDomain"
 host = "current"
 key = "NSStatusItemSpacing"
@@ -144,10 +150,13 @@ value = 10
 
 **制約**（このリポジトリで実際に踏んだもの）:
 
-- 値は bool/int/float/string のみ。array/dict（キーボードショートカットの割り当てなど）は非対応。
-- macOS の「ログイン項目」に相当する設定はない。`[bootstrap.macos.launchd.agents]` は
-  実行ファイル起動用の LaunchAgent 定義で、`.app` バンドルを「ログイン項目」として登録する
-  ものではない（システム設定の「ログイン項目」一覧にも出てこない）。
+- array / table の値は設定全体を置き換える（要素単位でマージしない）。辞書の 1 キーだけを変えるときは、
+  `[[bootstrap.settings.macos.defaults_entries]]` の `path` で辞書内のキーを指定する。
+- `[bootstrap.macos.launchd.agents]` は実行ファイル起動用の LaunchAgent 定義で、
+  `.app` バンドルを「ログイン項目」として登録するものではない（システム設定の「ログイン項目」一覧にも出てこない）。
+  mise 2026.10.9 で `[bootstrap.settings.macos.login_items]` が追加されたが、
+  Docker.app は macOS defaults の適用より後に走るカスタム bootstrap task（`brew install --cask docker-desktop`）で入るため、
+  初回 bootstrap での挙動が未検証であり、`bootstrap:mac-defaults` タスクの osascript のまま残している。
 
 ## 既に brew で導入済みの状態からのマイグレーション手順
 
@@ -593,7 +602,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
   （`dot_`/`private_`/`executable_`/`exact_` の命名規則は廃止）から `$HOME` へ配布する。
 - 旧 `.chezmoi.toml.tmpl` の `hooks.apply.post`（約140行の bash）は、mise 自体が
   `[bootstrap.packages]`/`[tools]` フェーズをネイティブに処理するようになった分だけ
-  大幅に縮小し、`[bootstrap.hooks.pre-tools]`（gh 認証・GITHUB_TOKEN 付き mise install）・
+  大幅に縮小し、`[bootstrap.hooks.pre-tools]`（gh 認証・mise install）・
   `[bootstrap.hooks.post-dotfiles]`/`[bootstrap.hooks.post-tools]`（APM/rulesync の
   ハッシュマーカー制御）の3フックに整理した。
   mise 自体の self-update は `mise bootstrap` の外（`lefthook.yml` の `post-merge`）に切り出したため、
@@ -603,12 +612,13 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     `mise install` を単体で実行しても `pre-tools`/`post-tools` は一切走らない
     ——これは仕様通りで、gh 認証等が必要な場合は必ず `mise bootstrap` から
     実行する必要がある。
-  - `pre-tools` は GITHUB_TOKEN 付きで `mise install` を明示的に呼ぶため、
+  - `pre-tools` は `mise install` を明示的に呼ぶため、
     その直後に native の tools フェーズ（`mise install installs missing [tools]`）が
     もう一度走り、1 bootstrap あたり `mise install` は実質2回実行される。
-    hook は子シェルプロセスであり、hook 内で export した環境変数は親プロセス
-    （native フェーズ）へ伝播しないため、GITHUB_TOKEN を確実に渡すにはこの
-    二重実行が唯一の手段（詳細は `mise.toml` の `pre-tools` コメント参照）。
+    以前は hook 内で export した GITHUB_TOKEN が親プロセス（native フェーズ）へ伝播しないことが
+    この二重実行の理由だった。今は global config の `github.credential_command` で
+    どちらのプロセスも token を取れるが、global scope を repo 直下より先に install する順序
+    （lockfile の entry のため。後述）を保つために hook 側の install を残している。
     2回目は全ツール導入済みの冪等チェックのみで即座に完了するため、
     実処理としての無駄（再ダウンロード等）は発生しない。
   - git pull 後の `post-merge` にある `dotfiles-apply` job は
@@ -627,7 +637,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
     `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
   - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
-    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
+    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `mise install` を
     global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
     （`mise run bootstrap:tools:install` でも単体で実行できる）。`post-merge` の `dotfiles-apply` job は
     この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
@@ -837,8 +847,16 @@ chezmoi の `.chezmoiignore` OS 条件分岐に相当する「このファイル
 ```sh
 mise.toml        # 共通（全 OS で配る）
 mise.mac.toml     # MISE_ENV に "mac" を含むときだけ追加で読まれる
-mise.linux.toml   # MISE_ENV に "linux" を含むときだけ追加で読まれる
+mise.linux.toml   # MISE_ENV に "linux" を含むとき、または Linux 上で追加で読まれる
 ```
+
+`.miserc.toml` の `auto_env = true` で、OS 名（`linux` / `macos`）に対応する設定ファイルを追加で読んでいる。
+`MISE_ENV` 自体や `{{ mise_env }}` に OS 名が追加されるわけではない。
+mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（devcontainer・sbx・`HOST_ENV` 反映前の
+ホスト）では `mise.linux.toml` について「2027.6.0 から自動で読み込む」警告が mise の実行のたびに出るため、
+既定になる挙動を先に有効にした。macOS の OS 名は `macos` なので `mise.mac.toml` は今まで通り `MISE_ENV=mac`
+で読まれる。project の `auto_env = true` は global の `config.linux.toml` なども読み込ませる。
+`config.mac.toml` やロール別の設定は引き続き `MISE_ENV` で選ぶ。
 
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが
 中身が違う）は、この振り分けではなく Tera テンプレートの `{% if os() == ... %}` を使う。
@@ -1040,8 +1058,60 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
 `[history.encryption].recipients` を最初の checkpoint から設定すること
 （後から暗号化しても、それ以前の平文履歴は残る）。
 
+## GitHub トークン（`github.credential_command`）
+
+`aqua:` と `github:` の backend は GitHub API を使うため、token なしでは rate limit で install が途中から失敗する。
+global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）の
+`github.credential_command = "gh auth token"` で、mise が必要なときに gh から token を取る。
+以前の `GITHUB_TOKEN=$(gh auth token) mise install` のように手で渡す必要はない。
+
+- mise は `GITHUB_TOKEN` などの環境変数を先に見て、無いときだけこのコマンドを実行する。
+  失敗したり何も出力しなかったりしたときは次の取得方法へ進むだけで、install 自体は止めない。
+- 既定で有効な `github.gh_cli_tokens` は gh の `hosts.yml` しか読まない。gh が token を
+  OS の keyring（macOS の Keychain など）に保存している環境では `hosts.yml` に token が無く、
+  `gh auth token` を経由しないと取れない。
+- `credential_command` は global_only の設定なので、repo 直下の `mise.toml` には書けない。
+  `~/.config/mise/config.toml` が配置される前（`dotfiles apply` 前）の mise には効かない。
+
+| 環境                              | gh と認証の経路                                                            | mise が token を得る方法                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS ホスト                      | mise で入れた gh（`aqua:cli/cli`）。token は Keychain                      | `credential_command`。`scripts/bootstrap-tools-install.sh` は gh が未ログインなら `gh auth login` を促し、それでも token が無ければ中断する |
+| Linux ホスト                      | 同上。keyring が無ければ token は `hosts.yml`                              | `credential_command`（`gh_cli_tokens` でも取れる）                                                                                          |
+| devcontainer（実行時）            | `remoteEnv` の `GH_TOKEN` と mount した `~/.config/gh`                     | `credential_command`（`gh auth token` が `GH_TOKEN` を返す）                                                                                |
+| devcontainer / sbx（image build） | gh は未ログイン                                                            | build secret から `GITHUB_TOKEN` を export する（`Dockerfile`・`Dockerfile.sandbox`）。環境変数が優先されるので gh は呼ばれない             |
+| sbx（実行時）                     | `~/.config/gh` は mount しない。token はホスト側プロキシが送信時に注入する | `gh auth token` は失敗し、mise は次の方法へ進む（API リクエストにはプロキシが token を付ける）                                              |
+
+zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通さず token を読むので、
+`GH_TOKEN=$(gh auth token)` などを今もそのまま渡している。
+
+## provenance の再検証（`paranoid = ["provenance"]`）
+
+global の `config/mise/config.toml` と devcontainer の `mise.toml` で `paranoid = ["provenance"]` を有効にしている。
+paranoid の 4 カテゴリのうち provenance だけを選び、次の挙動になる。
+
+- `locked_verify_provenance` が有効になり、install のたびに backend の provenance 検証（SLSA・Cosign・Minisign・
+  GitHub attestations）をやり直す。`mise.lock` に記録した結果を使い回さない。導入済みの tool は再検証しない。
+- mise-versions が「attestation なし」と答えた artifact は GitHub に確認してから検証を省く（artifact ごとに
+  GitHub API を 1 回使う。token は `github.credential_command` で取る）。
+- `npm:` は `npm.provenance` の値に関係なく Sigstore 検証を続け、aube 以外の package manager や checksum だけで
+  固定した archive など、検証できない install は失敗する。provenance の無い package は、`mise.lock` が
+  provenance の repository を固定していない限りそのまま入る。
+
+`config`（project config の内容 hash で trust）・`env_files`・`plugins` は入れていない。`config` は編集のたびに
+`mise trust` が要り、linked worktree への trust 共有も無効になるため。
+
+2026-12 に linux-arm64 の隔離環境で global・project の tool（aqua 64・github 33・npm 19・pypi 6 ほか）を
+provenance 付きで入れ直し、provenance が原因の失敗は無かった（失敗は linux-arm64 の asset が無いものと、
+sandbox から codeberg へ届かない mergiraf だけ）。provenance で install が止まったら、まず `MISE_PARANOID=0` で
+同じ install が通るかを確かめ、通るなら upstream の attestation の欠落として扱う。
+
 ## ハマりどころ
 
+- Python の CLI は `pypi:` で書く。`pipx:` は同じ backend の別名だが、mise は `pypi:x` と `pipx:x` を
+  別の tool として扱う（install 先も lockfile の entry も別）。名前を変えると次の `mise install` で入れ直しになり、
+  古い `pipx-*` の install は `mise prune` で消える。`extras`・`package_name`・`uvx_args`・`git+https://` の source は
+  `pypi:` でも同じく効く。Renovate の mise manager が `pypi:` を読むのは 44.107.0 以降なので、
+  手元の `npm:renovate` をそれより古い版に戻すと dry-run で `pypi:` の tool が更新対象から外れる。
 - `add`/`edit` はデフォルトで**グローバル設定**（`~/.config/mise/config.toml`）に書く。
   このリポジトリのように「常に dotfiles リポジトリ側の source を編集する」運用では、
   `--local`（または `--path <file>`）を必ず指定すること。指定を忘れると
@@ -1099,6 +1169,11 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。
+- repo 直下の `mise.lock` は `mise run lint:mise-lock`（`mise lock --check`）で `mise.toml` と
+  ずれていないかを確かめる。`lint:all` と pre-push（`mise.toml`・`mise.lock`・`.mise/locks/` を
+  変えたときだけ）で走る。offline・read-only で、`mise install --locked` が拒否する状態
+  （lock に無い version、URL/checksum の欠けた platform entry、壊れた依存グラフ）を検出する。
+  ずれていたら `mise lock` で更新する。global の `~/.config/mise/mise.lock` は repo 管理外なので対象外。
 
 ## mise にない機能: chezmoi `modify_`（既存内容への部分マージ）
 

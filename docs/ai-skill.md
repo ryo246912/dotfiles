@@ -806,11 +806,11 @@ npx -y modern-web-guidance@latest retrieve "animate-to-from-top-layer"
 
 ### 導入
 
-`config/mise/config.toml` に `pipx:desloppify`（extras は `full`）を pin しています。Python 3.11 以上が必要です。
+`config/mise/config.toml` に `pypi:desloppify`（extras は `full`）を pin しています。Python 3.11 以上が必要です。
 
 ```bash
 mise bootstrap dotfiles apply
-mise --cd "$HOME" install pipx:desloppify
+mise --cd "$HOME" install pypi:desloppify
 desloppify --help
 ```
 
@@ -840,7 +840,7 @@ desloppify を求めたときだけ使う」と書かれています。普段の
 
 `apm/apm.yml` で、CLI に同梱されている `SKILL.md` を `v1.0` tag に pin して配布しています。
 パスの末尾が `global` で配置名が skill 名にならないため、`alias: desloppify` を付けた object 形式で書いています
-（Renovate の regex manager が `ref` を読み、mise の `pipx:desloppify` と同じ PR で更新します。ただし object 形式は
+（Renovate の regex manager が `ref` を読み、mise の `pypi:desloppify` と同じ PR で更新します。ただし object 形式は
 `apm.lock.yaml` を再生成しないため、その PR のブランチで `mise run apm:lock-local` を実行します）。
 
 ```bash

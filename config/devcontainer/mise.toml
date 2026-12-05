@@ -1,8 +1,10 @@
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
-aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
-auto_install    = false
-experimental    = true
+aqua.registries           = ["https://github.com/aquaproj/aqua-registry"]
+auto_install              = false
+experimental              = true
+github.credential_command = "gh auth token"
+paranoid                  = ["provenance"]
 
 [tools]
 "aqua:BurntSushi/ripgrep"                                   = "16.0.0"
@@ -44,11 +46,8 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.80.0"
 "npm:oxlint"                                                = "1.96.0"
 "npm:t3"                                                    = "0.1.13"
-"pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
-"pipx:desloppify"                                           = { version = "1.0", extras = "full" }
-
-[settings.pipx]
-uvx = true
+"pypi:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
+"pypi:desloppify"                                           = { version = "1.0", extras = "full" }
 
 [task_config]
 dir      = "{{cwd}}"
