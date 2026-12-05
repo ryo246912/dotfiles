@@ -106,6 +106,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:cesarferreira/rip"                                  = { version = "0.7.0", bin = "rip" }
 "github:ctxrs/ctx"                                          = "0.25.0"
 "github:d-kuro/gwq"                                         = "0.1.2"
+"github:denisidoro/ezlo"                                    = "0.2.0"
 "github:dyoshikawa/rulesync"                                = "43.18.2"
 "github:github/copilot-cli"                                 = "1.0.88"
 "github:github/gh-actions-lock"                             = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
