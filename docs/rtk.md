@@ -39,7 +39,7 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesync
 警告の抑制はhook登録の成功を保証しません。rulesyncの同期に失敗した場合はそのエラーを解消し、同期後に、Claude Codeが読む設定にBash用のRTK hookがあることと、`rtk`が実行可能なことを確認します。
 
 ```bash
-command -v rtk
+command -v rtk &&
 jq -e 'any(.hooks.PreToolUse[]?;
   .matcher == "Bash" and any(.hooks[]?;
     .type == "command" and (.command | contains("rtk hook claude"))))' \
@@ -140,7 +140,7 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。既存コンテナは設定変更後に再作成してください。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。設定変更後は既存コンテナへ再接続し、新しいターミナルでClaude Codeを起動してください。`remoteEnv`は接続ツールとその子プロセスに渡されるため、コンテナの再作成は不要です（[Dev Container仕様](https://containers.dev/implementors/json_reference/#general-devcontainerjson-properties)）。現在の設定は`rtk config`で確認できます。
 
 ### 既存の設定fileからの移行（初回のみ）
 
