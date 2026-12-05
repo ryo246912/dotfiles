@@ -1,0 +1,9 @@
+["ezlo:sync"]
+description = "navi の cheat から ezlo の spec を生成する"
+# [bootstrap.hooks.post-dotfiles] または cheat を編集した後の手動実行から呼ばれる
+run = '''
+set -e
+out="$HOME/.local/share/ezlo/navi"
+python3 "$HOME/.config/ezlo/scripts/navi-to-ezlo.py" "$HOME/.config/navi/cheats" "$out"
+ezlo check "$out"/*.ezlo
+'''
