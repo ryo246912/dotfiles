@@ -142,11 +142,6 @@ snippet         = "koji --config ~/.config/koji/config.toml"
 trigger-pattern = "^ko$"
 
 [[snippets]]
-name            = "rtty"
-snippet         = "rtty run zsh --font-size 12"
-trigger-pattern = "(^rt$|^bt$)"
-
-[[snippets]]
 global          = true
 name            = "ug -QPn"
 snippet         = "ug -QPn"
