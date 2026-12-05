@@ -15,10 +15,6 @@ customCommands:
     context: "files, worktrees, localBranches, remotes, tags"
     output: terminal
     key: C
-  - command: gh-dash
-    context: "files, worktrees, localBranches, remotes, tags"
-    output: terminal
-    key: x
   - command: yazi
     context: "files, worktrees, localBranches, remotes, tags"
     output: terminal

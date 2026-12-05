@@ -34,11 +34,6 @@ gh cache list \
 trigger = "ghcl"
 
 [[snippets]]
-name    = "gh-dash"
-snippet = "gh-dash"
-trigger = "ghd"
-
-[[snippets]]
 name = "gh issue edit"
 snippet = """
 gh issue edit $(gh issue list --author "@me" --state all --limit 100 \
