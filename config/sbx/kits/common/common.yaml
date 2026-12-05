@@ -86,7 +86,6 @@ capabilities:
           - "starship.rs"
           - "atuin.sh"
           - "docs.atuin.sh"
-          - "gh-dash.dev"
           - "lnav.org"
           - "yazi-rs.github.io"
           # Q&A・技術記事
