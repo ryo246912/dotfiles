@@ -54,7 +54,9 @@
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
-    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser"
+    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser",
+    // version はmiseで固定しRenovateで上げるため、Plannotatorの自動の更新通知とGitHubへの問い合わせを止める（明示的な`plannotator update`は止まらない）
+    "PLANNOTATOR_UPDATE_CHECK": "0"
   },
   // crit のreview UIをhostのbrowserから開けるようにportを公開する。
   // multi-worktree は devcontainer CLI (`devcontainer up`) で起動するが、CLI は forwardPorts を
