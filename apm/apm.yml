@@ -31,9 +31,9 @@ dependencies:
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.28.6
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.13
     # Effective HTMLのartifact作成skills（tag なし）。
     - plannotator/effective-html/skills/html
     - plannotator/effective-html/skills/design-artifact
@@ -65,7 +65,7 @@ dependencies:
     - cathrynlavery/diagram-design/skills/diagram-design
     - vercel-labs/skills/skills/find-skills#v1.9.1
     - mvanhorn/last30days-skill/skills/last30days#v4.6.0
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.2
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
     # Ponytail は skill ディレクトリ単位で配布する。
