@@ -26,6 +26,8 @@
   "initializeCommand": "bash '${localEnv:HOME}/.config/devcontainer/scripts/initialize.sh'",
   "remoteEnv": {
     "AI_AGENT": "1",
+    // rulesync 管理の hook は RTK の自動検出対象外。ホストの設定fileは mount しない。
+    "RTK_SUPPRESS_HOOK_WARNING": "1",
     // 1 のときだけ post-create で lefthook-local.yml を配置して hook をインストールする（既定: 無効）
     "INSTALL_LOCAL_LEFTHOOK": "${localEnv:INSTALL_LOCAL_LEFTHOOK}",
     // workspace（/workspaces 配下と、同じ絶対パスに mount したホストのパス）の mise 設定を信頼する。
