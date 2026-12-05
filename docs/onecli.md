@@ -7,7 +7,7 @@ OneCLI CLI を devcontainer 内で実行します。実際の API key は OneCLI
 
 ## 導入されるもの
 
-`dot_config/devcontainer/mise.toml` で
+`config/devcontainer/mise.toml` で
 [OneCLI CLI](https://github.com/onecli/onecli-cli) を導入します。devcontainer image の build 時に
 mise がインストールするため、専用の install task や setup script はありません。
 
