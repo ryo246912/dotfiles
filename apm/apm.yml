@@ -21,6 +21,12 @@ dependencies:
   # - tag が無い依存は ref を書かず、apm.lock.yaml の resolved_commit で pin する。
   #   Renovate の lockFileMaintenance が定期的に最新 commit へ更新する。
   apm:
+    # path 末尾の security-review は Claude Code 組み込みの /security-review と同名になるため、
+    # object 形式 + alias で配置名を変える。tag が無いので ref は書かず resolved_commit で pin する。
+    - git: getsentry/skills
+      path: skills/security-review
+      alias: sentry-security-review
+    - davila7/claude-code-templates/cli-tool/components/skills/security/vulnerability-scanner
     # pr-author-all-review から対象差分に応じて使う専門レビュー。
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
