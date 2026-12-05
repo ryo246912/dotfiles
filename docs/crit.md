@@ -41,6 +41,7 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 ```bash
 crit            # git の変更を自動検出してレビュー
 crit plan.md    # 特定ファイルをレビュー
+crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
 ```
 
 起動すると（コンテナ内は固定の）`http://0.0.0.0:7842` で待ち受けます。`appPort` によりホストへ
@@ -124,7 +125,7 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
 
 ## GitHub PRとreview commentを同期する
 
-このrepositoryでpinしているcrit v0.19.1では、`crit pull` / `crit push`でGitHub PRとlocal review fileを同期できます。
+`crit pull` / `crit push`でGitHub PRとlocal review fileを同期できます。
 どちらも内部でGitHub CLI (`gh`)を使います。最初にdevcontainer内で認証状態と対象PRを確認してください。
 
 ```bash
@@ -133,7 +134,8 @@ gh pr view --json number,url,headRefName,baseRefName
 ```
 
 `gh auth status`が失敗する場合は`gh auth login`で認証します。現在branchに対応するPRを`gh pr view`で検出できれば、
-以降のcommandではPR番号を省略できます。検出できない場合や別PRを扱う場合は、`crit pull 123`のように番号を明示します。
+以降のcommand（`crit pull` / `crit push` / `crit pr`）ではPR番号を省略できます。検出できない場合や別PRを扱う場合は、
+`crit pull 123`のように番号かPRのURLを明示します。
 
 ### `pull`: GitHubの指摘をlocal reviewへ取り込む
 
@@ -185,6 +187,20 @@ crit push --event request-changes -m "未対応の指摘があります"
 > `crit push`はremoteへ書き込む操作です。AI agentに実行させる場合も、少なくとも運用開始時は`--dry-run`の結果をuserが
 > 確認してから本番の`push`を許可してください。対象PR・file・line・comment bodyが意図どおりかを確認します。
 
+### `--viewed`: Viewedの印を同期する
+
+`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
+`crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
+新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedの印は付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
+
+```bash
+crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
+crit push --viewed --dry-run
+crit push --viewed        # commentを投稿し、localでViewedにしたfileをGitHub PRでもViewedにする
+```
+
+Viewedの印はreview fileに保存されるため、critを再起動しても残ります。印を付けた後に内容が変わったfileはpushされません。
+
 ### 推奨するPR review loop
 
 ```text
@@ -218,7 +234,7 @@ crit push --event request-changes -m "未対応の指摘があります"
 ある場合、`pull` / `push`は推測せずに失敗するので、`crit status`で確認したIDを`--session <id>`で指定します。
 
 > [!NOTE]
-> pin中のv0.19.1はGitLab MR sync（v0.18.4で追加）にも対応しています。GitLab運用を始める場合は、
+> crit はGitLab MR sync（v0.18.4で追加）にも対応しています。GitLab運用を始める場合は、
 > `glab auth status`、`crit pull --forge gitlab`、`crit push --forge gitlab --dry-run`を検証してから利用してください。
 
 ## 他人のPRをcritでreviewする（壁打ち → 選んだ指摘を投稿）
@@ -303,7 +319,7 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 ### 投稿に`crit push`を使わない理由
 
 `crit push`は投稿のたびにreviewを**submitまで**行い（`--event`の既定は`comment`）、PENDINGのdraftを作るoptionがありません。
-また、投稿対象を選ぶoptionも無く、review fileの状態で決まります（v0.19.1のsourceで確認）。
+また、投稿対象を選ぶoptionも無く、review fileの状態で決まります（v0.24.0のsourceで確認）。
 
 | review fileの状態                                   | `crit push`                                            |
 | --------------------------------------------------- | ------------------------------------------------------ |
@@ -346,7 +362,7 @@ jq -r '
 調査日: 2026-08-11
 
 比較表は調査日時点のupstream release（difit 5.0.11、crit 0.18.4、Plannotator 0.26.8）を対象にしています。
-このrepositoryで実際にpinしているcritはv0.18.2のため、version差がある機能は本文で区別します。
+調査日時点でこのrepositoryがpinしていたcritはv0.18.2のため、version差がある機能は本文で区別します。
 
 ### 結論
 
