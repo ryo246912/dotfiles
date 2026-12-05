@@ -216,6 +216,7 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 ### 導入構成
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
+  devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
