@@ -156,17 +156,20 @@ exclude_commands = ["git diff"]
    macOSでは`diff -u rtk/config.toml "$HOME/Library/Application Support/rtk/config.toml"`で確認します。macOSでも`~/.config/rtk/config.toml`に既存fileがある場合は、そちらも比較してください。
 
 2. 既存fileだけにある`exclude_commands`など、残したい設定をrepoの`rtk/config.toml`へ取り込みます。`suppress_hook_warning = true`は維持してください。**内容の統合前に`--force`を使うと、既存の独自設定が失われます。**
-3. 差分を確認してから、RTKのtargetだけを指定してリンクへ置き換えます。
+3. 取り込んだ設定はコミットし、別作業の変更はコミットまたは退避します。`git status --short`の出力が空であることを確認し、未コミット変更がある間はapplyしないでください。取り込んだ設定も退避した場合は、移行前に復元・コミットしてください。
+4. applyはRTKのtargetを指定しても`post-dotfiles` hookを実行します。hookはツールを導入・更新し、導入済みのAPM/rulesyncがあればuser-scopeの同期も行うため、ネットワーク接続とGitHub認証が必要です。先に`gh auth status`で確認し、未認証なら`gh auth login --scopes project`を実行してください。miseのglobal設定・タスクの配置を含む[初期セットアップ](setup.md)が完了した環境で実行します。Linuxでも`rulesync:sync`は共通の`config/mise/tasks/dev.toml`に定義されています。
+5. 差分を確認してから、RTKのtargetだけを指定してリンクへ置き換えます。Linuxでは次を実行します。
 
    ```bash
    mise bootstrap dotfiles diff
    mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
    ```
 
-   macOSでは追加で次を実行します。
+   macOSでは`mise.mac.toml`を確実に読み込むため`MISE_ENV=mac`を指定し、両方のtargetを一度に適用します。
 
    ```bash
-   mise bootstrap dotfiles apply --force --yes "~/Library/Application Support/rtk/config.toml"
+   MISE_ENV=mac mise bootstrap dotfiles diff
+   MISE_ENV=mac mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
    ```
 
 targetは宣言したキーと完全一致で指定します。`"~/.config"`だけではRTKのentryは対象になりません。移行後は通常の`mise bootstrap dotfiles apply`で更新でき、`--force`は不要です。
