@@ -420,6 +420,9 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
 自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
 子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
 オプションは書いた順のまま子の skill に渡す。
+skill 名の代わりにやってほしいことを文で書くと、1 つの子スレッドがその依頼に対応する。
+この場合、子は親と同じ checkout・ブランチで作業するため、子の完了まで親の checkout は触らない。
+先頭に `--worktree` を付けると、親のコミットから作った別の worktree で作業する。
 Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
 Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
 
@@ -427,6 +430,8 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 /delegate pr-author-all-review 2001 2002
 /delegate pr-reviewer-all-review 2010 2011 -br
 /delegate @opus pr-brief 2020        # 子のモデルを指定する
+/delegate flag-admin-bulk-add-users の分岐を削除してコミットして
+/delegate --worktree README のリンク切れを直して PR を作って
 ```
 
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
@@ -550,9 +555,8 @@ cloudflared が接続先を発見できない問題が報告されている。
 `ResolveSRV` / `ResolveTXT` 処理が 0.55.0-rc4 に含まれることを確認した。
 ただし、この作業環境では macOS の既存 sandbox からの実接続は検証できていない。
 
-このため macOS の mise 設定は **0.55.0-rc4（正式版ではない）** に固定する。
-最新の正式版 0.54.0 へ更新するだけでは、この修正は取り込まれない。
-正式版 0.55.0 以降の公開時には、収録状況を確認して固定バージョンを更新する。
+macOS の mise 設定は **正式版 0.55.0** に固定する。
+このバージョンには [CVE-2026-136998 の修正](https://docs.docker.com/security/security-announcements/#docker-sandboxes-0550-security-update-cve-2026-136998) も含まれる。
 
 更新は実行中の全 sandbox の作業を保存・終了してから行う。
 sbx のデーモンはホストで共有され、再起動の影響は T3 のアカウントだけに限られない。
@@ -566,7 +570,7 @@ sbx daemon restart
 sbx diagnose
 ```
 
-`sbx version` が 0.55.0-rc4 を示し、`sbx diagnose` で CLI とデーモンの
+`sbx version` が 0.55.0 を示し、`sbx diagnose` で CLI とデーモンの
 バージョンが一致することを確認する。インストールだけでは、旧デーモンが
 動いたままの可能性がある。別のインストール先の sbx を使っている場合は
 `command -v sbx` も確認する。

@@ -31,9 +31,9 @@ dependencies:
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.28.6
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.13
     # Effective HTMLのartifact作成skills（tag なし）。
     - plannotator/effective-html/skills/html
     - plannotator/effective-html/skills/design-artifact
@@ -47,8 +47,8 @@ dependencies:
       targets:
         - claude
     # crit（tomasz-tomczyk/crit プラグイン）。
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.19.1
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.19.1
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
     # v0.4.0 以降の skill/ は生成前の SKILL.template.md のみで APM package として無効なため、
     # SKILL.md を含む v0.3.2 に固定する（Renovate では更新しない）。path 末尾が `skill` なので
     # 配置名を skill 名と揃えるため object 形式 + alias で書く。

@@ -1,0 +1,3 @@
+[hooks]
+# rulesync 管理の hook は動作するが、rtk の自動検出では見つからないため。
+suppress_hook_warning = true
