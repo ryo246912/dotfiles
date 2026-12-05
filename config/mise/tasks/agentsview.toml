@@ -68,7 +68,7 @@ fi
 : "${AGENTSVIEW_COCKROACH_PUSH_PG_URL:?fnox が未解決です}"
 # AGENTSVIEW_PG_URL だけはfnoxが解決したsecretなのでここで渡す。schemaは
 # ["agentsview:cockroach:push:remote".env] に置いている。
-AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" agentsview pg push --no-vectors "$@"
+AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" agentsview replica pg push --no-vectors "$@"
 '''
 shell = "bash -c"
 
