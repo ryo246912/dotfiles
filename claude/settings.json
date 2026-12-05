@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 36500,
   "env": {
-    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_UPDATES": "1",
     "AI_AGENT": "1",
     "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
   },
@@ -214,6 +214,19 @@
             "timeout": 5
           },
           {
+            "if": "Bash(git push *)",
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 600
+          },
+          {
+            "if": "Bash(git -* push*)",
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 600
+          },
+          {
+            "if": "Bash(gh pr create *)",
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
@@ -286,16 +299,10 @@
     "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/statusline.sh\"; \"$f\"",
     "refreshInterval": 30
   },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/subagent-statusline.sh\"; \"$f\""
-  },
   "autoCompactWindow": 200000,
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "remoteControlAtStartup": true,
-  "git": {
-    "includeCoAuthor": false
-  },
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "language": "japanese"
 }
