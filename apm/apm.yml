@@ -28,7 +28,7 @@ dependencies:
     - soudai/postgresql-use-improve-agents-skill
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
-    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.13.0
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
     - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13

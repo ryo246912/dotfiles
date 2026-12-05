@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-05T11:32:48.844354+00:00'
+generated_at: '2026-12-05T11:42:13.329506+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -3296,8 +3296,8 @@ dependencies:
 - repo_url: pbakaus/impeccable
   name: impeccable
   host: github.com
-  resolved_commit: 2fc5e1459efbbf06d92c7306517c286bf12490cf
-  resolved_ref: skill-v4.11.1
+  resolved_commit: ffa209d130a8f7dd46f63b461d26c7d3f0a32911
+  resolved_ref: skill-v4.13.0
   version: unknown
   virtual_path: plugin/skills/impeccable
   is_virtual: true
@@ -3432,13 +3432,13 @@ dependencies:
   - .claude/skills/impeccable/scripts/live-browser.js
   - .claude/skills/impeccable/scripts/modern-screenshot.umd.js
   deployed_file_hashes:
-    .agents/skills/impeccable/SKILL.md: sha256:53ab5783012b5ecdd1b63fabfabbf980056efe4758ed77d9d6230710ebd7986a
+    .agents/skills/impeccable/SKILL.md: sha256:ee15cc757cba3547ebd6328abf965bb7ebf0959151668361865e21da9aa91a41
     .agents/skills/impeccable/reference/adapt.md: sha256:ea9dfb9576f5f6566d488e3f2b9b3770e974e2b4b05d6e69724898f1e16845dd
     .agents/skills/impeccable/reference/adapt.native.md: sha256:acbeecbcbf6558d438ed4aec6b85027d72587bf181b8ae12d4dfbe8dce62e9a5
     .agents/skills/impeccable/reference/android.md: sha256:43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34
     .agents/skills/impeccable/reference/animate.md: sha256:30360260d03394b748f05a5bd07e125256f26a5460cbe02ec3b26f915f81c45b
-    .agents/skills/impeccable/reference/audit.md: sha256:6a47005e652059ca980713f278bd8ad85e5d946a5606ae34368fb92b4b03696e
-    .agents/skills/impeccable/reference/audit.native.md: sha256:7842497273eb3cebc97d94612d63444f5bdc5bdc4d7d7778c71c4ca95e2bd7a4
+    .agents/skills/impeccable/reference/audit.md: sha256:72fa29142b39072d94cac58c0d14d35e3a3a8f8f1ab302d75a5452539e1abdd5
+    .agents/skills/impeccable/reference/audit.native.md: sha256:6c32b6c349d3b5e2420a80f3bcbc7561083513908e90095efb41f0ad766c9e84
     .agents/skills/impeccable/reference/bolder.md: sha256:bd217b7bc011c2346ce94902071ecd940aa017e8f563539e31c1ad38ce256401
     .agents/skills/impeccable/reference/clarify.md: sha256:6c382f8283756e8a693d832b750f7e4cbff1ca5bdcc3825b2b4ef4da9f21876a
     .agents/skills/impeccable/reference/colorize.md: sha256:d1fbd55074abb2251bdaa03749d34acc42c38e46e47549f18f5848df57d43c42
@@ -3446,7 +3446,7 @@ dependencies:
     .agents/skills/impeccable/reference/craft-floor.md: sha256:782736b2fabab3510fa429707a8ac16fed4c240137899883c12f0cf869aa8436
     .agents/skills/impeccable/reference/craft.md: sha256:9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c
     .agents/skills/impeccable/reference/critique-rubric.md: sha256:ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866
-    .agents/skills/impeccable/reference/critique.md: sha256:0da64be116655a74721284afa96029ce688195474c910b7c65619f7a721374cf
+    .agents/skills/impeccable/reference/critique.md: sha256:333d8c968fda0d916ca15dfe4d6a6dd1620c056ecac07b78314d18f17e30e0a8
     .agents/skills/impeccable/reference/degraded/asset-producer.md: sha256:d9e6cf59768bd442c43cd5e06823928ba8b9cc72b1fd19c86ccd80765549d119
     .agents/skills/impeccable/reference/degraded/documenter.md: sha256:5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305
     .agents/skills/impeccable/reference/degraded/finish-reviewer.md: sha256:905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9
@@ -3457,11 +3457,11 @@ dependencies:
     .agents/skills/impeccable/reference/doctor.md: sha256:8c49bb2e8cf34f652f03112288baa22641cfe5c555b4aa4b30ab546b245f0d5f
     .agents/skills/impeccable/reference/document.md: sha256:6a729b362d2a63ba7a17d14a122fa35963d0cf5923121204cc59708edd004a7b
     .agents/skills/impeccable/reference/extract.md: sha256:29044a3df6598786b2f9023af89aa6683b9745b7cd9a0c89386da2d0e50e0166
-    .agents/skills/impeccable/reference/foundations.md: sha256:9687374e0fdbf3dfb4ef6d0480df7ed615c14ef634fa1a4858ef4640d28a5965
+    .agents/skills/impeccable/reference/foundations.md: sha256:a7e6de7ad9d7ebef10b728ad225879a4cbee3287eba2453df72224b9515d0f82
     .agents/skills/impeccable/reference/generate.md: sha256:5148759dcb580ffeddacca506d6d1df95d81f8586e9207c0733aaa801d0b3657
     .agents/skills/impeccable/reference/harden.md: sha256:98244db22d907a134cac0c94ffb829ba480ba61cfac67ae155ac2f46444da7c9
     .agents/skills/impeccable/reference/hooks.md: sha256:9d55eb96ea0a8363f4d4895b48e0f26fa06c1aee7ee18196bfe3343e8ba375da
-    .agents/skills/impeccable/reference/init.md: sha256:72dfec68faf7fc58097d18961e7e1650af099b257a3b241bea813b00beae37a0
+    .agents/skills/impeccable/reference/init.md: sha256:21d4145ce76c4385e47db7c3e08660034afe730e8e1f6925d31b63d92c73c066
     .agents/skills/impeccable/reference/ios.md: sha256:40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668
     .agents/skills/impeccable/reference/layout.md: sha256:1d6d2658482b7e2df0c4d27b1b29c5195f0803b402278b96590598f4d3e57aa7
     .agents/skills/impeccable/reference/live-setup.md: sha256:a73fd015432b5a5c94744f11a77f793f0b6f14ab18a4ce6dfaf4d7aa04a692b6
@@ -3483,11 +3483,11 @@ dependencies:
     .agents/skills/impeccable/reference/shape.md: sha256:a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23
     .agents/skills/impeccable/reference/typeset.md: sha256:9f1ba0efbe234b905f11b30bcd71249b007dd26c4669ce5f1accf91df7d3646b
     .agents/skills/impeccable/reference/visualize.md: sha256:6e888810837b7f456f5409797c9e67162d5ab3f594f5c8392f47e99973d19cf5
-    .agents/skills/impeccable/scripts/VERSION: sha256:52be6f5d9d6c95e7f5bf4ec77caa5aa5971caabeb3296aa66fe9e82dd07da6f8
+    .agents/skills/impeccable/scripts/VERSION: sha256:691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650
     .agents/skills/impeccable/scripts/command-metadata.json: sha256:c6dcbeed7f13152205ca022c8f24d08683770835083f0a7325261c1c2d5f215c
     .agents/skills/impeccable/scripts/data/font-index-failures.json: sha256:835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4
     .agents/skills/impeccable/scripts/data/font-index.json: sha256:47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da
-    .agents/skills/impeccable/scripts/engine-checksums.txt: sha256:e514889a77d22ff8e7e5bea929fb1d8d69a3a0aded0be673a672b4317c99cc95
+    .agents/skills/impeccable/scripts/engine-checksums.txt: sha256:03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4
     .agents/skills/impeccable/scripts/impeccable: sha256:4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910
     .agents/skills/impeccable/scripts/impeccable.cmd: sha256:7d575cecda58de038b5e9a6ca0ae0ec99f09514171ae3a51a36b1177ca1832b0
     .agents/skills/impeccable/scripts/live-browser-dom.js: sha256:4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e
@@ -3495,13 +3495,13 @@ dependencies:
     .agents/skills/impeccable/scripts/live-browser-session.js: sha256:e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68
     .agents/skills/impeccable/scripts/live-browser.js: sha256:3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a
     .agents/skills/impeccable/scripts/modern-screenshot.umd.js: sha256:bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b
-    .claude/skills/impeccable/SKILL.md: sha256:53ab5783012b5ecdd1b63fabfabbf980056efe4758ed77d9d6230710ebd7986a
+    .claude/skills/impeccable/SKILL.md: sha256:ee15cc757cba3547ebd6328abf965bb7ebf0959151668361865e21da9aa91a41
     .claude/skills/impeccable/reference/adapt.md: sha256:ea9dfb9576f5f6566d488e3f2b9b3770e974e2b4b05d6e69724898f1e16845dd
     .claude/skills/impeccable/reference/adapt.native.md: sha256:acbeecbcbf6558d438ed4aec6b85027d72587bf181b8ae12d4dfbe8dce62e9a5
     .claude/skills/impeccable/reference/android.md: sha256:43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34
     .claude/skills/impeccable/reference/animate.md: sha256:30360260d03394b748f05a5bd07e125256f26a5460cbe02ec3b26f915f81c45b
-    .claude/skills/impeccable/reference/audit.md: sha256:6a47005e652059ca980713f278bd8ad85e5d946a5606ae34368fb92b4b03696e
-    .claude/skills/impeccable/reference/audit.native.md: sha256:7842497273eb3cebc97d94612d63444f5bdc5bdc4d7d7778c71c4ca95e2bd7a4
+    .claude/skills/impeccable/reference/audit.md: sha256:72fa29142b39072d94cac58c0d14d35e3a3a8f8f1ab302d75a5452539e1abdd5
+    .claude/skills/impeccable/reference/audit.native.md: sha256:6c32b6c349d3b5e2420a80f3bcbc7561083513908e90095efb41f0ad766c9e84
     .claude/skills/impeccable/reference/bolder.md: sha256:bd217b7bc011c2346ce94902071ecd940aa017e8f563539e31c1ad38ce256401
     .claude/skills/impeccable/reference/clarify.md: sha256:6c382f8283756e8a693d832b750f7e4cbff1ca5bdcc3825b2b4ef4da9f21876a
     .claude/skills/impeccable/reference/colorize.md: sha256:d1fbd55074abb2251bdaa03749d34acc42c38e46e47549f18f5848df57d43c42
@@ -3509,7 +3509,7 @@ dependencies:
     .claude/skills/impeccable/reference/craft-floor.md: sha256:782736b2fabab3510fa429707a8ac16fed4c240137899883c12f0cf869aa8436
     .claude/skills/impeccable/reference/craft.md: sha256:9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c
     .claude/skills/impeccable/reference/critique-rubric.md: sha256:ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866
-    .claude/skills/impeccable/reference/critique.md: sha256:0da64be116655a74721284afa96029ce688195474c910b7c65619f7a721374cf
+    .claude/skills/impeccable/reference/critique.md: sha256:333d8c968fda0d916ca15dfe4d6a6dd1620c056ecac07b78314d18f17e30e0a8
     .claude/skills/impeccable/reference/degraded/asset-producer.md: sha256:d9e6cf59768bd442c43cd5e06823928ba8b9cc72b1fd19c86ccd80765549d119
     .claude/skills/impeccable/reference/degraded/documenter.md: sha256:5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305
     .claude/skills/impeccable/reference/degraded/finish-reviewer.md: sha256:905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9
@@ -3520,11 +3520,11 @@ dependencies:
     .claude/skills/impeccable/reference/doctor.md: sha256:8c49bb2e8cf34f652f03112288baa22641cfe5c555b4aa4b30ab546b245f0d5f
     .claude/skills/impeccable/reference/document.md: sha256:6a729b362d2a63ba7a17d14a122fa35963d0cf5923121204cc59708edd004a7b
     .claude/skills/impeccable/reference/extract.md: sha256:29044a3df6598786b2f9023af89aa6683b9745b7cd9a0c89386da2d0e50e0166
-    .claude/skills/impeccable/reference/foundations.md: sha256:9687374e0fdbf3dfb4ef6d0480df7ed615c14ef634fa1a4858ef4640d28a5965
+    .claude/skills/impeccable/reference/foundations.md: sha256:a7e6de7ad9d7ebef10b728ad225879a4cbee3287eba2453df72224b9515d0f82
     .claude/skills/impeccable/reference/generate.md: sha256:5148759dcb580ffeddacca506d6d1df95d81f8586e9207c0733aaa801d0b3657
     .claude/skills/impeccable/reference/harden.md: sha256:98244db22d907a134cac0c94ffb829ba480ba61cfac67ae155ac2f46444da7c9
     .claude/skills/impeccable/reference/hooks.md: sha256:9d55eb96ea0a8363f4d4895b48e0f26fa06c1aee7ee18196bfe3343e8ba375da
-    .claude/skills/impeccable/reference/init.md: sha256:72dfec68faf7fc58097d18961e7e1650af099b257a3b241bea813b00beae37a0
+    .claude/skills/impeccable/reference/init.md: sha256:21d4145ce76c4385e47db7c3e08660034afe730e8e1f6925d31b63d92c73c066
     .claude/skills/impeccable/reference/ios.md: sha256:40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668
     .claude/skills/impeccable/reference/layout.md: sha256:1d6d2658482b7e2df0c4d27b1b29c5195f0803b402278b96590598f4d3e57aa7
     .claude/skills/impeccable/reference/live-setup.md: sha256:a73fd015432b5a5c94744f11a77f793f0b6f14ab18a4ce6dfaf4d7aa04a692b6
@@ -3546,11 +3546,11 @@ dependencies:
     .claude/skills/impeccable/reference/shape.md: sha256:a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23
     .claude/skills/impeccable/reference/typeset.md: sha256:9f1ba0efbe234b905f11b30bcd71249b007dd26c4669ce5f1accf91df7d3646b
     .claude/skills/impeccable/reference/visualize.md: sha256:6e888810837b7f456f5409797c9e67162d5ab3f594f5c8392f47e99973d19cf5
-    .claude/skills/impeccable/scripts/VERSION: sha256:52be6f5d9d6c95e7f5bf4ec77caa5aa5971caabeb3296aa66fe9e82dd07da6f8
+    .claude/skills/impeccable/scripts/VERSION: sha256:691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650
     .claude/skills/impeccable/scripts/command-metadata.json: sha256:c6dcbeed7f13152205ca022c8f24d08683770835083f0a7325261c1c2d5f215c
     .claude/skills/impeccable/scripts/data/font-index-failures.json: sha256:835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4
     .claude/skills/impeccable/scripts/data/font-index.json: sha256:47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da
-    .claude/skills/impeccable/scripts/engine-checksums.txt: sha256:e514889a77d22ff8e7e5bea929fb1d8d69a3a0aded0be673a672b4317c99cc95
+    .claude/skills/impeccable/scripts/engine-checksums.txt: sha256:03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4
     .claude/skills/impeccable/scripts/impeccable: sha256:4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910
     .claude/skills/impeccable/scripts/impeccable.cmd: sha256:7d575cecda58de038b5e9a6ca0ae0ec99f09514171ae3a51a36b1177ca1832b0
     .claude/skills/impeccable/scripts/live-browser-dom.js: sha256:4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e
@@ -3558,7 +3558,7 @@ dependencies:
     .claude/skills/impeccable/scripts/live-browser-session.js: sha256:e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68
     .claude/skills/impeccable/scripts/live-browser.js: sha256:3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a
     .claude/skills/impeccable/scripts/modern-screenshot.umd.js: sha256:bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b
-  content_hash: sha256:e83c207f68722a0cc0b73b15417ede3a0d007e8461981e7f1c813b9955dbcb5a
+  content_hash: sha256:72ec84bc116e0fe82cd449c132fa61aca6d27ae5227429a7d9a3aabb99d5febe
 - repo_url: peteromallet/desloppify
   alias: desloppify
   name: desloppify
@@ -7421,7 +7421,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:53ab5783012b5ecdd1b63fabfabbf980056efe4758ed77d9d6230710ebd7986a
+  content_hash: sha256:ee15cc757cba3547ebd6328abf965bb7ebf0959151668361865e21da9aa91a41
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/adapt.md
@@ -7466,7 +7466,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:6a47005e652059ca980713f278bd8ad85e5d946a5606ae34368fb92b4b03696e
+  content_hash: sha256:72fa29142b39072d94cac58c0d14d35e3a3a8f8f1ab302d75a5452539e1abdd5
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/audit.native.md
@@ -7475,7 +7475,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:7842497273eb3cebc97d94612d63444f5bdc5bdc4d7d7778c71c4ca95e2bd7a4
+  content_hash: sha256:6c32b6c349d3b5e2420a80f3bcbc7561083513908e90095efb41f0ad766c9e84
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/bolder.md
@@ -7547,7 +7547,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:0da64be116655a74721284afa96029ce688195474c910b7c65619f7a721374cf
+  content_hash: sha256:333d8c968fda0d916ca15dfe4d6a6dd1620c056ecac07b78314d18f17e30e0a8
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/degraded/asset-producer.md
@@ -7646,7 +7646,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:9687374e0fdbf3dfb4ef6d0480df7ed615c14ef634fa1a4858ef4640d28a5965
+  content_hash: sha256:a7e6de7ad9d7ebef10b728ad225879a4cbee3287eba2453df72224b9515d0f82
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/generate.md
@@ -7682,7 +7682,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:72dfec68faf7fc58097d18961e7e1650af099b257a3b241bea813b00beae37a0
+  content_hash: sha256:21d4145ce76c4385e47db7c3e08660034afe730e8e1f6925d31b63d92c73c066
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/reference/ios.md
@@ -7880,7 +7880,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:52be6f5d9d6c95e7f5bf4ec77caa5aa5971caabeb3296aa66fe9e82dd07da6f8
+  content_hash: sha256:691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/scripts/command-metadata.json
@@ -7916,7 +7916,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:e514889a77d22ff8e7e5bea929fb1d8d69a3a0aded0be673a672b4317c99cc95
+  content_hash: sha256:03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4
 - kind: project-relative
   target: claude
   value: .claude/skills/impeccable/scripts/impeccable
@@ -17150,7 +17150,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:53ab5783012b5ecdd1b63fabfabbf980056efe4758ed77d9d6230710ebd7986a
+  content_hash: sha256:ee15cc757cba3547ebd6328abf965bb7ebf0959151668361865e21da9aa91a41
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/adapt.md
@@ -17195,7 +17195,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:6a47005e652059ca980713f278bd8ad85e5d946a5606ae34368fb92b4b03696e
+  content_hash: sha256:72fa29142b39072d94cac58c0d14d35e3a3a8f8f1ab302d75a5452539e1abdd5
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/audit.native.md
@@ -17204,7 +17204,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:7842497273eb3cebc97d94612d63444f5bdc5bdc4d7d7778c71c4ca95e2bd7a4
+  content_hash: sha256:6c32b6c349d3b5e2420a80f3bcbc7561083513908e90095efb41f0ad766c9e84
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/bolder.md
@@ -17276,7 +17276,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:0da64be116655a74721284afa96029ce688195474c910b7c65619f7a721374cf
+  content_hash: sha256:333d8c968fda0d916ca15dfe4d6a6dd1620c056ecac07b78314d18f17e30e0a8
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/degraded/asset-producer.md
@@ -17375,7 +17375,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:9687374e0fdbf3dfb4ef6d0480df7ed615c14ef634fa1a4858ef4640d28a5965
+  content_hash: sha256:a7e6de7ad9d7ebef10b728ad225879a4cbee3287eba2453df72224b9515d0f82
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/generate.md
@@ -17411,7 +17411,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:72dfec68faf7fc58097d18961e7e1650af099b257a3b241bea813b00beae37a0
+  content_hash: sha256:21d4145ce76c4385e47db7c3e08660034afe730e8e1f6925d31b63d92c73c066
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/reference/ios.md
@@ -17609,7 +17609,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:52be6f5d9d6c95e7f5bf4ec77caa5aa5971caabeb3296aa66fe9e82dd07da6f8
+  content_hash: sha256:691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/scripts/command-metadata.json
@@ -17645,7 +17645,7 @@ deployments:
   owners:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
-  content_hash: sha256:e514889a77d22ff8e7e5bea929fb1d8d69a3a0aded0be673a672b4317c99cc95
+  content_hash: sha256:03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4
 - kind: project-relative
   target: codex
   value: .agents/skills/impeccable/scripts/impeccable
