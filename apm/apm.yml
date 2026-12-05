@@ -25,7 +25,13 @@ dependencies:
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
     # PostgreSQL の診断・レビュー・変更検証スキル 5 種。tag がないため Renovate の APM lockFileMaintenance で更新する。
-    - soudai/postgresql-use-improve-agents-skill
+    # リポジトリ全体を指定しないのは、Claude Code plugin 形式のため APM 0.38+ が Claude 向けに native plugin
+    # として扱い、plugin.json の displayName を理由に配布を保留（park）するため。skill ごとに指定すると通常の skill として配布される。
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-config-tuning
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-performance-diagnostics
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-schema-review
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-security-review
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-workload-validation
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
@@ -57,7 +63,15 @@ dependencies:
       ref: v0.3.2
       alias: terminal-browser
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
-    - classmethod/tsumiki
+    # claude を targets から外すのは、APM 0.38+ が Claude 向けには native plugin（~/.agents/plugins/ +
+    # settings.json の enabledPlugins）として配布し、その marketplace 名が project scope（Renovate）と
+    # user scope（apm install -g）で異なるため、Renovate が作った lockfile で apm install -g が失敗するから。
+    # skills: ["*"] で通常の skill に戻せるのは project scope だけで、user scope では配布が保留される。
+    # Claude Code へは apm:sync-commands が skill を ~/.claude/skills/ へコピーし、command を rulesync 経由で配布する。
+    - git: classmethod/tsumiki
+      targets:
+        - codex
+        - cursor
     - ctxrs/ctx/skills/ctx-agent-history-search#v0.25.0
     - mattpocock/skills/skills/productivity/grill-me#v1.2.3
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
