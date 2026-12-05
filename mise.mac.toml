@@ -14,6 +14,7 @@ _.file = "templates/vicinae/vicinae.secret.yaml"
 "~/.config/vicinae"                               = { source = "config-mac/vicinae", mode = "symlink-each" }
 "~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", template = "tera" }
 "~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", template = "tera" }
+"~/Library/Application Support/rtk/config.toml"   = { source = "rtk/config.toml", mode = "symlink" }
 
 [dotfiles."~/.config"]
 exclude = ["agentsview/tests", "hunk/extensions", "*win*", "atuin/fly.toml"]
