@@ -116,7 +116,7 @@ RTK_DISABLED=1 git log -n 3
 | macOS | `~/Library/Application Support/rtk/config.toml` |
 | Linux | `~/.config/rtk/config.toml`                     |
 
-既定では存在しないので、`rtk config --create`で作るか、直接書きます。このdotfilesでは設定fileをrepoで管理していません（macOSの保存先が`~/.config`配下ではないため）。
+このdotfilesでは`rtk/config.toml`を正本として管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの正本を編集してください。
 
 ```toml
 [hooks]
@@ -126,4 +126,4 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-設定fileを作らずに一時的に警告だけ止める場合は、環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
