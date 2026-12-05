@@ -155,7 +155,8 @@ gh pr diff $(gh pr list --state all --limit 100 \
   ' \
   | column -ts $'\\t' \
   | fzf --no-sort --header-lines=1 \
-  | awk '{ print $1}')
+  | awk '{ print $1}') \\
+  | delta
 """
 trigger = "ghpd"
 
