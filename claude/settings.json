@@ -152,43 +152,11 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
             "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
             "timeout": 40
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
           }
         ]
       }
