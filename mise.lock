@@ -92,24 +92,27 @@ url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/80423424
 provenance = "github-attestations"
 
 [[tools."aqua:mvdan/sh"]]
-version = "3.14.1"
+version = "3.15.0"
 backend = "aqua:mvdan/sh"
-specifiers = ["3.14.1"]
+specifiers = ["3.15.0"]
 
 [tools."aqua:mvdan/sh"."platforms.linux-arm64"]
-checksum = "sha256:5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489"
-url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_arm64"
-url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320869"
+checksum = "sha256:80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817761931"
 
 [tools."aqua:mvdan/sh"."platforms.linux-x64"]
-checksum = "sha256:76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf"
-url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64"
-url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320883"
+checksum = "sha256:f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762022"
 
 [tools."aqua:mvdan/sh"."platforms.macos-arm64"]
-checksum = "sha256:b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5"
-url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_darwin_arm64"
-url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320930"
+checksum = "sha256:f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762072"
 
 [[tools."aqua:secretlint/secretlint"]]
 version = "14.1.0"
@@ -247,26 +250,26 @@ url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/
 provenance = "github-attestations"
 
 [[tools."github:dyoshikawa/rulesync"]]
-version = "43.16.0"
+version = "43.18.2"
 backend = "github:dyoshikawa/rulesync"
-specifiers = ["v43.16.0"]
+specifiers = ["v43.18.2"]
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-arm64"]
-checksum = "sha256:47740dd797d5b5c3884d7041eae3d3f5b6fd8e86e2ea6c9bb9a8d62021e99e52"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.16.0/rulesync-linux-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/795686048"
+checksum = "sha256:71cd889d0240ac73011bdbfb0a7e7b82850a26c0373ac6287c13c5ac6c7a7b31"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-linux-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104157"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-x64"]
-checksum = "sha256:7f677905b2fd1f953fbdd42b36433c363ff1acbce4e58823a9456f0dc07bdeff"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.16.0/rulesync-linux-x64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/795686043"
+checksum = "sha256:a96e48490bed659e6a2e0aa1b74f4fdd997107be02405b5879627af270891e95"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-linux-x64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104161"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.macos-arm64"]
-checksum = "sha256:55c8db918d8026abf81a8604c96022bedd84b206b9ac0d0df701a81d3a910847"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.16.0/rulesync-darwin-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/795686025"
+checksum = "sha256:013e9fed9a64a10fb27e3a978c19b910909d361771947a9b344e2e3ece5a96cd"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-darwin-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104155"
 provenance = "github-attestations"
 
 [[tools."github:superfly/flyctl"]]
@@ -296,7 +299,7 @@ backend = "npm:oxfmt"
 specifiers = ["0.80.0"]
 
 [[tools."npm:oxlint"]]
-version = "1.95.0"
-aube = { path = ".mise/locks/npm-oxlint/1.95.0", digest = "sha256:d6581794919eb7199e4a267423acd945fa8508c36944fa8498659ca1d1f7a8bb" }
+version = "1.96.0"
+aube = { path = ".mise/locks/npm-oxlint/1.96.0", digest = "sha256:e8323c3229826f87c8f78d190cad035036fd1083297788b57b42b5dac7d24bed" }
 backend = "npm:oxlint"
-specifiers = ["1.95.0"]
+specifiers = ["1.96.0"]
