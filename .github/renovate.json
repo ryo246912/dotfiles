@@ -131,14 +131,6 @@
       "groupName": "desloppify"
     },
     {
-      "matchPackageNames": [
-        "http:terminal-browser",
-        "zenbu-labs/terminal-browser",
-        "https://github.com/zenbu-labs/terminal-browser"
-      ],
-      "groupName": "terminal-browser"
-    },
-    {
       "description": "mise の APM CLI、Renovate が apm install に使う constraints.apm、apm.lock.yaml の apm_version を同じPRで揃えて更新する（apm:validate-lock-version が一致を要求するため）",
       "matchPackageNames": ["microsoft/apm"],
       "groupName": "apm"
@@ -271,17 +263,6 @@
       "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
       "depNameTemplate": "awslogs",
       "datasourceTemplate": "pypi"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["config-mac/mise/config.mac.toml"],
-      "matchStrings": [
-        "\"http:terminal-browser\"\\s*=\\s*\\{\\s*version = \"(?<currentValue>[^\"]+)\""
-      ],
-      "depNameTemplate": "http:terminal-browser",
-      "packageNameTemplate": "zenbu-labs/terminal-browser",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.*)$"
     },
     {
       "customType": "regex",

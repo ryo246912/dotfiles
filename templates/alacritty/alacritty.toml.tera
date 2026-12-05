@@ -78,12 +78,6 @@ chars = "\u0002 "
 key = "E"
 mods = "Command"
 
-# ctrl + b → Q(terminal-browserでURLを開く、カスタム)
-[[keyboard.bindings]]
-chars = "\u0002Q"
-key = "E"
-mods = "Command|Shift"
-
 # ctrl + b → ctrl + f(コピーモード→検索、カスタム)
 [[keyboard.bindings]]
 chars = "\u0002\u0006"
@@ -341,12 +335,6 @@ mods = "Alt"
 chars = "\u0002 "
 key = "E"
 mods = "Control"
-
-# ctrl + b → Q(terminal-browserでURLを開く、カスタム)
-[[keyboard.bindings]]
-chars = "\u0002Q"
-key = "E"
-mods = "Control|Shift"
 
 # ctrl + b → ctrl + f(コピーモード→検索、カスタム)
 [[keyboard.bindings]]
