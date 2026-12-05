@@ -1223,6 +1223,104 @@ dependencies:
     .cursor/commands/timeout-fix.md: sha256:cb40a98d985fdc02524ba40935f0de2cfdd2b1b6b1872921c7fba15cf0a715c2
   content_hash: sha256:9c8a7959a181eeefbd501b28bded81746511b0c386d697370208e1cdd2d54f6e
   declared_license: MIT
+- repo_url: coreyhaines31/marketingskills
+  name: competitor-profiling
+  host: github.com
+  resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
+  version: unknown
+  virtual_path: skills/competitor-profiling
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/competitor-profiling
+  - .agents/skills/competitor-profiling/SKILL.md
+  - .agents/skills/competitor-profiling/evals/evals.json
+  - .agents/skills/competitor-profiling/references/templates.md
+  - .agents/skills/competitor-profiling/references/tool-reference.md
+  - .claude/skills/competitor-profiling
+  - .claude/skills/competitor-profiling/SKILL.md
+  - .claude/skills/competitor-profiling/evals/evals.json
+  - .claude/skills/competitor-profiling/references/templates.md
+  - .claude/skills/competitor-profiling/references/tool-reference.md
+  deployed_file_hashes:
+    .agents/skills/competitor-profiling/SKILL.md: sha256:ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d
+    .agents/skills/competitor-profiling/evals/evals.json: sha256:89e7a8dee7c688adde18f2885ee4b52011faab29255f182c401b19fe78caf264
+    .agents/skills/competitor-profiling/references/templates.md: sha256:710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91
+    .agents/skills/competitor-profiling/references/tool-reference.md: sha256:fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79
+    .claude/skills/competitor-profiling/SKILL.md: sha256:ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d
+    .claude/skills/competitor-profiling/evals/evals.json: sha256:89e7a8dee7c688adde18f2885ee4b52011faab29255f182c401b19fe78caf264
+    .claude/skills/competitor-profiling/references/templates.md: sha256:710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91
+    .claude/skills/competitor-profiling/references/tool-reference.md: sha256:fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79
+  content_hash: sha256:09a8d902f0b812ac8486eba3c82650f9bf5cac548361b5281118931107f3f5c6
+- repo_url: coreyhaines31/marketingskills
+  name: customer-research
+  host: github.com
+  resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
+  version: unknown
+  virtual_path: skills/customer-research
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/customer-research
+  - .agents/skills/customer-research/SKILL.md
+  - .agents/skills/customer-research/evals/evals.json
+  - .agents/skills/customer-research/references/interviews-and-surveys.md
+  - .agents/skills/customer-research/references/source-guides.md
+  - .claude/skills/customer-research
+  - .claude/skills/customer-research/SKILL.md
+  - .claude/skills/customer-research/evals/evals.json
+  - .claude/skills/customer-research/references/interviews-and-surveys.md
+  - .claude/skills/customer-research/references/source-guides.md
+  deployed_file_hashes:
+    .agents/skills/customer-research/SKILL.md: sha256:b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06
+    .agents/skills/customer-research/evals/evals.json: sha256:fc8a15d12e582b55fa52ad27925594ab796ebd6a8ea13fed13722f97e4c51f01
+    .agents/skills/customer-research/references/interviews-and-surveys.md: sha256:56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076
+    .agents/skills/customer-research/references/source-guides.md: sha256:be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31
+    .claude/skills/customer-research/SKILL.md: sha256:b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06
+    .claude/skills/customer-research/evals/evals.json: sha256:fc8a15d12e582b55fa52ad27925594ab796ebd6a8ea13fed13722f97e4c51f01
+    .claude/skills/customer-research/references/interviews-and-surveys.md: sha256:56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076
+    .claude/skills/customer-research/references/source-guides.md: sha256:be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31
+  content_hash: sha256:0458113d39f28b40ac3c8405ea9e55a5694e6998b51bb75494fd4bb755d5c74a
+- repo_url: coreyhaines31/marketingskills
+  name: pricing
+  host: github.com
+  resolved_commit: 2bf95edb4ebd37198ab7fd18b99ba95c2145ec64
+  resolved_ref: v2.14.29
+  version: unknown
+  virtual_path: skills/pricing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/pricing
+  - .agents/skills/pricing/SKILL.md
+  - .agents/skills/pricing/evals/evals.json
+  - .agents/skills/pricing/references/pricing-models.md
+  - .agents/skills/pricing/references/pricing-page-teardown.md
+  - .agents/skills/pricing/references/research-methods.md
+  - .agents/skills/pricing/references/tier-structure.md
+  - .claude/skills/pricing
+  - .claude/skills/pricing/SKILL.md
+  - .claude/skills/pricing/evals/evals.json
+  - .claude/skills/pricing/references/pricing-models.md
+  - .claude/skills/pricing/references/pricing-page-teardown.md
+  - .claude/skills/pricing/references/research-methods.md
+  - .claude/skills/pricing/references/tier-structure.md
+  deployed_file_hashes:
+    .agents/skills/pricing/SKILL.md: sha256:4f0a939631eca1b4bbee22bf6bc88b35ac06c33bfa8e4e837c8767a4bf6f5b54
+    .agents/skills/pricing/evals/evals.json: sha256:ea2ec5a51826311225c806c9ff3f7fc8c4716b154f7b91aba67ab8639bdb8984
+    .agents/skills/pricing/references/pricing-models.md: sha256:2cdb900b74f56a796c0331725e73eff4ecd84f8021b42efbb0a5b4903d1d9b16
+    .agents/skills/pricing/references/pricing-page-teardown.md: sha256:b58a3bffa58ae7c3a475aba33887daaa98e0dc0de57ea948314256b08aa306ad
+    .agents/skills/pricing/references/research-methods.md: sha256:90337058da40c2fcf858bfee9ee8905ad1dc3a5f90d1878f9a8e9ab79193631b
+    .agents/skills/pricing/references/tier-structure.md: sha256:b59910d37cceb74484f28b065963daa60f5c4fb1ffc36a0584d0f3cad11f3e30
+    .claude/skills/pricing/SKILL.md: sha256:4f0a939631eca1b4bbee22bf6bc88b35ac06c33bfa8e4e837c8767a4bf6f5b54
+    .claude/skills/pricing/evals/evals.json: sha256:ea2ec5a51826311225c806c9ff3f7fc8c4716b154f7b91aba67ab8639bdb8984
+    .claude/skills/pricing/references/pricing-models.md: sha256:2cdb900b74f56a796c0331725e73eff4ecd84f8021b42efbb0a5b4903d1d9b16
+    .claude/skills/pricing/references/pricing-page-teardown.md: sha256:b58a3bffa58ae7c3a475aba33887daaa98e0dc0de57ea948314256b08aa306ad
+    .claude/skills/pricing/references/research-methods.md: sha256:90337058da40c2fcf858bfee9ee8905ad1dc3a5f90d1878f9a8e9ab79193631b
+    .claude/skills/pricing/references/tier-structure.md: sha256:b59910d37cceb74484f28b065963daa60f5c4fb1ffc36a0584d0f3cad11f3e30
+  content_hash: sha256:4eeccd00556e7b22570d9c6deb2091de56107b6a9e1d952a3b53d5270f3a0597
 - repo_url: ctxrs/ctx
   name: ctx-agent-history-search
   host: github.com
@@ -1241,6 +1339,110 @@ dependencies:
     .agents/skills/ctx-agent-history-search/SKILL.md: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
     .claude/skills/ctx-agent-history-search/SKILL.md: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
   content_hash: sha256:b9ee8ae28832c0058d21c16f1dc1cad4e72ad70597359033d18b6b7e556c40ce
+- repo_url: deanpeters/product-manager-skills
+  materialization_repo_url: deanpeters/Product-Manager-Skills
+  name: feature-investment-advisor
+  host: github.com
+  resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
+  version: unknown
+  virtual_path: skills/feature-investment-advisor
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/feature-investment-advisor
+  - .agents/skills/feature-investment-advisor/SKILL.md
+  - .agents/skills/feature-investment-advisor/examples/conversation-flow.md
+  - .claude/skills/feature-investment-advisor
+  - .claude/skills/feature-investment-advisor/SKILL.md
+  - .claude/skills/feature-investment-advisor/examples/conversation-flow.md
+  deployed_file_hashes:
+    .agents/skills/feature-investment-advisor/SKILL.md: sha256:cf1092da6ed3c1c587572254ee184b151b70ccb5cd0731bf5487d2621abdc0c2
+    .agents/skills/feature-investment-advisor/examples/conversation-flow.md: sha256:c6d0e21a77b2662cc62abcb29b8ab9db92c4be7ea23a8bfb0f6774dc9d2dd1bb
+    .claude/skills/feature-investment-advisor/SKILL.md: sha256:cf1092da6ed3c1c587572254ee184b151b70ccb5cd0731bf5487d2621abdc0c2
+    .claude/skills/feature-investment-advisor/examples/conversation-flow.md: sha256:c6d0e21a77b2662cc62abcb29b8ab9db92c4be7ea23a8bfb0f6774dc9d2dd1bb
+  content_hash: sha256:5478c40eb71ae977741cb2e713bb7ecd6f7d9caa5122cc284e049c9eb3fac286
+- repo_url: deanpeters/product-manager-skills
+  materialization_repo_url: deanpeters/Product-Manager-Skills
+  name: problem-framing-canvas
+  host: github.com
+  resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
+  version: unknown
+  virtual_path: skills/problem-framing-canvas
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/problem-framing-canvas
+  - .agents/skills/problem-framing-canvas/SKILL.md
+  - .agents/skills/problem-framing-canvas/examples/sample.md
+  - .agents/skills/problem-framing-canvas/template.md
+  - .claude/skills/problem-framing-canvas
+  - .claude/skills/problem-framing-canvas/SKILL.md
+  - .claude/skills/problem-framing-canvas/examples/sample.md
+  - .claude/skills/problem-framing-canvas/template.md
+  deployed_file_hashes:
+    .agents/skills/problem-framing-canvas/SKILL.md: sha256:51a5a716790dd3c3a0e54934717df0737b277aa47ad2a22c33ca2ab490880d9c
+    .agents/skills/problem-framing-canvas/examples/sample.md: sha256:f12390472e1bb1d47c6824a6b3fbf8c013b4976f84b8d7930775021a928552b6
+    .agents/skills/problem-framing-canvas/template.md: sha256:eef1154f044425d67daebccfcbc8dc99db2fbdbe13922e97411262626255a78e
+    .claude/skills/problem-framing-canvas/SKILL.md: sha256:51a5a716790dd3c3a0e54934717df0737b277aa47ad2a22c33ca2ab490880d9c
+    .claude/skills/problem-framing-canvas/examples/sample.md: sha256:f12390472e1bb1d47c6824a6b3fbf8c013b4976f84b8d7930775021a928552b6
+    .claude/skills/problem-framing-canvas/template.md: sha256:eef1154f044425d67daebccfcbc8dc99db2fbdbe13922e97411262626255a78e
+  content_hash: sha256:41f60e202d8d6efa7b498e4a54e3ca3dd017d25b63f2565b1dac898afa586a62
+- repo_url: deanpeters/product-manager-skills
+  materialization_repo_url: deanpeters/Product-Manager-Skills
+  name: product-strategy-session
+  host: github.com
+  resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
+  version: unknown
+  virtual_path: skills/product-strategy-session
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/product-strategy-session
+  - .agents/skills/product-strategy-session/SKILL.md
+  - .agents/skills/product-strategy-session/examples/sample-lifesciences.md
+  - .agents/skills/product-strategy-session/examples/sample.md
+  - .agents/skills/product-strategy-session/template.md
+  - .claude/skills/product-strategy-session
+  - .claude/skills/product-strategy-session/SKILL.md
+  - .claude/skills/product-strategy-session/examples/sample-lifesciences.md
+  - .claude/skills/product-strategy-session/examples/sample.md
+  - .claude/skills/product-strategy-session/template.md
+  deployed_file_hashes:
+    .agents/skills/product-strategy-session/SKILL.md: sha256:11988d60a6dceebef445ea7dbd3176c41be9c55eb113293d0d7f213184f7f8dc
+    .agents/skills/product-strategy-session/examples/sample-lifesciences.md: sha256:3ab91d3f8cf09542cb4087afcf17542894cf20023fce9f66de43fd58c04148ee
+    .agents/skills/product-strategy-session/examples/sample.md: sha256:67c7ef4e28a416776022a1d34afa2cc446470bec54653a61fece4adb9e9b5d4f
+    .agents/skills/product-strategy-session/template.md: sha256:4eeaa60ec253dd7d2def4994fb8625311f2289b38153b321862bc86e3759e5bb
+    .claude/skills/product-strategy-session/SKILL.md: sha256:11988d60a6dceebef445ea7dbd3176c41be9c55eb113293d0d7f213184f7f8dc
+    .claude/skills/product-strategy-session/examples/sample-lifesciences.md: sha256:3ab91d3f8cf09542cb4087afcf17542894cf20023fce9f66de43fd58c04148ee
+    .claude/skills/product-strategy-session/examples/sample.md: sha256:67c7ef4e28a416776022a1d34afa2cc446470bec54653a61fece4adb9e9b5d4f
+    .claude/skills/product-strategy-session/template.md: sha256:4eeaa60ec253dd7d2def4994fb8625311f2289b38153b321862bc86e3759e5bb
+  content_hash: sha256:9aad0e22c3d0ceeca4eba8b5123327332863aa854dc5fd566198f2eae0a9f22e
+- repo_url: deanpeters/product-manager-skills
+  materialization_repo_url: deanpeters/Product-Manager-Skills
+  name: workshop-facilitation
+  host: github.com
+  resolved_commit: 476ae12917b8e77609eb956bcc2203a4e4ec857d
+  resolved_ref: v0.86
+  version: unknown
+  virtual_path: skills/workshop-facilitation
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/workshop-facilitation
+  - .agents/skills/workshop-facilitation/SKILL.md
+  - .agents/skills/workshop-facilitation/examples/inline-input-flow.md
+  - .claude/skills/workshop-facilitation
+  - .claude/skills/workshop-facilitation/SKILL.md
+  - .claude/skills/workshop-facilitation/examples/inline-input-flow.md
+  deployed_file_hashes:
+    .agents/skills/workshop-facilitation/SKILL.md: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+    .agents/skills/workshop-facilitation/examples/inline-input-flow.md: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+    .claude/skills/workshop-facilitation/SKILL.md: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+    .claude/skills/workshop-facilitation/examples/inline-input-flow.md: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+  content_hash: sha256:3cb7978d2e6f2ab3f2bfc20fb5a0ba99abbfc64100d5519b154c4fd45a878ce3
 - repo_url: dietrichgebert/ponytail
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
@@ -3652,6 +3854,24 @@ dependencies:
     .claude/skills/ai-qa-review/references/smell-examples.md: sha256:bbb31ba40f81ac2ce53ff1a533abf91b065cc6344c3e32e49577cc6ec41cffeb
     .claude/skills/ai-qa-review/references/testability-refactors.md: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
   content_hash: sha256:36759b2c4d6a470dd21ccfdfc683679c255c1f14964cc8a57b88655512e1d7e0
+- repo_url: phuryn/pm-skills
+  name: create-prd
+  host: github.com
+  resolved_commit: 9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef
+  resolved_ref: v2.3.0
+  version: unknown
+  virtual_path: pm-execution/skills/create-prd
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/create-prd
+  - .agents/skills/create-prd/SKILL.md
+  - .claude/skills/create-prd
+  - .claude/skills/create-prd/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/create-prd/SKILL.md: sha256:e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13
+    .claude/skills/create-prd/SKILL.md: sha256:e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13
+  content_hash: sha256:d2601bab05668d84ee1c03865ffcd8f5b95ff0dd8e369161d89e73dd2f567718
 - repo_url: plannotator/effective-html
   name: design-artifact
   host: github.com
@@ -5054,6 +5274,69 @@ deployments:
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
 - kind: project-relative
   target: claude
+  value: .claude/skills/competitor-profiling
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/competitor-profiling/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/competitor-profiling/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:89e7a8dee7c688adde18f2885ee4b52011faab29255f182c401b19fe78caf264
+- kind: project-relative
+  target: claude
+  value: .claude/skills/competitor-profiling/references/templates.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91
+- kind: project-relative
+  target: claude
+  value: .claude/skills/competitor-profiling/references/tool-reference.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79
+- kind: project-relative
+  target: claude
+  value: .claude/skills/create-prd
+  runtime: null
+  scope: project
+  owners:
+  - phuryn/pm-skills/pm-execution/skills/create-prd
+  active_owner: phuryn/pm-skills/pm-execution/skills/create-prd
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/create-prd/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - phuryn/pm-skills/pm-execution/skills/create-prd
+  active_owner: phuryn/pm-skills/pm-execution/skills/create-prd
+  content_hash: sha256:e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13
+- kind: project-relative
+  target: claude
   value: .claude/skills/crit
   runtime: null
   scope: project
@@ -5106,6 +5389,51 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/customer-research
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/customer-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06
+- kind: project-relative
+  target: claude
+  value: .claude/skills/customer-research/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:fc8a15d12e582b55fa52ad27925594ab796ebd6a8ea13fed13722f97e4c51f01
+- kind: project-relative
+  target: claude
+  value: .claude/skills/customer-research/references/interviews-and-surveys.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076
+- kind: project-relative
+  target: claude
+  value: .claude/skills/customer-research/references/source-guides.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31
 - kind: project-relative
   target: claude
   value: .claude/skills/design-artifact
@@ -7140,6 +7468,33 @@ deployments:
   - marekkirejczyk/skills/skills/explain-with-slides
   active_owner: marekkirejczyk/skills/skills/explain-with-slides
   content_hash: sha256:8af07cc9cc48ad348ea6d870cc035f961edf8628e6bef8387c5ec7b8bf0753ee
+- kind: project-relative
+  target: claude
+  value: .claude/skills/feature-investment-advisor
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/feature-investment-advisor/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: sha256:cf1092da6ed3c1c587572254ee184b151b70ccb5cd0731bf5487d2621abdc0c2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/feature-investment-advisor/examples/conversation-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: sha256:c6d0e21a77b2662cc62abcb29b8ab9db92c4be7ea23a8bfb0f6774dc9d2dd1bb
 - kind: project-relative
   target: claude
   value: .claude/skills/find-skills
@@ -13307,6 +13662,150 @@ deployments:
   content_hash: sha256:ac97e01f00bde4e922b41f9619d9857ee46f5622b7c209bfdec130402b59ce2c
 - kind: project-relative
   target: claude
+  value: .claude/skills/pricing
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:4f0a939631eca1b4bbee22bf6bc88b35ac06c33bfa8e4e837c8767a4bf6f5b54
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:ea2ec5a51826311225c806c9ff3f7fc8c4716b154f7b91aba67ab8639bdb8984
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/references/pricing-models.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:2cdb900b74f56a796c0331725e73eff4ecd84f8021b42efbb0a5b4903d1d9b16
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/references/pricing-page-teardown.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:b58a3bffa58ae7c3a475aba33887daaa98e0dc0de57ea948314256b08aa306ad
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/references/research-methods.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:90337058da40c2fcf858bfee9ee8905ad1dc3a5f90d1878f9a8e9ab79193631b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pricing/references/tier-structure.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:b59910d37cceb74484f28b065963daa60f5c4fb1ffc36a0584d0f3cad11f3e30
+- kind: project-relative
+  target: claude
+  value: .claude/skills/problem-framing-canvas
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/problem-framing-canvas/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:51a5a716790dd3c3a0e54934717df0737b277aa47ad2a22c33ca2ab490880d9c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/problem-framing-canvas/examples/sample.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:f12390472e1bb1d47c6824a6b3fbf8c013b4976f84b8d7930775021a928552b6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/problem-framing-canvas/template.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:eef1154f044425d67daebccfcbc8dc99db2fbdbe13922e97411262626255a78e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/product-strategy-session
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/product-strategy-session/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:11988d60a6dceebef445ea7dbd3176c41be9c55eb113293d0d7f213184f7f8dc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/product-strategy-session/examples/sample-lifesciences.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:3ab91d3f8cf09542cb4087afcf17542894cf20023fce9f66de43fd58c04148ee
+- kind: project-relative
+  target: claude
+  value: .claude/skills/product-strategy-session/examples/sample.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:67c7ef4e28a416776022a1d34afa2cc446470bec54653a61fece4adb9e9b5d4f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/product-strategy-session/template.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:4eeaa60ec253dd7d2def4994fb8625311f2289b38153b321862bc86e3759e5bb
+- kind: project-relative
+  target: claude
   value: .claude/skills/prompt-master
   runtime: null
   scope: project
@@ -14710,6 +15209,33 @@ deployments:
   active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
   content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
 - kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+- kind: project-relative
+  target: claude
+  value: .claude/skills/workshop-facilitation/examples/inline-input-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
+- kind: project-relative
   target: codex
   value: .agents/skills/ai-qa-review
   runtime: null
@@ -14754,6 +15280,69 @@ deployments:
   - petrkindlmann/qa-skills/skills/ai-qa-review
   active_owner: petrkindlmann/qa-skills/skills/ai-qa-review
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/competitor-profiling
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/competitor-profiling/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/competitor-profiling/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:89e7a8dee7c688adde18f2885ee4b52011faab29255f182c401b19fe78caf264
+- kind: project-relative
+  target: codex
+  value: .agents/skills/competitor-profiling/references/templates.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91
+- kind: project-relative
+  target: codex
+  value: .agents/skills/competitor-profiling/references/tool-reference.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/competitor-profiling
+  active_owner: coreyhaines31/marketingskills/skills/competitor-profiling
+  content_hash: sha256:fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79
+- kind: project-relative
+  target: codex
+  value: .agents/skills/create-prd
+  runtime: null
+  scope: project
+  owners:
+  - phuryn/pm-skills/pm-execution/skills/create-prd
+  active_owner: phuryn/pm-skills/pm-execution/skills/create-prd
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/create-prd/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - phuryn/pm-skills/pm-execution/skills/create-prd
+  active_owner: phuryn/pm-skills/pm-execution/skills/create-prd
+  content_hash: sha256:e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13
 - kind: project-relative
   target: codex
   value: .agents/skills/crit
@@ -14808,6 +15397,51 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/customer-research
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/customer-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06
+- kind: project-relative
+  target: codex
+  value: .agents/skills/customer-research/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:fc8a15d12e582b55fa52ad27925594ab796ebd6a8ea13fed13722f97e4c51f01
+- kind: project-relative
+  target: codex
+  value: .agents/skills/customer-research/references/interviews-and-surveys.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076
+- kind: project-relative
+  target: codex
+  value: .agents/skills/customer-research/references/source-guides.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/customer-research
+  active_owner: coreyhaines31/marketingskills/skills/customer-research
+  content_hash: sha256:be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31
 - kind: project-relative
   target: codex
   value: .agents/skills/design-artifact
@@ -16842,6 +17476,33 @@ deployments:
   - marekkirejczyk/skills/skills/explain-with-slides
   active_owner: marekkirejczyk/skills/skills/explain-with-slides
   content_hash: sha256:8af07cc9cc48ad348ea6d870cc035f961edf8628e6bef8387c5ec7b8bf0753ee
+- kind: project-relative
+  target: codex
+  value: .agents/skills/feature-investment-advisor
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/feature-investment-advisor/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: sha256:cf1092da6ed3c1c587572254ee184b151b70ccb5cd0731bf5487d2621abdc0c2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/feature-investment-advisor/examples/conversation-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/feature-investment-advisor
+  active_owner: deanpeters/product-manager-skills/skills/feature-investment-advisor
+  content_hash: sha256:c6d0e21a77b2662cc62abcb29b8ab9db92c4be7ea23a8bfb0f6774dc9d2dd1bb
 - kind: project-relative
   target: codex
   value: .agents/skills/find-skills
@@ -23009,6 +23670,150 @@ deployments:
   content_hash: sha256:ac97e01f00bde4e922b41f9619d9857ee46f5622b7c209bfdec130402b59ce2c
 - kind: project-relative
   target: codex
+  value: .agents/skills/pricing
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:4f0a939631eca1b4bbee22bf6bc88b35ac06c33bfa8e4e837c8767a4bf6f5b54
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:ea2ec5a51826311225c806c9ff3f7fc8c4716b154f7b91aba67ab8639bdb8984
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/references/pricing-models.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:2cdb900b74f56a796c0331725e73eff4ecd84f8021b42efbb0a5b4903d1d9b16
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/references/pricing-page-teardown.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:b58a3bffa58ae7c3a475aba33887daaa98e0dc0de57ea948314256b08aa306ad
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/references/research-methods.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:90337058da40c2fcf858bfee9ee8905ad1dc3a5f90d1878f9a8e9ab79193631b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pricing/references/tier-structure.md
+  runtime: null
+  scope: project
+  owners:
+  - coreyhaines31/marketingskills/skills/pricing
+  active_owner: coreyhaines31/marketingskills/skills/pricing
+  content_hash: sha256:b59910d37cceb74484f28b065963daa60f5c4fb1ffc36a0584d0f3cad11f3e30
+- kind: project-relative
+  target: codex
+  value: .agents/skills/problem-framing-canvas
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/problem-framing-canvas/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:51a5a716790dd3c3a0e54934717df0737b277aa47ad2a22c33ca2ab490880d9c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/problem-framing-canvas/examples/sample.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:f12390472e1bb1d47c6824a6b3fbf8c013b4976f84b8d7930775021a928552b6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/problem-framing-canvas/template.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/problem-framing-canvas
+  active_owner: deanpeters/product-manager-skills/skills/problem-framing-canvas
+  content_hash: sha256:eef1154f044425d67daebccfcbc8dc99db2fbdbe13922e97411262626255a78e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/product-strategy-session
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/product-strategy-session/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:11988d60a6dceebef445ea7dbd3176c41be9c55eb113293d0d7f213184f7f8dc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/product-strategy-session/examples/sample-lifesciences.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:3ab91d3f8cf09542cb4087afcf17542894cf20023fce9f66de43fd58c04148ee
+- kind: project-relative
+  target: codex
+  value: .agents/skills/product-strategy-session/examples/sample.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:67c7ef4e28a416776022a1d34afa2cc446470bec54653a61fece4adb9e9b5d4f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/product-strategy-session/template.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/product-strategy-session
+  active_owner: deanpeters/product-manager-skills/skills/product-strategy-session
+  content_hash: sha256:4eeaa60ec253dd7d2def4994fb8625311f2289b38153b321862bc86e3759e5bb
+- kind: project-relative
+  target: codex
   value: .agents/skills/prompt-master
   runtime: null
   scope: project
@@ -24231,6 +25036,33 @@ deployments:
   - vercel-labs/agent-skills/skills/web-design-guidelines
   active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
   content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:b7dadb6f3e1a6ae00d5748e307ed942f9a22146b707518e14171dfda0efb8295
+- kind: project-relative
+  target: codex
+  value: .agents/skills/workshop-facilitation/examples/inline-input-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - deanpeters/product-manager-skills/skills/workshop-facilitation
+  active_owner: deanpeters/product-manager-skills/skills/workshop-facilitation
+  content_hash: sha256:843c707a30360be91dc2676d0ce608f588253159f203baaba10db67524e70bfb
 - kind: project-relative
   target: cursor
   value: .cursor/commands/auto-debug.md
