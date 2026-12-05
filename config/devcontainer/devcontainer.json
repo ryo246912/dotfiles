@@ -49,6 +49,9 @@
     "CRIT_ALLOW_UNAUTHENTICATED_NETWORK": "1",
     // crit: コンテナ内では更新チェック不要のため無効化
     "CRIT_NO_UPDATE_CHECK": "1",
+    // OneCLI CLI の接続先と API key。proxy/CA は `onecli run` が子プロセスに設定する。
+    "ONECLI_API_HOST": "${localEnv:ONECLI_API_HOST}",
+    "ONECLI_API_KEY": "${localEnv:ONECLI_API_KEY}",
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
