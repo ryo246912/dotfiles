@@ -29,7 +29,7 @@ Fly.io の 1 GB を明確に超えたい場合、現実的な順序は次のと�
 | **4** | **Atuin は Koyeb、AgentsView は Render（PoC／個人用途のみ）**                  | **AgentsViewはCockroachDB、AtuinはPostgreSQL**      | 各社のfree web serviceと通信枠内                         | 低いCPU／RAM、休止、月間instance-hoursの制約があり、本番の可用性は期待しない |
 | **5** | **Oracle Always Free VM に両アプリと PostgreSQL**                              | VM 内 PostgreSQL                                    | Always Free compute／block volume 内                     | 最大容量。ただし managed ではなく、単一 VM の保守と backup は自己責任        |
 
-**確定案は「Atuin app／DBはFly.ioを維持 + AgentsView appはCloud Run + AgentsView DBはCockroachDB」**であり、移行は完了している（Fly上のAgentsView appは削除済み）。
+**確定案は「Atuin app／DBはFly.ioを維持 + AgentsView appはCloud Run + AgentsView DBはCockroachDB」**である。移行の完了状況（Fly上のAgentsView appと`agentsview` schema／roleの削除を含む）は[AgentsView](agentsview.md)の冒頭を参照する。
 
 ### Cloud Run はどの程度まで無料か
 
@@ -106,7 +106,7 @@ Google Cloud Run
 
 - appもFly.ioに残し、現在のcontainer command `server start`を維持する。
 - `ATUIN_HOST=0.0.0.0`、`ATUIN_PORT=8888`、`ATUIN_OPEN_REGISTRATION=false`を変更しない。
-- database URLは現在の`psgl.flycast`を使い、Atuin専用database／roleへ接続する。AgentsView schemaを移行・検証後にFly側から削除して容量を空ける。
+- database URLは現在の`psgl.flycast`を使い、Atuin専用database／roleへ接続する。AgentsView schemaは移行・検証後にFly側から削除済みで、その分の容量をAtuinが使える（状況は[AgentsView](agentsview.md)の冒頭を参照）。
 - `auto_stop_machines="stop"`と`min_machines_running=0`を維持し、app computeがFly allowance内か毎月確認する。
 
 #### AgentsView

@@ -425,7 +425,7 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 ## 結論と実際の移行結果
 
 2026-09-08 時点（mise 2026.9.2）の実機検証で `[dotfiles]` の symlink/copy/template 各モード・
-variants・hooks が chezmoi の代替になると確認できたため、**全面移行を実施した**。
+variants・hooks が chezmoi の代替になると確認できたため、**dotfiles の配置を chezmoi から mise の `[dotfiles]` へ移行した**。
 mise 側の機能と使い方は[次章](#mise-dotfiles-基本的な使い方)を参照。
 
 実機検証で判明した点:

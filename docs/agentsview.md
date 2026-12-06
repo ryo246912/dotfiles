@@ -448,7 +448,7 @@ fnox exec -- mise run agentsview:cloudrun:secrets
 AGENTSVIEW_SKIP_BUILD=1 mise run agentsview:cloudrun:deploy
 ```
 
-Google Cloud Consoleの**Cloud Run > ryo-agentsview**で、region、1 CPU、512 MiB、min 0、max 2、runtime service account、Secret Manager参照を確認する。**Revisions**で最新revisionが100% trafficになっていることも確認する。同じ内容は`mise run agentsview:cloudrun:status`でも確認できる。
+Google Cloud Consoleの**Cloud Run > ryo-agentsview**で、region、1 CPU、512 MiB、min 0、max 1、runtime service account、Secret Manager参照を確認する。**Revisions**で最新revisionが100% trafficになっていることも確認する。同じ内容は`mise run agentsview:cloudrun:status`でも確認できる。
 
 **完了確認:** 次がHTTPS URLを返し、未認証APIが401を返す。
 
@@ -512,7 +512,7 @@ mise run agentsview:cockroach:dump:local
 
 ### Cloud Runの運用
 
-AgentsView appはCloud Runで動かす（個人用で常時接続が要らずscale-to-zeroと相性がよく、Fly.ioよりログの検索・保持が扱いやすいため）。
+AgentsView appはCloud Runで動かす（個人用で常時接続が要らず、scale-to-zeroと相性がよいため）。
 
 containerのstdout／stderrはCloud Loggingへ自動送信される。browserを開かずに読むには次を使う。
 
@@ -627,7 +627,7 @@ Cloud Run service名はmanifest・`clrnd.yml`・infraリポジトリのTerraform
 
 #### 2.0.1 `clrnd`によるdeploy分離
 
-[`masasuzu/clrnd`](https://github.com/masasuzu/clrnd)をv0.5.0でpinして採用し、Cloud Run Serviceのownershipをclrndへ移した。TerraformコードからCloud Run Service resourceを削除済みで、**同じresourceを2つのtoolが所有する状態は作らない**（TerraformとclrndがServiceを両方所有すると、次回`terraform apply`がclrndのdeployを差し戻す）。
+[`masasuzu/clrnd`](https://github.com/masasuzu/clrnd)をv0.8.2でpinして採用し、Cloud Run Serviceのownershipをclrndへ移した。TerraformコードからCloud Run Service resourceを削除済みで、**同じresourceを2つのtoolが所有する状態は作らない**（TerraformとclrndがServiceを両方所有すると、次回`terraform apply`がclrndのdeployを差し戻す）。
 
 | 所有者                         | 対象                                                                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -679,12 +679,12 @@ ARGS> []--projects resume
 | `metadata.name`                                                         | `ryo-agentsview`                                                           | service名。`clrnd.yml`の`service`とinfraリポジトリのTerraformに一致させる                        |
 | `metadata.annotations."run.googleapis.com/ingress"`                     | `all`                                                                      | 外部からの到達を許可する                                                                         |
 | `spec.template.metadata.annotations."autoscaling.knative.dev/minScale"` | `0`                                                                        | idle時は0まで縮む                                                                                |
-| 同`maxScale`                                                            | `2`                                                                        | 無料枠を超える暴走を防ぐ                                                                         |
+| 同`maxScale`                                                            | `1`                                                                        | 無料枠を超える暴走を防ぐ                                                                         |
 | 同`run.googleapis.com/cpu-throttling`                                   | `true`                                                                     | idle時のCPU割り当てを絞る                                                                        |
 | 同`run.googleapis.com/startup-cpu-boost`                                | `true`                                                                     | 起動時にCPUを増やす                                                                              |
 | `spec.template.spec.serviceAccountName`                                 | `{{ must_env "GCP_RUNTIME_SERVICE_ACCOUNT" }}`                             | Terraform outputのruntime service account。deploy権限は持たない                                  |
 | `spec.template.spec.containerConcurrency`                               | `20`                                                                       | 1 instanceあたりの同時request数                                                                  |
-| `spec.template.spec.timeoutSeconds`                                     | `60`                                                                       | requestのtimeout                                                                                 |
+| `spec.template.spec.timeoutSeconds`                                     | `120`                                                                      | requestのtimeout                                                                                 |
 | `containers[].image`                                                    | `{{ must_env "AGENTSVIEW_IMAGE" }}`                                        | 既定値は`<upstream version>-<commit>`（例`0.38.1-e310d8af1f32`）                                 |
 | `containers[].ports`                                                    | `http1` / `8080`                                                           | container port                                                                                   |
 | `containers[].resources.limits`                                         | `cpu: "1"` / `memory: 512Mi`                                               | CPU／memoryの上限                                                                                |
@@ -726,7 +726,7 @@ fnox exec -- mise run agentsview:cloudrun:secrets
 AGENTSVIEW_SKIP_BUILD=1 mise run agentsview:cloudrun:deploy
 ```
 
-Cloud Runのmin 0／max 2、1 vCPU／512 MiBは`mise run agentsview:cloudrun:diff`と`clrnd status`で確認する。CockroachDB clusterが`Basic`でReadyになっていること、SQL Users一覧などはCockroachDB Consoleかinfraリポジトリのoutputで確認する。
+Cloud Runのmin 0／max 1、1 vCPU／512 MiBは`mise run agentsview:cloudrun:diff`と`clrnd status`で確認する。CockroachDB clusterが`Basic`でReadyになっていること、SQL Users一覧などはCockroachDB Consoleかinfraリポジトリのoutputで確認する。
 
 #### 2.4 deploy方法を確認する
 
