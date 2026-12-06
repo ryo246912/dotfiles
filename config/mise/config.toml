@@ -260,7 +260,6 @@ value  = 10
 "~/.claude/settings.json"                    = { mode = "track" }
 "~/.codex/config.toml"                       = { mode = "track" }
 "~/.codex/hooks.json"                        = { mode = "track" }
-"~/.config/alacritty/alacritty.toml"         = { mode = "track" }
 "~/.config/ghostty/config"                   = { mode = "track" }
 "~/.config/git/config"                       = { mode = "track" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }

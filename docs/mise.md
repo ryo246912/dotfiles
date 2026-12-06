@@ -1030,7 +1030,7 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 つまり private リポジトリが前提の推奨構成であり、それ自体は追加の暗号化を必須と
 していない。ただし「過去の checkpoint も丸ごと送られる」ため、一時的にせよ
 secretを書いてcommitしてしまった履歴がある場合、後で消しても history 経由で
-残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、alacritty/ghostty/
+残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、ghostty/
 git/mise の各 config、`~/.zshenv`、`apm.yml`/
 `apm.lock.yaml`、`claude/settings.json`、`codex/config.toml`/`hooks.json` —
 はいずれもsecretを直接書く想定のファイルではないため、通常はこの懸念に当たらない）。
