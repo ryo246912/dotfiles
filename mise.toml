@@ -1,6 +1,7 @@
-# hard はこの設定（mise.lock の lockfile_version 3）を読める最古の版に留め、Renovate では soft だけを上げる。
-# hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
-min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+# hard はこの設定を読める最古の版に留め、Renovate では soft だけを上げる（現在は dotfiles の
+# merge = "missing" が入った 2026.10.5）。hard を上げると、未満の mise では lefthook（mise exec 経由）
+# ごと失敗し post-merge の自動更新まで届かないため。
+min_version = { soft = "2026.10.5", hard = "2026.10.5" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
@@ -204,10 +205,15 @@ mise --cd "$HOME" run rulesync:sync
 "~/.config/rio/config.toml"                  = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
 "~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
-"~/.perch/config.toml"                     = { source = "templates/perch/config.toml.tera", mode = "template", template = "tera" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
 "~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+
+# Perch は Settings の変更を同じ ~/.perch/config.toml に書き込み、既存 repo の root も
+# このファイルの直接編集でしか変えられない。template で丸ごと配ると次の apply で
+# その変更を消すため、merge = "missing" で repo が1件もないときだけ dotfiles を seed する
+# （配列は丸ごと置換になるので merge = true は使えない。mise 2026.10.5 で導入）。
+"~/.perch/config.toml/repo" = { source = "templates/perch/repo.toml.tera", template = "tera", merge = "missing" }
 
 # T3 Code のテーマは copy で配る。T3 はテーマを O_NOFOLLOW で開くため symlink だと読み込まれない
 # （T3 Code 0.1.13 の readThemeFileGuarded で確認）。keybindings.json は T3 がリンク先の実体を

@@ -677,7 +677,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 `mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
 
 ```toml
-min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+min_version = { soft = "2026.10.5", hard = "2026.10.5" }
 ```
 
 | 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
@@ -691,8 +691,10 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 - `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
   mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
   上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
-  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
-    `unsupported lockfile version 3` で lockfile を読めない）。
+  - `mise.toml`: 2026.10.5（`~/.perch/config.toml/repo` の `merge = "missing"` が入った版。
+    古い版では効かない恐れがある。`mise.lock` の
+    `lockfile_version = 3` は 2026.9.16 から読める。2026.9.15 は `unsupported lockfile version 3`
+    で lockfile を読めない）。
   - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
     独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
     `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
@@ -738,7 +740,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 全部配置される**。一部だけ除外したい場合は、ディレクトリを walk する
 `copy`/`symlink-each` エントリの `exclude`（glob の配列）を使う（chezmoi の
 `.chezmoiignore` 相当。`~/.config` の symlink-each エントリで使用中。`mise.toml` の
-`min_version.hard`（2026.9.16）より古い 2026.9.2 でも同じ仕様の `exclude` があることを mise の該当タグの docs で確認済み）。`/` を含まない
+`min_version.hard`（2026.10.5）より古い 2026.9.2 でも同じ仕様の `exclude` があることを mise の該当タグの docs で確認済み）。`/` を含まない
 パターンは任意のパス要素に、含むパターンは source root 基準でマッチする。先頭 `/` で
 root に固定する書き方は mise 2026.9.15 以降でしか効かないため使わない。
 
