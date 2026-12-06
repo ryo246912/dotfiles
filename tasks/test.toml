@@ -36,6 +36,7 @@ with tempfile.TemporaryDirectory(prefix="rulesync-prune-") as tmp:
     path = deployed / "relative/SKILL.md"
     link("relative", os.path.relpath(source / "relative/SKILL.md", path.parent))
     link("foreign", other / rel / "foreign/SKILL.md", keep=True)
+    link("missing-root", home / "missing" / rel / "missing-root/SKILL.md", keep=True)
     link("wrong-location", source / "different/SKILL.md", keep=True)
     (source / "current").mkdir()
     link("current", source / "current/SKILL.md", keep=True)
@@ -66,6 +67,7 @@ with tempfile.TemporaryDirectory(prefix="rulesync-prune-") as tmp:
 print("retired skill cleanup regression: passed")
 PY
 '''
+tools.python = "3.11"
 
 ["test:agentsview"]
 depends     = ["test:agentsview:*"]
