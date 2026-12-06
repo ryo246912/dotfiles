@@ -25,6 +25,16 @@ class SyncFrontmatterTest(unittest.TestCase):
             ),
             ("behavor/owner/repo/missing.md", "# Missing frontmatter", False),
             (
+                "behavor/owner/repo/no-permalink.md",
+                "---\ntitle: x\n---\nbody",
+                False,
+            ),
+            (
+                "behavor/owner/repo/empty-permalink.md",
+                '---\npermalink: ""\n---\nbody',
+                False,
+            ),
+            (
                 "behavor/owner/repo/conflict.md",
                 "<<<<<<< HEAD\n---\ntitle: x\n---\n",
                 False,

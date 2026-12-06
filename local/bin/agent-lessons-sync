@@ -59,6 +59,9 @@ for name in filter(None, names):
         # マーカーが先頭の --- より前にある・終わりの --- が欠けると match できず、検査が素通りするため
         elif not m and name.split("/")[0] in ("inbox", "lessons", "archived", "behavor") and name != "behavor/README.md":
             errors.append(f"frontmatter を読み取れない（衝突マーカーの可能性）: {name}")
+        # permalink が無い・空だと basic-memory reindex が frontmatter 全体を書き直し、behavor/ の知見が一覧から消えるため
+        elif name.startswith("behavor/") and name != "behavor/README.md" and not re.search(r'^permalink:\s*"[^"\s][^"]*"\s*$', m[1], re.M):
+            errors.append(f"引用符付きの permalink が無い: {name}")
 if errors:
     sys.exit("error: " + "\nerror: ".join(errors))
 PY
