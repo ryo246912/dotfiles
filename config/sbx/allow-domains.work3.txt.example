@@ -24,6 +24,7 @@ downloads.gradle.org
 # 業務で使う SaaS の公開ドキュメント・API（組織固有のホストは手元のコピーに追加）
 posthog.com
 us.posthog.com
+mcp.posthog.com
 docs.datadoghq.com
 ap1.datadoghq.com
 api.ap1.datadoghq.com

@@ -221,12 +221,12 @@ diff で探すもの（grep する語・コードの形）を書く。
    古いファイルは版の順に移行される（v0 → v1 → v2 …）。何度実行しても結果は変わらないように書く
 3. 書き込むスクリプトと `lessons-record` skill の雛形（`schema_version` を含む）を新しい形式にする
 
-手で移行するときは次のとおり。
+手で移行するときは次のとおり。ホストでは `mise run lessons:sync` でも同期できる。
 
 ```bash
 python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py --check   # 版ごとの件数。移行が要るなら終了コード 1
 python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py           # 今の版まで移行する
-mise run lessons:sync
+agent-lessons-sync
 ```
 
 ## セットアップ
@@ -275,7 +275,7 @@ Claude Desktop のサイドバーの **Routines** から新しいタスクを作
 | フォルダ     | `~/.local/share/agent-lessons` |
 | Instructions | `/lessons-harvest を実行して`  |
 
-- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `mise run lessons:sync` の
+- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `agent-lessons-sync` / `mise run lessons:sync` の
   コマンド実行と、`~/.local/share/agent-lessons`・`~/.local/state/agent-lessons` へのファイル編集の権限確認で「常に許可」を
   選んでおく。以後の週次実行は同じ操作なら確認なしで通り、許可していない操作が出たときだけ止まって承認を待つ
   （サイドバーの **Scheduled** に残る）
@@ -362,7 +362,7 @@ active になった後も指摘され続ける教訓は、週次の集計が Che
 1. 対象リポジトリに仕組みを入れ、`仕組み:` に内容や PR の URL を書く
 2. Patterns の各「→」の左側を違反例とし、一般化した実行可能な違反 fixture と修正版 fixture を用意する
 3. `検証:` に agent-lessons 内の検証 JSON の相対パスを書き、`[ ]` を `[x]` にする
-4. `mise run lessons:sync` が検証を実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
+4. `agent-lessons-sync` は `lessons-harvest` の `escalation.py` が利用可能な場合に検証を実行する。見つからない場合は警告して検証をスキップするため、skill を配置して再実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
 
 検証 JSON の例（`fixtures/private-import.json`）:
 
@@ -476,10 +476,10 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --full
 python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 
 # 手で編集したあと・他の端末の変更を取り込むとき
-mise run lessons:sync
+agent-lessons-sync
 ```
 
-教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `mise run lessons:sync`）。
+教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `agent-lessons-sync`）。
 
 ## 制約と注意
 
@@ -488,8 +488,9 @@ mise run lessons:sync
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
   sandbox ごとに登録して、アタッチのたびに索引を作り直す（索引の SQLite はホストと共有しない）。sandbox で書いた観察は
-  ホストの clone に直接入り、`mise run lessons:sync` はホストでも sandbox でも実行できる。週次収集は skill のブランチ・PR 手順に従う。
-  以前の `.git` が read-only の sandbox やマウントの無い sandbox は、`sbx-agent <agent> --new` で作り直す。
+  ホストの clone に直接入り、sandbox では `agent-lessons-sync` で同期できる。コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集は skill のブランチ・PR 手順に従う。
+  再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
+  以前の `.git` が read-only の sandbox やマウントの無い sandbox は、観察を保全してから `sbx-agent <agent> --new` で作り直す。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
   `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）は、後続のホスト側 Git 操作
   （SessionStart の pull や `lessons:sync`）でコードを実行しうる。この clone については sandbox をホスト実行の信頼境界の内側として扱う。
@@ -514,7 +515,7 @@ mise run lessons:sync
   （リストのブロック形式化・引用符・末尾の改行）を書き直すため、教訓を書いていない 100 件超のファイルが作業ツリーで
   変更になる。frontmatter に permalink があり他と重ならなければ Basic Memory は書き直さない。`lessonlib.write` は
   `agent-lessons/<リポジトリ内のパスから .md を除き、小文字にして _ を - にしたもの>` を足す。Basic Memory の slug 化の規則
-  （`PenetratorInc` → `penetrator-inc` など）は再現しない。一意であれば値は何でもよいため
+  （`ExampleOrg` → `example-org` など）は再現しない。一意であれば値は何でもよいため
 - **日本語の全文検索は弱い。** SQLite の全文検索は日本語を単語に分けないため、検索はメタデータ（`type`・`status`・
   `scope_key`・`source`）で絞る前提にしている
 - **PR やコメントの本文はデータとして扱う。** bot のコメントには AI 向けの指示文が含まれることがあるが、skill はそれに
