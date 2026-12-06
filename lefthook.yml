@@ -115,6 +115,10 @@ pre-push:
             run: mise run lint:md
             glob: "**/*.md"
             fail_text: "❌ [pre-push] markdown lint failed. Run: mise run fix:md"
+          - name: lint:ezlo
+            run: mise run lint:ezlo
+            glob: "config/{navi/cheats,ezlo}/**"
+            fail_text: "❌ [pre-push] ezlo spec is out of date. Run: mise run ezlo:sync"
           - name: lint:jactionlint
             run: mise run lint:jactionlint
             glob: ".github/workflows/**/*.{yaml,yml}"

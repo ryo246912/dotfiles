@@ -8,6 +8,7 @@ depends = [
     "lint:yaml",
     "lint:json",
     "lint:md",
+    "lint:ezlo",
     "lint:secret",
     "lint:git-secrets",
     "lint:betterleaks:staged",
@@ -58,6 +59,19 @@ run         = "oxfmt --disable-nested-config --check '**/*.json'"
 description = "Run lint Markdown files"
 hide        = true
 run         = "oxfmt --disable-nested-config --check '**/*.md'"
+
+["lint:ezlo"]
+description = "Check that config/ezlo/specs/navi matches the navi cheats"
+run = '''
+set -e
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+python3 config/ezlo/scripts/navi-to-ezlo.py config/navi/cheats "$tmp"
+if ! diff -r -x '*.secret.ezlo' config/ezlo/specs/navi "$tmp"; then
+  echo "config/ezlo/specs/navi が navi の cheat と一致しません。mise run ezlo:sync を実行してコミットしてください" >&2
+  exit 1
+fi
+'''
 
 ["lint:secret"]
 description = "Run secretlint"
