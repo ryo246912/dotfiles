@@ -315,7 +315,9 @@ def show(screen):
                 scroll = 0
             selected = focused
             requests = [(selected_row["launch"], True)] if selected_row and selected_row["launch"] else []
-            requests.extend((row["launch"], False) for row in rows if row["launch"])
+            requests.extend((launch, False) for launch in sorted(
+                (row["launch"] for row in rows if row["launch"]),
+                key=lambda launch: cache.get((launch[0], False), (-10, {}))[0]))
             for (token, launch), full in requests:
                 key = (token, full)
                 if len(pending) < 4 and key not in pending and now - cache.get(key, (-10, {}))[0] >= 3:
