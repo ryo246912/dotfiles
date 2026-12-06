@@ -1,35 +1,16 @@
+// gitui v0.25 以降の形式（modifiers は文字列で指定）。
+// v0.23 で focus_* は move_* に統合された。
+// 指定できるキーは https://github.com/gitui-org/gitui/blob/master/src/keys/key_list.rs を参照
 (
-    // v0.23で以下deprecated
-    focus_right: Some(( code: Char('l'), modifiers: ( bits: 0,),)),
-    focus_left: Some(( code: Char('h'), modifiers: ( bits: 0,),)),
-    focus_above: Some(( code: Char('k'), modifiers: ( bits: 0,),)),
-    focus_below: Some(( code: Char('j'), modifiers: ( bits: 0,),)),
+    move_left: Some(( code: Char('h'), modifiers: "")),
+    move_right: Some(( code: Char('l'), modifiers: "")),
+    move_up: Some(( code: Char('k'), modifiers: "")),
+    move_down: Some(( code: Char('j'), modifiers: "")),
 
-    move_left: Some(( code: Char('h'), modifiers: ( bits: 0,),)),
-    move_right: Some(( code: Char('l'), modifiers: ( bits: 0,),)),
-    move_up: Some(( code: Char('k'), modifiers: ( bits: 0,),)),
-    move_down: Some(( code: Char('j'), modifiers: ( bits: 0,),)),
+    page_up: Some(( code: Char('i'), modifiers: "")),
+    page_down: Some(( code: Char('u'), modifiers: "")),
 
-    page_up: Some(( code: Char('i'), modifiers: ( bits: 0,),)),
-    page_down: Some(( code: Char('u'), modifiers: ( bits: 0,),)),
-
-    open_help: Some(( code: F(1), modifiers: ( bits: 0,))),
-    stage_unstage_item: Some(( code: Char(' '), modifiers: ( bits: 0,))),
-
-    // v0.23以降はこちら
-//    focus_left: Some(( code: Char('h'), modifiers: "")),
-//    focus_right: Some(( code: Char('l'), modifiers: "")),
-//    focus_up: Some(( code: Char('k'), modifiers: "")),
-//    focus_down: Some(( code: Char('j'), modifiers: "")),
-
-//    move_left: Some(( code: Char('h'), modifiers: "")),
-//    move_right: Some(( code: Char('l'), modifiers: "")),
-//    move_up: Some(( code: Char('k'), modifiers: "")),
-//    move_down: Some(( code: Char('j'), modifiers: "")),
-//
-//    page_up: Some(( code: Char('i'), modifiers: "")),
-//    page_down: Some(( code: Char('u'), modifiers: "")),
-//
-//    open_help: Some(( code: F(1), modifiers: "")),
-//    stage_unstage_item: Some(( code: Char(' '), modifiers: "")),
+    stash_open: Some(( code: Char('l'), modifiers: "")),
+    open_help: Some(( code: F(1), modifiers: "")),
+    stage_unstage_item: Some(( code: Char(' '), modifiers: "")),
 )
