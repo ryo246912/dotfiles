@@ -1480,14 +1480,14 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### remoteEnv / ポート
 
-| devcontainer                                                                                   | sandbox                                                                 |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `AI_AGENT` / `TERM`                                                                            | ✅ `kits/common/common.yaml` の `args.*.env`                            |
-| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                      | ✅ `--env` で渡す                                                       |
-| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK`      | ✅ `--env` で渡す                                                       |
-| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER` / `PLANNOTATOR_UPDATE_CHECK` | ✅ `--env` で渡す                                                       |
-| `GH_TOKEN`（build secret + remoteEnv）                                                         | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替           |
-| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）                    | ✅ `host` 省略で自動採番し、再アタッチ時は必要に応じて `--publish 7842` |
+| devcontainer                                                                                                    | sandbox                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `AI_AGENT` / `TERM`                                                                                             | ✅ `kits/common/common.yaml` の `args.*.env`                            |
+| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                                       | ✅ `--env` で渡す                                                       |
+| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK`                       | ✅ `--env` で渡す                                                       |
+| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER` / `PLANNOTATOR_UPDATE_CHECK` / `NO_ANON_PING` | ✅ `--env` で渡す                                                       |
+| `GH_TOKEN`（build secret + remoteEnv）                                                                          | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替           |
+| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）                                     | ✅ `host` 省略で自動採番し、再アタッチ時は必要に応じて `--publish 7842` |
 
 ### postCreateCommand（`post-create.sh`）
 

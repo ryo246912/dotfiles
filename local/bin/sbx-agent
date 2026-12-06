@@ -699,6 +699,9 @@ add_env MISE_TRUSTED_CONFIG_PATHS "/mise:$WORKSPACE"
 # plannotator は host 連携の有無によらず image に入っている。version は mise で固定し Renovate で上げるため、
 # 自動の更新通知と GitHub への問い合わせを止める（明示的な `plannotator update` は止まらない）
 add_env PLANNOTATOR_UPDATE_CHECK 0
+# plannotator 0.29.15 から匿名の利用統計が既定で送られ、DO_NOT_TRACK では日次 ping が止まらない。
+# sandbox の network policy で承認待ちを出さないよう、ping と利用統計の両方を止める
+add_env NO_ANON_PING 1
 if [[ "$HOST_BRIDGE" == true ]]; then
     # crit: ホストのブラウザから参照できるよう 0.0.0.0 にバインドし、固定ポートで待ち受ける
     add_env CRIT_HOST 0.0.0.0
