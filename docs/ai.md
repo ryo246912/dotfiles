@@ -816,7 +816,9 @@ mempalace init . --yes --no-llm
 Git リポジトリでは ignore 設定も追加します。初期化は必要なプロジェクトごとに行います。
 取り込みの確認が表示された場合、この段階では `n` を選びます。
 
-3.11.0 のグローバル設定は、`MEMPALACE_CONFIG_DIR` → 既存の `~/.mempalace` →
+3.11.0 のグローバル設定は、`MEMPALACE_CONFIG_DIR` → 既存の `~/.mempalace`
+（`config.json`・`people_map.json`・`palace/chroma.sqlite3` のいずれかが存在する場合だけ。
+`locks` や `known_entities.json` だけでは選ばれません） →
 `${XDG_CONFIG_HOME:-~/.config}/mempalace` の順でディレクトリを選び、その中の `config.json` を読みます。
 データの既定保存先は選ばれた設定ディレクトリの `palace/` です。
 `palace_path` または `MEMPALACE_PALACE_PATH` で保存先を変えられます。
@@ -843,9 +845,6 @@ mempalace search "認証方式を変更した理由" --wing myapp --results 5
 mempalace wake-up --wing myapp
 mempalace status
 mempalace audit
-
-# Markdown としてエクスポート
-mempalace export ~/palace-export
 ```
 
 会話履歴を取り込む場合は、対象プロジェクトの transcript ディレクトリだけを指定します。
@@ -902,6 +901,8 @@ myapp の認証に関する過去の決定を MemPalace で検索し、原文を
   更新は mise / Renovate で管理し、MemPalace 独自の自動更新チェックは有効にしません。
 - MCP が見つからなければ、ホストの `sbx mcp ls` と agent の `/mcp` で登録・読み込みを確認します。
 - 初回の検索や取り込みでは embedding model を取得するため、ネットワーク接続が必要です。
-  `mempalace status` で保存先と model / device を確認し、CLI と MCP で同じ設定を使っているか確認します。
+  `mempalace status` は drawer 数と device だけを表示するので、保存先と model は設定ディレクトリの
+  `config.json`（`palace_path`・`embedding_model`）で確認し、CLI と MCP で同じ設定を使っているか確認します。
 - バックアップは書き込みを止めてから palace ディレクトリと有効な設定ディレクトリを一緒にコピーします。
-  エクスポートした Markdown は閲覧用であり、DB の完全なバックアップとは別です。
+  XDG 構成でも entity 登録の `~/.mempalace/known_entities.json` は設定ディレクトリの外に保存されるため、
+  存在すれば一緒にコピーします。
