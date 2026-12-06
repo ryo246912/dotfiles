@@ -23,7 +23,7 @@ class SyncFrontmatterTest(unittest.TestCase):
             ("behavor/README.md", "# Readme\n", True),
             (
                 "behavor/owner/repo/valid.md",
-                '---\npermalink: "agent-lessons/behavor/owner/repo/valid"\n---\nbody',
+                '---\npermalink: "agent-lessons/behavor/owner/repo/valid"\n---\nbody\n=======\n',
                 True,
             ),
             ("behavor/owner/repo/missing.md", "# Missing frontmatter", False),

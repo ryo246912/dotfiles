@@ -127,7 +127,11 @@ class LessonIndexTests(unittest.TestCase):
                 line for line in text.split("\n") if not line.startswith("permalink:")
             )
         )
-        self.assertEqual(len(self.index()["warnings"]), 1)
+        result = self.index()
+        self.assertEqual(result["lessons"], [])
+        self.assertEqual(
+            [w["path"] for w in result["warnings"]], ["behavor/Owner/Repo/login.md"]
+        )
         config = self.home / "config.md"
         config.touch()
         self.root.rename(self.home / "lessons")
