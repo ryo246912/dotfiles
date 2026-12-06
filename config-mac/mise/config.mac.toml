@@ -62,19 +62,20 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "brew-cask:google-chrome"     = "latest" # 151.0.7922.72
 "brew-cask:handy"             = "latest" # 0.10.1
 # 独自 tap（[bootstrap.brew.taps]）の cask。API メタデータは無いが mise が tap の Casks/thock.rb を直接読む
-"brew-cask:kamillobinski/thock/thock"         = "latest"
-"brew-cask:karabiner-elements"                = "latest" # 13.7.0
-"brew-cask:keyboardcleantool"                 = "latest" # 7
-"brew-cask:markpad"                           = "latest" # 2.8.4
-"brew-cask:memory-cleaner"                    = "latest" # 5.5.3,271
-"brew-cask:michellemayes/nootle/nootle" = "latest"
-"brew-cask:obsidian"                          = "latest" # 1.13.4
-"brew-cask:overview"                          = "latest" # 1.2.3-beta
-"brew-cask:rectangle"                         = "latest" # 1.100
+"brew-cask:kamillobinski/thock/thock" = "latest"
+"brew-cask:karabiner-elements"        = "latest" # 13.7.0
+"brew-cask:keyboardcleantool"         = "latest" # 7
+"brew-cask:markpad"                   = "latest" # 2.8.4
+"brew-cask:memory-cleaner"            = "latest" # 5.5.3,271
+# 独自 tap の cask。cask が depends_on arch: :arm64 のため、Intel Mac で bootstrap が失敗しないよう os で絞る
+"brew-cask:michellemayes/nootle/nootle"       = { os = "macos/arm64" }
+"brew-cask:obsidian"                          = "latest"               # 1.13.4
+"brew-cask:overview"                          = "latest"               # 1.2.3-beta
+"brew-cask:rectangle"                         = "latest"               # 1.100
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest"
-"brew-cask:slack"                             = "latest" # 4.51.180
-"brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
-"brew-cask:t3-code"                           = "latest" # 0.1.9
+"brew-cask:slack"                             = "latest"               # 4.51.180
+"brew-cask:syncthing-app"                     = "latest"               # 2.1.2-1
+"brew-cask:t3-code"                           = "latest"               # 0.1.9
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う。Renovate の API 照会対象外なのでバージョン注記は付けない
 "brew-cask:thaw-app/tap/thaw@2"   = "latest"
 "brew-cask:thebrowsercompany-dia" = "latest" # 1.42.1,84365
@@ -83,9 +84,9 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "brew-cask:wezterm@nightly"       = "latest"
 
 [bootstrap.brew.taps]
-"kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
+"kamillobinski/thock"  = "https://github.com/kamillobinski/homebrew-thock.git"
 "michellemayes/nootle" = "https://github.com/michellemayes/nootle"
-"ryan-helou/tap"      = "https://github.com/ryan-helou/homebrew-tap.git"
+"ryan-helou/tap"       = "https://github.com/ryan-helou/homebrew-tap.git"
 
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
