@@ -170,8 +170,9 @@ hook は API key の環境変数やファイルを読みません。
 yomiyasu の hook（`yomiyasu_hook.py`）は upstream が plugin として配布しない任意の hook なので、rulesync で設定する。
 APM が配布した `skills/yomiyasu/scripts/yomiyasu_hook.py` を `python3 -B` で呼び、スクリプトか `python3` が無い環境では
 何もせず終了する。登録した原稿にだけ作用し、登録は `yomiyasu_check.py start` のほか、既存のファイルを指定した
-`/yomiyasu` や `$yomiyasu` の呼び出しでも自動で行われる（詳細は [AIスキル](ai-skill.md#yomiyasu)）。Plannotator の plan review hook は
-APM の plugin hook として配布されるため、rulesync の hooks には書かない。
+`/yomiyasu` や `$yomiyasu` の呼び出しでも自動で行われる（詳細は [AIスキル](ai-skill.md#yomiyasu)）。Claude Code の Plannotator plan review hook（`EnterPlanMode` / `ExitPlanMode`）は
+APM の plugin hook として Claude のみに配布するため、rulesync の hooks には書かない。
+Codex の plan review hook（`Stop`）は引き続き rulesync で設定する。
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は

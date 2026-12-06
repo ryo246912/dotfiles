@@ -222,7 +222,7 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
   Plannotator用のslash command fileを別途管理しません。
-- Claude Codeのplan review hookはAPMの`backnotprop/plannotator/apps/hook`plugin（upstream配布）が
+- Claude Codeのplan review hookはAPMの`backnotprop/plannotator/apps/hook`plugin（upstream配布、依存の `targets: [claude]` で配布先を限定）が
   `~/.claude/settings.json`へ追加します。`EnterPlanMode`ではplan開始時に`plannotator improve-context`を、
   `ExitPlanMode`ではplan終了時に`plannotator`を呼びます。plugin hookは`plannotator`を直接呼ぶため、
   CLIが未インストールのhostではplan modeの開始・終了のたびにhookのエラーが出ますが、plan自体は止まりません。
@@ -864,9 +864,9 @@ rulesync は `preserveUnownedHooks: true` のため、rulesync が書いてい�
 plannotator の plan review hook）を残したまま、自分の hook を追加する。置き換えにはならない。
 同じ event と matcher の hook は 1 つのグループにまとまる。詳細は [rulesync.md](rulesync.md)。
 
-`ayghri/i-have-adhd` は、hook を配る plugin としては解決されず skill だけが配られる。upstream の常時有効化
-hook（`hooks/always-on.mjs`）は配置されず `CLAUDE_PLUGIN_ROOT` も設定されないため、このリポジトリでは
-hook を足さず、`skillOverrides` で `user-invocable-only` にして明示的に呼び出す。
+`ayghri/i-have-adhd/skills/i-have-adhd` の skill ディレクトリだけを指定し、upstream の常時有効化
+hook（`hooks/always-on.mjs`）は取り込まない。repo root を依存にすると、APM が skill_bundle として解決しても
+plugin の SessionStart hook を追加するためである。`skillOverrides` は `user-invocable-only` とし、明示的に呼び出す。
 
 ## Impeccable（`impeccable`）
 

@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-05T11:32:48.844354+00:00'
+generated_at: '2026-12-06T07:40:38.079301+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -7,8 +7,10 @@ dependencies:
   host: github.com
   resolved_commit: 1ecea1993b7fce257ffbd686c070948b5e07eda6
   resolved_ref: v0.4.1
-  version: 1ecea19
-  package_type: skill_bundle
+  version: unknown
+  virtual_path: skills/i-have-adhd
+  is_virtual: true
+  package_type: claude_skill
   deployed_files:
   - .agents/skills/i-have-adhd
   - .agents/skills/i-have-adhd/SKILL.md
@@ -25,7 +27,7 @@ dependencies:
     .claude/skills/i-have-adhd/SKILL.md: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
     .claude/skills/i-have-adhd/agents/gemini.toml: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
     .claude/skills/i-have-adhd/agents/openai.yaml: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
-  content_hash: sha256:ad001ae7ed425f6df1308da66011a24b0888da0db0fafe42a5ddab7b5748c419
+  content_hash: sha256:9eabae642eff3104ecd1be7a1f28881bb84548ffe28159481e684bf2e69c1d71
 - repo_url: backnotprop/plannotator
   name: plannotator
   host: github.com
@@ -36,6 +38,8 @@ dependencies:
   is_virtual: true
   package_type: apm_package
   content_hash: sha256:7f4347c04a8fc34d647470b44ffe709b75b8662c19db4c5c2c4377ce2f372ee7
+  target_subset:
+  - claude
 - repo_url: backnotprop/plannotator
   name: plannotator-annotate
   host: github.com
@@ -7626,6 +7630,42 @@ deployments:
   content_hash: sha256:a01ab662dc268442e94cd84310c06e6585e8b2e540ec729b2e99826df6a2733b
 - kind: project-relative
   target: claude
+  value: .claude/skills/i-have-adhd
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/i-have-adhd/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/i-have-adhd/agents/gemini.toml
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+- kind: project-relative
+  target: claude
+  value: .claude/skills/i-have-adhd/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
+- kind: project-relative
+  target: claude
   value: .claude/skills/impeccable
   runtime: null
   scope: project
@@ -8200,42 +8240,6 @@ deployments:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
   content_hash: sha256:bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b
-- kind: project-relative
-  target: claude
-  value: .claude/skills/i-have-adhd
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/i-have-adhd/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
-- kind: project-relative
-  target: claude
-  value: .claude/skills/i-have-adhd/agents/gemini.toml
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
-- kind: project-relative
-  target: claude
-  value: .claude/skills/i-have-adhd/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
 - kind: project-relative
   target: claude
   value: .claude/skills/ipa-security-check
@@ -14808,6 +14812,204 @@ deployments:
   content_hash: sha256:1ba1350404b762fe869cdcdf8658b0f0d1dd29d1a90a53d734b6bce77c2e1f47
 - kind: project-relative
   target: claude
+  value: .claude/skills/understand
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:b496f0dc1708dd4fb81b5c296ac5734b4804426967c4f931ce336c55154ed62f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/app.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:62d1d87436376a3e12d324fb5efb1566f7ee7e3471323b9e6988f24470bb6358
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/favicon.svg
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:6b7e69155901fc286e8830bfde9c518fe4c7d9f4885cfe3ea77f26249a462b9e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/index.html
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:00388f2e3b78a36ece2b8357d1673a5ed702e631f96b8861d6d4a02228ad92a1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/style.css
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:8d308bb4c1db1a79a99f7a2b8493743dbad4d9f5ae4c43be2cf430da2c77cab4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-dompurify
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-marked
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-mermaid
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-vega
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:63727832aaf62004a2b249c933e327f3c90caf49e41a72f4bf436edf632cbda8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-vega-embed
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:32df67148f0fc3db0eb9e263a7b75d07f1eb14c61955005a4a39c6918d10d137
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/LICENSE-vega-lite
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:f618900fd0d64046963b29f40590cdd1e341a2f41449f99110d82fd81fea808c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/marked.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:15fabce5b65898b32b03f5ed25e9f891a729ad4c0d6d877110a7744aa847a894
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/mermaid.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:336df803d87a38b70a01e736e666c8f7601d2ce42f5e47c8fafe5d721074b9a3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/purify.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/vega-embed.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:b1455caba2fb1a72fb46025ba0ba1316e2dbc7f0dd40a3f6040172bf9c08ba91
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/vega-lite.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:83e215e84e308ee8688fa6503ba0f1cf8a3c05c0d61df2841a0b92bf86809e00
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/public/vendor/vega.min.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:8f6a3587cf8d4f42c7e08120e3eb05d067e746d554e39d2dcf52acc0bd5ba28f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/app/server.js
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:b45afac0f9202a07a543d4b4ae67980e8aa581539f2390e1fabf247668d8f2c7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/understand/pr-guide.md
+  runtime: null
+  scope: project
+  owners:
+  - fkubota/understand-mode/skill/understand
+  active_owner: fkubota/understand-mode/skill/understand
+  content_hash: sha256:ef958af2a9b801cc5286f429dcf2a1a5dd3ec7126468dad23f11e14a4c72feba
+- kind: project-relative
+  target: claude
+  value: .claude/skills/web-design-guidelines
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/agent-skills/skills/web-design-guidelines
+  active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/web-design-guidelines/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/agent-skills/skills/web-design-guidelines
+  active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
+  content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
+- kind: project-relative
+  target: claude
   value: .claude/skills/yomiyasu
   runtime: null
   scope: project
@@ -15202,204 +15404,6 @@ deployments:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
   content_hash: sha256:182d2e4825922686bd2de6f07f3b7203e1a3382f8e6014306c093c90124993f5
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:b496f0dc1708dd4fb81b5c296ac5734b4804426967c4f931ce336c55154ed62f
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/app.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:62d1d87436376a3e12d324fb5efb1566f7ee7e3471323b9e6988f24470bb6358
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/favicon.svg
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:6b7e69155901fc286e8830bfde9c518fe4c7d9f4885cfe3ea77f26249a462b9e
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/index.html
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:00388f2e3b78a36ece2b8357d1673a5ed702e631f96b8861d6d4a02228ad92a1
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/style.css
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:8d308bb4c1db1a79a99f7a2b8493743dbad4d9f5ae4c43be2cf430da2c77cab4
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-dompurify
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-marked
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-mermaid
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-vega
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:63727832aaf62004a2b249c933e327f3c90caf49e41a72f4bf436edf632cbda8
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-vega-embed
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:32df67148f0fc3db0eb9e263a7b75d07f1eb14c61955005a4a39c6918d10d137
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/LICENSE-vega-lite
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:f618900fd0d64046963b29f40590cdd1e341a2f41449f99110d82fd81fea808c
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/marked.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:15fabce5b65898b32b03f5ed25e9f891a729ad4c0d6d877110a7744aa847a894
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/mermaid.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:336df803d87a38b70a01e736e666c8f7601d2ce42f5e47c8fafe5d721074b9a3
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/purify.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:cd37898f9782adf54820c413191b5691803f0f137c799d6edcfd38523b4c2c31
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/vega-embed.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:b1455caba2fb1a72fb46025ba0ba1316e2dbc7f0dd40a3f6040172bf9c08ba91
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/vega-lite.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:83e215e84e308ee8688fa6503ba0f1cf8a3c05c0d61df2841a0b92bf86809e00
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/public/vendor/vega.min.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:8f6a3587cf8d4f42c7e08120e3eb05d067e746d554e39d2dcf52acc0bd5ba28f
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/app/server.js
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:b45afac0f9202a07a543d4b4ae67980e8aa581539f2390e1fabf247668d8f2c7
-- kind: project-relative
-  target: claude
-  value: .claude/skills/understand/pr-guide.md
-  runtime: null
-  scope: project
-  owners:
-  - fkubota/understand-mode/skill/understand
-  active_owner: fkubota/understand-mode/skill/understand
-  content_hash: sha256:ef958af2a9b801cc5286f429dcf2a1a5dd3ec7126468dad23f11e14a4c72feba
-- kind: project-relative
-  target: claude
-  value: .claude/skills/web-design-guidelines
-  runtime: null
-  scope: project
-  owners:
-  - vercel-labs/agent-skills/skills/web-design-guidelines
-  active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/web-design-guidelines/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - vercel-labs/agent-skills/skills/web-design-guidelines
-  active_owner: vercel-labs/agent-skills/skills/web-design-guidelines
-  content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
 - kind: project-relative
   target: codex
   value: .agents/skills/ai-qa-review
@@ -17787,6 +17791,42 @@ deployments:
   content_hash: sha256:a01ab662dc268442e94cd84310c06e6585e8b2e540ec729b2e99826df6a2733b
 - kind: project-relative
   target: codex
+  value: .agents/skills/i-have-adhd
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/i-have-adhd/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/i-have-adhd/agents/gemini.toml
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+- kind: project-relative
+  target: codex
+  value: .agents/skills/i-have-adhd/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ayghri/i-have-adhd/skills/i-have-adhd
+  active_owner: ayghri/i-have-adhd/skills/i-have-adhd
+  content_hash: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
+- kind: project-relative
+  target: codex
   value: .agents/skills/impeccable
   runtime: null
   scope: project
@@ -18361,42 +18401,6 @@ deployments:
   - pbakaus/impeccable/plugin/skills/impeccable
   active_owner: pbakaus/impeccable/plugin/skills/impeccable
   content_hash: sha256:bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/i-have-adhd
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/i-have-adhd/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/i-have-adhd/agents/gemini.toml
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
-- kind: project-relative
-  target: codex
-  value: .agents/skills/i-have-adhd/agents/openai.yaml
-  runtime: null
-  scope: project
-  owners:
-  - ayghri/i-have-adhd
-  active_owner: ayghri/i-have-adhd
-  content_hash: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
 - kind: project-relative
   target: codex
   value: .agents/skills/ipa-security-check
