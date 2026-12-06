@@ -13,7 +13,7 @@ case "${TERM:-}" in
     ;;
   *)
     case "${TERM_PROGRAM:-}" in
-      WezTerm|ghostty|Ghostty)
+      ghostty|Ghostty)
         should_auto_attach_tmux=1
         ;;
     esac

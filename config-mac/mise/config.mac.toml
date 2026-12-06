@@ -78,7 +78,6 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "brew-cask:thebrowsercompany-dia" = "latest" # 1.42.1,84365
 "brew-cask:vicinae"               = "latest" # 0.28.2
 "brew-cask:visual-studio-code"    = "latest" # 1.106.3
-"brew-cask:wezterm@nightly"       = "latest"
 
 [bootstrap.brew.taps]
 "kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
