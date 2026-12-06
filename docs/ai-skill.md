@@ -184,7 +184,7 @@ mise --cd "$HOME" run apm:install
 
 [tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。
 
-上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。閲覧アプリは初回起動時に APM と同じ release tag のリポジトリを取得します。
+上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。閲覧アプリは初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 
 ```bash
 mise run tsuzuri:serve
