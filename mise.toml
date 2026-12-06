@@ -1,4 +1,6 @@
-min_version = "2026.9.16"
+# hard はこの設定（mise.lock の lockfile_version 3）を読める最古の版に留め、Renovate では soft だけを上げる。
+# hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
+min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
@@ -12,20 +14,20 @@ includes = ["tasks/*.toml"]
 
 [tools]
 "aqua:awslabs/git-secrets"       = "1.3.0"
-"aqua:azu/dockerfile-pin"        = "1.5.0"
+"aqua:azu/dockerfile-pin"        = "1.7.0"
 "aqua:evilmartians/lefthook"     = "2.2.1"
-"aqua:jdx/jactionlint"           = "2.6.0"
-"aqua:mvdan/sh"                  = "3.14.1"
-"aqua:secretlint/secretlint"     = "14.0.1"
+"aqua:jdx/jactionlint"           = "2.7.0"
+"aqua:mvdan/sh"                  = "3.15.0"
+"aqua:secretlint/secretlint"     = "14.1.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
 "aqua:suzuki-shunsuke/pinact"    = "5.0.2"
 "aqua:tamasfe/taplo"             = "0.10.0"
-"aqua:zizmorcore/zizmor"         = "1.32.0"
-"github:betterleaks/betterleaks" = "1.3.1"
-"github:dyoshikawa/rulesync"     = "32.0.0"
+"aqua:zizmorcore/zizmor"         = "1.33.1"
+"github:betterleaks/betterleaks" = "v1.10.1"
+"github:dyoshikawa/rulesync"     = "v43.18.2"
 "github:superfly/flyctl"         = "0.4.29"
-"npm:oxfmt"                      = "0.79.0"
-"npm:oxlint"                     = "1.87.0"
+"npm:oxfmt"                      = "0.80.0"
+"npm:oxlint"                     = "1.96.0"
 
 [hooks]
 postinstall = """
@@ -113,8 +115,6 @@ fi
 run = "bash scripts/bootstrap-tools-install.sh"
 
 # 3) post-tools: 新規環境など、post-dotfiles時点でtoolが未導入だった場合にも同期する。
-#    gh stack の extension 登録もここで行う（gh も gh-stack も [tools] なので、tools フェーズの後でないと
-#    まだ入っていない）。
 [bootstrap.hooks.post-tools]
 run = """
 set -e
@@ -122,34 +122,7 @@ export MISE_LOCKED=1 MISE_LOG_LEVEL=error
 mise --cd "$HOME" run apm:sync
 mise --cd "$HOME" run rulesync:sync
 
-# `gh stack` を gh-stack（mise で入れた bin）へ転送する。
-# gh 2.102 以降は `stack` が「公式 extension を入れてください」と出して exit 1 するだけの
-# 組み込みコマンドで、同名の alias は "already a gh command or extension" で拒否される。
-# extension として入っていればそちらが優先されるので、gh-stack を local extension
-# （ディレクトリへの symlink）として登録する。`gh extension install .` はローカルの
-# ディレクトリを symlink するだけなのでネットワークも認証も要らない。symlink 先は mise の
-# shim なので gh-stack を上げても張り直し不要。公式 extension を自分で入れている場合など、
-# 既に `gh stack` extension があれば触らない。
-# gh も gh-stack も mise の shim 経由なので、hook の PATH には入っていない
-# （scripts/bootstrap-tools-install.sh が同じ理由で PATH を足している）。足さないと command -v gh が外れて
-# 黙ってスキップされる。
-if [ "$(uname)" = "Darwin" ]; then
-  export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:$PATH"
-else
-  export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
-fi
-if command -v gh >/dev/null 2>&1 && gh_stack_bin=$(command -v gh-stack 2>/dev/null); then
-  # 以前の版が入れた alias は組み込みの stack に隠れて使われないので消しておく
-  if gh alias list 2>/dev/null | grep -q '^stack:.*gh-stack'; then
-    gh alias delete stack >/dev/null 2>&1 || true
-  fi
-  if ! gh extension list 2>/dev/null | grep -q '^gh stack'; then
-    gh_stack_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gh-local-extensions/gh-stack"
-    { mkdir -p "$gh_stack_dir" && ln -sfn "$gh_stack_bin" "$gh_stack_dir/gh-stack" \
-      && (cd "$gh_stack_dir" && gh extension install . >/dev/null 2>&1); } \
-      || echo "warn: gh stack の extension 登録に失敗しました" >&2
-  fi
-fi
+
 """
 
 # "~/.config" は track mode（config/mise/config.toml 側で宣言。track は global
@@ -219,18 +192,25 @@ fi
 # --force-dotfiles。mise の CLI reference で確認）。移行が済めば実ファイルは残らない
 # ので、以降の apply に force は不要。
 [dotfiles]
-"~/.apm"                                   = { source = "apm", mode = "symlink-each" }
-"~/.aws"                                   = { source = "aws", mode = "symlink-each" }
-"~/.claude"                                = { source = "claude", mode = "symlink-each" }
-"~/.codex"                                 = { source = "codex", mode = "symlink-each" }
-"~/.config/alacritty/alacritty.toml"       = { source = "templates/alacritty/alacritty.toml.tera", mode = "template", template = "tera" }
-"~/.config/ghostty/config"                 = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
-"~/.config/git/config"                     = { source = "templates/git/config.tera", mode = "template", template = "tera" }
-"~/.config/hunk/extensions"                = { source = "config/hunk/extensions", mode = "symlink" }
-"~/.config/mise/conf.d/history-track.toml" = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
-"~/.config/rio/config.toml"                = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
-"~/.local"                                 = { source = "local", mode = "symlink-each" }
-"~/.zshenv"                                = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.apm"                                     = { source = "apm", mode = "symlink-each" }
+"~/.aws"                                     = { source = "aws", mode = "symlink-each" }
+"~/.claude"                                  = { source = "claude", mode = "symlink-each" }
+"~/.codex"                                   = { source = "codex", mode = "symlink-each" }
+"~/.config/alacritty/alacritty.toml"         = { source = "templates/alacritty/alacritty.toml.tera", mode = "template", template = "tera" }
+"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
+"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
+"~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
+"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
+"~/.config/rio/config.toml"                  = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
+"~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
+"~/.local"                                   = { source = "local", mode = "symlink-each" }
+"~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
+"~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
+"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+
+# T3 Code のテーマは copy で配る。T3 はテーマを O_NOFOLLOW で開くため symlink だと読み込まれない
+# （T3 Code 0.1.13 の readThemeFileGuarded で確認）。keybindings.json は T3 がリンク先の実体を
+# 書き換えて symlink を保つため、UI での変更がそのまま dotfiles に入る symlink にする。
 
 # "~/.config/hunk/extensions" は "~/.config" の symlink-each から exclude し、ディレクトリごと
 # symlink にする。hunk は拡張に自身の React を渡す処理を「拡張ディレクトリ（とその実体パス）配下」

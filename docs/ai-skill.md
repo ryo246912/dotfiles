@@ -46,6 +46,46 @@ local（`.claude/settings.local.json`）のどこにでも書けます。plugin 
 
 APM で入れた upstream の skill はフロントマターを書き換えても更新で消えるため、3 は自作の skill（rulesync）でだけ使います。
 
+### rulesync で agent ごとのフロントマターを書く
+
+rulesync の skill（全プロジェクト用は `config/rulesync/.rulesync/skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
+（rulesync 43.16.0 で生成して確認）。
+
+```yaml
+---
+name: pr-fix
+description: ...
+targets:
+  - claudecode
+  - codexcli
+claudecode:
+  argument-hint: "[PR番号またはURL] [--watch | -w]"
+codexcli:
+  policy:
+    allow_implicit_invocation: false
+---
+```
+
+| セクション   | 渡せるフィールド                                                                                                                                                                                               | 出力先                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `claudecode` | `argument-hint`・`arguments`・`when_to_use`・`allowed-tools`・`disallowed-tools`・`model`・`effort`・`context`・`agent`・`background`・`shell`・`paths`・`hooks`・`disable-model-invocation`・`user-invocable` | `~/.claude/skills/<name>/SKILL.md` のフロントマター |
+| `codexcli`   | `short-description`（`metadata` へ）、`policy.allow_implicit_invocation`・`interface`（`agents/openai.yaml` へ）                                                                                               | `~/.agents/skills/<name>/`                          |
+
+このリポジトリでの使い方:
+
+- 引数を受け取る skill には `claudecode.argument-hint` を書き、`/` の補完に使い方を出す。値は本文の使い方と
+  同じ引数・オプション（短い名前と長い名前の両方）にし、省略できる引数は `[]` で囲む。`-h` / `--help` は対応する
+  skill の本文だけに書き、補完の欄を短く保つ。Codex には対応するフィールドが無い
+- Claude Code で自動で呼ばせるかは、フロントマターの `disable-model-invocation` ではなく `skillOverrides` で決める
+  （1 つの設定ファイルで一覧できるようにするため）。`user-invocable-only` にした skill は、Codex でも
+  `codexcli.policy.allow_implicit_invocation: false` にして `$名前` の明示呼び出しだけにそろえる
+- `effort` と `model` は呼び出し元のセッションの設定を上書きするため書かない。`allowed-tools` も書かず、
+  許可確認はセッションの permission mode に任せる（`config/rulesync/.rulesync/permissions.jsonc` にまとめているのは
+  主に共通の deny で、skill ごとの許可の代わりにはならない）
+- グローバルの rulesync では Copilot に skill を生成しない（`config/rulesync/rulesync.jsonc` の `targets`）ため、
+  `copilot` セクションは書かない
+
 そのほか、セッション単位で全部止めるなら `--disable-slash-commands`（skill とコマンドを全部無効）や `--bare`
 （skill・plugin・MCP・CLAUDE.md の自動読み込みを止める）があります。
 
@@ -107,6 +147,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 外部skillは `apm/apm.yml`、自作skillはrulesyncで管理します。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
+- [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
 - `terminal-browser`
@@ -118,6 +159,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `find-skills`
 - `last30days`
 - `modern-web-guidance`
+- [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
 - `tsuzuri` / `yomiyasu`
@@ -164,11 +206,33 @@ Claude Code では `/last30days X を使えるよう設定して`、Codex では
 選択した情報源によっては、セットアップ時にブラウザのログイン情報の利用を求められたり、
 Homebrew で `yt-dlp` を導入したりします。入力した API キーは通常 `~/.config/last30days/.env` に保存されます。
 
+## `explain-with-slides`
+
+リポジトリの仕組みや PR の変更を、図・コード抜粋・実行結果を使ったスライドで説明します。
+対象が CLI の場合は、実際に実行したコマンドの出力を載せられます。
+
+対象の checkout でエージェントを起動し、説明したい範囲、読み手、言語を伝えます。
+
+```text
+# Claude Code
+/explain-with-slides APM で外部スキルを配布する仕組みを、日本語で dotfiles の新規利用者向けに説明して
+
+# Codex
+$explain-with-slides APM で外部スキルを配布する仕組みを、日本語で dotfiles の新規利用者向けに説明して
+
+# Codex で PR の変更を説明する
+$explain-with-slides pr 123 日本語でレビュー担当者向けに、変更点と確認方法を説明して
+```
+
+短い発表なら「5分・6枚程度」のように指定できます。Codex ではブラウザで開ける単一の `deck.html` が生成されます。
+左右の矢印キーで移動し、`N` キーで発表者ノートを表示できます。
+
 ## Plannotator / Effective HTML
 
 ### 導入構成
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
+  devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
@@ -721,6 +785,20 @@ npx skills find testing --owner vercel-labs
 dotfilesで継続管理する場合は、提案された`npx skills add`を直接実行するのではなく、upstreamを確認して
 `apm/apm.yml`へcommit SHAまたはrelease tagでpinし、APMでインストールしてください。
 
+## Impeccable（`impeccable`）
+
+[Impeccable の公式スキル](https://github.com/pbakaus/impeccable/tree/main/plugin/skills/impeccable) は、Web 画面やコンポーネントの設計・評価・改善に使います。dotfiles では APM が公式リポジトリのスキルを Claude Code・Codex 向けに配布します。
+
+| サブコマンド      | 用途                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
+| `critique <対象>` | 画面を確認し、視覚階層、余白、強調の強さなど UI/UX の改善点を出す      |
+| `audit <対象>`    | アクセシビリティ、パフォーマンス、レスポンシブ表示を技術面から確認する |
+| `shape <対象>`    | 実装前に、目的と利用場面を踏まえて画面や操作を設計する                 |
+
+Claude Code では `/impeccable critique 設定画面`、Codex では `$impeccable critique 設定画面` のように呼び出します。対象にルート、画面名、コンポーネントのパスなどを添えると、確認範囲が明確になります。
+
+`pr-uiux-review` は見た目や情報配置に変更がある場合に `critique` の評価手順を使い、観察結果をレビューにまとめます。
+
 ## `modern-web-guidance`
 
 Modern Web Guidance は、Web UI を実装するときに、ブラウザ標準の API や CSS の実装パターンを調べるスキルです。
@@ -827,12 +905,28 @@ desloppify status --json   # 状態を JSON で出力
 ```text
 /pr-brief 123                          # 解説資料
 /pr-brief 123 -be                      # 解説資料と動作確認
+/pr-brief 123 --no-code-structure-review            # コード解説の章を省く
+/pr-code-structure-review 123          # 読み解きにくいコードの書き方の理由を解説
+/pr-code-structure-review src/a.ts:13-38 # 範囲を指定して解説
 /pr-behavior-review 123                       # 動作確認だけ
 /pr-reviewer-all-review 123                     # レビューと条件が揃えば動作確認
 /pr-reviewer-all-review 123 -br                 # 解説資料も作る
 /pr-reviewer-all-review 123 -c                  # crit で確認
 /pr-reviewer-all-review 123 -br -c              # 解説資料と crit
 /pr-reviewer-all-review 123 -br -c -nb          # 実環境の操作を省略
+/pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
+/pr-reviewer-all-review stack 7                 # stack 7 の PR 全体の差分をまとめてレビューし、指摘を各 PR へ投稿
+/pr-reviewer-all-review 123 -ns                 # 123 が stack に入っていても 123 だけをレビュー
+```
+
+T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文の依頼を子スレッドに任せると、1 つのスレッドから複数の作業を回せる
+（[T3 Code の delegate_task の節](t3-code.md#1-つのスレッドから-pr-ごとに子スレッドへ任せるdelegate_task)）。
+
+```text
+/delegate pr-reviewer-all-review 123 124        # PR ごとの worktree の子スレッドでレビュー
+/delegate pr-reviewer-all-review -ns 123 124    # stack の 123・124 をまとめて 1 つの子スレッドでレビュー
+/delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
+/delegate 〇〇の分岐を削除してコミットして      # 自由文の依頼を 1 つの子スレッドに任せる
 ```
 
 ## understand-mode
