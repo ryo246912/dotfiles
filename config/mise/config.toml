@@ -263,6 +263,5 @@ value  = 10
 "~/.config/alacritty/alacritty.toml"         = { mode = "track" }
 "~/.config/ghostty/config"                   = { mode = "track" }
 "~/.config/git/config"                       = { mode = "track" }
-"~/.config/rio/config.toml"                  = { mode = "track" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }
 "~/.zshenv"                                  = { mode = "track" }

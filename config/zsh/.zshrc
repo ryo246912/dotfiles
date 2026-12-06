@@ -8,7 +8,7 @@ export T3CODE_OTEL_SDK_DISABLED=true
 should_auto_attach_tmux=0
 
 case "${TERM:-}" in
-  alacritty|rio|ghostty|xterm-ghostty)
+  alacritty|ghostty|xterm-ghostty)
     should_auto_attach_tmux=1
     ;;
   *)

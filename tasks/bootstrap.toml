@@ -175,7 +175,6 @@ file_mappings=(
   "$MISE_PROJECT_ROOT/unmanaged/claude-desktop/claude_desktop_config_win.json" "$APPDATA/Roaming/Claude/claude_desktop_config.json"
   "$MISE_PROJECT_ROOT/config-linux/autohotkey/AutoHotkey.ahk" "$USERDIR/Documents/Tool/AutoHotkey/AutoHotkey.ahk"
   "$HOME/.config/alacritty/alacritty.toml" "$APPDATA/Roaming/alacritty/alacritty.toml"
-  "$HOME/.config/rio/config.toml" "$APPDATA/Local/rio/config.toml"
   "$MISE_PROJECT_ROOT/unmanaged/vscode/keybindings_linux.json" "$APPDATA/Roaming/Code/User/keybindings.json"
   "$MISE_PROJECT_ROOT/unmanaged/vscode/keybindings_linux.json" "$USERDIR/scoop/apps/vscode/current/data/user-data/User/keybindings.json"
   "$MISE_PROJECT_ROOT/unmanaged/vscode/settings.json" "$APPDATA/Roaming/Code/User/settings.json"
