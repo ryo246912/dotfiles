@@ -8,21 +8,22 @@ navi と並行して使うため、チートシートは navi の cheat（`confi
 | ファイル                                 | 役割                                                                                  |
 | ---------------------------------------- | ------------------------------------------------------------------------------------- |
 | `config/mise/config.toml`                | `github:denisidoro/ezlo` で導入する（macOS Intel 向けのバイナリは配布されていない）   |
-| `config/ezlo/config.toml`                | spec の置き場所（`~/.config/ezlo/specs` と生成先）と generator の時間制限             |
-| `config/ezlo/scripts/navi-to-ezlo.py`    | navi の cheat を ezlo の spec に変換する                                              |
-| `config/mise/tasks/ezlo.toml`            | `ezlo:sync`。変換して `~/.local/share/ezlo/navi/*.ezlo` に書き出し、`ezlo check` する |
+| `config/ezlo/config.toml`                | generator の時間制限                                                                  |
+| `config/ezlo/scripts/navi-to-ezlo.py`    | navi の cheat を ezlo の spec に変換する（配置しない）                                |
+| `config/ezlo/specs/navi/*.ezlo`          | 変換した spec。dotfiles で `~/.config/ezlo/specs/navi` に配置され、ezlo が既定で読む  |
+| `tasks/ezlo.toml`                        | `ezlo:sync`。変換して `config/ezlo/specs/navi` に書き出し、`ezlo check` する          |
+| `tasks/lint.toml`                        | `lint:ezlo`。生成済みの spec が cheat と一致するかを確かめる（pre-push と CI で実行） |
 | `config/zsh/lazy/mise.zsh`               | `ezlo init zsh` とキー割り当て                                                        |
-| `config/ezlo/tests/navi-to-ezlo_test.py` | 変換の regression（`mise run test:ezlo`）                                             |
+| `config/ezlo/tests/navi-to-ezlo_test.py` | 変換の regression（`mise run test:ezlo`）。配置しない                                 |
 
-`mise bootstrap dotfiles apply` の post-dotfiles hook が `ezlo:sync` を実行します。
-cheat を編集した後に apply せず反映するときは、次を実行します。
+cheat を編集したら、リポジトリで次を実行し、生成された spec も一緒にコミットします。
 
 ```sh
-mise --cd ~ run ezlo:sync
+mise run ezlo:sync
 ```
 
-生成した spec は `config/navi/cheats` の `*.secret.cheat.md` も含むため、リポジトリではなく `~/.local/share/ezlo/navi` に置きます。
-手で書く spec は `~/.config/ezlo/specs` に置きます（`config/ezlo/specs/` を作れば dotfiles で配置されます）。
+`*.secret.cheat.md` から生成した `*.secret.ezlo` は、cheat と同じく `.gitignore` でコミットから外します。
+手で書く spec は `config/ezlo/specs/` の `navi/` 以外の場所に置きます（`ezlo:sync` は `navi/` の中を作り直すため）。
 
 ## キー割り当て
 
@@ -56,7 +57,7 @@ navi と挙動が違う点:
 - generator の中だけで使い、snippet の本文に無い変数は ezlo では聞かれず空になる。
 - `--preview`・`--query`・`--fzf-overrides` などの fzf 向けの指定と、`--expand` は再現しない。
 - generator の時間制限は 10 秒（`config/ezlo/config.toml`）。超えると候補が出ない。
-- ezlo は 0.x で、spec の形式が変わることがある。バージョンを上げたら `mise run test:ezlo` と `ezlo:sync` を確認する。
+- ezlo は 0.x で、spec の形式が変わることがある。バージョンを上げたら `mise run test:ezlo` と `mise run ezlo:sync` を実行し、差分をコミットする。
 
 ## navi と ezlo の使い分け
 
