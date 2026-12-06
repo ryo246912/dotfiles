@@ -10,7 +10,9 @@ name: test-linux
 #     注入する。/test-linux は OWNER/MEMBER/COLLABORATOR のみ発火。write 権限は PR コードを実行しない
 #     comment ジョブに限定する。
 on:
-  issue_comment:
+  # 実行は OWNER/MEMBER/COLLABORATOR のみに限定し、PR コードには read 権限だけを渡す。
+  # write 権限の結果通知は別ジョブで実行し、PR コードを checkout しない。
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types:
       - created
   workflow_dispatch: {}
@@ -41,7 +43,7 @@ jobs:
           ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || github.ref }}
           persist-credentials: false
 
-      - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           version: "2026.9.2"
           install: false

@@ -26,8 +26,9 @@
   "initializeCommand": "bash '${localEnv:HOME}/.config/devcontainer/scripts/initialize.sh'",
   "remoteEnv": {
     "AI_AGENT": "1",
-    "LEFTHOOK_CONFIG": "lefthook.local.yml",
-    // 1 のときだけ post-create で lefthook.local.yml を配置して hook をインストールする（既定: 無効）
+    // rulesync 管理の hook は RTK の自動検出対象外。ホストの設定fileは mount しない。
+    "RTK_SUPPRESS_HOOK_WARNING": "1",
+    // 1 のときだけ post-create で lefthook-local.yml を配置して hook をインストールする（既定: 無効）
     "INSTALL_LOCAL_LEFTHOOK": "${localEnv:INSTALL_LOCAL_LEFTHOOK}",
     // workspace（/workspaces 配下と、同じ絶対パスに mount したホストのパス）の mise 設定を信頼する。
     // post-create の lefthook install などが mise を経由すると trust 確認の prompt が出て、
@@ -53,7 +54,9 @@
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
-    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser"
+    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser",
+    // version はmiseで固定しRenovateで上げるため、Plannotatorの自動の更新通知とGitHubへの問い合わせを止める（明示的な`plannotator update`は止まらない）
+    "PLANNOTATOR_UPDATE_CHECK": "0"
   },
   // crit のreview UIをhostのbrowserから開けるようにportを公開する。
   // multi-worktree は devcontainer CLI (`devcontainer up`) で起動するが、CLI は forwardPorts を
@@ -78,6 +81,9 @@
     // グローバル gitignore。host config の core.excludesfile は ~/.config/git/gitignore を指すが、
     // post-create.sh が ~/.config/git に書き込むため、git/ 配下には mount せず gitconfig-host と同様に別名で置く。
     "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/gitignore-host,target=/home/vscode/.config/gitignore-host,readonly",
+    // グローバル gitattributes（mergiraf を適用するファイルの指定）。gitignore-host と同じ理由で別名で置き、
+    // post-create.sh が core.attributesfile をここへ向ける。merge driver の定義は gitconfig-host 側にある。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/gitattributes-host,target=/home/vscode/.config/gitattributes-host,readonly",
     "type=bind,source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,readonly",
     // mise / devcontainer / nvim は dotfiles が symlink-each で配置するため、
     // ~/.config 側をそのまま mount すると中身がリンク切れになる。initializeCommand が
@@ -121,7 +127,6 @@
     "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/codex-config.toml,target=/home/vscode/.codex/config.toml,readonly",
     "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/codex-hooks.json,target=/home/vscode/.codex/hooks.json,readonly",
     "type=bind,source=${localEnv:HOME}/.copilot,target=/home/vscode/.copilot",
-    "type=bind,source=${localEnv:HOME}/.coderabbit,target=/home/vscode/.coderabbit",
     // DinDのdockerデータ(イメージ等)をnamed volumeで永続化し、リビルド時のpullを回避。
     // ${devcontainerId} でスコープし、multi-worktree で複数の devcontainer を同時起動しても
     // 各コンテナが独立した /var/lib/docker を持つようにする(共有による daemon 起動失敗・破損を回避)。
