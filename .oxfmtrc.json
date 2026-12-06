@@ -1,6 +1,7 @@
 {
   "$schema": "https://oxc.rs/schemas/formatter/schema.json",
   "ignorePatterns": [
+    ".claude/worktrees/**",
     "apm/apm.lock.yaml",
     ".mise/locks/**",
     "config/mise/.mise/locks/**",
@@ -8,8 +9,11 @@
     "config/obsidian/**",
     "config/navi/**",
     "unmanaged/rectangle/**",
+    "unmanaged/thaw/**",
     "config-mac/vicinae/**",
     "**/bun.lock",
+    ".claude/skills/**",
+    ".agents/skills/**",
     "**/*.toml"
   ]
 }
