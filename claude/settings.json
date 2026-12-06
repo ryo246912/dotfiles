@@ -20,13 +20,25 @@
       "Edit(.env*)",
       "Edit(.envrc)",
       "Edit(fnox.local.toml)",
+      "Read(**/*-key)",
+      "Read(**/*-key.*)",
+      "Read(**/*.key)",
       "Read(**/*.secret)",
-      "Read(**/*key*)",
+      "Read(**/*_key)",
+      "Read(**/*_key.*)",
+      "Read(**/*api-key*)",
+      "Read(**/*api_key*)",
+      "Read(**/*apikey*)",
       "Read(**/*token*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/.envrc)",
       "Read(**/fnox.local.toml)",
+      "Read(**/key)",
+      "Read(**/key.*)",
+      "Read(**/keyfile*)",
+      "Read(**/keys)",
+      "Read(**/keys/**)",
       "Read(*.secret)",
       "Read(.env)",
       "Read(.env.*)",
@@ -34,8 +46,20 @@
       "Read(fnox.local.toml)",
       "Read(id_ed25519)",
       "Read(id_rsa)",
-      "Read(~/**/*key*)",
+      "Read(~/**/*-key)",
+      "Read(~/**/*-key.*)",
+      "Read(~/**/*.key)",
+      "Read(~/**/*_key)",
+      "Read(~/**/*_key.*)",
+      "Read(~/**/*api-key*)",
+      "Read(~/**/*api_key*)",
+      "Read(~/**/*apikey*)",
       "Read(~/**/*token*)",
+      "Read(~/**/key)",
+      "Read(~/**/key.*)",
+      "Read(~/**/keyfile*)",
+      "Read(~/**/keys)",
+      "Read(~/**/keys/**)",
       "Read(~/.ssh/id_ed25519)",
       "Read(~/.ssh/id_rsa)"
     ]
@@ -46,7 +70,10 @@
     "chrome-capture": "name-only",
     "crit": "on",
     "crit-cli": "on",
+    "explain-with-slides": "user-invocable-only",
+    "refactor-tests": "user-invocable-only",
     "ctx-agent-history-search": "user-invocable-only",
+    "delegate": "user-invocable-only",
     "design-artifact": "name-only",
     "desloppify": "name-only",
     "dev-context": "user-invocable-only",
@@ -65,10 +92,12 @@
     "grill-me": "name-only",
     "grilling": "name-only",
     "html": "name-only",
+    "html-bizdev": "name-only",
     "html-diagram": "name-only",
     "html-plan": "name-only",
     "html-prototype": "name-only",
     "html-wireframe": "name-only",
+    "impeccable": "name-only",
     "ipa-security-check": "user-invocable-only",
     "ipa-security-guide": "user-invocable-only",
     "kairo-implement": "user-invocable-only",
@@ -91,18 +120,30 @@
     "pr-author-all-review": "name-only",
     "pr-behavior-review": "name-only",
     "pr-brief": "name-only",
+    "pr-code-structure-review": "name-only",
     "pr-crit": "name-only",
+    "pr-deferred-followups": "user-invocable-only",
     "pr-fix": "name-only",
+    "pr-library-review": "name-only",
     "pr-lessons-review": "name-only",
     "pr-mobile-review": "name-only",
     "pr-reviewer-all-review": "name-only",
     "pr-spec-review": "name-only",
+    "pr-uiux-review": "name-only",
     "prompt-master": "user-invocable-only",
     "silent-failure-hunter": "name-only",
     "suggest-rules": "user-invocable-only",
     "supabase-postgres-best-practices": "name-only",
+    "postgres-performance-diagnostics": "name-only",
+    "postgres-config-tuning": "name-only",
+    "postgres-schema-review": "name-only",
+    "postgres-security-review": "name-only",
+    "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
     "terminal-browser": "name-only",
+    "ticket-all-review": "name-only",
+    "ticket-spec-review": "name-only",
+    "ticket-uiux-review": "name-only",
     "tmux": "name-only",
     "uat-test-design": "user-invocable-only",
     "understand": "user-invocable-only",
@@ -176,6 +217,27 @@
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__wrap_up",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
           }
         ]
       }

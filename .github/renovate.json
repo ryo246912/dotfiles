@@ -238,8 +238,9 @@
     },
     {
       "customType": "regex",
+      "description": "min_version は soft（推奨版）だけを上げ、hard は設定が使う機能に合わせて手で上げる。一致範囲に hard を含めると、同じ値のとき hard も置換されるため、soft を先頭に書く形だけに一致させる",
       "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml"],
-      "matchStrings": ["min_version\\s*=\\s*\"(?<currentValue>.*?)\""],
+      "matchStrings": ["min_version\\s*=\\s*\\{\\s*soft\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "jdx/mise",
       "packageNameTemplate": "jdx/mise",
       "datasourceTemplate": "github-releases",

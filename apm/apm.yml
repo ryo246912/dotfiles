@@ -24,12 +24,16 @@ dependencies:
     # pr-author-all-review から対象差分に応じて使う専門レビュー。
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
+    # PostgreSQL の診断・レビュー・変更検証スキル 5 種。tag がないため Renovate の APM lockFileMaintenance で更新する。
+    - soudai/postgresql-use-improve-agents-skill
     - vercel-labs/agent-skills/skills/web-design-guidelines
+    # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
+    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.28.6
-    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.28.6
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.13
     # Effective HTMLのartifact作成skills（tag なし）。
     - plannotator/effective-html/skills/html
     - plannotator/effective-html/skills/design-artifact
@@ -43,8 +47,8 @@ dependencies:
       targets:
         - claude
     # crit（tomasz-tomczyk/crit プラグイン）。
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.19.1
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.19.1
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
     # v0.4.0 以降の skill/ は生成前の SKILL.template.md のみで APM package として無効なため、
     # SKILL.md を含む v0.3.2 に固定する（Renovate では更新しない）。path 末尾が `skill` なので
     # 配置名を skill 名と揃えるため object 形式 + alias で書く。
@@ -59,18 +63,18 @@ dependencies:
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
-    - vercel-labs/skills/skills/find-skills#v1.9.0
+    - vercel-labs/skills/skills/find-skills#v1.9.1
     - mvanhorn/last30days-skill/skills/last30days#v4.6.0
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.1
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
     # Ponytail は skill ディレクトリ単位で配布する。
-    - DietrichGebert/ponytail/skills/ponytail#v5.1.0
-    - DietrichGebert/ponytail/skills/ponytail-audit#v5.1.0
-    - DietrichGebert/ponytail/skills/ponytail-debt#v5.1.0
-    - DietrichGebert/ponytail/skills/ponytail-gain#v5.1.0
-    - DietrichGebert/ponytail/skills/ponytail-help#v5.1.0
-    - DietrichGebert/ponytail/skills/ponytail-review#v5.1.0
+    - DietrichGebert/ponytail/skills/ponytail#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-debt#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-gain#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-help#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-review#v5.3.3
     # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
     # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。
     # path 末尾が `global` で配置名が skill 名にならないため、object 形式 + alias で書く。
@@ -81,6 +85,9 @@ dependencies:
       path: desloppify/data/global
       ref: v1.0
       alias: desloppify
+    # Marek Kirejczyk の2スキルを個別に配布する（tag なし）。
+    - marekkirejczyk/skills/skills/explain-with-slides
+    - marekkirejczyk/skills/skills/refactor-tests
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。

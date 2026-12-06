@@ -109,7 +109,6 @@ class DataModelTest(unittest.TestCase):
                     brief["mode"] = "ticket" if ticket else "pr"
                     (work / "brief.json").write_text(json.dumps(brief))
                     (work / "hunks.json").write_text('{"hunks": []}')
-                    (work / "groups.json").write_text('{"groups": []}')
                     self.assertTrue(
                         any("api_calls.json が必要" in error for error in build(work)[1])
                     )

@@ -4,6 +4,8 @@ description: PR・作業ブランチ・プレビューのスマホ向けUIと主
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR・ブランチ・URL>"
 ---
 
 # スマホ向けPRレビュー
