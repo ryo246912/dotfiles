@@ -17,7 +17,7 @@ NAVI_VAR_RE = re.compile(r"(\\?)<(\w[\w\-]*)>")
 NAVI_VAR_LINE_RE = re.compile(r"^\$\s*([^:]+):(.*)")
 # navi の --column の既定の区切り（src/finder/post.rs の \s\s+）
 DEFAULT_DELIMITER = r"[[:space:]][[:space:]]+"
-HEADER = "# navi-to-ezlo.py で ~/.config/navi/cheats から生成したファイル。直接編集しない。\n"
+HEADER = "# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。\n"
 
 
 @dataclass

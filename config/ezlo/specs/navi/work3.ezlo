@@ -1,0 +1,22 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type work3__alembic__service
+  $ zsh -f -c '( { echo app; docker compose config --services; } | awk '\''!seen[$0]++'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type work3__alembic__revision(service = arg.service)
+  $ zsh -f -c '( docker compose run --rm -T ${service} alembic history ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed -E '\''s/^([^, ]+(, [^, ]+)*) -> ([^ ,]+).*/\3/'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+recipe "[work3, alembic] alembic : downgrade to selected revision (fzf)"
+  $ docker compose run --rm <service> alembic downgrade <revision>
+  arg <service> work3__alembic__service
+  arg <revision> work3__alembic__revision
+
+recipe "[work3, alembic] alembic : downgrade all (base)"
+  $ docker compose run --rm <service> alembic downgrade base
+  arg <service> work3__alembic__service

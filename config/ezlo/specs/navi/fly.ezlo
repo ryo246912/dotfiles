@@ -1,0 +1,45 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type fly__app
+  $ zsh -f -c '( flyctl apps list ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( awk '\''{print $1}'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+type fly__psgl_app
+  $ zsh -f -c '( echo -e "psgl\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[fly] auth login"
+  $ flyctl auth signup
+
+recipe "[fly] display apps list"
+  $ flyctl apps list
+
+recipe "[fly] deploy app"
+  $ flyctl deploy --app ryo-shellhistory -c config/atuin/fly.toml
+
+recipe "[fly] status"
+  $ flyctl status -a "<app>"
+  arg <app> fly__app
+
+recipe "[fly] ssh"
+  $ flyctl ssh console -a "<app>"
+  arg <app> fly__app
+
+recipe "[fly] open dashboard"
+  $ flyctl dashboard -a "<app>"
+  arg <app> fly__app
+
+recipe "[fly] display log"
+  $ flyctl logs -a "<app>"
+  arg <app> fly__app
+
+recipe "[fly] connect postgres"
+  $ flyctl postgres connect -a "<psgl_app>"
+  arg <psgl_app> fly__psgl_app
+
+recipe "[fly] open docs"
+  $ flyctl docs

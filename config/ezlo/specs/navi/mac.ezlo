@@ -1,0 +1,143 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type blueutil__on_off
+  $ zsh -f -c '( echo -e "1\n0" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type blueutil__device
+  $ zsh -f -c '( blueutil --paired --format json-pretty   | jq -r '\''["address","name","connected"] , (.[] | [.address , .name , (if .connected then "◯" else "☓" end)]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type blueutil__connected_device
+  $ zsh -f -c '( blueutil --paired --format json-pretty   | jq -r '\''["address","name","connected"] , (.[] | select(.connected == true) | [.address , .name , (if .connected then "◯" else "☓" end)]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type mac__datatype
+  $ zsh -f -c '( system_profiler -listDataTypes ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type mac__load_unload
+  $ zsh -f -c '( echo -e "unload\nload" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type mac__app
+  $ zsh -f -c '( system_profiler "SPApplicationsDataType" -json   | jq -r '\''["app","path"] ,(.SPApplicationsDataType[] | [._name , .path]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type mac__window
+  $ zsh -f -c '( t-rec --ls-win   | column -ts $'\''|'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[brew] list [--cask,--formula][-1:one column]"
+  $ brew list --versions<___filter> | less -iRMW --use-color
+
+recipe "[brew] install app [-n:dry-run][app:formula,user/repo/formula][ex:brew install -n fzf]"
+  $ brew install<___dry_run><___cask> <app_name>
+
+recipe "[brew] upgrade app"
+  $ brew upgrade<___cask> <app_name>
+
+recipe "[brew] uninstall unnecessary dependence"
+  $ brew autoremove
+
+recipe "[brew] app dependence [--tree:][--installed:list dependencies currently installed][ex:brew deps --tree ruby]"
+  $ brew deps --installed --tree <app_name>
+
+recipe "[brew] display install formula [ex:bat -l rb $(brew edit --print-path ruby)]"
+  $ bat -l rb $(brew edit --print-path <app_name>)
+
+recipe "[brew] open app homegage [ex:brew home colordiff]"
+  $ brew home <app_name>
+
+recipe "[other] chrome : list user profile"
+  $ cat ~/Library/Application\ Support/Google/Chrome/Local\ State | jq -r '.profile.info_cache | to_entries[] | "\(.key): \(.value.name)"'
+
+recipe "[blueutil] turn on-off bluetooth"
+  $ blueutil --power <on_off>
+  arg <on_off> blueutil__on_off
+
+recipe "[blueutil] connect device"
+  $ blueutil --power 1 && blueutil --connect <device>
+  arg <device> blueutil__device
+
+recipe "[blueutil] disconnect device"
+  $ blueutil --disconnect <connected_device> && blueutil --power 0
+  arg <connected_device> blueutil__connected_device
+
+recipe "[blueutil] connect/disconnect device"
+  $ blueutil --paired --format json-pretty
+
+recipe "[mac] jot(BSD) : [-r:random]"
+  $ jot -r 1
+
+recipe "[mac] display mac commnad [-r:recursive]"
+  $ zgrep -lr -e 'Mac OS X' -e 'macOS' /usr/share/man/*/* | less -iRMW --use-color
+
+recipe "[mac] defaults : display system defaults"
+  $ defaults read | less -iRMW --use-color
+
+recipe "[mac] defaults : output system defaults and diff"
+  $ defaults read > before ; echo "入力待ちです" ; read ; defaults read > after && delta before after
+
+recipe "[mac] defaults : read shortcut key"
+  $ defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys | awk '/[^0-9]<no> = /,/};/'
+
+recipe "[mac] lsappinfo : display running application"
+  $ lsappinfo list | less -iRMW --use-color
+
+recipe "[mac] networksetup : display network devices"
+  $ networksetup -listallhardwareports
+
+recipe "[mac] networksetup : display connected network list"
+  $ networksetup -listpreferredwirelessnetworks en0
+
+recipe "[mac] networksetup : toggle wifi power on/off"
+  $ networksetup -setairportpower en0 on
+
+recipe "[mac] osascript : display notification"
+  $ osascript -e 'display notification "作業が完了しました" with title "通知タイトル" sound name "Glass"'
+
+recipe "[mac] sw_vers : display macOS version"
+  $ sw_vers
+
+recipe "[mac] system_profiler : display system profile"
+  $ system_profiler <datatype>
+  arg <datatype...> mac__datatype
+
+recipe "[mac] perf : delete cache memory"
+  $ sudo purge
+
+recipe "[mac] perf : delete cache memory(watch)"
+  $ watch -n 900 -edt 'sudo purge'
+
+recipe "[mac] perf : delete system cache(/System/Library/Caches) local cache(/Library/Caches/) user cache(~/Library/Caches)"
+  $ sudo rm -rf /System/Library/Caches/* /Library/Caches/* ~/Library/Caches/*
+
+recipe "[mac] perf : swap off(=unload) , swap on(=load)"
+  $ sudo launchctl <load_unload> /System/Library/LaunchDaemons/com.apple.dynamic_pager.plist
+  arg <load_unload> mac__load_unload
+
+recipe "[mac] perf : delete escaping memory data for sleep mode"
+  $ sudo rm -r /private/var/vm/sleepimage
+
+recipe "[mac] open app(macOS)"
+  $ open-cli <url_or_file> -- <app>
+  arg <app> mac__app
+
+recipe "[mac] t-rec : record to gif [-q:quiet][-w:rec window]"
+  $ t-rec -q -w <window> -o ~/private/gif/$(date "+%y%m%d-%H%M%S")_<name>
+  arg <window> mac__window

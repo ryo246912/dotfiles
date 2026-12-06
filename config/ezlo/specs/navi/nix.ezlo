@@ -1,0 +1,16 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[nix] exec nix-shell [--run cmd:executes the command in a non-interactive shell][-p:setup package shell]"
+  $ nix-shell --run zsh -p <package>
+
+recipe "[nix] exec nix-shell(experimental)"
+  $ nix shell nixpkgs#<package>
+
+recipe "[nix] search package [https://search.nixos.org/packages]"
+  $ nix search nixpkgs "^<package>$"
+
+recipe "[nix] apply flake.nix"
+  $ nix run nix-darwin -- switch --flake .
+
+recipe "[nix] garbage collection"
+  $ nix store gc

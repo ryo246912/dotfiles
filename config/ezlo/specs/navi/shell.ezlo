@@ -1,0 +1,44 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type bash__keymap
+  $ zsh -f -c '( bindkey -l ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[bash] bash : show bindkey"
+  $ bind | less -iRMW --use-color
+
+recipe "[bash] bash: var : shell current process"
+  $ echo $$
+
+recipe "[bash] bash : var : shell parent process"
+  $ echo $PPID
+
+recipe "[bash] bash : var : pipestatus"
+  $ echo ${PIPESTATUS[@]}
+
+recipe "[bash] bash : show shell option[i:interactive]"
+  $ echo $-
+
+recipe "[bash] bash : exec command [-c:exec commnad][-i:interactive shell=bashrc][-l=login shell=bashprofile]"
+  $ sh -i -l -c '<command>'
+
+recipe "[bash] zsh : show bindkey[-M : selected keymap]"
+  $ bindkey -M <keymap> | less -iRMW --use-color
+  arg <keymap> bash__keymap
+
+recipe "[bash] zsh : manual zshbuiltins"
+  $ man zshbuiltins
+
+recipe "[bash] zsh : show/set shell option"
+  $ setopt
+
+recipe "[bash] shell : display shells"
+  $ cat /etc/shells
+
+recipe "[bash] shell : display linux os version"
+  $ cat /etc/os-release
+
+recipe "[bash] shell : display kernel version [architecture:arm64=M series,x86_64:AMD64 compatible]"
+  $ uname -a

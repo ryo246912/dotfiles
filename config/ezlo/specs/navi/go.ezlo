@@ -1,0 +1,62 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type go__module
+  $ zsh -f -c '( go list -f '\''{{if eq .Name "main"}}{{.Dir}}{{end}}'\'' ./... ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type go__cmd
+  $ zsh -f -c '( echo -n "ls -l\nyazi" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[go] go mod init"
+  $ go mod init github.com/<name>/<project>
+
+recipe "[go] go mod why"
+  $ go mod why -m <module>
+  arg <module> go__module
+
+recipe "[go] go env"
+  $ go env
+
+recipe "[go] test : [-count=1:no-cache]"
+  $ go test -shuffle=on -count=1
+
+recipe "[go] test : display test log"
+  $ go test -json ./... | jq -r 'select(.Action=="run" or .Action=="pass" or .Action=="fail") | [.Time, .Action, .Test] | join("\t")'
+
+recipe "[go] go install bin list"
+  $ <cmd> $(go env GOPATH)/bin
+  arg <cmd> go__cmd
+
+recipe "[go] go source code"
+  $ <cmd> $(go env GOROOT)
+  arg <cmd> go__cmd
+
+recipe "[go] list : display go module version"
+  $ go list -m -f '{{.GoVersion}}'
+
+recipe "[go] list : display build entrypoint"
+  $ go list -f '{{if eq .Name "main"}}{{.Dir}}/{{join .GoFiles " "}}{{end}}' ./...
+
+recipe "[go] list : display deps"
+  $ go list -f '{{join .Deps "\n"}}' <module> | xargs go list -f '{{if not .Standard}}{{.ImportPath}}{{end}}'
+  arg <module> go__module
+
+recipe "[go(package)] pkgsite"
+  $ pkgsite --http "localhost:<port>"
+
+recipe "[go(package)] cloc"
+  $ gocloc $(go env GOROOT)/src/<package>
+
+recipe "[go(package)] Go REPL [exit: :q][:import fmt]"
+  $ gore
+
+recipe "[go(package)] hotreload [air init]"
+  $ air
+
+recipe "[go(archive)] godoc [-goroot /usr/share/go]"
+  $ godoc -http :8000

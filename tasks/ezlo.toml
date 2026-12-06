@@ -1,0 +1,7 @@
+["ezlo:sync"]
+description = "navi の cheat から ezlo の spec を生成する"
+run = '''
+set -e
+python3 config/ezlo/scripts/navi-to-ezlo.py config/navi/cheats config/ezlo/specs/navi
+ezlo check config/ezlo/specs/navi/*.ezlo
+'''

@@ -1,9 +1,5 @@
 # ezlo の設定。既定値は https://github.com/denisidoro/ezlo/blob/main/docs/configuration.md を参照する。
-
-[sources.user]
-# dirs を指定すると既定の ~/.config/ezlo/specs が外れるため、手書きの spec 用に残す。
-# navi は navi の cheat から ezlo:sync（config/mise/tasks/ezlo.toml）で生成した spec を置く
-dirs = ["~/.config/ezlo/specs", "~/.local/share/ezlo/navi"]
+# spec は既定の ~/.config/ezlo/specs（config/ezlo/specs）から読む。navi/ は ezlo:sync で生成する。
 
 [generators]
 # navi から変換した generator は gh や AWS などの API を呼ぶため、既定の 1s では打ち切られる

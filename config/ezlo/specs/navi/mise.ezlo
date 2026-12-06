@@ -1,0 +1,54 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type mise__package
+  $ zsh -f -c '( echo -e "npm\npipx\naqua" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type mise__manager
+  $ zsh -f -c '( echo -e "brew\nbrew-cask\napt\ndnf\npacman" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[mise] install package[npx: npm:prettier,pipx: pipx:httpie]"
+  $ mise use -g <package>:<tool>
+  arg <package> mise__package
+
+recipe "[mise] install a bootstrap package without saving it to config"
+  $ mise bootstrap packages apply <manager>:<system_package>
+  arg <manager> mise__manager
+
+recipe "[mise] add a bootstrap package to config and install it"
+  $ mise bootstrap packages use <manager>:<system_package>
+  arg <manager> mise__manager
+
+recipe "[mise] display bootstrap package status"
+  $ mise bootstrap packages status
+
+recipe "[mise] list installable list"
+  $ mise use
+
+recipe "[mise] list installable package list"
+  $ mise ls-remote <package> | less -iRMW --use-color
+  arg <package> mise__package
+
+recipe "[mise] display tool info"
+  $ mise tool <package>
+  arg <package> mise__package
+
+recipe "[mise] set only current shell session[ex:mise shell node@20]"
+  $ mise shell <tool_version>
+
+recipe "[mise] exec command [ex:mise exec -- node -v,mise exec node@20 python@3.11 --command \"node -v && python -V\"]"
+  $ mise exec -- <command>
+
+recipe "[mise] set settings [ex:mise settings idiomatic_version_file=true]"
+  $ mise settings <key>=<value>
+
+recipe "[mise] display config"
+  $ mise config get
+
+recipe "[mise] display config list[ex:mise shell node@20]"
+  $ mise config

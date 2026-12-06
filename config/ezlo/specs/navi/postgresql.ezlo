@@ -1,0 +1,31 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[postgreSQL] login [-U:user][-p:port,default 5432][-d:database]"
+  $ psql -U <user> -p "<port>" -d "<database>"
+
+recipe "[postgreSQL] display(list) databases"
+  $ psql -l
+
+recipe "[postgreSQL] bump"
+  $ pg_dump -U <user> -d <db> > backup.sql
+
+recipe "[postgreSQL] restore"
+  $ psql -U <user> -d <db> < backup.sql
+
+recipe "[postgreSQL] drop database [ex.dropdb -h 0.0.0.0 -p 8890 -U root izanami]"
+  $ dropdb -h <host> -p <port> -U <user> <database>
+
+recipe "[postgreSQL] display(list) databases [+:with size, tablespace, and description]"
+  $ \l+
+
+recipe "[postgreSQL] connect database"
+  $ \c <database>
+
+recipe "[postgreSQL] display tables list"
+  $ \dt
+
+recipe "[postgreSQL] display table column"
+  $ \d+ <table>
+
+recipe "[postgreSQL] display connection info"
+  $ \conninfo

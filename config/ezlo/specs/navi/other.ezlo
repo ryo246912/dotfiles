@@ -1,0 +1,181 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type other__event
+  $ zsh -f -c '( echo -e "push\npull_request\nissues" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other____dry_run_
+  $ zsh -f -c '( echo -e " \n -n " ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__workflow
+  $ zsh -f -c '( find .github/workflows ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__scope
+  $ zsh -f -c '( echo -e "user\nproject\nlocal" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__merge_base
+  $ zsh -f -c '( gh pr list --search "$(git rev-parse --short HEAD)" --limit 1 --json baseRefName --jq '\''.[] | .baseRefName'\'' &&   echo master ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__language
+  $ zsh -f -c '( echo -e "ja\nen" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__input
+  $ zsh -f -c '( echo -e '\''$(gopaste)\n'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__markdown_file
+  $ zsh -f -c '( find . -type f -name "*.md" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__version
+  $ zsh -f -c '( echo -e "\nv2." ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type other__location_or_help
+  $ zsh -f -c '( echo -e "\n:help" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[shortcut] my shortcut list"
+  $ cat ~/.local/share/chezmoi/unmanaged/shortcut/list.csv | column -t -s, | fzf --no-sort
+
+recipe "[other] act : list workflows for a specific event [-l:list]"
+  $ act -l <event>
+  arg <event> other__event
+
+recipe "[other] act : run workflows for a specific event[-n:dry-run]"
+  $ act<__dry_run_><event> -W <workflow>
+  arg <__dry_run_> other____dry_run_
+  arg <event> other__event
+  arg <workflow> other__workflow
+
+recipe "[other] chrome : open with remote-debugging-port and user-data-dir"
+  $ chrome --remote-debugging-port=9222 --user-data-dir=$HOME/chrome-profiles/profile1 > /dev/null 2>&1 &
+
+recipe "[other] claude : mcp add"
+  $ claude mcp add <name> -s <scope> -- <command>
+  arg <scope> other__scope
+
+recipe "[other] claude : display mcp servers(user scope)"
+  $ cat ~/.claude.json | jq '.mcpServers'
+
+recipe "[other] cspell : lint [-c:config file][-e:exclude file]"
+  $ cspell --no-progress --gitignore . | less -iRMW --use-color
+
+recipe "[other] cspell : lint base-branch...HEAD [--root:root directory, defaults=current directory]"
+  $ cspell --no-progress --root ~ $(git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ $(git merge-base origin/<merge_base> HEAD)...HEAD)
+  arg <merge_base> other__merge_base
+
+recipe "[other] cspell : search(show) dictionary [The word is found in a dictionary if * appears ex:sql *php]"
+  $ cspell trace "<word>"
+
+recipe "[other] deepl : transrate [-s: stdin]"
+  $ deepl -s --to '<language>' <<< "<input>"
+  arg <language> other__language
+  arg <input> other__input
+
+recipe "[other] ffmpeg : convert to mp4 file [-c:v video codec,-c:a audio codec]"
+  $ ffmpeg -i <input_file> -c:v libx264 -c:a aac <input_file>.mp4
+
+recipe "[other] ffmpeg : convert from mp4 file to gif file"
+  $ ffmpeg -i <input_file> -vf "fps=10" <input_file>.gif
+
+recipe "[other] gh-md-toc : generate table of contents"
+  $ gh-md-toc <markdown_file> --insert --no-backup
+  arg <markdown_file> other__markdown_file
+
+recipe "[other] grip : preview a Markdown file in the browser [-b:open in browser]"
+  $ grip -b <markdown_file>
+  arg <markdown_file> other__markdown_file
+
+recipe "[other] inkscape : convert from svg file to png file"
+  $ inkscape --export-filename="<output_file>.png" --export-width=<width> --export-height=<width> <input_file>
+
+recipe "[other] Rust: install latest stable version"
+  $ rustup install stable
+
+recipe "[other] Rust: update"
+  $ rustup update
+
+recipe "[other] rclone: config"
+  $ rclone config show
+
+recipe "[other] rclone: lsd [ex: rclone lsd aws-s3:folder-name]"
+  $ rclone lsd <remote>:<folder_name>
+
+recipe "[other] rclone: copy [ex: rclone copy aws-s3:folder-name google-drive:\"ファイル/\" -P --include \"xxx/**\"]"
+  $ rclone copy <remote>:<folder_name> <remote2>:<folder_name2> -P
+
+recipe "[other] renovate: dry-run remote"
+  $ RENOVATE_TOKEN=$(gh auth token) LOG_LEVEL=debug renovate --dry-run ryo246912/dotfiles
+
+recipe "[other] renovate: run local"
+  $ RENOVATE_TOKEN=$(gh auth token) LOG_LEVEL=debug renovate --dry-run --platform=local
+
+recipe "[other] renovate: create renovate dependency dashboard"
+  $ RENOVATE_TOKEN=$(gh auth token) renovate --platform github ryo246912/dotfiles
+
+recipe "[other] vim : move n rows"
+  $ :<n>
+
+recipe "[other] vim : reload current buffer(file) [e=edit]"
+  $ :e
+
+recipe "[other] vim : command history [q: → ctrl + c]"
+  $ q:
+
+recipe "[other] vim : command history search"
+  $ q/
+
+recipe "[other] vim : change paste mode"
+  $ :set paste!
+
+recipe "[other] vim : display leader key"
+  $ :echo mapleader
+
+recipe "[other] vscode : display installed extensions"
+  $ code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vscode/extensions.sh
+
+recipe "[other] weather [version: v1=default output,v2=rich output] [location_or_help: ex)Tokyo]"
+  $ curl -s "<version>wttr.in/<location_or_help>"
+  arg <version> other__version
+  arg <location_or_help> other__location_or_help
+
+recipe "[other] zinit : report plugin"
+  $ zi report
+
+recipe "[other] zinit : report plugin loading time"
+  $ zi times
+
+recipe "[other] zinit : update plugin [ex:zinit update sharkdp/bat]"
+  $ zi update <plugin>
+
+recipe "[other] zinit : edit plugin [ex:zinit edit sharkdp/bat]"
+  $ zi edit <plugin>
+
+recipe "[other] zinit : delete plugin [ex:zinit delete sharkdp/bat]"
+  $ zi delete <plugin>

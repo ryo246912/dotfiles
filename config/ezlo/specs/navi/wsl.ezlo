@@ -1,0 +1,22 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[WSL] wsl : installable list"
+  $ wsl --list --online
+
+recipe "[WSL] wsl : install distro"
+  $ wsl --install -d <distro>
+
+recipe "[WSL] wsl : display installed distro"
+  $ wsl -l -v
+
+recipe "[WSL] wsl : export"
+  $ wsl --export <distro> <distro>.tar
+
+recipe "[WSL] wsl : import"
+  $ wsl --import <new_distro> <old_distro> <old_distro>.tar
+
+recipe "[WSL] wsl : launch wsl root directory[-e <command> or -- <command>:exec command ex)wsl -d <distro> -e cat /etc/os-release,wsl -- cat /etc/os-release]"
+  $ wsl -e <command>
+
+recipe "[WSL] wsl : delete distro"
+  $ wsl --unregister <distro>

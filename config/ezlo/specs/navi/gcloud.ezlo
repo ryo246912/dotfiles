@@ -1,0 +1,28 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type gcloud__name
+  $ zsh -f -c '( gcloud config configurations list   | awk '\''{print $1}'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[gcloud] display current config"
+  $ gcloud config list
+
+recipe "[gcloud] display configs list"
+  $ gcloud config configurations list
+
+recipe "[gcloud] display config"
+  $ gcloud config configurations describe <name>
+  arg <name> gcloud__name
+
+recipe "[gcloud] switch config"
+  $ gcloud config configurations activate <name>
+  arg <name> gcloud__name
+
+recipe "[gcloud] create config [ex:gcloud config configurations create staging]"
+  $ gcloud config configurations create <name>
+  arg <name> gcloud__name
+
+recipe "[gcloud] set config [ex:gcloud config set compute/zone asia-northeast1-a]"
+  $ gcloud config set <section>/<property> <value>
