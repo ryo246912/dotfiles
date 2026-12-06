@@ -60,7 +60,9 @@ RUN usermod --shell /usr/bin/zsh agent \
 # shim の未 trust 設定スキップに必要な版を指定し、古い導入 layer の cache も無効化する。
 # renovate: datasource=github-releases depName=jdx/mise
 ARG MISE_VERSION=v2026.12.2
-RUN curl https://mise.run | MISE_VERSION=$MISE_VERSION MISE_INSTALL_PATH=/usr/local/bin/mise sh
+RUN curl -fsSL https://mise.run -o /tmp/mise-install.sh \
+    && MISE_VERSION="$MISE_VERSION" MISE_INSTALL_PATH=/usr/local/bin/mise sh /tmp/mise-install.sh \
+    && rm -f /tmp/mise-install.sh
 
 # data dir と config dir は分ける。同一にすると cache mount からの rsync が
 # COPY した config.toml / tasks を上書きしてしまう。
