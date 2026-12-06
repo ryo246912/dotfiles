@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Check the repository's version and formatter scheduling contracts (Python 3.11+)."""
 
+# Graph traversal and fixture-based regressions are clearer here than in inline mise tasks.
+
 import fnmatch
 import json
 import sys
 import tomllib
+from collections import Counter
+from functools import cache
 from pathlib import Path
 
 TASK_DIRECTORIES = ("tasks", "config/mise/tasks", "config/devcontainer/tasks")
@@ -59,23 +63,24 @@ def check_tasks(tasks):
                     errors.append(f"task-dependency: {name}: {step['task']} が未定義です")
         return result
 
-    def reachable(name):
-        """Return every task reachable from name and those started by a run entry."""
-        found, launched, pending = set(), set(), [name]
+    def dependency_closure(name):
+        found, pending = set(), [name]
         while pending:
             current = pending.pop()
-            children = [(child, False) for child in dependencies(current)]
-            children += [(child, True) for child in run_tasks(current)]
-            for child, by_run in children:
-                if by_run:
-                    launched.add(child)
-                if child not in found:
-                    found.add(child)
-                    pending.append(child)
-        return found, launched
+            if current not in found:
+                found.add(current)
+                pending.extend(dependencies(current))
+        return found
 
-    def branch(name):
-        return {name} | reachable(name)[0]
+    @cache
+    def executions(name):
+        # depends は同じ invocation 内で共有し、各 run は新しい invocation を起動する。
+        scope = dependency_closure(name)
+        counts = Counter(scope)
+        for owner in scope:
+            for step in run_tasks(owner):
+                counts.update(executions(step))
+        return counts
 
     done = set()
 
@@ -91,29 +96,13 @@ def check_tasks(tasks):
 
     for name in tasks:
         visit(name, ())
-        deps = dependencies(name)
-        steps = run_tasks(name)
-        # mise は共有 depends を 1 回にまとめるが、run から起動した task は別実行になる。
-        # depends の枝同士・run の枝同士・depends と run の間で重複を調べる。
-        dep_branches = [branch(child) for child in deps]
-        for child, other in ((a, b) for a in deps for b in deps if a != b):
-            overlap = reachable(child)[1] & branch(other)
-            if overlap:
-                errors.append(
-                    f"task-duplicate: {name}: {child} の内部タスクも {other} 経由で起動: "
-                    f"{', '.join(sorted(overlap))}"
-                )
-        seen = set()
-        for step in steps:
-            overlap = seen & branch(step)
-            if overlap:
-                errors.append(f"task-duplicate: {name}: run が重複: {', '.join(sorted(overlap))}")
-            seen |= branch(step)
-        overlap = set().union(*dep_branches) & seen
-        if overlap:
-            errors.append(
-                f"task-duplicate: {name}: depends と run が重複: {', '.join(sorted(overlap))}"
-            )
+    # 循環があると invocation の展開は終了しない。
+    if any(error.startswith("task-cycle:") for error in errors):
+        return sorted(set(errors))
+    for name in tasks:
+        duplicates = sorted(task for task, count in executions(name).items() if count > 1)
+        if duplicates:
+            errors.append(f"task-duplicate: {name}: 複数回起動: {', '.join(duplicates)}")
     return sorted(set(errors))
 
 

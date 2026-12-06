@@ -70,6 +70,32 @@ class ContractsTest(unittest.TestCase):
         }
         self.assertTrue(any("task-duplicate:" in e for e in contracts.check_tasks(tasks)))
 
+    def test_run_descendants_cannot_overlap_sibling_dependencies(self):
+        for edge in ("depends", "run"):
+            with self.subTest(edge=edge):
+                tasks = {
+                    "all": {"depends": ["left", "right"]},
+                    "left": {"run": [{"task": "wrapper"}]},
+                    "wrapper": {edge: ["writer"] if edge == "depends" else [{"task": "writer"}]},
+                    "right": {"depends": ["writer"]},
+                    "writer": {},
+                }
+                self.assertTrue(any("task-duplicate:" in e for e in contracts.check_tasks(tasks)))
+
+    def test_shared_dependency_runs_only_once(self):
+        tasks = {
+            "all": {"depends": ["left", "right"]},
+            "left": {"depends": ["shared"]},
+            "right": {"depends": ["shared"]},
+            "shared": {"run": [{"task": "leaf"}]},
+            "leaf": {"depends": ["writer"]},
+            "writer": {},
+        }
+        self.assertEqual(contracts.check_tasks(tasks), [])
+        # A second invocation of shared must still launch its descendants again.
+        tasks["right"] = {"run": [{"task": "shared"}]}
+        self.assertTrue(any("task-duplicate:" in e for e in contracts.check_tasks(tasks)))
+
     def test_run_cannot_start_same_task_twice(self):
         repeated = {"all": {"run": [{"task": "one"}, {"task": "one"}]}, "one": {}}
         self.assertTrue(any("task-duplicate:" in e for e in contracts.check_tasks(repeated)))
