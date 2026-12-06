@@ -902,7 +902,9 @@ myapp の認証に関する過去の決定を MemPalace で検索し、原文を
 - MCP が見つからなければ、ホストの `sbx mcp ls` と agent の `/mcp` で登録・読み込みを確認します。
 - 初回の検索や取り込みでは embedding model を取得するため、ネットワーク接続が必要です。
   `mempalace status` は drawer 数と device だけを表示するので、保存先と model は設定ディレクトリの
-  `config.json`（`palace_path`・`embedding_model`）で確認し、CLI と MCP で同じ設定を使っているか確認します。
+  `config.json`（`palace_path`・`embedding_model`）と、それらを上書きする環境変数
+  `MEMPALACE_PALACE_PATH`・`MEMPALACE_EMBEDDING_MODEL` を確認します。
+  設定ディレクトリを選ぶ `MEMPALACE_CONFIG_DIR` も含め、CLI と MCP の起動環境で同じ設定を使っているか確認します。
 - バックアップは書き込みを止めてから palace ディレクトリと有効な設定ディレクトリを一緒にコピーします。
-  XDG 構成でも entity 登録の `~/.mempalace/known_entities.json` は設定ディレクトリの外に保存されるため、
-  存在すれば一緒にコピーします。
+  entity 登録の `~/.mempalace/known_entities.json` は、XDG や `MEMPALACE_CONFIG_DIR` の指定にかかわらずこの場所に保存されます。
+  設定ディレクトリが `~/.mempalace` 以外の場合も、このファイルが存在すれば一緒にコピーします。
