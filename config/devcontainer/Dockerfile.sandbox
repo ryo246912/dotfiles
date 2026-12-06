@@ -57,8 +57,10 @@ RUN usermod --shell /usr/bin/zsh agent \
       '[ -r /etc/sandbox-persistent.sh ] && . /etc/sandbox-persistent.sh' \
       >> /etc/zsh/zshenv
 
-# mise を全ユーザーから使える場所へ入れる
-RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh
+# shim の未 trust 設定スキップに必要な版を指定し、古い導入 layer の cache も無効化する。
+# renovate: datasource=github-releases depName=jdx/mise
+ARG MISE_VERSION=v2026.12.2
+RUN curl https://mise.run | MISE_VERSION=$MISE_VERSION MISE_INSTALL_PATH=/usr/local/bin/mise sh
 
 # data dir と config dir は分ける。同一にすると cache mount からの rsync が
 # COPY した config.toml / tasks を上書きしてしまう。
