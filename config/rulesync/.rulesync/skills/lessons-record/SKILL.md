@@ -1,6 +1,6 @@
 ---
 name: lessons-record
-description: 採用したレビュー指摘やユーザーの訂正を、次の実装で同じ指摘を受けないための教訓として agent-lessons（Basic Memory）の inbox に 1 件記録する skill。pr-author-fix などで指摘を直した直後や、ユーザーに実装を訂正されたときに使う。
+description: 採用したレビュー指摘やユーザーの訂正を、次の実装で同じ指摘を受けないための教訓として agent-lessons（Basic Memory）の inbox に 1 件記録する skill。pr-fix などで指摘を直した直後や、ユーザーに実装を訂正されたときに使う。
 targets:
   - claudecode
   - codexcli
@@ -29,6 +29,19 @@ agent-lessons の inbox に観察（`type: lesson_observation`）として書き
 - その場限りの事情（特定のバグの詳細、一時的な環境の問題）
 - 秘密情報、個人名、5 行を超えるコード片。会社のリポジトリの指摘も同じリポジトリに入るため、本文はルールと
   根本原因の要約にとどめ、元の文面やコードは根拠の URL から辿れるようにする
+
+sandbox では記録前に `~/.local/share/agent-lessons` がホストの共有 clone を指す symlink で、
+リンク先の clone、記録先の inbox、および `.git` が書き込み可能であることを確認する。
+共有または書き込み可否を確認できなければ書き込みや同期を行わず、
+ホスト側で記録するようユーザーに伝える。ホストの通常の clone は symlink でなくてもよい。
+既に共有されていない sandbox に観察を書いていた場合は sandbox を消さず、該当する `inbox/` の
+ファイルをホストの clone の同じ相対パスへ、既存ファイルを上書きせずに移すよう案内する。
+同名ファイルがあれば内容を比較し、同一なら重複として移さない。異なる場合は、移行する側を
+衝突しない ASCII 名（元の拡張子の前に `-sandbox-<ファイル内容の sha1>` を付ける）に変更し、
+frontmatter の `permalink` も新しい相対パスから `.md` を除いた値に更新して両方を保持する。
+ハッシュ付きの移行先も存在する場合は `permalink` 行を除いて内容を比較し、同一なら移さない。
+異なる場合はハッシュの後に `-2`, `-3` と連番を付け、空き名まで同様に比較し、上書きせず保存する。
+移行後にホストで `mise run lessons:sync` を実行する。ホストの同期だけでは sandbox 内の観察は取り込まれない。
 
 ## 1. 項目を決める
 
@@ -109,7 +122,8 @@ EOF
 ## 3. 同期する
 
 ```bash
-mise run lessons:sync
+agent-lessons-sync
 ```
 
+コマンドが無い sandbox では、共有 clone を確認したうえでホストで `mise run lessons:sync` を実行するよう案内する。
 commit・pull・push・再インデックスまでを行う。secretlint で止まったら、該当箇所を書き直してから再実行する。
