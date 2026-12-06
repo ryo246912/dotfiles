@@ -976,7 +976,7 @@ dumpを書き換えて旧列を読み替えることはしない。単位変換�
    '
    ```
 
-   owner URLに`?`が無い場合は`&`を`?`に読み替える。
+   実行前に、owner URLに既存の`default_query_exec_mode`があれば、そのquery parameterをすべて削除してから上の例で`simple_protocol`を追加する。同じkeyを重ねるとpgxは最初の値を使うため、既存値が`extended`などの場合は`42P18`が再発する。削除後のowner URLに`?`が無い場合は、例の`&`を`?`に読み替える。
 
 2. `config/agentsview/Dockerfile`の`FROM`を同じversionへ上げ、`mise run agentsview:cloudrun:deploy`で再buildしてdeployする。read roleのviewerはmigrateできず、旧imageは新しいschemaを読めないため、1の直後に行う。
 3. `fnox exec -- mise run agentsview:cockroach:merge`を実行する。途中で落ちたmergeが残したrowは`ON CONFLICT DO NOTHING`で吸収されるので、そのまま再実行してよい。
