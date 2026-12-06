@@ -2,7 +2,9 @@
 """List live CCManager sessions and preview registered sandbox conversations."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import curses
+import fcntl
 import hashlib
 import json
 import os
@@ -20,6 +22,7 @@ STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state
 REGISTRY = Path.home() / ".config/ccmanager/sessions.json"
 TOKEN = re.compile(r"[a-f0-9]{32}")
 MAX_TAIL = 256 * 1024
+STATE_ORDER_WAIT = 2.0
 
 
 def read_json(path):
@@ -46,15 +49,37 @@ def session_state_path(session_id):
     return STATE_DIR / "states" / hashlib.sha256(session_id.encode()).hexdigest()
 
 
+@contextlib.contextmanager
+def locked(path):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def record_state():
     env = os.environ
     session_id = env.get("CCMANAGER_SESSION_ID")
     state = env.get("CCMANAGER_NEW_STATE")
-    if session_id and state in STATES:
-        write_json(session_state_path(session_id), {
-            "state": state, "branch": env.get("CCMANAGER_WORKTREE_BRANCH"),
-            "presetName": env.get("CCMANAGER_PRESET_NAME"),
-        })
+    if not session_id or state not in STATES:
+        return
+    # CCManager starts each hook asynchronously, so a hook can land before the
+    # transition it follows. Atomic replacement alone cannot restore that order,
+    # and the hook has no sequence number, so wait until the stored state is the
+    # transition's old state. CCManager sessions start busy.
+    path = session_state_path(session_id)
+    previous = env.get("CCMANAGER_OLD_STATE")
+    deadline = time.monotonic() + STATE_ORDER_WAIT
+    while True:
+        with locked(path):
+            if (previous not in STATES or read_json(path).get("state", "busy") == previous
+                    or time.monotonic() >= deadline):
+                write_json(path, {
+                    "state": state, "branch": env.get("CCMANAGER_WORKTREE_BRANCH"),
+                    "presetName": env.get("CCMANAGER_PRESET_NAME"),
+                })
+                return
+        time.sleep(0.05)
 
 
 def process_tree():
