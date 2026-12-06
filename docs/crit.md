@@ -41,6 +41,7 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 ```bash
 crit            # git の変更を自動検出してレビュー
 crit plan.md    # 特定ファイルをレビュー
+crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
 ```
 
 起動すると（コンテナ内は固定の）`http://0.0.0.0:7842` で待ち受けます。`appPort` によりホストへ
@@ -108,10 +109,23 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
 - **再レビュー待ち通知**: 既に crit daemon が `:7842` で待ち受けている状態でレビューを起動した
   （＝再レビューラウンド）場合に、`mac-host` へ SSH して `macos-notify-cli` で「再レビュー待ちです」を通知。
   `comments` / `share` / `comment` 等のサブコマンド呼び出しでは通知しない。
+- **切り離した起動（`--detach`）**: `crit --detach pr 123` のように先頭に付けると、`setsid nohup` でエージェントとは別の
+  セッションにレビューを起動し、起動ログと `crit log: <path>` を出してすぐ戻る。
+  T3 Code ではターンごとにエージェントのプロセスが終わり、`run_in_background` で起動した crit とそのデーモンも一緒に
+  止まるため、ホストのブラウザで UI を開けなくなる。切り離せばターンをまたいでもデーモンが残る。
+  止めるときは `crit stop`。
+  sandbox ではラッパーを template に焼き込むので、`--detach` / `--wait` 対応前の template で作った sandbox では使えない。
+  `mise run sandbox:build-template` で template を再ビルドし、sandbox を作り直す（`mise run sandbox:recreate`）。
+  作り直すと sandbox 内だけのデータは消えるので、事前に退避する。`sandbox:recreate` は作成時の起動引数が記録された sandbox だけを
+  作り直すので、記録が無い sandbox は元の起動コマンドに `--new` を付けて一度作り直す（[docs/docker-sandboxes.md](./docker-sandboxes.md)）。
+- **Finish Review を待つ（`--wait`）**: `--detach` で最後に起動したクライアントが終わるまで待ち、そのログを出して、
+  クライアントの終了コードで終わる。クライアントが終了コードを残さずに止まった（kill された）場合は 1 で終わる。
+  エージェントはこれを `run_in_background` で待ち、T3 Code ではタスク ID を `t3_background_wait` に渡して、
+  Finish Review で起こされる。`--wait` は止まってもクライアントとデーモンに影響しないので、ターンが切れたら実行し直せばよい。
 
 ## GitHub PRとreview commentを同期する
 
-このrepositoryでpinしているcrit v0.19.1では、`crit pull` / `crit push`でGitHub PRとlocal review fileを同期できます。
+`crit pull` / `crit push`でGitHub PRとlocal review fileを同期できます。
 どちらも内部でGitHub CLI (`gh`)を使います。最初にdevcontainer内で認証状態と対象PRを確認してください。
 
 ```bash
@@ -120,7 +134,8 @@ gh pr view --json number,url,headRefName,baseRefName
 ```
 
 `gh auth status`が失敗する場合は`gh auth login`で認証します。現在branchに対応するPRを`gh pr view`で検出できれば、
-以降のcommandではPR番号を省略できます。検出できない場合や別PRを扱う場合は、`crit pull 123`のように番号を明示します。
+以降のcommand（`crit pull` / `crit push` / `crit pr`）ではPR番号を省略できます。検出できない場合や別PRを扱う場合は、
+`crit pull 123`のように番号かPRのURLを明示します。
 
 ### `pull`: GitHubの指摘をlocal reviewへ取り込む
 
@@ -172,6 +187,20 @@ crit push --event request-changes -m "未対応の指摘があります"
 > `crit push`はremoteへ書き込む操作です。AI agentに実行させる場合も、少なくとも運用開始時は`--dry-run`の結果をuserが
 > 確認してから本番の`push`を許可してください。対象PR・file・line・comment bodyが意図どおりかを確認します。
 
+### `--viewed`: Viewedの印を同期する
+
+`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
+`crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
+新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedの印は付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
+
+```bash
+crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
+crit push --viewed --dry-run
+crit push --viewed        # commentを投稿し、localでViewedにしたfileをGitHub PRでもViewedにする
+```
+
+Viewedの印はreview fileに保存されるため、critを再起動しても残ります。印を付けた後に内容が変わったfileはpushされません。
+
 ### 推奨するPR review loop
 
 ```text
@@ -205,7 +234,7 @@ crit push --event request-changes -m "未対応の指摘があります"
 ある場合、`pull` / `push`は推測せずに失敗するので、`crit status`で確認したIDを`--session <id>`で指定します。
 
 > [!NOTE]
-> pin中のv0.19.1はGitLab MR sync（v0.18.4で追加）にも対応しています。GitLab運用を始める場合は、
+> crit はGitLab MR sync（v0.18.4で追加）にも対応しています。GitLab運用を始める場合は、
 > `glab auth status`、`crit pull --forge gitlab`、`crit push --forge gitlab --dry-run`を検証してから利用してください。
 
 ## 他人のPRをcritでreviewする（壁打ち → 選んだ指摘を投稿）
@@ -213,11 +242,11 @@ crit push --event request-changes -m "未対応の指摘があります"
 前節の「推奨するPR review loop」は**自分のPR**についた指摘をagentに直させる流れです。ここでは**reviewerとして**
 他人のPRを読む流れを扱います。PRへcheckoutし、agentが裏取りした指摘候補をcritのUIに並べ、UI上で壁打ちしてから、
 通常は選んだ指摘を**未submit（PENDING）のdraft review**として投稿し、GitHubの画面からsubmitできます。
-「submitして」または `--submit` を明示すると、選んだ指摘と確認済みのレビュー本文を直接公開します。既定の種別はCommentです。
+公開指示に `submit` を使うと（`submit` 単独や開始時の `--submit` も含む）、投稿する No が決まり次第、追加の文面確認を挟まず公開します。既定の種別はCommentです。
 
-この流れは`pr-reviewer-comment-crit` skill（`config/rulesync/.rulesync/skills/pr-reviewer-comment-crit/SKILL.md`、rulesyncでglobal配布）にまとめています。
-agentに`/pr-reviewer-comment-crit 123`（Codexでは`$pr-reviewer-comment-crit 123`）のように頼むと、以下を順に進めます。指摘の区分（must / should / imo /
-nit / Q）、本PRとの関係（◯ / △ / ☓）、投稿コメントやsubmit本文の書式は、critを使わない`pr-reviewer-comment` skillと共通です。
+この流れは`pr-crit` skill（`config/rulesync/.rulesync/skills/pr-crit/SKILL.md`、rulesyncでglobal配布）にまとめています。
+agentに`/pr-crit 123`（Codexでは`$pr-crit 123`）のように頼むと、以下を順に進めます。指摘の区分（must / should / imo /
+nit / Q）、本PRとの関係（◯ / △ / ☓）、投稿コメントやsubmit本文の書式は、critを使わない`pr-reviewer-all-review` skillと共通です。
 
 ### 手順
 
@@ -227,41 +256,70 @@ gh pr view 123 --json number,title,author,body,headRefOid,files
 gh pr checkout 123
 git rev-parse HEAD   # headRefOidと一致すること（critのcomment行番号は手元のfileの行番号）
 
-# 2. agentが指摘候補を裏取りし、動作確認手順を書く
+# 2. agentが指摘候補を裏取りし、必要に応じてpr-behavior-reviewのHTMLレポートを作る
 
 # 3. PRの差分（merge-base..head、GitHubと同じ範囲）をcritで開き、指摘候補をline commentとして並べる
-crit pr 123
-crit comment --json --file comments.json --author 'Claude Code'   # 本文1行目は「No.1 [should] 一言」
+crit --detach pr 123   # devcontainer・sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
+crit --wait            # ラッパーがある場合だけ。バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
+# 本文1行目は「**以下、AIでの返信**」、2行目は「No.1 [should] 一言」
+crit comment --json --file comments.json --author 'Claude Code'
 
-# 4. UIで各指摘にreplyして壁打ち → Finish Review → agentがreplyで回答 → 再度crit pr 123 … を繰り返す
+# 4. UIで各指摘にreplyして壁打ち → Finish Review → agentが起こされてreplyで回答
+#    → 手順3と同じ方法で再度crit pr 123を開き直して待つ … を繰り返す
 
-# 5. 投稿するNoを決めたら、pr-reviewer-comment skillのscriptでreviewを作る（通常はPENDING）
-python3 <skills>/pr-reviewer-comment/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json --dry-run
-python3 <skills>/pr-reviewer-comment/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json
+# 5. 投稿するNoを決めたら、pr-reviewer-all-review skillのscriptでreviewを作る（通常はPENDING）
+python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json --dry-run
+python3 <skills>/pr-reviewer-all-review/scripts/post_draft_review.py --repo owner/name --pr 123 --input draft.json
+
+# 6. 投稿とcrit側の後処理を終えたら、ブランチを戻す前にdaemonを止める
+crit stop
 ```
 
-公開を指定された場合は、入力JSONに確認済みのレビュー本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
-詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-comment/references/draft-review.md#公開指定がある場合)を参照してください。
+公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
+詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
-壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すたびに、未resolveのcommentとreplyがまとめて起動元の
-agentへ渡り、agentが各threadへreplyしてから次のFinish Reviewを待ちます。何往復でもできます。
+壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すと、`crit --wait`で待っていたagentが起こされ、
+未resolveのcommentとreplyを読み、各threadへreplyしてから手順3と同じ方法で次のラウンドを開き直します。何往復でもできます。
+待っている途中でスレッドにメッセージを送るなどしてターンが切れた場合は、Finish Reviewの後にスレッドで「Finishしました」と
+伝えると、agentがcommentを読むところから再開します。
 
 devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
 `claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
 「commentに対応し、必要ならcodeを編集する」なので、PRのcodeを手元で書き換えることがあります。使うときはcommentに
 「codeは変更せず回答だけ」と書きます。
 
-### pr-reviewer-commentとの共通化
+### PR stackをまとめてレビューする
 
-指摘の区分・本PRとの関係・動作確認手順・投稿書式・submit本文例は、critを使わない`pr-reviewer-comment` skillと共通です。重複を避けるため、
-共通部分は`pr-reviewer-comment`の`references/`（`pr-info.md` / `findings.md` / `manual-test.md` / `draft-review.md`）に置き、
-両方のskillがそこを読みます。`pr-reviewer-comment-crit`にはcrit固有の手順だけを書いています。投稿scriptも`pr-reviewer-comment`の
+stackに入っているPRを`/pr-crit 12`のように1つ渡すと、PRごとにcritを開かず、そのstackのopenなPRすべての差分（一番下のPRの
+merge-baseから一番上のPRのheadまで）を1つのcritで開きます。`/pr-crit stack 7`のようにstack番号でも指定できます。
+PRの境界で途中まで作られた処理も、stack全体で成り立つかを見て指摘できます。渡したPRだけを見たいときは`--no-stack`を付けます。
+`pr-reviewer-all-review`も同じ判定をし、critを使わない場合もstack全体をまとめてレビューします。
+
+```bash
+python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py range --prs 12 > stack.json
+gh pr checkout <一番上のPR>
+git rev-parse HEAD   # stack.jsonのheadと一致すること
+crit --range <stack.jsonのrange>
+
+# 投稿時に、各指摘の行をgit blameでその行を足したPRへ振り分け、そのPRのheadの行番号に直す
+python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file stack.json --input targets.json
+```
+
+振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
+付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
+外の指摘として扱います。手順の正本は`pr-reviewer-all-review`の`references/stack.md`です。
+
+### pr-reviewer-all-reviewとの共通化
+
+指摘の区分・本PRとの関係・投稿書式・submit本文例は、critを使わない`pr-reviewer-all-review` skillと共通です。重複を避けるため、
+共通部分は`pr-reviewer-all-review`の`references/`（`pr-info.md` / `findings.md` / `draft-review.md`）に置き、
+両方のskillがそこを読みます。`pr-crit`にはcrit固有の手順だけを書いています。投稿scriptも`pr-reviewer-all-review`の
 `scripts/post_draft_review.py`を使うため、2つのskillは一緒に配布しておきます。
 
 ### 投稿に`crit push`を使わない理由
 
 `crit push`は投稿のたびにreviewを**submitまで**行い（`--event`の既定は`comment`）、PENDINGのdraftを作るoptionがありません。
-また、投稿対象を選ぶoptionも無く、review fileの状態で決まります（v0.19.1のsourceで確認）。
+また、投稿対象を選ぶoptionも無く、review fileの状態で決まります（v0.24.0のsourceで確認）。
 
 | review fileの状態                                   | `crit push`                                            |
 | --------------------------------------------------- | ------------------------------------------------------ |
@@ -273,7 +331,7 @@ devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留
 | PRのheadが進んだ後の古いcomment                     | 投稿されず、staleとしてexport markdownへ退避される     |
 
 さらに`crit push --dry-run`は新規line commentだけを表示し、reply・編集・削除は表示しません。壁打ちのreplyや
-agentが付けた候補がそのまま投稿されやすいため、`pr-reviewer-comment-crit`ではcritを「調査と壁打ちの場」に限定し、投稿は
+agentが付けた候補がそのまま投稿されやすいため、`pr-crit`ではcritを「調査と壁打ちの場」に限定し、投稿は
 `post_draft_review.py`で選んだ指摘だけを投稿します。明示指定があれば公開し、通常はdraftを作ります。
 
 自分のPRのthreadへ返信するなど、`crit push`を直接使う場合は上の表に注意し、必ず`--dry-run`に加えてreview fileも確認します。
@@ -281,12 +339,17 @@ agentが付けた候補がそのまま投稿されやすいため、`pr-reviewer
 ```bash
 review_file=$(crit status --json | jq -r '.review_file')
 jq -r '
+  def preview:
+    split("\n")
+    | if .[0] == "**以下、AIでの返信**" then
+        (.[1:] | map(select(test("\\S"))) | first // "")
+      else .[0] end;
   (.files // {} | to_entries[] | .key as $p | .value.comments[]? |
     ( select((.resolved | not) and .github_id == null and .dom_anchor == null)
-      | "NEW-COMMENT  \($p):\(.start_line)-\(.end_line) [\(.id)] replies=\(.replies // [] | length) \(.body | split("\n")[0])" ),
+      | "NEW-COMMENT  \($p):\(.start_line)-\(.end_line) [\(.id)] replies=\(.replies // [] | length) \(.body | preview)" ),
     ( select(.github_id != null) | .id as $root | .replies[]? | select(.github_id == null)
-      | "NEW-REPLY    \($p) [\($root)] \(.body | split("\n")[0])" )),
-  (.review_comments[]? | select(.resolved | not) | "LOCAL-ONLY   (review) [\(.id)] \(.body | split("\n")[0])")
+      | "NEW-REPLY    \($p) [\($root)] \(.body | preview)" )),
+  (.review_comments[]? | select(.resolved | not) | "LOCAL-ONLY   (review) [\(.id)] \(.body | preview)")
 ' "$review_file"
 ```
 
@@ -299,7 +362,7 @@ jq -r '
 調査日: 2026-08-11
 
 比較表は調査日時点のupstream release（difit 5.0.11、crit 0.18.4、Plannotator 0.26.8）を対象にしています。
-このrepositoryで実際にpinしているcritはv0.18.2のため、version差がある機能は本文で区別します。
+調査日時点でこのrepositoryがpinしていたcritはv0.18.2のため、version差がある機能は本文で区別します。
 
 ### 結論
 
