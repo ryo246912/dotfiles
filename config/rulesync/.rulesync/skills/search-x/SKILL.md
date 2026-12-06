@@ -32,7 +32,7 @@ curl -fsS --max-time 15 "https://api.fxtwitter.com/status/<id>" | jq -er '.tweet
   curl -fsS --max-time 15 "https://api.vxtwitter.com/<user>/status/<id>" | jq -er '.text'
   ```
 
-  添付メディアの URL は `.mediaURLs` で取れる。
+  投稿日時は `.date`、投稿者は `.user_screen_name`、引用元は `.qrtURL`、添付メディアの URL は `.mediaURLs` で取れる。
 
 ### 添付メディアの確認
 
