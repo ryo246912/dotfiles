@@ -1,3 +1,72 @@
+["test:rulesync:prune-stale-skills"]
+description = "Check retired skill cleanup without touching deployed files"
+run = '''
+python3 - <<'PY'
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import tomllib
+
+task = tomllib.loads(Path("config/mise/tasks/dev.toml").read_text())["rulesync:prune-stale-skills"]["run"]
+with tempfile.TemporaryDirectory(prefix="rulesync-prune-") as tmp:
+    home = Path(tmp)
+    root = home / "source root"
+    rel = Path("config/rulesync/.rulesync/skills")
+    source = root / rel
+    source.mkdir(parents=True)
+    (root / "mise.toml").touch()
+    alias = home / "alias root"
+    alias.symlink_to(root, target_is_directory=True)
+    deployed = home / ".config/rulesync/.rulesync/skills"
+    deployed.mkdir(parents=True)
+    other = home / "other"
+    other.mkdir()
+    removed, preserved = [], []
+
+    def link(name, target, keep=False):
+        path = deployed / name / "SKILL.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(target)
+        (preserved if keep else removed).append(path)
+        return path
+
+    link("absolute", source / "absolute/SKILL.md")
+    link("alias", alias / rel / "alias/SKILL.md")
+    path = deployed / "relative/SKILL.md"
+    link("relative", os.path.relpath(source / "relative/SKILL.md", path.parent))
+    link("foreign", other / rel / "foreign/SKILL.md", keep=True)
+    link("wrong-location", source / "different/SKILL.md", keep=True)
+    (source / "current").mkdir()
+    link("current", source / "current/SKILL.md", keep=True)
+    manual = deployed / "manual/SKILL.md"
+    manual.parent.mkdir()
+    manual.write_text("manual skill")
+    extra = deployed / "extra/notes.txt"
+    extra.parent.mkdir()
+    extra.write_text("local notes")
+    link("extra", source / "extra/SKILL.md")
+
+    env = dict(os.environ, HOME=str(home), DOTFILES_DIR=str(alias))
+    subprocess.run(["bash", "-eu", "-c", task], env=env, check=True)
+    assert all(not p.is_symlink() for p in removed)
+    assert all(p.is_symlink() for p in preserved)
+    assert not (deployed / "absolute").exists()
+    assert manual.read_text() == "manual skill"
+    assert extra.read_text() == "local notes"
+
+    # All source skills may have been removed, while the repository still exists.
+    (source / "current").rmdir()
+    source.rmdir()
+    link("no-source", alias / rel / "no-source/SKILL.md")
+    subprocess.run(["bash", "-eu", "-c", task], env=env, check=True)
+    assert not (deployed / "no-source").exists()
+    assert (deployed / "foreign/SKILL.md").is_symlink()
+    assert manual.read_text() == "manual skill"
+print("retired skill cleanup regression: passed")
+PY
+'''
+
 ["test:agentsview"]
 depends     = ["test:agentsview:*"]
 description = "Run the AgentsView dump tooling regressions"

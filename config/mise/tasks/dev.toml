@@ -159,6 +159,7 @@ skills_rel="config/rulesync/.rulesync/skills"
 source_skills="$source_dir/$skills_rel"
 deployed_skills="$HOME/.config/rulesync/.rulesync/skills"
 [ -f "$source_dir/mise.toml" ] && [ -d "$deployed_skills" ] || exit 0
+source_dir=$(cd "$source_dir" && pwd -P)
 # 全 skill を消した直後は source 側のディレクトリ自体が無いため、存在するときだけ実体パスにする。
 if [ -d "$source_skills" ]; then
   source_skills=$(cd "$source_skills" && pwd -P)
@@ -171,19 +172,30 @@ deployed_skills=$(cd "$deployed_skills" && pwd -P)
 for skill in "$deployed_skills"/*; do
   [ -d "$skill" ] && [ ! -L "$skill" ] || continue
   [ ! -e "$source_skills/${skill##*/}" ] && [ ! -f "$skill/SKILL.md" ] || continue
-  # リンク先は dotfiles.root の別名パスや相対パスで保存されることがあるため、実体パスとの完全一致ではなく
-  # 「source 側の同じ相対位置で終わるか」で mise のリンクと判定する。
+  # 末尾一致だけでは別リポジトリも消すため、存在する root の実体も照合する。
   find "$skill" -type l -exec bash -eu -c '
     deployed_skills=$1
     skills_rel=$2
-    shift 2
+    source_dir=$3
+    shift 3
     for link; do
       [ ! -e "$link" ] || continue
-      case "$(readlink "$link")" in
-        */"$skills_rel/${link#"$deployed_skills"/}") rm -f "$link" ;;
+      target=$(readlink "$link")
+      case "$target" in
+        /*) ;;
+        *) target="${link%/*}/$target" ;;
       esac
+      suffix="/$skills_rel/${link#"$deployed_skills"/}"
+      case "$target" in
+        *"$suffix") target_root=${target%"$suffix"} ;;
+        *) continue ;;
+      esac
+      target_root=$(cd "$target_root" 2>/dev/null && pwd -P) || continue
+      if [ "$target_root" = "$source_dir" ]; then
+        rm -f "$link"
+      fi
     done
-  ' bash "$deployed_skills" "$skills_rel" {} +
+  ' bash "$deployed_skills" "$skills_rel" "$source_dir" {} +
   find "$skill" -depth -type d -empty -delete
 done
 '''
