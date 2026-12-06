@@ -250,8 +250,8 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
   devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
-  あわせて`NO_ANON_PING=1`を渡し、0.29.15から既定で送られる匿名の日次pingと利用統計を止めます
-  （`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostで止める場合はInboxのSettings → About → Privacyか、同じ環境変数を使います。
+  あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
+  （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
