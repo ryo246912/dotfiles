@@ -7,7 +7,7 @@ macOS または Linux のデスクトップで、dotfiles のコードと GitHub
 3. `mise bootstrap dotfiles diff '~/.perch/config.toml/repo'` で確認し、`mise bootstrap dotfiles apply '~/.perch/config.toml/repo'` で配置する。
 4. Perch を起動し、サイドバーで dotfiles を開く。エージェントを使う場合は Settings で利用する CLI を選ぶ。
 
-dotfiles の既定の場所は `~/dotfiles`。別の場所にチェックアウトしている場合は、初回の配置時に `PERCH_DOTFILES_ROOT="$PWD"` を付ける。配置するのは `[[repo]]` が 1 件もないときの dotfiles の登録だけで、`config.toml` のほかの設定と登録済みの `root` は Perch の Settings に任せる。すでに `[[repo]]` がある場合は apply しても何も変わらないため、Settings → Repositories で dotfiles を追加する。認証情報は GitHub CLI で管理する。
+dotfiles の既定の場所は `~/dotfiles`。別の場所にチェックアウトしている場合は、初回の配置時に `PERCH_DOTFILES_ROOT="$PWD"` を付ける。配置するのは `[[repo]]` が 1 件もないときの dotfiles の登録だけで、`config.toml` のほかの設定は Perch の Settings に任せる。登録済みの `root` は apply で上書きしない。Settings からも変更できないため、チェックアウトを移したときは `~/.perch/config.toml` を直接編集する。すでに `[[repo]]` がある場合は apply しても何も変わらないため、Settings → Repositories で dotfiles を追加する。認証情報は GitHub CLI で管理する。
 
 Python は `ty`、TypeScript / JavaScript は `typescript-language-server` を使用する。対象ファイルを開いて Perch のインストール案内に従う。TypeScript / JavaScript のサーバー導入には `node` と `npm` が必要。Perch v0.11.0 が扱うほかの言語は Go、Rust、Java。
 
