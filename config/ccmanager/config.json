@@ -9,6 +9,10 @@
     }
   },
   "statusHooks": {
+    "pending_auto_approval": {
+      "command": "\"$HOME/.local/bin/ai-sessions\" record-state",
+      "enabled": true
+    },
     "busy": {
       "command": "\"$HOME/.local/bin/ai-sessions\" record-state",
       "enabled": true
