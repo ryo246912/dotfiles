@@ -12,13 +12,11 @@ args:
   term:
     default: xterm-256color
     env: TERM
-  lefthook_config:
-    default: lefthook.local.yml
-    env: LEFTHOOK_CONFIG
-  install_local_lefthook:
-    default: "0"
-    env: INSTALL_LOCAL_LEFTHOOK
 capabilities:
+  # v3 kits must request forwarding explicitly, even when enabled on the host.
+  - type: com.docker.sandbox/ssh-agent@1
+    config:
+      phase: runtime
   - type: com.docker.sandbox/network-policy@1
     config:
       runtime:
@@ -28,6 +26,14 @@ capabilities:
         allow:
           # Host bridge for notifications / plannotator / host-tmux.
           - "localhost:22"
+          # テンプレートの副エージェントでも OAuth ログインと更新ができるようにする。
+          - "auth.openai.com"
+          - "chatgpt.com"
+          - "api.openai.com"
+          - "api.anthropic.com"
+          - "platform.claude.com"
+          - "claude.ai"
+          - "claude.com"
           # AI / Claude
           - "docs.anthropic.com"
           - "docs.claude.com"
@@ -88,7 +94,15 @@ capabilities:
           - "zenn.dev"
           - "qiita.com"
           - "**.wikipedia.org"
+          # 公開 X 投稿の調査
+          - "x.com"
+          - "twitter.com"
+          - "api.fxtwitter.com"
+          # 投稿に添付された画像・動画（FxTwitter が返す pbs / video の URL）の取得
+          - "pbs.twimg.com"
+          - "video.twimg.com"
           # パッケージ・ビルドツールの取得元（Balanced preset に無いもの）
+          - "conda.anaconda.org"
           # mise のバージョン解決・インストール
           - "mise-versions.jdx.dev"
           - "mise.run"

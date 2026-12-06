@@ -14,9 +14,15 @@ on:
 permissions:
   contents: read
 
+# Pullfrog は全 PR を main への workflow_dispatch で起動するため、github.ref だと
+# 別 PR の実行まで打ち切り、無料モデルの日次リクエスト上限を途中まで使って捨てる。
+# 実行中のものは打ち切らず、同じ PR の待機分だけを最新に置き換える。
 concurrency:
-  group: pullfrog-${{ github.ref }}
-  cancel-in-progress: true
+  group: >-
+    pullfrog-${{ startsWith(inputs.prompt, '{')
+    && fromJSON(inputs.prompt).event.issue_number
+    || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   pullfrog:

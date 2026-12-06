@@ -42,6 +42,14 @@ dependencies:
         - -y
         - mcp-remote@0.14.3
         - https://mcp.ap1.datadoghq.com/v1/mcp?toolsets=core%2Capm%2Cdbm%2Cerror-tracking%2Cddsql&omit_tools=create_datadog_notebook%2Cedit_datadog_notebook%2Cupsert_datadog_dashboard%2Cupdate_datadog_error_tracking_issue%2Cmanage_datadog_error_tracking_issue_comments%2Cddsql_upsert_saved_query
+    # 読み取り専用にする。datadog と違いクエリ（?readonly=true）でなくヘッダーでも指定できるので、
+    # クエリ無しの URL のまま --url で登録して OAuth の検出を通す
+    - name: posthog
+      registry: false
+      transport: http
+      url: https://mcp.posthog.com/mcp
+      headers:
+        x-posthog-read-only: "true"
     - name: metabase
       registry: false
       transport: http
@@ -73,8 +81,8 @@ dependencies:
       command: uvx
       args: ["--overrides", "config/sbx/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=restricted"]
       env:
-        DATABASE_URI: postgresql://<user>@<host>:<port>/<dbname>
-        PGPASSWORD: <password>
+        DATABASE_URI: postgresql://postgres@localhost:15432/postgres
+        PGPASSWORD: postgres
       sbx_options: ["--dir", "~/dotfiles"]
     - name: postgres-write
       registry: false
@@ -82,6 +90,6 @@ dependencies:
       command: uvx
       args: ["--overrides", "config/sbx/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=unrestricted"]
       env:
-        DATABASE_URI: postgresql://<user>@<host>:<port>/<dbname>
-        PGPASSWORD: <password>
+        DATABASE_URI: postgresql://postgres@localhost:15432/postgres
+        PGPASSWORD: postgres
       sbx_options: ["--dir", "~/dotfiles"]
