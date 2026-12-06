@@ -2,6 +2,10 @@
 description = "navi の cheat から ezlo の spec を生成する"
 run = '''
 set -e
+# 検証に失敗した spec で config/ezlo/specs/navi の正常な spec を消さないよう、先に一時 directory で検証する
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+python3 config/ezlo/scripts/navi-to-ezlo.py config/navi/cheats "$tmp"
+ezlo check "$tmp"/*.ezlo
 python3 config/ezlo/scripts/navi-to-ezlo.py config/navi/cheats config/ezlo/specs/navi
-ezlo check config/ezlo/specs/navi/*.ezlo
 '''

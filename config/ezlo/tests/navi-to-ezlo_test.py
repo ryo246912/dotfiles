@@ -136,6 +136,38 @@ select 1;
 echo hi
 """
 
+# 引数の語を作る候補は、ezlo の引用を避けて recipe の本文へ書き込む
+INLINE = r"""% inl
+
+# multi word candidate
+git log <opt> <regex>
+
+# quoted multi word candidate
+curl -H '<hdr>'
+
+# adjacent placeholders
+git log <pre><file>
+
+# escape map
+echo <ref>
+
+$ opt: echo -e "--pickaxe-regex -S\n-G"
+$ hdr: echo -e "\naccept: application/json"
+$ pre: echo -e "-- \n-L :class:"
+$ file: git ls-files
+$ regex: echo r
+$ ref: printf '%s\n' a b --- --map 'printf "%q" "$(cat)"'
+"""
+
+# `.secret.` が名前の途中にあるだけの cheat は公開の spec のまま
+NOT_SECRET = r"""% ns
+
+# name only
+echo <tok>
+
+$ tok: echo public
+"""
+
 PLAIN = r"""% sh, demo
 
 # from plain
@@ -194,8 +226,28 @@ def recipe(spec: str, label: str) -> str:
     return match.group(1)
 
 
+def render_failure_keeps_outputs() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = Path(tmp, "cheats"), Path(tmp, "out")
+        src.mkdir()
+        out.mkdir()
+        (out / "keep.ezlo").write_text("keep")
+        (src / "a.cheat").write_text("% a\n\n# ok\necho 1\n")
+        (src / "b.cheat").write_text(
+            "% b\n\n# ng\necho <x>\n\n$ x: echo a --- --delimiter '\\q'\n"
+        )
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), str(src), str(out)], capture_output=True
+        )
+        assert result.returncode != 0, "変換できない cheat はエラーにする"
+        # 全件の変換が終わる前に失敗しても、既存の spec を先に消さない
+        assert (out / "keep.ezlo").read_text() == "keep"
+        assert not (out / "a.ezlo").exists()
+
+
 def main() -> int:
     assert shutil.which("ezlo"), "ezlo が PATH に無い。mise install で導入する"
+    render_failure_keeps_outputs()
     specs = convert(
         {
             "git.cheat.md": CHEAT,
@@ -206,10 +258,14 @@ def main() -> int:
             "markers.cheat.md": MARKERS,
             "same.cheat.md": SAME_STEM_MD,
             "same.cheat": SAME_STEM_PLAIN,
+            "inline.cheat.md": INLINE,
+            "a.secret.backup.cheat.md": NOT_SECRET,
         }
     )
     assert sorted(specs) == [
+        "a.secret.backup.ezlo",
         "git.ezlo",
+        "inline.ezlo",
         "markers.ezlo",
         "same.ezlo",
         "sec.ezlo",
@@ -320,6 +376,26 @@ def main() -> int:
     markers = specs["markers.ezlo"]
     assert "echo ok" in markers and "echo <q>" not in markers, markers
     assert "select" not in markers and "echo hi" in markers, markers
+
+    inline = specs["inline.ezlo"]
+    # 引用符の外の複数語の候補は、1 語に引用されないよう候補ごとの recipe にする
+    assert "  $ git log --pickaxe-regex -S <regex>\n" in recipe(
+        inline, "multi word candidate (--pickaxe-regex -S)"
+    ), inline
+    assert "  $ git log -G <regex>\n" in recipe(inline, "multi word candidate (-G)")
+    # 引用符の中の候補は元から 1 語なので値のまま
+    assert "  $ curl -H ''<hdr>''\n" not in inline, inline
+    assert "arg <hdr> inl__hdr" in recipe(inline, "quoted multi word candidate"), inline
+    # 隣の placeholder と 1 語を作る候補は本文へ書き込み、隣は値のまま
+    assert "  $ git log -L :class:<file>\n" in recipe(
+        inline, "adjacent placeholders (-L :class:)"
+    ), inline
+    # navi の `%q` の escape は ezlo の引用と二重にならないよう外す
+    assert "%q" not in type_command(inline, "inl__ref"), inline
+    assert run_generator(type_command(inline, "inl__ref"), **ENV) == "a\ta\nb\tb\n"
+
+    # `.secret.` が途中にあるだけの cheat は公開の spec のまま
+    assert "arg <tok> ns__tok" in specs["a.secret.backup.ezlo"]
 
     same = specs["same.ezlo"]
     assert "echo md" in same and "echo plain" in same, same

@@ -26,6 +26,9 @@ RAW_NAME_RE = re.compile(r"(^|_)(command|cmd)\d*$|^condition$")
 HEADER = "# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。\n"
 # 行末がこれなら、次の行との間に区切りの `;` を足すと構文エラーになる
 CONTINUES_RE = re.compile(r"(?:&&|\|\||[|&;({])$|(?:^|[\s;&|({])(?:do|then|else|in)$")
+# navi は選んだ値をシェルに渡す前に `%q` で escape するが、ezlo は挿入する値を自分で引用するため、
+# 同じ escape を残すと値が二重に escape されて参照名が解決できなくなる
+ESCAPE_MAP_RE = re.compile(r"""printf\s+["']%q["']\s+"\$\(cat\)\"""")
 BLOCK_RE = re.compile(r"(?:^|\s)(?:do|then)\s*$", re.MULTILINE)
 
 
@@ -429,7 +432,7 @@ def generator(
     )
     awk = f'{{ v = {value}; d = $0; gsub(/\\t/, "  ", v); gsub(/\\t/, "  ", d); {keep}'
     pipeline.append(f"awk -F {quote(awk_delimiter(opts.delimiter))} {quote(awk)}")
-    if opts.map:
+    if opts.map and not ESCAPE_MAP_RE.fullmatch(opts.map.strip()):
         pipeline.append(
             "while IFS= read -r row; do"
             f" print -r -- \"$(print -r -- \"${{row%%$'\\t'*}}\" | ( {opts.map} ))\"$'\\t'\"${{row#*$'\\t'}}\";"
@@ -440,20 +443,49 @@ def generator(
     return "zsh -f -c " + quote(" | ".join(pipeline))
 
 
+def words_inline(tok: Tok, candidates: list[str]) -> bool:
+    """候補自体を本文へ書き込まないと意味が変わるか。
+
+    ezlo は挿入する値を 1 語に引用する。`_` で始まる断片の変数と、引用符の外にある複数語の候補
+    （`--pickaxe-regex -S`）は、引用すると別の引数になる。引用符の中の候補は元から 1 語なので対象外。
+    """
+    return tok.val.startswith("_") or (
+        tok.ctx == "" and any(len(c.split()) > 1 for c in candidates)
+    )
+
+
 def expand_fragments(
     text: str, defined: dict[str, Variable]
 ) -> list[tuple[str, list[str]]]:
-    """` --stat` のように語へ直接つなぐ候補の変数を、候補ごとの recipe に展開する。
+    """本文へ書き込むべき静的な候補の変数を、候補ごとの recipe に展開する。
 
     ezlo は挿入する値を引用するため、空白や空の候補を値として渡すと別の引数になる。
     候補を recipe の本文へ書き込めば、選ばない場合に引数が増えない。
     """
     toks = tokenize(text)
-    fragments = [
-        n
-        for n in dict.fromkeys(t.val for t in toks if t.kind == "ph")
-        if n.startswith("_") and static_candidates(defined.get(n)) is not None
-    ]
+    static = {
+        t.val: c
+        for t in toks
+        if t.kind == "ph" and (c := static_candidates(defined.get(t.val))) is not None
+    }
+    inline = {
+        t.val
+        for t in toks
+        if t.kind == "ph" and t.val in static and words_inline(t, static[t.val])
+    }
+    # 隣の placeholder と 1 語を作る候補（`<file_option><ls_files>`）は、引用すると別の語になる。
+    # 隣が本文へ展開される変数なら語は繋がるので、展開の対象にしない
+    for i, tok in enumerate(toks):
+        if tok.kind != "ph" or tok.val not in static:
+            continue
+        for j in (i - 1, i + 1):
+            if (
+                0 <= j < len(toks)
+                and toks[j].kind == "ph"
+                and toks[j].val not in inline
+            ):
+                inline.add(tok.val)
+    fragments = [n for n in static if n in inline]
     if not fragments:
         return [(text, [])]
     results = []
@@ -550,7 +582,7 @@ def main() -> int:
     private: dict[str, dict[str, Variable]] = {}
     parsed: dict[str, list[Snippet]] = {}
     for path in cheats:
-        is_secret = ".secret." in path.name
+        is_secret = output_name(path).endswith(".secret")
         try:
             snippets = parse_cheat(
                 path.read_text(encoding="utf-8"), private if is_secret else public
@@ -562,20 +594,22 @@ def main() -> int:
         tags: {**public.get(tags, {}), **private.get(tags, {})}
         for tags in {*public, *private}
     }
+    # 途中の cheat の変換で失敗したときに、既存の spec だけが消えて残りが壊れないよう、
+    # 全件を描画し終えてから出力 directory を触る
+    rendered: dict[str, str] = {}
+    for name, snippets in parsed.items():
+        variables = merged if name.endswith(".secret") else public
+        try:
+            text = render(snippets, variables) if snippets else ""
+        except ValueError as error:
+            raise SystemExit(f"{name}: {error}")
+        if text:
+            rendered[name] = text
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
     output.chmod(0o700)
     for stale in output.glob("*.ezlo"):
         stale.unlink()
-    for name, snippets in parsed.items():
-        if not snippets:
-            continue
-        variables = merged if name.endswith(".secret") else public
-        try:
-            text = render(snippets, variables)
-        except ValueError as error:
-            raise SystemExit(f"{name}: {error}")
-        if not text:
-            continue
+    for name, text in rendered.items():
         write_private(output / f"{name}.ezlo", text)
     return 0
 

@@ -157,7 +157,7 @@ type git__pick_start_commit(pick_branch = arg.pick_branch)
   show line
 
 type git__pick_branch
-  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)   <(git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( printf "%q" "$(cat)" ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)   <(git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -176,24 +176,6 @@ type git__ls_tree_files(commit1 = arg.commit1)
 
 type git__extension(ls_tree_files = arg.ls_tree_files)
   $ zsh -f -c '( echo ${=ls_tree_files} | sed '\''s/^.*\.\([^\.]*\)$/\1/'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__file_option
-  $ zsh -f -c '( echo -e "-- \n-L 1,+10:\n-L :class:" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__search_option
-  $ zsh -f -c '( echo -e "--pickaxe-regex -S\n-G" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__prefix
-  $ zsh -f -c '( echo -e "wip: \nmemo: \n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -706,15 +688,26 @@ recipe "[git] log commit"
   $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S" <all_branch> | grep -C 3 --color=auto <commit>
   arg <all_branch> git__all_branch
 
-recipe "[git] log file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func]"
-  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <all_branch> <file_option><ls_files>
+recipe "[git] log file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func] (--)"
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <all_branch> -- <ls_files>
   arg <all_branch> git__all_branch
-  arg <file_option> git__file_option
   arg <ls_files> git__ls_files
 
-recipe "[git] log change word [-S --pickaxe-regex:filter by word(regex) word count change in diff][-G:filter by regex in diff]"
-  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <search_option> <regex>
-  arg <search_option> git__search_option
+recipe "[git] log file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func] (-L 1,+10:)"
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <all_branch> -L 1,+10:<ls_files>
+  arg <all_branch> git__all_branch
+  arg <ls_files> git__ls_files
+
+recipe "[git] log file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func] (-L :class:)"
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <all_branch> -L :class:<ls_files>
+  arg <all_branch> git__all_branch
+  arg <ls_files> git__ls_files
+
+recipe "[git] log change word [-S --pickaxe-regex:filter by word(regex) word count change in diff][-G:filter by regex in diff] (--pickaxe-regex -S)"
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" --pickaxe-regex -S <regex>
+
+recipe "[git] log change word [-S --pickaxe-regex:filter by word(regex) word count change in diff][-G:filter by regex in diff] (-G)"
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" -G <regex>
 
 recipe "[git] log delete file"
   $ git log --diff-filter=D --name-only --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S"
@@ -725,14 +718,28 @@ recipe "[git] log unreachable commit"
 recipe "[git] log commit(difft)"
   $ GIT_EXTERNAL_DIFF=difft git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S" --ext-diff -p -n 10
 
+recipe "[git] stash working file (wip:)"
+  $ git commit -m 'commit staging' && git stash --include-untracked --message "wip: "<message> -- <working_filename> && git reset --soft HEAD^
+  arg <working_filename...> git__working_filename
+
+recipe "[git] stash working file (memo:)"
+  $ git commit -m 'commit staging' && git stash --include-untracked --message "memo: "<message> -- <working_filename> && git reset --soft HEAD^
+  arg <working_filename...> git__working_filename
+
 recipe "[git] stash working file"
-  $ git commit -m 'commit staging' && git stash --include-untracked --message <prefix><message> -- <working_filename> && git reset --soft HEAD^
-  arg <prefix> git__prefix
+  $ git commit -m 'commit staging' && git stash --include-untracked --message <message> -- <working_filename> && git reset --soft HEAD^
+  arg <working_filename...> git__working_filename
+
+recipe "[git] stash file[--include-untracked: untrack file] (wip:)"
+  $ git stash --include-untracked --message "wip: "<message> -- <working_filename>
+  arg <working_filename...> git__working_filename
+
+recipe "[git] stash file[--include-untracked: untrack file] (memo:)"
+  $ git stash --include-untracked --message "memo: "<message> -- <working_filename>
   arg <working_filename...> git__working_filename
 
 recipe "[git] stash file[--include-untracked: untrack file]"
-  $ git stash --include-untracked --message <prefix><message> -- <working_filename>
-  arg <prefix> git__prefix
+  $ git stash --include-untracked --message <message> -- <working_filename>
   arg <working_filename...> git__working_filename
 
 recipe "[git] list stash"

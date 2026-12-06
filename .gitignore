@@ -36,6 +36,7 @@ config/agent-lessons/targets.*.yml
 !/config/rulesync/.rulesync/skills/pr-reviewer-all-review/SKILL.md
 # コミットしたくない固有名詞を含む navi チートシート（例: <name>.secret.cheat.md）
 config/navi/cheats/*.secret.cheat.md
+config/navi/cheats/*.secret.cheat
 # 上の cheat から ezlo:sync で生成した spec
 config/ezlo/specs/navi/*.secret.ezlo
 
