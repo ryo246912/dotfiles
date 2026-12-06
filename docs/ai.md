@@ -1424,11 +1424,11 @@ mempalace export ~/palace-export
 ```
 
 会話履歴を取り込む場合は、対象プロジェクトの transcript ディレクトリだけを指定します。
-Claude Code のディレクトリ名は `~/.claude/projects/` の中で確認してください。
+Claude Code のディレクトリ名は `~/.claude/projects/` の中で確認し、例の `project-directory` を置き換えてください。
 別アカウントは `~/.claude-account2/projects/` など、そのアカウントの保存先を使用します。
 
 ```bash
-mempalace mine ~/.claude/projects/<対象プロジェクトのディレクトリ> --mode convos --wing myapp
+mempalace mine ~/.claude/projects/project-directory --mode convos --wing myapp
 ```
 
 保存するのは要約ではなく原文です。取り込み対象に認証情報や業務上の機密が含まれないか確認します。
