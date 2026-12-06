@@ -60,7 +60,8 @@ __generate_and_load_completion() {
 
 # atuin
 if command -v atuin >/dev/null 2>&1; then
-    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r)"
+    # Ctrl-R・上矢印・Ctrl-T の割り当ては config.toml の bind_* で止めている
+    eval "$(atuin init zsh)"
     export ATUIN_CONFIG_DIR="$HOME/.config/atuin"
     __generate_and_load_completion "atuin"
     # daemon は config.toml の daemon.autostart で必要時に自動起動される
