@@ -20,9 +20,15 @@ cheat を編集したら、リポジトリで次を実行し、生成された s
 
 ```sh
 mise run ezlo:sync
+mise bootstrap dotfiles apply
 ```
 
+dotfiles は `config/ezlo/specs/navi` のファイルを 1 つずつ symlink するため、spec を追加・削除したときは `apply` で配置し直します（`~/dotfiles` の checkout で実行する）。
+
 `*.secret.cheat.md` から生成した `*.secret.ezlo` は、cheat と同じく `.gitignore` でコミットから外します。
+そのため `ezlo:sync` は `apply` の前に自動では動かず、secret の cheat を変えたマシンで `ezlo:sync` と `apply` を実行して手動で同期します。
+secret の spec だけが secret の変数を読み、コミットする spec は公開の cheat の変数だけで作ります。
+出力の directory は `0700`、spec は `0600` で書き出します。
 手で書く spec は `config/ezlo/specs/` の `navi/` 以外の場所に置きます（`ezlo:sync` は `navi/` の中を作り直すため）。
 
 ## キー割り当て
@@ -39,25 +45,42 @@ ezlo の既定の `Ctrl-G` は navi が使い続けるため、picker は空い�
 
 ## navi の cheat の変換
 
-| navi                                                    | ezlo                                                                                 |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `% tags` と `# comment`                                 | `recipe "[tags] comment"`                                                            |
-| 複数行の snippet                                        | `widget.zsh` の navi widget と同じく 1 行にまとめる                                  |
-| `<var-name>`                                            | `<var_name>`（ezlo は小文字・数字・`_` の名前しか認識しない）                        |
-| `$ var: command`                                        | file ごとの `type <tags>__<var>`。command は navi と同じく zsh（`zsh -f`）で実行する |
-| `--column` / `--delimiter` / `--header-lines` / `--map` | generator の中で再現し、挿入する値と表示する行を別の列にする                         |
-| `--multi`                                               | `arg <var...>`（`Space` で複数選び、空白区切りで挿入する）                           |
-| generator の中の `<other>`                              | type の引数にする（`<other>` を先に選んでから候補を出す）                            |
-| 空行の候補（何も足さない選択肢）                        | ezlo は値が空の候補を捨てるため、空白 1 文字の候補（表示は `(empty)`）にする         |
+| navi                                                    | ezlo                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `% tags` と `# comment`                                 | `recipe "[tags] comment"`                                                                              |
+| 同名の `.cheat` と `.cheat.md`                          | navi と同じく 1 つの spec にまとめる                                                                   |
+| 複数行の snippet                                        | 引用符の外の改行は、`do` / `then` を含む snippet だけ `; `、それ以外と継続行は空白で 1 行にする        |
+| `<var-name>`                                            | `<var_name>`（ezlo は小文字・数字・`_` の名前しか認識しない。衝突する名前は連番で分ける）              |
+| `"a<x>b"` など、引用符の中の `<x>`                      | `"a"<x>"b"`（ezlo が値をクォートするため、引用符を閉じて開き直す。`"${<x>[@]}"` はそのまま）           |
+| `$ var: command`                                        | file ごとの `type <tags>__<var>`。command は navi と同じく zsh（`zsh -f`）で実行する                   |
+| `--column` / `--delimiter` / `--header-lines` / `--map` | generator の中で再現し、挿入する値と表示する行を別の列にする                                           |
+| `--multi`                                               | `arg <var...>`（`Space` で複数選び、空白区切りで挿入する）                                             |
+| generator の中の `<other>`                              | type の引数にする。snippet の本文に無い `<other>` は、本文の末尾の `# <other>` で ezlo に先に聞かせる  |
+| `_` で始まる断片の変数（`<_--stat>` など）              | 静的な候補ごとに recipe を作る（ラベルに ` (--stat)` を足す）。候補が動的なものは再現できない          |
+| 単独の `<command>` / `<cmd>` / `<condition>`            | `${(Q)${(z)${:-<command>}}}` にし、入力した複数語のコマンドを語に分けて展開する                        |
+| 空行の候補（何も足さない選択肢）                        | ezlo は値が空の候補を捨てるため、候補にしない（何も足さない選択肢は断片の変数の recipe で表す）        |
+| `; ezlo:skip`（cheat 内の独自の行）                     | 次の `%` までの snippet を変換しない（navi は `;` 始まりの行を無視する）。psql のプロンプトなどに使う  |
+| `; ezlo:literal`（同上）                                | プレースホルダを持つ snippet だけ変換しない。SQL や JavaScript の `<a>` を変数と取り違えないために使う |
 
 navi と挙動が違う点:
 
-- 挿入する値に空白や記号があると、ezlo がシングルクォートで囲む。`"<prefix><message>"` のように cheat 側で
-  ダブルクォートしていると `"'memo: 'm"` のように二重に囲まれるため、確定前に直す。
-- generator の中だけで使い、snippet の本文に無い変数は ezlo では聞かれず空になる。
+- 挿入する値に空白や記号があると、ezlo がシングルクォートで囲む。cheat 側のダブルクォートは上の変換で外すが、
+  `sh -c "cd <dir>"` のように 1 つの引用の中で複数語に分けて使うものは、値に空白があると意図と変わる。
+- generator の中だけで使い、snippet の本文に無い変数は、上の `# <other>` の注釈で聞く。注釈はシェルのコメントなので実行には影響しない。
 - `--preview`・`--query`・`--fzf-overrides` などの fzf 向けの指定と、`--expand` は再現しない。
+- `--delimiter` の `\s` `\S` `\d` `\w` は POSIX の文字クラスにする。それ以外の `\` 始まりの指定は変換時にエラーにする。
 - generator の時間制限は 10 秒（`config/ezlo/config.toml`）。超えると候補が出ない。
 - ezlo は 0.x で、spec の形式が変わることがある。バージョンを上げたら `mise run test:ezlo` と `mise run ezlo:sync` を実行し、差分をコミットする。
+  `test:ezlo` は CI では動かないため、手元で実行する。
+- macOS Intel 向けのバイナリは配布されていないため対象外にしている（このリポジトリの他のツールも Apple Silicon を前提にしている）。
+
+## zsh の設定
+
+- `Tab` は fzf の補完（`completion.zsh`）が `zinit wait` で ezlo より後に読み込まれ、`fzf-completion` に結び直される。
+  fzf は結び直す前の割り当て（ezlo の `_ezlo_tab`）を覚えていて、`**` のトリガーが無いときはそちらに任せるため、
+  通常の Tab は ezlo の dropdown のまま使える。fzf より先に ezlo を読み込んでいる前提なので、読み込み順を変えるときは確かめる。
+- `Esc` は vi モード（`bindkey -v`）で normal mode に入るキーでもある。ezlo は `Esc` を自分の cancel に割り当てるため、
+  `config/zsh/lazy/mise.zsh` で ezlo の UI（menu・説明・翻訳）が開いているときだけ ezlo に任せ、それ以外は normal mode に入るようにしている。
 
 ## navi と ezlo の使い分け
 

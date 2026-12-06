@@ -98,6 +98,18 @@ if command -v ezlo >/dev/null 2>&1; then
         zstyle ':ezlo:keys' pick '^[Q^[E'
     fi
     eval "$(ezlo init zsh)"
+    # ezlo は viins の Esc を _ezlo_esc に置き換え、menu を閉じる以外は何もしない。
+    # `zstyle ':ezlo:keys' cancel ''` では空のキーを bind できず Esc が効かなくなるため、
+    # ezlo の UI が開いているときだけ _ezlo_esc に任せ、それ以外は vi の normal mode に入る
+    _ezlo_esc_or_vicmd() {
+        if [[ -n $_ezlo_tr_state ]] || (( ${#_ezlo_explain_lines} || _ezlo_menu_visible )); then
+            zle _ezlo_esc
+        else
+            zle vi-cmd-mode
+        fi
+    }
+    zle -N _ezlo_esc_or_vicmd
+    bindkey -M viins '^[' _ezlo_esc_or_vicmd
 fi
 
 # fnox
