@@ -154,11 +154,16 @@ echo <ref>
 # multi select
 echo "<one>" <many>
 
+# multi select used by a generator
+echo <via>
+
 $ opt: echo -e "--pickaxe-regex -S\n-G"
 $ hdr: echo -e "\naccept: application/json"
 $ pre: echo -e "-- \n-L :class:"
 $ file: git ls-files
 $ regex: echo r
+$ via: printf '%s\n' "<dep>"
+$ dep: printf 'a\nb\n' --- --multi
 $ one: printf 'a\nb\n' --- --multi
 $ many: printf 'a\nb\n' --- --multi
 $ ref: printf '%s\n' a b --- --map 'printf "%q" "$(cat)"'
@@ -405,6 +410,10 @@ def main() -> int:
     # navi の `%q` の escape は ezlo の引用と二重にならないよう外す
     assert "%q" not in type_command(inline, "inl__ref"), inline
     assert run_generator(type_command(inline, "inl__ref"), **ENV) == "a\ta\nb\tb\n"
+
+    # generator の中で引用符に入れて使う複数選択も、1 つの値にまとめる
+    via = recipe(inline, "multi select used by a generator")
+    assert "arg <dep> inl__dep" in via, via
 
     # `.secret.` が途中にあるだけの cheat は公開の spec のまま
     assert "arg <tok> ns__tok" in specs["a.secret.backup.ezlo"]

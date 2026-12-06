@@ -513,18 +513,20 @@ def render_snippet(
     # 候補の生成に使う変数は、本文に無いと ezlo が聞かないため、本文の末尾のコメントに置いて聞かせる
     deps: list[str] = []
     seen = set(body_names)
+    quoted: dict[str, list[bool]] = {}
     queue = [n for n in body_names if n in defined]
     while queue:
-        for dep in names_of(defined[queue.pop(0)].command):
-            if dep not in seen:
-                seen.add(dep)
-                deps.append(dep)
-                if dep in defined:
-                    queue.append(dep)
+        for tok in tokenize(defined[queue.pop(0)].command):
+            if tok.kind != "ph":
+                continue
+            quoted.setdefault(tok.val, []).append(bool(tok.ctx))
+            if tok.val not in seen:
+                seen.add(tok.val)
+                deps.append(tok.val)
+                if tok.val in defined:
+                    queue.append(tok.val)
     taken: set[str] = set()
     arg_of = {name: unique(slug(name), taken) for name in [*body_names, *deps]}
-
-    quoted: dict[str, list[bool]] = {}
 
     def on_ph(name: str, ctx: str, is_standalone: bool):
         quoted.setdefault(name, []).append(bool(ctx))
