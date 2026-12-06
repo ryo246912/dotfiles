@@ -11,7 +11,7 @@
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
   },
   "constraints": {
-    "apm": "0.39.3"
+    "apm": "0.39.4"
   },
   "apm": {
     "lockFileMaintenance": {
