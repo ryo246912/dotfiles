@@ -1074,7 +1074,7 @@ curl -I "$url"                                    # UI応答を確認
 
 Google Cloud Consoleで次も確認する。
 
-- `min instances = 0`、`max instances = 2`
+- `min instances = 0`、`max instances = 1`
 - memory 512 MiB、CPU 1、request-based billing
 - runtime service accountが`agentsview-runtime`
 - secretの値がlogへ出ていない
