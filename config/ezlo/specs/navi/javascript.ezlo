@@ -1,4 +1,0 @@
-# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
-
-recipe "[JavaScript/TypeScript] JavaScript : sleep"
-  $ await new Promise(resolve => setTimeout(resolve, 1000));

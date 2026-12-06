@@ -1,6 +1,6 @@
 ```sh
 % SQL(MySQL)
-; ezlo:literal
+; ezlo:skip
 
 # show databases
 SHOW DATABASES;

@@ -7,7 +7,7 @@ type work3_alembic__service
   show line
 
 type work3_alembic__revision(service = arg.service)
-  $ zsh -f -c '( docker compose run --rm -T ${service} alembic history ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed -E '\''s/^([^, ]+(, [^, ]+)*) -> ([^ ,]+).*/\3/'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  $ zsh -f -c '( docker compose run --rm -T ${=service} alembic history ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed -E '\''s/^([^, ]+(, [^, ]+)*) -> ([^ ,]+).*/\3/'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
   cols value line
   insert value
   show line

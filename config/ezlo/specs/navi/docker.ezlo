@@ -25,7 +25,7 @@ type docker_compose__project
   show line
 
 type docker_compose__service(project = arg.project)
-  $ zsh -f -c '( docker compose -p ${project} ps --all --format json   | jq -r '\'' ["Name","Service","State","Command"], (if type == "array" then .[] else . end | [.Name,.Service,.State,.Command]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( docker compose -p ${=project} ps --all --format json   | jq -r '\'' ["Name","Service","State","Command"], (if type == "array" then .[] else . end | [.Name,.Service,.State,.Command]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line

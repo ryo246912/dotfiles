@@ -5,9 +5,8 @@
 
 usage: navi-to-ezlo.py <navi cheats dir> <output dir>
 
-cheat の `; ezlo:skip` と `; ezlo:literal` は navi が読み飛ばす行で、次の `%` タグまでの snippet の扱いを変える。
-skip は ezlo に出さない（psql のプロンプトで打つ `\\l+` など、シェルで実行できないもの）。
-literal は placeholder を持つ snippet だけ出さない（SQL や JavaScript の中身は ezlo のシェル向けの引用を通せない）。
+cheat の `; ezlo:skip` は navi が読み飛ばす行で、次の `%` タグまでの snippet を ezlo に出さない。
+psql のプロンプトで打つ `\\l+`、SQL、JavaScript など、zsh で実行できないものに使う。
 """
 
 import itertools
@@ -57,7 +56,7 @@ class Snippet:
 class Tok:
     kind: str  # ch / ph / qo / qc / nl / cont
     val: str
-    ctx: str  # 直近で開いている引用符（"'" か '"'）。無ければ ""
+    ctx: str  # 直近で開いている引用符（"'"、'"'、"$'"）。無ければ ""
     raw: str = ""
 
 
@@ -102,8 +101,8 @@ def parse_cheat(text: str, variables: dict[str, dict[str, Variable]]) -> list[Sn
             mode = ""
         elif line.startswith((";", "@")):
             marker = line[1:].strip()
-            if marker in ("ezlo:skip", "ezlo:literal"):
-                mode = marker.removeprefix("ezlo:")
+            if marker == "ezlo:skip":
+                mode = "skip"
         elif line.startswith("#"):
             current = Snippet(tags, line[1:].strip(), mode)
             snippets.append(current)
@@ -159,12 +158,18 @@ def tokenize(text: str) -> list[Tok]:
         ctx = quote()
         if top == "$'":
             if c == "\\" and i + 1 < n:
-                toks.append(Tok("ch", text[i : i + 2], "", text[i : i + 2]))
+                toks.append(Tok("ch", text[i : i + 2], "$'", text[i : i + 2]))
                 i += 2
+                continue
+            if c == "<" and (match := PH_RE.match(text, i)):
+                toks.append(Tok("ph", match.group(1), "$'", match.group(0)))
+                i = match.end()
                 continue
             if c == "'":
                 stack.pop()
-            toks.append(Tok("ch", c, "", c))
+                toks.append(Tok("qc", "$'", "$'", c))
+            else:
+                toks.append(Tok("ch", c, "$'", c))
             i += 1
             continue
         if c == "\n":
@@ -204,7 +209,7 @@ def tokenize(text: str) -> list[Tok]:
         else:
             if text.startswith("$'", i):
                 stack.append("$'")
-                toks.append(Tok("ch", "$'", "", "$'"))
+                toks.append(Tok("qo", "$'", "", "$'"))
                 i += 2
                 continue
             if text.startswith("$(", i):
@@ -291,7 +296,7 @@ def substitute(toks: list[Tok], on_ph) -> str:
                 if fresh == len(out) - 1:
                     out.pop()
                 else:
-                    out.append(tok.ctx)
+                    out.append("'" if tok.ctx == "$'" else tok.ctx)
                 out.append(repl)
                 nxt = toks[idx + 1] if idx + 1 < len(toks) else None
                 if nxt and nxt.kind == "qc" and nxt.val == tok.ctx:
@@ -380,7 +385,7 @@ class Types:
             "\n".join(
                 [
                     f"type {type_name}{signature}",
-                    f"  $ {generator(var, params, variables)}",
+                    f"  $ {generator(var, params, variables, name.startswith('_'))}",
                     "  cols value line",
                     "  insert value",
                     "  show line",
@@ -391,30 +396,38 @@ class Types:
 
 
 def generator(
-    var: Variable, params: dict[str, str], variables: dict[str, Variable]
+    var: Variable,
+    params: dict[str, str],
+    variables: dict[str, Variable],
+    fragment: bool,
 ) -> str:
     """navi の変数の定義を、行ごとに「値<TAB>表示」を出す ezlo の type の $ 行にする。"""
     opts = var.opts
 
     def on_ph(name: str, ctx: str, _standalone: bool):
-        # 断片の変数は ` --stat` のように語の前に空白を持つため、zsh の語分割で展開する
-        ref = (
-            "${=%s}" % params[name] if name.startswith("_") else "${%s}" % params[name]
-        )
-        return (f'"{ref}"', True) if ctx == "'" else (ref, False)
+        # navi は値をそのまま文字列に差し込むため、引用符の外では語に分かれる。zsh は変数を
+        # 展開しても語に分けないので、`${=x}` で同じにする
+        if ctx == '"':
+            return f"${{{params[name]}}}", False
+        if ctx:
+            return f'"${{{params[name]}}}"', True
+        return f"${{={params[name]}}}", False
 
     command = substitute(tokenize(var.command), on_ph)
     pipeline = [f"( {command} )"]
     if opts.headers:
         pipeline.append(f"tail -n +{opts.headers + 1}")
     # navi は選んだ行から --column の列を取り出すが、ezlo は挿入する列を生成時に決めるため、
-    # 値と元の行を別の列にする。ezlo は値が空の候補を捨てるので、navi で「何も足さない」選択肢に
-    # 使う空行は出さず、断片の変数は recipe の側で展開する
+    # 値と元の行を別の列にする。ezlo は値が空の候補を捨てるので、通常の変数は空行を出さない。
+    # 断片の変数（generator だけが使うもの）は空行が「何も足さない」選択肢なので、捨てられない
+    # 空白 1 つを値にして残す（`${=x}` は空白だけの値を語に分けると 0 語になる）
     value = f"${opts.column}" if opts.column else "$0"
-    awk = (
-        f'{{ v = {value}; d = $0; gsub(/\\t/, "  ", v); gsub(/\\t/, "  ", d);'
-        ' if (v != "") print v "\\t" d }'
+    keep = (
+        'if (v == "") { v = " "; d = "(empty)" } print v "\\t" d }'
+        if fragment
+        else 'if (v != "") print v "\\t" d }'
     )
+    awk = f'{{ v = {value}; d = $0; gsub(/\\t/, "  ", v); gsub(/\\t/, "  ", d); {keep}'
     pipeline.append(f"awk -F {quote(awk_delimiter(opts.delimiter))} {quote(awk)}")
     if opts.map:
         pipeline.append(
@@ -479,7 +492,7 @@ def render_snippet(
 
     def on_ph(name: str, ctx: str, is_standalone: bool):
         if not ctx and is_standalone and RAW_NAME_RE.search(arg_of[name]):
-            return "${(Q)${(z)${:-<%s>}}}" % arg_of[name], False
+            return f"${{(Q)${{(z)${{:-<{arg_of[name]}>}}}}}}", False
         return f"<{arg_of[name]}>", True
 
     template = substitute(toks, on_ph)
@@ -505,8 +518,6 @@ def render(snippets: list[Snippet], variables: dict[str, dict[str, Variable]]) -
     recipes: list[str] = []
     for snippet in snippets:
         text = flatten(snippet.lines)
-        if snippet.mode == "literal" and names_of(text):
-            continue
         defined = variables.get(snippet.tags, {})
         for body, extra in expand_fragments(text, defined):
             recipes.append(render_snippet(snippet, body, extra, defined, types))

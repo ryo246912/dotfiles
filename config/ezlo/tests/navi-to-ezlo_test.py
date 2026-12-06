@@ -74,6 +74,12 @@ git rm <path>
 # colliding names
 echo <foo-bar> <foo_bar>
 
+# ansi-c quote
+echo $'a<x>b'
+
+# fragment dependency
+git log <val>
+
 # regex delimiter
 echo <word>
 
@@ -89,6 +95,8 @@ $ path: printf '%s/a\n' "<dir>"
 $ foo-bar: echo 1
 $ foo_bar: echo 2
 $ word: printf 'a   b\n' --- --delimiter '\s\s+' --column 2
+$ val: printf '%s\n' <_dep> "<_dep>" '<_dep>'
+$ _dep: echo -e "\n -m --merges"
 """
 
 PUBLIC = r"""% sec
@@ -115,11 +123,14 @@ echo ok
 # dropped
 echo <q>
 
-% lit
+% sql
 
-; ezlo:literal
+; ezlo:skip
 # sql
 select <a> from t
+select 1;
+
+% plain
 
 # plain
 echo hi
@@ -267,6 +278,26 @@ def main() -> int:
     assert len(set(names)) == 2, collide
     word = run_generator(type_command(shell, "sh_demo__word"), **ENV)
     assert word == "b\ta   b\n", word
+
+    # `$'...'` の中の placeholder は、引用を閉じて開き直す
+    assert "  $ echo $'a'<x>$'b'\n" in recipe(shell, "ansi-c quote")
+    # generator の中では、引用符の外の値は navi と同じく語に分かれ、引用符の中は 1 語のまま
+    val = run_generator(
+        type_command(shell, "sh_demo__val"), **{"_dep": " -m --merges", **ENV}
+    )
+    one = " -m --merges"
+    assert val == f"-m\t-m\n--merges\t--merges\n{one}\t{one}\n{one}\t{one}\n", val
+    # 何も足さない候補は空白 1 つの値として残す
+    fragment = run_generator(type_command(shell, "sh_demo___dep"), **ENV)
+    assert fragment == f" \t(empty)\n{one}\t{one}\n", fragment
+    # 空白 1 つの値は語に分かれて 0 語になる（何も足さない選択肢）
+    words = subprocess.run(
+        ["zsh", "-f", "-c", 'x=" "; w=(${=x}); print -r -- $#w'],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert words == "0\n", words
 
     # condition の raw 展開は zsh で語に分かれる
     raw = subprocess.run(

@@ -13,19 +13,19 @@ type git__base_branch
   show line
 
 type git__base_head_diff_filename(base_branch = arg.base_branch)
-  $ zsh -f -c '( git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ $(git merge-base ${base_branch} HEAD)...HEAD   | xargs -I % echo "${base_branch};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ $(git merge-base ${=base_branch} HEAD)...HEAD   | xargs -I % echo "${base_branch};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__commit1(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${=branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__commit2(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${=branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -37,13 +37,13 @@ type git__branch
   show line
 
 type git__commit1_commit2_filename(commit1 = arg.commit1, commit2 = arg.commit2)
-  $ zsh -f -c '( echo . &&   git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ${commit1}...${commit2} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( echo . &&   git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ${=commit1}...${=commit2} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__git_filename(commit1 = arg.commit1)
-  $ zsh -f -c '( git ls-tree -r --name-only ${commit1} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git ls-tree -r --name-only ${=commit1} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -61,13 +61,13 @@ type git__contributor
   show line
 
 type git__cherry_commit(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${=branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__diff_filename(commit1 = arg.commit1)
-  $ zsh -f -c '( git diff --name-only ${commit1}   | xargs -I % echo "${commit1};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git diff --name-only ${=commit1}   | xargs -I % echo "${commit1};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -85,7 +85,7 @@ type git__remote_branch
   show line
 
 type git__dir(grep_commit = arg.grep_commit)
-  $ zsh -f -c '( git ls-tree ${grep_commit} --name-only -dr ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git ls-tree ${=grep_commit} --name-only -dr ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -97,13 +97,13 @@ type git__current_branch
   show line
 
 type git__checkout_commit(branch = arg.branch)
-  $ zsh -f -c '( git branch | awk '\''{print $NF}'\'' ;   git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git branch | awk '\''{print $NF}'\'' ;   git log ${=branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__merge_branch(author = arg.author, pr_search = arg.pr_search, state = arg.state)
-  $ zsh -f -c '( git fetch -p --tags &&   gh pr list --author "${author}" --search "${pr_search}" --state ${state} --limit 100   --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName   --jq '\''["no","title","author","state","draft","updatedAt","createdAt","branch"], (.[] | [.number , .title , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ,(.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $8; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git fetch -p --tags &&   gh pr list --author "${author}" --search "${pr_search}" --state ${=state} --limit 100   --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName   --jq '\''["no","title","author","state","draft","updatedAt","createdAt","branch"], (.[] | [.number , .title , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ,(.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $8; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -151,7 +151,7 @@ type git__delete_flag
   show line
 
 type git__pick_start_commit(pick_branch = arg.pick_branch)
-  $ zsh -f -c '( git log ${pick_branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${=pick_branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -169,13 +169,13 @@ type git__look_regex(search_word = arg.search_word, look_word = arg.look_word)
   show line
 
 type git__ls_tree_files(commit1 = arg.commit1)
-  $ zsh -f -c '( git ls-tree --name-only --full-name -r ${commit1} $(git rev-parse --show-toplevel) ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git ls-tree --name-only --full-name -r ${=commit1} $(git rev-parse --show-toplevel) ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__extension(ls_tree_files = arg.ls_tree_files)
-  $ zsh -f -c '( echo ${ls_tree_files} | sed '\''s/^.*\.\([^\.]*\)$/\1/'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( echo ${=ls_tree_files} | sed '\''s/^.*\.\([^\.]*\)$/\1/'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -211,7 +211,7 @@ type git__stash_num
   show line
 
 type git__stash_file(stash_num = arg.stash_num)
-  $ zsh -f -c '( echo . &&   git stash show --name-only -u ${stash_num} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( echo . &&   git stash show --name-only -u ${=stash_num} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line

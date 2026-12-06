@@ -13,13 +13,13 @@ type gh__pr_nos(pr_search = arg.pr_search)
   show line
 
 type gh__commits_filter_by_file(__m___merges___first_parent = arg.__m___merges___first_parent, file_option = arg.file_option, ls_files = arg.ls_files)
-  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${file_option}${ls_files} ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${=file_option}${=ls_files} ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type gh____m___merges___first_parent
-  $ zsh -f -c '( echo -e "\n -m --merges --first-parent" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "\n -m --merges --first-parent" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") { v = " "; d = "(empty)" } print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -37,7 +37,7 @@ type gh__ls_files
   show line
 
 type gh__commits_filter_by_word(__m___merges___first_parent = arg.__m___merges___first_parent, search_option = arg.search_option, regex = arg.regex)
-  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${search_option} "${regex}" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${=search_option} "${regex}" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -67,7 +67,7 @@ type gh__issue_body
   show line
 
 type gh__repository(repo_name = arg.repo_name)
-  $ zsh -f -c '( gh search repos --sort stars --match name ${repo_name}   --json fullName,stargazersCount,pushedAt,description   --jq '\''    ["repo","stars","pushedAt","description"]     , ( .[] |     [.fullName     ,.stargazersCount     ,(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))     ,.description[0:50]     ]) | @tsv   '\''  | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( gh search repos --sort stars --match name ${=repo_name}   --json fullName,stargazersCount,pushedAt,description   --jq '\''    ["repo","stars","pushedAt","description"]     , ( .[] |     [.fullName     ,.stargazersCount     ,(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))     ,.description[0:50]     ]) | @tsv   '\''  | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -85,13 +85,13 @@ type gh__issue_nos(repository = arg.repository, issue_search = arg.issue_search)
   show line
 
 type gh__project_no(owner = arg.owner)
-  $ zsh -f -c '( gh project list --owner ${owner}   | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( gh project list --owner ${=owner}   | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type gh__repo_url(word = arg.word, _query = arg._query)
-  $ zsh -f -c '( gh search repos "${word}${=_query}" --sort stars --limit 100   --json fullName,description,language,pushedAt,stargazersCount,url   --jq '\''["repo","language","pushedAt","star","url","description"], (.[] | [.fullName,(if .language != "" then .language else "-" end),(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")),.stargazersCount,.url,.description]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $5; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( gh search repos "${word}${_query}" --sort stars --limit 100   --json fullName,description,language,pushedAt,stargazersCount,url   --jq '\''["repo","language","pushedAt","star","url","description"], (.[] | [.fullName,(if .language != "" then .language else "-" end),(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")),.stargazersCount,.url,.description]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $5; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
