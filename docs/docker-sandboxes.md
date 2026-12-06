@@ -1502,12 +1502,13 @@ crit の割り当てが反映されるまで短時間再試行し、取得でき
 
 ### postStartCommand（`post-start.sh`）
 
-| devcontainer でやっていたこと    | sandbox                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| `mise trust`                     | ✅ 不要。`MISE_TRUSTED_CONFIG_PATHS=/mise:<workspace>` で代替                  |
-| `mac-host` への SSH config 生成  | ✅ `sandbox-post-create.sh` で生成                                             |
-| crit の host port 取得・記録     | ✅ 公開後に `sbx ports` を再確認し、数字の port を `SBX_CRIT_HOST_PORT` で渡す |
-| crit の host port をホストへ通知 | ⚠️ 記録はするが mac-host への通知は省略（`sbx ports` で確認できるため）        |
+| devcontainer でやっていたこと    | sandbox                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| `mise trust`                     | ✅ 不要。`MISE_TRUSTED_CONFIG_PATHS=/mise:<workspace>` で代替                   |
+| （trust 外の設定）               | ✅ `MISE_SHIMS_UNTRUSTED_CONFIG=skip` で、shim はその設定を読まずに警告して動く |
+| `mac-host` への SSH config 生成  | ✅ `sandbox-post-create.sh` で生成                                              |
+| crit の host port 取得・記録     | ✅ 公開後に `sbx ports` を再確認し、数字の port を `SBX_CRIT_HOST_PORT` で渡す  |
+| crit の host port をホストへ通知 | ⚠️ 記録はするが mac-host への通知は省略（`sbx ports` で確認できるため）         |
 
 ### コンテナ内でできていたこと
 

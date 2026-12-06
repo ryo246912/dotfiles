@@ -165,6 +165,9 @@ COPY claude/mcp-policy.sandbox.json /etc/claude-code/managed-settings.d/50-mcp.j
 # mise の trust は実行ユーザーごとに記録されるため、root で trust しても agent では効かない。
 # 代わりに trusted path を env で宣言する（sbx-agent は workspace を足した値を --env で渡す）。
 ENV MISE_TRUSTED_CONFIG_PATHS=/mise
+# workspace の外に clone したリポジトリなど、未 trust の設定がある場所で agent が shim 経由でツールを
+# 起動しても失敗させない。その設定は読まずに警告だけ出して続ける（mise 2026.12.2 以降）。
+ENV MISE_SHIMS_UNTRUSTED_CONFIG=skip
 
 USER agent
 WORKDIR ${AGENT_HOME}/workspace
