@@ -1,7 +1,7 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 type go__module_path
-  $ zsh -f -c '( go list -deps -f '\''{{with .Module}}{{.Path}}{{end}}'\'' ./... | sort -u | sed '\''/^$/d'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( go list -deps -test -f '\''{{with .Module}}{{.Path}}{{end}}'\'' ./... | sort -u | sed '\''/^$/d'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line

@@ -34,7 +34,7 @@ go list -f '{{join .Deps "\n"}}' <module> | xargs go list -f '{{if not .Standard
 
 $ cmd: echo -n "ls -l\nyazi"
 $ module: go list -f '{{if eq .Name "main"}}{{.Dir}}{{end}}' ./...
-$ module_path: go list -deps -f '{{with .Module}}{{.Path}}{{end}}' ./... | sort -u | sed '/^$/d'
+$ module_path: go list -deps -test -f '{{with .Module}}{{.Path}}{{end}}' ./... | sort -u | sed '/^$/d'
 ;$
 
 ```sh
