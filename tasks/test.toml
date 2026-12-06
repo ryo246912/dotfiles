@@ -67,7 +67,6 @@ with tempfile.TemporaryDirectory(prefix="rulesync-prune-") as tmp:
 print("retired skill cleanup regression: passed")
 PY
 '''
-tools.python = "3.11"
 
 ["test:agentsview"]
 depends     = ["test:agentsview:*"]
