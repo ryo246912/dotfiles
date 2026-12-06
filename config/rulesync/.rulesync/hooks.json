@@ -41,6 +41,17 @@
           "matcher": "Bash",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
+        },
+        {
+          "matcher": "mcp__.*__wrap_up",
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "stop": [
+        {
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
         }
       ],
       "permissionRequest": [

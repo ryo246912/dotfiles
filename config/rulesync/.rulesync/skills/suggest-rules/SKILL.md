@@ -5,6 +5,9 @@ targets:
   - claudecode
   - codexcli
   - copilot
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 ---
 
 # ルール・スキル追記候補の提案
