@@ -31,7 +31,7 @@ type other__language
   show line
 
 type other__input
-  $ zsh -f -c '( echo -e "$(gopaste)\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  $ zsh -f -c '( printf '\''%s\n'\'' "$(gopaste)" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line

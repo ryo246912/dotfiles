@@ -120,7 +120,7 @@ recipe "[shell:pipe-command] grep : [-o:only matching][ex:grep -Po \"v[0-9]*\\.[
   $ grep -oP <regex>
 
 recipe "[shell:pipe-command] gron : json to flat and filter to json [-u:ungron]['del(.[] | nulls)':remove null]"
-  $ gron | grep -P <regex> | gron -u | jq 'del(.[] | nulls)'
+  $ gron | grep -E <regex> | gron -u | jq 'del(.[] | nulls)'
 
 recipe "[shell:pipe-command] head : [-n:output number]"
   $ head -n <num>
