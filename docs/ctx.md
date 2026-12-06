@@ -85,6 +85,22 @@ ctx docs search "upgrade"
 ctx docs show cli-reference
 ```
 
+## index と archive の管理
+
+常駐 daemon のファイル監視が重い環境では、監視をやめて一定間隔で更新する scheduled モードに切り替えられます（ctx 2.6.0）。既定の間隔は 10 分です。
+
+```bash
+ctx index mode scheduled --interval-minutes 30
+ctx index mode   # 現在のモードと間隔を確認
+```
+
+古い archive snapshot が溜まったときは、まず削除対象を確認してから回収します（ctx 2.6.0）。
+
+```bash
+ctx archive prune          # 削除対象のプレビュー
+ctx archive prune --apply  # 実際に回収
+```
+
 ## 注意点
 
 - ctx はローカル履歴を扱います。検索結果や `ctx show` の出力を外部へ共有する前に、パス・秘密情報・個人情報が含まれていないか確認してください。
