@@ -90,11 +90,19 @@
     "hooks": {
       "sessionStart": [
         {
+          "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
+          "timeout": 3
+        },
+        {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
         }
       ],
       "beforeSubmitPrompt": [
+        {
+          "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
+          "timeout": 3
+        },
         {
           "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
           "timeout": 30,
@@ -102,6 +110,10 @@
         }
       ],
       "stop": [
+        {
+          "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
+          "timeout": 3
+        },
         {
           "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
           "timeout": 30,
