@@ -81,14 +81,14 @@ return {
         -- would delete the session on exit, so fall back to the default behavior.
         restore_error_handler = function(err)
           local message = tostring(err)
+          if auto_session_lib.only_blank_buffers_left() then
+            vim.notify("セッションを復元できませんでした。自動保存を無効にします: " .. message, vim.log.levels.ERROR)
+            return false
+          end
           for _, benign in ipairs({ "E490: No fold found", "E16: Invalid range", "Vim(help):E661" }) do
             if message:find(benign, 1, true) then
               return true
             end
-          end
-          if auto_session_lib.only_blank_buffers_left() then
-            vim.notify("セッションを復元できませんでした。自動保存を無効にします: " .. message, vim.log.levels.ERROR)
-            return false
           end
           vim.notify(
             "セッションの一部を復元できませんでした。復元できた状態で保存を続行します: " .. message,
