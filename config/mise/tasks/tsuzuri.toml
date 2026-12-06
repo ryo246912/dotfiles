@@ -27,7 +27,8 @@ if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! "$commit" =~ ^[0-9a-f]{40}$
 fi
 
 app_dir="${XDG_DATA_HOME:-$HOME/.local/share}/tsuzuri/$version"
-if [ ! -f "$app_dir/app/server.py" ]; then
+cached_commit=$(git -C "$app_dir" rev-parse HEAD 2>/dev/null || true)
+if [ ! -f "$app_dir/app/server.py" ] || [ "$cached_commit" != "$commit" ]; then
   mkdir -p "$(dirname "$app_dir")"
   # 中断した clone が app_dir に残ると再取得されないため、一時ディレクトリで取得し終えてから置き換える。
   temporary_dir=$(mktemp -d "$app_dir.XXXXXX")
