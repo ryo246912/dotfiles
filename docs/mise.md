@@ -119,9 +119,31 @@ initial_key_repeat = 15
 "NSGlobalDomain" = { "com.apple.swipescrolldirection" = false }
 ```
 
+`defaults -currentHost` 相当のホスト固有設定は、
+`[[bootstrap.macos.defaults_entries]]` に `host = "current"` を指定する。
+メニューバーの余白は `config/mise/config.toml`（配置先:
+`~/.config/mise/config.toml`）で次のように管理している。
+
+```toml
+[[bootstrap.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+host = "current"
+key = "NSStatusItemSelectionPadding"
+value = 6
+
+[[bootstrap.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+host = "current"
+key = "NSStatusItemSpacing"
+value = 10
+```
+
+これらも `mise bootstrap macos defaults apply` で適用する。
+`bootstrap:mac-defaults` タスクはログイン項目を設定し、メニューバーの余白は変更しない。
+反映されない場合はログアウトして再ログインする。
+
 **制約**（このリポジトリで実際に踏んだもの）:
 
-- `defaults -currentHost` 相当（ホスト固有の設定。メニューバーのアイコン間隔など）は非対応。
 - 値は bool/int/float/string のみ。array/dict（キーボードショートカットの割り当てなど）は非対応。
 - macOS の「ログイン項目」に相当する設定はない。`[bootstrap.macos.launchd.agents]` は
   実行ファイル起動用の LaunchAgent 定義で、`.app` バンドルを「ログイン項目」として登録する
@@ -380,8 +402,8 @@ Homebrew API メタデータ（`api/formula/<name>.json` / `api/cask/<token>.jso
 
 ただし mise 2026.10 時点では、API メタデータが無くても `[bootstrap.brew.taps]` に tap を
 宣言しておけば tap 内の `Formula/*.rb`・`Casks/*.rb` を直接読んで導入できるケースがある。
-`borders`（`felixkratz/formulae`）と `thock`（`kamillobinski/thock`。formula から cask に移行済み）は
-どちらも API メタデータ（`api/...json`）が 404 だが、`mise bootstrap packages apply` で
+`thock`（`kamillobinski/thock`。formula から cask に移行済み）は
+API メタデータ（`api/...json`）が 404 だが、`mise bootstrap packages apply` で
 新規導入できることを実機で確認したため `[bootstrap.packages]` に置いている。
 `opencode-bar`（`opgginc/tap`）も `api/cask/opencode-bar.json` は 404 だが、こちらは
 tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-bar.json` の取得失敗で
@@ -548,7 +570,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
   mise のネイティブな `mise.<ENV>.toml` オーバーレイ機構（`MISE_ENV` に応じて自動マージ
   される、`config.mac.toml`/`config.linux.toml` と同じ仕組み）で `mise.mac.toml`/
   `mise.linux.toml` に振り分けている。現在は mise 自体の tool/config pin
-  （`config-mac/mise`）、hammerspoon・vicinae（`config-mac/`）、autohotkey
+  （`config-mac/mise`）、vicinae（`config-mac/`）、autohotkey
   （`config-linux/`）と、`~/.config` 共通 symlink-each の OS 別 exclude（旧 `.chezmoiignore` の
   darwin/else 分岐相当）がこの振り分けの対象。
 - **Go template → Tera の書き換え**: 実際にやってみると `{{ if eq .chezmoi.os "darwin" }}`
@@ -604,12 +626,18 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     `mise bootstrap dotfiles save`、history-watch、full bootstrap、
     素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
     `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
-  - `post-merge`/`post-checkout` は `dotfiles-apply` の後に `mise-install` job で
-    `GITHUB_TOKEN=$(gh auth token) mise install --jobs=2` も実行する（`AI_AGENT` 設定時は skip）。
-    環境変数の `GITHUB_TOKEN` があればそれを優先し、どちらも無ければ warning を出して token なしで実行する。
-    また、mise に組み込まれた aube（npm backend）は aube CLI と違い開けるファイル数の上限（`RLIMIT_NOFILE`）を
-    引き上げないため、macOS の既定値 256 のままだと `Too many open files (os error 24)` で失敗する。job 内で
-    `ulimit -n 10240` に引き上げてから実行する（手動で `mise install` する場合も同じく引き上げが必要）。
+  - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
+    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
+    global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
+    （`mise run bootstrap:tools:install` でも単体で実行できる）。`post-merge` の `dotfiles-apply` job は
+    この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
+    導入済みなら数秒で終わる。以前 post-merge の install を止めたときに遅かったのは、global の
+    lockfile が無くて毎回 version を network 越しに解決していたためと考えられる（今は hook が lockfile を用意する）。
+    `post-checkout` は branch 切り替えや worktree 作成のたびに install しないよう、
+    `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを止める。
+    mise に組み込まれた aube（npm backend）は aube CLI と違い開けるファイル数の上限（`RLIMIT_NOFILE`）を
+    引き上げないため、macOS の既定値 256 のままだと `Too many open files (os error 24)` で失敗する。スクリプト内で
+    `ulimit -Sn 10240`（soft limit だけ）に引き上げてから実行する（手動で `mise install` する場合も同じく引き上げが必要）。
   - **ハマりどころ**: `apm:sync`/`rulesync:sync` は
     `config/mise/tasks/dev.toml`（deploy先: `~/.config/mise/tasks/dev.toml`、
     global scope）で定義したタスクだが、`post-tools` hook はこのリポジトリの
@@ -643,6 +671,34 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 `mise bootstrap dotfiles`（`[dotfiles]`）の実践的な使い方。以下は実際に mise 2026.9.2
 バイナリで動作確認済み。旧 `mise dotfiles`（サブコマンドなし版）は deprecated
 （2028.2.0 で削除予定）なので、必ず `mise bootstrap dotfiles` を使うこと。
+
+## mise 自体の必要版（`min_version`）
+
+`mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
+
+```toml
+min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+```
+
+| 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
+| ----------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `soft` 以上             | 何も出さない                                             | 何もしない                                                                                                           |
+| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
+| `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
+
+- `soft` は推奨版。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
+  が新しく入れる mise もこの版になる。
+- `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
+  mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
+  上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
+  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
+    `unsupported lockfile version 3` で lockfile を読めない）。
+  - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
+    独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
+    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
+- Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
+  `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
+  広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
 
 ## 設定の書き方
 
@@ -681,8 +737,8 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 **source ディレクトリに物理的に存在するファイルは何であれ、TOML に書いていなくても
 全部配置される**。一部だけ除外したい場合は、ディレクトリを walk する
 `copy`/`symlink-each` エントリの `exclude`（glob の配列）を使う（chezmoi の
-`.chezmoiignore` 相当。`~/.config` の symlink-each エントリで使用中。`min_version` の
-2026.9.2 で同じ仕様の `exclude` があることを mise の該当タグの docs で確認済み）。`/` を含まない
+`.chezmoiignore` 相当。`~/.config` の symlink-each エントリで使用中。`mise.toml` の
+`min_version.hard`（2026.9.16）より古い 2026.9.2 でも同じ仕様の `exclude` があることを mise の該当タグの docs で確認済み）。`/` を含まない
 パターンは任意のパス要素に、含むパターンは source root 基準でマッチする。先頭 `/` で
 root に固定する書き方は mise 2026.9.15 以降でしか効かないため使わない。
 
@@ -713,7 +769,7 @@ root に固定する書き方は mise 2026.9.15 以降でしか効かないた�
   ディレクトリ単位でまとめて宣言してよい。今後そのディレクトリにファイルを追加しても
   `[dotfiles]` 側の追記が不要になる。
   本リポジトリでは mise 自体の tool/config pin（`config-mac/mise`）と
-  hammerspoon・vicinae を `mise.mac.toml`、autohotkey を `mise.linux.toml` で宣言している。
+  vicinae を `mise.mac.toml`、autohotkey を `mise.linux.toml` で宣言している。
   （一時期は track mode の `~/.config` へ pre-dotfiles hook で「無いものだけ」seed する
   運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
   各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
@@ -1020,13 +1076,26 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
   `mise WARN Failed to resolve tool version list for ...: not in the lockfile`
   という警告が出る。taskが使わないtool（apm:sync/rulesync:syncなら、global
   configにある他の100件超）の警告は無視してよいが、**taskが実際に使うtool
-  （この場合は apm/rulesync 自体）の警告は無視しないこと**。lockfileが無くても
-  taskの実行自体は失敗しない（実機確認済み: 唯一のtool entryがlockfileに無い
-  状態でも対象taskは実行された）が、PATH上に既に解決済みのversionが無い場合は
-  そのtool無しでtaskが走ることになる（例えばapm自体が入っていなければ
-  `apm: command not found` で落ちる）。pinned versionを上げた直後など、
-  apm/rulesync自身がlockfileに無い状態になったら、`MISE_LOCKED`無しで
-  一度 `mise install` してlockfileを更新してから実行すること。
+  （この場合は apm/rulesync や task 内で使う python3 など）の警告は無視しないこと**。
+  lockfileに無いtoolはshimから解決できず、
+  `mise ERROR No version is set for shim: apm` のように task が失敗する
+  （mise は installs 配下のパスを PATH から除くので、PATH を足しても回避できない）。
+  `mise install` は既存の lockfile を更新するだけで作らないため、hook は install の前に
+  空の `~/.config/mise/mise.lock` を置き、install で base の `config.toml` の tool を lock させる
+  （初回は数分かかるが、2回目以降は既存の entry を使う）。`MISE_ENV` の overlay（`config.mac.toml` など）の
+  tool は `mise.<env>.lock` に振り分けられ、このファイルが無いので lock されない。hook の同期に使う
+  apm・rulesync・python3 は base にあるので、overlay を lock しなくても同期は通る。
+  rulesync のように repo の `mise.toml` と global の両方が宣言する tool は、repo 直下の `mise install` だと
+  project 側として入り、global の lockfile に entry が入らない。しかも先に入った後は
+  `mise --cd "$HOME" install` が "already installed" で lock を書かないので、hook は global scope の install を
+  repo 直下の install より先に行う。以前に repo 直下で入って entry が欠けたままの環境は install の順序では
+  直らないので、hook は install の後に同期で使う apm・rulesync・python だけを `mise --cd "$HOME" lock --global <tool>`
+  で lock する（entry があれば 1 秒未満、欠けていても数秒で終わる）。hook 外で `apm:sync` / `rulesync:sync` を
+  `MISE_LOCKED=1` 付きで直接実行して失敗したとき（Renovate で上げた直後など）は、`MISE_LOCKED` 無しで一度
+  `mise --cd "$HOME" install` して global の lockfile を更新してから実行すること（lockfile 自体が無ければ先に空の
+  `~/.config/mise/mise.lock` を置く）。既に repo 直下で入れてしまい entry が入らない場合は
+  `mise --cd "$HOME" lock --global <tool>` で lock する（引数なしの `--global` は全 tool を解決して数十秒かかり、
+  `mise.<env>.lock` も作る）。
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。
