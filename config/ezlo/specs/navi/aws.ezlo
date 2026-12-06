@@ -1,19 +1,19 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 type aws__profile
-  $ zsh -f -c '( aws configure list-profiles ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( aws configure list-profiles ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type aws__organization_id
-  $ zsh -f -c '( echo -n '\''Organization.Id\nOrganization.MasterAccountId'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -n '\''Organization.Id\nOrganization.MasterAccountId'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type aws__option
-  $ zsh -f -c '( echo -n '\''--filter\n--query\n--output'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -n '\''--filter\n--query\n--output'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -75,7 +75,7 @@ recipe "[aws] organization : display organization account"
   $ aws organizations describe-organization
 
 recipe "[aws] organization : display organization id [Organization.Id = o-xxx][Organization.MasterAccountId = YYYYYYYYYYYY(12)]"
-  $ aws organizations describe-organization --query '<organization_id>' --output text
+  $ aws organizations describe-organization --query <organization_id> --output text
   arg <organization_id> aws__organization_id
 
 recipe "[aws] log : display log groups"

@@ -77,7 +77,7 @@ grep -vPr '<regex>' ./**/*
 grep -oP '<regex>'
 
 # gron : json to flat and filter to json [-u:ungron]['del(.[] | nulls)':remove null]
-gron | grep -p '<regex>' | gron -u | jq 'del(.[] | nulls)'
+gron | grep -P '<regex>' | gron -u | jq 'del(.[] | nulls)'
 
 # head : [-n:output number]
 head -n <num>

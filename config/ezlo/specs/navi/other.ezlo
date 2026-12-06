@@ -1,61 +1,55 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 type other__event
-  $ zsh -f -c '( echo -e "push\npull_request\nissues" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type other____dry_run_
-  $ zsh -f -c '( echo -e " \n -n " ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "push\npull_request\nissues" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__workflow
-  $ zsh -f -c '( find .github/workflows ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( find .github/workflows ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__scope
-  $ zsh -f -c '( echo -e "user\nproject\nlocal" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "user\nproject\nlocal" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__merge_base
-  $ zsh -f -c '( gh pr list --search "$(git rev-parse --short HEAD)" --limit 1 --json baseRefName --jq '\''.[] | .baseRefName'\'' &&   echo master ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( gh pr list --search "$(git rev-parse --short HEAD)" --limit 1 --json baseRefName --jq '\''.[] | .baseRefName'\'' &&   echo master ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__language
-  $ zsh -f -c '( echo -e "ja\nen" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "ja\nen" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__input
-  $ zsh -f -c '( echo -e '\''$(gopaste)\n'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "$(gopaste)\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__markdown_file
-  $ zsh -f -c '( find . -type f -name "*.md" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( find . -type f -name "*.md" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__version
-  $ zsh -f -c '( echo -e "\nv2." ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "\nv2." ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type other__location_or_help
-  $ zsh -f -c '( echo -e "\n:help" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "\n:help" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -68,8 +62,12 @@ recipe "[other] act : list workflows for a specific event [-l:list]"
   arg <event> other__event
 
 recipe "[other] act : run workflows for a specific event[-n:dry-run]"
-  $ act<__dry_run_><event> -W <workflow>
-  arg <__dry_run_> other____dry_run_
+  $ act <event> -W <workflow>
+  arg <event> other__event
+  arg <workflow> other__workflow
+
+recipe "[other] act : run workflows for a specific event[-n:dry-run] (-n)"
+  $ act -n <event> -W <workflow>
   arg <event> other__event
   arg <workflow> other__workflow
 
@@ -77,7 +75,7 @@ recipe "[other] chrome : open with remote-debugging-port and user-data-dir"
   $ chrome --remote-debugging-port=9222 --user-data-dir=$HOME/chrome-profiles/profile1 > /dev/null 2>&1 &
 
 recipe "[other] claude : mcp add"
-  $ claude mcp add <name> -s <scope> -- <command>
+  $ claude mcp add <name> -s <scope> -- ${(Q)${(z)${:-<command>}}}
   arg <scope> other__scope
 
 recipe "[other] claude : display mcp servers(user scope)"
@@ -91,10 +89,10 @@ recipe "[other] cspell : lint base-branch...HEAD [--root:root directory, default
   arg <merge_base> other__merge_base
 
 recipe "[other] cspell : search(show) dictionary [The word is found in a dictionary if * appears ex:sql *php]"
-  $ cspell trace "<word>"
+  $ cspell trace <word>
 
 recipe "[other] deepl : transrate [-s: stdin]"
-  $ deepl -s --to '<language>' <<< "<input>"
+  $ deepl -s --to <language> <<< <input>
   arg <language> other__language
   arg <input> other__input
 
@@ -113,7 +111,7 @@ recipe "[other] grip : preview a Markdown file in the browser [-b:open in browse
   arg <markdown_file> other__markdown_file
 
 recipe "[other] inkscape : convert from svg file to png file"
-  $ inkscape --export-filename="<output_file>.png" --export-width=<width> --export-height=<width> <input_file>
+  $ inkscape --export-filename=<output_file>".png" --export-width=<width> --export-height=<width> <input_file>
 
 recipe "[other] Rust: install latest stable version"
   $ rustup install stable
@@ -161,7 +159,7 @@ recipe "[other] vscode : display installed extensions"
   $ code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vscode/extensions.sh
 
 recipe "[other] weather [version: v1=default output,v2=rich output] [location_or_help: ex)Tokyo]"
-  $ curl -s "<version>wttr.in/<location_or_help>"
+  $ curl -s <version>"wttr.in/"<location_or_help>
   arg <version> other__version
   arg <location_or_help> other__location_or_help
 

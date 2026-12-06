@@ -5,7 +5,7 @@
 go mod init github.com/<name>/<project>
 
 # go mod why
-go mod why -m <module>
+go mod why -m <module_path>
 
 # go env
 go env
@@ -34,6 +34,7 @@ go list -f '{{join .Deps "\n"}}' <module> | xargs go list -f '{{if not .Standard
 
 $ cmd: echo -n "ls -l\nyazi"
 $ module: go list -f '{{if eq .Name "main"}}{{.Dir}}{{end}}' ./...
+$ module_path: go list -m -f '{{.Path}}' all
 ;$
 
 ```sh

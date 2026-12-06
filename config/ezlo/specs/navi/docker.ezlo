@@ -1,49 +1,43 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 type docker__container
-  $ zsh -f -c '( docker container ls -a   --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}\t{{.RunningFor}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( docker container ls -a   --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}\t{{.RunningFor}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type docker__image_id
-  $ zsh -f -c '( docker image ls -a   --format "table {{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.CreatedSince}}\t{{.Size}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( docker image ls -a   --format "table {{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.CreatedSince}}\t{{.Size}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type docker__network
-  $ zsh -f -c '( docker network ls   --format "table {{.ID}}\t{{.Name}}\t{{.Driver}}\t{{.CreatedAt}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( docker network ls   --format "table {{.ID}}\t{{.Name}}\t{{.Driver}}\t{{.CreatedAt}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type docker_compose__project
-  $ zsh -f -c '( docker compose ls --all ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( docker compose ls --all ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type docker_compose__service(project = arg.project)
-  $ zsh -f -c '( docker compose -p ${project} ps --all --format json   | jq -r '\'' ["Name","Service","State","Command"], (if type == "array" then .[] else . end | [.Name,.Service,.State,.Command]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( docker compose -p ${project} ps --all --format json   | jq -r '\'' ["Name","Service","State","Command"], (if type == "array" then .[] else . end | [.Name,.Service,.State,.Command]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
-type docker_tool_dive___image
-  $ zsh -f -c '( docker image ls -a   --format "table {{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.CreatedSince}}\t{{.Size}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type docker_tool_dive__image
+  $ zsh -f -c '( docker image ls -a   --format "table {{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.CreatedSince}}\t{{.Size}}" ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
-type docker_tool_dive___dockerfile
-  $ zsh -f -c '( find . -type f -name '\''*Dockerfile'\'' -not -name '\''.*'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type docker_tool_dive______target_target_
-  $ zsh -f -c '( echo -e "\n --target_target " ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type docker_tool_dive__dockerfile
+  $ zsh -f -c '( find . -type f -name '\''*Dockerfile'\'' -not -name '\''.*'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -114,19 +108,19 @@ recipe "[docker] run (create temporary container & execute) [ex:docker run --rm 
   arg <image_id> docker__image_id
 
 recipe "[docker] run (create temporary container & execute a command) [-d:run background][-i:wait stdin][-t:tty][-p:port][-e:env][--privileged:sudo][ex:docker run -it --rm mysql:tag --verbose --help]"
-  $ docker container run -it --rm <image_id> <command>
+  $ docker container run -it --rm <image_id> ${(Q)${(z)${:-<command>}}}
   arg <image_id> docker__image_id
 
 recipe "[docker] run (create remain container & execute a command) [-d:run background][-i:wait stdin][-t:tty][-p:port][-v:volume][-w:exec command in WD][-e:env][--privileged:sudo][ex:docker run -it -d -p 80:8080 -v ~/xxx:/var/xxx -w /app -e var=xxx ubuntu:22.04 bash]"
-  $ docker container run -it -d --name <container_name> <image_id> <command>
+  $ docker container run -it -d --name <container_name> <image_id> ${(Q)${(z)${:-<command>}}}
   arg <image_id> docker__image_id
 
 recipe "[docker] exec in existed container [-d:run background][-i:wait stdin][-t:tty][ex:docker run -it -d ubuntu:22.04 bash]"
-  $ docker container exec -it <container> <command>
+  $ docker container exec -it <container> ${(Q)${(z)${:-<command>}}}
   arg <container> docker__container
 
 recipe "[docker] volume mount and exec"
-  $ docker run --rm -v <volume_name>:/from alpine sh -c "<command>"
+  $ docker run --rm -v <volume_name>:/from alpine sh -c <command>
 
 recipe "[docker] volume mount (copy)"
   $ docker run --rm -v <volume_name_from>:/from -v <volume_name_to>:/to alpine sh -c "cd /from && cp -av . /to"
@@ -159,12 +153,12 @@ recipe "[docker compose] down"
   arg <service> docker_compose__service
 
 recipe "[docker compose] exec (execute a command in a running container)[--project-directory:specify compose file][--env KEY=VALUE][--env-file:specify env file]"
-  $ docker compose -p <project> exec <service> <command>
+  $ docker compose -p <project> exec <service> ${(Q)${(z)${:-<command>}}}
   arg <project> docker_compose__project
   arg <service> docker_compose__service
 
 recipe "[docker compose] run (create container & execute a command)"
-  $ docker compose -p <project> run <service> <command>
+  $ docker compose -p <project> run <service> ${(Q)${(z)${:-<command>}}}
   arg <project> docker_compose__project
   arg <service> docker_compose__service
 
@@ -174,12 +168,15 @@ recipe "[docker compose] up (build image & create container & execute a command 
 
 recipe "[docker-tool(dive)] dive image"
   $ dive <image>
-  arg <image> docker_tool_dive___image
+  arg <image> docker_tool_dive__image
 
 recipe "[docker-tool(dive)] dive build [-f:file path][--target <target>:target image]"
-  $ dive build -f <dockerfile><___target_target_> .
-  arg <dockerfile> docker_tool_dive___dockerfile
-  arg <___target_target_> docker_tool_dive______target_target_
+  $ dive build -f <dockerfile> .
+  arg <dockerfile> docker_tool_dive__dockerfile
+
+recipe "[docker-tool(dive)] dive build [-f:file path][--target <target>:target image] (--target <target>)"
+  $ dive build -f <dockerfile> --target <target> .
+  arg <dockerfile> docker_tool_dive__dockerfile
 
 recipe "[docker-tool(dive)] dive workaround"
   $ export DOCKER_HOST=$(docker context inspect -f '{{ .Endpoints.docker.Host }}')

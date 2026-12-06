@@ -1,13 +1,19 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
-type go__module
-  $ zsh -f -c '( go list -f '\''{{if eq .Name "main"}}{{.Dir}}{{end}}'\'' ./... ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type go__module_path
+  $ zsh -f -c '( go list -m -f '\''{{.Path}}'\'' all ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type go__cmd
-  $ zsh -f -c '( echo -n "ls -l\nyazi" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -n "ls -l\nyazi" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type go__module
+  $ zsh -f -c '( go list -f '\''{{if eq .Name "main"}}{{.Dir}}{{end}}'\'' ./... ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
@@ -16,8 +22,8 @@ recipe "[go] go mod init"
   $ go mod init github.com/<name>/<project>
 
 recipe "[go] go mod why"
-  $ go mod why -m <module>
-  arg <module> go__module
+  $ go mod why -m <module_path>
+  arg <module_path> go__module_path
 
 recipe "[go] go env"
   $ go env
@@ -29,11 +35,11 @@ recipe "[go] test : display test log"
   $ go test -json ./... | jq -r 'select(.Action=="run" or .Action=="pass" or .Action=="fail") | [.Time, .Action, .Test] | join("\t")'
 
 recipe "[go] go install bin list"
-  $ <cmd> $(go env GOPATH)/bin
+  $ ${(Q)${(z)${:-<cmd>}}} $(go env GOPATH)/bin
   arg <cmd> go__cmd
 
 recipe "[go] go source code"
-  $ <cmd> $(go env GOROOT)
+  $ ${(Q)${(z)${:-<cmd>}}} $(go env GOROOT)
   arg <cmd> go__cmd
 
 recipe "[go] list : display go module version"
@@ -47,7 +53,7 @@ recipe "[go] list : display deps"
   arg <module> go__module
 
 recipe "[go(package)] pkgsite"
-  $ pkgsite --http "localhost:<port>"
+  $ pkgsite --http "localhost:"<port>
 
 recipe "[go(package)] cloc"
   $ gocloc $(go env GOROOT)/src/<package>

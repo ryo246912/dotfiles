@@ -1,10 +1,4 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
-recipe "[JavaScript/TypeScript] JavaScript : measure fetch time"
-  $ const startTime = Number(new Date()); const url = '<url>'; await fetch(url); console.log(Number(new Date()) - startTime);
-
 recipe "[JavaScript/TypeScript] JavaScript : sleep"
   $ await new Promise(resolve => setTimeout(resolve, 1000));
-
-recipe "[JavaScript/TypeScript] DOM : query selector [ex:document.querySelector('div[data-props]').getAttribute('data-props')]"
-  $ document.querySelector('<tag>[<attr>]').getAttribute('<attr>')

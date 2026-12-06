@@ -1,11 +1,5 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
-type linux___grep
-  $ zsh -f -c '( echo -e "\n | grep '\''Commandline'\''" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
 recipe "[linux] apt(Debian) : update package"
   $ sudo apt update
 
@@ -25,8 +19,10 @@ recipe "[linux] apt(Debian) : display install list"
   $ cat /var/log/apt/history.log | grep 'install ' | less -iRMW --use-color
 
 recipe "[linux] apt(Debian) : apt command history"
-  $ cat /var/log/apt/history.log<_grep> | less -iRMW --use-color
-  arg <_grep> linux___grep
+  $ cat /var/log/apt/history.log | less -iRMW --use-color
+
+recipe "[linux] apt(Debian) : apt command history (| grep 'Commandline')"
+  $ cat /var/log/apt/history.log | grep 'Commandline' | less -iRMW --use-color
 
 recipe "[linux] apt(Debian) : display source list"
   $ cat /etc/apt/sources.list | sed -e "/^#/d" -e "/^$/d" | less -iRMW --use-color
@@ -38,7 +34,7 @@ recipe "[linux] free : [-h:human][-c:count][-s:interval seconds]"
   $ free -h -c 12 -s 300
 
 recipe "[linux] ldd(list dynamic dependency) :"
-  $ ldd $(which <command>)
+  $ ldd $(which ${(Q)${(z)${:-<command>}}})
 
 recipe "[linux] sar : [-P:processor][ex:sar <option> <interval> <count>]"
   $ sar -P ALL 1 10

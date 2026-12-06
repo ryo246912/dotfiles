@@ -1,56 +1,56 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 type shell_pipe_command__no
-  $ zsh -f -c '( echo -e "1\n(NF-1)\nNF" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "1\n(NF-1)\nNF" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type shell_pipe_command__no2
-  $ zsh -f -c '( echo -e "1\n(NF-1)\nNF" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "1\n(NF-1)\nNF" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type shell_pipe_command__cb
-  $ zsh -f -c '( echo -e "c\nb" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "c\nb" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type shell_pipe_command__cut_list(start_no = arg.start_no, end_no = arg.end_no)
-  $ zsh -f -c '( echo -e "${start_no}\n${start_no}-${end_no}\n${start_no}-\n-${end_no}" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "${start_no}\n${start_no}-${end_no}\n${start_no}-\n-${end_no}" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type shell_pipe_command__line_output_option
-  $ zsh -f -c '( echo -e "A\nB\nC" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "A\nB\nC" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type shell_pipe_command__symbol
-  $ zsh -f -c '( echo -e "^\n$" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "^\n$" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 recipe "[shell:pipe-command] awk : print $no field"
-  $ awk '{print $<no>}'
+  $ awk '{print $'<no>'}'
   arg <no> shell_pipe_command__no
 
 recipe "[shell:pipe-command] awk : print $no multi field"
-  $ awk '{print $<no>,$<no2>}'
+  $ awk '{print $'<no>',$'<no2>'}'
   arg <no> shell_pipe_command__no
   arg <no2> shell_pipe_command__no2
 
 recipe "[shell:pipe-command] awk : print filter [ex:awk '$5 >= 1000 {print $1}'][ex:awk '/^l/ {print $1}']"
-  $ awk '<condition> {print $<no>}'
+  $ awk <condition>' {print $'<no>'}'
   arg <no> shell_pipe_command__no
 
 recipe "[shell:pipe-command] awk : [-F:separater,default=' ']"
-  $ awk -F "<separator>" '{print $<no>}'
+  $ awk -F <separator> '{print $'<no>'}'
   arg <no> shell_pipe_command__no
 
 recipe "[shell:pipe-command] basename : [-s:remove extension] [ex:basename -s .git repo-name.git]"
@@ -72,18 +72,18 @@ recipe "[shell:pipe-command] column : csv to table"
   $ column -ts,
 
 recipe "[shell:pipe-command] command : exec not user-defined command(not alias&function)[-v:display command path]"
-  $ command <command>
+  $ command ${(Q)${(z)${:-<command>}}}
 
 recipe "[shell:pipe-command] command : exec not alias command(not alias)[ex:\"ls\"]"
-  $ "<command>"
+  $ <command>
 
 recipe "[shell:pipe-command] cut : separate input by bytes [-c:char,-b:byte][cut_list:start-end,start-,-end]"
-  $ cut -<cb> <cut_list>
+  $ cut -<cb> <cut_list> # <start_no> <end_no>
   arg <cb> shell_pipe_command__cb
   arg <cut_list> shell_pipe_command__cut_list
 
 recipe "[shell:pipe-command] cut : separate input by field [-d:separater,default='\\t'][-f:cut by field:no1,no2][ex:cut -f 1,7]"
-  $ cut -d "<separater>" -f <cut_no>
+  $ cut -d <separater> -f <cut_no>
 
 recipe "[shell:pipe-command] date : [\"+\":format]"
   $ date "+%y/%m/%d %H:%M:%S"
@@ -104,23 +104,23 @@ recipe "[shell:pipe-command] lnav [-c:command]"
   $ lnav -c ':set-text-view-mode raw'
 
 recipe "[shell:pipe-command] grep : normal [-r:recursive][-i:ignore upper&lower][-n:output rows number][-e:multi condition][-E:extend regex,*/+/{n}/(X|Y)][-P:perl regex] [ex: grep -r 'navi' ./**/*dot* , grep -E '(X|Y)' apps/**/*.py]"
-  $ grep -Pinr '<regex>' ./**/*
+  $ grep -Pinr <regex> ./**/*
 
 recipe "[shell:pipe-command] grep : [-l:only filename] [ex:grep -il '' apps/**/*.py]"
-  $ grep -Plnr '<regex>' ./**/*
+  $ grep -Plnr <regex> ./**/*
 
 recipe "[shell:pipe-command] grep : [-B/A/C n:(before/after/both)output {n} lines] [ex:grep -C 1 -in '' apps/**/*.py]"
-  $ grep -<line_output_option> <n> -Pnr '<regex>' ./**/*
+  $ grep -<line_output_option> <n> -Pnr <regex> ./**/*
   arg <line_output_option> shell_pipe_command__line_output_option
 
 recipe "[shell:pipe-command] grep : [-v:output not match][ex:grep -v -e <word1> -e <word2>]"
-  $ grep -vPr '<regex>' ./**/*
+  $ grep -vPr <regex> ./**/*
 
 recipe "[shell:pipe-command] grep : [-o:only matching][ex:grep -Po \"v[0-9]*\\.[0-9]*.[0-9]*\"]"
-  $ grep -oP '<regex>'
+  $ grep -oP <regex>
 
 recipe "[shell:pipe-command] gron : json to flat and filter to json [-u:ungron]['del(.[] | nulls)':remove null]"
-  $ gron | grep -p '<regex>' | gron -u | jq 'del(.[] | nulls)'
+  $ gron | grep -P <regex> | gron -u | jq 'del(.[] | nulls)'
 
 recipe "[shell:pipe-command] head : [-n:output number]"
   $ head -n <num>
@@ -135,17 +135,17 @@ recipe "[shell:pipe-command] ov : pager [-f:follow][-H:header lines][--column-ra
   $ ov
 
 recipe "[shell:pipe-command] sed : replace [-e:multi command][ex:sed -e 1d -e '$ s/$/\\n/'][regex:.|[a-z]|[^0-9]|.*][ex:sed 's| |!|']"
-  $ sed -e 's/<regex>/<after>/g'
+  $ sed -e 's/'<regex>'/'<after>'/g'
 
 recipe "[shell:pipe-command] sed : add [-e:multi command][symbol:^=head,$=tail]"
-  $ sed -e 's/<symbol>/<after>/g'
+  $ sed -e 's/'<symbol>'/'<after>'/g'
   arg <symbol> shell_pipe_command__symbol
 
 recipe "[shell:pipe-command] sed : delete [-e:multi command][regex:^$=line,]"
-  $ sed -e 's/<regex>/<after>/g'
+  $ sed -e 's/'<regex>'/'<after>'/g'
 
 recipe "[shell:pipe-command] sed : extract word [-r:regex \\(\\) -> ()][¥1:first()][&:word] [ex:sed -r 's/.*github.com.(.*).git/\\1/']"
-  $ sed -r 's/<regex>/\1/'
+  $ sed -r 's/'<regex>'/\1/'
 
 recipe "[shell:pipe-command] sed : output selected line [-n:print only applied][ex:sed -n 10,11p]"
   $ sed -n <start>,<end>p
@@ -175,7 +175,7 @@ recipe "[shell:pipe-command] tr : replace char [ex:tr 012 abc]"
   $ tr <before> <after>
 
 recipe "[shell:pipe-command] tr : delete char [ex:tr -d '\\n']"
-  $ tr -d '<char>'
+  $ tr -d <char>
 
 recipe "[shell:pipe-command] up"
   $ up
@@ -187,7 +187,7 @@ recipe "[shell:pipe-command] wc : word count [-m:count chars][-l:count lines]"
   $ wc -lm
 
 recipe "[shell:pipe-command] xargs : output to args [-I:arg replace][ex:xargs -I % git branch -d %]"
-  $ xargs -I % <command> %
+  $ xargs -I % ${(Q)${(z)${:-<command>}}} %
 
 recipe "[shell:pipe-command] redirect : redirect std output(1>) to other [ex:command 1> stdout.txt]"
   $ 1>
@@ -199,10 +199,10 @@ recipe "[shell:pipe-command] redirect : redirect std output(1>) to null & error 
   $ > /dev/null 2>&1
 
 recipe "[shell:pipe-command] redirect : redirect std output(1>) to null & error output(2>) to pipe"
-  $ (<command> > /dev/null) 2>&1 |
+  $ (${(Q)${(z)${:-<command>}}} > /dev/null) 2>&1 |
 
 recipe "[shell:pipe-command] redirect : merge error output(2>) to std output(&1) [ex:ls > file 2>&1]"
   $ 2>&1
 
 recipe "[shell:pipe-command] redirect : here string (echo string pipe)"
-  $ <<< "<string>"
+  $ <<< <string>

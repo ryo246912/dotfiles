@@ -6,35 +6,8 @@ recipe "[SQL(MySQL)] show databases"
 recipe "[SQL(MySQL)] show tables"
   $ SHOW FULL TABLES;
 
-recipe "[SQL(MySQL)] show tables from database"
-  $ SHOW TABLES FROM <database>;
-
-recipe "[SQL(MySQL)] show tables(filter)"
-  $ SHOW TABLES LIKE '%<word>%';
-
-recipe "[SQL(MySQL)] show columns and constraint"
-  $ SHOW CREATE TABLE <table>;
-
-recipe "[SQL(MySQL)] show columns"
-  $ SHOW COLUMNS FROM <table> LIKE '%<word>%';
-
 recipe "[SQL(MySQL)] show privilege=authority"
   $ SHOW GRANTS;
-
-recipe "[SQL(MySQL)] show variables"
-  $ SHOW VARIABLES LIKE '%<word>%';
-
-recipe "[SQL(MySQL)] show variables2 [ex:SELECT @@time_zone , @@system_time_zone; SELECT @@GLOBAL.system_time_zone;]"
-  $ SELECT @@<var>;
-
-recipe "[SQL(MySQL)] set variables [ex:SET @var=0;,SET @num:=@num;,SET @@time_zone='+00:00';]"
-  $ SET @<var>=<value>;
-
-recipe "[SQL(MySQL)] grant privilege=add authority[authority:ALL,SELECT,INSERT,UPDATE][ex:GRANT SELECT ON <database>.<table> TO 'user1'@'localhost' IDENTIFIED BY 'pass']"
-  $ GRANT ALL ON *.* TO '<user>'@'<host>';
-
-recipe "[SQL(MySQL)] show columns"
-  $ DESC <table>;
 
 recipe "[SQL(MySQL)] select user"
   $ SELECT user, host FROM mysql.user;

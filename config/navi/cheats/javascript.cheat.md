@@ -1,5 +1,6 @@
 ```sh
 % JavaScript/TypeScript
+; ezlo:literal
 
 # JavaScript : measure fetch time
 const startTime = Number(new Date());

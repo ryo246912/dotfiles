@@ -7,7 +7,7 @@ recipe "[nix] exec nix-shell(experimental)"
   $ nix shell nixpkgs#<package>
 
 recipe "[nix] search package [https://search.nixos.org/packages]"
-  $ nix search nixpkgs "^<package>$"
+  $ nix search nixpkgs "^"<package>"$"
 
 recipe "[nix] apply flake.nix"
   $ nix run nix-darwin -- switch --flake .

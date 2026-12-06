@@ -1,5 +1,6 @@
 ```sh
 % sql
+; ezlo:literal
 
 # show databases
 SELECT schema_name FROM information_schema.schemata;

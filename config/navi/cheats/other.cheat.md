@@ -129,6 +129,6 @@ $ merge-base: gh pr list --search "$(git rev-parse --short HEAD)" --limit 1 --js
 
 $ markdown_file: find . -type f -name "*.md"
 $ language: echo -e "ja\nen"
-$ input: echo -e '$(gopaste)\n'
+$ input: echo -e "$(gopaste)\n"
 $ version: echo -e "\nv2."
 $ location_or_help: echo -e "\n:help"

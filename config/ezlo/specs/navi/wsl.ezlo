@@ -16,7 +16,7 @@ recipe "[WSL] wsl : import"
   $ wsl --import <new_distro> <old_distro> <old_distro>.tar
 
 recipe "[WSL] wsl : launch wsl root directory[-e <command> or -- <command>:exec command ex)wsl -d <distro> -e cat /etc/os-release,wsl -- cat /etc/os-release]"
-  $ wsl -e <command>
+  $ wsl -e ${(Q)${(z)${:-<command>}}}
 
 recipe "[WSL] wsl : delete distro"
   $ wsl --unregister <distro>

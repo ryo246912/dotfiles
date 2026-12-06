@@ -1,353 +1,528 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
-type git___stat
-  $ zsh -f -c '( echo -e "\n --stat\n --numstat\n --patch-with-stat" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
 type git__staging_filename
-  $ zsh -f -c '( echo . &&   git diff --cached --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git___no_gitconfig
-  $ zsh -f -c '( echo -e " --no-gitconfig\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git_____name_only
-  $ zsh -f -c '( echo -e "\n --name-only\n --name-status" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo . &&   git diff --cached --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__base_branch
-  $ zsh -f -c '( echo -e "$(git config branch.$(git symbolic-ref --short HEAD).base-branch | sed '\''s/^origin\///'\'')\nmaster\nmain" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "$(git config branch.$(git symbolic-ref --short HEAD).base-branch | sed '\''s/^origin\///'\'')\nmaster\nmain" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__base_head_diff_filename(base_branch = arg.base_branch)
-  $ zsh -f -c '( git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ $(git merge-base ${base_branch} HEAD)...HEAD   | xargs -I % echo "${base_branch};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ $(git merge-base ${base_branch} HEAD)...HEAD   | xargs -I % echo "${base_branch};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__commit1(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__commit2(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__commit1_commit2_filename(commit1 = arg.commit1, commit2 = arg.commit2)
-  $ zsh -f -c '( echo . &&   git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ${commit1}...${commit2} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__git_filename(commit1 = arg.commit1)
-  $ zsh -f -c '( git ls-tree -r --name-only ${commit1} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__contributor_commit(contributor = arg.contributor)
-  $ zsh -f -c '( git log --all --author="${contributor}"   --pretty=format:"%C(auto)%h; (%Cblue%cd%C(auto)) %<(15,trunc)%cN%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__cherry_commit(branch = arg.branch)
-  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__diff_filename(commit1 = arg.commit1)
-  $ zsh -f -c '( git diff --name-only ${commit1}   | xargs -I % echo "${commit1};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__all_branch
-  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)   <(git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__remote_branch
-  $ zsh -f -c '( git branch -r --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed s'\''|origin/||'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
-  cols value line
-  insert value
-  show line
-
-type git__dir(grep_commit = arg.grep_commit)
-  $ zsh -f -c '( git ls-tree ${grep_commit} --name-only -dr ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__current_branch
-  $ zsh -f -c '( git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\''   | grep "$(git rev-parse --short HEAD)"   | grep -v "$(git symbolic-ref --short HEAD)"   | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__checkout_commit(branch = arg.branch)
-  $ zsh -f -c '( git branch | awk '\''{print $NF}'\'' ;   git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__merge_branch(author = arg.author, pr_search = arg.pr_search, state = arg.state)
-  $ zsh -f -c '( git fetch -p --tags &&   gh pr list --author "${author}" --search "${pr_search}" --state ${state} --limit 100   --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName   --jq '\''["no","title","author","state","draft","updatedAt","createdAt","branch"], (.[] | [.number , .title , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ,(.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $8; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git_____ours_theirs
-  $ zsh -f -c '( echo -e " --ours\n --theirs" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__conflict_files
-  $ zsh -f -c '( echo . &&   git diff --name-only --diff-filter=U ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__ls_files
-  $ zsh -f -c '( git ls-files ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__branch
-  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git branch --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git branch --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
-type git__modified_files
-  $ zsh -f -c '( echo . &&   git ls-files -m ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type git__commit1_commit2_filename(commit1 = arg.commit1, commit2 = arg.commit2)
+  $ zsh -f -c '( echo . &&   git diff --name-only --line-prefix=$(git rev-parse --show-toplevel)/ ${commit1}...${commit2} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
-type git__tag_search
-  $ zsh -f -c '( echo -e "staging\nrelease" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type git__git_filename(commit1 = arg.commit1)
+  $ zsh -f -c '( git ls-tree -r --name-only ${commit1} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
-type git__delete_flag
-  $ zsh -f -c '( echo -e "d\nD" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__pick_start_commit(pick_branch = arg.pick_branch)
-  $ zsh -f -c '( git log ${pick_branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__look_regex(search_word = arg.search_word, look_word = arg.look_word)
-  $ zsh -f -c '( echo -e "${search_word}(?=(${look_word}))\n${search_word}(?!(${look_word}))\n(?<=(${look_word}))${search_word}\n(?<!(${look_word}))${search_word}" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git__ls_tree_files(commit1 = arg.commit1)
-  $ zsh -f -c '( git ls-tree --name-only --full-name -r ${commit1} $(git rev-parse --show-toplevel) ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git___pipe(extension = arg.extension, ls_tree_files = arg.ls_tree_files)
-  $ zsh -f -c '( echo -e " | bat -l ${extension}\n > ${ls_tree_files}" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+type git__contributor_commit(contributor = arg.contributor)
+  $ zsh -f -c '( git log --all --author="${contributor}"   --pretty=format:"%C(auto)%h; (%Cblue%cd%C(auto)) %<(15,trunc)%cN%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__contributor
-  $ zsh -f -c '( git log --format="%cn:%ce"   | sort -fu   | column -ts ":" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( git log --format="%cn:%ce"   | sort -fu   | column -ts ":" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__cherry_commit(branch = arg.branch)
+  $ zsh -f -c '( git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__diff_filename(commit1 = arg.commit1)
+  $ zsh -f -c '( git diff --name-only ${commit1}   | xargs -I % echo "${commit1};%" ) | awk -F '\'';'\'' '\''{ v = $2; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__all_branch
+  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)   <(git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__remote_branch
+  $ zsh -f -c '( git branch -r --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed s'\''|origin/||'\'' ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+type git__dir(grep_commit = arg.grep_commit)
+  $ zsh -f -c '( git ls-tree ${grep_commit} --name-only -dr ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__current_branch
+  $ zsh -f -c '( git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\''   | grep "$(git rev-parse --short HEAD)"   | grep -v "$(git symbolic-ref --short HEAD)"   | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__checkout_commit(branch = arg.branch)
+  $ zsh -f -c '( git branch | awk '\''{print $NF}'\'' ;   git log ${branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__merge_branch(author = arg.author, pr_search = arg.pr_search, state = arg.state)
+  $ zsh -f -c '( git fetch -p --tags &&   gh pr list --author "${author}" --search "${pr_search}" --state ${state} --limit 100   --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName   --jq '\''["no","title","author","state","draft","updatedAt","createdAt","branch"], (.[] | [.number , .title , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ,(.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $8; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__author
+  $ zsh -f -c '( echo -e "\n@me\n$(gh api "/repos/$(git config remote.origin.url | sed -e '\''s/.*github.com.\(.*\).*/\1/'\'' -e '\''s/\.git//'\'')/contributors?per_page=100" | jq -r '\''(.[] | .login )'\'')" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__state
+  $ zsh -f -c '( echo -e "open\nall\nclosed\nmerged" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__conflict_files
+  $ zsh -f -c '( echo . &&   git diff --name-only --diff-filter=U ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__ls_files
+  $ zsh -f -c '( git ls-files ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__modified_files
+  $ zsh -f -c '( echo . &&   git ls-files -m ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__tag_search
+  $ zsh -f -c '( echo -e "staging\nrelease" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__delete_flag
+  $ zsh -f -c '( echo -e "d\nD" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__pick_start_commit(pick_branch = arg.pick_branch)
+  $ zsh -f -c '( git log ${pick_branch}   --pretty=format:"%h; (%cd)%d %s" --date=format:"%Y/%m/%d %H:%M:%S" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__pick_branch
+  $ zsh -f -c '( cat   <(git rev-parse --abbrev-ref HEAD)   <(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)   <(git branch -a --format='\''%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)'\'' | column -ts $'\''\t'\'') ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( printf "%q" "$(cat)" ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+type git__look_regex(search_word = arg.search_word, look_word = arg.look_word)
+  $ zsh -f -c '( echo -e "${search_word}(?=(${look_word}))\n${search_word}(?!(${look_word}))\n(?<=(${look_word}))${search_word}\n(?<!(${look_word}))${search_word}" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__ls_tree_files(commit1 = arg.commit1)
+  $ zsh -f -c '( git ls-tree --name-only --full-name -r ${commit1} $(git rev-parse --show-toplevel) ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type git__extension(ls_tree_files = arg.ls_tree_files)
+  $ zsh -f -c '( echo ${ls_tree_files} | sed '\''s/^.*\.\([^\.]*\)$/\1/'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__file_option
-  $ zsh -f -c '( echo -e "-- \n-L 1,+10:\n-L :class:" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "-- \n-L 1,+10:\n-L :class:" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__search_option
-  $ zsh -f -c '( echo -e "--pickaxe-regex -S\n-G" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "--pickaxe-regex -S\n-G" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__prefix
-  $ zsh -f -c '( echo -e "wip: \nmemo: \n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "wip: \nmemo: \n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__working_filename
-  $ zsh -f -c '( echo . &&   git status --porcelain   | cut -c4-   | sed -e "s|^|$(pwd)/|g" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo . &&   git status --porcelain   | cut -c4-   | sed -e "s|^|$(pwd)/|g" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__stash_num
-  $ zsh -f -c '( git stash list ) | awk -F '\'':'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( git stash list ) | awk -F '\'':'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__stash_file(stash_num = arg.stash_num)
-  $ zsh -f -c '( echo . &&   git stash show --name-only -u ${stash_num} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git___shallow_option
-  $ zsh -f -c '( echo -e "\n --depth 1\n --filter=blob:none\n --filter=tree:0" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo . &&   git stash show --name-only -u ${stash_num} ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__repo_url
-  $ zsh -f -c '( echo -e "\ngit@github.com:\nhttps://github.com/" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( echo -e "\ngit@github.com:\nhttps://github.com/" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 type git__own_repo
-  $ zsh -f -c '( gh repo list --limit 100   --json nameWithOwner,visibility,pushedAt,description   --jq '\''    ["repo","visibility","pushedAt","description"]     , ( .[] |     [.nameWithOwner     ,.visibility     ,(if .pushedAt then (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) else "-" end)     ,.description[0:50]     ]) | @tsv   '\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
-  cols value line
-  insert value
-  show line
-
-type git_____option
-  $ zsh -f -c '( echo -e "\n --global\n --local\n --system" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") v = " "; if (d == "") d = "(empty)"; print v "\t" d }'\'''
+  $ zsh -f -c '( gh repo list --limit 100   --json nameWithOwner,visibility,pushedAt,description   --jq '\''    ["repo","visibility","pushedAt","description"]     , ( .[] |     [.nameWithOwner     ,.visibility     ,(if .pushedAt then (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) else "-" end)     ,.description[0:50]     ]) | @tsv   '\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
   cols value line
   insert value
   show line
 
 recipe "[git] diff option [--no-pager][--pickaxe-regex -S:filter by word(regex) count][-G:filter by regex change line][--no-patch:not display diff][-U(--unified):display num line ex:git diff -U0][--no-renames:ignore rename file][-M -- file1 file2:rename file diff]"
-  $ git --no-pager diff --pickaxe-regex -S '<regex>' -U0
+  $ git --no-pager diff --pickaxe-regex -S <regex> -U0
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--no-gitconfig)"
+  $ git diff --cached -- <staging_filename> | delta --no-gitconfig
+  arg <staging_filename...> git__staging_filename
 
 recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat]"
-  $ git diff --cached<_stat> -- <staging_filename> | delta<_no_gitconfig>
-  arg <_stat> git___stat
+  $ git diff --cached -- <staging_filename> | delta
   arg <staging_filename...> git__staging_filename
-  arg <_no_gitconfig> git___no_gitconfig
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--stat --no-gitconfig)"
+  $ git diff --cached --stat -- <staging_filename> | delta --no-gitconfig
+  arg <staging_filename...> git__staging_filename
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--stat)"
+  $ git diff --cached --stat -- <staging_filename> | delta
+  arg <staging_filename...> git__staging_filename
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--numstat --no-gitconfig)"
+  $ git diff --cached --numstat -- <staging_filename> | delta --no-gitconfig
+  arg <staging_filename...> git__staging_filename
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--numstat)"
+  $ git diff --cached --numstat -- <staging_filename> | delta
+  arg <staging_filename...> git__staging_filename
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--patch-with-stat --no-gitconfig)"
+  $ git diff --cached --patch-with-stat -- <staging_filename> | delta --no-gitconfig
+  arg <staging_filename...> git__staging_filename
+
+recipe "[git] diff staging file [--cached(staged):diff staging and commit][--stat/numstat/patch-with-stat:show stat] (--patch-with-stat)"
+  $ git diff --cached --patch-with-stat -- <staging_filename> | delta
+  arg <staging_filename...> git__staging_filename
 
 recipe "[git] diff merge conflict file"
   $ git diff --diff-filter=U
 
-recipe "[git] diff between base-branch...HEAD"
-  $ git diff<___name_only> $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta<_no_gitconfig>
-  arg <___name_only> git_____name_only
+recipe "[git] diff between base-branch...HEAD (--no-gitconfig)"
+  $ git diff $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta --no-gitconfig
   arg <base_branch> git__base_branch
   arg <base_head_diff_filename> git__base_head_diff_filename
-  arg <_no_gitconfig> git___no_gitconfig
+
+recipe "[git] diff between base-branch...HEAD"
+  $ git diff $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta
+  arg <base_branch> git__base_branch
+  arg <base_head_diff_filename> git__base_head_diff_filename
+
+recipe "[git] diff between base-branch...HEAD (--name-only --no-gitconfig)"
+  $ git diff --name-only $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta --no-gitconfig
+  arg <base_branch> git__base_branch
+  arg <base_head_diff_filename> git__base_head_diff_filename
+
+recipe "[git] diff between base-branch...HEAD (--name-only)"
+  $ git diff --name-only $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta
+  arg <base_branch> git__base_branch
+  arg <base_head_diff_filename> git__base_head_diff_filename
+
+recipe "[git] diff between base-branch...HEAD (--name-status --no-gitconfig)"
+  $ git diff --name-status $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta --no-gitconfig
+  arg <base_branch> git__base_branch
+  arg <base_head_diff_filename> git__base_head_diff_filename
+
+recipe "[git] diff between base-branch...HEAD (--name-status)"
+  $ git diff --name-status $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename> | delta
+  arg <base_branch> git__base_branch
+  arg <base_head_diff_filename> git__base_head_diff_filename
 
 recipe "[git] diff between base-branch...HEAD(difft)"
   $ GIT_EXTERNAL_DIFF="difft" git diff $(git merge-base <base_branch> HEAD)...HEAD -- <base_head_diff_filename>
   arg <base_branch> git__base_branch
   arg <base_head_diff_filename> git__base_head_diff_filename
 
-recipe "[git] diff between merge-base...origin/master"
-  $ git diff<___name_only> $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta<_no_gitconfig>
-  arg <___name_only> git_____name_only
+recipe "[git] diff between merge-base...origin/master (--no-gitconfig)"
+  $ git diff $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta --no-gitconfig
   arg <base_branch> git__base_branch
-  arg <_no_gitconfig> git___no_gitconfig
 
-recipe "[git] diff between commits [ex:master...HEAD]"
-  $ git diff<___name_only> <commit1>...<commit2> | delta<_no_gitconfig>
-  arg <___name_only> git_____name_only
+recipe "[git] diff between merge-base...origin/master"
+  $ git diff $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta
+  arg <base_branch> git__base_branch
+
+recipe "[git] diff between merge-base...origin/master (--name-only --no-gitconfig)"
+  $ git diff --name-only $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta --no-gitconfig
+  arg <base_branch> git__base_branch
+
+recipe "[git] diff between merge-base...origin/master (--name-only)"
+  $ git diff --name-only $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta
+  arg <base_branch> git__base_branch
+
+recipe "[git] diff between merge-base...origin/master (--name-status --no-gitconfig)"
+  $ git diff --name-status $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta --no-gitconfig
+  arg <base_branch> git__base_branch
+
+recipe "[git] diff between merge-base...origin/master (--name-status)"
+  $ git diff --name-status $(git merge-base origin/<base_branch> HEAD)...origin/<base_branch> | delta
+  arg <base_branch> git__base_branch
+
+recipe "[git] diff between commits [ex:master...HEAD] (--no-gitconfig)"
+  $ git diff <commit1>...<commit2> | delta --no-gitconfig # <branch>
   arg <commit1> git__commit1
   arg <commit2> git__commit2
-  arg <_no_gitconfig> git___no_gitconfig
+  arg <branch> git__branch
 
-recipe "[git] diff between commits filter by file [ex:master...HEAD]"
-  $ git diff<___name_only> <commit1>...<commit2> -- <commit1_commit2_filename> | delta<_no_gitconfig>
-  arg <___name_only> git_____name_only
+recipe "[git] diff between commits [ex:master...HEAD]"
+  $ git diff <commit1>...<commit2> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
+
+recipe "[git] diff between commits [ex:master...HEAD] (--name-only --no-gitconfig)"
+  $ git diff --name-only <commit1>...<commit2> | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
+
+recipe "[git] diff between commits [ex:master...HEAD] (--name-only)"
+  $ git diff --name-only <commit1>...<commit2> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
+
+recipe "[git] diff between commits [ex:master...HEAD] (--name-status --no-gitconfig)"
+  $ git diff --name-status <commit1>...<commit2> | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
+
+recipe "[git] diff between commits [ex:master...HEAD] (--name-status)"
+  $ git diff --name-status <commit1>...<commit2> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
+
+recipe "[git] diff between commits filter by file [ex:master...HEAD] (--no-gitconfig)"
+  $ git diff <commit1>...<commit2> -- <commit1_commit2_filename> | delta --no-gitconfig # <branch>
   arg <commit1> git__commit1
   arg <commit2> git__commit2
   arg <commit1_commit2_filename...> git__commit1_commit2_filename
-  arg <_no_gitconfig> git___no_gitconfig
+  arg <branch> git__branch
 
-recipe "[git] diff between merge commit"
-  $ git diff<___name_only> HEAD~1...HEAD | delta<_no_gitconfig>
-  arg <___name_only> git_____name_only
-  arg <_no_gitconfig> git___no_gitconfig
-
-recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat]"
-  $ git show <commit1><_stat> | delta<_no_gitconfig>
-  arg <commit1> git__commit1
-  arg <_stat> git___stat
-  arg <_no_gitconfig> git___no_gitconfig
-
-recipe "[git] show commit(difft)"
-  $ GIT_EXTERNAL_DIFF=difft git show <commit1> --ext-diff
-  arg <commit1> git__commit1
-
-recipe "[git] show commit file"
-  $ git show <commit1>:<git_filename>
-  arg <commit1> git__commit1
-  arg <git_filename> git__git_filename
-
-recipe "[git] show commit (contributor)"
-  $ git show <contributor_commit> | delta<_no_gitconfig>
-  arg <contributor_commit> git__contributor_commit
-  arg <_no_gitconfig> git___no_gitconfig
-
-recipe "[git] show parents commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2]"
-  $ git show HEAD~<num> | delta<_no_gitconfig>
-  arg <_no_gitconfig> git___no_gitconfig
-
-recipe "[git] show children commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2]"
-  $ git show $(git log -n $((<num>+1)) --pretty=format:"%h" HEAD^...HEAD | tail -n 1) | delta<_no_gitconfig>
-  arg <_no_gitconfig> git___no_gitconfig
-
-recipe "[git] cherry-pick"
-  $ git cherry-pick -n <cherry_commit>
-  arg <cherry_commit...> git__cherry_commit
-
-recipe "[git] cherry-pick multi commits [two dots diff:(cherry-pick commit1)^..(cherry-pick commit2)]"
-  $ git cherry-pick <commit1>^..<commit2>
+recipe "[git] diff between commits filter by file [ex:master...HEAD]"
+  $ git diff <commit1>...<commit2> -- <commit1_commit2_filename> | delta # <branch>
   arg <commit1> git__commit1
   arg <commit2> git__commit2
+  arg <commit1_commit2_filename...> git__commit1_commit2_filename
+  arg <branch> git__branch
+
+recipe "[git] diff between commits filter by file [ex:master...HEAD] (--name-only --no-gitconfig)"
+  $ git diff --name-only <commit1>...<commit2> -- <commit1_commit2_filename> | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <commit1_commit2_filename...> git__commit1_commit2_filename
+  arg <branch> git__branch
+
+recipe "[git] diff between commits filter by file [ex:master...HEAD] (--name-only)"
+  $ git diff --name-only <commit1>...<commit2> -- <commit1_commit2_filename> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <commit1_commit2_filename...> git__commit1_commit2_filename
+  arg <branch> git__branch
+
+recipe "[git] diff between commits filter by file [ex:master...HEAD] (--name-status --no-gitconfig)"
+  $ git diff --name-status <commit1>...<commit2> -- <commit1_commit2_filename> | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <commit1_commit2_filename...> git__commit1_commit2_filename
+  arg <branch> git__branch
+
+recipe "[git] diff between commits filter by file [ex:master...HEAD] (--name-status)"
+  $ git diff --name-status <commit1>...<commit2> -- <commit1_commit2_filename> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <commit1_commit2_filename...> git__commit1_commit2_filename
+  arg <branch> git__branch
+
+recipe "[git] diff between merge commit (--no-gitconfig)"
+  $ git diff HEAD~1...HEAD | delta --no-gitconfig
+
+recipe "[git] diff between merge commit"
+  $ git diff HEAD~1...HEAD | delta
+
+recipe "[git] diff between merge commit (--name-only --no-gitconfig)"
+  $ git diff --name-only HEAD~1...HEAD | delta --no-gitconfig
+
+recipe "[git] diff between merge commit (--name-only)"
+  $ git diff --name-only HEAD~1...HEAD | delta
+
+recipe "[git] diff between merge commit (--name-status --no-gitconfig)"
+  $ git diff --name-status HEAD~1...HEAD | delta --no-gitconfig
+
+recipe "[git] diff between merge commit (--name-status)"
+  $ git diff --name-status HEAD~1...HEAD | delta
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--no-gitconfig)"
+  $ git show <commit1> | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat]"
+  $ git show <commit1> | delta # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--stat --no-gitconfig)"
+  $ git show <commit1> --stat | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--stat)"
+  $ git show <commit1> --stat | delta # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--numstat --no-gitconfig)"
+  $ git show <commit1> --numstat | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--numstat)"
+  $ git show <commit1> --numstat | delta # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--patch-with-stat --no-gitconfig)"
+  $ git show <commit1> --patch-with-stat | delta --no-gitconfig # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit [--stat/numstat/patch-with-stat:show stat] (--patch-with-stat)"
+  $ git show <commit1> --patch-with-stat | delta # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit(difft)"
+  $ GIT_EXTERNAL_DIFF=difft git show <commit1> --ext-diff # <branch>
+  arg <commit1> git__commit1
+  arg <branch> git__branch
+
+recipe "[git] show commit file"
+  $ git show <commit1>:<git_filename> # <branch>
+  arg <commit1> git__commit1
+  arg <git_filename> git__git_filename
+  arg <branch> git__branch
+
+recipe "[git] show commit (contributor) (--no-gitconfig)"
+  $ git show <contributor_commit> | delta --no-gitconfig # <contributor>
+  arg <contributor_commit> git__contributor_commit
+  arg <contributor> git__contributor
+
+recipe "[git] show commit (contributor)"
+  $ git show <contributor_commit> | delta # <contributor>
+  arg <contributor_commit> git__contributor_commit
+  arg <contributor> git__contributor
+
+recipe "[git] show parents commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2] (--no-gitconfig)"
+  $ git show HEAD~<num> | delta --no-gitconfig
+
+recipe "[git] show parents commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2]"
+  $ git show HEAD~<num> | delta
+
+recipe "[git] show children commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2] (--no-gitconfig)"
+  $ git show $(git log -n $((<num>+1)) --pretty=format:"%h" HEAD^...HEAD | tail -n 1) | delta --no-gitconfig
+
+recipe "[git] show children commit [^n:n-th parent][~n:n n-th first-parent][ex:git show HEAD^^,HEAD~2]"
+  $ git show $(git log -n $((<num>+1)) --pretty=format:"%h" HEAD^...HEAD | tail -n 1) | delta
+
+recipe "[git] cherry-pick"
+  $ git cherry-pick -n <cherry_commit> # <branch>
+  arg <cherry_commit...> git__cherry_commit
+  arg <branch> git__branch
+
+recipe "[git] cherry-pick multi commits [two dots diff:(cherry-pick commit1)^..(cherry-pick commit2)]"
+  $ git cherry-pick <commit1>^..<commit2> # <branch>
+  arg <commit1> git__commit1
+  arg <commit2> git__commit2
+  arg <branch> git__branch
 
 recipe "[git] cherry-pick file"
-  $ git checkout <commit1> <diff_filename>
+  $ git checkout <commit1> <diff_filename> # <branch>
   arg <commit1> git__commit1
   arg <diff_filename> git__diff_filename
+  arg <branch> git__branch
 
 recipe "[git] create branch"
-  $ git branch <branch_name> <commit1>
+  $ git branch <branch_name> <commit1> # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] git chechout detached branch"
   $ git checkout HEAD~0
 
 recipe "[git] create branch & checkout"
-  $ git checkout -b <branch_name> <commit1>
+  $ git checkout -b <branch_name> <commit1> # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] create branch & checkout(record base-branch)"
   $ git checkout -b <branch_name> <all_branch> && git config "branch.$(git symbolic-ref --short HEAD).base-branch" <all_branch>
@@ -358,7 +533,7 @@ recipe "[git] checkout remote branch"
   arg <remote_branch> git__remote_branch
 
 recipe "[git] checkout partial sparse-checkout directory"
-  $ git sparse-checkout set <dir>
+  $ git sparse-checkout set <dir> # <grep_commit>
   arg <dir> git__dir
 
 recipe "[git] record base-branch"
@@ -372,25 +547,32 @@ recipe "[git] branch & tag list[--sort=-committerdate]"
   $ git for-each-ref --format='%(refname:short) %09 %(committername) %09 %(committerdate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)' | column -ts $'\t' | less -iRMW --use-color
 
 recipe "[git] restore(default)"
-  $ git checkout <checkout_commit>
+  $ git checkout <checkout_commit> # <branch>
   arg <checkout_commit> git__checkout_commit
+  arg <branch> git__branch
 
 recipe "[git] merge dry-run"
   $ git merge --no-commit --no-ff <all_branch> && git diff --cached --name-only
   arg <all_branch> git__all_branch
 
 recipe "[git] merge --no-commit"
-  $ git merge --no-commit origin/<merge_branch>
+  $ git merge --no-commit origin/<merge_branch> # <author> <pr_search> <state>
   arg <merge_branch> git__merge_branch
+  arg <author> git__author
+  arg <state> git__state
 
-recipe "[git] merge ours/theirs"
-  $ git checkout<___ours_theirs> -- <conflict_files> && git add <conflict_files>
-  arg <___ours_theirs> git_____ours_theirs
+recipe "[git] merge ours/theirs (--ours)"
+  $ git checkout --ours -- <conflict_files> && git add <conflict_files>
+  arg <conflict_files...> git__conflict_files
+
+recipe "[git] merge ours/theirs (--theirs)"
+  $ git checkout --theirs -- <conflict_files> && git add <conflict_files>
   arg <conflict_files...> git__conflict_files
 
 recipe "[git] commit fixup"
-  $ git commit --fixup <commit1> && git -c sequence.editor=true rebase -i --autostash --autosquash --quiet <commit1>~
+  $ git commit --fixup <commit1> && git -c sequence.editor=true rebase -i --autostash --autosquash --quiet <commit1>~ # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] commit default message"
   $ git commit --no-edit
@@ -415,12 +597,14 @@ recipe "[git] push detached HEAD to remote branch [refs/heads/:required when HEA
   arg <remote_branch> git__remote_branch
 
 recipe "[git] revert"
-  $ git revert <commit1>
+  $ git revert <commit1> # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] revert merge commit [-m:mainline parent-number(1,2..)]"
-  $ git revert -m 1 <commit1>
+  $ git revert -m 1 <commit1> # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] reset recent commit [^n:n-th parent][~n:n n-th first-parent]"
   $ git reset --soft HEAD~
@@ -436,7 +620,7 @@ recipe "[git] clear staging"
   $ git reset --mixed HEAD
 
 recipe "[git] list tag [-l \"pattern\":list]"
-  $ git tag -l '*<tag_search>*' --sort=-creatordate --format='%(if) %(*objectname) %(then) %(*objectname:short) %(else) %(objectname:short) %(end) %09 %(objecttype) %09 %(refname:short) %09 %(creatordate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)' | head -n 5 | column -ts $'\t'
+  $ git tag -l '*'<tag_search>'*' --sort=-creatordate --format='%(if) %(*objectname) %(then) %(*objectname:short) %(else) %(objectname:short) %(end) %09 %(objecttype) %09 %(refname:short) %09 %(creatordate:format:%Y/%m/%d %H:%M) %09 %(objectname:short)' | head -n 5 | column -ts $'\t'
   arg <tag_search> git__tag_search
 
 recipe "[git] create tag [-a:annotated][-m:message][ex:git tag -a v1.0 -m 'message']"
@@ -458,48 +642,60 @@ recipe "[git] delete remote branch"
   arg <branch> git__branch
 
 recipe "[git] rebase interactive"
-  $ git rebase --autosquash --autostash -i <commit1>
+  $ git rebase --autosquash --autostash -i <commit1> # <branch>
   arg <commit1> git__commit1
+  arg <branch> git__branch
 
 recipe "[git] rebase onto [--onto: --onto <base_branch> <pick_start_commit>^ ~ <pick_end_commit>(HEAD)] [ex.git rebase --onto release/xxx abcdef^]"
-  $ git rebase --autosquash --autostash --onto <all_branch> <pick_start_commit>^
+  $ git rebase --autosquash --autostash --onto <all_branch> <pick_start_commit>^ # <pick_branch>
   arg <all_branch> git__all_branch
   arg <pick_start_commit> git__pick_start_commit
+  arg <pick_branch> git__pick_branch
 
 recipe "[git] git grep [-i:ignore upper&lower][-P:perl regex]"
-  $ git grep -iP '<regex>' <grep_commit> -- <dir>
+  $ git grep -iP <regex> <grep_commit> -- <dir>
   arg <dir> git__dir
 
 recipe "[git] git grep look{ahead,behind} regex [positive ahead:X(?=Y)] [negative ahead:X(?!Y)][positive behind:(?<=Y)X][negative behind:(?<!Y)X]"
-  $ git grep -P '<look_regex>' <grep_commit> -- <dir>
+  $ git grep -P <look_regex> <grep_commit> -- <dir> # <search_word> <look_word>
   arg <look_regex> git__look_regex
   arg <dir> git__dir
 
 recipe "[git] git grep only filename [-l:only filename]"
-  $ git grep -lP '<regex>' <grep_commit> -- <dir>
+  $ git grep -lP <regex> <grep_commit> -- <dir>
   arg <dir> git__dir
 
 recipe "[git] git grep not match [-v:output not match]"
-  $ git grep -lvP '<regex>' <grep_commit> -- <dir>
+  $ git grep -lvP <regex> <grep_commit> -- <dir>
   arg <dir> git__dir
 
 recipe "[git] git grep between commit [-i:ignore upper&lower]"
-  $ git grep -iP '<regex>' $(git rev-list <commit1>...<commit2>) --
+  $ git grep -iP <regex> $(git rev-list <commit1>...<commit2>) -- # <branch>
   arg <commit1> git__commit1
   arg <commit2> git__commit2
+  arg <branch> git__branch
 
 recipe "[git] git grep files"
-  $ git grep -iP '<regex>' $(git rev-list master -- <ls_tree_files>) -- <ls_tree_files>
+  $ git grep -iP <regex> $(git rev-list master -- <ls_tree_files>) -- <ls_tree_files> # <commit1> <branch>
   arg <ls_tree_files> git__ls_tree_files
+  arg <commit1> git__commit1
+  arg <branch> git__branch
 
-recipe "[git] cat-file"
-  $ git cat-file -p <commit1>:<ls_tree_files><_pipe>
+recipe "[git] cat-file (| bat -l <extension>)"
+  $ git cat-file -p <commit1>:<ls_tree_files> | bat -l <extension> # <branch>
   arg <commit1> git__commit1
   arg <ls_tree_files> git__ls_tree_files
-  arg <_pipe> git___pipe
+  arg <extension> git__extension
+  arg <branch> git__branch
+
+recipe "[git] cat-file (> <ls-tree-files>)"
+  $ git cat-file -p <commit1>:<ls_tree_files> > <ls_tree_files> # <branch>
+  arg <commit1> git__commit1
+  arg <ls_tree_files> git__ls_tree_files
+  arg <branch> git__branch
 
 recipe "[git] log contributor"
-  $ git log -n 30 --author="<contributor>" --all --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S"
+  $ git log -n 30 --author=<contributor> --all --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S"
   arg <contributor> git__contributor
 
 recipe "[git] log graph [--all:all branch]"
@@ -517,25 +713,25 @@ recipe "[git] log file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select
   arg <ls_files> git__ls_files
 
 recipe "[git] log change word [-S --pickaxe-regex:filter by word(regex) word count change in diff][-G:filter by regex in diff]"
-  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <search_option> '<regex>'
+  $ git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S" <search_option> <regex>
   arg <search_option> git__search_option
 
 recipe "[git] log delete file"
   $ git log --diff-filter=D --name-only --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S"
 
 recipe "[git] log unreachable commit"
-  $ git fsck --unreachable | awk '/commit/ {print $3}' | xargs git log --merges --no-walk --grep='<regex>' --all-match --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S"
+  $ git fsck --unreachable | awk '/commit/ {print $3}' | xargs git log --merges --no-walk --grep=<regex> --all-match --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d [%C(magenta)%an%C(auto)] %s" --date=format:"%Y/%m/%d %H:%M:%S"
 
 recipe "[git] log commit(difft)"
   $ GIT_EXTERNAL_DIFF=difft git log --pretty=format:"%C(auto)%h (%C(blue)%cd%C(auto))%d %s %Cblue[%cn]" --date=format:"%Y/%m/%d %H:%M:%S" --ext-diff -p -n 10
 
 recipe "[git] stash working file"
-  $ git commit -m 'commit staging' && git stash --include-untracked --message "<prefix><message>" -- <working_filename> && git reset --soft HEAD^
+  $ git commit -m 'commit staging' && git stash --include-untracked --message <prefix><message> -- <working_filename> && git reset --soft HEAD^
   arg <prefix> git__prefix
   arg <working_filename...> git__working_filename
 
 recipe "[git] stash file[--include-untracked: untrack file]"
-  $ git stash --include-untracked --message "<prefix><message>" -- <working_filename>
+  $ git stash --include-untracked --message <prefix><message> -- <working_filename>
   arg <prefix> git__prefix
   arg <working_filename...> git__working_filename
 
@@ -560,16 +756,28 @@ recipe "[git] cherry-pick stash"
   arg <stash_num> git__stash_num
 
 recipe "[git] bisect start [ex:git bisect start <bad-commit> <good-commit>]"
-  $ git bisect start <commit1> <commit2>
+  $ git bisect start <commit1> <commit2> # <branch>
   arg <commit1> git__commit1
   arg <commit2> git__commit2
+  arg <branch> git__branch
 
 recipe "[git] bisect show now commit"
   $ git bisect view
 
 recipe "[git] clone [--depth:shallow clone][--filter=blob:none ;blob-less=commit&tree only][--filter=tree:0 ;tree-less=commit only] [repo_url:(ssh)git@github.com:<user>/<repo>.git(http)https://github.com/<user>/<repo>.git]"
-  $ git clone<_shallow_option> <repo_url>
-  arg <_shallow_option> git___shallow_option
+  $ git clone <repo_url>
+  arg <repo_url> git__repo_url
+
+recipe "[git] clone [--depth:shallow clone][--filter=blob:none ;blob-less=commit&tree only][--filter=tree:0 ;tree-less=commit only] [repo_url:(ssh)git@github.com:<user>/<repo>.git(http)https://github.com/<user>/<repo>.git] (--depth 1)"
+  $ git clone --depth 1 <repo_url>
+  arg <repo_url> git__repo_url
+
+recipe "[git] clone [--depth:shallow clone][--filter=blob:none ;blob-less=commit&tree only][--filter=tree:0 ;tree-less=commit only] [repo_url:(ssh)git@github.com:<user>/<repo>.git(http)https://github.com/<user>/<repo>.git] (--filter=blob:none)"
+  $ git clone --filter=blob:none <repo_url>
+  arg <repo_url> git__repo_url
+
+recipe "[git] clone [--depth:shallow clone][--filter=blob:none ;blob-less=commit&tree only][--filter=tree:0 ;tree-less=commit only] [repo_url:(ssh)git@github.com:<user>/<repo>.git(http)https://github.com/<user>/<repo>.git] (--filter=tree:0)"
+  $ git clone --filter=tree:0 <repo_url>
   arg <repo_url> git__repo_url
 
 recipe "[git] display remote"
@@ -595,8 +803,16 @@ recipe "[git] check-ignore file"
   $ git check-ignore -v **/*
 
 recipe "[git] config list [-l:list]"
-  $ git config -l --show-origin<___option> | column -ts $'\t'
-  arg <___option> git_____option
+  $ git config -l --show-origin | column -ts $'\t'
+
+recipe "[git] config list [-l:list] (--global)"
+  $ git config -l --show-origin --global | column -ts $'\t'
+
+recipe "[git] config list [-l:list] (--local)"
+  $ git config -l --show-origin --local | column -ts $'\t'
+
+recipe "[git] config list [-l:list] (--system)"
+  $ git config -l --show-origin --system | column -ts $'\t'
 
 recipe "[git] meta : display HEAD branch"
   $ git symbolic-ref --short HEAD

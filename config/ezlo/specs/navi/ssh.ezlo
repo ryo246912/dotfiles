@@ -4,7 +4,7 @@ recipe "[shell:ssh] ssh : login [-i:identity file][-p:port][ex:ssh -i xx.pem -p 
   $ ssh -i <private_key> -p <port> <user>@<host>
 
 recipe "[shell:ssh] ssh : login by .ssh/config [-l:login user][-A:Forward Agent][ex:ssh -A user@example.com]"
-  $ ssh -AT <user>@<host>
+  $ ssh -A -l <user> <host>
 
 recipe "[shell:ssh] ssh : locale [SendEnv LANG LC_*:take over local locale]"
   $ vim /etc/ssh/ssh_config
@@ -22,7 +22,7 @@ recipe "[shell:ssh] ssh-add : display secret key"
   $ ssh-add -l
 
 recipe "[shell:ssh] ssh-keygen : create secret key (default:id_rsa{,.pub}) [-t:algorithm]"
-  $ ssh-keygen -t <algorithm> -C "<mail_address>"
+  $ ssh-keygen -t <algorithm> -C <mail_address>
 
 recipe "[shell:ssh] ssh-keygen : remove host and re-login [ex:ssh-keygen -R github.com && ssh -i ~/.ssh/id_ed25519 -p 22]"
   $ ssh-keygen -R <host> && ssh -i <private_key> -p <port> <user>@<host>
