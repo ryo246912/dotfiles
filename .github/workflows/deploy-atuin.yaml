@@ -26,8 +26,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
+          # 本番デプロイでは他のワークフローが書いた mise キャッシュを復元しない（mise-action README の Release workflows 推奨）。
+          cache: false
           install_args: "github:superfly/flyctl"
       - name: Deploy Atuin
         run: flyctl deploy --app ryo-shellhistory -c config/atuin/fly.toml
