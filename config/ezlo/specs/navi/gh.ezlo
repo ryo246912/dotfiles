@@ -133,7 +133,7 @@ recipe "[gh] issues create[--assignee \"@me\":assign me]"
 recipe "[gh] issues list search [owner:repository owner(ex:pytorch)][repository:repository name(ex:pytorch/pytorch)]"
   $ gh issue list --repo <repository> --search <issue_search> --state all --limit 100 # <repo_name> <keyword>
   arg <repository> gh__repository
-  arg <issue_search...> gh__issue_search
+  arg <issue_search> gh__issue_search
 
 recipe "[gh] issues view search [repository:repository name(ex:pytorch/pytorch)]"
   $ for no in <issue_nos>; do gh issue view $no --repo <repository> --comments -w; done # <issue_search> <repo_name> <keyword>

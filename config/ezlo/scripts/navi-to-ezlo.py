@@ -13,7 +13,9 @@ import itertools
 import os
 import re
 import shlex
+import shutil
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -522,7 +524,10 @@ def render_snippet(
     taken: set[str] = set()
     arg_of = {name: unique(slug(name), taken) for name in [*body_names, *deps]}
 
+    quoted: dict[str, list[bool]] = {}
+
     def on_ph(name: str, ctx: str, is_standalone: bool):
+        quoted.setdefault(name, []).append(bool(ctx))
         if not ctx and is_standalone and RAW_NAME_RE.search(arg_of[name]):
             return f"${{(Q)${{(z)${{:-<{arg_of[name]}>}}}}}}", False
         return f"<{arg_of[name]}>", True
@@ -536,7 +541,10 @@ def render_snippet(
         if var is None:
             continue
         type_name = types.get(snippet.tags, name, var, defined, arg_of)
-        dots = "..." if var.opts.multi else ""
+        # navi は引用符の中の複数選択を 1 つの文字列にまとめて渡すが、ezlo は選んだ値を別々の語にする。
+        # 引用符の中でしか使わない変数は、単一選択にして 1 語のまま渡す
+        multi = var.opts.multi and not all(quoted.get(name, [False]))
+        dots = "..." if multi else ""
         args.append(f"  arg <{arg_of[name]}{dots}> {type_name}")
     label = f"[{snippet.tags}] {snippet.comment}"
     if extra:
@@ -564,6 +572,25 @@ def write_private(path: Path, text: str) -> None:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)
+
+
+def publish(output: Path, rendered: dict[str, str]) -> None:
+    """出力 directory を丸ごと入れ替え、書き込みの途中で失敗しても既存の spec を残す。"""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".{output.name}.", dir=output.parent))
+    backup = stage.with_name(stage.name + ".old")
+    try:
+        for name, text in rendered.items():
+            write_private(stage / f"{name}.ezlo", text)
+        if output.exists():
+            output.rename(backup)
+        stage.rename(output)
+    except BaseException:
+        if backup.exists() and not output.exists():
+            backup.rename(output)
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
 
 
 def output_name(path: Path) -> str:
@@ -605,12 +632,7 @@ def main() -> int:
             raise SystemExit(f"{name}: {error}")
         if text:
             rendered[name] = text
-    output.mkdir(mode=0o700, parents=True, exist_ok=True)
-    output.chmod(0o700)
-    for stale in output.glob("*.ezlo"):
-        stale.unlink()
-    for name, text in rendered.items():
-        write_private(output / f"{name}.ezlo", text)
+    publish(output, rendered)
     return 0
 
 

@@ -151,11 +151,16 @@ git log <pre><file>
 # escape map
 echo <ref>
 
+# multi select
+echo "<one>" <many>
+
 $ opt: echo -e "--pickaxe-regex -S\n-G"
 $ hdr: echo -e "\naccept: application/json"
 $ pre: echo -e "-- \n-L :class:"
 $ file: git ls-files
 $ regex: echo r
+$ one: printf 'a\nb\n' --- --multi
+$ many: printf 'a\nb\n' --- --multi
 $ ref: printf '%s\n' a b --- --map 'printf "%q" "$(cat)"'
 """
 
@@ -237,7 +242,9 @@ def render_failure_keeps_outputs() -> None:
             "% b\n\n# ng\necho <x>\n\n$ x: echo a --- --delimiter '\\q'\n"
         )
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(src), str(out)], capture_output=True
+            [sys.executable, str(SCRIPT), str(src), str(out)],
+            capture_output=True,
+            check=False,
         )
         assert result.returncode != 0, "変換できない cheat はエラーにする"
         # 全件の変換が終わる前に失敗しても、既存の spec を先に消さない
@@ -384,8 +391,13 @@ def main() -> int:
     ), inline
     assert "  $ git log -G <regex>\n" in recipe(inline, "multi word candidate (-G)")
     # 引用符の中の候補は元から 1 語なので値のまま
-    assert "  $ curl -H ''<hdr>''\n" not in inline, inline
-    assert "arg <hdr> inl__hdr" in recipe(inline, "quoted multi word candidate"), inline
+    quoted = recipe(inline, "quoted multi word candidate")
+    assert quoted.startswith("  $ curl -H <hdr>\n"), quoted
+    assert "arg <hdr> inl__hdr" in quoted, quoted
+    # 引用符の中でしか使わない複数選択は、navi と同じく 1 つの値にまとめる
+    multi = recipe(inline, "multi select")
+    assert "  $ echo <one> <many>\n" in multi, multi
+    assert "arg <one> inl__one" in multi and "arg <many...> inl__many" in multi, multi
     # 隣の placeholder と 1 語を作る候補は本文へ書き込み、隣は値のまま
     assert "  $ git log -L :class:<file>\n" in recipe(
         inline, "adjacent placeholders (-L :class:)"
