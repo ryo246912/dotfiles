@@ -676,11 +676,17 @@ def manual_test_section(brief: dict, workdir: Path) -> str:
         )
     execution = test.get("execution") or {}
     if execution:
+
+        def cell(key: str) -> str:
+            if key == "status":
+                return status_badge(execution[key])
+            value = inline(str(execution[key]))
+            if key == "head_sha" and brief.get("head_sha") and execution[key] != brief["head_sha"]:
+                value += f"（briefのSHA <code>{esc(brief['head_sha'][:7])}</code> と異なる）"
+            return value
+
         rows = [
-            [
-                label,
-                status_badge(execution[key]) if key == "status" else inline(str(execution[key])),
-            ]
+            [label, cell(key)]
             for key, label in (
                 ("status", "状況"),
                 ("head_sha", "確認したSHA"),
@@ -817,8 +823,14 @@ def check_manual_test(brief: dict) -> list[str]:
     if has_executed_step or execution.get("status") in {"PASS", "FAIL"}:
         if not execution.get("head_sha"):
             errors.append("実行済みの結果には確認したhead_shaが必要")
-        elif brief.get("head_sha") and execution["head_sha"] != brief["head_sha"]:
-            errors.append("動作確認のSHAがbriefのSHAと異なる。現行版のPASS/FAILとして統合しない")
+        elif (
+            brief.get("head_sha")
+            and execution["head_sha"] != brief["head_sha"]
+            and not execution.get("note")
+        ):
+            errors.append(
+                "動作確認のSHAがbriefのSHAと異なる場合は、SHAの差と確認方法をexecution.noteに書く"
+            )
     if "execution" in test and not isinstance(test.get("lesson_capture"), dict):
         errors.append("実行結果には終了前確認のlesson_captureが必要")
     lesson = test.get("lesson_capture")
