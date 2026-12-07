@@ -76,3 +76,8 @@ git:
   diffRenderers:
     - command: delta --paging=never --no-gitconfig
   overrideGpg: true
+# lazygit のバージョンは mise（Renovate）で固定している。
+# 0.67 から更新確認が実際に動き、リリース版のバイナリは書き込める場所なら上書き更新するため、
+# 'never' にして催促と mise 管理外の更新を止める（新版は右下に表示だけされる）。
+update:
+  method: never

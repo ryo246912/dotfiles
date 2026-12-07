@@ -98,6 +98,11 @@ capabilities:
           - "x.com"
           - "twitter.com"
           - "api.fxtwitter.com"
+          # FxTwitter で本文を取得できない投稿の代替（vxTwitter / BetterTwitFix）
+          - "api.vxtwitter.com"
+          # 投稿に添付された画像・動画（FxTwitter が返す pbs / video の URL）の取得
+          - "pbs.twimg.com"
+          - "video.twimg.com"
           # パッケージ・ビルドツールの取得元（Balanced preset に無いもの）
           - "conda.anaconda.org"
           # mise のバージョン解決・インストール
