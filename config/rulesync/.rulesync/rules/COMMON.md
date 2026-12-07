@@ -31,9 +31,13 @@ globs:
 
 ## worktree で作った計画・レポートの保存
 
-- git worktree（`git rev-parse --git-dir` と `git rev-parse --git-common-dir` が異なる作業ツリー）で `plan/` 配下のファイル（メモ・計画など）や HTML レポートを作成・更新したら、worktree の削除で消えないよう、元の checkout（`git rev-parse --git-common-dir` の親ディレクトリ。`git worktree list` の先頭）の同じ相対パスにもコピーする。skill が出力するもの（memo / planning / html 系 / pr-reviewer-brief / pr-verify-dotfiles など）も対象にする
-- コピー先は `git -C <元の checkout> check-ignore` で除外されていることを確かめる。除外されていない、または元の checkout が無い（bare リポジトリなど）場合はコピーせずユーザーに伝える。確認後、コピー先の親ディレクトリが無ければ `mkdir -p` で作成する。コピー先に、この worktree からコピーしたもの以外の同名ファイルがあれば上書きせず、別名で保存する
-- 完了報告では worktree 側と元の checkout 側の両方のパスを示す
+- linked worktree で作成・更新した `plan/` 配下のファイル（メモ・計画・HTML レポートなど）は、worktree の削除で消えないよう元の checkout の同じ相対パスにもコピーする。skill が出力するもの（memo / planning / html 系 / pr-reviewer-brief / pr-verify-dotfiles など）も対象にする。HTML レポートは、出力先の指定がなければ worktree の `plan/` 配下に作る。指定された出力先は変更せず、`plan/` 外の HTML はこの自動コピーの対象外であることを伝える
+- worktree の root・git dir・common git dir は `git rev-parse --show-toplevel` と `git rev-parse --path-format=absolute --git-dir --git-common-dir` で取得し、実体パスで比較する。git dir と common git dir が同じなら対象外とする。元の checkout は common git dir の親と決めつけず、`git worktree list --porcelain` の main worktree 候補を検証する。候補自身に `.git` が存在し、`git -C <候補> rev-parse --show-toplevel` が候補の実体パスと一致し、git dir が worktree と同じ common git dir に一致する実在の非 bare 作業ツリーだけを使う
+- 元の checkout を一意に特定できない場合（`--separate-git-dir` など）、bare、未マウント、アクセス不能、Git コマンド失敗の場合はコピーしない。common git dir の親を作成して代用したり、別環境の同名パスを保存先とみなしたりしない。元の checkout で追跡ファイルの実体が確認できない場合も中止し、worktree 側にしか保存できていないことを伝える
+- コピー元・先はそれぞれの root 内の通常ファイルに限る。絶対パスや `..` を含む相対パス、対象や root 以下の祖先に symlink がある経路、別 worktree や root 外へ解決される経路は拒否する。root と既存の祖先を実体パスで検証し、親ディレクトリ作成後とコピー直前にも同じ経路であることを再確認する。安全な経路を維持できなければ中止する
+- コピー先の各相対パスを `git -C <元の checkout> check-ignore -- <相対パス>` に渡し、終了コード 0 のときだけコピーする。1（除外対象外）と 128 などのエラーは成功と扱わず、コピーしなかった理由を伝える。別名で保存する場合も、その別名を再確認する。検証済みの root 内でのみ不足する親ディレクトリを作る
+- コピー先の既存ファイルは、この worktree から以前コピーしたものも含めて一切上書きしない。同じ内容ならコピー不要とし、内容が異なる・比較できない場合は worktree 名と一意な接尾辞を付けた別名に保存する。存在確認後の通常の `cp` では並行コピーを防げないため、排他的な新規作成（`O_CREAT | O_EXCL` など）で保存先を確保し、衝突したら別名で再試行する。これによりコピー先のユーザー編集と他プロセスの保存を保護し、由来の推測による上書きをしない
+- コピーの終了とコピー元・先の内容一致を確認してから保存成功と報告する。エラーや検証中の内容・経路の変化があれば成功扱いせず、worktree を削除せずに未保存の理由を伝える。完了報告では worktree 側と、実際に保存できた元の checkout 側の両方のパス（別名を含む）を示す
 
 ## 同種ファイルへの修正適用
 
