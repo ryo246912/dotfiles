@@ -143,7 +143,8 @@ model_line=$(printf '%s' "$input" | jq -r '
 ' 2>/dev/null)
 
 # コンテキストウィンドウの残り。最初の API 応答前・/compact 直後は null のため灰色で waiting を表示する。
-# 残り 20% 未満で黄色、10% 未満で赤（auto-compact が近い）。
+# used_percentage は 2.1.336 から auto-compact までの割合なので、残り 20% 未満で黄色、10% 未満で赤（auto-compact が近い）。
+# トークン数はウィンドウ全体に対する値として current_usage（無ければ total_input_tokens）から出す。
 # 参照: https://code.claude.com/docs/en/statusline#context-window-fields
 ctx_line=$(printf '%s' "$input" | jq -r '
   .context_window
@@ -155,8 +156,12 @@ ctx_line=$(printf '%s' "$input" | jq -r '
       | ((($left / 100 * 6) | ceil) as $n | ("█" * $n) + ("░" * (6 - $n))) as $bar
       | [
           "ctx \($bar) \($left | round)% left",
-          (if .context_window_size != null then
-             "\((.used_percentage / 100 * .context_window_size) | kfmt)/\(.context_window_size | kfmt)"
+          (((.current_usage // null)
+            | if . == null then null
+              else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) end
+           ) // .total_input_tokens) as $used
+          | (if .context_window_size != null and $used != null then
+             "\($used | kfmt)/\(.context_window_size | kfmt)"
            else empty end)
         ]
       | "\($color)\(join(" "))\u001b[0m"
