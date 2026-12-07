@@ -28,7 +28,7 @@ jobs:
   pullfrog:
     timeout-minutes: 30
     runs-on: ubuntu-latest
-    permissions: &permissions
+    permissions:
       id-token: write
       contents: read
     outputs:
@@ -101,15 +101,29 @@ jobs:
   # OpenCode Zen の無料モデルの上限は IP ごとの日次リクエスト数で、GitHub-hosted
   # runner の IP は他の利用者と共有するため、最初のリクエストから 429 になることがある。
   # 同じ job 内で再試行しても IP は変わらないので、別の runner で 1 回だけやり直す。
-  # pullfrog job 自体が timeout などで失敗したときは、if に暗黙で付く success() により再実行しない。
+  # 初回 turn が無料枠 429 で止まったログだけを許可する。不明な形式や途中失敗は再実行しない。
+  # pullfrog job 自体の timeout 等では暗黙の success() により job ごとスキップする。
   retry:
     needs: pullfrog
     if: needs.pullfrog.outputs.agent-outcome == 'failure'
     timeout-minutes: 30
     runs-on: ubuntu-latest
-    permissions: *permissions
+    permissions:
+      id-token: write
+      contents: read
+      actions: read
     steps:
       - *checkout
+      - name: Require a first-turn free-tier failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          job_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "pullfrog" and .conclusion == "success") | .id')
+          [[ "$job_id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" > "$RUNNER_TEMP/pullfrog.log"
+          python3 scripts/pullfrog-retry.py "$RUNNER_TEMP/pullfrog.log"
       - name: Run agent
         uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98
         with: *agent-with
