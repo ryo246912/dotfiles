@@ -824,3 +824,6 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 
 設定キーの検証は、一時的な `CODEX_HOME` に `codex/config.toml` をコピーして `codex exec --strict-config` で行います
 （未知のキーがあると起動前にエラーになる）。
+
+`ai-rule-hook.sh` の非対話解析では、`codex exec -c 'approval_policy="never"' -s read-only` を指定します。
+Codex 0.174.0 以降の exec は設定済み承認ポリシーに従うため、フックでは `never` を明示して人間への承認要求を防ぎます。
