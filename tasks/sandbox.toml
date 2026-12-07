@@ -513,6 +513,7 @@ main() {
   # sandbox を省略すると sbx ls から fzf で複数選択する（Tab で選択）。
   # 作り直すと workspace（ホストと共有するディレクトリ）以外の sandbox 内のデータ（$HOME の中身や
   # 後から入れたパッケージなど）は消えるため、実行前に確認する（--yes で省略）。
+  # Claude / Codex の副エージェントのログインは sbx-agent が退避・復元する。
   assume_yes=false
   names=""
   for arg in "$@"; do
@@ -532,7 +533,7 @@ main() {
     [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
     names=$(printf '%s\n' "$sandboxes" \
       | fzf --multi --header-lines=1 --prompt="sandbox> " \
-          --header="作り直す sandbox を選択（Tab で複数選択。セッションは終了し、workspace 外のデータは消えます）" \
+          --header="作り直す sandbox を選択（Tab で複数選択。セッションは終了し、副エージェントのログインを除く workspace 外のデータは消えます）" \
       | awk '{ print $1 }') || exit 130
     [ -n "$names" ] || exit 130
   fi
@@ -540,7 +541,7 @@ main() {
   if [ "$assume_yes" != true ]; then
     echo "次の sandbox を削除して作り直します:"
     for name in $names; do echo "  - $name"; done
-    echo "実行中のセッションは終了し、workspace 以外の sandbox 内のデータ（\$HOME の中身や後から入れたパッケージなど）は消えます。"
+    echo "実行中のセッションは終了し、副エージェントのログインと workspace を除く sandbox 内のデータ（\$HOME の中身や後から入れたパッケージなど）は消えます。認証退避ファイルと sandbox が両方残っている場合は中止します。"
     printf '続けますか? [y/N] '
     read -r answer || answer=""
     case "$answer" in

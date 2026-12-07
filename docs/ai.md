@@ -594,6 +594,22 @@ auto-compact は作業の途中で発動します。区切りがついた時点�
 [Model configuration — Context window and auto-compaction](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction) /
 [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
 
+## 英語の応答を日本語に書き直させる（japanese-guard）
+
+[claude-code-japanese-guard](https://github.com/minorun365/claude-code-japanese-guard) を Claude Code の
+`Stop` hook と `PreToolUse` hook（matcher `mcp__.*__wrap_up`）に登録しています。ターンの本文が英語主体なら、
+終了を止めて日本語で書き直させます（1 ターンに 1 回まで）。Claude Code の transcript を読む実装なので、
+Codex CLI・Copilot CLI には登録していません。
+
+- スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
+  Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
+- hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
+- 反映するには `mise bootstrap dotfiles apply` を実行します（post-dotfiles hook がスクリプトの `mise install` と
+  rulesync の同期を行います）。hook は新しく起動したセッションから有効になります。
+- 未導入（`mise install` 前）のときは何もせず通します。
+- `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
+  判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+
 ## スキル
 
 スキルのコンテキスト管理、配布、各スキルの使い方は [AIスキル](ai-skill.md) にまとめています。

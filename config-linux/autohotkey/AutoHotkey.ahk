@@ -144,14 +144,6 @@ F13 & z::Send "{Alt}hfca"
 
 ;「無変換」 mode
 SC07B::SC07B
-SC07B & a::                                       ;「無変換」 + a → Run Alacritty
-{
-    try
-        if WinExist("Alacritty")
-            WinActivate
-        else
-            Run "Alacritty"
-}
 SC07B & f::                                       ;「無変換」 + f → Run firefox
 {
     if WinExist("Firefox")
