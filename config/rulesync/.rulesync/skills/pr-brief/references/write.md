@@ -124,6 +124,7 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 - `actual`: 実際に観測できた事実だけを書く。「未確認」「ただし条件が不明」等の留保を混在させない。段階2で成功例を捏造しない。
 - `pending`: 未確認事項と続行条件の文字列配列。契約・権限・flagの確認不足や、その確認方法はここへ分ける。環境とbriefのSHAの差はここではなく`execution.note`に書く。期待結果に必要な条件が残るならPASSにしない。`image_note`は未実行・撮影不可の理由。
 - `lesson_capture`: 段階3の終了前確認。`status`は`SAVED / NO_CHANGE / FAILED / NOT_RUN`、`files`は今回のbehavior設定config.mdの実体ディレクトリを基準にした相対POSIXパスの配列（例: `lessons/owner/repo/preview-login.md`）。一覧の`path`と同じ形式で、workやbrief.jsonからの相対パスではない。保存を確認したファイルだけを記録する。`note`は保存・追記不要・保存失敗等の理由。設定パスや秘密値は転記しない。
+- `head_sha`・`sha_note`: 実行した`preparation`・`steps`の各要素に、操作時点の環境のSHA（不明なら「不明」）と確認方法・不明の理由を記録する。デプロイ変更前の準備データ・観測の由来を上書きしない。旧形式で省略されている場合のみ`execution`の記録を使う。
 - `execution`: 段階3で記録する全体の状況。`status`・`head_sha`（確認した環境のSHA）・`url`・`account`（別名・ロール）・`run_at`・`note`。`head_sha`がbriefのSHAと異なる場合は、SHAの差と確認方法を`note`に書く。SHAの差だけでは判定を変えない。
 - `cleanup`: 残したデータと削除・復元方法の文字列配列。
 

@@ -59,6 +59,7 @@ brief.json の書式:
         "execution": {"status": "BLOCKED", "head_sha": "確認したSHA", "url": "http://localhost:3000",
                       "account": "テスト管理者 / admin", "run_at": "実行日時", "note": "全体の状況"},
         "preparation": [{"id": "prep-1", "title": "確認データを作る", "actions": ["データ作成操作"],
+                         "head_sha": "操作時点の環境SHA（不明なら不明）", "sha_note": "SHAの確認方法",
                          "expected": ["目的の状態になる"], "status": "PASS", "actual": "実際に確認した結果"}],
         "data": [{"purpose": "表示確認", "record": "id=1 / テスト項目", "state": "下書き",
                   "url": "http://localhost:3000/items/1", "source": "作成"}],
@@ -722,6 +723,10 @@ def manual_test_section(brief: dict, workdir: Path) -> str:
                 rows.append(
                     f"<dt>URL</dt><dd>{link(step['url'], '<code>' + esc(step['url']) + '</code>')}</dd>"
                 )
+            if step.get("head_sha"):
+                rows.append(f"<dt>観測した環境のSHA</dt><dd>{esc(step['head_sha'])}</dd>")
+            if step.get("sha_note"):
+                rows.append(f"<dt>SHAの確認方法・補足</dt><dd>{inline(step['sha_note'])}</dd>")
             rows.append(f"<dt>操作</dt><dd>{steps_list(step.get('actions', ''), 'ol')}</dd>")
             rows.append(f"<dt>期待結果</dt><dd>{steps_list(step.get('expected', ''), 'ul')}</dd>")
             rows.append(f"<dt>判定</dt><dd>{status_badge(step.get('status', 'NOT RUN'))}</dd>")
@@ -803,6 +808,11 @@ def check_manual_test(brief: dict) -> list[str]:
             status = step.get("status", "NOT RUN")
             if status not in statuses:
                 errors.append(f"{name}: 判定はPASS / FAIL / BLOCKED / NOT RUN")
+            if "head_sha" in step:
+                if not isinstance(step["head_sha"], str) or not step["head_sha"].strip():
+                    errors.append(f"{name}: 環境のSHAは文字列にする（不明なら「不明」）")
+                if not isinstance(step.get("sha_note"), str) or not step["sha_note"].strip():
+                    errors.append(f"{name}: SHAの確認方法をsha_noteに書く")
             pending = step.get("pending", [])
             if not isinstance(pending, list) or any(not isinstance(item, str) for item in pending):
                 errors.append(f"{name}: pendingは未確認事項の文字列配列にする")
@@ -826,7 +836,7 @@ def check_manual_test(brief: dict) -> list[str]:
         elif (
             brief.get("head_sha")
             and execution["head_sha"] != brief["head_sha"]
-            and not execution.get("note")
+            and (not isinstance(execution.get("note"), str) or not execution["note"].strip())
         ):
             errors.append(
                 "動作確認のSHAがbriefのSHAと異なる場合は、SHAの差と確認方法をexecution.noteに書く"

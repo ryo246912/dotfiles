@@ -24,8 +24,8 @@ behaviorに次を依頼する。
 
 ## 2. brief.jsonへ結果を取り込む
 
-`manual_test.execution`、`preparation`、`data`、`steps`、`cleanup`を更新する。PASS／FAILのステップが1件でもあれば全体がBLOCKEDでもexecutionとhead_shaを必須にする。head_shaには確認した環境のSHAを書く。briefの固定SHAと厳密に一致しなくても結果を取り込み、SHAの差と確認方法を`execution.note`に書く。環境のSHAが分からなければ固定SHAを書き、分からないことを`note`に書く。環境・アカウント・画像に秘密値を含めない。
-`preparation`と`steps`の各要素は次の形式にそろえる。
+`manual_test.execution`、`preparation`、`data`、`steps`、`cleanup`を更新する。PASS／FAILのステップが1件でもあれば全体がBLOCKEDでもexecutionとhead_shaを必須にする。head_shaには確認した環境のSHAを書く。briefの固定SHAと厳密に一致しなくても結果を取り込み、SHAの差と確認方法を`execution.note`に書く。環境のSHAが分からなければ「不明」と書き、分からないことを`note`に書く。環境・アカウント・画像に秘密値を含めない。
+`preparation`と`steps`の各要素に、操作時点の環境のSHAを`head_sha`（不明なら「不明」）、確認方法・不明の理由を`sha_note`として保持する。デプロイ変更前の記録を上書きせず、各データ操作・観測・画像の由来を残す。全体の`execution.head_sha`は最後に確認した環境のSHAとし、変更の経緯を`execution.note`に書く。各要素は次の形式にそろえる。
 
 ```json
 {
