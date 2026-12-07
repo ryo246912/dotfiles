@@ -150,7 +150,6 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
-- `terminal-browser`
 - Tsumiki skills
 - Ponytailの6 skill
 - `ctx-agent-history-search`
@@ -367,25 +366,6 @@ $crit を使って、現在のgit diffをreviewできるようにしてくださ
 
 devcontainerでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
 修正し、再reviewできます。CLIの構成、PR commentのpull / push、tool比較は[`docs/crit.md`](crit.md)を参照してください。
-
-## `terminal-browser`
-
-### 用途
-
-terminal pane内に実browserを表示し、エージェントが同じtabに対してsnapshot、click、入力、JavaScript評価を行うskillです。
-Web applicationの動作確認、生成したHTMLの可視化、browser上でしか確認できない状態の調査に使用します。
-
-### 使い方
-
-browserで確認したいURLと操作内容を自然言語で伝えます。明示的に指定する場合は、Claude Codeでは
-`/terminal-browser`、Codexでは`$terminal-browser`を使用します。
-
-```text
-$terminal-browser を使って http://localhost:3000 を開き、login formを操作してerrorがないか確認してください。
-```
-
-skillは必要に応じてterminalを分割し、`terminal-browser action`で開いているtabを操作します。認証情報や個人情報を
-入力させる場合は、実行する操作と送信先を事前に確認してください。
 
 ## Tsumiki skills
 
