@@ -682,8 +682,11 @@ def manual_test_section(brief: dict, workdir: Path) -> str:
             if key == "status":
                 return status_badge(execution[key])
             value = inline(str(execution[key]))
-            if key == "head_sha" and brief.get("head_sha") and execution[key] != brief["head_sha"]:
-                value += f"（briefのSHA <code>{esc(brief['head_sha'][:7])}</code> と異なる）"
+            if key == "head_sha":
+                if execution[key] == "不明":
+                    value += "（briefのSHAとの対応未確認）"
+                elif brief.get("head_sha") and execution[key] != brief["head_sha"]:
+                    value += f"（briefのSHA <code>{esc(brief['head_sha'][:7])}</code> と異なる）"
             return value
 
         rows = [
@@ -796,6 +799,7 @@ def check_manual_test(brief: dict) -> list[str]:
     errors = []
     ids = set()
     has_executed_step = False
+    has_item_sha_difference = False
     statuses = {"PASS", "FAIL", "BLOCKED", "NOT RUN"}
     for kind in ("preparation", "steps"):
         for i, step in enumerate(test.get(kind, [])):
@@ -808,11 +812,13 @@ def check_manual_test(brief: dict) -> list[str]:
             status = step.get("status", "NOT RUN")
             if status not in statuses:
                 errors.append(f"{name}: 判定はPASS / FAIL / BLOCKED / NOT RUN")
-            if "head_sha" in step:
-                if not isinstance(step["head_sha"], str) or not step["head_sha"].strip():
+            if "head_sha" in step or "sha_note" in step:
+                if not isinstance(step.get("head_sha"), str) or not step["head_sha"].strip():
                     errors.append(f"{name}: 環境のSHAは文字列にする（不明なら「不明」）")
                 if not isinstance(step.get("sha_note"), str) or not step["sha_note"].strip():
                     errors.append(f"{name}: SHAの確認方法をsha_noteに書く")
+            if step.get("head_sha") and step["head_sha"] != brief.get("head_sha"):
+                has_item_sha_difference = True
             pending = step.get("pending", [])
             if not isinstance(pending, list) or any(not isinstance(item, str) for item in pending):
                 errors.append(f"{name}: pendingは未確認事項の文字列配列にする")
@@ -835,7 +841,7 @@ def check_manual_test(brief: dict) -> list[str]:
             errors.append("実行済みの結果には確認したhead_shaが必要")
         elif (
             brief.get("head_sha")
-            and execution["head_sha"] != brief["head_sha"]
+            and (execution["head_sha"] != brief["head_sha"] or has_item_sha_difference)
             and (not isinstance(execution.get("note"), str) or not execution["note"].strip())
         ):
             errors.append(

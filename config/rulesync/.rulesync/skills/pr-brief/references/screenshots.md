@@ -20,7 +20,7 @@ behaviorに次を依頼する。
 - behaviorの設定先・許可範囲・接続先検証・SHA確認・localのみのDB直接編集・秘密値除外・知見の個別保存をそのまま守る。環境起動や独立したChromiumの起動はしない。独立したPlaywrightのブラウザを別途起動して撮影しない。
 - 準備・確認の各ステップを実行時に記録し、操作説明の直下に貼るための画像を一操作ずつ撮る。認証入力や秘密値は撮影しない。
 - 必要なログイン・設定が不足したらbehaviorの手順で確認・引き継ぎを行う。実施できた範囲を保存し、不足条件だけBLOCKEDとする。
-- behavior自身のHTMLに加え、briefへ転記する準備手順・実在するデータ・操作・期待結果・実結果・判定・画像・各画像が示す`records`（`ui`・`table`・`record`・`column`）・`caution`・未確認事項・削除手順を構造化して引き継ぐ。HTMLから文字列をスクレイピングせず、観測記録からJSONを作る。
+- behavior自身のHTMLに加え、briefへ転記する準備手順・実在するデータ・操作・期待結果・実結果・判定・画像・各ステップの`head_sha`（不明なら「不明」）と`sha_note`（SHAの確認方法・不明の理由）・各画像が示す`records`（`ui`・`table`・`record`・`column`）・`caution`・未確認事項・削除手順を構造化して引き継ぐ。HTMLから文字列をスクレイピングせず、観測記録からJSONを作る。
 
 ## 2. brief.jsonへ結果を取り込む
 
@@ -35,6 +35,8 @@ behaviorに次を依頼する。
   "actions": ["組織選択でテスト組織を選ぶ"],
   "expected": ["対象組織の一覧が表示される"],
   "status": "PASS",
+  "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "sha_note": "操作直前のversion APIで取得した",
   "actual": "対象組織の一覧表示を確認した",
   "pending": [],
   "image_note": "",
