@@ -1,0 +1,94 @@
+##[group]Run pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea
+##[endgroup]
+» running pullfrog@^0.1.98 via /opt/runner-cache/externals/node24/bin/npx
+» running Pullfrog v0.1.166 (ref: ad4283a862b8377cb525a0f5bf30f17c023b18ea)...
+» created temp dir at /tmp/pullfrog-4wUdVz
+» wiped 9 leak-surface file(s) from $RUNNER_TEMP
+» opencode: V2 (default)
+» acquired git token (contents:write, workflows:write)
+» acquired scoped MCP token (contents:write, pull_requests:write, issues:write, checks:write, actions:write)
+» acquired gh token mirroring admin (checks:read, contents:read, issues:write, pull_requests:write)
+» acquired shell token (actions:read, checks:read, contents:read, issues:read, pull_requests:read)
+» "opencode/deepseek-v4.1-flash-free" is not a curated alias — passing through as a raw model specifier
+» setting up git configuration...
+» git authentication configured
+» codenav on PATH
+[FastMCP info] server is running on HTTP Stream at http://127.0.0.1:3797/mcp
+» MCP server started at http://127.0.0.1:3797/mcp
+» learnings seeded at /tmp/pullfrog-4wUdVz/notes/pullfrog-learnings.md (existing=yes)
+» summary snapshot seeded at /tmp/pullfrog-4wUdVz/notes/pullfrog-summary.md (previous=yes)
+» model:   opencode/deepseek-v4.1-flash-free
+» effort:  not applied — model not recognized
+» agent:   opencode
+» push:    enabled
+» shell:   restricted
+» timeout: 1h (default)
+┌ Instructions ────────────────────────────────────────────────────────────┐
+│ EVENT-LEVEL INSTRUCTIONS:                                                │
+│ Incrementally re-review the new commits on this pull request. Use the    │
+│ IncrementalReview mode.                                                  │
+│                                                                          │
+│ ---                                                                      │
+│                                                                          │
+│ PR #1970 ("Node.js 26 追従: devcontainer / sbx の image に libatomic1 を入れる") │
+│                                                                          │
+│ ---                                                                      │
+│                                                                          │
+│ trigger: pull_request_synchronize                                        │
+│ issue_number: 1970                                                       │
+│ is_pr: true                                                              │
+│ branch: renovate-followup/node                                           │
+│ before_sha: 79f2e54aab9b35f6d76aaf8c77815aeb073c8e5d                     │
+│ authorPermission: admin                                                  │
+│ silent: true                                                             │
+│ context:                                                                 │
+│   author: ryo246912                                                      │
+│   state: open                                                            │
+│   draft: false                                                           │
+│   labels: []                                                             │
+│   assignees: []                                                          │
+│   head_sha: 65ffcafefae1681f37a9b212946c2911e9424b8c                     │
+│   base_ref: renovate/core-node-26.x                                      │
+│   additions: 14                                                          │
+│   deletions: 7                                                           │
+│   changed_files: 3                                                       │
+└──────────────────────────────────────────────────────────────────────────┘
+##[group]View full prompt
+version: 0.1.167
+##[endgroup]
+» installed agent-browser skill (opencode)
+» installed bundled skills: git-archaeology
+» subagent models: reviewfrog=(inherit)
+» opencode server up: http://127.0.0.1:45825
+[FastMCP warning] could not infer client capabilities after 10 attempts. Connection may be unstable.
+[FastMCP info] HTTP Stream session established
+[mcp-proxy] establishing new SSE stream for session ID 8c7ea708-5b72-4e14-9336-e80815076cf4
+» opencode session: ses_db99dfb8effeUdlXHT8mpzPK5E
+» provider error detected (quota error): timestamp=2026-12-05T13:25:58.816Z level=ERROR run=23c1f5c0 message="Failed to drain Session" cause="AI.Error: Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go\n    at WZ (/$bunfs/root/chunk-kx5qvmxf.js:3:3653)\n    at <anonymous> (/$bunfs/root/chunk-kx5qvmxf.js:3:3346)\n    at SessionStep.attempt (/$bunfs/root/chunk-p4z7mg5d.js:367:3760)\n    at SessionStep.attempt (definition) (/$bunfs/root/chunk-p4z7mg5d.js:352:302)\n    at SessionRunner.runStep (/$bunfs/root/chunk-p4z7mg5d.js:367:2686)\n    at Sessi
+» Pullfrog provider error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models. (429): {"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go"}}
+» Pullfrog turn completed in 246ms
+[mcp-proxy] received delete request
+[mcp-proxy] received delete request for session 8c7ea708-5b72-4e14-9336-e80815076cf4
+##[warning]» pr summary tmpfile unchanged from seed — skipping persist (agent did not edit it)
+» learnings: read 0/51 sections (0/386 lines), +0 -0 bullets, 50066 -> 50066 chars, unchanged
+» finalized pullfrog check (failure)
+» codenav: 0 call(s)
+##[error]action failed: provider error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models. (429): {"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go"}}
+Post job cleanup.
+oauth post-hook: no writeback state — skipping
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/381e2f70-208d-44ff-86e0-e92572090ea2' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/dotfiles/dotfiles
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes

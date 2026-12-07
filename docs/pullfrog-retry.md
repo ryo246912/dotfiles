@@ -9,14 +9,19 @@
 checkout 失敗では `retry` job を起動しない。
 
 許可するログ形式は [run 47524923237](https://github.com/ryo246912/dotfiles/actions/runs/47524923237)
-で確認した Pullfrog CLI `0.1.167` の最初の turn の `FreeUsageLimitError` / 429。
-セッション開始から最終エラーまでの既知の行を順番に照合し、モデルの応答、token usage、
-ツール実行、複数 turn、複数セッション、不明な行があれば再試行を拒否する。
-これにより、投稿や push 後に失敗した agent をもう一度起動することを避ける。
+で確認した最初の turn の `FreeUsageLimitError` / 429 の終了列。
+正常な `version: X.Y.Z` 行が 1 件あることを確認するが、特定の CLI 版には固定しない。
+固定した action も CLI を semver range で取得するため、版番号よりログの契約を判定根拠にする。
 
-固定した action も CLI を semver range で取得するため、CLI の版が変わった場合は再試行を拒否する。
-新しい版を許可する際は、agent の応答・ツール呼び出しがログに出る契約と実際の失敗ログを再確認し、
-判定と回帰テストを同時に更新する。ログを取得できない場合も推測して再試行しない。
+runner の checkout と action 入力、および `View full prompt` グループの表示内容は agent 実行前の入力として扱う。
+その後の session 開始までには既知の起動行だけを許可し、session 開始から最終エラーまでは既知の行を順番に照合する。
+最終エラー後も既知の runner cleanup 行・checkout 後始末コマンドだけを許可する。
+モデルの応答、token usage、ツール実行、複数 turn、複数セッション、不明な実行行が前後にあれば再試行を拒否する。
+これにより、投稿や push 後に失敗した agent をもう一度起動することを避ける。
+ログ形式の変更やログ取得失敗も推測して再試行しない。
+
+CLI `0.1.167` の実際の 429 ログで許可を確認した。`0.1.168` などへの版行の置換は同形式の回帰テストであり、
+`0.1.168` の実際の 429 ログを検証したものではない。短縮した実ログ fixture でも起動と cleanup の境界を検証する。
 
 ```sh
 mise run test:pullfrog-retry

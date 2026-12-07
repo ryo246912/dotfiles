@@ -29,9 +29,27 @@ LOG = "\n".join([
 
 class RetryTest(unittest.TestCase):
     def test_initial_quota_failure(self):
-        self.assertTrue(retry.can_retry(LOG))
+        for version in ["0.1.167", "0.1.168", "0.2.0", "1.0.0"]:
+            with self.subTest(version=version):
+                self.assertTrue(retry.can_retry(LOG.replace("0.1.167", version)))
         timestamped = "\n".join("2026-12-05T13:25:58.000Z " + line for line in LOG.splitlines())
         self.assertTrue(retry.can_retry(timestamped))
+
+    def test_action_startup_and_runner_cleanup(self):
+        log = Path(__file__).with_name("fixtures").joinpath("pullfrog-first-quota.log").read_text()
+        self.assertTrue(retry.can_retry(log))
+        self.assertTrue(retry.can_retry(log.replace("version: 0.1.167", "version: 0.1.168")))
+        lines = log.splitlines()
+        # Printed prompt/runner inputs are data; all execution output surrounding
+        # the prompt and session must reject unexpected work or unknown messages.
+        prompt = lines.index("##[group]View full prompt")
+        end = lines.index("##[endgroup]", prompt)
+        for index in list(range(2, prompt + 1)) + list(range(end + 1, len(lines) + 1)):
+            for activity in ["» pullfrog_create_review({})", "» pullfrog_push_branch({})",
+                             "Model output", "token usage: 100", "Unknown line",
+                             "» Pullfrog turn completed in 1ms", "» opencode session: second"]:
+                with self.subTest(index=index, activity=activity):
+                    self.assertFalse(retry.can_retry("\n".join(lines[:index] + [activity] + lines[index:])))
 
     def test_rejects_work_before_quota_failure(self):
         for activity in [
@@ -41,15 +59,28 @@ class RetryTest(unittest.TestCase):
             "Model output",
             "» Pullfrog turn completed in 1000ms",
             "» subagent started: reviewfrog",
+            "token usage: 100", "Unknown line",
+            "» opencode session: ses_second",
         ]:
-            with self.subTest(activity=activity):
-                self.assertFalse(retry.can_retry(LOG.replace(
-                    "» provider error detected", activity + "\n» provider error detected")))
+            for index in range(len(LOG.splitlines()) + 1):
+                with self.subTest(activity=activity, index=index):
+                    lines = LOG.splitlines()
+                    lines.insert(index, activity)
+                    self.assertFalse(retry.can_retry("\n".join(lines)))
+
+    def test_rejects_each_missing_failure_line(self):
+        lines = LOG.splitlines()
+        for index in range(len(lines) - 1):
+            with self.subTest(index=index):
+                self.assertFalse(retry.can_retry("\n".join(lines[:index] + lines[index + 1:])))
 
     def test_rejects_unknown_or_incomplete_logs(self):
         for log in [
             "",
-            LOG.replace("0.1.167", "0.1.168"),
+            LOG.replace("version: 0.1.167\n", ""),
+            LOG.replace("0.1.167", "latest"),
+            LOG.replace("0.1.167", "0.1.168 extra"),
+            LOG.replace("version: 0.1.167", "version: 0.1.167\nversion: 0.1.168"),
             LOG.replace("FreeUsageLimitError", "RateLimitError"),
             LOG.replace("(429)", "(500)"),
             LOG.replace("» codenav: 0 call(s)", "» codenav: 1 call(s)"),
