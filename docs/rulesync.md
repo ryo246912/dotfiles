@@ -161,11 +161,11 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                                                                 |
-| ------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | ai-rule-hook、rtk、japanese-guard、yomiyasu、編集後の formatter / type check 等（plannotator は APM の plugin hook） |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | ai-rule-hook（`UserPromptSubmit` / `Stop`）、plannotator、yomiyasu                                                   |
-| `copilot.hooks`    | `~/.copilot/hooks/copilot-hooks.json` | ai-rule-hook（`copilotcli` target が `copilot.hooks` を参照する）                                                    |
+| ブロック           | 生成先                                | 内容                                                                                                                        |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | rtk、japanese-guard、CodeRabbit レビュー、yomiyasu、編集後の formatter / type check 等（plannotator は APM の plugin hook） |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー、yomiyasu                                                                        |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                         |
 
 yomiyasu の hook（`yomiyasu_hook.py`）は upstream が plugin として配布しない任意の hook なので、rulesync で設定する。
 APM が配布した `skills/yomiyasu/scripts/yomiyasu_hook.py` を `python3 -B` で呼び、スクリプトか `python3` が無い環境では

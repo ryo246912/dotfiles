@@ -15,12 +15,6 @@
       {
         "hooks": [
           {
-            "statusMessage": "Checking rule update suggestions",
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30
-          },
-          {
             "type": "command",
             "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
             "timeout": 5
@@ -31,12 +25,6 @@
     "Stop": [
       {
         "hooks": [
-          {
-            "statusMessage": "Reviewing recent transcript for rule updates",
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30
-          },
           {
             "statusMessage": "Opening plan in Plannotator",
             "type": "command",

@@ -645,7 +645,7 @@ root に固定する書き方は mise 2026.9.15 以降でしか効かないた�
   運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
   各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
 - **絶対に配りたくないファイル**（旧 chezmoi の `.chezmoiignore` で丸ごと除外していた
-  もの。例: `vscode`/`dbeaver`/`sidebery`/`rclone`/`karabiner-ts`/`raycast`/
+  もの。例: `vscode`/`dbeaver`/`rclone`/`karabiner-ts`/`raycast`/
   `rectangle`/`vimium`）は `unmanaged/` に置く（`[dotfiles]` が配布しない、という
   用途を名前で表している）。`raycast`/`rectangle` はアプリ自体の Import 機能で
   手動反映する想定（`.rayconfig` はバイナリで diff できないため。docs/raycast.md
@@ -901,8 +901,8 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 つまり private リポジトリが前提の推奨構成であり、それ自体は追加の暗号化を必須と
 していない。ただし「過去の checkpoint も丸ごと送られる」ため、一時的にせよ
 secretを書いてcommitしてしまった履歴がある場合、後で消しても history 経由で
-残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、alacritty/ghostty/
-git/mise/rio の各 config、`~/.zshenv`、`apm.yml`/
+残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、ghostty/
+git/mise の各 config、`~/.zshenv`、`apm.yml`/
 `apm.lock.yaml`、`claude/settings.json`、`codex/config.toml`/`hooks.json` —
 はいずれもsecretを直接書く想定のファイルではないため、通常はこの懸念に当たらない）。
 `dotfiles-history` リポジトリ自体を**private** のまま運用し、他人に共同管理者

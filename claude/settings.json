@@ -141,7 +141,6 @@
     "postgres-security-review": "name-only",
     "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
-    "terminal-browser": "name-only",
     "ticket-all-review": "name-only",
     "ticket-spec-review": "name-only",
     "ticket-uiux-review": "name-only",
@@ -154,16 +153,6 @@
   },
   "hooks": {
     "SessionStart": [
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      },
       {
         "hooks": [
           {
@@ -179,24 +168,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          },
-          {
-            "type": "command",
             "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
             "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
           }
         ]
       }
