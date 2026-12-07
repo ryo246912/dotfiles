@@ -43,15 +43,16 @@ setup_ssh_config() {
         log_warn "SSH 鍵のコピーに失敗しました: $key"
         return 1
     fi
-    mkdir -p "$(dirname "$ssh_config")"
-    touch "$ssh_config"
-    chmod 600 "$ssh_config"
+    if ! { mkdir -p "$(dirname "$ssh_config")" && touch "$ssh_config" && chmod 600 "$ssh_config"; }; then
+        log_warn "SSH config を作れませんでした: ${ssh_config}（ls -ld ~/.config で所有者を確認し、sudo chown $(id -un): ~/.config で直してから sbx-agent でアタッチし直してください）"
+        return 1
+    fi
     if grep -q '^Host mac-host$' "$ssh_config" 2>/dev/null; then
         log_skip "SSH config (mac-host) は既に存在します"
         return 0
     fi
 
-    cat >>"$ssh_config" <<EOF
+    if ! cat >>"$ssh_config" <<EOF; then
 Host mac-host
     HostName host.docker.internal
     User ${HOST_USER:-$(id -un)}
@@ -59,7 +60,35 @@ Host mac-host
     IdentitiesOnly yes
     StrictHostKeyChecking accept-new
 EOF
+        log_warn "SSH config への mac-host の追記に失敗しました: ${ssh_config}"
+        return 1
+    fi
     log_ok "SSH config を生成しました: ${ssh_config} (User: ${HOST_USER:-$(id -un)})"
+}
+
+# ---------------------------------------------------------------------------
+# root 所有の ~/.config を agent の所有に戻す
+# ---------------------------------------------------------------------------
+# Dockerfile.sandbox は ~/.config を agent 所有で作るが、それより前のテンプレートで作った sandbox は
+# root 所有の ~/.config を持ち続ける（sbx は既存の sandbox をテンプレートから作り直さない）。
+# そのままだと ssh / nvim / secretlint の配置が失敗するため、作り直さずに既存の sandbox も直す。
+# 配下の root 所有のディレクトリ（ビルド時の go telemetry など）は使わないので再帰的には変えない。
+fix_config_dir_owner() {
+    local dir="${HOME}/.config"
+
+    if [ ! -d "$dir" ] || [ -w "$dir" ]; then
+        return 0
+    fi
+    if ! sudo -n true 2>/dev/null; then
+        log_warn "${dir} に書き込めず、パスワード無しの sudo も使えません（sudo chown $(id -un): ${dir} で直してください）"
+        return 1
+    fi
+    if sudo chown "$(id -u):$(id -g)" "$dir"; then
+        log_ok "${dir} の所有者を $(id -un) に戻しました"
+        return 0
+    fi
+    log_warn "${dir} の所有者を変更できませんでした"
+    return 1
 }
 
 # ---------------------------------------------------------------------------
@@ -367,6 +396,7 @@ if [ "${1:-}" = --agent-lessons-index ]; then
     exit $?
 fi
 
+fix_config_dir_owner
 setup_nvim
 setup_codex_skills
 setup_agent_lessons

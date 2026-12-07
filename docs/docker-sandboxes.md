@@ -1386,6 +1386,7 @@ devcontainer との違いは 2 点です。
 
 | 処理                          | 内容                                                                                         |
 | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `~/.config` の所有者の修復    | 古い template で作った sandbox の root 所有の `~/.config` を、`sudo` で agent の所有に戻す   |
 | `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
 | `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
 | `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
