@@ -31,7 +31,7 @@ globs:
 
 ## worktree で作った計画・レポートの保存
 
-- linked worktree で作成・更新した `plan/` 配下のファイル（メモ・計画・HTML レポートなど）は、worktree の削除で消えないよう元の checkout の同じ相対パスにもコピーする。skill が出力するもの（memo / planning / html 系 / pr-reviewer-brief / pr-verify-dotfiles など）も対象にする。HTML レポートは、出力先の指定がなければ worktree の `plan/` 配下に作る。指定された出力先は変更せず、`plan/` 外の HTML はこの自動コピーの対象外であることを伝える
+- linked worktree で作成・更新した `plan/` 配下のファイル（メモ・計画・HTML レポートなど）と、`plan/` 外の HTML レポートも、worktree の削除で消えないよう元の checkout の同じ相対パスにもコピーする。skill が出力するもの（memo / planning / html 系 / pr-brief / pr-behavior-review / pr-verify-dotfiles など）も対象にする。HTML レポートは、ユーザーや skill による出力先の指定がなければ worktree の `plan/` 配下に作る。指定された出力先は変更せず、`.pr-reviewer-artifacts/` など `plan/` 外でも後述の ignore 検査と安全条件を満たす HTML レポートはコピー対象にし、条件を満たさずコピーしなかった場合はその理由を伝える
 - worktree の root・git dir・common git dir は `git rev-parse --show-toplevel` と `git rev-parse --path-format=absolute --git-dir --git-common-dir` で取得し、実体パスで比較する。git dir と common git dir が同じなら対象外とする。元の checkout は common git dir の親と決めつけず、`git worktree list --porcelain` の main worktree 候補を検証する。候補自身に `.git` が存在し、`git -C <候補> rev-parse --show-toplevel` が候補の実体パスと一致し、git dir が worktree と同じ common git dir に一致する実在の非 bare 作業ツリーだけを使う
 - 元の checkout を一意に特定できない場合（`--separate-git-dir` など）、bare、未マウント、アクセス不能、Git コマンド失敗の場合はコピーしない。common git dir の親を作成して代用したり、別環境の同名パスを保存先とみなしたりしない。元の checkout で追跡ファイルの実体が確認できない場合も中止し、worktree 側にしか保存できていないことを伝える
 - コピー元・先はそれぞれの root 内の通常ファイルに限る。絶対パスや `..` を含む相対パス、対象や root 以下の祖先に symlink がある経路、別 worktree や root 外へ解決される経路は拒否する。root と既存の祖先を実体パスで検証し、親ディレクトリ作成後とコピー直前にも同じ経路であることを再確認する。安全な経路を維持できなければ中止する
