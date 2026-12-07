@@ -8,6 +8,7 @@ spec を検証し、type の generator と raw 展開を実際に zsh で動か�
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -236,7 +237,7 @@ def recipe(spec: str, label: str) -> str:
     return match.group(1)
 
 
-def render_failure_keeps_outputs() -> None:
+def render_failure_keeps_outputs(delimiter: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp, "cheats"), Path(tmp, "out")
         src.mkdir()
@@ -244,7 +245,7 @@ def render_failure_keeps_outputs() -> None:
         (out / "keep.ezlo").write_text("keep")
         (src / "a.cheat").write_text("% a\n\n# ok\necho 1\n")
         (src / "b.cheat").write_text(
-            "% b\n\n# ng\necho <x>\n\n$ x: echo a --- --delimiter '\\q'\n"
+            f"% b\n\n# ng\necho <x>\n\n$ x: echo a --- --delimiter '{delimiter}'\n"
         )
         result = subprocess.run(
             [sys.executable, str(SCRIPT), str(src), str(out)],
@@ -259,7 +260,8 @@ def render_failure_keeps_outputs() -> None:
 
 def main() -> int:
     assert shutil.which("ezlo"), "ezlo が PATH に無い。mise install で導入する"
-    render_failure_keeps_outputs()
+    for delimiter in (r"\q", r"\\s+", r"\\d+", r"\\\s+"):
+        render_failure_keeps_outputs(delimiter)
     specs = convert(
         {
             "git.cheat.md": CHEAT,
@@ -367,7 +369,39 @@ def main() -> int:
     ).stdout
     assert words == "0\n", words
 
-    # condition の raw 展開は zsh で語に分かれる
+    # 実際の条件 recipe に ezlo と同じ引用済みの値を挿入して実行する。
+    test_spec = convert(
+        {"test.cheat": "% test\n# compare\n[ <condition> ] && echo yes || echo no\n"}
+    )["test.ezlo"]
+    template = recipe(test_spec, "compare").splitlines()[0].removeprefix("  $ ")
+    for value, expected in [
+        ("1 -eq 2", "no"),
+        ("2 -eq 2", "yes"),
+        ('-n "text"', "yes"),
+        ('-n "$var"', "yes"),  # 変数は再展開しないという制約
+    ]:
+        result = subprocess.run(
+            [
+                "zsh", "-f", "-c",
+                'var=""; ' + template.replace("<condition>", shlex.quote(value)),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert result.stdout.strip() == expected, (value, result.stdout)
+
+    # Vim のコマンドだけを除外し、後続の shell recipe と同じタグの候補を残す。
+    other_source = SCRIPT.parents[2] / "navi/cheats/other.cheat.md"
+    other = convert({"other.cheat.md": other_source.read_text()})["other.ezlo"]
+    assert "vim :" not in other, other
+    assert "code --list-extensions" in other, other
+    assert "arg <event> other__event" in recipe(
+        other, "act : list workflows for a specific event [-l:list]"
+    ), other
+    assert "arg <scope> other__scope" in recipe(other, "claude : mcp add"), other
+
+    # command の raw 展開は zsh で語に分かれる
     raw = subprocess.run(
         [
             "zsh",

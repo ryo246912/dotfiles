@@ -342,6 +342,10 @@ def awk_delimiter(delimiter: str | None) -> str:
         r"\d": "[0-9]",
         r"\w": "[A-Za-z0-9_]",
     }
+    # 二重バックスラッシュの途中から文字クラスへ置換すると区切りの意味が変わる。
+    # awk の -F 自体にも escape の解釈があるため、リテラルのバックスラッシュは未対応とする。
+    if "\\\\" in delimiter:
+        raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
     result = re.sub(r"\\[sSdw]", lambda m: classes[m.group(0)], delimiter)
     if re.search(r"\\[A-Za-z]", result):
         raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")

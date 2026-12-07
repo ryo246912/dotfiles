@@ -137,24 +137,6 @@ recipe "[other] renovate: run local"
 recipe "[other] renovate: create renovate dependency dashboard"
   $ RENOVATE_TOKEN=$(gh auth token) renovate --platform github ryo246912/dotfiles
 
-recipe "[other] vim : move n rows"
-  $ :<n>
-
-recipe "[other] vim : reload current buffer(file) [e=edit]"
-  $ :e
-
-recipe "[other] vim : command history [q: → ctrl + c]"
-  $ q:
-
-recipe "[other] vim : command history search"
-  $ q/
-
-recipe "[other] vim : change paste mode"
-  $ :set paste!
-
-recipe "[other] vim : display leader key"
-  $ :echo mapleader
-
 recipe "[other] vscode : display installed extensions"
   $ code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vscode/extensions.sh
 
