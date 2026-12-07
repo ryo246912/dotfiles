@@ -42,6 +42,7 @@ def can_retry(log: str) -> bool:
         r"version: \d+\.\d+\.\d+",
         r"» running pullfrog@\^\d+\.\d+\.\d+ via \S+",
         r"» running Pullfrog v\d+\.\d+\.\d+ \(ref: [0-9a-f]{40}\)\.\.\.",
+        r"» using pre-created progress comment: \d+ \(issue\)",
         r"» created temp dir at /tmp/pullfrog-\w+",
         r"» wiped \d+ leak-surface file\(s\) from \$RUNNER_TEMP",
         r"» opencode: V2 \(default\)",

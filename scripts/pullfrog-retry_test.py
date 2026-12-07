@@ -51,6 +51,19 @@ class RetryTest(unittest.TestCase):
                 with self.subTest(index=index, activity=activity):
                     self.assertFalse(retry.can_retry("\n".join(lines[:index] + [activity] + lines[index:])))
 
+    def test_opened_run_progress_comment(self):
+        log = Path(__file__).with_name("fixtures").joinpath("pullfrog-first-quota.log").read_text(encoding="utf-8")
+        # Opened-run startup observed in run 47759709706, before any agent session.
+        marker = "» created temp dir"
+        prefix, suffix = log.split(marker, 1)
+        line = "» using pre-created progress comment: 7473226584 (issue)"
+        opened = prefix + line + "\n" + marker + suffix
+        self.assertTrue(retry.can_retry(opened))
+        for malformed in [line + " extra", line.replace("7473226584", "unknown"),
+                          line.replace("(issue)", "(review)"), "Unknown startup line"]:
+            self.assertFalse(retry.can_retry(opened.replace(line, malformed)))
+        self.assertFalse(retry.can_retry(opened + "\n" + line))
+
     def test_rejects_work_before_quota_failure(self):
         for activity in [
             "» pullfrog_create_review({})",
