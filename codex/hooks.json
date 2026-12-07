@@ -14,40 +14,6 @@
             "timeout": 40
           }
         ]
-      },
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-activate.js'))\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
-            "timeout": 3
-          },
-          {
-            "statusMessage": "Checking rule update suggestions",
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30
-          },
-          {
-            "type": "command",
-            "statusMessage": "Tracking ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-mode-tracker.js'))\"",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "Stop": [
@@ -57,12 +23,6 @@
             "type": "command",
             "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
             "timeout": 3
-          },
-          {
-            "statusMessage": "Reviewing recent transcript for rule updates",
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30
           },
           {
             "statusMessage": "Opening plan in Plannotator",
@@ -85,14 +45,13 @@
         ]
       }
     ],
-    "SubagentStart": [
+    "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-subagent.js'))\"",
-            "timeout": 5
+            "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
+            "timeout": 3
           }
         ]
       }

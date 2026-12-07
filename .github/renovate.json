@@ -131,14 +131,6 @@
       "groupName": "desloppify"
     },
     {
-      "matchPackageNames": [
-        "http:terminal-browser",
-        "zenbu-labs/terminal-browser",
-        "https://github.com/zenbu-labs/terminal-browser"
-      ],
-      "groupName": "terminal-browser"
-    },
-    {
       "description": "mise の APM CLI、Renovate が apm install に使う constraints.apm、apm.lock.yaml の apm_version を同じPRで揃えて更新する（apm:validate-lock-version が一致を要求するため）",
       "matchPackageNames": ["microsoft/apm"],
       "groupName": "apm"
@@ -146,9 +138,23 @@
     {
       "matchPackageNames": ["mattpocock/skills"],
       "groupName": "mattpocock/skills"
+    },
+    {
+      "matchManagers": ["apm"],
+      "matchPackageNames": ["DietrichGebert/ponytail"],
+      "groupName": "ponytail/skills"
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["config/mise/config.toml"],
+      "matchStrings": [
+        "\"pipx:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
     {
       "customType": "regex",
       "description": "Pullfrog の無料モデル opencode/deepseek-v<version>-flash-free を新しい version に上げる",
@@ -224,8 +230,9 @@
     },
     {
       "customType": "regex",
+      "description": "min_version は soft（推奨版）だけを上げ、hard は設定が使う機能に合わせて手で上げる。一致範囲に hard を含めると、同じ値のとき hard も置換されるため、soft を先頭に書く形だけに一致させる",
       "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml"],
-      "matchStrings": ["min_version\\s*=\\s*\"(?<currentValue>.*?)\""],
+      "matchStrings": ["min_version\\s*=\\s*\\{\\s*soft\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "jdx/mise",
       "packageNameTemplate": "jdx/mise",
       "datasourceTemplate": "github-releases",
@@ -256,17 +263,6 @@
       "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
       "depNameTemplate": "awslogs",
       "datasourceTemplate": "pypi"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["config-mac/mise/config.mac.toml"],
-      "matchStrings": [
-        "\"http:terminal-browser\"\\s*=\\s*\\{\\s*version = \"(?<currentValue>[^\"]+)\""
-      ],
-      "depNameTemplate": "http:terminal-browser",
-      "packageNameTemplate": "zenbu-labs/terminal-browser",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.*)$"
     },
     {
       "customType": "regex",

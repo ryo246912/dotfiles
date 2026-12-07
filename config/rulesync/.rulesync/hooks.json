@@ -5,25 +5,8 @@
     "hooks": {
       "sessionStart": [
         {
-          "matcher": "clear",
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-          "timeout": 30
-        },
-        {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
-        }
-      ],
-      "sessionEnd": [
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-          "timeout": 30
-        }
-      ],
-      "preCompact": [
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-          "timeout": 30
         }
       ],
       "preToolUse": [
@@ -41,6 +24,17 @@
           "matcher": "Bash",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
+        },
+        {
+          "matcher": "mcp__.*__wrap_up",
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "stop": [
+        {
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
         }
       ],
       "permissionRequest": [
@@ -70,22 +64,6 @@
       ]
     }
   },
-  "copilot": {
-    "hooks": {
-      "sessionStart": [
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool copilot",
-          "timeout": 30
-        }
-      ],
-      "sessionEnd": [
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool copilot",
-          "timeout": 30
-        }
-      ]
-    }
-  },
   "codexcli": {
     "hooks": {
       "sessionStart": [
@@ -98,26 +76,10 @@
           "timeout": 40
         }
       ],
-      "beforeSubmitPrompt": [
-        {
-          "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
-          "timeout": 3
-        },
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-          "timeout": 30,
-          "statusMessage": "Checking rule update suggestions"
-        }
-      ],
       "stop": [
         {
           "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
           "timeout": 3
-        },
-        {
-          "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-          "timeout": 30,
-          "statusMessage": "Reviewing recent transcript for rule updates"
         },
         {
           "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
@@ -130,6 +92,12 @@
           "matcher": "Bash|exec_command|shell_command|shell",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
+        }
+      ],
+      "beforeSubmitPrompt": [
+        {
+          "command": "if [ -n \"${AI_SESSIONS_SCRIPT:-}\" ]; then python3 \"$AI_SESSIONS_SCRIPT\" agent-hook; fi",
+          "timeout": 3
         }
       ]
     }
