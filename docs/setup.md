@@ -762,7 +762,6 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
 - [ ] その他ユーティリティ
   ```powershell
   scoop install bitwarden
-  scoop install alacritty
   scoop install autohotkey
   scoop install powertoys
   ```

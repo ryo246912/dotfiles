@@ -1,6 +1,6 @@
 # hard はこの設定（mise.lock の lockfile_version 3）を読める最古の版に留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
-min_version = { soft = "2026.12.2", hard = "2026.9.16" }
+min_version = { soft = "2026.12.3", hard = "2026.9.16" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
@@ -154,7 +154,7 @@ mise --cd "$HOME" run rulesync:sync
 # 実際の ~/.aws/config・credentials（アカウント ID や認証情報を含む）は source に無いため触らない。
 #
 # 以下のエントリは常に git 側の内容へ収束させたい copy/template。このうち "~/.config" 配下の
-# 単一ファイルエントリ（alacritty/ghostty/git/rio）と
+# 単一ファイルエントリ（ghostty/git）と
 # "~/.zshenv" は、
 # config/mise/config.toml 側で同じ target に track も追加宣言している（mise の
 # 「ownership」パターン。dotfiles.html#ownership 参照。「copyで丸ごと管理する
@@ -195,12 +195,10 @@ mise --cd "$HOME" run rulesync:sync
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
 "~/.claude"                                  = { source = "claude", mode = "symlink-each" }
 "~/.codex"                                   = { source = "codex", mode = "symlink-each" }
-"~/.config/alacritty/alacritty.toml"         = { source = "templates/alacritty/alacritty.toml.tera", mode = "template", template = "tera" }
 "~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
 "~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
 "~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
 "~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
-"~/.config/rio/config.toml"                  = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
 "~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
