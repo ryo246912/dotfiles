@@ -36,7 +36,7 @@ class RetryTest(unittest.TestCase):
         self.assertTrue(retry.can_retry(timestamped))
 
     def test_action_startup_and_runner_cleanup(self):
-        log = Path(__file__).with_name("fixtures").joinpath("pullfrog-first-quota.log").read_text()
+        log = Path(__file__).with_name("fixtures").joinpath("pullfrog-first-quota.log").read_text(encoding="utf-8")
         self.assertTrue(retry.can_retry(log))
         self.assertTrue(retry.can_retry(log.replace("version: 0.1.167", "version: 0.1.168")))
         lines = log.splitlines()
