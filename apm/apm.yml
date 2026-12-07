@@ -55,13 +55,6 @@ dependencies:
     # crit（tomasz-tomczyk/crit プラグイン）。
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
-    # v0.4.0 以降の skill/ は生成前の SKILL.template.md のみで APM package として無効なため、
-    # SKILL.md を含む v0.3.2 に固定する（Renovate では更新しない）。path 末尾が `skill` なので
-    # 配置名を skill 名と揃えるため object 形式 + alias で書く。
-    - git: zenbu-labs/terminal-browser
-      path: skill
-      ref: v0.3.2
-      alias: terminal-browser
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
     # claude を targets から外すのは、APM 0.38+ が Claude 向けには native plugin（~/.agents/plugins/ +
     # settings.json の enabledPlugins）として配布し、その marketplace 名が project scope（Renovate）と

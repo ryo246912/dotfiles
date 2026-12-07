@@ -66,7 +66,7 @@ dependencies:
 ```
 
 配置名は path の末尾（path が無ければ repo 名）になります。これが期待する skill 名と異なる場合だけ、object
-形式の `alias` で配置名を明示します（例: `zenbu-labs/terminal-browser` の `skill/`）。依存ごとに配布先を
+形式の `alias` で配置名を明示します（例: `peteromallet/desloppify` の `desloppify/data/global`）。依存ごとに配布先を
 絞る `targets` も object 形式で指定します。Renovate の組み込み apm manager による version 更新は文字列形式が対象です。
 
 pluginが選択可能なskillsを公開しており、その一部だけが必要な場合はobject formへ`skills`を追加します
@@ -97,7 +97,7 @@ dependencies:
   apm manager による version 更新の対象外ですが、lockFileMaintenance の `apm install --update` で
   `resolved_commit` が upstream の既定ブランチの最新 commit に再解決されます。
   `classmethod/tsumiki` も `targets` から `claude` を外すため object 形式で、同じく lockFileMaintenance で更新されます。
-- **object 形式で ref を固定する依存**: `terminal-browser` は object 形式なので対象外です。desloppify も object 形式ですが、
+- **object 形式で ref を固定する依存**: desloppify は object 形式のため組み込みの apm manager の対象外ですが、
   `.github/renovate.json` の regex manager が `ref` だけを更新し、mise の `pipx:desloppify` と同じPRにまとめます。
   組み込みの apm manager ではないため lockfile は再生成されず、そのPRのブランチで
   `mise run apm:lock-local` を実行して lockfile を再生成し、commit します。
