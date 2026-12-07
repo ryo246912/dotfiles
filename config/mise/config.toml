@@ -41,11 +41,8 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:codeberg.org/mergiraf/mergiraf"                       = "v0.20.0"
 "aqua:dandavison/delta"                                     = "0.23.0"
 "aqua:denisidoro/navi"                                      = "2.23.0"
-"aqua:dlvhdr/diffnav"                                       = "0.12.0"
-"aqua:dlvhdr/gh-dash"                                       = "4.26.3"
 "aqua:docker/cli"                                           = "29.10.0"
 "aqua:evilmartians/lefthook"                                = "2.2.1"
-"aqua:gitui-org/gitui"                                      = "0.22.1"
 "aqua:golangci/golangci-lint"                               = "2.15.0"
 "aqua:hadolint/hadolint"                                    = "2.15.1"
 "aqua:hashicorp/terraform"                                  = "1.17.2"
@@ -72,7 +69,6 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:sharkdp/bat"                                          = "0.27.0"
 "aqua:sigstore/cosign"                                      = "3.1.1"
 "aqua:sinclairtarget/git-who"                               = "1.3"
-"aqua:skanehira/rtty"                                       = "0.4.0"
 "aqua:slsa-framework/slsa-verifier"                         = "2.7.1"
 "aqua:suzuki-shunsuke/disable-checkout-persist-credentials" = "1.0.2"
 "aqua:suzuki-shunsuke/ghalint"                              = "1.6.0"
@@ -110,7 +106,6 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:github/copilot-cli"                                 = "1.0.88"
 "github:github/gh-actions-lock"                             = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:github/gh-stack"                                    = { version = "0.3.0", bin = "gh-stack" }
-"github:iamrohithrnair/emeraldian"                          = { version = "0.6.0", bin = "emeraldian" }
 "github:jdx/fnox"                                           = "1.50.0"
 "github:jr-k/d4s"                                           = "0.49.115"
 "github:kenn-io/agentsview"                                 = "0.44.0"
@@ -121,7 +116,6 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:philschmid/mcp-cli"                                 = "0.3.0"
 "github:rcieri/glab-tui"                                    = "0.9.5"
 "github:rivolink/leaf"                                      = { version = "1.29.3", bin = "leaf" }
-"github:ryo246912/gh-actions-dash"                          = { version = "0.1.6", bin = "gh-actions-dash" }
 "github:ryo246912/gh-reassign-reviewer"                     = { version = "0.0.7", bin = "gh-reassign-reviewer" }
 "github:ryo246912/github-markdown-toc.go"                   = "2.0.1"
 "github:ryo246912/lazychezmoi"                              = "0.0.1"
@@ -266,9 +260,7 @@ value  = 10
 "~/.claude/settings.json"                    = { mode = "track" }
 "~/.codex/config.toml"                       = { mode = "track" }
 "~/.codex/hooks.json"                        = { mode = "track" }
-"~/.config/alacritty/alacritty.toml"         = { mode = "track" }
 "~/.config/ghostty/config"                   = { mode = "track" }
 "~/.config/git/config"                       = { mode = "track" }
-"~/.config/rio/config.toml"                  = { mode = "track" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }
 "~/.zshenv"                                  = { mode = "track" }

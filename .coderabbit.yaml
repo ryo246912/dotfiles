@@ -31,7 +31,6 @@ reviews:
   enable_prompt_for_ai_agents: false
   path_filters:
     - "!unmanaged/**"
-    - "!unmanaged/sidebery/**"
     - "!unmanaged/dbeaver/**"
     - "!config-mac/raycast/**"
   path_instructions:
