@@ -142,7 +142,7 @@
     "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
     "repo-security-review": "name-only",
-    "security-review": "name-only",
+    "sentry-security-review": "name-only",
     "vulnerability-scanner": "name-only",
     "ticket-all-review": "name-only",
     "ticket-spec-review": "name-only",
