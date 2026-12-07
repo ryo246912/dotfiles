@@ -79,6 +79,10 @@ fix_config_dir_owner() {
     if [ ! -d "$dir" ] || [ -w "$dir" ]; then
         return 0
     fi
+    if [ -L "$dir" ] || [ "$(stat -c %u "$dir")" != 0 ]; then
+        log_warn "${dir} に書き込めませんが、root 所有の通常のディレクトリではないため所有者を変えませんでした（ls -ld ${dir} で確認してください）"
+        return 1
+    fi
     if ! sudo -n true 2>/dev/null; then
         log_warn "${dir} に書き込めず、パスワード無しの sudo も使えません（sudo chown $(id -un): ${dir} で直してください）"
         return 1
