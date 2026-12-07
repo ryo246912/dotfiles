@@ -6,7 +6,7 @@ execute または reuse の場合に段階 2 の後で実行する。チケッ�
 
 メインの依頼文とtarget.jsonの`behavior_mode`・`behavior_skip_reason`を最初に確認する。
 どちらかがskip、チケット、監視、「説明だけ」ならbehaviorを起動しない。ブラウザ操作・データ作成・設定補完・知見保存はせず、計画をNOT RUNのまま残し、lesson_captureを`NOT_RUN`と省略理由で記録する。
-実行モードが未指定・矛盾している場合も実操作せず、モード未確認としてメインへ返す。execute は段階 1 から進む。reuse は受領した構造化結果が同じリポジトリ・範囲・SHA を確認したものかを照合し、一致すれば段階 2 へ進む。不一致なら NOT RUN と理由を記録する。reuse では behavior を起動せず、データ準備やブラウザ操作を行わない。
+実行モードが未指定・矛盾している場合も実操作せず、モード未確認としてメインへ返す。execute は段階 1 から進む。reuse は受領した構造化結果が同じリポジトリ・範囲を確認したものかを照合し、一致すれば段階 2 へ進む。不一致なら NOT RUN と理由を記録する。SHA が brief の固定 SHA と異なるだけなら取り込み、差を `execution.note` に書く。reuse では behavior を起動せず、データ準備やブラウザ操作を行わない。
 
 ## 1. pr-behavior-reviewを使う
 
@@ -20,12 +20,12 @@ behaviorに次を依頼する。
 - behaviorの設定先・許可範囲・接続先検証・SHA確認・localのみのDB直接編集・秘密値除外・知見の個別保存をそのまま守る。環境起動や独立したChromiumの起動はしない。独立したPlaywrightのブラウザを別途起動して撮影しない。
 - 準備・確認の各ステップを実行時に記録し、操作説明の直下に貼るための画像を一操作ずつ撮る。認証入力や秘密値は撮影しない。
 - 必要なログイン・設定が不足したらbehaviorの手順で確認・引き継ぎを行う。実施できた範囲を保存し、不足条件だけBLOCKEDとする。
-- behavior自身のHTMLに加え、briefへ転記する準備手順・実在するデータ・操作・期待結果・実結果・判定・画像・各画像が示す`records`（`ui`・`table`・`record`・`column`）・`caution`・未確認事項・削除手順を構造化して引き継ぐ。HTMLから文字列をスクレイピングせず、観測記録からJSONを作る。
+- behavior自身のHTMLに加え、briefへ転記する準備手順・実在するデータ・操作・期待結果・実結果・判定・画像・各ステップの`head_sha`（不明なら「不明」）と`sha_note`（SHAの確認方法・不明の理由）・各画像が示す`records`（`ui`・`table`・`record`・`column`）・`caution`・未確認事項・削除手順を構造化して引き継ぐ。HTMLから文字列をスクレイピングせず、観測記録からJSONを作る。
 
 ## 2. brief.jsonへ結果を取り込む
 
-`manual_test.execution`、`preparation`、`data`、`steps`、`cleanup`を更新する。PASS／FAILのステップが1件でもあれば全体がBLOCKEDでもexecutionとhead_shaを必須にし、briefの固定SHAと一致させる。異なるSHAの観測は別記録として保持し、現行版の結果には混ぜない。環境・アカウント・画像に秘密値を含めない。
-`preparation`と`steps`の各要素は次の形式にそろえる。
+`manual_test.execution`、`preparation`、`data`、`steps`、`cleanup`を更新する。PASS／FAILのステップが1件でもあれば全体がBLOCKEDでもexecutionとhead_shaを必須にする。head_shaには確認した環境のSHAを書く。briefの固定SHAと厳密に一致しなくても結果を取り込み、SHAの差と確認方法を`execution.note`に書く。環境のSHAが分からなければ「不明」と書き、分からないことを`note`に書く。環境・アカウント・画像に秘密値を含めない。
+`preparation`と`steps`の各要素に、操作時点の環境のSHAを`head_sha`（不明なら「不明」）、確認方法・不明の理由を`sha_note`として保持する。デプロイ変更前の記録を上書きせず、各データ操作・観測・画像の由来を残す。全体の`execution.head_sha`は最後に確認した環境のSHAとし、変更の経緯を`execution.note`に書く。各要素は次の形式にそろえる。
 
 ```json
 {
@@ -35,6 +35,8 @@ behaviorに次を依頼する。
   "actions": ["組織選択でテスト組織を選ぶ"],
   "expected": ["対象組織の一覧が表示される"],
   "status": "PASS",
+  "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "sha_note": "操作直前のversion APIで取得した",
   "actual": "対象組織の一覧表示を確認した",
   "pending": [],
   "image_note": "",
@@ -49,7 +51,7 @@ behaviorに次を依頼する。
 
 準備と確認のIDは全体で一意にする。一つの要素に複数操作を詰め込まず、撮影した状態と一致させる。
 撮影できなかった場合は`image_note`へ理由を記載する。未実行の項目はNOT RUNまたはBLOCKEDとし、スクリーンショットがあるだけではPASSにしない。
-`actual`には確認できた事実だけを書く。契約やロール・SHA・flag等の未確認条件は`pending`へ分け、次に何を確認すればよいかを箇条書きにする。実結果の文末に「ただし未確認」とまとめない。例えば「パネルの表示を確認」はactual、「契約の有無を管理画面で確認する」「起動中のSHAを確認する」はpendingに分け、条件が不足していればBLOCKEDとする。
+`actual`には確認できた事実だけを書く。契約やロール・flag等の未確認条件は`pending`へ分け、次に何を確認すればよいかを箇条書きにする。実結果の文末に「ただし未確認」とまとめない。例えば「パネルの表示を確認」はactual、「契約の有無を管理画面で確認する」はpendingに分け、条件が不足していればBLOCKEDとする。環境のSHAとbriefの固定SHAの差は`execution.note`に書き、`pending`やBLOCKEDの理由にしない。
 不一致をコードレビューの指摘として評価せず、期待と実結果の違いとして記す。
 ユーザーへの引き継ぎ後も、対象SHA・準備済みデータ・開始URLから同じ手順で確認できる状態にする。
 
@@ -66,7 +68,7 @@ behaviorに次を依頼する。
 ]
 ```
 
-画像の形式・秘密値除外はbehaviorと同じ条件にする。以前の実行や別SHAの画像を今回の証拠へ混在させない。
+画像の形式・秘密値除外はbehaviorと同じ条件にする。以前の実行の画像を今回の証拠へ混在させない。
 前提知識用の画面も今回撮影できた場合だけ`page-<id>`でmanifestへ追加し、`background.pages[].shot`に対応させる。
 
 ## 4. 同じHTMLを再生成する
@@ -77,7 +79,7 @@ python3 <skill>/scripts/render_brief.py --workdir <work> --out <段階2で作っ
 
 「動作確認方法」に準備、データ、実操作、実結果、判定と各画像が並ぶことを確認する。behaviorの別HTMLへのリンクだけで済ませない。
 画像が無いステップは理由が表示されることを確認する。`unknowns`にも未確認項目・不足条件を追記する。
-途中でPRが更新され、briefの固定SHAと今回確認したSHAが食い違う場合は、説明と結果を同じ版として混ぜない。元のSHAの記録を保持し、現行版は未確認と明記してユーザーに伝える。
+途中でPRが更新され、briefの固定SHAと今回確認したSHAが食い違う場合も、結果は取り込み、確認したSHAと差を`execution.note`に書いてユーザーに伝える。
 
 ## 5. 終了前の知見保存を確認する（BLOCKEDでも必須）
 

@@ -122,9 +122,10 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 - `caution`: 削除など元に戻せない操作では必須。専用のテストデータを使うこと、変更・削除する対象、影響と復元可否を明記する。計画に書いたことだけを実行許可とみなさず、behaviorの許可範囲を守る。
 - `status`: 各ステップは段階2では`NOT RUN`。`PASS / FAIL / BLOCKED / NOT RUN`は段階3の観測に従って更新する。
 - `actual`: 実際に観測できた事実だけを書く。「未確認」「ただし条件が不明」等の留保を混在させない。段階2で成功例を捏造しない。
-- `pending`: 未確認事項と続行条件の文字列配列。契約・権限・SHA・flagの確認不足や、その確認方法はここへ分ける。期待結果に必要な条件が残るならPASSにしない。`image_note`は未実行・撮影不可の理由。
+- `pending`: 未確認事項と続行条件の文字列配列。契約・権限・flagの確認不足や、その確認方法はここへ分ける。環境とbriefのSHAの差はここではなく`execution.note`に書く。期待結果に必要な条件が残るならPASSにしない。`image_note`は未実行・撮影不可の理由。
 - `lesson_capture`: 段階3の終了前確認。`status`は`SAVED / NO_CHANGE / FAILED / NOT_RUN`、`files`はagent-lessonsの実体ルートを基準にした相対POSIXパスの配列（例: `behavor/owner/repo/preview-login.md`）。一覧の`path`と同じ形式で、workやbrief.jsonからの相対パスではない。保存を確認したファイルだけを記録する。`note`は保存・追記不要・保存失敗等の理由。設定パスや秘密値は転記しない。
-- `execution`: 段階3で記録する全体の状況。`status`・`head_sha`・`url`・`account`（別名・ロール）・`run_at`・`note`。途中更新があれば元のSHAでの結果であることを記す。
+- `head_sha`・`sha_note`: 実行した`preparation`・`steps`の各要素に、操作時点の環境のSHA（不明なら「不明」）と確認方法・不明の理由を記録する。デプロイ変更前の準備データ・観測の由来を上書きしない。旧形式で省略されている場合のみ`execution`の記録を使う。
+- `execution`: 段階3で記録する全体の状況。`status`・`head_sha`（確認した環境のSHA）・`url`・`account`（別名・ロール）・`run_at`・`note`。`head_sha`がbriefのSHAと異なる場合は、SHAの差と確認方法を`note`に書く。SHAの差だけでは判定を変えない。
 - `cleanup`: 残したデータと削除・復元方法の文字列配列。
 
 `background.pages`がある変更の確認ステップは、画面の表示名を使ったUI操作と、画面で見える期待結果で書く。データ準備にDB/APIを使う場合も、動作確認自体はUIで行う。画面のないAPI・ジョブのみの変更は、API呼び出し・ジョブ実行・DB確認等の実際に可能な手段を`actions`、レスポンス・出力・値を`expected`に書き、画面の`url`は省く。
