@@ -41,7 +41,7 @@ def pinned_release():
             continue
         entry = re.search(
             r"^- repo_url: marycache/tsuzuri\n(?:  .*\n)*",
-            lockfile.read_text(),
+            lockfile.read_text(encoding="utf-8", errors="replace"),
             re.MULTILINE | re.IGNORECASE,
         )
         if not entry:
@@ -98,7 +98,12 @@ def in_container():
     if not os.access(TUNNEL, os.X_OK) or not SSH_CONFIG.is_file():
         return False
     return (
-        re.search(r"^Host mac-host$", SSH_CONFIG.read_text(), re.MULTILINE) is not None
+        re.search(
+            r"^Host mac-host$",
+            SSH_CONFIG.read_text(encoding="utf-8", errors="replace"),
+            re.MULTILINE,
+        )
+        is not None
     )
 
 
@@ -112,7 +117,7 @@ def start(server, record, port, log_dir):
         "--port",
         str(port),
     ]
-    with log.open("w") as out:
+    with log.open("w", encoding="utf-8") as out:
         proc = subprocess.Popen(
             args,
             stdin=subprocess.DEVNULL,
@@ -156,7 +161,7 @@ def main():
         proc, log = start(server, record, port, log_dir)
         if proc is None:
             sys.exit(
-                f"{log.read_text()}error: 閲覧アプリを起動できませんでした（{log}）"
+                f"{log.read_text(encoding='utf-8', errors='replace')}error: 閲覧アプリを起動できませんでした（{log}）"
             )
         # ホストの同じ port を別の container が使っていれば tunnel が失敗するので、次の port で試す。
         if (
