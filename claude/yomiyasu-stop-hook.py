@@ -7,6 +7,8 @@
 # 文体の規則（読点や長文など）は応答では誤検知が多いので、術語の規則だけを拾う。
 # 語の一覧は dotfiles の config/yomiyasu/words を使う。devcontainer では ~/.config が配置されないため、
 # hook の実体（dotfiles の checkout）から探す。
+from __future__ import annotations
+
 import json
 import os
 import subprocess
@@ -39,7 +41,7 @@ def main() -> int:
     if payload.get("stop_hook_active"):
         return 0
     message = payload.get("last_assistant_message") or ""
-    if not any("぀" <= ch <= "ヿ" for ch in message):
+    if not any("぀" <= ch <= "ヿ" or "一" <= ch <= "鿿" for ch in message):
         return 0
     lint = find_lint()
     if lint is None:
