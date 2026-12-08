@@ -610,6 +610,19 @@ Codex CLI・Copilot CLI には登録していません。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
 
+## 英語の術語を無理に和訳した語を書き直させる（yomiyasu）
+
+`claude/yomiyasu-stop-hook.py` を Claude Code の `Stop` hook に登録しています。最後の応答を
+[yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
+「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+
+- 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
+- コードブロックとインラインコードの中は lint が対象外にします。
+- 作業ディレクトリの git root に `.yomiyasu-words/` があれば、その `flag.txt`（禁止語の追加）と `allow.txt`（除外）も使います。
+- スクリプトは `claude/` 直下にあるので、`claude-share-config` で追加アカウントと sbx にも共有されます。
+  yomiyasu の skill は skills ディレクトリごと共有されるので、sbx でも追加の導入なしで動きます。
+- skill が未導入のときは何もせず通します。止めたくないときは `YOMIYASU_STOP_HOOK_DISABLE=1` を付けて起動します。
+
 ## スキル
 
 スキルのコンテキスト管理、配布、各スキルの使い方は [AIスキル](ai-skill.md) にまとめています。
