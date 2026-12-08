@@ -307,7 +307,7 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 
 振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
 付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
-外の指摘として扱います。手順の詳細は`pr-reviewer-all-review`の`references/stack.md`です。
+外の指摘として扱います。手順のソースは`pr-reviewer-all-review`の`references/stack.md`です。
 
 ### pr-reviewer-all-reviewとの共通化
 
