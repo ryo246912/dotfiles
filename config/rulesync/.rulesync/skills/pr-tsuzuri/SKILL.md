@@ -57,13 +57,17 @@ tsuzuri skill（APM で配布）を読み込み、その「3. 人の文を読む
    記録には元の文と直した文の両方が残る
 3. 直した文だけを元のファイルへ反映する。`export` した `text.md` で上書きすると、直していない箇所の書式
    （改行・表・空白など）も変わるため、元の文を直した文に置き換える形で編集する。
+   元の文がファイルにちょうど1回現れない（見つからない・複数ある）ときは置き換えず、どこを直すかをユーザーに確認する。
    反映後に `git diff` などで、選ばれた案以外の差分が無いことを確かめる
 
 元のファイルは次のとおり決める。
 
 - 手元のファイル: 指定したパスのファイル
-- PR のファイル: 手元の checkout で、`git rev-parse HEAD` が PR の head の SHA と一致するときだけ、そのリポジトリのファイルを直す。
-  一致しなければ直さず、PR の head を checkout するか、案を渡すだけにするかをユーザーに確認する
+- PR のファイル: 直す直前に `gh pr view <PR> --json headRefOid` で PR の head を取り直し、手元の checkout の
+  `git rev-parse HEAD` がそれと一致し、`git status --short -- <path>` が空のときだけ、そのリポジトリのファイルを直す。
+  満たさなければ直さず、PR の head を checkout するか、案を渡すだけにするかをユーザーに確認する
+- 手元のファイル: `git status --short -- <path>` に未コミットの変更があれば、反映後の `git diff` で区別できるよう、
+  直す前にその変更をユーザーに伝える
 
 commit・push はユーザーに求められたときだけ行う。
 
@@ -75,7 +79,8 @@ commit・push はユーザーに求められたときだけ行う。
 python3 <この skill のディレクトリ>/scripts/serve.py [<文書の名前>.tsuzuri] [--port <port>]
 ```
 
-- アプリはセッションから切り離して起動し、コマンドはすぐ戻る。`run_in_background` で待たない
+- アプリはセッションから切り離して起動し、コマンドはすぐ戻るので、前景で実行する
+  （Claude Code では `run_in_background` を付けない）
 - 初回は APM の lockfile で固定した commit の tsuzuri を取得する。lockfile が見つからないと止まるので、
   `mise bootstrap dotfiles apply` を案内する
 - `--port` を省くと 8770 から空いている port を使う
