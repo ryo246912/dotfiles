@@ -1,12 +1,12 @@
 lockfile_version: '1'
-generated_at: '2026-12-08T01:07:08.531808+00:00'
+generated_at: '2026-12-08T12:30:28.313205+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-annotate
   host: github.com
-  resolved_commit: 6b9783c57d9175f8db539a8486814ddce46e430e
-  resolved_ref: v0.29.18
+  resolved_commit: e755b2e9a41902bcc744b50b80d87980f775b081
+  resolved_ref: v0.29.19
   version: unknown
   virtual_path: apps/skills/core/plannotator-annotate
   is_virtual: true
@@ -27,8 +27,8 @@ dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-last
   host: github.com
-  resolved_commit: 6b9783c57d9175f8db539a8486814ddce46e430e
-  resolved_ref: v0.29.18
+  resolved_commit: e755b2e9a41902bcc744b50b80d87980f775b081
+  resolved_ref: v0.29.19
   version: unknown
   virtual_path: apps/skills/core/plannotator-last
   is_virtual: true
@@ -49,8 +49,8 @@ dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-review
   host: github.com
-  resolved_commit: 6b9783c57d9175f8db539a8486814ddce46e430e
-  resolved_ref: v0.29.18
+  resolved_commit: e755b2e9a41902bcc744b50b80d87980f775b081
+  resolved_ref: v0.29.19
   version: unknown
   virtual_path: apps/skills/core/plannotator-review
   is_virtual: true
