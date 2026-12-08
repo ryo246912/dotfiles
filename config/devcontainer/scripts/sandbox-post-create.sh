@@ -380,6 +380,8 @@ setup_agent_lessons() {
     log_ok "Basic Memory の登録・索引作成をバックグラウンドで開始しました（実行中ならスキップ）。ログ: ${state_dir}/setup.log"
 }
 
+# declare -f でバックグラウンドの bash に渡して呼び出す。
+# shellcheck disable=SC2329
 index_agent_lessons() {
     local host_lessons="${SBX_HOST_AGENT_LESSONS:-}"
     # 登録先はホストと同じ絶対パスにする（ホストの lessons:setup と同じ判定）
@@ -408,12 +410,6 @@ index_agent_lessons() {
         log_warn "Basic Memory の agent-lessons の索引に失敗しました"
     fi
 }
-
-# バックグラウンド worker は他の初期化処理を再実行しない。
-if [ "${1:-}" = --agent-lessons-index ]; then
-    index_agent_lessons
-    exit $?
-fi
 
 fix_config_dir_owner
 setup_nvim

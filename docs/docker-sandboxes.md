@@ -823,7 +823,7 @@ sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側デ�
 既存 sandbox では共有済み dotfiles の更新後に再アタッチし、新しい Codex セッションを開始する。
 共有スクリプトが見えない場合も、ホストの dotfiles の更新版を標準入力で転送する。
 ホストのスクリプトが見つからない・読めない場合は警告し、image 内のコピーが実行可能ならそれを使う。
-image 内のコピーも無い・実行できない場合は初期化に失敗するため、ホストの dotfiles の配置を確認する（詳細は「sandbox 内の初期化処理」）。
+image 内のコピーも無い・実行できない場合は初期化に失敗するため、ホストの dotfiles の配置を確認する（詳細は「初期化の流れ」）。
 image 内のツールを更新する場合は `mise run sandbox:build-template codex` で template を再ビルドし、
 作成記録があれば `mise run sandbox:recreate`、記録が無い場合だけ元の起動コマンドに `--new` を付けて作り直す。
 初期化スクリプトはホストの dotfiles から再アタッチで更新されるが、image 内のツールは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。

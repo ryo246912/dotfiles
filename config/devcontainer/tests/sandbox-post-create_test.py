@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 POST_CREATE = (ROOT / "config/devcontainer/scripts/sandbox-post-create.sh").read_text()
 AGENT = (ROOT / "local/bin/sbx-agent").read_text()
-FUNCTIONS = POST_CREATE[: POST_CREATE.index("# バックグラウンド worker")]
+FUNCTIONS = POST_CREATE[: POST_CREATE.index("\nfix_config_dir_owner\n")]
 RUN_POST_CREATE = AGENT[
     AGENT.index("run_post_create() {") : AGENT.index("# 作成したときの呼び出し")
 ]
