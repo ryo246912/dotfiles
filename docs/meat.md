@@ -12,13 +12,13 @@ import の増減といった「読まなくてよい部分」を落とし、概�
 
 ## 構成
 
-| 項目           | 設定                                                              | 場所                                |
-| -------------- | ----------------------------------------------------------------- | ----------------------------------- |
-| バイナリ       | `go:meat.dev/cmd/meat` を mise の go backend で導入               | `dot_config/devcontainer/mise.toml` |
-| ビルド依存     | `core:go`（同じ devcontainer mise.toml に既に存在）               | `dot_config/devcontainer/mise.toml` |
-| バージョン固定 | リリースタグが無いため **go の擬似バージョン（コミット）** で固定 | `dot_config/devcontainer/mise.toml` |
-| キャッシュ     | `~/.meat` に結果を保存（下記「キャッシュ」参照）                  | 実行時に自動生成                    |
-| 認証           | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`（利用者が付与）            | —                                   |
+| 項目           | 設定                                                              | 場所                            |
+| -------------- | ----------------------------------------------------------------- | ------------------------------- |
+| バイナリ       | `go:meat.dev/cmd/meat` を mise の go backend で導入               | `config/devcontainer/mise.toml` |
+| ビルド依存     | `core:go`（同じ devcontainer mise.toml に既に存在）               | `config/devcontainer/mise.toml` |
+| バージョン固定 | リリースタグが無いため **go の擬似バージョン（コミット）** で固定 | `config/devcontainer/mise.toml` |
+| キャッシュ     | `~/.meat` に結果を保存（下記「キャッシュ」参照）                  | 実行時に自動生成                |
+| 認証           | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`（利用者が付与）            | —                               |
 
 `meat` は Go 製で、mise の go backend が `go install` でビルドします。ビルドには Go が必要ですが、
 devcontainer mise.toml には既に `core:go` があるため追加の依存は不要です。
@@ -76,21 +76,57 @@ meat は LLM を呼ぶため API キーが必要です（`exe.dev` VM で `llm` 
 > **API キーは devcontainer.json の `remoteEnv` に恒久設定していません。**
 > 特に `ANTHROPIC_API_KEY` をコンテナ全体に設定すると、`claude-code` がサブスクリプションの
 > OAuth 認証ではなく **API 従量課金** に切り替わってしまうためです。meat を使うときは、その
-> セッション・その呼び出しに閉じてキーを渡してください（例: `MEAT_MODEL=... ANTHROPIC_API_KEY=... meat`）。
+> 呼び出しに閉じてキーを渡してください。次は Bash の例です。キーを非表示で読み取り、
+> subshell の終了時に破棄するため、履歴や親 shell に実キーを残しません。
+
+```bash
+(
+  read -r -s -p "ANTHROPIC_API_KEY: " ANTHROPIC_API_KEY || exit 1
+  printf '\n'
+  export ANTHROPIC_API_KEY
+  meat -model claude-sonnet-4-5 HEAD
+)
+```
+
+## 送信範囲と機密情報
+
+meat は指定した diff を LLM provider に送信します。また、リポジトリ内で実行すると、
+モデルが読み取り専用ツールで周辺ソースを参照し、その内容も送信される場合があります。
+API キー・個人情報・社外秘コードを含む差分やリポジトリでは、送信先の利用条件と組織の許可を
+確認し、許可のない情報を扱う場合は実行しないでください。キャッシュを無効にしても外部送信は止まりません。
 
 ## キャッシュ
 
 結果は `~/.meat` に、`(ルーブリック/コンパイラのプロトコル + モデル + diff の内容)` の SHA をキーに
-キャッシュされます。したがって、
+キャッシュされます。したがって、次のとおりです。
 
 - 同じ diff を再実行 → 即座に結果が返る
 - diff を編集した／モデルを切り替えた／meat 本体のルーブリック・不変条件が更新された → 再計算される
 
 キャッシュを無視して再計算したいときは `-no-cache`、キャッシュディレクトリを変えたい・無効化したい
-ときは `MEAT_CACHE` を使います。
+ときは `MEAT_CACHE` を使います。`-no-cache` は読み取りだけを省略し、結果の保存は続けます。
+
+キャッシュ JSON には要約と要約後の diff が入り、ソース由来の機密情報が残る場合があります。
+共有ディレクトリや同期対象への保存を避けてください。保存自体を無効にするには空の値を明示します。
+
+```bash
+MEAT_CACHE= meat HEAD
+```
+
+既存のキャッシュは無効化しても残ります。既定の保存先を削除する場合は、対象を確認してから
+次を実行します（キャッシュされた全結果が失われます）。
+
+```bash
+ls -ld -- "$HOME/.meat"
+rm -r -- "$HOME/.meat"
+```
+
+保存先を変更していた場合は、そのディレクトリも個別に確認して削除してください。
+仕様は固定コミットの [CLI](https://github.com/boldsoftware/meat/blob/f39f41dfe7b5/cmd/meat/main.go) と
+[キャッシュ実装](https://github.com/boldsoftware/meat/blob/f39f41dfe7b5/cmd/meat/cache.go) を参照してください。
 
 > [!NOTE]
-> meat は大きな diff をファイル境界・hunk 境界で分割し、チャンク単位（数 MB まで）で要約してから
+> meat は大きな diff をファイル境界・hunk 境界で分割し、チャンク単位で要約してから
 > 1 つの reading diff にマージします。巨大なコミットでも 1 つの要約になりますが、その分だけ処理に
 > 時間がかかります。事前にエージェントへ処理させておくと待ち時間を隠せます。
 
@@ -98,17 +134,18 @@ meat は LLM を呼ぶため API キーが必要です（`exe.dev` VM で `llm` 
 
 meat はリリースタグが無いため、mise の `go:` backend では **go の擬似バージョン**（最新コミットを
 指す `0.0.0-<日時>-<コミット短縮ハッシュ>`）で固定しています。新しいコミットに追随するには、
-go proxy から最新の擬似バージョンを取得して `dot_config/devcontainer/mise.toml` を書き換えます。
+go proxy から最新の擬似バージョンを取得して `config/devcontainer/mise.toml` を書き換えます。
 
 ```bash
 # 最新の擬似バージョンを取得（Version フィールドの先頭 "v" を除いた値を toml に書く）
-curl -s https://proxy.golang.org/meat.dev/@latest
+curl -fsS https://proxy.golang.org/meat.dev/@latest
 # => {"Version":"v0.0.0-YYYYMMDDHHMMSS-xxxxxxxxxxxx", ...}
 ```
 
 取得した `v0.0.0-...` の先頭 `v` を除いた文字列を、mise.toml の
 `"go:meat.dev/cmd/meat"` の値に設定します（mise の go backend が先頭に `v` を補います）。
-反映後は `chezmoi apply` → devcontainer 側で `mise install` でビルドされます。
+反映後は `~/dotfiles` で `mise bootstrap dotfiles diff` → `mise bootstrap dotfiles apply` を実行し、
+devcontainer / sbx 側で `mise install` してビルドします。
 
 > [!NOTE]
 > リリースが無いため、Renovate による自動更新 PR は基本的に作られません。更新は上記の手順で
