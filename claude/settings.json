@@ -145,6 +145,7 @@
     "ticket-uiux-review": "name-only",
     "tmux": "name-only",
     "tsuzuri": "on",
+    "tsuzuri-serve": "on",
     "uat-test-design": "user-invocable-only",
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",

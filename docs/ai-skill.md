@@ -183,14 +183,18 @@ mise --cd "$HOME" run apm:install
 
 [tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。
 
-上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。閲覧アプリは初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
+上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。
 
-```bash
-mise run tsuzuri:serve
-mise run tsuzuri:serve -- draft.md.tsuzuri --port 8771
-```
+閲覧アプリは `tsuzuri-serve` skill（`/tsuzuri-serve [<文書の名前>.tsuzuri] [--port <port>]`）で起動します。
+skill はアプリをセッションから切り離して起動し、ブラウザで開く URL（既定は `http://localhost:8770/`）を出します。
+初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
+Python は既存の mise 管理のものを使用します。
 
-既定の URL は `http://127.0.0.1:8770/` です。閲覧アプリでコメントを付け、Claude Code に「tsuzuri のコメントを読んで直して」と依頼できます。Python は既存の mise 管理のものを使用します。
+閲覧アプリは `127.0.0.1` だけで待ち受け、Host を確かめるため、devcontainer と Docker Sandboxes（sbx）では port を公開せず、
+`ensure-plannotator-tunnel` で mac の同じ port へ転送します。mac 側でその port が使われていれば、次の port を試します。
+sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
+
+閲覧アプリでコメントを付け、Claude Code に「tsuzuri のコメントを読んで直して」と依頼できます。
 
 要件・執筆意図・コメントなどは文章の隣の `*.tsuzuri/` に保存されるため、共有やバックアップ時には内容を確認してください。
 
