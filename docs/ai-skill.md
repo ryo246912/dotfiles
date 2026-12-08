@@ -190,8 +190,14 @@ skill はアプリをセッションから切り離して起動し、ブラウ�
 初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 Python は既存の mise 管理のものを使用します。
 
-閲覧アプリは `127.0.0.1` だけで待ち受け、Host を確かめるため、devcontainer と Docker Sandboxes（sbx）では port を公開せず、
-`ensure-plannotator-tunnel` で mac の同じ port へ転送します。mac 側でその port が使われていれば、次の port を試します。
+devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
+host port は自動で割り当てます。割り当てられた port は `~/.tsuzuri-host-port` に記録され
+（devcontainer は `post-start.sh`、sbx は `sbx-agent` と `sandbox-post-create.sh`）、skill はその port の URL を出します。
+閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
+Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
+公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
+既存の devcontainer は作り直すと port が公開されます。sbx は `mise run sandbox:build-template` で template を作り直してから
+`sbx-agent --new` で作ると、port の公開と記録の両方が入ります。
 sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
 
 閲覧アプリでコメントを付け、Claude Code に「tsuzuri のコメントを読んで直して」と依頼できます。
