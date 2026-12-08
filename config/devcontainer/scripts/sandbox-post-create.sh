@@ -17,7 +17,7 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
