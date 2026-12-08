@@ -60,6 +60,28 @@ git rev-parse HEAD   # headRefOid と一致することを確認する
 | Renovate の設定                       | Node.js で `.github/renovate.json` の正規表現を対象ファイルに適用し、depName と currentValue を確かめる                                              |
 | 形式・lint                            | 変更ファイルに対する `taplo format --check`、`oxfmt --disable-nested-config --check`、`mise run lint:<task>`、`git diff --check <baseRefOid>...HEAD` |
 
+### dotfiles 固有の観点
+
+差分が当てはまるものは、確認項目に必ず含める。mac で動いても、コンテナや別の配置先で抜けている不備を見落とさないため。
+
+- **コンテナの mise 設定**: `config/mise/config.toml` にツールを足す PR、または Claude Code の hook・skill・mise tasks からツールを呼ぶ PR では、`config/devcontainer/mise.toml` にも同じツール（mac と同じ version・commit）があるかを確かめる。
+  - devcontainer・sbx は `~/.config/mise` を配置せず、イメージの `/mise/config.toml`（`config/devcontainer/mise.toml` を COPY したもの）だけを使う。
+  - hook が `mise where <tool>` などでツールを探し、無ければ `exit 0` する作りだと、ツールが無くても何も起きずに通る。sbx・devcontainer の中で `mise install -C /mise` 相当の導入と hook のコマンドを実行し、ツールを見つけて期待した出力になることを確かめる。コンテナで実行できないときは、`config/devcontainer/mise.toml` に定義があることだけを確かめて「一部確認」にする。
+  - コンテナに入れない理由があるツールは、PR 本文か docs にその理由があるかを確かめる。
+- **Renovate の追跡**: 追加したツールが `.github/renovate.json` の manager で追跡されるかを確かめる。`config/mise/**/*.toml` だけを対象にした manager は `config/devcontainer/mise.toml` を拾わないので、両方のファイルで depName と currentValue が取れることを確かめる。
+- **port の公開**: devcontainer や sbx のツールをホストのブラウザから開けるようにする PR では、次を確かめる。crit（7842）が手本。
+  - そのツール専用の port を使い、別のツールの port や `ensure-plannotator-tunnel` などの tunnel を流用していない。既存の port と重複しない
+  - `config/devcontainer/devcontainer.json` の `appPort`（`127.0.0.1::<port>` で host port を自動採番）
+  - `local/bin/sbx-agent` の `*_SANDBOX_PORT` が、作成時の公開と既存 sandbox への再公開の両方に入り、割り当てられた host port を sandbox へ渡している
+  - 割り当てられた host port の記録 `~/.<ツール名>-host-port` を、`config/devcontainer/scripts/post-start.sh`（devcontainer）と `config/devcontainer/scripts/sandbox-post-create.sh`（sbx）の両方で書き、取得できないときは古い記録を消している
+  - ツールが記録を読み、ホストで開ける URL を表示する
+- **リポジトリのルール**（`.rulesync/rules/CLAUDE.md`）: 差分が次に反していないかを確かめる。
+  - 配置済みのファイル（`~/.config/` など）ではなく、リポジトリ内のソースを編集している
+  - 処理は mise tasks にしている。`scripts/` などのスクリプトファイルを足した場合は、冒頭に mise tasks にしなかった理由のコメントがある
+  - brew / brew-cask の追加は、まず `[bootstrap.packages]` で管理できるかを検討し、直接 `brew install` するタスクには mise bootstrap で導入できない具体的な理由がある
+  - ドキュメントは `docs/` に置き、`README.md` に新しいリンクを足していない
+  - `CLAUDE.md`・`AGENTS.md`・`.claude/skills/`・`.agents/skills/` などの生成物を手で直さず、ソースから `rulesync generate` で更新している（`mise run lint:rulesync`）
+
 ## 4. 実行して記録する
 
 - 各項目について次を記録する。
