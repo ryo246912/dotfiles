@@ -606,7 +606,8 @@ Codex CLI・Copilot CLI には登録していません。
 - devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
   既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
-  `sbx-agent --new` で sandbox を作り直します。
+  `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
+  作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
 - 反映するには `mise bootstrap dotfiles apply` を実行します（post-dotfiles hook がスクリプトの `mise install` と
   rulesync の同期を行います）。hook は新しく起動したセッションから有効になります。
