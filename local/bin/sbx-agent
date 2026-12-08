@@ -935,17 +935,17 @@ run_post_create() {
     if [[ "$HOST_BRIDGE" == true ]]; then
         # env create または republish_ports の公開結果が反映されるまで短時間待つ。
         for attempt in 1 2 3 4 5; do
-            if crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") && [[ -n "$crit_host_port" ]]; then
-                break
-            fi
-            crit_host_port=""
+            [[ -n "$crit_host_port" ]] || crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") || crit_host_port=""
+            [[ -n "$tsuzuri_host_port" ]] || tsuzuri_host_port=$(sandbox_host_port "$TSUZURI_SANDBOX_PORT") || tsuzuri_host_port=""
+            [[ -n "$crit_host_port" && -n "$tsuzuri_host_port" ]] && break
             [[ "$attempt" -eq 5 ]] || sleep 1
         done
         if [[ -z "$crit_host_port" ]]; then
             log_warn "crit の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
         fi
-        # crit の公開が反映されるまで上で待っているので、同時に公開した tsuzuri は待たずに調べる。
-        tsuzuri_host_port=$(sandbox_host_port "$TSUZURI_SANDBOX_PORT") || tsuzuri_host_port=""
+        if [[ -z "$tsuzuri_host_port" ]]; then
+            log_warn "tsuzuri の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
+        fi
     fi
 
     log_info "sandbox の初期化を実行します"
