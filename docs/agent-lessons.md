@@ -492,13 +492,15 @@ agent-lessons-sync
   同期コマンドの実体は dotfiles の `local/bin/agent-lessons-sync`（`lessons:sync` も同じコマンドを呼ぶ）。
   `sbx-agent` が `SBX_HOST_AGENT_LESSONS_SYNC` で実体のパスを渡し、`sandbox-post-create.sh` が
   `~/.local/bin/agent-lessons-sync` へ symlink を作る。`command -v agent-lessons-sync` で見つからなくても
-  sandbox 未対応とは判断しない。共有 clone・`.git` の書き込み可否を確認し、
-  `SBX_HOST_AGENT_LESSONS_SYNC` の指す実体やマウント済み dotfiles の `local/bin/agent-lessons-sync` が利用可能なら、そのパスで sandbox 内から実行する。
-  変数・マウント・symlink が無い古い sandbox は、観察を保全してから `sbx-agent <agent> --new` で作り直す。
-  `basic-memory` など template 内の依存ツールも不足している場合は、先にホストで `mise run sandbox:build-template <agent>` を実行する。
+  sandbox 未対応とは判断しない。共有 clone・`.git` が書き込み不可なら同期せず、その旨を報告する。
+  書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の `local/bin/agent-lessons-sync` の順で利用可能な実体を探し、そのパスで sandbox 内から実行する。
+  変数・マウント・symlink が無い古い sandbox や `.git` が read-only の sandbox は、観察と sandbox 内だけのデータを保全してから、
+  ホストで `mise run sandbox:recreate <sandbox-name>` により作成時の引数を再利用して作り直す。
+  作成記録が無い場合に限り、元の起動コマンドに `--new` を付ける。
+  `basic-memory` など template 内の依存ツールも不足している場合は、データ保全後にホストで `mise run sandbox:build-template <agent>` を実行し、
+  続けて上記の手順で sandbox を再作成する。template の再ビルドだけでは既存 sandbox には反映されない。
   同期に失敗した場合は、失敗箇所と導入状態、必要な反映手順を報告する。
   再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
-  以前の `.git` が read-only の sandbox やマウントの無い sandbox は、観察を保全してから `sbx-agent <agent> --new` で作り直す。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
   `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）は、後続のホスト側 Git 操作
   （SessionStart の pull や `lessons:sync`）でコードを実行しうる。この clone については sandbox をホスト実行の信頼境界の内側として扱う。

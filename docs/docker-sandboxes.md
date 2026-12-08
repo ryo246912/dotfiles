@@ -490,7 +490,13 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
+   これにより sandbox 内では `agent-lessons-sync` で同期できる。週次収集の pull / ブランチ作成 / commit / push もできる。
+   コマンドが PATH に無くても、共有 clone・`.git` が書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の
+   `local/bin/agent-lessons-sync` の順で実体を探し、そのパスで sandbox 内から実行する。書き込み不可なら同期せず報告する。
+   実体やマウントが無い古い sandbox は、観察と sandbox 内だけのデータを保全してから `mise run sandbox:recreate <sandbox-name>` で作り直す。
+   作成記録が無い場合に限り、元の起動コマンドに `--new` を付ける。
+   `basic-memory` など template 内の依存ツールが不足する場合は、データ保全後、先に `mise run sandbox:build-template <agent>` で
+   template を再ビルドしてから上記の再作成を行う。再ビルドだけでは既存 sandbox には反映されない。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
