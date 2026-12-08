@@ -69,6 +69,9 @@ dependencies:
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
+    # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。
+    - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
+    - nanaism/yomiyasu/skills/yomiyasu#v3.3.0
     # Ponytail は skill ディレクトリ単位で配布する。
     - DietrichGebert/ponytail/skills/ponytail#v5.3.3
     - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
@@ -91,8 +94,6 @@ dependencies:
     - marekkirejczyk/skills/skills/refactor-tests
     # skill ディレクトリだけを指定し、repo root の always-on SessionStart hook を取り込まない。
     - ayghri/i-have-adhd/skills/i-have-adhd#v0.4.1
-    # yomiyasu: AIが生成した日本語を読みやすく整える skill。
-    - nanaism/yomiyasu/skills/yomiyasu#v2.3.0
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。
