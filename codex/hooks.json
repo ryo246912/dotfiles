@@ -1,13 +1,12 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
+    "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30,
-            "statusMessage": "Checking rule update suggestions"
+            "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+            "timeout": 40
           }
         ]
       }
@@ -16,16 +15,22 @@
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30,
-            "statusMessage": "Reviewing recent transcript for rule updates"
-          },
-          {
+            "statusMessage": "Opening plan in Plannotator",
             "type": "command",
             "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
-            "timeout": 345600,
-            "statusMessage": "Opening plan in Plannotator"
+            "timeout": 345600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|exec_command|shell_command|shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 600
           }
         ]
       }

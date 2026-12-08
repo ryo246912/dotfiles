@@ -279,13 +279,27 @@ local function run_cli_formatter(ctx, formatter, opts)
 
   if vim.api.nvim_buf_is_valid(ctx.bufnr) then
     local treesitter_was_active = vim.treesitter.highlighter.active[ctx.bufnr] ~= nil
+    local lsp_clients = vim.lsp.get_clients({ bufnr = ctx.bufnr })
     vim.api.nvim_buf_call(ctx.bufnr, function()
       vim.cmd("silent noautocmd edit")
+      -- :edit clears regex syntax items, and the Syntax autocmd that reloads
+      -- them is skipped by noautocmd, so reapply the buffer's syntax here.
+      local syntax = vim.bo.syntax
+      if syntax ~= "" then
+        pcall(vim.cmd, "doautocmd <nomodeline> Syntax " .. vim.fn.fnameescape(syntax))
+      end
     end)
     -- :edit detaches the existing parser. BufRead autocmds are intentionally
     -- skipped above, so restore Treesitter explicitly after reloading the file.
     if treesitter_was_active then
       pcall(vim.treesitter.start, ctx.bufnr)
+    end
+    -- :edit also detaches LSP clients, and they are not reattached without
+    -- the skipped autocmds, so reattach them (on_attach re-enables inlay hints).
+    for _, client in ipairs(lsp_clients) do
+      if not client:is_stopped() and not vim.lsp.buf_is_attached(ctx.bufnr, client.id) then
+        pcall(vim.lsp.buf_attach_client, ctx.bufnr, client.id)
+      end
     end
   end
 
@@ -349,22 +363,7 @@ local function add_shell_action(actions, label, parts, cwd)
   add_action(actions, {
     label = label,
     run = function()
-      local ok, terminal = pcall(require, "toggleterm.terminal")
-      if not ok then
-        vim.notify("toggleterm.nvim の読み込みに失敗しました", vim.log.levels.ERROR)
-        return
-      end
-
-      terminal.Terminal:new({
-        cmd = shell_join(parts),
-        cwd = cwd,
-        direction = "float",
-        hidden = true,
-        close_on_exit = false,
-        float_opts = {
-          border = "curved",
-        },
-      }):toggle()
+      require("utils.float_term").open("file_action", shell_join(parts), { cwd = cwd, close_on_exit = false })
     end,
   })
 end
@@ -566,17 +565,27 @@ function M.setup()
     callback = save_hook_post,
   })
 
-  vim.keymap.set("n", "<leader>xa", "<cmd>CurrentFileActions<CR>", {
+  -- 実行中/実行済みの action ポップアップがあれば表示/非表示を切り替え、なければ action を選択
+  vim.keymap.set({ "n", "t" }, "<leader>xa", function()
+    if require("utils.float_term").toggle("file_action") then
+      return
+    end
+    if vim.fn.mode() == "n" then
+      M.pick_current_file_action()
+    else
+      vim.notify("action 選択はノーマルモードで実行してください", vim.log.levels.WARN)
+    end
+  end, {
     noremap = true,
     silent = true,
-    desc = "現在ファイルの action を実行",
+    desc = "現在ファイルの action を実行（ポップアップ開閉）",
   })
   vim.keymap.set("n", "<leader>xf", "<cmd>FormatBuffer<CR>", {
     noremap = true,
     silent = true,
     desc = "現在バッファを format",
   })
-  vim.keymap.set("n", "<leader>xh", "<cmd>SaveHooksToggle<CR>", {
+  vim.keymap.set("n", "<leader>xs", "<cmd>SaveHooksToggle<CR>", {
     noremap = true,
     silent = true,
     desc = "save hook を切り替え",

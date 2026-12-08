@@ -47,6 +47,10 @@ __generate_and_load_completion() {
             [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
+        "ov")
+            [ ! -s "$completion_file" ] && ov --completion zsh > "$completion_file" 2>/dev/null
+            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            ;;
         "taws")
             taws completion zsh > "$completion_file" 2>/dev/null
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
@@ -56,9 +60,11 @@ __generate_and_load_completion() {
 
 # atuin
 if command -v atuin >/dev/null 2>&1; then
-    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r)"
+    # 18.13.0 以降は既定で ? が Atuin AI にbindされるため無効化する
+    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r --disable-ai)"
     export ATUIN_CONFIG_DIR="$HOME/.config/atuin"
     __generate_and_load_completion "atuin"
+    # daemon は config.toml の daemon.autostart で必要時に自動起動される
 fi
 
 # aws-vault
@@ -126,6 +132,12 @@ fi
 # mise
 if command -v mise >/dev/null 2>&1; then
     __generate_and_load_completion "mise"
+fi
+
+# ov
+if command -v ov >/dev/null 2>&1; then
+    __generate_and_load_completion "ov"
+    source "$MISE_COMPLETIONS_DIR/_ov"
 fi
 
 # taws
