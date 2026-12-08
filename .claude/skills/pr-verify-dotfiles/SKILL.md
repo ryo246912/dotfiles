@@ -64,7 +64,7 @@ git rev-parse HEAD   # headRefOid と一致することを確認する
 差分が当てはまるものは、確認項目に必ず含める。mac で動いても、コンテナや別の配置先で抜けている不備を見落とさないため。
 
 - **コンテナの mise 設定**: `config/mise/config.toml` にツールを足す PR、または Claude Code の hook・skill・mise tasks からツールを呼ぶ PR では、`config/devcontainer/mise.toml` にも同じツール（mac と同じ version・commit）があるかを確かめる。
-  - devcontainer・sbx は `~/.config/mise` を配置せず、イメージの `/mise/config.toml`（`config/devcontainer/mise.toml` を COPY したもの）だけを使う。
+  - devcontainer・sbx の image は `MISE_CONFIG_DIR=/mise` を設定するので、mise の全体設定は `/mise/config.toml`（`config/devcontainer/mise.toml` を COPY したもの）になる。devcontainer はホストの `~/.config/mise` を mount するが、全体設定としては読まれない。
   - hook が `mise where <tool>` などでツールを探し、無ければ `exit 0` する作りだと、ツールが無くても何も起きずに通る。sbx・devcontainer の中で `mise install -C /mise` 相当の導入と hook のコマンドを実行し、ツールを見つけて期待した出力になることを確かめる。コンテナで実行できないときは、`config/devcontainer/mise.toml` に定義があることだけを確かめて「一部確認」にする。
   - コンテナに入れない理由があるツールは、PR 本文か docs にその理由があるかを確かめる。
 - **Renovate の追跡**: 追加したツールが `.github/renovate.json` の manager で追跡されるかを確かめる。`config/mise/**/*.toml` だけを対象にした manager は `config/devcontainer/mise.toml` を拾わないので、両方のファイルで depName と currentValue が取れることを確かめる。
