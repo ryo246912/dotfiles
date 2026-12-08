@@ -822,7 +822,8 @@ Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を rea
 sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
 既存 sandbox では共有済み dotfiles の更新後に再アタッチし、新しい Codex セッションを開始する。
 共有スクリプトが見えない場合も、ホストの dotfiles の更新版を標準入力で転送する。
-ホストにもスクリプトが無い場合は警告して image 内のコピーを使うため、まずホストの dotfiles の配置を確認する。
+ホストのスクリプトが見つからない・読めない場合は警告し、image 内のコピーが実行可能ならそれを使う。
+image 内のコピーも無い・実行できない場合は初期化に失敗するため、ホストの dotfiles の配置を確認する（詳細は「sandbox 内の初期化処理」）。
 image 内のツールを更新する場合は `mise run sandbox:build-template codex` で template を再ビルドし、
 作成記録があれば `mise run sandbox:recreate`、記録が無い場合だけ元の起動コマンドに `--new` を付けて作り直す。
 初期化スクリプトはホストの dotfiles から再アタッチで更新されるが、image 内のツールは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
@@ -1388,8 +1389,9 @@ devcontainer との違いは 2 点です。
 `sbx exec` で共有済み dotfiles の `config/devcontainer/scripts/sandbox-post-create.sh` を優先して実行します。
 そのため、ホストの dotfiles と `sbx-agent` を更新すると、古い template で作った sandbox にも修復処理が届きます。
 `--no-config` などで共有スクリプトが見えない場合も、ホストの更新版を標準入力で転送して実行します。
-ホストの dotfiles が見つからない場合に限り、警告して image 内のコピーへフォールバックします。
-この場合はホストの dotfiles の配置と `DOTFILES_DIR` を確認してください。
+ホストの初期化スクリプトが見つからない・読み取れない場合は警告し、image 内のコピーが実行可能ならそれを使います。
+image 内のコピーも無い・実行できない場合は終了コード 97 で初期化に失敗し、`sbx-agent` は警告と template のビルド手順を表示してセッションを続行します。
+この場合はホストの dotfiles の配置・スクリプトの読み取り権限・`DOTFILES_DIR` を確認してください。
 `sbx exec -d` は 0.45.0 で非対応になったので、初期化は前景で実行します。
 
 | 処理                          | 内容                                                                                                                                                         |

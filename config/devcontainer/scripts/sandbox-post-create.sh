@@ -373,8 +373,9 @@ setup_agent_lessons() {
     fi
     local state_dir="${HOME}/.local/state/agent-lessons"
     mkdir -p "$state_dir" || return 1
+    # stdin 経由でも動くよう、worker に必要な関数を渡し、$0 の再実行に依存しない。
     nohup timeout -k 5 300 flock -n "${state_dir}/setup.lock" \
-        bash "$0" --agent-lessons-index \
+        bash -uo pipefail -c "$(declare -f log_ok log_warn index_agent_lessons); index_agent_lessons" \
         </dev/null >>"${state_dir}/setup.log" 2>&1 &
     log_ok "Basic Memory の登録・索引作成をバックグラウンドで開始しました（実行中ならスキップ）。ログ: ${state_dir}/setup.log"
 }
