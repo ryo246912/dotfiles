@@ -1,6 +1,8 @@
 {
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
   "targets": {
-    "claudecode": ["rules"],
+    "claudecode": ["rules", "skills", "hooks"],
+    "codexcli": ["rules", "skills", "hooks"],
   },
   "outputRoots": ["."],
   "delete": false,
