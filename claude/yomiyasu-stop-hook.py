@@ -5,6 +5,8 @@
 # yomiyasu の lint は APM で配布した skill のものを使う。skill は追加アカウントと sbx へ skills ディレクトリごと
 # 共有されるので、mise で別に取得しない（バージョンも skill と揃う）。
 # 文体の規則（読点や長文など）は応答では誤検知が多いので、術語の規則だけを拾う。
+# 語の一覧は dotfiles の config/yomiyasu/words を使う。devcontainer では ~/.config が配置されないため、
+# hook の実体（dotfiles の checkout）から探す。
 import json
 import os
 import subprocess
@@ -13,6 +15,7 @@ from pathlib import Path
 
 RULES = {"translated_term", "calque", "slop_vocabulary", "project_term"}
 MAX_FINDINGS = 10
+WORDS = Path(__file__).resolve().parents[1] / "config" / "yomiyasu" / "words"
 
 
 def find_lint() -> Path | None:
@@ -45,7 +48,14 @@ def main() -> int:
     cwd = payload.get("cwd")
     try:
         result = subprocess.run(
-            [sys.executable, "-I", str(lint), "--json", "-"],
+            [
+                sys.executable,
+                "-I",
+                str(lint),
+                "--json",
+                *(["--words", str(WORDS)] if WORDS.is_dir() else []),
+                "-",
+            ],
             input=message.encode(),
             capture_output=True,
             timeout=10,

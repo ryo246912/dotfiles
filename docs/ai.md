@@ -618,7 +618,9 @@ Codex CLI・Copilot CLI には登録していません。
 
 - 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
 - コードブロックとインラインコードの中は lint が対象外にします。
-- 作業ディレクトリの git root に `.yomiyasu-words/` があれば、その `flag.txt`（禁止語の追加）と `allow.txt`（除外）も使います。
+- 語の一覧は dotfiles の `config/yomiyasu/words/` の `flag.txt`（「使わない語<TAB>使う語」で指摘を足す）と `allow.txt`（候補から外す）を
+  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答から効き、apply はいりません。
+  `--words` を渡すと yomiyasu はリポジトリの `.yomiyasu-words/` を探さないため、hook ではリポジトリごとの一覧は使いません。
 - 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
   追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
   `~/.claude` のものを使うので、再実行するまでも動きます。
