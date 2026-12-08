@@ -12,11 +12,14 @@
 
 ## インストール
 
-chezmoi の反映後に Linux 用 mise 設定からインストールします。
+Linux/WSL2 の `~/dotfiles` checkout で mise の配置を反映し、Linux 用設定からインストールします。
+初回セットアップの前提は [セットアップ手順](setup.md) を参照してください。
 
 ```bash
-chezmoi apply
-mise install
+cd ~/dotfiles
+MISE_ENV=linux mise bootstrap dotfiles diff
+MISE_ENV=linux mise bootstrap dotfiles apply
+MISE_ENV=linux mise install
 smigrate --version
 ```
 
@@ -28,6 +31,10 @@ mise install pipx:session-migrate@0.7.1
 
 upstream は Python 3.11 以上および Linux をサポート対象としています。macOS では現時点でこの dotfiles の
 自動インストール対象にしていません。
+
+0.7.1 の upstream の再開検証は Claude Code 2.1.209 / Codex CLI 0.144.4 が対象です。
+この dotfiles の CLI 固定版はそれより新しいため、互換性が保証されるわけではありません。
+バージョン警告を含む dry-run の結果を確認し、元の履歴を保持したまま移行先で再開できることを確認してください。
 
 ## Claude Code から Codex へ引き継ぐ
 
@@ -112,7 +119,10 @@ smigrate transfer CLAUDE_SESSION_UUID --from claude --source-cwd "$PWD" \
 smigrate inspect /path/to/session.jsonl --json
 ```
 
+`inspect --json` も source path、CWD、UUID、時刻、SHA-256、構造カウントを出力します。
+共有前に機密情報が含まれないか確認し、必要に応じてマスキングしてください。
+
 全オプションと対応状況は upstream の
-[CLI reference](https://github.com/xhluca/session-migrate/blob/main/docs/cli-reference.md)、
-[format compatibility](https://github.com/xhluca/session-migrate/blob/main/docs/format-compatibility.md)、
-[troubleshooting](https://github.com/xhluca/session-migrate/blob/main/docs/troubleshooting.md) を参照してください。
+[CLI reference](https://github.com/xhluca/session-migrate/blob/v0.7.1/docs/cli-reference.md)、
+[format compatibility](https://github.com/xhluca/session-migrate/blob/v0.7.1/docs/format-compatibility.md)、
+[troubleshooting](https://github.com/xhluca/session-migrate/blob/v0.7.1/docs/troubleshooting.md) を参照してください。
