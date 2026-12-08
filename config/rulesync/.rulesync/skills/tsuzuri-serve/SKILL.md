@@ -2,7 +2,7 @@
 name: tsuzuri-serve
 description: >-
   tsuzuri で執筆した文章の閲覧アプリ（文ごとの執筆意図・修正履歴の表示とコメント）を起動し、ホストのブラウザで開ける URL を
-  出す skill。mac・devcontainer・Docker Sandboxes（sbx）のどこでも使え、コンテナ内では port をホストへ転送する。
+  出す skill。
   「tsuzuri の閲覧アプリを開いて」「tsuzuri で書いた文章をブラウザで見たい」ときに使う。
   文章の執筆・推敲そのものは tsuzuri skill を使う。
 targets:
