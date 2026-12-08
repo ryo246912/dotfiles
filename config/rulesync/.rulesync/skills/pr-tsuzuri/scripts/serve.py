@@ -26,6 +26,8 @@ PORTS = range(8770, 8790)
 SANDBOX_PORT = 8770
 HOME = Path.home()
 HOST_PORT_FILE = HOME / ".tsuzuri-host-port"
+# devcontainer と sbx の image だけが持つ mise の設定。
+CONTAINER_MARKER = Path("/mise/config.toml")
 LOG_DIR = HOME / ".cache/pr-tsuzuri"
 STATE_FILE = LOG_DIR / "relay.json"
 
@@ -146,15 +148,24 @@ def relay(listen_port, target_port):
         server.serve_forever()
 
 
+def cmdline(pid):
+    try:
+        return Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[:-1]
+    except OSError:
+        return None
+
+
 def stop_previous():
     """固定 port は1つしかないので、前に起動した閲覧アプリと中継を止める。"""
     try:
-        pids = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        procs = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return
-    for pid in pids:
-        with contextlib.suppress(OSError, TypeError):
-            os.kill(pid, signal.SIGTERM)
+    # kill で止めた後に PID が別のプロセスへ再利用されていても止めないよう、起動したコマンドと照合する。
+    for entry in procs:
+        with contextlib.suppress(OSError, TypeError, KeyError, AttributeError):
+            if cmdline(entry["pid"]) == [arg.encode() for arg in entry["args"]]:
+                os.kill(entry["pid"], signal.SIGTERM)
     for _ in range(20):
         if not listening(SANDBOX_PORT):
             break
@@ -165,7 +176,7 @@ def stop_previous():
 def start(args, port, log):
     with log.open("w", encoding="utf-8") as out:
         proc = subprocess.Popen(
-            args,
+            [str(arg) for arg in args],
             stdin=subprocess.DEVNULL,
             stdout=out,
             stderr=subprocess.STDOUT,
@@ -222,6 +233,15 @@ def main():
     server = ensure_app(*pinned_release()) / "app/server.py"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     host_port = published_host_port()
+    if not host_port and CONTAINER_MARKER.is_file():
+        sys.exit(
+            f"error: {HOST_PORT_FILE} がないため、ホストで開ける port が分かりません。"
+            "devcontainer は作り直すか post-start.sh を実行し、sbx は sbx-agent で接続し直してください。"
+        )
+    if host_port and args.port == SANDBOX_PORT:
+        sys.exit(
+            f"error: port {SANDBOX_PORT} は中継に使うので、別の port を指定してください。"
+        )
     if host_port:
         stop_previous()
         if listening(SANDBOX_PORT):
@@ -239,7 +259,7 @@ def main():
     proc, log = start_server(server, record, port)
     if proc is None:
         fail(log)
-    pids = [proc.pid]
+    procs = [proc]
     url_port = port
     if host_port:
         relay_log = LOG_DIR / "relay.log"
@@ -256,9 +276,13 @@ def main():
         if relay_proc is None:
             proc.kill()
             fail(relay_log)
-        pids.append(relay_proc.pid)
-        STATE_FILE.write_text(json.dumps(pids), encoding="utf-8")
+        procs.append(relay_proc)
+        STATE_FILE.write_text(
+            json.dumps([{"pid": p.pid, "args": p.args} for p in procs]),
+            encoding="utf-8",
+        )
         url_port = host_port
+    pids = [p.pid for p in procs]
 
     print(f"tsuzuri: http://localhost:{url_port}/")
     print(
