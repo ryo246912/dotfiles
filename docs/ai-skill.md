@@ -188,10 +188,11 @@ mise --cd "$HOME" run apm:install
 書き上がった文章のレビューには `pr-tsuzuri` skill を使います。
 `/pr-tsuzuri <PR番号またはURL>` で PR の本文を、`/pr-tsuzuri <PR番号またはURL> <ファイルパス>...` で PR の head にあるファイルを、
 `/pr-tsuzuri <ファイルパス>...` で手元のファイルを、tsuzuri の「人の文を読む」手順で一文ずつ読みます。
+Codex では `/pr-tsuzuri` の代わりに `$pr-tsuzuri` で起動します。
 文ごとに推定した執筆意図と指摘を `${XDG_DATA_HOME:-~/.local/share}/pr-tsuzuri/` 配下の記録に残し、文章は直しません。
 レビュー後は閲覧アプリを起動します。閲覧アプリだけを開くときは `/pr-tsuzuri serve [<文書の名前>.tsuzuri]` を使います。
 skill はアプリをセッションから切り離して起動し、ブラウザで開く URL（既定は `http://localhost:8770/`）を出します。
-初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
+初回起動時と、lockfile の commit が更新されて取得済みのものと一致しなくなったときに、APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 Python は既存の mise 管理のものを使用します。
 
 devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
