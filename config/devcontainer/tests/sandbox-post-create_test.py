@@ -23,13 +23,20 @@ class SandboxPostCreateTest(unittest.TestCase):
     def bash(self, script):
         return subprocess.run(["bash", "-c", script], env=self.env, text=True, capture_output=True)
 
-    def run_post_create(self, host, image):
-        self.env.update(HOST_SCRIPT=str(host), IMAGE_SCRIPT=str(image))
+    def run_post_create(self, host, image, bridge="false"):
+        self.env.update(HOST_SCRIPT=str(host), IMAGE_SCRIPT=str(image), HOST_BRIDGE=bridge)
         return self.bash(RUN_POST_CREATE + '''
 log_info() { :; }
 log_warn() { printf '%s\\n' "$1" >&2; }
-sbx() { shift 4; "$@"; }
-HOST_BRIDGE=false
+sbx() {
+    shift
+    while [ "$1" = --env ]; do export "$2"; shift 2; done
+    shift
+    "$@"
+}
+sandbox_host_port() { printf '%s' "$1"; }
+CRIT_SANDBOX_PORT=7842
+TSUZURI_SANDBOX_PORT=8770
 SANDBOX_NAME=test
 SANDBOX_POST_CREATE=$IMAGE_SCRIPT
 dotfiles_repo=$HOST_SCRIPT
@@ -48,6 +55,14 @@ run_post_create
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "shared\n")
         self.assertFalse((ROOT / "injected").exists())
+
+    def test_shared_script_receives_both_dedicated_host_ports(self):
+        host = self.home / "dotfiles"
+        shared = host / "config/devcontainer/scripts/sandbox-post-create.sh"
+        shared.parent.mkdir(parents=True)
+        shared.write_text('printf "%s %s" "$SBX_CRIT_HOST_PORT" "$SBX_TSUZURI_HOST_PORT"')
+        result = self.run_post_create(host, self.home / "missing-image", bridge="true")
+        self.assertEqual(result.stdout, "7842 8770")
 
     def test_missing_share_falls_back_to_image_with_warning(self):
         image = self.home / "old-image.sh"
