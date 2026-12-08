@@ -1,15 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "cleanupPeriodDays": 36500,
   "env": {
     "DISABLE_AUTOUPDATER": "1",
-    "AI_AGENT": "1"
+    "AI_AGENT": "1",
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
   },
-  "model": "sonnet",
-  "cleanupPeriodDays": 36500,
-  "autoCompactWindow": 200000,
-  "tui": "default",
-  "remoteControlAtStartup": true,
-  "skipDangerousModePermissionPrompt": true,
   "permissions": {
     "deny": [
       "Bash(rm -rf *)",
@@ -24,13 +20,25 @@
       "Edit(.env*)",
       "Edit(.envrc)",
       "Edit(fnox.local.toml)",
+      "Read(**/*-key)",
+      "Read(**/*-key.*)",
+      "Read(**/*.key)",
       "Read(**/*.secret)",
-      "Read(**/*key*)",
+      "Read(**/*_key)",
+      "Read(**/*_key.*)",
+      "Read(**/*api-key*)",
+      "Read(**/*api_key*)",
+      "Read(**/*apikey*)",
       "Read(**/*token*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/.envrc)",
       "Read(**/fnox.local.toml)",
+      "Read(**/key)",
+      "Read(**/key.*)",
+      "Read(**/keyfile*)",
+      "Read(**/keys)",
+      "Read(**/keys/**)",
       "Read(*.secret)",
       "Read(.env)",
       "Read(.env.*)",
@@ -38,57 +46,36 @@
       "Read(fnox.local.toml)",
       "Read(id_ed25519)",
       "Read(id_rsa)",
-      "Read(~/**/*key*)",
+      "Read(~/**/*-key)",
+      "Read(~/**/*-key.*)",
+      "Read(~/**/*.key)",
+      "Read(~/**/*_key)",
+      "Read(~/**/*_key.*)",
+      "Read(~/**/*api-key*)",
+      "Read(~/**/*api_key*)",
+      "Read(~/**/*apikey*)",
       "Read(~/**/*token*)",
+      "Read(~/**/key)",
+      "Read(~/**/key.*)",
+      "Read(~/**/keyfile*)",
+      "Read(~/**/keys)",
+      "Read(~/**/keys/**)",
       "Read(~/.ssh/id_ed25519)",
       "Read(~/.ssh/id_rsa)"
     ]
   },
-  "statusLine": {
-    "type": "command",
-    "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/statusline.sh\"; \"$f\"",
-    "refreshInterval": 30
-  },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/subagent-statusline.sh\"; \"$f\""
-  },
   "skillOverrides": {
+    "ai-qa-review": "name-only",
+    "android-debug": "name-only",
+    "chrome-capture": "name-only",
     "crit": "on",
     "crit-cli": "on",
-    "resolving-merge-conflicts": "on",
-    "ponytail": "on",
-    "ponytail-audit": "on",
-    "ponytail-debt": "on",
-    "ponytail-gain": "on",
-    "ponytail-help": "on",
-    "ponytail-review": "on",
-    "memo": "on",
-    "planning": "on",
-    "pr-author-self-review": "on",
-    "plannotator-review": "name-only",
-    "plannotator-annotate": "name-only",
-    "plannotator-last": "name-only",
-    "html": "name-only",
-    "html-diagram": "name-only",
-    "html-plan": "name-only",
-    "html-prototype": "name-only",
-    "html-wireframe": "name-only",
-    "design-artifact": "name-only",
-    "terminal-browser": "name-only",
-    "grill-me": "name-only",
-    "grilling": "name-only",
-    "diagram-design": "name-only",
-    "stack-diagram": "name-only",
-    "desloppify": "name-only",
-    "pr-reviewer-comment-crit": "name-only",
-    "pr-author-fix": "name-only",
-    "lessons-record": "name-only",
-    "pr-reviewer-comment": "name-only",
-    "pr-reviewer-brief": "name-only",
-    "tmux": "name-only",
+    "explain-with-slides": "user-invocable-only",
+    "refactor-tests": "user-invocable-only",
     "ctx-agent-history-search": "user-invocable-only",
-    "find-skills": "user-invocable-only",
+    "delegate": "user-invocable-only",
+    "design-artifact": "name-only",
+    "desloppify": "name-only",
     "dev-context": "user-invocable-only",
     "dev-debug": "name-only",
     "dev-impl": "name-only",
@@ -100,70 +87,80 @@
     "dev-verify": "name-only",
     "dev-webtest": "user-invocable-only",
     "dev-webtest-plan": "user-invocable-only",
+    "diagram-design": "name-only",
+    "stack-diagram": "name-only",
+    "find-skills": "user-invocable-only",
+    "grill-me": "name-only",
+    "grilling": "name-only",
+    "html": "name-only",
+    "html-bizdev": "name-only",
+    "html-diagram": "name-only",
+    "html-plan": "name-only",
+    "html-prototype": "name-only",
+    "html-wireframe": "name-only",
+    "impeccable": "name-only",
     "ipa-security-check": "user-invocable-only",
     "ipa-security-guide": "user-invocable-only",
     "kairo-implement": "user-invocable-only",
-    "suggest-rules": "user-invocable-only",
+    "last30days": "user-invocable-only",
     "lessons-harvest": "user-invocable-only",
-    "lessons-review": "user-invocable-only"
-  },
-  "git": {
-    "includeCoAuthor": false
-  },
-  "worktree": {
-    "bgIsolation": "none"
+    "lessons-record": "name-only",
+    "lessons-review": "user-invocable-only",
+    "memo": "on",
+    "modern-web-guidance": "name-only",
+    "planning": "on",
+    "plannotator-annotate": "name-only",
+    "plannotator-last": "name-only",
+    "plannotator-review": "name-only",
+    "ponytail": "name-only",
+    "ponytail-audit": "user-invocable-only",
+    "ponytail-debt": "user-invocable-only",
+    "ponytail-gain": "user-invocable-only",
+    "ponytail-help": "user-invocable-only",
+    "ponytail-review": "name-only",
+    "pr-author-all-review": "name-only",
+    "pr-behavior-review": "name-only",
+    "pr-brief": "name-only",
+    "pr-code-structure-review": "name-only",
+    "pr-crit": "name-only",
+    "pr-deferred-followups": "user-invocable-only",
+    "pr-fix": "name-only",
+    "pr-library-review": "name-only",
+    "pr-lessons-review": "name-only",
+    "pr-mobile-review": "name-only",
+    "pr-reviewer-all-review": "name-only",
+    "pr-spec-review": "name-only",
+    "pr-tsuzuri": "name-only",
+    "pr-uiux-review": "name-only",
+    "prompt-master": "user-invocable-only",
+    "silent-failure-hunter": "name-only",
+    "suggest-rules": "user-invocable-only",
+    "supabase-postgres-best-practices": "name-only",
+    "postgres-performance-diagnostics": "name-only",
+    "postgres-config-tuning": "name-only",
+    "postgres-schema-review": "name-only",
+    "postgres-security-review": "name-only",
+    "postgres-workload-validation": "name-only",
+    "task-breakdown": "user-invocable-only",
+    "ticket-all-review": "name-only",
+    "ticket-spec-review": "name-only",
+    "ticket-uiux-review": "name-only",
+    "tmux": "name-only",
+    "tsuzuri": "on",
+    "uat-test-design": "user-invocable-only",
+    "understand": "user-invocable-only",
+    "vercel-react-best-practices": "name-only",
+    "web-design-guidelines": "name-only",
+    "yomiyasu": "on"
   },
   "hooks": {
     "SessionStart": [
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      },
       {
         "hooks": [
           {
             "type": "command",
             "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
             "timeout": 40
-          }
-        ]
-      },
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-activate.js'))\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
           }
         ]
       }
@@ -186,16 +183,37 @@
             "type": "command",
             "command": "if command -v rtk >/dev/null 2>&1; then rtk hook claude; fi",
             "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
+          },
           {
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__wrap_up",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
           }
         ]
       }
@@ -234,32 +252,26 @@
           }
         ]
       }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-subagent.js'))\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Tracking ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-mode-tracker.js'))\"",
-            "timeout": 5
-          }
-        ]
-      }
     ]
-  }
+  },
+  "worktree": {
+    "bgIsolation": "none"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/statusline.sh\"; \"$f\"",
+    "refreshInterval": 30
+  },
+  "subagentStatusLine": {
+    "type": "command",
+    "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/subagent-statusline.sh\"; \"$f\""
+  },
+  "autoCompactWindow": 200000,
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "remoteControlAtStartup": true,
+  "git": {
+    "includeCoAuthor": false
+  },
+  "agentPushNotifEnabled": true
 }

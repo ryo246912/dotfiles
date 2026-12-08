@@ -1,0 +1,89 @@
+# T3 Code: initial setup and occasional CLI operations.
+["t3:setup"]
+description = "Select and configure T3 sandboxes for the selected account"
+# Preserve the caller's repository when invoked as a global task.
+dir = "{{cwd}}"
+raw = true
+run = 'exec "$HOME/.local/bin/t3-sandbox" setup'
+
+["t3:cli"]
+description = "Select a T3 operation for the selected account"
+dir         = "{{cwd}}"
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" cli'
+
+["t3:reset"]
+description = "Remove a T3 sandbox and its registration for the selected account"
+dir         = "{{cwd}}"
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
+
+# Threebot: T3 Code の上で動く個人用 Bot アプリ。`threebot` コマンドは別途導入済みの前提で、
+# 日常の操作だけを mise タスクにする（導入方法は docs/t3-code.md）。引数は `mise run <task> -- <args>`。
+["t3bot:up"]
+description = "Set up the Threebot for a T3 sandbox and start it (fzf picks the sandbox unless --sbx or --t3-url is given)"
+# fzf で選ぶために対話できる端末が要る。
+# mise は shebang の無い run には引数を末尾に足すだけで `$@` が空になるため、shebang で引数を受ける。
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# --t3-url を指定した場合は sandbox 用の設定を使わず、既定の ~/.threebot で起動する。
+# --sbx は t3-sandbox の引数なので、sandbox が未登録でも上流の threebot には渡さない。
+for arg in "$@"; do
+  case "$arg" in
+    --t3-url | --t3-url=*) exec threebot up "$@" ;;
+    --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot up "$@" ;;
+  esac
+done
+if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot up "$@"
+fi
+exec threebot up "$@"
+'''
+
+["t3bot:update"]
+description = "Update Threebot to the newest release and restart every sandbox's Threebot"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+threebot update "$@"
+for arg in "$@"; do
+  case "$arg" in --check | --check=true | -h | --help) exit 0 ;; esac
+done
+# threebot update が再起動するのは既定の ~/.threebot のサービスだけ。
+if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+  "$HOME/.local/bin/t3-sandbox" threebot service restart --all
+fi
+'''
+
+["t3bot:service"]
+description = "Manage a sandbox's Threebot service (fzf picks status, start, stop, restart or uninstall unless given)"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for arg in "$@"; do
+  case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot service "$@" ;; esac
+done
+if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot service "$@"
+fi
+exec threebot service "$@"
+'''
+
+["t3bot:tailscale"]
+description = "Serve a sandbox's Threebot on your tailnet (on is the default; off, status)"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+for arg in "$@"; do
+  case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@" ;; esac
+done
+if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@"
+fi
+exec threebot tailscale "${@:-on}"
+'''

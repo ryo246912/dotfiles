@@ -16,14 +16,17 @@
 #   --name-prefix PFX  既定の sandbox 名で branch の前に付ける識別子（--config-dir と併用する）
 #   --workspace DIR    primary workspace（既定: カレントディレクトリ）
 #   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3 など）
+#   --claude-oauth      通常の OAuth 用。ホストの Claude 設定・認証を共有しない
 #   --config-dir DIR   agent の設定ディレクトリ（既定: agent ごとの標準パス）
+#   --writable-dotfiles 検出した dotfiles を読み書き可能で追加マウント
 #   --mount PATH       追加 workspace（複数指定可、`:ro` 接尾辞で read-only）
 #   --branch NAME      branch mode で起動する（auto を渡すと sbx が命名）
 #   --template REF     sandbox template の OCI 参照（既定: sbx-agent:<agent>）
 #   --no-template      template を指定せず sbx の既定 template で起動する
 #   --env-file FILE    環境定義（既定: ~/.config/sbx/sbxenv.yaml）
 #   --env-plan         環境ファイル方式の plan だけ表示する（作成・削除しない）
-#   --env-force        環境ファイルの plan を今回だけ非対話で承認する
+#   --env-force        環境ファイルの plan を非対話で承認する（既定）
+#   --env-confirm      環境ファイルの plan の承認を sbx に任せる
 #   --publish SPEC     ポート公開（host:sandbox、複数指定可）
 #   --skills MODE      共有 skills store の扱い（off|readonly|readwrite、既定: readonly）
 #   --static-mcp NAMES ホストに登録済みの MCP サーバを読み込む（`,` 区切り、複数指定可）
@@ -43,7 +46,11 @@
 #   SBX_AGENT_TEMPLATE  既定で使う sandbox template（未指定なら sbx-agent:<agent>。全 agent に効く）
 #   SBX_AGENT_STATIC_MCP  --static-mcp の既定値（`,` 区切り。未指定なら読み込まない）
 #   SBX_AGENT_SIGNING_KEY  コミット署名に使う SSH 鍵（既定 ~/.ssh/id_ed25519。GitHub に Signing key として登録した鍵）
-#   INSTALL_LOCAL_LEFTHOOK  1 のとき sandbox 作成時に lefthook.local.yml を配置して hook をインストールする（既定: 無効）
+#   CLAUDE_CODE_ENABLE_CFC  明示された値だけ Claude sandbox へ転送（既定値なし）
+#
+# sandbox を作成したときの呼び出しを ${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox 名>.sh に
+# 記録する。`mise run sandbox:recreate` はこれに --new --setup-only を付けて再実行し、
+# マウントや template の変更を既存の sandbox に反映する。
 #
 # 参考: https://docs.docker.com/reference/cli/sbx/
 set -uo pipefail
@@ -84,6 +91,7 @@ NAME_PREFIX=""
 WORKSPACE="$PWD"
 CONFIG_DIR=""
 CLAUDE_ACCOUNT=""
+CLAUDE_OAUTH=false
 BRANCH=""
 TEMPLATE=""
 NO_TEMPLATE=false
@@ -94,10 +102,11 @@ SETUP_ONLY=false
 FORCE_NEW=false
 REMOVE_ON_EXIT=false
 MOUNT_CONFIG=true
+WRITABLE_DOTFILES=false
 HOST_BRIDGE=true
 ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sbx/sbxenv.yaml"
 ENV_PLAN=false
-ENV_FORCE=false
+ENV_FORCE=true
 EXTRA_MOUNTS=()
 PUBLISH_PORTS=()
 STATIC_MCP=()
@@ -191,6 +200,7 @@ while [[ $# -gt 0 ]]; do
             CLAUDE_ACCOUNT="$1"
             ;;
         --claude-account=*) CLAUDE_ACCOUNT="${1#*=}" ;;
+        --claude-oauth) CLAUDE_OAUTH=true ;;
         --config-dir)
             shift && require_value --config-dir $#
             CONFIG_DIR="$1"
@@ -214,6 +224,7 @@ while [[ $# -gt 0 ]]; do
         --env-file=*) ENV_FILE="${1#*=}" ;;
         --env-plan) ENV_PLAN=true ;;
         --env-force) ENV_FORCE=true ;;
+        --env-confirm) ENV_FORCE=false ;;
         --mount)
             shift && require_value --mount $#
             EXTRA_MOUNTS+=("$1")
@@ -247,6 +258,7 @@ while [[ $# -gt 0 ]]; do
         --rm) REMOVE_ON_EXIT=true ;;
         --new) FORCE_NEW=true ;;
         --setup-only) SETUP_ONLY=true ;;
+        --writable-dotfiles) WRITABLE_DOTFILES=true ;;
         --no-config) MOUNT_CONFIG=false ;;
         --no-host-bridge) HOST_BRIDGE=false ;;
         -h | --help)
@@ -265,13 +277,34 @@ done
 
 log_info "sbx-agent の準備を開始します"
 
+# sandbox:recreate が作成時と同じ指定で作り直せるよう、解釈した引数を記録用に控えておく
+# （下で既定値が埋まる前の、呼び出し側が明示した値だけにする）。--name / --workspace は
+# 解決後の値を記録時に足す。--new / --rm / --setup-only / --env-plan / --env-force / --env-confirm はその回だけの指定なので含めない。
+REPLAY_ARGS=("$AGENT" --skills "$SKILLS")
+[[ -n "$CONFIG_DIR" ]] && REPLAY_ARGS+=(--config-dir "$CONFIG_DIR")
+[[ -n "$CLAUDE_ACCOUNT" ]] && REPLAY_ARGS+=(--claude-account "$CLAUDE_ACCOUNT")
+[[ "$CLAUDE_OAUTH" == true ]] && REPLAY_ARGS+=(--claude-oauth)
+REPLAY_ARGS+=(--env-file "$ENV_FILE")
+[[ -n "$BRANCH" ]] && REPLAY_ARGS+=(--branch "$BRANCH")
+[[ -n "$TEMPLATE" ]] && REPLAY_ARGS+=(--template "$TEMPLATE")
+[[ "$NO_TEMPLATE" == true ]] && REPLAY_ARGS+=(--no-template)
+for _spec in ${EXTRA_MOUNTS[@]+"${EXTRA_MOUNTS[@]}"}; do REPLAY_ARGS+=(--mount "$_spec"); done
+for _spec in ${PUBLISH_PORTS[@]+"${PUBLISH_PORTS[@]}"}; do REPLAY_ARGS+=(--publish "$_spec"); done
+for _spec in ${STATIC_MCP[@]+"${STATIC_MCP[@]}"}; do REPLAY_ARGS+=(--static-mcp "$_spec"); done
+[[ -n "$CPUS" ]] && REPLAY_ARGS+=(--cpus "$CPUS")
+[[ -n "$MEMORY" ]] && REPLAY_ARGS+=(--memory "$MEMORY")
+[[ "$MOUNT_CONFIG" == false ]] && REPLAY_ARGS+=(--no-config)
+[[ "$WRITABLE_DOTFILES" == true ]] && REPLAY_ARGS+=(--writable-dotfiles)
+[[ "$HOST_BRIDGE" == false ]] && REPLAY_ARGS+=(--no-host-bridge)
+
 # sandbox 内の固定パス・固定ポート
 # scripts は Dockerfile.sandbox が image 内の agent ホーム配下へ COPY している
 readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/devcontainer/scripts"
 readonly SANDBOX_POST_CREATE="${SANDBOX_SCRIPTS_DIR}/sandbox-post-create.sh"
-# crit / plannotator は sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
+# crit / plannotator / tsuzuri の閲覧アプリは sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
 readonly CRIT_SANDBOX_PORT=7842
 readonly PLANNOTATOR_SANDBOX_PORT=19433
+readonly TSUZURI_SANDBOX_PORT=8770
 # mise run sandbox:build-template が agent ごとに作るローカル template の既定名。
 # 中身は同じで base image（FLAVOR）だけが agent に合わせてある。sbx は FLAVOR に合った
 # agent の kit（認証など）しか当てられないため、agent ごとに template を選ぶ。
@@ -328,10 +361,26 @@ esac
 # sandbox 内でそれを参照させる環境変数。sbx はホストと同じ絶対パスに workspace を
 # マウントするため、sandbox 内の $HOME はホストとは別物になる。
 AGENT_CONFIG_ENV=""
+if [[ "$CLAUDE_OAUTH" == true ]] && [[ "$AGENT" != claude || -n "$CLAUDE_ACCOUNT" || -n "$CONFIG_DIR" ]]; then
+    log_error "--claude-oauth は claude 専用で、--claude-account / --config-dir と併用できません"
+    exit 1
+fi
 case "$AGENT" in
     claude)
-        : "${CONFIG_DIR:=${HOME}/.claude}"
-        AGENT_CONFIG_ENV="CLAUDE_CONFIG_DIR"
+        if [[ "$CLAUDE_OAUTH" != true ]]; then
+            if [[ -z "$CONFIG_DIR" ]]; then
+                case "$CLAUDE_ACCOUNT" in
+                    "" | account1) CONFIG_DIR="${HOME}/.claude" ;;
+                    account2) CONFIG_DIR="${HOME}/.claude-account2" ;;
+                    work3) CONFIG_DIR="${HOME}/.claude-work3" ;;
+                    *)
+                        log_error "このアカウントでは --config-dir を指定してください: $CLAUDE_ACCOUNT"
+                        exit 1
+                        ;;
+                esac
+            fi
+            AGENT_CONFIG_ENV="CLAUDE_CONFIG_DIR"
+        fi
         ;;
     codex)
         : "${CONFIG_DIR:=${HOME}/.codex}"
@@ -388,7 +437,7 @@ if [[ -n "$CLAUDE_ACCOUNT" ]]; then
         exit 1
     }
     SUBSCRIPTION_KIT="${subscription_repo}/config/sbx/kits/claude-subscription"
-    [[ -f "$SUBSCRIPTION_KIT/spec.yaml" ]] || { log_error "subscription kit が見つかりません"; exit 1; }
+    [[ -f "$SUBSCRIPTION_KIT/claude-subscription.yaml" ]] || { log_error "subscription kit が見つかりません"; exit 1; }
     SUBSCRIPTION_TOKEN="${HOME}/.local/state/sbx-agent-credentials/${CLAUDE_ACCOUNT}.token"
     SUBSCRIPTION_MARKER="${HOME}/.local/state/sbx-agent-credentials/sandboxes/${SANDBOX_NAME}"
     if [[ ! -s "$SUBSCRIPTION_TOKEN" || -L "$SUBSCRIPTION_TOKEN" ]]; then
@@ -404,6 +453,15 @@ fi
 # ---------------------------------------------------------------------------
 log_info "ホスト設定と共有 mount を確認します"
 MOUNTS=()
+# 会話ログは選択したホストアカウントの projects に残す。
+CLAUDE_PROJECTS_HOST=""
+if [[ "$AGENT" == claude ]] && ! [[ "$MOUNT_CONFIG" == true && -n "$AGENT_CONFIG_ENV" && -n "$CONFIG_DIR" ]]; then
+    CLAUDE_PROJECTS_HOST="${CONFIG_DIR:-${HOME}/.claude}/projects"
+    if ! mkdir -p "$CLAUDE_PROJECTS_HOST"; then
+        log_error "会話ログの保存先を作成できません: $CLAUDE_PROJECTS_HOST"
+        exit 1
+    fi
+fi
 add_mount() {
     local spec="$1"
     local path="$spec"
@@ -421,7 +479,7 @@ add_mount() {
     fi
 
     # 同じパスが既にあれば足さない。ただし read-only の指定は書き込み可より優先する
-    # （先に --mount などで書き込み可が渡されても、agent-lessons の .git:ro などを無効にさせない）。
+    # （先に --mount などで書き込み可が渡されても、ホスト設定の保護を無効にさせない）。
     # 親ディレクトリのマウントより後ろに積むため、既存の指定は外して末尾に足し直す。
     local existing
     local -a kept=()
@@ -449,28 +507,37 @@ for spec in ${EXTRA_MOUNTS[@]+"${EXTRA_MOUNTS[@]}"}; do
     add_mount "$spec"
 done
 
+writable_dotfiles=""
+if [[ "$WRITABLE_DOTFILES" == true ]]; then
+    dotfiles_repo=$(find_dotfiles_repo) || {
+        log_error "dotfiles が見つかりません。DOTFILES_DIR に checkout のパスを設定してください"
+        exit 1
+    }
+    writable_dotfiles=$(cd "$dotfiles_repo" && pwd -P) || exit 1
+    add_mount "$dotfiles_repo"
+fi
+
 if [[ "$MOUNT_CONFIG" == true ]]; then
     # devcontainer.json の mounts に対応するホスト設定
-    add_mount "${HOME}/.config/git/config:ro"
-    add_mount "${HOME}/.config/git/gitignore:ro"
+    # ファイル単位では checkout や設定再生成による inode の置換に追従できない。
+    add_mount "${HOME}/.config/git:ro"
     add_mount "${HOME}/.aws/config:ro"
     add_mount "${HOME}/.agents:ro"
     add_mount "${HOME}/.ssh/known_hosts:ro"
-    add_mount "${HOME}/.claude.json:ro"
+    [[ "$CLAUDE_OAUTH" != true ]] && add_mount "${HOME}/.claude.json:ro"
     # nvim 設定は read-only。書き込み可にすると agent がホストの init.lua を書き換えられてしまう。
     # lazy.nvim の lockfile は AI_AGENT が立っているとき stdpath("state") 側へ逃がしている
     # （config/nvim/init.lua 参照）ため、read-only でもプラグイン管理は動く。
     add_mount "${HOME}/.config/nvim:ro"
     # agent-lessons（教訓の private リポジトリ）。skill / hook は ~/.local/share/agent-lessons 固定で
     # 読み書きするため、sandbox 内の $HOME から symlink を張る（sandbox-post-create.sh）。
-    # lessons-record が sandbox から観察を書き込めるよう書き込み可で渡す（ホストの clone を直接
-    # 書き換えるので、書いた観察はホストの lessons:sync でそのまま commit / push される）。
-    # ただし .git は read-only で重ねる。書き込み可だと sandbox から hooks や .git/config
-    # （core.hooksPath / core.fsmonitor など）を仕込め、ホストの lessons:sync や SessionStart の
-    # git pull でそれがホスト上で実行されてしまうため。
+    # lessons-record の観察記録と lessons-harvest の週次収集（pull / branch / commit / push）を
+    # sandbox 内で実行できるよう、.git を含めて書き込み可で渡す。
+    # ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
+    # 後続のホスト側 Git 操作でコードを実行しうるため、ホスト実行を許容できる信頼済み agent 向け。
+    # この共有 clone では sandbox をホスト実行の信頼境界の内側として扱う（docs/agent-lessons.md）。
     if [[ -d "${HOME}/.local/share/agent-lessons" ]]; then
         add_mount "${HOME}/.local/share/agent-lessons"
-        add_mount "${HOME}/.local/share/agent-lessons/.git:ro"
     fi
     # gh の設定（~/.config/gh）はマウントしない。hosts.yml に OAuth トークンが平文で入っており、
     # sandbox 内の agent がそれを読めてしまう。GitHub 認証は sbx secret（ホスト側プロキシが
@@ -478,12 +545,12 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     [[ -n "$CONFIG_DIR" ]] && add_mount "$CONFIG_DIR"
     # 上のホスト設定は mise の [dotfiles] が symlink-each で配置しているため、中身は
     # dotfiles リポジトリを指す symlink になっている。リポジトリも同じ絶対パスへ
-    # read-only で渡さないと、sandbox 内では全てリンク切れになる。
-    if dotfiles_repo=$(find_dotfiles_repo); then
+    # 渡さないと sandbox 内ではリンク切れになる。既定では read-only にする。
+    if [[ -n "$writable_dotfiles" ]] || dotfiles_repo=$(find_dotfiles_repo); then
         # 省略するのは workspace がリポジトリ root そのもののときだけ（既に rw でマウント
         # 済み）。サブディレクトリを workspace にした場合は root が見えないため、
         # ~/.config 配下の symlink を解決するにはリポジトリの追加マウントが必要になる。
-        if [[ "$WORKSPACE" != "$dotfiles_repo" ]]; then
+        if [[ "$WORKSPACE" != "$dotfiles_repo" && "$(cd "$dotfiles_repo" && pwd -P)" != "$writable_dotfiles" ]]; then
             add_mount "${dotfiles_repo}:ro"
         fi
     else
@@ -498,9 +565,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # skills などがリンク切れで見つからなくなる。devcontainer と同じく書き込み可で渡す。
     # 対象は claude-share-config が共有する entry に限る（任意の symlink を辿ると、認証情報など
     # 意図しないホストのファイルを書き込み可で sandbox に渡しかねないため）。
-    # 最終的に dotfiles リポジトリ内を指すディレクトリは read-only にする。書き込み可で渡すと、
-    # 上の `${dotfiles_repo}:ro` より子のマウントが優先され、sandbox からホストの dotfiles を
-    # 書き換えられてしまう。
+    # dotfiles 内を指す子マウントは、親と同じ書き込みポリシーにする。
     if [[ -n "$CONFIG_DIR" && -d "$CONFIG_DIR" ]]; then
         config_dir_real=$(cd "$CONFIG_DIR" && pwd -P)
         dotfiles_repo_real=""
@@ -531,7 +596,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
             # （~/.claude/settings.json など）は "exists but is not a directory" で作成ごと失敗する。
             # ファイル（settings.json）はリンク先のあるディレクトリ（~/.claude）を read-only で
             # 足して、symlink の連鎖ごと sandbox 内で解決させる。dotfiles リポジトリ内なら
-            # 上の `${dotfiles_repo}:ro` で既に解決するので足さない。
+            # 上の dotfiles マウントで既に解決するので足さない。
             if [[ ! -d "$target" ]]; then
                 [[ -n "$dotfiles_repo_real" && ("$target_parent" == "$dotfiles_repo_real" || "$target_parent" == "$dotfiles_repo_real"/*) ]] \
                     || add_mount "${target_parent}:ro"
@@ -540,7 +605,8 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
 
             # symlink の連鎖を辿りきった実体の場所で read-only にするか決める
             final=$(cd "$target" 2>/dev/null && pwd -P) || continue
-            if [[ -n "$dotfiles_repo_real" && ("$final" == "$dotfiles_repo_real" || "$final" == "$dotfiles_repo_real"/*) ]]; then
+            if [[ -n "$dotfiles_repo_real" && "$dotfiles_repo_real" != "$writable_dotfiles" &&
+                  ("$final" == "$dotfiles_repo_real" || "$final" == "$dotfiles_repo_real"/*) ]]; then
                 add_mount "${target}:ro"
             else
                 add_mount "$target"
@@ -581,11 +647,26 @@ fi
 # workspace が linked worktree の場合、.git file は common git dir を絶対パスで参照する。
 # sbx はホストと同じ絶対パスにマウントするため、これも渡さないと sandbox 内で git が壊れる
 # （公式ドキュメントの "Host worktree" の制限を回避する方法。docs/docker-sandboxes.md 参照）。
-if grep -q '^gitdir: [^/]' "${WORKSPACE}/.git" 2>/dev/null; then
-    log_warn "workspace が relative-paths 形式の worktree のため、sandbox 内で git が使えません"
-elif common_git_dir=$(git -C "$WORKSPACE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
-    [[ "$common_git_dir" != "${WORKSPACE}/.git" ]] && add_mount "$common_git_dir"
+mount_worktree_git_dir() {
+    local workspace="$1" suffix="${2:-}" common_git_dir workspace_git_dir
+    if grep -q '^gitdir: [^/]' "${workspace}/.git" 2>/dev/null; then
+        log_warn "$workspace が relative-paths 形式の worktree のため、sandbox 内で git が使えません"
+    elif common_git_dir=$(git -C "$workspace" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+        if [[ "$common_git_dir" != "${workspace}/.git" ]]; then
+            if [[ "$suffix" == :ro ]]; then
+                workspace_git_dir=$(git -C "$WORKSPACE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || workspace_git_dir=""
+                [[ "$common_git_dir" != "$workspace_git_dir" ]] || return 0
+            fi
+            add_mount "${common_git_dir}${suffix}"
+        fi
+    fi
+}
+if [[ -n "$writable_dotfiles" ]]; then
+    mount_worktree_git_dir "$writable_dotfiles"
+elif [[ -n "${dotfiles_repo:-}" && "$WORKSPACE" != "$dotfiles_repo" ]]; then
+    mount_worktree_git_dir "$dotfiles_repo" :ro
 fi
+mount_worktree_git_dir "$WORKSPACE"
 
 # ---------------------------------------------------------------------------
 # sandbox の環境変数
@@ -600,10 +681,23 @@ GIT_CONFIG_PAIRS=()
 add_git_config() { GIT_CONFIG_PAIRS+=("$1" "$2"); }
 
 add_env HOST_USER "${USER:-}"
-# lefthook.local.yml の配置は既定で無効。ホストで INSTALL_LOCAL_LEFTHOOK=1 のときだけ有効にする
-add_env INSTALL_LOCAL_LEFTHOOK "${INSTALL_LOCAL_LEFTHOOK:-0}"
+CLAUDE_AUTH_METHOD=""
+if [[ -n "$CLAUDE_ACCOUNT" ]]; then
+    CLAUDE_AUTH_METHOD=setup-token
+elif [[ "$CLAUDE_OAUTH" == true ]]; then
+    CLAUDE_AUTH_METHOD=oauth
+fi
+[[ -n "$CLAUDE_AUTH_METHOD" ]] && add_env SBX_CLAUDE_AUTH_METHOD "$CLAUDE_AUTH_METHOD"
+if [[ "$AGENT" == claude && -n "${CLAUDE_CODE_ENABLE_CFC+x}" ]]; then
+    # Chrome の有効化は呼び出し元（ccmanager の OAuth preset など）が選ぶ。
+    # 明示された値だけ sandbox の環境へ渡し、daemon / worker にも継承させる。
+    add_env CLAUDE_CODE_ENABLE_CFC "$CLAUDE_CODE_ENABLE_CFC"
+fi
 # workspace の mise 設定を信頼し、非対話実行で trust prompt が出ないようにする
 add_env MISE_TRUSTED_CONFIG_PATHS "/mise:$WORKSPACE"
+# plannotator は host 連携の有無によらず image に入っている。version は mise で固定し Renovate で上げるため、
+# 自動の更新通知と GitHub への問い合わせを止める（明示的な `plannotator update` は止まらない）
+add_env PLANNOTATOR_UPDATE_CHECK 0
 if [[ "$HOST_BRIDGE" == true ]]; then
     # crit: ホストのブラウザから参照できるよう 0.0.0.0 にバインドし、固定ポートで待ち受ける
     add_env CRIT_HOST 0.0.0.0
@@ -623,13 +717,22 @@ fi
 # nvim / .claude.json はホスト設定のマウント（--no-config で止まる側）に属するため、
 # ホスト連携の有無ではなく MOUNT_CONFIG で判定する。
 if [[ "$MOUNT_CONFIG" == true ]]; then
+    [[ -d "${HOME}/.agents/skills" ]] && add_env SBX_HOST_CODEX_SKILLS "${HOME}/.agents/skills"
     [[ -d "${HOME}/.config/nvim" ]] && add_env SBX_HOST_NVIM_CONFIG "${HOME}/.config/nvim"
-    [[ -f "${HOME}/.claude.json" ]] && add_env SBX_HOST_CLAUDE_JSON "${HOME}/.claude.json"
+    [[ "$CLAUDE_OAUTH" != true && -f "${HOME}/.claude.json" ]] && add_env SBX_HOST_CLAUDE_JSON "${HOME}/.claude.json"
     [[ -d "${HOME}/.local/share/agent-lessons" ]] && add_env SBX_HOST_AGENT_LESSONS "${HOME}/.local/share/agent-lessons"
     # SessionStart hook（agent-lessons-context）は image に入っていないため、マウント済みの
     # dotfiles リポジトリにある実体を sandbox 内の ~/.local/bin から参照させる
     [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-context" ]] \
         && add_env SBX_HOST_AGENT_LESSONS_CONTEXT "${dotfiles_repo}/local/bin/agent-lessons-context"
+    [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/agent-lessons-sync" ]] \
+        && add_env SBX_HOST_AGENT_LESSONS_SYNC "${dotfiles_repo}/local/bin/agent-lessons-sync"
+    [[ -n "${dotfiles_repo:-}" && -f "${dotfiles_repo}/config/secretlint/secretlintrc.json" ]] \
+        && add_env SBX_HOST_SECRETLINT_CONFIG "${dotfiles_repo}/config/secretlint/secretlintrc.json"
+    # worktree 作成時の .worktreeinclude コピーも同じ理由で
+    # dotfiles の実体を参照させる
+    [[ -n "${dotfiles_repo:-}" && -x "${dotfiles_repo}/local/bin/lefthook-worktree-include" ]] \
+        && add_env SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE "${dotfiles_repo}/local/bin/lefthook-worktree-include"
 fi
 
 # 設定ディレクトリをマウントしていない場合は env を設定しない。
@@ -648,6 +751,8 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # ホストの gitconfig を include する（post-create.sh の include.path 相当）
     [[ -f "${HOME}/.config/git/config" ]] && add_git_config include.path "${HOME}/.config/git/config"
     [[ -f "${HOME}/.config/git/gitignore" ]] && add_git_config core.excludesfile "${HOME}/.config/git/gitignore"
+    # mergiraf を適用するファイルの指定。sandbox の HOME はホストと違い既定パスでは読まれないため明示する
+    [[ -f "${HOME}/.config/git/attributes" ]] && add_git_config core.attributesfile "${HOME}/.config/git/attributes"
     # ホストの gitconfig は pager と interactive.diffFilter に delta を指定しているが、
     # delta は sandbox のツールチェインに無いため、そのままだと git log / diff / show が
     # "cannot run delta" で失敗する。エージェント環境では pager は不要なので無効化する。
@@ -672,7 +777,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # それらを「消えた worktree」とみなしてホスト側の worktree を壊すのを防ぐ
     add_git_config gc.worktreePruneExpire never
 
-    # コミット署名: sbx は SSH agent forwarding が既定で有効なので、ホストの秘密鍵を
+    # コミット署名: 共通 v3 kit が SSH agent forwarding を runtime 用に要求し、ホストの秘密鍵を
     # sandbox に渡さずに署名できる。ホストのパスは sandbox 内に無いため、鍵ファイルでは
     # なく forwarded agent の公開鍵（key:: 形式）を指定する。
     #
@@ -691,6 +796,13 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     #   未保存なら端末で一度だけパスフレーズを聞いて Keychain に保存する
     # ssh-add -L の終了コード: 0=鍵あり / 1=鍵なし / 2=agent に接続できない
     log_info "SSH 署名鍵を確認します"
+    if [[ "$(sbx settings get ssh.agentForwardingEnabled 2>/dev/null)" == false ]]; then
+        log_error "sbx の SSH agent forwarding が無効です。ホストで次を実行してから再試行してください"
+        log_error "  sbx settings set ssh.agentForwardingEnabled true"
+        log_error "  sbx daemon restart"
+        log_error "作業中の sandbox は保存してから sbx stop <name> で停止してください（削除は不要です）"
+        exit 1
+    fi
     signing_key="${SBX_AGENT_SIGNING_KEY:-${HOME}/.ssh/id_ed25519}"
     signing_key="${signing_key%.pub}"
     # agent 内の鍵との照合は「鍵種別 + 鍵本体」で行う（comment は agent 側と異なりうる）
@@ -716,8 +828,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
         if [[ -n "$signing_key_id" ]]; then
             agent_has_signing_key && signing_pubkey="$signing_key_id"
         else
-            # 鍵ファイルが無い（agent にだけ鍵がある構成）場合は従来通り先頭の鍵を使う
-            signing_pubkey=$(ssh-add -L 2>/dev/null | head -n 1)
+            log_error "署名鍵を固定するため ${signing_key}.pub が必要です（SBX_AGENT_SIGNING_KEY で変更可）"
         fi
     fi
     if [[ -n "$signing_pubkey" ]]; then
@@ -740,24 +851,23 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
             grep -qxF "$signer_line" "$allowed_signers" || printf '%s\n' "$signer_line" >>"$allowed_signers"
         fi
         if [[ -s "$allowed_signers" ]]; then
-            add_mount "${allowed_signers}:ro"
+            add_mount "${HOME}/.config/git:ro"
             add_git_config gpg.ssh.allowedSignersFile "$allowed_signers"
         fi
     else
-        # ホストの gitconfig が GPG 署名を有効にしていても、GPG 秘密鍵は sandbox に
-        # 渡らないため commit が毎回失敗する。署名だけ無効化する。
-        add_git_config commit.gpgsign false
+        log_error "署名用の鍵を利用できないため起動を中止します（署名は無効化しません）"
         if [[ $agent_rc -eq 2 ]]; then
-            log_warn "ホストの ssh-agent に接続できないため sandbox 内のコミット署名を無効化します"
-            log_warn "  SSH_AUTH_SOCK=${SSH_AUTH_SOCK:-（未設定）} を確認してください（tmux の古いセッションでは古いソケットを指していることがあります）"
+            log_error "ホストの SSH_AUTH_SOCK を確認し、ssh-add -l が成功するシェルから再実行してください"
+            log_error "tmux の古いセッションでは古いソケットを指していることがあります"
         else
-            log_warn "署名用の鍵（${signing_key}）をホストの ssh-agent に登録できないため sandbox 内のコミット署名を無効化します"
+            log_error "署名鍵の公開鍵ファイルと agent への登録を確認してください: ${signing_key}.pub"
             if [[ "$(uname -s)" == Darwin ]]; then
-                log_warn "  一度だけ ssh-add --apple-use-keychain ${signing_key} を実行すると、以降は自動で読み込みます"
+                log_error "  ssh-add --apple-use-keychain \"${signing_key}\""
             else
-                log_warn "  ssh-add ${signing_key} で鍵を登録してください"
+                log_error "  ssh-add \"${signing_key}\""
             fi
         fi
+        exit 1
     fi
 
     if [[ ${#GIT_CONFIG_PAIRS[@]} -gt 0 ]]; then
@@ -779,10 +889,14 @@ sandbox_exists() {
 # 既存 sandbox に対しては無視されるため、sbx ports を使う）
 republish_ports() {
     [[ "$HOST_BRIDGE" != true ]] && return 0
-    local port
-    for port in "$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT"; do
-        [[ -n "$(sandbox_host_port "$port")" ]] && continue
-        sbx ports "$SANDBOX_NAME" --publish "$port" >/dev/null 2>&1 || true
+    local port host_port
+    for port in "$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT" "$TSUZURI_SANDBOX_PORT"; do
+        if host_port=$(sandbox_host_port "$port") && [[ -n "$host_port" ]]; then
+            continue
+        fi
+        # host port を省略すると、sbx が loopback に空きポートを割り当てる。
+        sbx ports "$SANDBOX_NAME" --publish "$port" >/dev/null \
+            || log_warn "sandbox port $port の再公開に失敗しました: $SANDBOX_NAME"
     done
 }
 
@@ -795,31 +909,49 @@ load_static_mcp() {
     done
 }
 
-# sandbox 内の指定ポートに割り当てられた host port を調べる
+# sbx ports --json の安定したフィールドから割り当て済み TCP host port を調べる。
+# 未公開の host_port (null / 0 / "-") と UDP を除外する。
 sandbox_host_port() {
     local sandbox_port="$1"
-    sbx ports "$SANDBOX_NAME" 2>/dev/null \
-        | awk -v p="$sandbox_port" 'NR > 1 && $3 == p { print $2; exit }'
+    sbx ports "$SANDBOX_NAME" --json 2>/dev/null \
+        | jq -r --argjson p "$sandbox_port" '
+            .[]
+            | select((.sandbox_port | tonumber?) == $p)
+            | select((.protocol | ascii_downcase | test("^tcp(4|6)?$")))
+            | (.host_port | tonumber?) as $port
+            | select($port != null and $port > 0 and $port <= 65535)
+            | $port
+        ' | head -n 1
 }
 
 # アタッチ時の port / mount 復旧も必要なので、作成時 lifecycle だけに任せず毎回実行する
 # （sbx exec -d は 0.45.0 で非対応になったので前景で実行する）
 #
 # --no-host-bridge でもスキップしない。初期化スクリプトの中身は nvim 設定の共有・生成物の
-# 分離・lefthook といったホスト連携と無関係な処理も含んでおり、mac-host 関連は
+# 分離といったホスト連携と無関係な処理も含んでおり、mac-host 関連は
 # SBX_HOST_SSH_KEY が無ければスクリプト側で自動的にスキップされる。
 run_post_create() {
-    local -a env_args=()
-    local crit_host_port
+    local crit_host_port="" tsuzuri_host_port="" attempt
     if [[ "$HOST_BRIDGE" == true ]]; then
-        crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT")
-        [[ -n "$crit_host_port" ]] && env_args+=(--env "SBX_CRIT_HOST_PORT=${crit_host_port}")
+        # env create または republish_ports の公開結果が反映されるまで短時間待つ。
+        for attempt in 1 2 3 4 5; do
+            [[ -n "$crit_host_port" ]] || crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") || crit_host_port=""
+            [[ -n "$tsuzuri_host_port" ]] || tsuzuri_host_port=$(sandbox_host_port "$TSUZURI_SANDBOX_PORT") || tsuzuri_host_port=""
+            [[ -n "$crit_host_port" && -n "$tsuzuri_host_port" ]] && break
+            [[ "$attempt" -eq 5 ]] || sleep 1
+        done
+        if [[ -z "$crit_host_port" ]]; then
+            log_warn "crit の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
+        fi
+        if [[ -z "$tsuzuri_host_port" ]]; then
+            log_warn "tsuzuri の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
+        fi
     fi
 
     log_info "sandbox の初期化を実行します"
     # `if ! cmd; then` の中で $? を読むと `! cmd` の結果（常に 0）になるため、先に保存する
     local rc=0
-    sbx exec ${env_args[@]+"${env_args[@]}"} "$SANDBOX_NAME" \
+    sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
         bash -lc "[ -x '$SANDBOX_POST_CREATE' ] || exit 97; '$SANDBOX_POST_CREATE'" || rc=$?
     if [[ $rc -ne 0 ]]; then
         if [[ $rc -eq 97 ]]; then
@@ -831,18 +963,57 @@ run_post_create() {
     fi
 }
 
+# 作成したときの呼び出しを、そのまま実行できる bash スクリプトとして記録する。
+# 追加の引数（"$@"）は agent 引数の `--` より前に入るので、--new --setup-only を後から足せる。
+# 記録に失敗しても sandbox 自体は使えるため warning 止まりにする。
+readonly REPLAY_ENV_VARS=(SBX_AGENT_MOUNTS SBX_AGENT_TEMPLATE SBX_AGENT_STATIC_MCP SBX_AGENT_SIGNING_KEY SBX_AGENT_HOST_PROFILE)
+record_invocation() {
+    local dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sbx-agent" file var
+    file="${dir}/${SANDBOX_NAME}.sh"
+    if ! mkdir -p "$dir" || ! {
+        printf '#!/usr/bin/env bash\n'
+        printf '# %s を作成した sbx-agent の呼び出し（mise run sandbox:recreate が使う）\n' "$SANDBOX_NAME"
+        printf 'cd %q || exit 1\n' "$PWD"
+        printf 'exec env'
+        # 作成時に未設定だった変数は -u で外す。外さないと、作り直しを実行したシェルの値を
+        # 引き継ぎ、元の sandbox に無かったマウント（SBX_AGENT_MOUNTS）などが足されてしまう。
+        # env は最初の NAME=VALUE 以降をコマンドとして扱うため、-u は代入より前にまとめて書く。
+        for var in "${REPLAY_ENV_VARS[@]}"; do
+            [[ -z "${!var:-}" ]] && printf ' -u %s' "$var"
+        done
+        for var in "${REPLAY_ENV_VARS[@]}"; do
+            [[ -n "${!var:-}" ]] && printf ' %q' "${var}=${!var}"
+        done
+        printf ' sbx-agent'
+        printf ' %q' "${REPLAY_ARGS[@]}" --name "$SANDBOX_NAME" --workspace "$WORKSPACE"
+        printf ' "$@"'
+        if [[ ${#AGENT_ARGS[@]} -gt 0 ]]; then
+            printf ' --'
+            printf ' %q' "${AGENT_ARGS[@]}"
+        fi
+        printf '\n'
+    } >"${file}.tmp" || ! mv -f "${file}.tmp" "$file"; then
+        rm -f "${file}.tmp"
+        log_warn "sandbox の作成時の引数を記録できませんでした（mise run sandbox:recreate で作り直せません）: $file"
+    fi
+}
+
 # 環境ファイル方式でも既存の worktree / 設定 / port の組み立てを再利用する。
 # JSON は YAML のサブセットなので、jq で安全に値を符号化した overlay を sbx に渡す。
 # resolver / overlay を sandbox から変更できる配置で使わない。
 assert_env_path_unmounted() {
     local item="$1" spec path
     for spec in "$WORKSPACE" ${MOUNTS[@]+"${MOUNTS[@]}"}; do
-        [[ "$spec" == *:ro ]] && continue
-        path="$spec"
+        [[ "$spec" == *:ro && "${2:-}" != private ]] && continue
+        path="${spec%:ro}"
         if [[ -d "$path" ]]; then path=$(cd "$path" && pwd -P); fi
         path="${path%/}"
         if [[ "$item" == "$path" || "$item" == "$path/"* ]]; then
-            log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            if [[ "${2:-}" == private ]]; then
+                log_error "認証の退避先は sandbox に共有されない場所に置いてください: $item"
+            else
+                log_error "環境ファイルと state は書き込み可能な mount の外に置いてください: $item"
+            fi
             log_error "該当する mount: $spec"
             log_error "state が含まれる場合は XDG_STATE_HOME を共有領域の外へ変更してください"
             exit 1
@@ -859,8 +1030,8 @@ prepare_env_files() {
     log_info "sbx のバージョンと環境ファイルを確認します"
     version=$(sbx version | sed -nE 's/^sbx version v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
     IFS=. read -r major minor patch <<<"$version"
-    if [[ -z "$version" ]] || ((major == 0 && (minor < 50 || (minor == 50 && patch < 1)))); then
-        log_error "環境ファイル方式には sbx 0.50.1 以上が必要です"
+    if [[ -z "$version" ]] || ((major == 0 && minor < 53)); then
+        log_error "v3 kit と Chrome 連携には sbx 0.53.0 以上が必要です"
         exit 1
     fi
     ENV_FILE=$(expand_tilde "$ENV_FILE")
@@ -881,6 +1052,9 @@ prepare_env_files() {
     mkdir -p "$state_dir" || exit 1
     state_dir=$(cd "$state_dir" && pwd -P)
     assert_env_path_unmounted "$state_dir"
+    if [[ -n "${SBX_AGENT_HOST_PROFILE:-}" ]]; then
+        assert_env_path_unmounted "$SBX_AGENT_HOST_PROFILE"
+    fi
     # mise の symlink-each で配った標準設定は dotfiles 自身を指す。
     # dotfiles を workspace にしても使えるよう、相対 kit 参照を保ってホスト専用の
     # snapshot に展開する。任意の --env-file は参照先の構成を推測せず、そのまま検証する。
@@ -903,7 +1077,7 @@ prepare_env_files() {
     assert_env_path_unmounted "$ENV_FILE"
     [[ -z "$SUBSCRIPTION_KIT" ]] || assert_env_path_unmounted "$SUBSCRIPTION_KIT"
     ENV_OVERLAY="$state_dir/runtime.yaml"
-    local env_json='{}' mounts_json='[]' ports_json='[]' options_json
+    local env_json='{}' mounts_json='[]' ports_json='[]' options_json target
     local i=0
     while [[ $i -lt ${#ENV_ARGS[@]} ]]; do
         item="${ENV_ARGS[i + 1]}"
@@ -914,10 +1088,32 @@ prepare_env_files() {
     done
     for spec in ${MOUNTS[@]+"${MOUNTS[@]}"}; do
         path="${spec%:ro}"
-        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$path" --argjson ro "$([[ "$spec" == *:ro ]] && echo true || echo false)" '$m + [{path:$p,readOnly:$ro}]') || exit 1
+        target=""
+        if [[ -n "$writable_dotfiles" && "$path" == "$dotfiles_repo" && "$path" != "$writable_dotfiles" ]]; then
+            target="$path"
+            path="$writable_dotfiles"
+        fi
+        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$path" --arg t "$target" --argjson ro "$([[ "$spec" == *:ro ]] && echo true || echo false)" '$m + [{path:$p,readOnly:$ro} + (if $t=="" then {} else {target:$t} end)]') || exit 1
     done
+    if [[ -n "$CLAUDE_PROJECTS_HOST" ]]; then
+        # 別 target の rw mount で、明示された read-only mount を迂回しない。
+        if ! python3 - "$CLAUDE_PROJECTS_HOST" ${MOUNTS[@]+"${MOUNTS[@]}"} <<'PYPROJECTS'
+import os, sys
+projects = os.path.realpath(sys.argv[1])
+for spec in sys.argv[2:]:
+    if not spec.endswith(":ro"):
+        continue
+    readonly = os.path.realpath(spec[:-3])
+    if os.path.commonpath([projects, readonly]) in (projects, readonly):
+        sys.exit("projects の永続化と read-only mount が競合します: " + spec)
+PYPROJECTS
+        then
+            exit 1
+        fi
+        mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$CLAUDE_PROJECTS_HOST" '$m + [{path:$p,target:"/home/agent/.claude/projects",readOnly:false}]') || exit 1
+    fi
     if [[ "$HOST_BRIDGE" == true ]]; then
-        PUBLISH_PORTS+=("$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT")
+        PUBLISH_PORTS+=("$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT" "$TSUZURI_SANDBOX_PORT")
     fi
     for spec in ${PUBLISH_PORTS[@]+"${PUBLISH_PORTS[@]}"}; do
         ports_json=$(jq -cn --argjson p "$ports_json" --arg s "$spec" '$p + [($s | split(":") | if length == 1 then {sandbox:(.[0]|tonumber)} else {host:(.[0]|tonumber),sandbox:(.[1]|tonumber)} end)]') || exit 1
@@ -937,11 +1133,13 @@ if [[ "$ENV_PLAN" == true ]]; then
     exec sbx env plan --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"
 fi
 
+CREATED_MARKER_VERSION=v3
+[[ "$CLAUDE_OAUTH" == true ]] && CREATED_MARKER_VERSION=v3-oauth
 log_info "既存 sandbox と認証設定を確認します"
 # 旧経路で作った sandbox を、新しい kit 構成のまま再利用したと誤認しない。
 if sandbox_exists && [[ "$FORCE_NEW" != true ]]; then
-    if [[ ! -f "${ENV_OVERLAY%/*}/created" ]]; then
-        log_error "この sandbox は環境ファイル方式での作成を確認できません。必要なデータを保存して --new で作り直してください"
+    if [[ ! -f "${ENV_OVERLAY%/*}/created" || "$(cat "${ENV_OVERLAY%/*}/created")" != "$CREATED_MARKER_VERSION" ]]; then
+        log_error "この sandbox は選択した認証方式の v3 kit での作成を確認できません。必要なデータを保存して --new で作り直してください"
         exit 1
     fi
 fi
@@ -955,18 +1153,8 @@ if [[ -n "$CLAUDE_ACCOUNT" ]]; then
             exit 1
         fi
     fi
-    # Known-working kit configuration requires no global Anthropic credential.
-    # Do not delete it automatically: other sandboxes may depend on it.
-    if ! subscription_secrets=$(sbx secret ls 2>/dev/null); then
-        log_error "sbx の secret 一覧を確認できないため起動を中止します"
-        exit 1
-    fi
-    if printf '%s\n' "$subscription_secrets" | grep -Eq '^[[:space:]]*\(global\)[[:space:]]+anthropic([[:space:]]|$)'; then
-        unset subscription_secrets
-        log_error "global anthropic 認証が存在します。影響を確認して手動で解除してください（docs/docker-sandboxes.md）"
-        exit 1
-    fi
-    unset subscription_secrets
+    # sbx 0.53.0: sandbox-scoped secrets override global credentials, including
+    # the OAuth login used by a separate Chrome sandbox. Never delete that login.
     if ! python3 - "$CONFIG_DIR/settings.json" <<'PYSETTINGS'
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1])
@@ -1020,8 +1208,77 @@ PYTOKEN
     fi
 }
 
+# 削除前に同じ名前の sandbox 専用の退避ファイルを作る。失敗時は保持し、既存 sandbox との共存を確認する。
+secondary_login() {
+    sbx exec -i -u agent "$SANDBOX_NAME" python3 -I -c '
+import json, os, sys, tempfile
+from pathlib import Path
+
+home = Path("/home/agent")
+primary, action = sys.argv[1:]
+credential = home / (".codex/auth.json" if primary == "claude" else ".claude/.credentials.json")
+settings = home / ".claude.json"
+account_keys = ("oauthAccount", "hasCompletedOnboarding")
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+
+def write(path, data):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
+        tmp = Path(output.name)
+        try:
+            json.dump(data, output)
+            output.close()
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+try:
+    if action == "save":
+        auth = read(credential)
+        account = read(settings) if auth and primary == "codex" else {}
+        json.dump({"auth": auth, "account": {k: account[k] for k in account_keys if k in account}}, sys.stdout)
+    else:
+        state = json.load(sys.stdin)
+        if state["account"]:
+            config = read(settings)
+            config.update({k: state["account"][k] for k in account_keys if k in state["account"]})
+            write(settings, config)
+        if state["auth"]:
+            write(credential, state["auth"])
+except (OSError, ValueError, TypeError, KeyError):
+    sys.exit("副エージェントの認証ファイルを処理できません")
+' "$AGENT" "$1"
+}
+
+LOGIN_BACKUP=""
+if [[ "$AGENT" == claude || "$AGENT" == codex ]]; then
+    login_state_dir="${ENV_OVERLAY%/*}"
+    assert_env_path_unmounted "$login_state_dir" private
+    LOGIN_BACKUP="$login_state_dir/secondary-login-$AGENT.json"
+    if [[ -f "$LOGIN_BACKUP" ]] && sandbox_exists; then
+        log_error "認証の退避ファイルと既存 sandbox が両方あります。現在の認証を上書きしないため中止します: $LOGIN_BACKUP"
+        log_error "退避ファイルと sandbox 内の認証を確認し、必要なものを安全に保存してから退避ファイルを移動してください"
+        exit 1
+    fi
+fi
+
 # --new は既存の環境と scoped secret を先に削除する。
 if [[ "$FORCE_NEW" == true ]] && sandbox_exists; then
+    if [[ -n "$LOGIN_BACKUP" && ! -f "$LOGIN_BACKUP" ]]; then
+        login_tmp=$(umask 077; mktemp "${LOGIN_BACKUP}.XXXXXX") || exit 1
+        if ! secondary_login save </dev/null >"$login_tmp" ||
+            ! jq -e '(.auth | type == "object") and (.account | type == "object")' "$login_tmp" >/dev/null 2>&1 ||
+            ! mv "$login_tmp" "$LOGIN_BACKUP"; then
+            rm -f "$login_tmp"
+            log_error "副エージェントの認証を退避できなかったため、再作成を中止します"
+            exit 1
+        fi
+    fi
     log_info "既存の sandbox を削除します: $SANDBOX_NAME"
     if ! sbx env rm --force --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"; then
         log_error "既存 sandbox の削除に失敗しました: $SANDBOX_NAME"
@@ -1030,6 +1287,7 @@ if [[ "$FORCE_NEW" == true ]] && sandbox_exists; then
     rm -f "${ENV_OVERLAY%/*}/created"
 fi
 
+SANDBOX_CREATED=false
 if [[ "$FORCE_NEW" == true ]] || ! sandbox_exists; then
     [[ -n "$CLAUDE_ACCOUNT" ]] && register_subscription_secret
 
@@ -1050,13 +1308,14 @@ if [[ "$FORCE_NEW" == true ]] || ! sandbox_exists; then
         fi
         exit 1
     fi
-    (umask 077; touch "${ENV_OVERLAY%/*}/created") || exit 1
+    (umask 077; printf '%s\n' "$CREATED_MARKER_VERSION" >"${ENV_OVERLAY%/*}/created") || exit 1
+    SANDBOX_CREATED=true
     load_static_mcp
+    record_invocation
 
 else
     [[ -n "$CLAUDE_ACCOUNT" ]] && register_subscription_secret
     log_info "既存の sandbox を再利用します: $SANDBOX_NAME"
-    republish_ports
     load_static_mcp
 fi
 
@@ -1067,7 +1326,28 @@ fi
 
 # 初期化は作成時だけでなくアタッチごとに実行する。bind mount による生成物の分離と
 # 公開ポートは sandbox の停止で失われるため、毎回張り直す必要がある（全処理は冪等）。
+republish_ports
 run_post_create
+
+if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
+    if ! secondary_login restore <"$LOGIN_BACKUP"; then
+        log_error "副エージェントの認証を復元できませんでした。退避ファイルは保持しています: $LOGIN_BACKUP"
+        log_error "復旧手順は docs/docker-sandboxes.md の認証退避ファイルについての説明を参照してください"
+        exit 1
+    fi
+    rm -f "$LOGIN_BACKUP" || exit 1
+fi
+
+# ブラウザーログインは新規作成時だけ試し、失敗しても sandbox の利用を続ける。
+if [[ "$SANDBOX_CREATED" == true ]]; then
+    if coderabbit_repo=$(find_dotfiles_repo); then
+        log_info "CodeRabbit のブラウザーログインを開始します"
+        mise -C "$coderabbit_repo" run sandbox:coderabbit-login "$SANDBOX_NAME" \
+            || log_warn "CodeRabbit のログインに失敗しました。sandbox の作成は完了しています。後から mise run sandbox:coderabbit-login $SANDBOX_NAME で再実行してください"
+    else
+        log_warn "dotfiles の配置が見つからないため CodeRabbit のログインをスキップします（DOTFILES_DIR）"
+    fi
+fi
 
 # One lookup per account/token, including failed attempts; statusline never calls APIs.
 SUBSCRIPTION_ORG_ID=""
@@ -1089,6 +1369,30 @@ PYORG
     )
 fi
 
+# ホストで鍵が見えていても、daemon の古い socket や設定により relay が無い場合がある。
+# agent と同じユーザーで実際に署名し、login shell の socket を起動環境へ明示的に渡す。
+if [[ "$MOUNT_CONFIG" == true ]]; then
+    log_info "sandbox 内の SSH 署名を検証します"
+    signing_socket=$(sbx exec -u agent --env "SBX_SIGNING_PUBKEY=$signing_pubkey" "$SANDBOX_NAME" bash -lc '
+        set -eu
+        test -n "${SSH_AUTH_SOCK:-}" && test -S "$SSH_AUTH_SOCK" || {
+            echo "署名用 SSH_AUTH_SOCK が未設定、または relay socket がありません" >&2
+            exit 1
+        }
+        probe=$(mktemp -d)
+        trap "rm -rf -- \"\$probe\"" EXIT
+        printf "%s\n" "$SBX_SIGNING_PUBKEY" >"$probe/key.pub"
+        printf "sbx-agent signing probe\n" | ssh-keygen -Y sign -U -n git -f "$probe/key.pub" >/dev/null
+        printf "%s" "$SSH_AUTH_SOCK"
+    ') || {
+        log_error "sandbox 内で署名できないため起動を中止します。署名設定と作業データは保持しています"
+        log_error "ホストで ssh-add -l と sbx settings get ssh.agentForwardingEnabled を確認してください"
+        log_error "設定変更時は sbx daemon restart、続いて sbx stop $SANDBOX_NAME を実行し、同じシェルで sbx-agent を再実行してください"
+        exit 1
+    }
+    add_env SSH_AUTH_SOCK "$signing_socket"
+fi
+
 if [[ "$SETUP_ONLY" == true ]]; then
     log_info "sandbox の準備が完了しました: $SANDBOX_NAME"
     exit 0
@@ -1097,9 +1401,17 @@ fi
 # 既存 sandbox には agent 名を渡さない（sandbox の spec から解決される）
 # 既存 sandbox を位置引数で渡す `sbx run <name>` は deprecated（sbx 0.47 で警告が出る）
 log_info "${AGENT} を起動します"
-run_cmd=(sbx run --name "$SANDBOX_NAME")
+# 再利用時も現在の署名鍵・Git 設定・socket を渡す（overlay は作成時の設定）。
+run_cmd=(sbx run --name "$SANDBOX_NAME" ${ENV_ARGS[@]+"${ENV_ARGS[@]}"})
+[[ -n "$CLAUDE_AUTH_METHOD" ]] && run_cmd+=(--env "SBX_CLAUDE_AUTH_METHOD=$CLAUDE_AUTH_METHOD")
 [[ -n "$CLAUDE_ACCOUNT" ]] && run_cmd+=(--env "SBX_CLAUDE_ACCOUNT=$CLAUDE_ACCOUNT" --env "SBX_CLAUDE_ORG_ID=$SUBSCRIPTION_ORG_ID")
 [[ -n "$BRANCH" ]] && run_cmd+=(--branch="$BRANCH")
+# OAuth はホストの Claude 設定を共有しない。statusLine だけ CLI の settings で追加し、
+# Sandbox 内の OAuth credential file や built-in settings は置き換えない。
+if [[ "$CLAUDE_OAUTH" == true && "$MOUNT_CONFIG" == true && -f "${dotfiles_repo:-}/claude/statusline.sh" ]]; then
+    oauth_settings=$(jq -cn --arg p "$dotfiles_repo/claude/statusline.sh" '{statusLine:{type:"command",command:("bash " + ($p|@sh))}}') || exit 1
+    AGENT_ARGS=(--settings "$oauth_settings" ${AGENT_ARGS[@]+"${AGENT_ARGS[@]}"})
+fi
 [[ ${#AGENT_ARGS[@]} -gt 0 ]] && run_cmd+=(-- "${AGENT_ARGS[@]}")
 
 if [[ "$REMOVE_ON_EXIT" == true ]]; then
