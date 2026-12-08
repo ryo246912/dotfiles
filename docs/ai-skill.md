@@ -185,7 +185,11 @@ mise --cd "$HOME" run apm:install
 
 上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。
 
-閲覧アプリは `tsuzuri-serve` skill（`/tsuzuri-serve [<文書の名前>.tsuzuri] [--port <port>]`）で起動します。
+書き上がった文章のレビューには `pr-tsuzuri` skill を使います。
+`/pr-tsuzuri <PR番号またはURL>` で PR の本文を、`/pr-tsuzuri <PR番号またはURL> <ファイルパス>...` で PR の head にあるファイルを、
+`/pr-tsuzuri <ファイルパス>...` で手元のファイルを、tsuzuri の「人の文を読む」手順で一文ずつ読みます。
+文ごとに推定した執筆意図と指摘を `${XDG_DATA_HOME:-~/.local/share}/pr-tsuzuri/` 配下の記録に残し、文章は直しません。
+レビュー後は閲覧アプリを起動します。閲覧アプリだけを開くときは `/pr-tsuzuri serve [<文書の名前>.tsuzuri]` を使います。
 skill はアプリをセッションから切り離して起動し、ブラウザで開く URL（既定は `http://localhost:8770/`）を出します。
 初回起動時に APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 Python は既存の mise 管理のものを使用します。

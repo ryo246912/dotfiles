@@ -26,7 +26,7 @@ PORTS = range(8770, 8790)
 SANDBOX_PORT = 8770
 HOME = Path.home()
 HOST_PORT_FILE = HOME / ".tsuzuri-host-port"
-LOG_DIR = HOME / ".cache/tsuzuri-serve"
+LOG_DIR = HOME / ".cache/pr-tsuzuri"
 STATE_FILE = LOG_DIR / "relay.json"
 
 

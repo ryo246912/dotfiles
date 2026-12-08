@@ -180,7 +180,7 @@ EOF
 # ---------------------------------------------------------------------------
 # tsuzuri
 # ---------------------------------------------------------------------------
-# tsuzuri の閲覧アプリ（tsuzuri-serve skill）も crit と同じく、sbx-agent が調べた host port を記録する。
+# tsuzuri の閲覧アプリ（pr-tsuzuri skill）も crit と同じく、sbx-agent が調べた host port を記録する。
 setup_tsuzuri() {
     if [[ "${SBX_TSUZURI_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
         printf '%s\n' "$SBX_TSUZURI_HOST_PORT" >"${HOME}/.tsuzuri-host-port"
