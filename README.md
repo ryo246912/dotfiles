@@ -1,11 +1,11 @@
 # ryo's dotfiles
 
-- dotfile manager: [chezmoi](https://github.com/twpayne/chezmoi)
+- dotfile manager: [mise](https://mise.jdx.dev/) (`[dotfiles]` / `mise bootstrap`)
 
 - OS: MacOS/Windows(WSL2)
 - shell: zsh
-  - plugin manager: [sheldon](https://github.com/rossmacarthur/sheldon)
-- Terminal: [Alacritty](https://github.com/alacritty/alacritty), [Ghostty](https://ghostty.org/), [Rio](https://raphamorim.io/rio/), [WezTerm](https://wezfurlong.org/wezterm/)
+  - plugin manager: sheldon
+- Terminal: [Ghostty](https://ghostty.org/)
   - Terminal Multiplexer: [tmux](https://github.com/tmux/tmux)
 - Editor: VSCode,NeoVim
 
