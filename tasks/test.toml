@@ -11,3 +11,7 @@ run         = "python3 config/agentsview/tests/prepare-dump-auth_test.py"
 description = "Run the batch-insert-dump regression"
 hide        = true
 run         = "python3 config/agentsview/tests/batch-insert-dump_test.py"
+
+["test:apm-sync-commands"]
+description = "Run APM command sync cleanup regressions in disposable HOME directories"
+run         = "python3 config/mise/tests/apm-sync-commands_test.py"

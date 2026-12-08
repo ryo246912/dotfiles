@@ -142,6 +142,18 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
   `apm_modules/` などを生成します。Renovate は変更・未追跡ファイルをすべてPRに含めるため、`.gitignore` で
   `apm/apm.yml`・`apm/apm.lock.yaml` 以外を除外しています。
 
+## 同期の削除対象と symlink の移行
+
+`apm:sync-commands` は `~/.local/state/apm-command-sync/generated-paths.json` に所有パスと
+管理ルートの実パスを記録します。`~/.claude/skills` などを HOME 外へ symlink で配置していても、
+前回と同じ参照先なら同期と削除を継続できます。参照先が変わった場合は、削除を始める前に停止します。
+
+旧形式（パスの配列だけ）の state は、symlink を経由しない管理ルートなら自動移行します。
+旧形式で symlink を使っている場合は、前回の参照先を確認できないため停止します。
+停止した場合は、state の各所有パスとリンク先の内容を照合してください。以前の配置へ戻せる場合は戻して再実行します。
+新しい配置へ移行する場合は、旧生成物を手動で確認・整理してから state をバックアップして退避し、再実行します。
+退避後の初回同期は既存の同名 skill directory を引き継ぐため、ユーザー作成物を含まないことを先に確認してください。
+
 ## ディレクトリ構成
 
 - `apm/apm.yml` → `~/.apm/apm.yml`: user scope の APM マニフェスト（`targets` / `dependencies`）。
