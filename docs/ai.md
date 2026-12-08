@@ -619,8 +619,10 @@ Codex CLI・Copilot CLI には登録していません。
 - 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
 - コードブロックとインラインコードの中は lint が対象外にします。
 - 作業ディレクトリの git root に `.yomiyasu-words/` があれば、その `flag.txt`（禁止語の追加）と `allow.txt`（除外）も使います。
-- スクリプトは `claude/` 直下にあるので、`claude-share-config` で追加アカウントと sbx にも共有されます。
-  yomiyasu の skill は skills ディレクトリごと共有されるので、sbx でも追加の導入なしで動きます。
+- 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
+  追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
+  `~/.claude` のものを使うので、再実行するまでも動きます。
+- sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
 - skill が未導入のときは何もせず通します。止めたくないときは `YOMIYASU_STOP_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル

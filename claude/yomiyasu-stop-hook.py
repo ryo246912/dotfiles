@@ -29,8 +29,8 @@ def main() -> int:
     if os.environ.get("YOMIYASU_STOP_HOOK_DISABLE") == "1":
         return 0
     try:
-        payload = json.load(sys.stdin)
-    except json.JSONDecodeError:
+        payload = json.loads(sys.stdin.buffer.read())
+    except (UnicodeDecodeError, json.JSONDecodeError):
         return 0
     # block 後の再停止では通す。通さないと、残してよい語でも書き直しを繰り返す。
     if payload.get("stop_hook_active"):
@@ -46,15 +46,14 @@ def main() -> int:
     try:
         result = subprocess.run(
             [sys.executable, "-I", str(lint), "--json", "-"],
-            input=message,
+            input=message.encode(),
             capture_output=True,
-            text=True,
             timeout=10,
             check=False,
             cwd=cwd if cwd and os.path.isdir(cwd) else None,
         )
         findings = json.loads(result.stdout).get("findings", [])
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+    except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError, json.JSONDecodeError):
         return 0
 
     hits = [f for f in findings if f.get("rule") in RULES]
@@ -72,7 +71,8 @@ def main() -> int:
         + "\n\n該当する語は、開発現場で定着したカタカナ語か英語（`` ` `` で囲む）に直し、応答全体を書き直してください。"
         "文脈上その語が正しい場合は、書き直さずに同じ内容で終えてかまいません。"
     )
-    json.dump({"decision": "block", "reason": reason}, sys.stdout, ensure_ascii=False)
+    # ロケールに依らず出力できるよう、非 ASCII は \u でエスケープする。
+    print(json.dumps({"decision": "block", "reason": reason}))
     return 0
 
 
