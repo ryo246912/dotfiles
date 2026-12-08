@@ -947,9 +947,20 @@ run_post_create() {
 
     log_info "sandbox の初期化を実行します"
     # `if ! cmd; then` の中で $? を読むと `! cmd` の結果（常に 0）になるため、先に保存する
-    local rc=0
+    local rc=0 host_post_create=""
+    # image 内のコピーは古い sandbox では更新されない。共有済みのホスト側を優先する。
+    if [[ -n "${dotfiles_repo:-}" ]]; then
+        host_post_create="${dotfiles_repo}/config/devcontainer/scripts/sandbox-post-create.sh"
+    fi
     sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" "$SANDBOX_NAME" \
-        bash -lc "[ -x '$SANDBOX_POST_CREATE' ] || exit 97; '$SANDBOX_POST_CREATE'" || rc=$?
+        bash -lc '
+            if [ -n "$1" ] && [ -f "$1" ]; then
+                exec bash "$1"
+            fi
+            printf "%s\n" "⚠️ 共有された初期化スクリプトが無いため image 内のコピーを使います。古い template の修復は反映されません" >&2
+            [ -x "$2" ] || exit 97
+            exec "$2"
+        ' sbx-post-create "$host_post_create" "$SANDBOX_POST_CREATE" || rc=$?
     if [[ $rc -ne 0 ]]; then
         if [[ $rc -eq 97 ]]; then
             log_warn "初期化スクリプトが sandbox 内に見つかりません。カスタム template を使っていない可能性があります"

@@ -87,7 +87,7 @@ fix_config_dir_owner() {
         log_warn "${dir} に書き込めず、パスワード無しの sudo も使えません（sudo chown $(id -un): ${dir} で直してください）"
         return 1
     fi
-    if sudo chown "$(id -u):$(id -g)" "$dir"; then
+    if sudo -n chown --no-dereference "$(id -u):$(id -g)" "$dir"; then
         log_ok "${dir} の所有者を $(id -un) に戻しました"
         return 0
     fi

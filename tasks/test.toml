@@ -11,3 +11,7 @@ run         = "python3 config/agentsview/tests/prepare-dump-auth_test.py"
 description = "Run the batch-insert-dump regression"
 hide        = true
 run         = "python3 config/agentsview/tests/batch-insert-dump_test.py"
+
+["test:sandbox:post-create"]
+description = "Check sandbox initialization delivery and ownership repair"
+run         = "python3 config/devcontainer/tests/sandbox-post-create_test.py"

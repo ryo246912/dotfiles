@@ -46,7 +46,8 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 ## 既存 sandbox を更新・再作成する
 
 ホスト側のスクリプトや bind mount 済みのファイルだけの変更なら、再アタッチで反映できる場合があります。
-template 内のツール・初期化スクリプト、kit、作成時の mount 構成を更新する場合は、既存 sandbox を削除して再作成します。
+template 内のツール、kit、作成時の mount 構成を更新する場合は、既存 sandbox を削除して再作成します。
+共有済み dotfiles の初期化スクリプトは再アタッチで更新されます（共有が無い場合は再作成が必要です）。
 単に停止・再開するだけでは新しい template は反映されません。
 
 ### 通常の sandbox
@@ -819,9 +820,10 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 
 Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を read-only で渡し、
 sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
-既存 sandbox に変更を反映するには `mise run sandbox:build-template codex` で template を再ビルドし、
-`sandbox:recreate` または `sbx-agent codex --new` で作り直してから、新しい Codex セッションを開始する。
-初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
+既存 sandbox では共有済み dotfiles の更新後に再アタッチし、新しい Codex セッションを開始する。
+共有スクリプトが無い場合は `mise run sandbox:build-template codex` で template を再ビルドし、
+`mise run sandbox:recreate` または `sbx-agent codex --new` で作り直す。
+初期化スクリプトは共有済み dotfiles を優先するため再アタッチで更新されるが、image 内のツールは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
 
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
@@ -1381,17 +1383,20 @@ devcontainer との違いは 2 点です。
 ### 初期化の流れ
 
 `sbx-agent` が sandbox 作成後と再アタッチ時に
-`sbx exec` で `scripts/sandbox-post-create.sh` を実行します
+`sbx exec` で共有済み dotfiles の `config/devcontainer/scripts/sandbox-post-create.sh` を優先して実行します。
+そのため、ホストの dotfiles と `sbx-agent` を更新すると、古い template で作った sandbox にも修復処理が届きます。
+`--no-config` などで共有スクリプトが見えない場合は警告し、image 内のコピーへフォールバックします。
+この場合は template の再ビルドと sandbox の再作成が必要です
 （`sbx exec -d` は 0.45.0 で非対応になったので前景で実行します）。
 
-| 処理                          | 内容                                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `~/.config` の所有者の修復    | 古い template で作った sandbox の root 所有の `~/.config` を、`sudo` で agent の所有に戻す   |
-| `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
-| `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
-| `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
-| NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
-| `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                             |
+| 処理                          | 内容                                                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `~/.config` の所有者の修復    | 書き込み不可・root 所有・symlink ではない `~/.config` だけを、パスワード無しの `sudo chown --no-dereference` で agent 所有に戻す（非再帰）。失敗時は警告する |
+| `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                                                                                           |
+| `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                                                                                           |
+| `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                                                                                       |
+| NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記）                                                                 |
+| `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                                                                                             |
 
 > [!NOTE]
 > sbx は `HTTP(S)_PROXY` を sandbox のプロキシに向けますが、既定の `NO_PROXY` には `0.0.0.0` が
@@ -1400,7 +1405,7 @@ devcontainer との違いは 2 点です。
 > plannotator など sandbox 内のローカルサーバーへの接続も同じ問題を踏みうるので、初期化スクリプトが
 > `/etc/sandbox-persistent.sh` にループバック系をまとめて足します（bash / zsh の両方が読む）。
 > `crit` ラッパーと `plannotator-browser` も実行時に同じ値を足すので、二重に効きます。
-> いずれも template に入っているため、既存の sandbox へは `mise run sandbox:build-template` →
+> 初期化処理は共有スクリプトで更新できますが、ラッパー自体は template に入っているため、その更新は `mise run sandbox:build-template` →
 > `sbx-agent --new` で反映してください。
 
 > [!NOTE]
@@ -1425,7 +1430,8 @@ crit の割り当てが反映されるまで短時間再試行し、取得でき
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
-`sandbox-post-create.sh` と `crit` ラッパーは template に含まれます。両スクリプトの更新を含む新規 sandbox には、
+`sandbox-post-create.sh` は共有済み dotfiles を優先するため再アタッチで更新されます。
+`crit` ラッパーや他の image 内のツールの更新を含む新規 sandbox には、
 事前に `mise run sandbox:build-template <agent>` で template を再ビルドします。
 
 ホスト連携が不要な場合は `sbx-agent claude --no-host-bridge` のように agent 名を指定して無効化できます。
