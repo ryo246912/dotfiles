@@ -15,10 +15,13 @@ FROM mcr.microsoft.com/vscode/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9ca
 # docker-clean は install 後に .deb を消して cache を無効にするため外しておく。
 RUN rm -f /etc/apt/apt.conf.d/docker-clean \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+# Graft の tree-sitter native addon は C/C++ と Python を使う（Node 24 用に下の install で C++20 を指定）。
 RUN \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y \
+    build-essential \
+    python3 \
     rsync \
     zsh
 ENV SHELL=/usr/bin/zsh
@@ -83,7 +86,7 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
     rsync -a /mise/data-cache/ /mise/data/; \
     /usr/local/bin/mise install -C /mise aqua:cli/cli; \
     /usr/local/bin/mise reshim -C /mise; \
-    /usr/local/bin/mise install -C /mise; \
+    CXXFLAGS=-std=c++20 /usr/local/bin/mise install -C /mise; \
     /usr/local/bin/mise prune -C /mise --tools || echo "warn: mise prune failed" >&2; \
     rm -rf /mise/data/downloads; \
     /usr/local/bin/mise reshim -C /mise; \

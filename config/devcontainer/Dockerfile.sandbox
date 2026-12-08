@@ -34,14 +34,17 @@ USER root
 # cache を効かせるために外して Keep-Downloaded-Packages を有効にする。
 RUN rm -f /etc/apt/apt.conf.d/docker-clean \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+# Graft の tree-sitter native addon は C/C++ と Python を使う（Node 24 用に下の install で C++20 を指定）。
 RUN \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
     ca-certificates \
     curl \
     git \
     passwd \
+    python3 \
     rsync \
     zsh
 
@@ -119,7 +122,7 @@ RUN --mount=type=secret,id=github_token \
     rsync -a /mise/data-cache/ /mise/data/; \
     mise install -C /mise aqua:cli/cli; \
     mise reshim -C /mise; \
-    mise install -C /mise; \
+    CXXFLAGS=-std=c++20 mise install -C /mise; \
     mise prune -C /mise --tools || echo "warn: mise prune failed" >&2; \
     rm -rf /mise/data/downloads; \
     mise reshim -C /mise; \
