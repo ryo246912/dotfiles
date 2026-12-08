@@ -41,7 +41,7 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
      stash では残らないので**何もせずに終了**し、ブランチ名と commit を報告する
    - commit が無ければ、途中の変更を `git stash push -u -m "aborted <ブランチ>"` で退避し、`git switch main` して
      `git branch -D <ブランチ>` で消す。退避したことは最後に報告する（中身は次の実行で作り直される）
-2. `lessons-record` の「同期する」に従い、`agent-lessons-sync` が PATH に無い場合も環境変数・マウント済み実体を順に探し、sandbox 内で利用可能なコマンドを実行して最新にする。実体や依存ツールが不足する場合は、同節が参照する導入状態・データ保全・再作成手順を案内して中断する
+2. `lessons-record` の「同期する」に従い、現在の実行環境の `agent-lessons-sync` で最新にする。sandbox では PATH に無い場合も環境変数・マウント済み実体を順に探し、その sandbox 内で実行する。実体や依存ツールが不足する場合は中断する。sandbox では同節が参照する導入状態・データ保全・再作成手順を、host では `mise run lessons:setup` による導入状態の確認を案内する
 3. 未マージの週次 PR・見直しの PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する（未マージの教訓の上で
    統合すると、PR 同士がぶつかるため）
 
