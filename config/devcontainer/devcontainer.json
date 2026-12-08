@@ -2,7 +2,12 @@
   // https://containers.dev/implementors/json_reference/
   "name": "Devcontainer for AI Agent",
   "build": {
-    "dockerfile": "${localEnv:HOME}/.config/devcontainer/Dockerfile",
+    // ~/.config/devcontainer は mise の [dotfiles] が symlink-each で配置するため、
+    // 中身が dotfiles リポジトリを指す symlink になっている。BuildKit は build context の
+    // 外を指す symlink を辿らないため、そのまま使うと COPY が "not found" で失敗する。
+    // initializeCommand が symlink を解決したコピーを作るので、そちらを context にする。
+    "context": "${localEnv:HOME}/.cache/devcontainer/host-config/devcontainer",
+    "dockerfile": "${localEnv:HOME}/.cache/devcontainer/host-config/devcontainer/Dockerfile",
     // GH_TOKEN は build context にコピーせず、mise install の間だけ secret mount する。
     "options": ["--secret", "id=github_token,env=GH_TOKEN"]
   },
@@ -21,7 +26,10 @@
   "initializeCommand": "bash '${localEnv:HOME}/.config/devcontainer/scripts/initialize.sh'",
   "remoteEnv": {
     "AI_AGENT": "1",
-    "LEFTHOOK_CONFIG": "lefthook.local.yml",
+    // rulesync 管理の hook は RTK の自動検出対象外。ホストの設定fileは mount しない。
+    "RTK_SUPPRESS_HOOK_WARNING": "1",
+    // 1 のときだけ post-create で lefthook-local.yml を配置して hook をインストールする（既定: 無効）
+    "INSTALL_LOCAL_LEFTHOOK": "${localEnv:INSTALL_LOCAL_LEFTHOOK}",
     // workspace（/workspaces 配下と、同じ絶対パスに mount したホストのパス）の mise 設定を信頼する。
     // post-create の lefthook install などが mise を経由すると trust 確認の prompt が出て、
     // TTY のない ccmanager の devcontainer up では失敗するため。
@@ -29,6 +37,11 @@
     "GH_TOKEN": "${localEnv:GH_TOKEN}",
     // claudeがxterm-256colorを必要とするため、TERMを設定
     "TERM": "xterm-256color",
+    // ホストの gitconfig は pager に delta を指定しているが、delta はこのコンテナの
+    // ツールチェインに無いため、そのままだと git log / diff / show が
+    // "cannot run delta" で失敗する。エージェント環境では pager 自体が不要。
+    // pager.<cmd> は core.pager / PAGER より強く、GIT_PAGER でしか上書きできない。
+    "GIT_PAGER": "cat",
     // ホストのユーザー名（SSH接続用）
     "HOST_USER": "${localEnv:USER}",
     // crit: ホストのブラウザから参照できるよう0.0.0.0にバインドし、固定ポートで待ち受ける
@@ -41,7 +54,9 @@
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
-    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser"
+    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser",
+    // version はmiseで固定しRenovateで上げるため、Plannotatorの自動の更新通知とGitHubへの問い合わせを止める（明示的な`plannotator update`は止まらない）
+    "PLANNOTATOR_UPDATE_CHECK": "0"
   },
   // crit のreview UIをhostのbrowserから開けるようにportを公開する。
   // multi-worktree は devcontainer CLI (`devcontainer up`) で起動するが、CLI は forwardPorts を
@@ -49,7 +64,8 @@
   // ホストの loopback のみに束縛する。host port は固定せず Docker に自動採番させる
   // (devcontainer を複数同時起動してもポート衝突が起きないようにするため)。
   // 実際に割り当てられたhost portはpost-start.shが~/.crit-host-portへ書き出す（docs/crit.md参照）。
-  "appPort": ["127.0.0.1::7842"],
+  // 8770 は tsuzuri の閲覧アプリ（pr-tsuzuri skill）用で、host port は ~/.tsuzuri-host-port へ書き出す。
+  "appPort": ["127.0.0.1::7842", "127.0.0.1::8770"],
   // localWorkspaceFolder: ホスト側の作業ディレクトリ(.git/wk/{project}-{branch})を指す
   // "workspaceFolder": "${localWorkspaceFolder}",
   "mounts": [
@@ -58,14 +74,29 @@
     // (Enhanced Container Isolation 等)、/tmp 配下を target にした bind mount は
     // その tmpfs にシャドウされて消える。/home/vscode/.config は Dockerfile で作成済みの
     // 実ディレクトリなので、ここを target にする。
-    "type=bind,source=${localEnv:HOME}/.config/git/config,target=/home/vscode/.config/gitconfig-host,readonly",
+    // gitconfig / gitignore も initializeCommand が symlink を解決したコピーを source にする。
+    // ファイル単位の mount でも Docker は source 側の symlink を解決せずそのまま渡すことがあり、
+    // その場合コンテナ内で core.excludesfile が
+    // "Too many levels of symbolic links" になって git status 系が全部失敗する。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/gitconfig-host,target=/home/vscode/.config/gitconfig-host,readonly",
     // グローバル gitignore。host config の core.excludesfile は ~/.config/git/gitignore を指すが、
     // post-create.sh が ~/.config/git に書き込むため、git/ 配下には mount せず gitconfig-host と同様に別名で置く。
-    "type=bind,source=${localEnv:HOME}/.config/git/gitignore,target=/home/vscode/.config/gitignore-host,readonly",
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/gitignore-host,target=/home/vscode/.config/gitignore-host,readonly",
+    // グローバル gitattributes（mergiraf を適用するファイルの指定）。gitignore-host と同じ理由で別名で置き、
+    // post-create.sh が core.attributesfile をここへ向ける。merge driver の定義は gitconfig-host 側にある。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/gitattributes-host,target=/home/vscode/.config/gitattributes-host,readonly",
     "type=bind,source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,readonly",
-    "type=bind,source=${localEnv:HOME}/.config/ccusage,target=/home/vscode/.config/ccusage,readonly",
-    "type=bind,source=${localEnv:HOME}/.config/mise,target=/home/vscode/.config/mise,readonly",
-    "type=bind,source=${localEnv:HOME}/.config/devcontainer,target=/home/vscode/.config/devcontainer,readonly",
+    // mise / devcontainer / nvim は dotfiles が symlink-each で配置するため、
+    // ~/.config 側をそのまま mount すると中身がリンク切れになる。initializeCommand が
+    // symlink を解決して作ったコピー（~/.cache/devcontainer/host-config）を mount する。
+    // いずれも元から readonly なので、コピーを渡しても挙動は変わらない。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/mise,target=/home/vscode/.config/mise,readonly",
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/devcontainer,target=/home/vscode/.config/devcontainer,readonly",
+    // nvim 設定。read-only で渡す（書き込み可能にすると、コンテナ内のエージェントが
+    // ホストの init.lua を書き換えられ、次回ホストで nvim を起動したときに実行されてしまう）。
+    // lazy.nvim の lockfile は AI_AGENT=1 のとき state dir へ逃がしている（config/nvim/init.lua）。
+    // プラグイン本体は stdpath("data") = コンテナ内の ~/.local/share/nvim に入る。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/nvim,target=/home/vscode/.config/nvim,readonly",
     // .ssh
     "type=bind,source=${localEnv:HOME}/.ssh/known_hosts,target=/home/vscode/.ssh/known_hosts,readonly",
     // devcontainer専用のSSH鍵（ホスト通知用）
@@ -84,16 +115,19 @@
     "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
     // AI agent configs
     "type=bind,source=${localEnv:HOME}/.claude,target=/home/vscode/.claude",
-    "type=bind,source=${localEnv:HOME}/.claude/settings.json,target=/home/vscode/.claude/settings.json,readonly",
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/claude-settings.json,target=/home/vscode/.claude/settings.json,readonly",
     // Claude account2 config for independent quota/auth
     "type=bind,source=${localEnv:HOME}/.claude-account2,target=/home/vscode/.claude-account2",
     "type=bind,source=${localEnv:HOME}/.claude-work3,target=/home/vscode/.claude-work3",
     // .claude.jsonは一時的に読み取り専用でマウント(コピー用)
-    "type=bind,source=${localEnv:HOME}/.claude.json,target=/home/vscode/.config/claude-config-host.json,readonly",
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/claude-config-host.json,target=/home/vscode/.config/claude-config-host.json,readonly",
     "type=bind,source=${localEnv:HOME}/.agents,target=/home/vscode/.agents",
     "type=bind,source=${localEnv:HOME}/.codex,target=/home/vscode/.codex",
+    // ~/.codex 配下の設定も symlink-each で配置されるため、ディレクトリ mount だけでは
+    // リンク切れになる。実体化したコピーを単体で重ねる。
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/codex-config.toml,target=/home/vscode/.codex/config.toml,readonly",
+    "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/files/codex-hooks.json,target=/home/vscode/.codex/hooks.json,readonly",
     "type=bind,source=${localEnv:HOME}/.copilot,target=/home/vscode/.copilot",
-    "type=bind,source=${localEnv:HOME}/.coderabbit,target=/home/vscode/.coderabbit",
     // DinDのdockerデータ(イメージ等)をnamed volumeで永続化し、リビルド時のpullを回避。
     // ${devcontainerId} でスコープし、multi-worktree で複数の devcontainer を同時起動しても
     // 各コンテナが独立した /var/lib/docker を持つようにする(共有による daemon 起動失敗・破損を回避)。

@@ -3,97 +3,90 @@ version: 1.0.0
 description: User-scope APM manifest for external agent skills (deployed via `apm install -g`)
 author: ryo246912
 # Deploy skills to these agent platforms under the user scope.
-# claude -> ~/.claude/skills/, codex/copilot/cursor -> ~/.agents/skills/ (共通の universal dir)。
+# claude -> ~/.claude/skills/, codex/cursor -> ~/.agents/skills/ (共通の universal dir)。
+# copilot は外している: project scope（Renovate が lockfile 更新で実行する `apm install`）と
+# user scope（`apm install -g`）で copilot 向けの配布先（.github/ と .copilot/）が異なり、
+# lockfile の内容が scope によって変わってしまうため（docs/apm.md 参照）。
 targets:
   - claude
   - codex
-  - copilot
   - cursor
 dependencies:
   # 外部スキルはすべて upstream リポジトリから依存として取得する（vendor しない）。
-  # 再現性のため各依存をコミット SHA または release tag に pin する。
-  # CLI も配布するリポジトリは release tag を使い、Renovate で同一PRにまとめる。
+  # Renovate の apm manager が読めるよう、文字列形式 `owner/repo[/path]#<tag>` で書く
+  # （object 形式の `git:`/`path:`/`ref:` は Renovate が無視する）。配置名は path の末尾
+  # （path が無ければ repo 名）になる。
+  # - release tag がある依存は tag に pin し、Renovate が apm.yml と apm.lock.yaml を同じPRで更新する。
+  #   CLI も配布するリポジトリは mise の CLI と Renovate で同一PRにまとめる。
+  # - tag が無い依存は ref を書かず、apm.lock.yaml の resolved_commit で pin する。
+  #   Renovate の lockFileMaintenance が定期的に最新 commit へ更新する。
   apm:
+    # pr-author-all-review から対象差分に応じて使う専門レビュー。
+    - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
+    - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
+    # PostgreSQL の診断・レビュー・変更検証スキル 5 種。tag がないため Renovate の APM lockFileMaintenance で更新する。
+    - soudai/postgresql-use-improve-agents-skill
+    - vercel-labs/agent-skills/skills/web-design-guidelines
+    # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
+    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - git: backnotprop/plannotator
-      path: apps/skills/core/plannotator-review
-      ref: v0.27.14
-      alias: plannotator-review
-    - git: backnotprop/plannotator
-      path: apps/skills/core/plannotator-annotate
-      ref: v0.27.14
-      alias: plannotator-annotate
-    - git: backnotprop/plannotator
-      path: apps/skills/core/plannotator-last
-      ref: v0.27.14
-      alias: plannotator-last
-    # Effective HTMLのartifact作成skills。releaseがないためcommit SHAへ固定する。
-    - git: plannotator/effective-html
-      path: skills/html
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: html
-    - git: plannotator/effective-html
-      path: skills/design-artifact
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: design-artifact
-    - git: plannotator/effective-html
-      path: skills/html-wireframe
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: html-wireframe
-    - git: plannotator/effective-html
-      path: skills/html-prototype
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: html-prototype
-    - git: plannotator/effective-html
-      path: skills/html-plan
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: html-plan
-    - git: plannotator/effective-html
-      path: skills/html-diagram
-      ref: 2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e
-      alias: html-diagram
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.13
+    # Effective HTMLのartifact作成skills（tag なし）。
+    - plannotator/effective-html/skills/html
+    - plannotator/effective-html/skills/design-artifact
+    - plannotator/effective-html/skills/html-wireframe
+    - plannotator/effective-html/skills/html-prototype
+    - plannotator/effective-html/skills/html-plan
+    - plannotator/effective-html/skills/html-diagram
+    # /understand は Claude Code のセッションを分岐して使うため、targets を claude に絞る。
+    - git: fkubota/understand-mode
+      path: skill/understand
+      targets:
+        - claude
     # crit（tomasz-tomczyk/crit プラグイン）。
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.19.1
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.19.1
-    # v0.4.0 以降の skill/ は生成前の SKILL.template.md のみで APM package として無効なため、
-    # SKILL.md を含む最後の release commit に固定する。配置名は skill 名と揃える。
-    - git: zenbu-labs/terminal-browser
-      path: skill
-      ref: 1b21e3a76453a53eda7f5bdc93c4aaabf70052f2
-      alias: terminal-browser
-    # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する。
-    - git: classmethod/tsumiki
-      ref: 9a0a2348ebf1cb83b7cf91adfe2ffff28be02525
-      alias: tsumiki
-    - git: ctxrs/ctx
-      path: skills/ctx-agent-history-search
-      ref: v0.25.0
-      alias: ctx-agent-history-search
-    - git: mattpocock/skills
-      path: skills/engineering/resolving-merge-conflicts
-      ref: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
-      alias: resolving-merge-conflicts
-    - git: mattpocock/skills
-      path: skills/productivity/grill-me
-      ref: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
-      alias: grill-me
-    # grill-me が呼び出す interview loop。本体と同じ commit に pin する。
-    - git: mattpocock/skills
-      path: skills/productivity/grilling
-      ref: 84fdeffd12f2ee307994d1eb6feb48173b6e0502
-      alias: grilling
-    - git: cathrynlavery/diagram-design
-      path: skills/diagram-design
-      ref: a157f7616473d966d6f433cf0b4d4f1880603504
-      alias: diagram-design
-    - git: vercel-labs/skills
-      path: skills/find-skills
-      ref: 941a7bcfeca4bf07913b9fb6f8ed81f20ff5297c
-      alias: find-skills
-    # Ponytail は repository 全体を plugin package として取り込み、6 skills と hooks を配布する。
-    - git: DietrichGebert/ponytail
-      ref: v4.9.0
-      alias: ponytail
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
+    # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
+    - classmethod/tsumiki
+    - ctxrs/ctx/skills/ctx-agent-history-search#v0.25.0
+    - mattpocock/skills/skills/productivity/grill-me#v1.2.3
+    # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
+    - mattpocock/skills/skills/productivity/grilling#v1.2.3
+    - cathrynlavery/diagram-design/skills/diagram-design
+    - vercel-labs/skills/skills/find-skills#v1.9.1
+    - mvanhorn/last30days-skill/skills/last30days#v4.6.0
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
+    # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
+    - nidhinjs/prompt-master
+    # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。
+    - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
+    - nanaism/yomiyasu/skills/yomiyasu#v3.3.0
+    # Ponytail は skill ディレクトリ単位で配布する。
+    - DietrichGebert/ponytail/skills/ponytail#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-debt#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-gain#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-help#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail-review#v5.3.3
+    # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
+    # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。
+    # path 末尾が `global` で配置名が skill 名にならないため、object 形式 + alias で書く。
+    # 組み込みの apm manager は object 形式を読めないので、.github/renovate.json の regex manager が
+    # ref を更新して mise と同じPRにまとめる。apm.lock.yaml は再生成されないため、そのPRで
+    # `mise run apm:lock-local` を実行する。
+    - git: peteromallet/desloppify
+      path: desloppify/data/global
+      ref: v1.0
+      alias: desloppify
+    # Marek Kirejczyk の2スキルを個別に配布する（tag なし）。
+    - marekkirejczyk/skills/skills/explain-with-slides
+    - marekkirejczyk/skills/skills/refactor-tests
+  # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
+  # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
+  # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。
   mcp: []
 includes: auto
 scripts: {}

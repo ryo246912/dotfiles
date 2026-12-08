@@ -63,13 +63,20 @@ hash_cmd() { if command -v sha1sum >/dev/null; then sha1sum; else shasum -a 1; f
 
 rulesync_hash=$(
   {
-    find "$source_dir/.rulesync" "$HOME/.config/rulesync/.rulesync" -type f 2>/dev/null
-    for f in "$source_dir/rulesync.jsonc" "$HOME/.config/rulesync/rulesync.jsonc"; do
-      [ -f "$f" ] && echo "$f"
+    # rulesync 本体の更新だけで出力先・形式が変わることがある（例: v9.1.0 で Codex skills の
+    # 出力先が ~/.codex/skills から ~/.agents/skills へ移動）ため、source が同じでも
+    # バージョンが変われば再生成する
+    rulesync --version 2>/dev/null
+    {
+      # ~/.config 配下は config/ への symlink-each（mise.toml 参照）なので -L でリンク先を辿る
+      find -L "$source_dir/.rulesync" "$HOME/.config/rulesync/.rulesync" -type f 2>/dev/null
+      for f in "$source_dir/rulesync.jsonc" "$HOME/.config/rulesync/rulesync.jsonc"; do
+        [ -f "$f" ] && echo "$f"
+      done
+    } | sort | while IFS= read -r f; do
+      echo "$f $(hash_cmd < "$f")"
     done
-  } | sort | while IFS= read -r f; do
-    echo "$f $(hash_cmd < "$f")"
-  done | hash_cmd
+  } | hash_cmd
 )
 rulesync_needs_generate=0
 if [ "$(cat "$state_dir/rulesync-hash" 2>/dev/null)" != "$rulesync_hash" ]; then
@@ -174,9 +181,11 @@ shell = "bash -c"
 description = "Deploy user-scope external skills and commands to agent dirs"
 # apm install -g は cwd に依存せず ~/.apm/apm.yml を読む。
 # ~/.apm は [dotfiles] が配置するため、事前に `mise bootstrap dotfiles apply` 済みであること。
+# --only apm: スキル等の APM パッケージだけを配布し、MCP はホストの agent（~/.claude.json など）に
+# 登録しない。MCP は sandbox からホストの sbx mcp 経由でだけ使う（config/sbx/mcp.yml、docs/apm.md 参照）。
 run = [
     "mise run apm:validate-lock-version",
-    "apm install -g",
+    "apm install -g --only apm",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
@@ -187,7 +196,8 @@ description = "Reproduce user-scope APM install exactly from apm.lock.yaml"
 # npm ci 相当: lockfile と manifest の同期を必須にし、依存解決結果を更新せずに install する。
 run = [
     "mise run apm:validate-lock-version",
-    "apm install -g --frozen",
+    # apm:install と同じく MCP は配布しない
+    "apm install -g --frozen --only apm",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
@@ -222,11 +232,65 @@ if [ ! -f "$source_lock" ]; then
   exit 1
 fi
 
+# ~/.apm は symlink-each（mise.toml 参照）だが、apm は lockfile を一時ファイル + os.replace で
+# 書き出すため（microsoft/apm の utils/atomic_io.py。symlink を解決しない）、apm install -g の
+# 後は ~/.apm/apm.lock.yaml が symlink から実ファイルに置き換わり repo 側は更新されない。
+# 実ファイルになっていたら repo へコピーし、symlink を張り直す（次の apply が conflict に
+# ならないようにするため）。symlink のまま（同一ファイル）なら何もしない。
+if [ "$source_lock" -ef "$destination_lock" ]; then
+  exit 0
+fi
+
 mkdir -p "$destination_dir"
-cp "$source_lock" "$destination_lock"
-chmod 0644 "$destination_lock"
+# 中断時に repo 側の lockfile が途中まで書かれた状態にならないよう、同じディレクトリの
+# 一時ファイルへコピーしてから rename する。
+temporary_lock=$(mktemp "${destination_lock}.XXXXXX")
+trap 'rm -f "$temporary_lock"' EXIT
+cp "$source_lock" "$temporary_lock"
+chmod 0644 "$temporary_lock"
+mv "$temporary_lock" "$destination_lock"
+# DOTFILES_DIR が相対パスでもリンク切れにならないよう、絶対パスへ解決してからリンクする。
+ln -sfn "$(cd "$destination_dir" && pwd -P)/apm.lock.yaml" "$source_lock"
 '''
 shell = "bash -c"
+
+["apm:lock-local"]
+description = "Regenerate apm/apm.lock.yaml in the current checkout (worktree) without touching ~/.apm"
+# apm:sync-lock は ~/.apm（メイン checkout 由来）を SOT とするため、feature ブランチの worktree で
+# apm/apm.yml を変えても反映できない。Renovate と同じ project scope の `apm install` を一時
+# ディレクトリで実行し、user scope と同じ内容になる lockfile だけを現在の checkout へ書き戻す
+# （docs/apm.md 参照）。~/.apm や agent の配布先は変更しない。
+run = '''
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+if [ ! -f "$root/apm/apm.yml" ]; then
+  echo "error: $root/apm/apm.yml not found; run this inside the dotfiles checkout." >&2
+  exit 1
+fi
+
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT
+cp "$root/apm/apm.yml" "$workdir/"
+[ -f "$root/apm/apm.lock.yaml" ] && cp "$root/apm/apm.lock.yaml" "$workdir/"
+
+cd "$workdir"
+if [ "${usage_update:-false}" = "true" ]; then
+  apm install --only apm --update
+else
+  apm install --only apm
+fi
+# 中断時に tracked な lockfile が途中まで書かれた状態にならないよう、同じディレクトリの
+# 一時ファイルへコピーしてから rename する。
+temporary_lock=$(mktemp "$root/apm/apm.lock.yaml.XXXXXX")
+trap 'rm -rf "$workdir" "$temporary_lock"' EXIT
+cp "$workdir/apm.lock.yaml" "$temporary_lock"
+chmod 0644 "$temporary_lock"
+mv "$temporary_lock" "$root/apm/apm.lock.yaml"
+git -C "$root" diff --stat -- apm/apm.lock.yaml
+'''
+shell = "bash -c"
+usage = 'flag "--update" help "依存を最新の ref/commit に解決し直す（既定は lockfile の pin を維持）"'
 
 ["apm:sync-commands"]
 description = "Sync namespaced commands from APM modules into Rulesync sources"
@@ -248,11 +312,14 @@ command_sources = [
         "namespace": "tsumiki",
         "generated_outputs": [
             {"directory": ".claude/commands", "type": "command"},
-            {"directory": ".codex/skills", "type": "skill"},
+            {"directory": ".agents/skills", "type": "skill"},
         ],
         "codex_skills": True,
     },
 ]
+# 以前のRulesyncが使っていた生成先。state manifestに残る旧pathを削除できるよう管理対象に含める。
+# Rulesync v9.1.0でCodex skillsの生成先が`.codex/skills`から`.agents/skills`へ移動した。
+legacy_generated_directories = [".codex/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
@@ -274,6 +341,7 @@ generated_command_owners = {}
 managed_roots = {
     PurePosixPath(rulesync_dir.relative_to(home).as_posix()),
     PurePosixPath(rulesync_skills_dir.relative_to(home).as_posix()),
+    *(PurePosixPath(directory) for directory in legacy_generated_directories),
 }
 for command_source in command_sources:
     # 設定値を取り出し、HOME外のpathを参照できないよう相対pathとnamespaceを検証する。
@@ -352,7 +420,12 @@ for command_source, namespace, source_dir, generated_commands, generated_outputs
     for destination_name, source_file in generated_commands.items():
         command_name = destination_name.removeprefix(f"{namespace}-")
         destination_file = rulesync_dir / destination_name
-        shutil.copy2(source_file, destination_file)
+        # 現行のRulesyncはfrontmatterの無いcommandをエラーにするため、無い場合は最小限のものを補う。
+        command_text = source_file.read_text()
+        if not command_text.startswith("---\n"):
+            description = f"Run the {namespace} {command_name.removesuffix('.md')} workflow."
+            command_text = f'---\ndescription: "{description}"\n---\n\n{command_text}'
+        destination_file.write_text(command_text)
         owned_paths.add(destination_file.relative_to(home).as_posix())
 
         # Codexはcommandを扱わないため、指定されたpackageでは同じ本文をAgent Skillへ変換する。
@@ -426,6 +499,30 @@ shopt -s dotglob nullglob
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 
 confirm() { read -r -p "$1 [y/N] " a; [[ "$a" =~ ^[Yy]$ ]]; }
+# macOS には timeout コマンドが無いため、指定秒数を超えたら TERM で止める簡易版
+run_with_timeout() {
+  local secs=$1 pid i=0
+  shift
+  "$@" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$i" -ge $((secs * 10)) ]; then
+      kill "$pid" 2>/dev/null
+      # TERM で終了しない場合に備え、1 秒待っても残っていれば KILL する
+      i=0
+      while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do
+        sleep 0.1
+        i=$((i + 1))
+      done
+      kill -9 "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      return 124
+    fi
+    sleep 0.1
+    i=$((i + 1))
+  done
+  wait "$pid"
+}
 section() { printf '\n=== %s ===\n' "$1"; }
 
 section "実行前の空き容量"
@@ -507,10 +604,25 @@ if [ -d "$HOME/.gradle" ] && confirm "Gradle のキャッシュ・wrapper・daem
   rm -rf "$HOME/.gradle/"{caches,wrapper/dists,daemon,native,jdks}
 fi
 
-if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-  docker system df
-  if confirm "Docker の停止中コンテナ・未使用イメージ・ビルドキャッシュを削除しますか?（ボリュームは残します）"; then
-    docker system prune -a -f
+# Docker Desktop / colima が停止中・起動途中だと docker info が応答せず止まるため、タイムアウトを付ける
+if command -v docker >/dev/null 2>&1; then
+  if run_with_timeout 3 docker info >/dev/null 2>&1; then
+    # df が応答しないデーモンでは prune も止まるため、df が成功したときだけ prune を確認する
+    if run_with_timeout 30 docker system df; then
+      if confirm "Docker の停止中コンテナ・未使用イメージ・ビルドキャッシュを削除しますか?（ボリュームは残します）"; then
+        docker system prune -a -f
+      fi
+    else
+      rc=$?
+      if [ "$rc" -eq 124 ]; then
+        echo "skip: docker system df がタイムアウトしました" >&2
+      else
+        failed=1
+        echo "failed: docker system df (exit $rc)" >&2
+      fi
+    fi
+  else
+    echo "skip: Docker デーモンに接続できません（未起動またはタイムアウト）"
   fi
 fi
 

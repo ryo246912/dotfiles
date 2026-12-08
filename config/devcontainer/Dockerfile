@@ -1,12 +1,26 @@
-ARG VERSION=ubuntu-24.04
-FROM mcr.microsoft.com/vscode/devcontainers/base:$VERSION
+# devcontainer 用の image。
+#
+# build context は ~/.config/devcontainer ではなく、initializeCommand
+# （scripts/initialize.sh）が symlink を解決して作る
+# ~/.cache/devcontainer/host-config/devcontainer を使う。
+# ~/.config 配下は mise の [dotfiles] が symlink-each で配置するため、そのまま context に
+# すると BuildKit がコンテキスト外を指す symlink を辿れず、下の COPY が "not found" で
+# 失敗する（docs/devcontainer.md 参照）。レイアウトは ~/.config/devcontainer と同じなので
+# COPY のパスはそのまま使える。
+FROM mcr.microsoft.com/vscode/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae
 
 
-RUN apt-get update && apt-get install -y \
+# apt のパッケージリストと .deb は BuildKit の cache mount に置く（layer に残らないので
+# apt-get clean / rm -rf /var/lib/apt/lists/* は不要。Dockerfile.sandbox と同じ）。
+# docker-clean は install 後に .deb を消して cache を無効にするため外しておく。
+RUN rm -f /etc/apt/apt.conf.d/docker-clean \
+    && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
+RUN \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    apt-get update && apt-get install -y \
     rsync \
-    zsh \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    zsh
 ENV SHELL=/usr/bin/zsh
 #set default shell to zsh
 RUN chsh -s /bin/zsh
@@ -76,7 +90,25 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
     rsync -a --delete /mise/data/ /mise/data-cache/; \
     /usr/local/bin/mise trust /mise/config.toml
 
+# mise 管理のバイナリをローカル gh extension として登録する。
+RUN set -eu; \
+    tmp_config="$(mktemp -d)"; \
+    for extension in gh-stack gh-actions-lock; do \
+      ext_dir="$HOME/.local/share/gh-local-extensions/$extension"; \
+      mkdir -p "$ext_dir"; \
+      ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension"; \
+      (cd "$ext_dir" && MISE_TRUSTED_CONFIG_PATHS=/mise XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" \
+        /mise/data/shims/gh extension install .); \
+    done; \
+    rm -rf "$tmp_config"
+
 # tasks の変更で上の重い install layer が無効化されないよう、install の後に COPY する。
 COPY --chown=vscode:vscode tasks /mise/tasks
+
+# コンテナ内の Claude Code からは MCP サーバに接続しない（ホストの ~/.claude.json などを共有して
+# いても読み込ませない）。managed settings の drop-in なので ~/.claude 側の設定では上書きできない。
+# COPY は USER に関係なく root 所有で置かれる。上の重い install layer を無効化しないよう最後に置く。
+# 詳細は docs/devcontainer.md の「MCP」参照。
+COPY claude/mcp-policy.devcontainer.json /etc/claude-code/managed-settings.d/50-mcp.json
 
 WORKDIR /workspace

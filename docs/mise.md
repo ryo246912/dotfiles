@@ -33,7 +33,7 @@
 
 - `[bootstrap.packages]` の `brew:`/`brew-cask:`（`config.mac.toml` の大半）は **実 Homebrew が
   一切不要**。mise 自体さえ入っていれば `mise bootstrap
-packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
+  packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
 - 実 Homebrew が要るのは、Rosetta 前提・postflight・sudo が要る pkg インストーラ・
   API メタデータ未確認のサードパーティ tap・mise 未対応の cask artifact 種別を使う例外パッケージ:
   ```sh
@@ -108,20 +108,42 @@ mise bootstrap macos defaults apply --dry-run
 ```toml
 [bootstrap.macos.finder]
 show_all_files = true
-show_pathbar    = true
+show_pathbar = true
 
 [bootstrap.macos.keyboard]
-key_repeat         = 2
+key_repeat = 2
 initial_key_repeat = 15
 
 [bootstrap.macos.defaults]
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }
-"NSGlobalDomain"    = { "com.apple.swipescrolldirection" = false }
+"NSGlobalDomain" = { "com.apple.swipescrolldirection" = false }
 ```
+
+`defaults -currentHost` 相当のホスト固有設定は、
+`[[bootstrap.macos.defaults_entries]]` に `host = "current"` を指定する。
+メニューバーの余白は `config/mise/config.toml`（配置先:
+`~/.config/mise/config.toml`）で次のように管理している。
+
+```toml
+[[bootstrap.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+host = "current"
+key = "NSStatusItemSelectionPadding"
+value = 6
+
+[[bootstrap.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+host = "current"
+key = "NSStatusItemSpacing"
+value = 10
+```
+
+これらも `mise bootstrap macos defaults apply` で適用する。
+`bootstrap:mac-defaults` タスクはログイン項目を設定し、メニューバーの余白は変更しない。
+反映されない場合はログアウトして再ログインする。
 
 **制約**（このリポジトリで実際に踏んだもの）:
 
-- `defaults -currentHost` 相当（ホスト固有の設定。メニューバーのアイコン間隔など）は非対応。
 - 値は bool/int/float/string のみ。array/dict（キーボードショートカットの割り当てなど）は非対応。
 - macOS の「ログイン項目」に相当する設定はない。`[bootstrap.macos.launchd.agents]` は
   実行ファイル起動用の LaunchAgent 定義で、`.app` バンドルを「ログイン項目」として登録する
@@ -366,7 +388,7 @@ brew list --cask --versions
   パッケージとして扱う（本リポジトリでは raycast がこれに該当する。実 brew では問題なく
   インストールできることを確認済み）。
 - `ERROR failed to fetch Homebrew cask '<tap>/<name>' directly. ... HTTP status client
-error (404 Not Found)` → サードパーティ tap が Homebrew API メタデータ
+  error (404 Not Found)` → サードパーティ tap が Homebrew API メタデータ
   （`api/cask/<token>.json`）を公開していない場合のエラー。詳細は次項
   「サードパーティ tap の注意」参照（本リポジトリでは opencode-bar がこれに該当する）。
 
@@ -378,12 +400,16 @@ Homebrew API メタデータ（`api/formula/<name>.json` / `api/cask/<token>.jso
 古い/小規模な tap では未対応なことがあり、その場合 `mise bootstrap packages apply` は
 インストールできずに失敗する。
 
-このリポジトリでは `thock`（`kamillobinski/thock`）について API メタデータの公開有無を
-確認できなかったため、`[bootstrap.packages]` には移行せず `mise run bootstrap:mac-packages`
-（実 `brew install`）のまま残している。`opencode-bar`（`opgginc/tap`）は
-実際に `mise bootstrap packages apply` を実行して `api/cask/opencode-bar.json` が
-404 になることを確認したため、同様に `bootstrap:mac-packages` 側に残した。
-いずれも `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
+ただし mise 2026.10 時点では、API メタデータが無くても `[bootstrap.brew.taps]` に tap を
+宣言しておけば tap 内の `Formula/*.rb`・`Casks/*.rb` を直接読んで導入できるケースがある。
+`thock`（`kamillobinski/thock`。formula から cask に移行済み）は
+API メタデータ（`api/...json`）が 404 だが、`mise bootstrap packages apply` で
+新規導入できることを実機で確認したため `[bootstrap.packages]` に置いている。
+`opencode-bar`（`opgginc/tap`）も `api/cask/opencode-bar.json` は 404 だが、こちらは
+tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-bar.json` の取得失敗で
+止まり、tap 内の `Casks/*.rb` の直接読み込みにフォールバックしなかったため
+`bootstrap:mac-packages` 側に残した（API 404 だけが理由ではない。mise 更新時に再検証する）。
+`bootstrap:mac-packages` 側では `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
 インストールしている（Homebrew の tap trust: `brew tap` 後の短縮名インストールは
 未信頼 tap で失敗しうるが、完全修飾名はその項目単体を暗黙に信任するため安全）。
 **`mise bootstrap packages apply` の失敗はそのまま `mise bootstrap` 全体を止める**ため、
@@ -416,7 +442,7 @@ mise には `[dotfiles]` セクションと `mise bootstrap dotfiles` サブコ�
   に相当する分岐を、テンプレートの中ではなく設定の外側で表現するイメージ）。
 - **テンプレートエンジンは Tera**（chezmoi の Go template とは別物。書き直しが必要）。
   `os()` / `arch()` / `os_family()` で OS 判定、`env.HOME` / `get_env(name=..,
-default=..)` で環境変数、`exec(command)`（`cache_key`/`cache_duration` でキャッシュ可）
+  default=..)` で環境変数、`exec(command)`（`cache_key`/`cache_duration` でキャッシュ可）
   でシェルアウト、`path is file` / `is dir` / `is exists` でパス存在判定ができる。
   `status`/`diff`/`apply` はテンプレート出力（`exec()` 呼び出し含む）を評価して差分検知する。
   `--dry-run` は何も実行しない代わりに `exec()` を評価せず `(if changed)` 扱いになる。
@@ -457,7 +483,7 @@ default=..)` で環境変数、`exec(command)`（`cache_key`/`cache_duration` �
 | ディレクトリ丸ごと除外      | `.chezmoiignore` に glob パターンで一括記述可能                                                                                          | エントリ単位の設定になる想定（glob 一括除外の仕組みは未確認）                                                               |
 | フック                      | `run_once_*`/`run_onchange_*`（コンテンツハッシュで再実行判定）+ `hooks.apply.pre/post`（任意の複雑な bash）                             | `[bootstrap.hooks.pre-dotfiles]`/`post-dotfiles`（dotfiles フェーズ全体を挟む粒度）                                         |
 | 差分プレビュー              | `chezmoi diff`                                                                                                                           | `mise bootstrap dotfiles diff`                                                                                              |
-| 適用の安全性                | `apply` で決定的に収束。衝突時は対話 or `--force`                                                                                        | `status`/`diff`/`apply` の3段階。デフォルトは衝突拒否、`--force-dotfiles` で上書き                                          |
+| 適用の安全性                | `apply` で決定的に収束。衝突時は対話 or `--force`                                                                                        | `status`/`diff`/`apply` の3段階。デフォルトは衝突拒否、`--force-dotfiles`（`apply` では `--force`）で上書き                 |
 | 逆方向同期（配置先→source） | 無し（source を直接編集するのが正）。ただし `chezmoi edit` で source を開いて即座に反映は可能                                            | あり（`track`/`add --changed`/`history`）。ブログの主眼と推測される新機能                                                   |
 | バージョン履歴              | git（source dir 自体が git repo）                                                                                                        | git（source dir）に加え、mise 独自の checkpoint/history ストアが並走する模様                                                |
 | 暗号化・秘密情報            | 組み込みテンプレート関数でパスワードマネージャー多数連携（bitwarden/1Password/pass/keyring等） + 外部ツール（本リポジトリは `fnox`）併用 | エントリに `encrypt = true` + `[history.encryption].recipients`（age 系）。パスワードマネージャー連携の組み込み関数は未確認 |
@@ -543,17 +569,17 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
   OS 限定のファイル（chezmoi で `{{ else }}` 分岐により除外されていたもの）は、当初は
   mise のネイティブな `mise.<ENV>.toml` オーバーレイ機構（`MISE_ENV` に応じて自動マージ
   される、`config.mac.toml`/`config.linux.toml` と同じ仕組み）で `mise.mac.toml`/
-  `mise.linux.toml` に振り分けていたが、後に `~/.config` を track mode へ移行した際に
-  ほとんどが共通 `config/` へ吸収され、OS 限定で今も copy として残るのは
-  mise 自体の tool/config pin（`mise.mac.toml`）と hammerspoon・autohotkey の
-  seed 元（`config-mac/`・`config-linux/`。詳細は後述の track/history の節）だけになった。
+  `mise.linux.toml` に振り分けている。現在は mise 自体の tool/config pin
+  （`config-mac/mise`）、vicinae（`config-mac/`）、autohotkey
+  （`config-linux/`）と、`~/.config` 共通 symlink-each の OS 別 exclude（旧 `.chezmoiignore` の
+  darwin/else 分岐相当）がこの振り分けの対象。
 - **Go template → Tera の書き換え**: 実際にやってみると `{{ if eq .chezmoi.os "darwin" }}`
   → `{% if os() == "macos" %}` のような機械的な置換がほとんどで、11 ファイルの書き換えは
   数十分で完了した（`exec()` が `set -e` 相当で動くため、失敗しうるシェルコマンドは
   `|| true` で必ずガードする点だけが実質的なハマりどころだった）。
 - **WSL→Windows ネイティブアプリへの配置**: これは想定通り `[dotfiles]` の対象外
   （`$HOME` 配下の宣言的配置という設計の範囲外）のままだったため、`mise run
-bootstrap:dotfiles:sync-mac`/`bootstrap:dotfiles:sync-windows`（`tasks/bootstrap.toml`）
+  bootstrap:dotfiles:sync-mac`/`bootstrap:dotfiles:sync-windows`（`tasks/bootstrap.toml`）
   という**対話式タスク**として持ち越した。元の chezmoi `run_onchange_*.sh.tmpl` が持っていた
   y/n/d の対話プロンプトはそのまま踏襲している。
 
@@ -587,13 +613,31 @@ bootstrap:dotfiles:sync-mac`/`bootstrap:dotfiles:sync-windows`（`tasks/bootstra
     実処理としての無駄（再ダウンロード等）は発生しない。
   - git pull 後の `post-merge` にある `dotfiles-apply` job は
     `MISE_HISTORY_ENABLED=0 mise bootstrap dotfiles apply --yes` を実行する。
-    `dotfiles apply` はhistoryが有効だと、操作前後にtrack対象（この構成では
-    `~/.config`の広い範囲）のprotective checkpointを作る。ファイル数の多い実環境では、
+    `dotfiles apply` はhistoryが有効だと、操作前後にtrack対象（当時の構成では
+    `~/.config`全体）のprotective checkpointを作る。ファイル数の多い実環境では、
     実際のcopyが1ディレクトリだけでもこのwalkとGit snapshotに約80秒かかっていた。
     post-mergeはGit管理されたsourceからの自動再適用であり、常駐history-watchが編集を
-    別途保存するため、この自動経路だけoperation checkpointを無効化する。通常の手動apply、
-    `mise bootstrap dotfiles save`、history-watch、full bootstrapではhistoryを維持する。
+    別途保存するため、この自動経路ではoperation checkpointを無効化する。
+    同じ理由で、手動applyのtask（`bootstrap:dotfiles:apply`・
+    `bootstrap:dotfiles:apply-interactive`）も`MISE_HISTORY_ENABLED=0`で実行する。
+    historyが有効なapplyはoperation lockを取りに行くが、history-watchが`~/.config`の
+    保存・定期スキャンでlockを握っていると、mise固定の30秒待った後に
+    `another history operation is running`で失敗することが頻発したため。
+    `mise bootstrap dotfiles save`、history-watch、full bootstrap、
+    素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
     `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
+  - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
+    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
+    global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
+    （`mise run bootstrap:tools:install` でも単体で実行できる）。`post-merge` の `dotfiles-apply` job は
+    この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
+    導入済みなら数秒で終わる。以前 post-merge の install を止めたときに遅かったのは、global の
+    lockfile が無くて毎回 version を network 越しに解決していたためと考えられる（今は hook が lockfile を用意する）。
+    `post-checkout` は branch 切り替えや worktree 作成のたびに install しないよう、
+    `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを止める。
+    mise に組み込まれた aube（npm backend）は aube CLI と違い開けるファイル数の上限（`RLIMIT_NOFILE`）を
+    引き上げないため、macOS の既定値 256 のままだと `Too many open files (os error 24)` で失敗する。スクリプト内で
+    `ulimit -Sn 10240`（soft limit だけ）に引き上げてから実行する（手動で `mise install` する場合も同じく引き上げが必要）。
   - **ハマりどころ**: `apm:sync`/`rulesync:sync` は
     `config/mise/tasks/dev.toml`（deploy先: `~/.config/mise/tasks/dev.toml`、
     global scope）で定義したタスクだが、`post-tools` hook はこのリポジトリの
@@ -604,7 +648,7 @@ bootstrap:dotfiles:sync-mac`/`bootstrap:dotfiles:sync-windows`（`tasks/bootstra
     同名フィールドで上書きされる。tasks/task-configuration.html#task_config.cascade
     参照）ため、素の `mise run apm:sync` はこの hook から呼ぶと
     `no task apm:sync found` になる（実機確認済み）。`mise --cd "$HOME"
-run apm:sync` のように呼び出し時の config root を global 側に切り替える
+    run apm:sync` のように呼び出し時の config root を global 側に切り替える
     ことで解決する。nested な `mise run apm:install`/`mise run rulesync:generate`
     呼び出し（タスク本体の中から呼ぶ分）はタスクの実行コンテキストを引き継ぐため
     改めて `--cd` し直す必要はない（実機確認済み）。
@@ -627,6 +671,34 @@ run apm:sync` のように呼び出し時の config root を global 側に切り
 `mise bootstrap dotfiles`（`[dotfiles]`）の実践的な使い方。以下は実際に mise 2026.9.2
 バイナリで動作確認済み。旧 `mise dotfiles`（サブコマンドなし版）は deprecated
 （2028.2.0 で削除予定）なので、必ず `mise bootstrap dotfiles` を使うこと。
+
+## mise 自体の必要版（`min_version`）
+
+`mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
+
+```toml
+min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+```
+
+| 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
+| ----------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `soft` 以上             | 何も出さない                                             | 何もしない                                                                                                           |
+| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
+| `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
+
+- `soft` は推奨版。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
+  が新しく入れる mise もこの版になる。
+- `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
+  mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
+  上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
+  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
+    `unsupported lockfile version 3` で lockfile を読めない）。
+  - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
+    独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
+    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
+- Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
+  `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
+  広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
 
 ## 設定の書き方
 
@@ -660,21 +732,25 @@ run apm:sync` のように呼び出し時の config root を global 側に切り
 ### ディレクトリ単位で宣言する（ブランケットコピー）
 
 `target` はファイルだけでなく**ディレクトリ**も指定でき、`copy`/`symlink` は
-ディレクトリを渡すと中身ごと再帰的に配置する。**mise には chezmoi の `.chezmoiignore`
-に相当する「ディレクトリ丸ごと配りつつ一部だけ除外する」機能は無い**（`ignore`/
-`exclude` のようなフィールドを試したが実機で無視されるだけだった）。
-`"~/.config" = { source = "config", mode = "copy" }` のように宣言すると、
+ディレクトリを渡すと中身ごと再帰的に配置する。
+`"~/.local" = { source = "local", mode = "symlink-each" }` のように宣言すると、
 **source ディレクトリに物理的に存在するファイルは何であれ、TOML に書いていなくても
-全部コピーされる**。
+全部配置される**。一部だけ除外したい場合は、ディレクトリを walk する
+`copy`/`symlink-each` エントリの `exclude`（glob の配列）を使う（chezmoi の
+`.chezmoiignore` 相当。`~/.config` の symlink-each エントリで使用中。`mise.toml` の
+`min_version.hard`（2026.9.16）より古い 2026.9.2 でも同じ仕様の `exclude` があることを mise の該当タグの docs で確認済み）。`/` を含まない
+パターンは任意のパス要素に、含むパターンは source root 基準でマッチする。先頭 `/` で
+root に固定する書き方は mise 2026.9.15 以降でしか効かないため使わない。
 
 本リポジトリではこれを逆手に取り、以下の方針でリポジトリのディレクトリ構成そのものを
-「ブランケットコピーしてよい形」に揃えた（`~/.apm`・`~/.claude`・`~/.codex`・`~/.local` に
-現在も採用中。**`~/.config` 自体は後に track mode へ移行しており、この節のパターンでは
-なくなった**。track の詳細・具体的な現在の `~/.config` 内訳は前節「target → source
-の逆方向ワークフロー」参照）:
+「ブランケットコピーしてよい形」に揃えた（`~/.local`・`~/.apm`・`~/.aws`・`~/.claude`・
+`~/.codex` は同じディレクトリ構成のまま symlink-each で、`~/.config` は track と `exclude`
+付きの symlink-each の併用で配置している。詳細は後述の「target → source の逆方向ワークフロー」
+参照）:
 
 - **配ってよいファイルだけを置く専用ディレクトリを決め**、`mise.toml`（共通）から
-  `"~/.apm" = { source = "apm", mode = "copy" }` のように1行でまとめて配る。
+  `"~/.local" = { source = "local", mode = "symlink-each" }`（`~/.apm` 等も同じ）
+  のように1行でまとめて配る。
   これで `[dotfiles]` は194行→11行（当時の `~/.config` 込みの数字）まで縮んだ。
 - **テンプレート**（Tera）が要るファイルは配布元ディレクトリの外、`templates/` に隔離する
   （配布元ディレクトリ配下に置いたままだと、ブランケット copy が未レンダリングの
@@ -692,21 +768,18 @@ run apm:sync` のように呼び出し時の config root を global 側に切り
   共存する**ことを実機で確認済み。そのため OS 限定ファイルは 1 ファイルずつではなく、
   ディレクトリ単位でまとめて宣言してよい。今後そのディレクトリにファイルを追加しても
   `[dotfiles]` 側の追記が不要になる。
-  **`~/.config` を track mode へ移行した現在の本リポジトリでは、このパターンで
-  残っているのは mise 自体の tool/config pin（`config-mac/mise` → `mise.mac.toml`）
-  だけ**。それ以外の OS 限定ファイル（hammerspoon・vicinae・autohotkey）は `[dotfiles]` の
-  宣言的コピーではなく、track mode の節で述べた `[bootstrap.hooks.pre-dotfiles]`
-  の一度きり seed（find+cp、`[dotfiles]` に書かない）で配る形に変わった——OS ごとに
-  「常に収束させたい」ものではなく「初回だけ置いて、あとは手元編集の history に
-  任せたい」ものだったため。`mise.linux.toml` はこの移行で対象が無くなり削除した。
+  本リポジトリでは mise 自体の tool/config pin（`config-mac/mise`）と
+  vicinae を `mise.mac.toml`、autohotkey を `mise.linux.toml` で宣言している。
+  （一時期は track mode の `~/.config` へ pre-dotfiles hook で「無いものだけ」seed する
+  運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
+  各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
 - **絶対に配りたくないファイル**（旧 chezmoi の `.chezmoiignore` で丸ごと除外していた
-  もの。例: `vscode`/`dbeaver`/`sidebery`/`rclone`/`karabiner-ts`/`raycast`/
+  もの。例: `vscode`/`dbeaver`/`rclone`/`karabiner-ts`/`raycast`/
   `rectangle`/`vimium`）は `unmanaged/` に置く（`[dotfiles]` が配布しない、という
   用途を名前で表している）。`raycast`/`rectangle` はアプリ自体の Import 機能で
   手動反映する想定（`.rayconfig` はバイナリで diff できないため。docs/raycast.md
-  参照）。`~/.config` 配下に実在するファイルは track mode の対象に変わりなく含まれる
-  （`"~/.config" = { mode = "track" }` はブランケット宣言のため。配布の有無と
-  history 記録の有無は独立している）。
+  参照）。`unmanaged/` のものは track mode の対象にもならない（track は `config/`・
+  `config-mac/`・`config-linux/` に存在する名前だけを include する。後述）。
 
 > **同一キーの merge は上書き、別キーは並存する（実機で確認済みの挙動）**
 >
@@ -764,8 +837,7 @@ chezmoi の `.chezmoiignore` OS 条件分岐に相当する「このファイル
 ```sh
 mise.toml        # 共通（全 OS で配る）
 mise.mac.toml     # MISE_ENV に "mac" を含むときだけ追加で読まれる
-mise.linux.toml   # 存在すれば MISE_ENV に "linux" を含むときだけ追加で読まれる
-                  # （本リポジトリでは現在 linux 固有の [dotfiles] entry が無いため未使用）
+mise.linux.toml   # MISE_ENV に "linux" を含むときだけ追加で読まれる
 ```
 
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが
@@ -804,8 +876,11 @@ mise bootstrap dotfiles unapply "~/.zshrc"
 `[dotfiles]` の whole-file エントリ（symlink/copy/template）は「source を編集して
 apply で配る」chezmoi と同じ片方向モデルだが、mise にはこれとは別に **配置済みファイルを
 直接編集し、その変更を自動で記録する**運用（`mode = "track"`）もある。ブログ記事の
-"self-saving" の核心はこちら。本リポジトリでは `~/.config`（apm/claude/codex/local は
-主に tool 管理で history の恩恵が薄いため対象外）に採用した。
+"self-saving" の核心はこちら。本リポジトリでは `~/.config` のうち `config/`・`config-mac/`・
+`config-linux/` 直下に存在する名前と同名のもの（apm/claude/codex/local は主に tool 管理で
+history の恩恵が薄いため対象外）に採用した。名前だけで選ぶため、`agentsview/tests` や
+他 OS 専用のディレクトリのように symlink-each の exclude・OS 別 overlay で配っていないものも、
+`~/.config` 側に実在すれば track される。
 
 ### 実機で判明した制約
 
@@ -813,30 +888,85 @@ apply で配る」chezmoi と同じ片方向モデルだが、mise にはこれ�
   project config（このリポジトリの `mise.toml`）に書くと
   `tracking is enrolled from the global configuration only, ignoring entry`
   という warning とともに無視される（実機確認済み）。本リポジトリでは
-  `config/mise/config.toml`（`~/.config/mise/config.toml` へ deploy される git source）に
-  `"~/.config" = { mode = "track" }` を書くことで、通常の `[dotfiles]` copy と同じ
-  「git で編集 → deploy」の流儀を保ったまま track を宣言している。
-- **track には source からの初回配置（seeding）が無い。** 追跡対象が存在しない場合は
+  `config/mise/config.toml`（`~/.config/mise/config.toml` へ deploy される git source）と、
+  apply 時に生成する `~/.config/mise/conf.d/history-track.toml`（global config の conf.d も
+  global 扱いになることを実機確認済み）に track を書くことで、通常の `[dotfiles]` copy と
+  同じ「git で編集 → deploy」の流儀を保ったまま track を宣言している。
+- **`~/.config` 丸ごとの track（`"~/.config" = { mode = "track" }`）はやめた。**
+  repo 管理外のアプリの状態・キャッシュ等まで含めて `~/.config` 全体を walk・snapshot
+  するため、history-watch が数十秒 operation lock を握り、`mise bootstrap packages use`
+  のような history を使う操作が mise 固定の30秒待ちの後
+  `another history operation is running` で頻繁に失敗していた。現在は
+  `templates/mise/history-track.toml.tera` が apply 時に `config/`・`config-mac/`・
+  `config-linux/` 直下を列挙し、ディレクトリは `"~/.config"` entry の
+  `include = ["<name>/**", ...]`、直下のファイル（`.czrc`）は個別の track entry として
+  生成する。repo にディレクトリを足しても、配置のために実行する apply で再生成される
+  ため track 設定を手で書き換える必要は無い。
+  - include のパターンがすべて `/` を含む場合だけ、mise は該当ディレクトリだけを walk
+    する（`mise bootstrap dotfiles paths --json` の `searched_partially: true`）。
+    `.czrc` のような `/` を含まないパターンを1つでも混ぜると `~/.config` 全体を walk
+    するようになるため（実機確認済み）、直下のファイルは include に入れない。
+  - include はグロブの `{a,b}` 展開に対応せず、`[dotfiles]` の値は Tera テンプレートとして
+    描画されない（いずれも実機確認済み）。そのため global config 自体ではなく、
+    template mode で生成する conf.d のファイルで列挙している。
+  - 同じキー `"~/.config"` を `config/mise/config.toml` 側にも書くと片方で上書きされる
+    ため、そちらには書かないこと。
+- **track には source からの配置が無い。** 追跡対象が存在しない場合は
   「存在するようになったら追跡する」だけで待機し、内容を生成してはくれない
-  （`mise bootstrap dotfiles track` を実行しても同様）。そのため、真新しいマシンでは
-  何もデプロイされない。本リポジトリでは `[bootstrap.hooks.pre-dotfiles]`
-  （`mise.toml` 参照）で `config/`（共通）と、OS 限定で残った
-  `config-mac/hammerspoon`・`config-linux/autohotkey` から `~/.config` へ
-  「無いものだけ」を find+cp で seed してから track フェーズに入るようにしている。
-  より宣言的な代替（`[dotfiles]` の copy/template mode、`[bootstrap.files]`/
-  `[bootstrap.directories]`）は無いか公式ドキュメントで確認したが、いずれも
-  「ディレクトリツリー一括・無ければ配置してあれば触らない」という条件を満たす
-  仕組みは持たない（copy/template は常に source へ収束＝上書き、
-  `[bootstrap.files]` はファイル単位の絶対パス宣言かつ常に内容収束）ため、
-  hook 以外の書き方は無いという結論に至った（詳細は `mise.toml` のコメント参照）。
+  （`mise bootstrap dotfiles track` を実行しても同様）。本リポジトリでは
+  `"~/.config"` を track に加えて `{ source = "config", mode = "symlink-each" }` でも
+  宣言し（`mise.toml`、OS 別 exclude は `mise.mac.toml`/`mise.linux.toml`）、
+  `~/.config` 配下に `config/` の各ファイルへのシンボリックリンクを張っている。
+  実体は repo 側にあるため、`~/.config` 側の編集も repo の作業ツリーに直接反映される
+  （双方向）。以前は pre-dotfiles hook で「無いものだけ」を一度きり seed していたが、
+  `config/` 側の更新が既存ファイルへ反映されないため廃止した。
+  - 既存の実ファイルをリンクへ置き換えるには `mise bootstrap dotfiles apply --force` が
+    必要（初回移行時。`--force` 前に `diff -ru ~/dotfiles/config ~/.config` 等で
+    `~/.config` 側だけにある編集を repo へ取り込んでおくこと）。target 引数で
+    `"~/.config"` と指定すればこのエントリだけに force を閉じられる（後述の `~/.local` の
+    項参照。まとめて `apply --force --yes "~/.config" "~/.local" "~/.aws"` と書いてもよい）。
+  - 保存時に「一時ファイルへ書いて rename」するアプリは、リンクを実ファイルで
+    置き換えてしまう。その場合は repo との同期が切れ、次の apply が conflict になるため、
+    差分を repo へ取り込んでから `--force` で張り直す。
+  - mise の history は symlink をリンクとして記録する（中身は記録しない）ため、
+    リンク化したファイルの変更履歴は repo の git で追う。
+- **`~/.local` も同じ理由で `copy` → `symlink-each` に変えた**（`local/bin` のスクリプトを
+  `~/.local/bin` 側で直接直してもそのまま repo の作業ツリーへ入る）。既存環境には copy 時代の
+  実ファイルが `~/.local/bin` に残っているため、**移行時に一度だけ force が必要**:
+
+  ```sh
+  # 1) ~/.local 側だけにある編集が無いか確認する（管理外の share/state は除外）
+  diff -ru "$PWD/local" "$HOME/.local" | grep -v '^Only in .*/\.local[/:]'
+  # 2) このエントリだけを対象に置き換える
+  mise bootstrap dotfiles apply --force --yes "~/.local"
+  ```
+
+  `~/.config` も一緒に移行するなら target を並べる
+  （`apply --force --yes "~/.config" "~/.local" "~/.aws"`）。その場合は `MISE_ENV` が解決済みである
+  ことを確かめること（通常は `~/.zshenv` が `HOST_ENV` から導出する）。未設定のまま
+  `~/.config` を force すると `mise.mac.toml`/`mise.linux.toml` の OS 別 exclude が読まれず、
+  他 OS 向けのファイルまでリンクしてしまう。新規マシンの初回適用のように `HOST_ENV` が
+  まだ無い段階では `MISE_ENV=mac`（または `linux`）を明示する（docs/setup.md 参照）。
+
+  target 引数を付けると force の影響をそのエントリに閉じられるので、他エントリの
+  ライブ編集を巻き込まない。target は前方一致ではなく「宣言したキーそのもの、または
+  解決後の絶対パス」との完全一致で照合され、`symlink-each` の各ファイルへの展開は
+  照合より後に走るため、ここでは個別ファイルではなく `"~/.local"` と書く
+  （mise の `src/system/files.rs: matches_target` と
+  `src/cli/dotfiles/mod.rs: select_requests` で確認）。
+  `mise bootstrap` を1コマンドで流す場合、同じ役割のフラグ名は `--force-dotfiles` に
+  なる（`apply` サブコマンドは `-f`/`--force`、トップレベルの `mise bootstrap` は
+  `--force-dotfiles`）。移行が済めば実ファイルは残らないので、以降の apply に force は
+  不要。
+
 - **track 対象木の中に、より具体的なキーの copy entry を入れ子にしても安全に共存する。**
   `"~/.config" = track` と `"~/.config/mise" = copy` を同時に宣言した場合、
   `~/.config/mise` 配下は copy 側が排他的に管理し、それ以外の `~/.config` 配下は
-  track 側が管理する（実機確認済み）。逆に、**同じ target path を track と copy の
-  両方でカバーすると、copy 側の再適用が track 側のライブ編集を無言で消す**
-  （実機で確認済みの破壊的挙動）。本リポジトリで `~/.config/mise`
-  （mise 自体の tool/config pin。git 側を正として常に収束させたい）だけを
-  copy のまま残し、それ以外を track にしているのはこのため。
+  track 側が管理する（実機確認済み。現在は `~/.config/mise` も `~/.config` の
+  symlink-each に含めている）。**同じ target path を track と copy の
+  両方でカバーすると、copy 側の再適用が track 側のライブ編集を上書きする**
+  （実機で確認済み。上書きされた編集は `mise bootstrap dotfiles rollback <path>` で
+  復元できる）。
 - **`status`/`diff`/`apply` は track エントリに対してはほぼ no-op**（state は常に
   `applied` ではなく `tracked` になる）。差分レビューは `bootstrap:dotfiles:diff`
   （`tasks/bootstrap.toml`）ではなく次項の `history diff` を使うこと。
@@ -900,8 +1030,8 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 つまり private リポジトリが前提の推奨構成であり、それ自体は追加の暗号化を必須と
 していない。ただし「過去の checkpoint も丸ごと送られる」ため、一時的にせよ
 secretを書いてcommitしてしまった履歴がある場合、後で消しても history 経由で
-残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、alacritty/ghostty/
-git/mise/rio の各 config、rulesync の `mcp.json`、`~/.zshenv`、`apm.yml`/
+残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、ghostty/
+git/mise の各 config、`~/.zshenv`、`apm.yml`/
 `apm.lock.yaml`、`claude/settings.json`、`codex/config.toml`/`hooks.json` —
 はいずれもsecretを直接書く想定のファイルではないため、通常はこの懸念に当たらない）。
 `dotfiles-history` リポジトリ自体を**private** のまま運用し、他人に共同管理者
@@ -925,7 +1055,7 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
   実行する運用にする（本リポジトリの `[bootstrap.hooks.*]` はこの前提で書いている）。
 - `mise` は呼び出すたびに mise本体の新versionが出ていないかを
   `https://mise.jdx.dev/releases.tsv` へ毎回問い合わせる（`mise WARN mise version
-X.Y.Z available` の表示元）。`mise bootstrap`・`mise --cd "$HOME" run ...`
+  X.Y.Z available` の表示元）。`mise bootstrap`・`mise --cd "$HOME" run ...`
   いずれも「何かする前にまずこれが走る」ため、network が遅い/不調な環境では
   **`mise bootstrap: pre-dotfiles hooks` のような最初の出力が出る前から**何十秒も
   固まったように見える（実機確認済み: `mise --version` だけでも sandbox 環境で
@@ -946,13 +1076,26 @@ X.Y.Z available` の表示元）。`mise bootstrap`・`mise --cd "$HOME" run ...
   `mise WARN Failed to resolve tool version list for ...: not in the lockfile`
   という警告が出る。taskが使わないtool（apm:sync/rulesync:syncなら、global
   configにある他の100件超）の警告は無視してよいが、**taskが実際に使うtool
-  （この場合は apm/rulesync 自体）の警告は無視しないこと**。lockfileが無くても
-  taskの実行自体は失敗しない（実機確認済み: 唯一のtool entryがlockfileに無い
-  状態でも対象taskは実行された）が、PATH上に既に解決済みのversionが無い場合は
-  そのtool無しでtaskが走ることになる（例えばapm自体が入っていなければ
-  `apm: command not found` で落ちる）。pinned versionを上げた直後など、
-  apm/rulesync自身がlockfileに無い状態になったら、`MISE_LOCKED`無しで
-  一度 `mise install` してlockfileを更新してから実行すること。
+  （この場合は apm/rulesync や task 内で使う python3 など）の警告は無視しないこと**。
+  lockfileに無いtoolはshimから解決できず、
+  `mise ERROR No version is set for shim: apm` のように task が失敗する
+  （mise は installs 配下のパスを PATH から除くので、PATH を足しても回避できない）。
+  `mise install` は既存の lockfile を更新するだけで作らないため、hook は install の前に
+  空の `~/.config/mise/mise.lock` を置き、install で base の `config.toml` の tool を lock させる
+  （初回は数分かかるが、2回目以降は既存の entry を使う）。`MISE_ENV` の overlay（`config.mac.toml` など）の
+  tool は `mise.<env>.lock` に振り分けられ、このファイルが無いので lock されない。hook の同期に使う
+  apm・rulesync・python3 は base にあるので、overlay を lock しなくても同期は通る。
+  rulesync のように repo の `mise.toml` と global の両方が宣言する tool は、repo 直下の `mise install` だと
+  project 側として入り、global の lockfile に entry が入らない。しかも先に入った後は
+  `mise --cd "$HOME" install` が "already installed" で lock を書かないので、hook は global scope の install を
+  repo 直下の install より先に行う。以前に repo 直下で入って entry が欠けたままの環境は install の順序では
+  直らないので、hook は install の後に同期で使う apm・rulesync・python だけを `mise --cd "$HOME" lock --global <tool>`
+  で lock する（entry があれば 1 秒未満、欠けていても数秒で終わる）。hook 外で `apm:sync` / `rulesync:sync` を
+  `MISE_LOCKED=1` 付きで直接実行して失敗したとき（Renovate で上げた直後など）は、`MISE_LOCKED` 無しで一度
+  `mise --cd "$HOME" install` して global の lockfile を更新してから実行すること（lockfile 自体が無ければ先に空の
+  `~/.config/mise/mise.lock` を置く）。既に repo 直下で入れてしまい entry が入らない場合は
+  `mise --cd "$HOME" lock --global <tool>` で lock する（引数なしの `--global` は全 tool を解決して数十秒かかり、
+  `mise.<env>.lock` も作る）。
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。

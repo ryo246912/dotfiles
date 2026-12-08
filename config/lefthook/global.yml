@@ -41,10 +41,10 @@ pre-push:
             run: mise run lint:md
             glob: "**/*.md"
             fail_text: "❌ [pre-push] markdown lint failed. Run: mise run fix:md"
-          - name: lint:actionlint
-            run: mise run lint:actionlint
+          - name: lint:jactionlint
+            run: mise run lint:jactionlint
             glob: ".github/workflows/**/*.{yaml,yml}"
-            fail_text: "❌ [pre-push] actionlint failed."
+            fail_text: "❌ [pre-push] jactionlint failed."
           - name: lint:ghalint
             run: mise run lint:ghalint
             glob: ".github/workflows/**/*.{yaml,yml}"
@@ -57,6 +57,10 @@ pre-push:
             run: mise run lint:pinact
             glob: ".github/workflows/**/*.{yaml,yml}"
             fail_text: "❌ [pre-push] pinact check failed. Run: mise run fix:pinact"
+          - name: lint:dockerfile-pin
+            run: mise run lint:dockerfile-pin
+            glob: "**/{Dockerfile*,docker-compose*.{yml,yaml},compose*.{yml,yaml}}"
+            fail_text: "❌ [pre-push] dockerfile-pin check failed. Run: mise run fix:dockerfile-pin"
 
     - name: stash pop
       run: |
