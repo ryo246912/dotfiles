@@ -4,7 +4,7 @@
 
 ## skill のコンテキスト管理
 
-skill の本体は APM（[`docs/apm.md`](apm.md)）と rulesync（[`docs/rulesync.md`](rulesync.md)）で global
+skill の本体は APM（[`docs/apm.md`](apm.md)）で global
 （`~/.claude/skills` など）に配布したまま、**Claude に見せるかどうか**だけを設定で切り替えます。
 
 ### skill はどれだけコンテキストを使うか
@@ -44,11 +44,11 @@ local（`.claude/settings.local.json`）のどこにでも書けます。plugin 
 - `paths`（フロントマター）: 指定したパターンに合うファイルを触ったときだけ自動で読み込む。
 - サブディレクトリの `.claude/skills/`: 起動時には読まれず、そのディレクトリのファイルを最初に読み書きしたときに読み込まれる。
 
-APM で入れた upstream の skill はフロントマターを書き換えても更新で消えるため、3 は自作の skill（rulesync）でだけ使います。
+APM で配置した skill はフロントマターを書き換えても更新で消えるため、3 は private の `ryo246912/skills` で管理する自作 skill でだけ使います。
 
 ### rulesync で agent ごとのフロントマターを書く
 
-rulesync の skill（全プロジェクト用は `config/rulesync/.rulesync/skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+rulesync の skill（全プロジェクト用の正本は private の `ryo246912/skills` リポジトリの `.rulesync/skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
 agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
 （rulesync 43.16.0 で生成して確認）。
 
@@ -93,7 +93,7 @@ codexcli:
 
 | 層                         | 置き場所                                                                                | 役割                                                           |
 | -------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 本体                       | `apm/apm.yml`・`config/rulesync/.rulesync/skills/` → `~/.claude/skills`                 | skill をインストールする。どのプロジェクトでも使える状態にする |
+| 本体                       | `apm/apm.yml`・`ryo246912/skills/.rulesync/skills/` → `~/.claude/skills`                | skill をインストールする。どのプロジェクトでも使える状態にする |
 | 既定の見せ方               | `claude/settings.json`（`~/.claude/settings.json`）の `skillOverrides`                  | 普段の一覧を軽くしておく                                       |
 | プロジェクトごとの切り替え | 各リポジトリの `.claude/settings.local.json`（commit しない）か `.claude/settings.json` | そのプロジェクトで使う skill を `"on"` に上げる                |
 
@@ -144,7 +144,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ## 配布とインストール
 
-外部skillは `apm/apm.yml`、自作skillはrulesyncで管理します。このページでは次のskillの使い方を説明します。
+外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
 - [`explain-with-slides`](#explain-with-slides)

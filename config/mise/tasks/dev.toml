@@ -178,14 +178,14 @@ fi
 shell = "bash -c"
 
 ["apm:install"]
-description = "Deploy user-scope external skills and commands to agent dirs"
+description = "Deploy user-scope skills and commands from APM dependencies"
 # apm install -g は cwd に依存せず ~/.apm/apm.yml を読む。
 # ~/.apm は [dotfiles] が配置するため、事前に `mise bootstrap dotfiles apply` 済みであること。
 # --only apm: スキル等の APM パッケージだけを配布し、MCP はホストの agent（~/.claude.json など）に
 # 登録しない。MCP は sandbox からホストの sbx mcp 経由でだけ使う（config/sbx/mcp.yml、docs/apm.md 参照）。
 run = [
     "mise run apm:validate-lock-version",
-    "apm install -g --only apm",
+    "mise run apm:deploy",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
@@ -197,11 +197,64 @@ description = "Reproduce user-scope APM install exactly from apm.lock.yaml"
 run = [
     "mise run apm:validate-lock-version",
     # apm:install と同じく MCP は配布しない
-    "apm install -g --frozen --only apm",
+    "mise run apm:deploy --frozen",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
 ]
+
+["apm:deploy"]
+description = "Install APM dependencies while preserving personal skill settings"
+run = '''
+python3 - <<'PYDEPLOY'
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+# APM は skill directory を置き換えるため、package に含めない個人設定だけを退避する。
+settings = {
+    "pr-behavior-review": ["config.md", "lessons"],
+    "pr-author-all-review": ["*.md"],
+    "pr-reviewer-all-review": ["*.md"],
+}
+with tempfile.TemporaryDirectory(prefix="apm-skill-settings-", delete=False) as temporary:
+    print(f"Personal skill settings backup: {temporary}", flush=True)
+    saved = []
+    for harness in (".claude", ".agents"):
+        for name, patterns in settings.items():
+            skill = Path.home() / harness / "skills" / name
+            for pattern in patterns:
+                for source in skill.glob(pattern):
+                    if source.name == "SKILL.md":
+                        continue
+                    backup = Path(temporary) / harness / name / source.name
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    if source.is_dir() and not source.is_symlink():
+                        shutil.copytree(source, backup, symlinks=True)
+                    else:
+                        shutil.copy2(source, backup, follow_symlinks=False)
+                    saved.append((backup, source))
+    arguments = ["apm", "install", "-g", "--only", "apm"]
+    if os.environ.get("usage_frozen", "false") == "true":
+        arguments.append("--frozen")
+    try:
+        subprocess.run(arguments, check=True)
+    finally:
+        # install 失敗時にも復元し、成功扱いで失敗を隠さない。
+        for backup, destination in saved:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if backup.is_dir() and not backup.is_symlink():
+                shutil.copytree(backup, destination, dirs_exist_ok=True, symlinks=True)
+            else:
+                if destination.is_symlink():
+                    destination.unlink()
+                shutil.copy2(backup, destination, follow_symlinks=False)
+        shutil.rmtree(temporary)
+PYDEPLOY
+'''
+usage = 'flag "--frozen" help "lockfile の依存を変更せず配置する"'
 
 ["apm:sync-lock"]
 description = "Copy the user-scope APM lockfile into the dotfiles source tree"
@@ -323,8 +376,8 @@ legacy_generated_directories = [".codex/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
-rulesync_dir = home / ".config" / "rulesync" / ".rulesync" / "commands"
-rulesync_skills_dir = home / ".config" / "rulesync" / ".rulesync" / "skills"
+rulesync_dir = home / ".config" / "rulesync" / ".rulesync-commands" / "commands"
+rulesync_skills_dir = home / ".config" / "rulesync" / ".rulesync-commands" / "skills"
 rulesync_dir.mkdir(parents=True, exist_ok=True)
 rulesync_skills_dir.mkdir(parents=True, exist_ok=True)
 
@@ -341,6 +394,9 @@ generated_command_owners = {}
 managed_roots = {
     PurePosixPath(rulesync_dir.relative_to(home).as_posix()),
     PurePosixPath(rulesync_skills_dir.relative_to(home).as_posix()),
+    # 移行前の state が所有する command source も安全に片付けるため残す。
+    PurePosixPath(".config/rulesync/.rulesync/commands"),
+    PurePosixPath(".config/rulesync/.rulesync/skills"),
     *(PurePosixPath(directory) for directory in legacy_generated_directories),
 }
 for command_source in command_sources:
@@ -476,8 +532,9 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && rulesync generate --targets claudecode --features commands --simulate-commands
-cd ~/.config/rulesync && rulesync generate --targets codexcli --features skills
+cd ~/.config/rulesync
+rulesync generate --input-roots .rulesync-commands --targets claudecode --features commands --simulate-commands
+rulesync generate --input-roots .rulesync-commands --targets codexcli --features skills
 '''
 shell = "bash -c"
 

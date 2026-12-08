@@ -21,6 +21,13 @@ dependencies:
   # - tag が無い依存は ref を書かず、apm.lock.yaml の resolved_commit で pin する。
   #   Renovate の lockFileMaintenance が定期的に最新 commit へ更新する。
   apm:
+    # 自作 skill は private の正本から取得する。agent 固有の metadata を保つため配布先を分ける。
+    - git: ryo246912/skills
+      path: plugins/claude
+      targets: [claude]
+    - git: ryo246912/skills
+      path: plugins/codex
+      targets: [codex, cursor]
     # pr-author-all-review から対象差分に応じて使う専門レビュー。
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9

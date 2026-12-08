@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-05T11:32:48.844354+00:00'
+generated_at: '2026-12-08T23:51:54.326287+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -3810,6 +3810,471 @@ dependencies:
     .claude/skills/html-wireframe/SKILL.md: sha256:b1d649ef9052f2ed8baabaf483ed527208a2e481281ed3925ec8b84ba641d4c1
     .claude/skills/html-wireframe/agents/openai.yaml: sha256:37e5a68fe60467559528ea8096b698f8be562c7e497813df02883dcc71dd3629
   content_hash: sha256:97cdf1d6abaef20857992e0841cfe5a19bbda1144d8de0d2bcdc0bca80952983
+- repo_url: ryo246912/skills
+  name: ryo-skills
+  host: github.com
+  resolved_commit: 98b3d034b37df820ab41ac3e90634d0fc001ac20
+  version: 1.0.0
+  virtual_path: plugins/claude
+  is_virtual: true
+  package_type: skill_bundle
+  deployed_files:
+  - .claude/skills/android-debug
+  - .claude/skills/android-debug/SKILL.md
+  - .claude/skills/android-debug/scripts/cdp-watch.mjs
+  - .claude/skills/chrome-capture
+  - .claude/skills/chrome-capture/SKILL.md
+  - .claude/skills/delegate
+  - .claude/skills/delegate/SKILL.md
+  - .claude/skills/html-bizdev
+  - .claude/skills/html-bizdev/SKILL.md
+  - .claude/skills/html-bizdev/assets/report.html
+  - .claude/skills/lessons-harvest
+  - .claude/skills/lessons-harvest/SKILL.md
+  - .claude/skills/lessons-harvest/references/consolidate.md
+  - .claude/skills/lessons-harvest/references/observe.md
+  - .claude/skills/lessons-harvest/scripts/apply_plan.py
+  - .claude/skills/lessons-harvest/scripts/collect.py
+  - .claude/skills/lessons-harvest/scripts/escalation.py
+  - .claude/skills/lessons-harvest/scripts/lessonlib.py
+  - .claude/skills/lessons-harvest/scripts/lessons_query.py
+  - .claude/skills/lessons-harvest/scripts/migrate.py
+  - .claude/skills/lessons-harvest/scripts/review.py
+  - .claude/skills/lessons-harvest/scripts/write_observations.py
+  - .claude/skills/lessons-harvest/tests/test_escalation.py
+  - .claude/skills/lessons-harvest/tests/test_proposals.py
+  - .claude/skills/lessons-record
+  - .claude/skills/lessons-record/SKILL.md
+  - .claude/skills/lessons-review
+  - .claude/skills/lessons-review/SKILL.md
+  - .claude/skills/lessons-review/references/judge.md
+  - .claude/skills/memo
+  - .claude/skills/memo/SKILL.md
+  - .claude/skills/planning
+  - .claude/skills/planning/SKILL.md
+  - .claude/skills/pr-author-all-review
+  - .claude/skills/pr-author-all-review/SKILL.md
+  - .claude/skills/pr-author-all-review/references/stages.md
+  - .claude/skills/pr-author-all-review/work3.md.example
+  - .claude/skills/pr-behavior-review
+  - .claude/skills/pr-behavior-review/SKILL.md
+  - .claude/skills/pr-behavior-review/config.example.md
+  - .claude/skills/pr-behavior-review/references/lesson-format.md
+  - .claude/skills/pr-behavior-review/references/report-format.md
+  - .claude/skills/pr-behavior-review/scripts/list_lessons.py
+  - .claude/skills/pr-brief
+  - .claude/skills/pr-brief/SKILL.md
+  - .claude/skills/pr-brief/assets/page.html
+  - .claude/skills/pr-brief/references/collect-ticket.md
+  - .claude/skills/pr-brief/references/collect.md
+  - .claude/skills/pr-brief/references/screenshots.md
+  - .claude/skills/pr-brief/references/ticket.md
+  - .claude/skills/pr-brief/references/watch.md
+  - .claude/skills/pr-brief/references/write.md
+  - .claude/skills/pr-brief/scripts/get_stack.py
+  - .claude/skills/pr-brief/scripts/render_brief.py
+  - .claude/skills/pr-brief/scripts/render_pictures.py
+  - .claude/skills/pr-brief/scripts/watch_prs.py
+  - .claude/skills/pr-brief/tests/test_code_structure_review_section.py
+  - .claude/skills/pr-brief/tests/test_data_model.py
+  - .claude/skills/pr-brief/tests/test_link_urls.py
+  - .claude/skills/pr-code-structure-review
+  - .claude/skills/pr-code-structure-review/SKILL.md
+  - .claude/skills/pr-code-structure-review/assets/cards.css
+  - .claude/skills/pr-code-structure-review/assets/cards.js
+  - .claude/skills/pr-code-structure-review/assets/page.html
+  - .claude/skills/pr-code-structure-review/references/collect.md
+  - .claude/skills/pr-code-structure-review/references/explain.md
+  - .claude/skills/pr-code-structure-review/references/verify.md
+  - .claude/skills/pr-code-structure-review/scripts/mutate.py
+  - .claude/skills/pr-code-structure-review/scripts/render_code_structure_review.py
+  - .claude/skills/pr-code-structure-review/scripts/score_hunks.py
+  - .claude/skills/pr-code-structure-review/scripts/split_hunks.py
+  - .claude/skills/pr-code-structure-review/tests/test_mutate.py
+  - .claude/skills/pr-code-structure-review/tests/test_render_code_structure_review.py
+  - .claude/skills/pr-code-structure-review/tests/test_score_hunks.py
+  - .claude/skills/pr-crit
+  - .claude/skills/pr-crit/SKILL.md
+  - .claude/skills/pr-deferred-followups
+  - .claude/skills/pr-deferred-followups/SKILL.md
+  - .claude/skills/pr-fix
+  - .claude/skills/pr-fix/SKILL.md
+  - .claude/skills/pr-fix/scripts/watch_feedback.py
+  - .claude/skills/pr-lessons-review
+  - .claude/skills/pr-lessons-review/SKILL.md
+  - .claude/skills/pr-library-review
+  - .claude/skills/pr-library-review/SKILL.md
+  - .claude/skills/pr-mobile-review
+  - .claude/skills/pr-mobile-review/SKILL.md
+  - .claude/skills/pr-reviewer-all-review
+  - .claude/skills/pr-reviewer-all-review/SKILL.md
+  - .claude/skills/pr-reviewer-all-review/references/draft-review.md
+  - .claude/skills/pr-reviewer-all-review/references/findings.md
+  - .claude/skills/pr-reviewer-all-review/references/pr-info.md
+  - .claude/skills/pr-reviewer-all-review/references/stack.md
+  - .claude/skills/pr-reviewer-all-review/references/stages.md
+  - .claude/skills/pr-reviewer-all-review/scripts/post_draft_review.py
+  - .claude/skills/pr-reviewer-all-review/scripts/stack_review.py
+  - .claude/skills/pr-reviewer-all-review/scripts/watch_prs.py
+  - .claude/skills/pr-reviewer-all-review/tests/test_stack_review.py
+  - .claude/skills/pr-spec-review
+  - .claude/skills/pr-spec-review/SKILL.md
+  - .claude/skills/pr-spec-review/references/checklist.md
+  - .claude/skills/pr-spec-review/references/spec-review.md
+  - .claude/skills/pr-uiux-review
+  - .claude/skills/pr-uiux-review/SKILL.md
+  - .claude/skills/pr-uiux-review/references/screenshot-based-options.md
+  - .claude/skills/search-x
+  - .claude/skills/search-x/SKILL.md
+  - .claude/skills/silent-failure-hunter
+  - .claude/skills/silent-failure-hunter/SKILL.md
+  - .claude/skills/suggest-rules
+  - .claude/skills/suggest-rules/SKILL.md
+  - .claude/skills/ticket-all-review
+  - .claude/skills/ticket-all-review/SKILL.md
+  - .claude/skills/ticket-all-review/references/report-html.md
+  - .claude/skills/ticket-all-review/references/stages.md
+  - .claude/skills/ticket-spec-review
+  - .claude/skills/ticket-spec-review/SKILL.md
+  - .claude/skills/ticket-spec-review/references/ticket-intake.md
+  - .claude/skills/ticket-uiux-review
+  - .claude/skills/ticket-uiux-review/SKILL.md
+  - .claude/skills/tmux
+  - .claude/skills/tmux/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/android-debug/SKILL.md: sha256:6bf5f10b9fb9f86ef2083858ecf8f2b724990a8483f8b6ac85037d86f13d74c1
+    .claude/skills/android-debug/scripts/cdp-watch.mjs: sha256:3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372
+    .claude/skills/chrome-capture/SKILL.md: sha256:c9d36a8fccc64e3575f899d5a02414ba4363490e9a8b55bbc198f1fb115498d9
+    .claude/skills/delegate/SKILL.md: sha256:155e81ff16a24d7f3c8941df71571243e5b8112fbddbae7b02691bb2d7f52a8c
+    .claude/skills/html-bizdev/SKILL.md: sha256:e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb
+    .claude/skills/html-bizdev/assets/report.html: sha256:97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df
+    .claude/skills/lessons-harvest/SKILL.md: sha256:31676833abdf6d422ce3bf693cfa79a45a72e0e5b096504520c2682e6b707d3d
+    .claude/skills/lessons-harvest/references/consolidate.md: sha256:936fe6a39d2e21bba295c833d7fdb7f2863de243db4372fc489963fac4457508
+    .claude/skills/lessons-harvest/references/observe.md: sha256:8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1
+    .claude/skills/lessons-harvest/scripts/apply_plan.py: sha256:96fe35b9590f3d3a1708753635c5472c9e40653f4d22ac457eacfadf34f244c7
+    .claude/skills/lessons-harvest/scripts/collect.py: sha256:ccc0f8637dfa5c3622db8060f42b7386262a62d88d8f72586adb9c4fa0abc753
+    .claude/skills/lessons-harvest/scripts/escalation.py: sha256:50f2e062eddb1ab37f04ed3f74a7ba70201c5a97ea6ff4c19f70963db0483d64
+    .claude/skills/lessons-harvest/scripts/lessonlib.py: sha256:d3970d2747863959627f9d8b3cf0ec47a92e61e78de9bd0711f55f549f65de21
+    .claude/skills/lessons-harvest/scripts/lessons_query.py: sha256:85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6
+    .claude/skills/lessons-harvest/scripts/migrate.py: sha256:c6e8d00b139324b52e9ed081e4e5350c7b5cb705b9b67ab10c65e6f8bc16bf8c
+    .claude/skills/lessons-harvest/scripts/review.py: sha256:2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035
+    .claude/skills/lessons-harvest/scripts/write_observations.py: sha256:a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516
+    .claude/skills/lessons-harvest/tests/test_escalation.py: sha256:d0e1f58dc9e693a822a937377f2910c010d377000fca9ac6cf68a54f002bf790
+    .claude/skills/lessons-harvest/tests/test_proposals.py: sha256:7cd1886d9994b5fc1623c088691c77667f8939aee4a9f3d0f3c940ad49d0ddf2
+    .claude/skills/lessons-record/SKILL.md: sha256:83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5
+    .claude/skills/lessons-review/SKILL.md: sha256:155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28
+    .claude/skills/lessons-review/references/judge.md: sha256:ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1
+    .claude/skills/memo/SKILL.md: sha256:29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05
+    .claude/skills/planning/SKILL.md: sha256:a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88
+    .claude/skills/pr-author-all-review/SKILL.md: sha256:cda95653f30e8aba42906c2a9ab5b175fe3b40b0e038d809804070cb1ad3f057
+    .claude/skills/pr-author-all-review/references/stages.md: sha256:9163c1af2d64c9eb82d939d1816c050b079f380a5d4b91d01f1b0b4fe9068bc1
+    .claude/skills/pr-author-all-review/work3.md.example: sha256:873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b
+    .claude/skills/pr-behavior-review/SKILL.md: sha256:d200b70d477aaa1414c3780a44e194a6e81340cfc15785bb526326f6f05bc875
+    .claude/skills/pr-behavior-review/config.example.md: sha256:8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8
+    .claude/skills/pr-behavior-review/references/lesson-format.md: sha256:b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64
+    .claude/skills/pr-behavior-review/references/report-format.md: sha256:17296a9503e7c155ce95cbe3c96b0498ed9f091cfda2470bc9a0588312f53e53
+    .claude/skills/pr-behavior-review/scripts/list_lessons.py: sha256:1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4
+    .claude/skills/pr-brief/SKILL.md: sha256:1ab3007f01d649eb2aed43fb163b930649d3f5483e2884eb59c9cb70223b671e
+    .claude/skills/pr-brief/assets/page.html: sha256:353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e
+    .claude/skills/pr-brief/references/collect-ticket.md: sha256:fb6eaf3af52c3615bf2440ff6ded3e528ffe4c24e99bf92ab19ab7d8b6d06043
+    .claude/skills/pr-brief/references/collect.md: sha256:8e5b65f13d02b23db3db01f688d883a5f8a1f400463a970bbe2dc6856d840be5
+    .claude/skills/pr-brief/references/screenshots.md: sha256:b46ef11f8377ee6ca22cb43c1b9270586bd83dbf3f433489c5bbef06363d6c3d
+    .claude/skills/pr-brief/references/ticket.md: sha256:e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27
+    .claude/skills/pr-brief/references/watch.md: sha256:80600311f45a8858c8dc533b00bde06b546470cb62cb2bff9d5bb1e9482d5c48
+    .claude/skills/pr-brief/references/write.md: sha256:343943dc4d85a057e6a6565aea4f156b7a30f15663e67ad34596ae8d281d3ef8
+    .claude/skills/pr-brief/scripts/get_stack.py: sha256:6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1
+    .claude/skills/pr-brief/scripts/render_brief.py: sha256:cd33ea00dc605386047e3a96e33c968991e39022e6c61d289a862aa3a713a8b8
+    .claude/skills/pr-brief/scripts/render_pictures.py: sha256:4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936
+    .claude/skills/pr-brief/scripts/watch_prs.py: sha256:7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502
+    .claude/skills/pr-brief/tests/test_code_structure_review_section.py: sha256:a8e46130b514ab6a7cc35e99962d8854f8a20b565617c2032e6b26a243ac3769
+    .claude/skills/pr-brief/tests/test_data_model.py: sha256:022ce1a7dab14f19ed643d70fe43976313769f07b27c4fb7036b40b4906f8121
+    .claude/skills/pr-brief/tests/test_link_urls.py: sha256:bd42231549177d1eea3635bc67ce8838cce56978fbeea1d458bce39f53292cb7
+    .claude/skills/pr-code-structure-review/SKILL.md: sha256:31b373a6a018916af1377fe3e0e4368c4e4526f2945a40031f921fda3f766a24
+    .claude/skills/pr-code-structure-review/assets/cards.css: sha256:b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339
+    .claude/skills/pr-code-structure-review/assets/cards.js: sha256:900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0
+    .claude/skills/pr-code-structure-review/assets/page.html: sha256:dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d
+    .claude/skills/pr-code-structure-review/references/collect.md: sha256:008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637
+    .claude/skills/pr-code-structure-review/references/explain.md: sha256:98c671429772de384e06f8924869f8dc9d6a08121ee09245e2807c7ba7c54216
+    .claude/skills/pr-code-structure-review/references/verify.md: sha256:f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa
+    .claude/skills/pr-code-structure-review/scripts/mutate.py: sha256:0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38
+    .claude/skills/pr-code-structure-review/scripts/render_code_structure_review.py: sha256:7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5
+    .claude/skills/pr-code-structure-review/scripts/score_hunks.py: sha256:56671405dbf0abe8dd7bde08b5ee51b59d355b6b94951cfca509e628d18910b4
+    .claude/skills/pr-code-structure-review/scripts/split_hunks.py: sha256:30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0
+    .claude/skills/pr-code-structure-review/tests/test_mutate.py: sha256:66e80c276ca33cb6e468f314a1b765a6277d6a60c801eb744798e0a4e69f050e
+    .claude/skills/pr-code-structure-review/tests/test_render_code_structure_review.py: sha256:1ab3a3fa184603a34332317da30cc7bab792c73fef6c43fbac4181c8d07c7951
+    .claude/skills/pr-code-structure-review/tests/test_score_hunks.py: sha256:0e57f48733abaad1da0eb8f57a1dc3d893125c390e13db9416696141f0e101bd
+    .claude/skills/pr-crit/SKILL.md: sha256:620eec6c753d9bb5717b3923305e4d87cb38041dcd48f1f6857acb78ac459796
+    .claude/skills/pr-deferred-followups/SKILL.md: sha256:69fd7860214b8b767331d5ae76d680a372fd71ad2cc40cc32b268bd35fdde8f5
+    .claude/skills/pr-fix/SKILL.md: sha256:27e152162944033fd62f84f14ded181a3d71f07155a07c38acfe451c0a023833
+    .claude/skills/pr-fix/scripts/watch_feedback.py: sha256:aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49
+    .claude/skills/pr-lessons-review/SKILL.md: sha256:c9bdc9b34b62109d62c5d7b3e25720c0dc579e2f3876b593c7e39c7188999fe8
+    .claude/skills/pr-library-review/SKILL.md: sha256:464fdf71805badccd9d8e818c068b13b22f5f53f351f2af66a7f00e1e597a384
+    .claude/skills/pr-mobile-review/SKILL.md: sha256:3135d882b55561546b6cc12278fde2e55eafa66f893165447f9a7efa41c9e592
+    .claude/skills/pr-reviewer-all-review/SKILL.md: sha256:96599208f75fbc50de3d3eefba196320744545f22e27bf7e70838a24a608d472
+    .claude/skills/pr-reviewer-all-review/references/draft-review.md: sha256:d06668b36b284acbac25771c489a34b4d483126cabe4670ff85692c8de084cb6
+    .claude/skills/pr-reviewer-all-review/references/findings.md: sha256:f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6
+    .claude/skills/pr-reviewer-all-review/references/pr-info.md: sha256:0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476
+    .claude/skills/pr-reviewer-all-review/references/stack.md: sha256:64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0
+    .claude/skills/pr-reviewer-all-review/references/stages.md: sha256:ba0ea05ab46d143cbcdaa7a472c5e35fd945d2bf3e5d56f7d3a5a7f9b09ae4ee
+    .claude/skills/pr-reviewer-all-review/scripts/post_draft_review.py: sha256:1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5
+    .claude/skills/pr-reviewer-all-review/scripts/stack_review.py: sha256:a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988
+    .claude/skills/pr-reviewer-all-review/scripts/watch_prs.py: sha256:cb1d5994aba6ec8afba63796f22d8888b12931ac3c9e15424c0e6c777bd0b5e5
+    .claude/skills/pr-reviewer-all-review/tests/test_stack_review.py: sha256:b6ef7c56525dc929b7ccf3dc8ee88d441eb2b545f46418e8c52da923645dec42
+    .claude/skills/pr-spec-review/SKILL.md: sha256:0df9f2660d807fc9509bd2b315b7c1802e9ec90a5ff422b04189fdf1f3dd4dda
+    .claude/skills/pr-spec-review/references/checklist.md: sha256:a52454681ce648789fa83c22d95b5b3e4f82583b28f0e776b9c29de69dffc678
+    .claude/skills/pr-spec-review/references/spec-review.md: sha256:8f317be5d1335782dd846652770f58b506b3314de1f6a68e606562e2784b4ab5
+    .claude/skills/pr-uiux-review/SKILL.md: sha256:a143c14259d9d475e7d8b35020ea1c90ae3b36c12ec8af6eb301953d75dd651a
+    .claude/skills/pr-uiux-review/references/screenshot-based-options.md: sha256:f05f9fd3793185020539ef55544a8ebe484d66a6d3888b094f9ef6066511de5d
+    .claude/skills/search-x/SKILL.md: sha256:bcb9efecce2129f42ea0decdf79371f1e828258cd48cfac12f7a0bc9d93cd111
+    .claude/skills/silent-failure-hunter/SKILL.md: sha256:93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8
+    .claude/skills/suggest-rules/SKILL.md: sha256:5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064
+    .claude/skills/ticket-all-review/SKILL.md: sha256:a34b8d1e51d73c507b87a2d66fa20e0e9255314c757c013ed5ad16f53ebd9965
+    .claude/skills/ticket-all-review/references/report-html.md: sha256:279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5
+    .claude/skills/ticket-all-review/references/stages.md: sha256:00ba712807b6395d810a093b5a79378ee61715392c2c1436fe4c61065dbdfd4d
+    .claude/skills/ticket-spec-review/SKILL.md: sha256:cdf9bc273dbdbab16c849f05b63e13528b9943a7694ed4ab0d4bc56b71d16b7d
+    .claude/skills/ticket-spec-review/references/ticket-intake.md: sha256:ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2
+    .claude/skills/ticket-uiux-review/SKILL.md: sha256:bb45b151f98c69d02810acde60c704a0c87ccfe8adcb65bc6b3c54d2a6a1543c
+    .claude/skills/tmux/SKILL.md: sha256:d6633ca18c168e4e0e386f707728c89740ffdb421499998cc4a0c0f066e16d1d
+  content_hash: sha256:808cc83d16f378aebdbf3a4d5db5493b9dd617ded10cd1b74d8734a48c0d90a8
+  target_subset:
+  - claude
+- repo_url: ryo246912/skills
+  name: ryo-skills-codex
+  host: github.com
+  resolved_commit: 98b3d034b37df820ab41ac3e90634d0fc001ac20
+  version: 1.0.0
+  virtual_path: plugins/codex
+  is_virtual: true
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/android-debug
+  - .agents/skills/android-debug/SKILL.md
+  - .agents/skills/android-debug/scripts/cdp-watch.mjs
+  - .agents/skills/chrome-capture
+  - .agents/skills/chrome-capture/SKILL.md
+  - .agents/skills/delegate
+  - .agents/skills/delegate/SKILL.md
+  - .agents/skills/html-bizdev
+  - .agents/skills/html-bizdev/SKILL.md
+  - .agents/skills/html-bizdev/assets/report.html
+  - .agents/skills/lessons-harvest
+  - .agents/skills/lessons-harvest/SKILL.md
+  - .agents/skills/lessons-harvest/agents/openai.yaml
+  - .agents/skills/lessons-harvest/references/consolidate.md
+  - .agents/skills/lessons-harvest/references/observe.md
+  - .agents/skills/lessons-harvest/scripts/apply_plan.py
+  - .agents/skills/lessons-harvest/scripts/collect.py
+  - .agents/skills/lessons-harvest/scripts/escalation.py
+  - .agents/skills/lessons-harvest/scripts/lessonlib.py
+  - .agents/skills/lessons-harvest/scripts/lessons_query.py
+  - .agents/skills/lessons-harvest/scripts/migrate.py
+  - .agents/skills/lessons-harvest/scripts/review.py
+  - .agents/skills/lessons-harvest/scripts/write_observations.py
+  - .agents/skills/lessons-harvest/tests/test_escalation.py
+  - .agents/skills/lessons-harvest/tests/test_proposals.py
+  - .agents/skills/lessons-record
+  - .agents/skills/lessons-record/SKILL.md
+  - .agents/skills/lessons-review
+  - .agents/skills/lessons-review/SKILL.md
+  - .agents/skills/lessons-review/agents/openai.yaml
+  - .agents/skills/lessons-review/references/judge.md
+  - .agents/skills/memo
+  - .agents/skills/memo/SKILL.md
+  - .agents/skills/planning
+  - .agents/skills/planning/SKILL.md
+  - .agents/skills/pr-author-all-review
+  - .agents/skills/pr-author-all-review/SKILL.md
+  - .agents/skills/pr-author-all-review/references/stages.md
+  - .agents/skills/pr-author-all-review/work3.md.example
+  - .agents/skills/pr-behavior-review
+  - .agents/skills/pr-behavior-review/SKILL.md
+  - .agents/skills/pr-behavior-review/config.example.md
+  - .agents/skills/pr-behavior-review/references/lesson-format.md
+  - .agents/skills/pr-behavior-review/references/report-format.md
+  - .agents/skills/pr-behavior-review/scripts/list_lessons.py
+  - .agents/skills/pr-brief
+  - .agents/skills/pr-brief/SKILL.md
+  - .agents/skills/pr-brief/assets/page.html
+  - .agents/skills/pr-brief/references/collect-ticket.md
+  - .agents/skills/pr-brief/references/collect.md
+  - .agents/skills/pr-brief/references/screenshots.md
+  - .agents/skills/pr-brief/references/ticket.md
+  - .agents/skills/pr-brief/references/watch.md
+  - .agents/skills/pr-brief/references/write.md
+  - .agents/skills/pr-brief/scripts/get_stack.py
+  - .agents/skills/pr-brief/scripts/render_brief.py
+  - .agents/skills/pr-brief/scripts/render_pictures.py
+  - .agents/skills/pr-brief/scripts/watch_prs.py
+  - .agents/skills/pr-brief/tests/test_code_structure_review_section.py
+  - .agents/skills/pr-brief/tests/test_data_model.py
+  - .agents/skills/pr-brief/tests/test_link_urls.py
+  - .agents/skills/pr-code-structure-review
+  - .agents/skills/pr-code-structure-review/SKILL.md
+  - .agents/skills/pr-code-structure-review/assets/cards.css
+  - .agents/skills/pr-code-structure-review/assets/cards.js
+  - .agents/skills/pr-code-structure-review/assets/page.html
+  - .agents/skills/pr-code-structure-review/references/collect.md
+  - .agents/skills/pr-code-structure-review/references/explain.md
+  - .agents/skills/pr-code-structure-review/references/verify.md
+  - .agents/skills/pr-code-structure-review/scripts/mutate.py
+  - .agents/skills/pr-code-structure-review/scripts/render_code_structure_review.py
+  - .agents/skills/pr-code-structure-review/scripts/score_hunks.py
+  - .agents/skills/pr-code-structure-review/scripts/split_hunks.py
+  - .agents/skills/pr-code-structure-review/tests/test_mutate.py
+  - .agents/skills/pr-code-structure-review/tests/test_render_code_structure_review.py
+  - .agents/skills/pr-code-structure-review/tests/test_score_hunks.py
+  - .agents/skills/pr-crit
+  - .agents/skills/pr-crit/SKILL.md
+  - .agents/skills/pr-deferred-followups
+  - .agents/skills/pr-deferred-followups/SKILL.md
+  - .agents/skills/pr-deferred-followups/agents/openai.yaml
+  - .agents/skills/pr-fix
+  - .agents/skills/pr-fix/SKILL.md
+  - .agents/skills/pr-fix/scripts/watch_feedback.py
+  - .agents/skills/pr-lessons-review
+  - .agents/skills/pr-lessons-review/SKILL.md
+  - .agents/skills/pr-library-review
+  - .agents/skills/pr-library-review/SKILL.md
+  - .agents/skills/pr-mobile-review
+  - .agents/skills/pr-mobile-review/SKILL.md
+  - .agents/skills/pr-reviewer-all-review
+  - .agents/skills/pr-reviewer-all-review/SKILL.md
+  - .agents/skills/pr-reviewer-all-review/references/draft-review.md
+  - .agents/skills/pr-reviewer-all-review/references/findings.md
+  - .agents/skills/pr-reviewer-all-review/references/pr-info.md
+  - .agents/skills/pr-reviewer-all-review/references/stack.md
+  - .agents/skills/pr-reviewer-all-review/references/stages.md
+  - .agents/skills/pr-reviewer-all-review/scripts/post_draft_review.py
+  - .agents/skills/pr-reviewer-all-review/scripts/stack_review.py
+  - .agents/skills/pr-reviewer-all-review/scripts/watch_prs.py
+  - .agents/skills/pr-reviewer-all-review/tests/test_stack_review.py
+  - .agents/skills/pr-spec-review
+  - .agents/skills/pr-spec-review/SKILL.md
+  - .agents/skills/pr-spec-review/references/checklist.md
+  - .agents/skills/pr-spec-review/references/spec-review.md
+  - .agents/skills/pr-uiux-review
+  - .agents/skills/pr-uiux-review/SKILL.md
+  - .agents/skills/pr-uiux-review/references/screenshot-based-options.md
+  - .agents/skills/search-x
+  - .agents/skills/search-x/SKILL.md
+  - .agents/skills/silent-failure-hunter
+  - .agents/skills/silent-failure-hunter/SKILL.md
+  - .agents/skills/suggest-rules
+  - .agents/skills/suggest-rules/SKILL.md
+  - .agents/skills/suggest-rules/agents/openai.yaml
+  - .agents/skills/ticket-all-review
+  - .agents/skills/ticket-all-review/SKILL.md
+  - .agents/skills/ticket-all-review/references/report-html.md
+  - .agents/skills/ticket-all-review/references/stages.md
+  - .agents/skills/ticket-spec-review
+  - .agents/skills/ticket-spec-review/SKILL.md
+  - .agents/skills/ticket-spec-review/references/ticket-intake.md
+  - .agents/skills/ticket-uiux-review
+  - .agents/skills/ticket-uiux-review/SKILL.md
+  - .agents/skills/tmux
+  - .agents/skills/tmux/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/android-debug/SKILL.md: sha256:bd6ccb72597c3e36ef91c1f755540b16973f035ffb6a59a76c2b79b646158161
+    .agents/skills/android-debug/scripts/cdp-watch.mjs: sha256:3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372
+    .agents/skills/chrome-capture/SKILL.md: sha256:1c5b2ffc4fa8b9e5ced0544fddf5ce503afb568727e32996efd95d8877234998
+    .agents/skills/delegate/SKILL.md: sha256:21b0eb699e04eea5f5f5b5ded18903ce8af7e76b4bf0c8ce5b6c073a2556701c
+    .agents/skills/html-bizdev/SKILL.md: sha256:e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb
+    .agents/skills/html-bizdev/assets/report.html: sha256:97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df
+    .agents/skills/lessons-harvest/SKILL.md: sha256:56ca1c97d2df4f642e81b72a0b87225a2be50ffe67701b8bdfa165decfb08644
+    .agents/skills/lessons-harvest/agents/openai.yaml: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+    .agents/skills/lessons-harvest/references/consolidate.md: sha256:936fe6a39d2e21bba295c833d7fdb7f2863de243db4372fc489963fac4457508
+    .agents/skills/lessons-harvest/references/observe.md: sha256:8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1
+    .agents/skills/lessons-harvest/scripts/apply_plan.py: sha256:96fe35b9590f3d3a1708753635c5472c9e40653f4d22ac457eacfadf34f244c7
+    .agents/skills/lessons-harvest/scripts/collect.py: sha256:ccc0f8637dfa5c3622db8060f42b7386262a62d88d8f72586adb9c4fa0abc753
+    .agents/skills/lessons-harvest/scripts/escalation.py: sha256:50f2e062eddb1ab37f04ed3f74a7ba70201c5a97ea6ff4c19f70963db0483d64
+    .agents/skills/lessons-harvest/scripts/lessonlib.py: sha256:d3970d2747863959627f9d8b3cf0ec47a92e61e78de9bd0711f55f549f65de21
+    .agents/skills/lessons-harvest/scripts/lessons_query.py: sha256:85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6
+    .agents/skills/lessons-harvest/scripts/migrate.py: sha256:c6e8d00b139324b52e9ed081e4e5350c7b5cb705b9b67ab10c65e6f8bc16bf8c
+    .agents/skills/lessons-harvest/scripts/review.py: sha256:2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035
+    .agents/skills/lessons-harvest/scripts/write_observations.py: sha256:a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516
+    .agents/skills/lessons-harvest/tests/test_escalation.py: sha256:d0e1f58dc9e693a822a937377f2910c010d377000fca9ac6cf68a54f002bf790
+    .agents/skills/lessons-harvest/tests/test_proposals.py: sha256:7cd1886d9994b5fc1623c088691c77667f8939aee4a9f3d0f3c940ad49d0ddf2
+    .agents/skills/lessons-record/SKILL.md: sha256:83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5
+    .agents/skills/lessons-review/SKILL.md: sha256:155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28
+    .agents/skills/lessons-review/agents/openai.yaml: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+    .agents/skills/lessons-review/references/judge.md: sha256:ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1
+    .agents/skills/memo/SKILL.md: sha256:29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05
+    .agents/skills/planning/SKILL.md: sha256:a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88
+    .agents/skills/pr-author-all-review/SKILL.md: sha256:c2a2e304a8c9ade84285d1447ef26a861ce3dfb8f534ac489a141e78507a0e06
+    .agents/skills/pr-author-all-review/references/stages.md: sha256:e7c0ef85cc0539d69ac10c8b547f1722f39c3e71be58aa58f2830be4ce0f2ba6
+    .agents/skills/pr-author-all-review/work3.md.example: sha256:873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b
+    .agents/skills/pr-behavior-review/SKILL.md: sha256:4b3933a2d619fd8912c749a6c18fedc8cace88cce1b7c5d858ff4eb4fe75e42b
+    .agents/skills/pr-behavior-review/config.example.md: sha256:8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8
+    .agents/skills/pr-behavior-review/references/lesson-format.md: sha256:b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64
+    .agents/skills/pr-behavior-review/references/report-format.md: sha256:17296a9503e7c155ce95cbe3c96b0498ed9f091cfda2470bc9a0588312f53e53
+    .agents/skills/pr-behavior-review/scripts/list_lessons.py: sha256:1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4
+    .agents/skills/pr-brief/SKILL.md: sha256:be545af603c8866515d349b8413efc1c52a3c21873042f7c0a0b87471e850937
+    .agents/skills/pr-brief/assets/page.html: sha256:353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e
+    .agents/skills/pr-brief/references/collect-ticket.md: sha256:fb6eaf3af52c3615bf2440ff6ded3e528ffe4c24e99bf92ab19ab7d8b6d06043
+    .agents/skills/pr-brief/references/collect.md: sha256:8e5b65f13d02b23db3db01f688d883a5f8a1f400463a970bbe2dc6856d840be5
+    .agents/skills/pr-brief/references/screenshots.md: sha256:b46ef11f8377ee6ca22cb43c1b9270586bd83dbf3f433489c5bbef06363d6c3d
+    .agents/skills/pr-brief/references/ticket.md: sha256:e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27
+    .agents/skills/pr-brief/references/watch.md: sha256:80600311f45a8858c8dc533b00bde06b546470cb62cb2bff9d5bb1e9482d5c48
+    .agents/skills/pr-brief/references/write.md: sha256:343943dc4d85a057e6a6565aea4f156b7a30f15663e67ad34596ae8d281d3ef8
+    .agents/skills/pr-brief/scripts/get_stack.py: sha256:6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1
+    .agents/skills/pr-brief/scripts/render_brief.py: sha256:cd33ea00dc605386047e3a96e33c968991e39022e6c61d289a862aa3a713a8b8
+    .agents/skills/pr-brief/scripts/render_pictures.py: sha256:4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936
+    .agents/skills/pr-brief/scripts/watch_prs.py: sha256:7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502
+    .agents/skills/pr-brief/tests/test_code_structure_review_section.py: sha256:a8e46130b514ab6a7cc35e99962d8854f8a20b565617c2032e6b26a243ac3769
+    .agents/skills/pr-brief/tests/test_data_model.py: sha256:022ce1a7dab14f19ed643d70fe43976313769f07b27c4fb7036b40b4906f8121
+    .agents/skills/pr-brief/tests/test_link_urls.py: sha256:bd42231549177d1eea3635bc67ce8838cce56978fbeea1d458bce39f53292cb7
+    .agents/skills/pr-code-structure-review/SKILL.md: sha256:1e7f3caa31c2ee1caad02dcabd2d7d5ae8463fbb099fe00e1da1633195a2aff4
+    .agents/skills/pr-code-structure-review/assets/cards.css: sha256:b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339
+    .agents/skills/pr-code-structure-review/assets/cards.js: sha256:900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0
+    .agents/skills/pr-code-structure-review/assets/page.html: sha256:dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d
+    .agents/skills/pr-code-structure-review/references/collect.md: sha256:008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637
+    .agents/skills/pr-code-structure-review/references/explain.md: sha256:98c671429772de384e06f8924869f8dc9d6a08121ee09245e2807c7ba7c54216
+    .agents/skills/pr-code-structure-review/references/verify.md: sha256:f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa
+    .agents/skills/pr-code-structure-review/scripts/mutate.py: sha256:0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38
+    .agents/skills/pr-code-structure-review/scripts/render_code_structure_review.py: sha256:7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5
+    .agents/skills/pr-code-structure-review/scripts/score_hunks.py: sha256:56671405dbf0abe8dd7bde08b5ee51b59d355b6b94951cfca509e628d18910b4
+    .agents/skills/pr-code-structure-review/scripts/split_hunks.py: sha256:30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0
+    .agents/skills/pr-code-structure-review/tests/test_mutate.py: sha256:66e80c276ca33cb6e468f314a1b765a6277d6a60c801eb744798e0a4e69f050e
+    .agents/skills/pr-code-structure-review/tests/test_render_code_structure_review.py: sha256:1ab3a3fa184603a34332317da30cc7bab792c73fef6c43fbac4181c8d07c7951
+    .agents/skills/pr-code-structure-review/tests/test_score_hunks.py: sha256:0e57f48733abaad1da0eb8f57a1dc3d893125c390e13db9416696141f0e101bd
+    .agents/skills/pr-crit/SKILL.md: sha256:d06f0f494aa8a8e08c31ae961324fef81d7d4f705e8948522fa9350fd81f86ca
+    .agents/skills/pr-deferred-followups/SKILL.md: sha256:8d81a6d5de0e748e2b4c6515128853200d6e75e71ff4dd73c15f142a24f6438e
+    .agents/skills/pr-deferred-followups/agents/openai.yaml: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+    .agents/skills/pr-fix/SKILL.md: sha256:0cbc099c82bfc9530dd914572461380e987bd9a396043120fbd41a638f62e92b
+    .agents/skills/pr-fix/scripts/watch_feedback.py: sha256:aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49
+    .agents/skills/pr-lessons-review/SKILL.md: sha256:2306f2e5a9a6998258fa1b1449782a3dee51f709a23b9f591f3649a57d2958fc
+    .agents/skills/pr-library-review/SKILL.md: sha256:487d50772bed03c854a255f5611bd6401132c0ddd84f78b30e5ba4262f3acad6
+    .agents/skills/pr-mobile-review/SKILL.md: sha256:9b94dcd82dc7ca3a32e407a9f6093e24ad777eade58b59e205b606f57d8549b3
+    .agents/skills/pr-reviewer-all-review/SKILL.md: sha256:9455ddccad04d38997f24feb3230f12822b235afd0fdd13cc417a376db4874bf
+    .agents/skills/pr-reviewer-all-review/references/draft-review.md: sha256:d06668b36b284acbac25771c489a34b4d483126cabe4670ff85692c8de084cb6
+    .agents/skills/pr-reviewer-all-review/references/findings.md: sha256:f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6
+    .agents/skills/pr-reviewer-all-review/references/pr-info.md: sha256:0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476
+    .agents/skills/pr-reviewer-all-review/references/stack.md: sha256:64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0
+    .agents/skills/pr-reviewer-all-review/references/stages.md: sha256:05473f188271a7dc8cd7529860325e70b6529c06ff0f9749e1ae7a64a27612cd
+    .agents/skills/pr-reviewer-all-review/scripts/post_draft_review.py: sha256:1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5
+    .agents/skills/pr-reviewer-all-review/scripts/stack_review.py: sha256:a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988
+    .agents/skills/pr-reviewer-all-review/scripts/watch_prs.py: sha256:cb1d5994aba6ec8afba63796f22d8888b12931ac3c9e15424c0e6c777bd0b5e5
+    .agents/skills/pr-reviewer-all-review/tests/test_stack_review.py: sha256:b6ef7c56525dc929b7ccf3dc8ee88d441eb2b545f46418e8c52da923645dec42
+    .agents/skills/pr-spec-review/SKILL.md: sha256:c440bf110de3b43807830c4bbddb3a4c7af607acbb4bf2bbfe39bd148a1527c5
+    .agents/skills/pr-spec-review/references/checklist.md: sha256:a52454681ce648789fa83c22d95b5b3e4f82583b28f0e776b9c29de69dffc678
+    .agents/skills/pr-spec-review/references/spec-review.md: sha256:c3f4bf3eabc2c9ad0c07475223d0ca05fad604e7ab7e87f91eb3d2f0d211f128
+    .agents/skills/pr-uiux-review/SKILL.md: sha256:45d9196446f0fa12790bf39650546db15c99a6efd3bcf036f8674e0dbd88a65f
+    .agents/skills/pr-uiux-review/references/screenshot-based-options.md: sha256:f05f9fd3793185020539ef55544a8ebe484d66a6d3888b094f9ef6066511de5d
+    .agents/skills/search-x/SKILL.md: sha256:34ba4576e9d93f753aa8aea40fb737a8f958c404ede9130d7a5780afb7c1479d
+    .agents/skills/silent-failure-hunter/SKILL.md: sha256:93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8
+    .agents/skills/suggest-rules/SKILL.md: sha256:5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064
+    .agents/skills/suggest-rules/agents/openai.yaml: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+    .agents/skills/ticket-all-review/SKILL.md: sha256:ec4a6f83b2dad78ad1a71e1371346aab321b6be50f4a7ece27de48c882279a9e
+    .agents/skills/ticket-all-review/references/report-html.md: sha256:279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5
+    .agents/skills/ticket-all-review/references/stages.md: sha256:11e8c664ad6417c334edff968c7932d43086eb512b026df79bde687d5e84a18e
+    .agents/skills/ticket-spec-review/SKILL.md: sha256:b8fb55ecb6053ace4f9a7992cab848fa587e8bf3eb7801242fe9bbca99ff6185
+    .agents/skills/ticket-spec-review/references/ticket-intake.md: sha256:ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2
+    .agents/skills/ticket-uiux-review/SKILL.md: sha256:80ef61900da2ee75e14965a25ee5845290c165de5abb73630cd38b59fde157bc
+    .agents/skills/tmux/SKILL.md: sha256:08f06054611e514190861315833ede9f7ab2d355102954763432064bef875e59
+  content_hash: sha256:516bd15ddebac2d99940b2b024c62e491a81bd6c93eb9455efb25261fc597381
+  target_subset:
+  - codex
+  - cursor
 - repo_url: soudai/postgresql-use-improve-agents-skill
   name: postgresql-skills
   host: github.com
@@ -5066,6 +5531,51 @@ deployments:
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
 - kind: project-relative
   target: claude
+  value: .claude/skills/android-debug
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/android-debug/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:6bf5f10b9fb9f86ef2083858ecf8f2b724990a8483f8b6ac85037d86f13d74c1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/android-debug/scripts/cdp-watch.mjs
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372
+- kind: project-relative
+  target: claude
+  value: .claude/skills/chrome-capture
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/chrome-capture/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:c9d36a8fccc64e3575f899d5a02414ba4363490e9a8b55bbc198f1fb115498d9
+- kind: project-relative
+  target: claude
   value: .claude/skills/crit
   runtime: null
   scope: project
@@ -5118,6 +5628,24 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/delegate
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/delegate/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:155e81ff16a24d7f3c8941df71571243e5b8112fbddbae7b02691bb2d7f52a8c
 - kind: project-relative
   target: claude
   value: .claude/skills/design-artifact
@@ -7233,6 +7761,33 @@ deployments:
   - plannotator/effective-html/skills/html
   active_owner: plannotator/effective-html/skills/html
   content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/html-bizdev
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/html-bizdev/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/html-bizdev/assets/report.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df
 - kind: project-relative
   target: claude
   value: .claude/skills/html-diagram
@@ -10403,6 +10958,195 @@ deployments:
   content_hash: sha256:84c67104874856ebe0faa063345d4c3f042fd4ba17e8b76b15f18680ce2d1767
 - kind: project-relative
   target: claude
+  value: .claude/skills/lessons-harvest
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:31676833abdf6d422ce3bf693cfa79a45a72e0e5b096504520c2682e6b707d3d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/references/consolidate.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:936fe6a39d2e21bba295c833d7fdb7f2863de243db4372fc489963fac4457508
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/references/observe.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/apply_plan.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:96fe35b9590f3d3a1708753635c5472c9e40653f4d22ac457eacfadf34f244c7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/collect.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:ccc0f8637dfa5c3622db8060f42b7386262a62d88d8f72586adb9c4fa0abc753
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/escalation.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:50f2e062eddb1ab37f04ed3f74a7ba70201c5a97ea6ff4c19f70963db0483d64
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/lessonlib.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:d3970d2747863959627f9d8b3cf0ec47a92e61e78de9bd0711f55f549f65de21
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/lessons_query.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/migrate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:c6e8d00b139324b52e9ed081e4e5350c7b5cb705b9b67ab10c65e6f8bc16bf8c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/scripts/write_observations.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/tests/test_escalation.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:d0e1f58dc9e693a822a937377f2910c010d377000fca9ac6cf68a54f002bf790
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-harvest/tests/test_proposals.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:7cd1886d9994b5fc1623c088691c77667f8939aee4a9f3d0f3c940ad49d0ddf2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-record
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-record/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28
+- kind: project-relative
+  target: claude
+  value: .claude/skills/lessons-review/references/judge.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/memo
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/memo/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05
+- kind: project-relative
+  target: claude
   value: .claude/skills/modern-web-guidance
   runtime: null
   scope: project
@@ -12347,6 +13091,24 @@ deployments:
   content_hash: sha256:ed20a7cb5bb400b186e234ec0f4ffa0d923ded078447777ff42499cce902afa9
 - kind: project-relative
   target: claude
+  value: .claude/skills/planning
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/planning/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88
+- kind: project-relative
+  target: claude
   value: .claude/skills/plannotator-annotate
   runtime: null
   scope: project
@@ -13346,6 +14108,654 @@ deployments:
   content_hash: sha256:ac97e01f00bde4e922b41f9619d9857ee46f5622b7c209bfdec130402b59ce2c
 - kind: project-relative
   target: claude
+  value: .claude/skills/pr-author-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-author-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:cda95653f30e8aba42906c2a9ab5b175fe3b40b0e038d809804070cb1ad3f057
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-author-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:9163c1af2d64c9eb82d939d1816c050b079f380a5d4b91d01f1b0b4fe9068bc1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-author-all-review/work3.md.example
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:d200b70d477aaa1414c3780a44e194a6e81340cfc15785bb526326f6f05bc875
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review/config.example.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review/references/lesson-format.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review/references/report-format.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:17296a9503e7c155ce95cbe3c96b0498ed9f091cfda2470bc9a0588312f53e53
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-behavior-review/scripts/list_lessons.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:1ab3007f01d649eb2aed43fb163b930649d3f5483e2884eb59c9cb70223b671e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/assets/page.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/collect-ticket.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:fb6eaf3af52c3615bf2440ff6ded3e528ffe4c24e99bf92ab19ab7d8b6d06043
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/collect.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:8e5b65f13d02b23db3db01f688d883a5f8a1f400463a970bbe2dc6856d840be5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/screenshots.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:b46ef11f8377ee6ca22cb43c1b9270586bd83dbf3f433489c5bbef06363d6c3d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/ticket.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/watch.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:80600311f45a8858c8dc533b00bde06b546470cb62cb2bff9d5bb1e9482d5c48
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/references/write.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:343943dc4d85a057e6a6565aea4f156b7a30f15663e67ad34596ae8d281d3ef8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/scripts/get_stack.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/scripts/render_brief.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:cd33ea00dc605386047e3a96e33c968991e39022e6c61d289a862aa3a713a8b8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/scripts/render_pictures.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/scripts/watch_prs.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/tests/test_code_structure_review_section.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a8e46130b514ab6a7cc35e99962d8854f8a20b565617c2032e6b26a243ac3769
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/tests/test_data_model.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:022ce1a7dab14f19ed643d70fe43976313769f07b27c4fb7036b40b4906f8121
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-brief/tests/test_link_urls.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:bd42231549177d1eea3635bc67ce8838cce56978fbeea1d458bce39f53292cb7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:31b373a6a018916af1377fe3e0e4368c4e4526f2945a40031f921fda3f766a24
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/assets/cards.css
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/assets/cards.js
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/assets/page.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/references/collect.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/references/explain.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:98c671429772de384e06f8924869f8dc9d6a08121ee09245e2807c7ba7c54216
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/references/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/scripts/mutate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/scripts/render_code_structure_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/scripts/score_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:56671405dbf0abe8dd7bde08b5ee51b59d355b6b94951cfca509e628d18910b4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/scripts/split_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/tests/test_mutate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:66e80c276ca33cb6e468f314a1b765a6277d6a60c801eb744798e0a4e69f050e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/tests/test_render_code_structure_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:1ab3a3fa184603a34332317da30cc7bab792c73fef6c43fbac4181c8d07c7951
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-code-structure-review/tests/test_score_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:0e57f48733abaad1da0eb8f57a1dc3d893125c390e13db9416696141f0e101bd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-crit
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-crit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:620eec6c753d9bb5717b3923305e4d87cb38041dcd48f1f6857acb78ac459796
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-deferred-followups
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-deferred-followups/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:69fd7860214b8b767331d5ae76d680a372fd71ad2cc40cc32b268bd35fdde8f5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-fix
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-fix/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:27e152162944033fd62f84f14ded181a3d71f07155a07c38acfe451c0a023833
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-fix/scripts/watch_feedback.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-lessons-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-lessons-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:c9bdc9b34b62109d62c5d7b3e25720c0dc579e2f3876b593c7e39c7188999fe8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-library-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-library-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:464fdf71805badccd9d8e818c068b13b22f5f53f351f2af66a7f00e1e597a384
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-mobile-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-mobile-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:3135d882b55561546b6cc12278fde2e55eafa66f893165447f9a7efa41c9e592
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:96599208f75fbc50de3d3eefba196320744545f22e27bf7e70838a24a608d472
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/references/draft-review.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:d06668b36b284acbac25771c489a34b4d483126cabe4670ff85692c8de084cb6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/references/findings.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/references/pr-info.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/references/stack.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:ba0ea05ab46d143cbcdaa7a472c5e35fd945d2bf3e5d56f7d3a5a7f9b09ae4ee
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/scripts/post_draft_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/scripts/stack_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/scripts/watch_prs.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:cb1d5994aba6ec8afba63796f22d8888b12931ac3c9e15424c0e6c777bd0b5e5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-reviewer-all-review/tests/test_stack_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:b6ef7c56525dc929b7ccf3dc8ee88d441eb2b545f46418e8c52da923645dec42
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-spec-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-spec-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:0df9f2660d807fc9509bd2b315b7c1802e9ec90a5ff422b04189fdf1f3dd4dda
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-spec-review/references/checklist.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a52454681ce648789fa83c22d95b5b3e4f82583b28f0e776b9c29de69dffc678
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-spec-review/references/spec-review.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:8f317be5d1335782dd846652770f58b506b3314de1f6a68e606562e2784b4ab5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-uiux-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-uiux-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a143c14259d9d475e7d8b35020ea1c90ae3b36c12ec8af6eb301953d75dd651a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/pr-uiux-review/references/screenshot-based-options.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:f05f9fd3793185020539ef55544a8ebe484d66a6d3888b094f9ef6066511de5d
+- kind: project-relative
+  target: claude
   value: .claude/skills/prompt-master
   runtime: null
   scope: project
@@ -14192,6 +15602,60 @@ deployments:
   content_hash: sha256:80e5eaad477087aba15fcbad7eb972adefb21c04f53e94892ce2cc7b6770015a
 - kind: project-relative
   target: claude
+  value: .claude/skills/search-x
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/search-x/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:bcb9efecce2129f42ea0decdf79371f1e828258cd48cfac12f7a0bc9d93cd111
+- kind: project-relative
+  target: claude
+  value: .claude/skills/silent-failure-hunter
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/silent-failure-hunter/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-rules
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/suggest-rules/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064
+- kind: project-relative
+  target: claude
   value: .claude/skills/supabase-postgres-best-practices
   runtime: null
   scope: project
@@ -14552,6 +16016,105 @@ deployments:
   content_hash: sha256:1ba1350404b762fe869cdcdf8658b0f0d1dd29d1a90a53d734b6bce77c2e1f47
 - kind: project-relative
   target: claude
+  value: .claude/skills/ticket-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:a34b8d1e51d73c507b87a2d66fa20e0e9255314c757c013ed5ad16f53ebd9965
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-all-review/references/report-html.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:00ba712807b6395d810a093b5a79378ee61715392c2c1436fe4c61065dbdfd4d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-spec-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-spec-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:cdf9bc273dbdbab16c849f05b63e13528b9943a7694ed4ab0d4bc56b71d16b7d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-spec-review/references/ticket-intake.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-uiux-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ticket-uiux-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:bb45b151f98c69d02810acde60c704a0c87ccfe8adcb65bc6b3c54d2a6a1543c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/tmux
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/tmux/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/claude
+  active_owner: ryo246912/skills/plugins/claude
+  content_hash: sha256:d6633ca18c168e4e0e386f707728c89740ffdb421499998cc4a0c0f066e16d1d
+- kind: project-relative
+  target: claude
   value: .claude/skills/understand
   runtime: null
   scope: project
@@ -14795,6 +16358,51 @@ deployments:
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
 - kind: project-relative
   target: codex
+  value: .agents/skills/android-debug
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/android-debug/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:bd6ccb72597c3e36ef91c1f755540b16973f035ffb6a59a76c2b79b646158161
+- kind: project-relative
+  target: codex
+  value: .agents/skills/android-debug/scripts/cdp-watch.mjs
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372
+- kind: project-relative
+  target: codex
+  value: .agents/skills/chrome-capture
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/chrome-capture/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:1c5b2ffc4fa8b9e5ced0544fddf5ce503afb568727e32996efd95d8877234998
+- kind: project-relative
+  target: codex
   value: .agents/skills/crit
   runtime: null
   scope: project
@@ -14847,6 +16455,24 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/delegate
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/delegate/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:21b0eb699e04eea5f5f5b5ded18903ce8af7e76b4bf0c8ce5b6c073a2556701c
 - kind: project-relative
   target: codex
   value: .agents/skills/design-artifact
@@ -16962,6 +18588,33 @@ deployments:
   - plannotator/effective-html/skills/html
   active_owner: plannotator/effective-html/skills/html
   content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/html-bizdev
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/html-bizdev/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb
+- kind: project-relative
+  target: codex
+  value: .agents/skills/html-bizdev/assets/report.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df
 - kind: project-relative
   target: codex
   value: .agents/skills/html-diagram
@@ -20132,6 +21785,213 @@ deployments:
   content_hash: sha256:84c67104874856ebe0faa063345d4c3f042fd4ba17e8b76b15f18680ce2d1767
 - kind: project-relative
   target: codex
+  value: .agents/skills/lessons-harvest
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:56ca1c97d2df4f642e81b72a0b87225a2be50ffe67701b8bdfa165decfb08644
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/references/consolidate.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:936fe6a39d2e21bba295c833d7fdb7f2863de243db4372fc489963fac4457508
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/references/observe.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/apply_plan.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:96fe35b9590f3d3a1708753635c5472c9e40653f4d22ac457eacfadf34f244c7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/collect.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:ccc0f8637dfa5c3622db8060f42b7386262a62d88d8f72586adb9c4fa0abc753
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/escalation.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:50f2e062eddb1ab37f04ed3f74a7ba70201c5a97ea6ff4c19f70963db0483d64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/lessonlib.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:d3970d2747863959627f9d8b3cf0ec47a92e61e78de9bd0711f55f549f65de21
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/lessons_query.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/migrate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:c6e8d00b139324b52e9ed081e4e5350c7b5cb705b9b67ab10c65e6f8bc16bf8c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/scripts/write_observations.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/tests/test_escalation.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:d0e1f58dc9e693a822a937377f2910c010d377000fca9ac6cf68a54f002bf790
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-harvest/tests/test_proposals.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:7cd1886d9994b5fc1623c088691c77667f8939aee4a9f3d0f3c940ad49d0ddf2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-record
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-record/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-review/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+- kind: project-relative
+  target: codex
+  value: .agents/skills/lessons-review/references/judge.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/memo
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/memo/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05
+- kind: project-relative
+  target: codex
   value: .agents/skills/modern-web-guidance
   runtime: null
   scope: project
@@ -22076,6 +23936,24 @@ deployments:
   content_hash: sha256:ed20a7cb5bb400b186e234ec0f4ffa0d923ded078447777ff42499cce902afa9
 - kind: project-relative
   target: codex
+  value: .agents/skills/planning
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/planning/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88
+- kind: project-relative
+  target: codex
   value: .agents/skills/plannotator-annotate
   runtime: null
   scope: project
@@ -23075,6 +24953,663 @@ deployments:
   content_hash: sha256:ac97e01f00bde4e922b41f9619d9857ee46f5622b7c209bfdec130402b59ce2c
 - kind: project-relative
   target: codex
+  value: .agents/skills/pr-author-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-author-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:c2a2e304a8c9ade84285d1447ef26a861ce3dfb8f534ac489a141e78507a0e06
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-author-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:e7c0ef85cc0539d69ac10c8b547f1722f39c3e71be58aa58f2830be4ce0f2ba6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-author-all-review/work3.md.example
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:4b3933a2d619fd8912c749a6c18fedc8cace88cce1b7c5d858ff4eb4fe75e42b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review/config.example.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review/references/lesson-format.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review/references/report-format.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:17296a9503e7c155ce95cbe3c96b0498ed9f091cfda2470bc9a0588312f53e53
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-behavior-review/scripts/list_lessons.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:be545af603c8866515d349b8413efc1c52a3c21873042f7c0a0b87471e850937
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/assets/page.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/collect-ticket.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:fb6eaf3af52c3615bf2440ff6ded3e528ffe4c24e99bf92ab19ab7d8b6d06043
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/collect.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:8e5b65f13d02b23db3db01f688d883a5f8a1f400463a970bbe2dc6856d840be5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/screenshots.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:b46ef11f8377ee6ca22cb43c1b9270586bd83dbf3f433489c5bbef06363d6c3d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/ticket.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/watch.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:80600311f45a8858c8dc533b00bde06b546470cb62cb2bff9d5bb1e9482d5c48
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/references/write.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:343943dc4d85a057e6a6565aea4f156b7a30f15663e67ad34596ae8d281d3ef8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/scripts/get_stack.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/scripts/render_brief.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:cd33ea00dc605386047e3a96e33c968991e39022e6c61d289a862aa3a713a8b8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/scripts/render_pictures.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/scripts/watch_prs.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/tests/test_code_structure_review_section.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a8e46130b514ab6a7cc35e99962d8854f8a20b565617c2032e6b26a243ac3769
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/tests/test_data_model.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:022ce1a7dab14f19ed643d70fe43976313769f07b27c4fb7036b40b4906f8121
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-brief/tests/test_link_urls.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:bd42231549177d1eea3635bc67ce8838cce56978fbeea1d458bce39f53292cb7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:1e7f3caa31c2ee1caad02dcabd2d7d5ae8463fbb099fe00e1da1633195a2aff4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/assets/cards.css
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/assets/cards.js
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/assets/page.html
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/references/collect.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/references/explain.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:98c671429772de384e06f8924869f8dc9d6a08121ee09245e2807c7ba7c54216
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/references/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/scripts/mutate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/scripts/render_code_structure_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/scripts/score_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:56671405dbf0abe8dd7bde08b5ee51b59d355b6b94951cfca509e628d18910b4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/scripts/split_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/tests/test_mutate.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:66e80c276ca33cb6e468f314a1b765a6277d6a60c801eb744798e0a4e69f050e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/tests/test_render_code_structure_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:1ab3a3fa184603a34332317da30cc7bab792c73fef6c43fbac4181c8d07c7951
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-code-structure-review/tests/test_score_hunks.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:0e57f48733abaad1da0eb8f57a1dc3d893125c390e13db9416696141f0e101bd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-crit
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-crit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:d06f0f494aa8a8e08c31ae961324fef81d7d4f705e8948522fa9350fd81f86ca
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-deferred-followups
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-deferred-followups/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:8d81a6d5de0e748e2b4c6515128853200d6e75e71ff4dd73c15f142a24f6438e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-deferred-followups/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-fix
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-fix/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:0cbc099c82bfc9530dd914572461380e987bd9a396043120fbd41a638f62e92b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-fix/scripts/watch_feedback.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-lessons-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-lessons-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:2306f2e5a9a6998258fa1b1449782a3dee51f709a23b9f591f3649a57d2958fc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-library-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-library-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:487d50772bed03c854a255f5611bd6401132c0ddd84f78b30e5ba4262f3acad6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-mobile-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-mobile-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:9b94dcd82dc7ca3a32e407a9f6093e24ad777eade58b59e205b606f57d8549b3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:9455ddccad04d38997f24feb3230f12822b235afd0fdd13cc417a376db4874bf
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/references/draft-review.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:d06668b36b284acbac25771c489a34b4d483126cabe4670ff85692c8de084cb6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/references/findings.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/references/pr-info.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/references/stack.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:05473f188271a7dc8cd7529860325e70b6529c06ff0f9749e1ae7a64a27612cd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/scripts/post_draft_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/scripts/stack_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/scripts/watch_prs.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:cb1d5994aba6ec8afba63796f22d8888b12931ac3c9e15424c0e6c777bd0b5e5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-reviewer-all-review/tests/test_stack_review.py
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:b6ef7c56525dc929b7ccf3dc8ee88d441eb2b545f46418e8c52da923645dec42
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-spec-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-spec-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:c440bf110de3b43807830c4bbddb3a4c7af607acbb4bf2bbfe39bd148a1527c5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-spec-review/references/checklist.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a52454681ce648789fa83c22d95b5b3e4f82583b28f0e776b9c29de69dffc678
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-spec-review/references/spec-review.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:c3f4bf3eabc2c9ad0c07475223d0ca05fad604e7ab7e87f91eb3d2f0d211f128
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-uiux-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-uiux-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:45d9196446f0fa12790bf39650546db15c99a6efd3bcf036f8674e0dbd88a65f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/pr-uiux-review/references/screenshot-based-options.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:f05f9fd3793185020539ef55544a8ebe484d66a6d3888b094f9ef6066511de5d
+- kind: project-relative
+  target: codex
   value: .agents/skills/prompt-master
   runtime: null
   scope: project
@@ -23921,6 +26456,69 @@ deployments:
   content_hash: sha256:80e5eaad477087aba15fcbad7eb972adefb21c04f53e94892ce2cc7b6770015a
 - kind: project-relative
   target: codex
+  value: .agents/skills/search-x
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/search-x/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:34ba4576e9d93f753aa8aea40fb737a8f958c404ede9130d7a5780afb7c1479d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/silent-failure-hunter
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/silent-failure-hunter/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/suggest-rules
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/suggest-rules/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064
+- kind: project-relative
+  target: codex
+  value: .agents/skills/suggest-rules/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+- kind: project-relative
+  target: codex
   value: .agents/skills/supabase-postgres-best-practices
   runtime: null
   scope: project
@@ -24279,6 +26877,105 @@ deployments:
   - zenbu-labs/terminal-browser/skill
   active_owner: zenbu-labs/terminal-browser/skill
   content_hash: sha256:1ba1350404b762fe869cdcdf8658b0f0d1dd29d1a90a53d734b6bce77c2e1f47
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-all-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-all-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:ec4a6f83b2dad78ad1a71e1371346aab321b6be50f4a7ece27de48c882279a9e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-all-review/references/report-html.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-all-review/references/stages.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:11e8c664ad6417c334edff968c7932d43086eb512b026df79bde687d5e84a18e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-spec-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-spec-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:b8fb55ecb6053ace4f9a7992cab848fa587e8bf3eb7801242fe9bbca99ff6185
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-spec-review/references/ticket-intake.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-uiux-review
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ticket-uiux-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:80ef61900da2ee75e14965a25ee5845290c165de5abb73630cd38b59fde157bc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/tmux
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/tmux/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ryo246912/skills/plugins/codex
+  active_owner: ryo246912/skills/plugins/codex
+  content_hash: sha256:08f06054611e514190861315833ede9f7ab2d355102954763432064bef875e59
 - kind: project-relative
   target: codex
   value: .agents/skills/web-design-guidelines
