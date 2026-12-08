@@ -326,8 +326,8 @@ npm run dev -- --host 0.0.0.0
 dev serverが表示したloopback URLを別のterminalまたはagent sessionからPlannotatorへ渡します。
 `--app`はlive annotationを必須にし、pageを開けない場合はstatic contentへ自動fallbackせずerrorを返します。
 
-- Claude Code は `/plannotator-custom-app-annotate http://localhost:8081`
-- Codex は `$plannotator-custom-app-annotate http://localhost:8081`
+- Claude Code は `/plannotator-custom-app-annotate http://localhost:8081 8081 3000 54321`
+- Codex は `$plannotator-custom-app-annotate http://localhost:8081 8081 3000 54321`
 
 CLIで直接起動する場合は次のとおりです。Viteの例ではportを`5173`に変えます。
 
@@ -346,7 +346,7 @@ tabを自動で閉じたくない場合は、Plannotator右上の**Settings**を
 **Auto-close Tab**を**Off**にします。この選択はbrowserに保存されるため、以後のreviewにも適用されます。
 ただし、**Send Annotations**は現在のCLI sessionを完了させる操作です。tabを残しても完了画面になり、
 同じannotation UIやlive appを引き続き操作することはできません。agentがfeedbackを反映した後に
-Claude Code では `/plannotator-custom-app-annotate <URL>`、Codex では `$plannotator-custom-app-annotate <URL>` を再実行して確認してください。
+Claude Code では `/plannotator-custom-app-annotate <URL> <port> [port ...]`、Codex では `$plannotator-custom-app-annotate <URL> <port> [port ...]` を再実行して確認してください。
 critのように1つの画面をfeedback送信後も継続利用する動作は、Plannotatorの現行session modelでは利用できません。
 
 live modeで開けないpageをcontentとしてreviewする場合は、snapshot取得を明示します。

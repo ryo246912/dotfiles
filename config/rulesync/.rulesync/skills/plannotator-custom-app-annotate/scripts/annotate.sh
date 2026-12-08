@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Rulesync で各プロジェクトに配る launcher のため、dotfiles 固有の mise task に依存させない。
 set -euo pipefail
 
 if (( $# < 2 )); then
