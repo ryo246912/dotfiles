@@ -1,6 +1,7 @@
-"""agent-lessons の教訓を絞り込んで、必要な項目だけを JSON で出す。
+r"""agent-lessons の教訓を絞り込んで、必要な項目だけを JSON で出す。
 
-    git diff --name-only -z "$base"...HEAD | python3 lessons_query.py --source received,team --paths0
+    set -o pipefail
+    lessons_json=$(git diff --name-only -z "$base"...HEAD | python3 lessons_query.py --source received,team --paths0) && printf '%s\n' "$lessons_json"
     python3 lessons_query.py --source given,team --full
     python3 lessons_query.py --index                      # 全教訓の一覧（集計の段階で使う）
 

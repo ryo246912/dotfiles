@@ -55,13 +55,15 @@ git diff "$base" "$head_sha" --
 
 ```bash
 set -o pipefail
-{
+lessons_json=$({
   git diff --name-only -z "$base" "$head_sha" -- &&
     git diff --name-only -z --cached HEAD -- &&
     git diff --name-only -z -- &&
     git ls-files -z --others --exclude-standard --full-name -- :/
-} | python3 <この skill のディレクトリ>/../lessons-harvest/scripts/lessons_query.py --source received,team --summary --paths0
+} | python3 <この skill のディレクトリ>/../lessons-harvest/scripts/lessons_query.py --source received,team --summary --paths0) && printf '%s\n' "$lessons_json"
 ```
+
+パイプライン全体が成功した場合だけ JSON を表示する。失敗時に変数へ入った JSON は利用せず、Git のエラーを解消してから再実行する。
 
 - 差分に関係する教訓と、適用可否が不明な教訓を候補にする。ファイル名や技術名の一致だけで判断しない
 - 候補は出力の `path` を `~/.local/share/agent-lessons/` からの相対パスとして本文を読み、Rule・Patterns・Check で適用条件・例外・確認方法を確かめる
