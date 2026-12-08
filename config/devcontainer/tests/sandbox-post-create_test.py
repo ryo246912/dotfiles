@@ -2,6 +2,7 @@
 # 一時 HOME と sbx の代役を使う回帰検証は Python で記述し、mise task から呼び出す。
 import os
 import shlex
+import shutil
 import subprocess
 import tempfile
 import time
@@ -100,6 +101,10 @@ run_post_create
         self.assertFalse((ROOT / "injected").exists())
 
     def test_real_init_indexes_lessons_via_shared_and_stdin_delivery(self):
+        # Linux sandbox の実コマンドが必要なケースだけを macOS 等でスキップする。
+        missing = [name for name in ("flock", "timeout", "jq") if shutil.which(name) is None]
+        if missing:
+            self.skipTest("Basic Memory integration requires: " + ", ".join(missing))
         for shared in (True, False):
             with self.subTest(shared=shared):
                 host = self.home / f"dotfiles-{shared}"
