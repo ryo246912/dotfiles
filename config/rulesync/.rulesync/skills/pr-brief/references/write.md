@@ -3,12 +3,12 @@
 pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`（以下 `<work>`）の材料から、資料の中身を
 **JSON で**書く。HTML・図の座標・差分の表はスクリプトが作るので、HTML や SVG は書かない。
 
-入力: `<work>` の `target.json`・`pr-<N>.json`・`hunks.json`・`hunks-index.txt`・`groups.json`（下書き）・`notes.md`・
+入力: `<work>` の `target.json`・`pr-<N>.json`・`hunks.json`・`hunks-index.txt`・`notes.md`・
 `shas.json`、あれば `ticket.json`。`hunks.json` は検査と HTML の生成に使うので、消したり書き換えたりしない。`brief.json` の `base_sha`・`head_sha` は
 省けば `shas.json` の値が使われる。コードは
 `notes.md` が挙げた場所から読み、必要な分だけ広げる（`diff.patch` は全部読まず、要る hunk だけ見る）。
 
-出力: `<work>/brief.json`（書式は `<skill>/scripts/render_brief.py` の冒頭）と、仕上げた `<work>/groups.json`。
+出力: `<work>/brief.json`（書式は `<skill>/scripts/render_brief.py` の冒頭）。
 
 段階2ではコードからの説明と確認計画を作り、実行済みとは書かない。通常のPR・stackは段階3でbehaviorを実行し、実結果を取り込む。良し悪しの指摘はしない（気づいた懸念は「重点的に見る箇所」に事実として書く）。
 
@@ -43,8 +43,8 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
     状態を対象とする。画面がある場合は表示部分から API・取得処理をたどり、画面のない API・ジョブ・migration は入口とモデル・スキーマから、読み書きする元テーブル・中間テーブル・外部キーを調べる。
     DB の変更がない PR でも、関係する表示部分に DB 由来のデータがあれば ER 図を必ず載せる。
     Mermaid の `erDiagram` ソース（HTML・SVG・コードフェンスは含めない）を `data_model.tables` に、画面の表示項目との対応は `mapping` に入れる。
-  - **書く前に必ず追跡する**: (1) 変更ファイルの mutation・fetch・生成クライアントなど API 呼び出しを列挙し、段階 1 の `api_calls.json` と照合する。(2) 各呼び出しを where-api のルーター → usecase → CRUD → モデル・スキーマまで辿る。(3) 結果を `data_model.trace` に残す。
-    `trace` は `[{"entry": "web/foo.ts:20 の mutation", "steps": ["where-api/router.py:10", "usecase.py:30", "crud.py:40", "models.py:50"], "result": "addresses を読み書きする"}]` の配列。
+  - **書く前に必ず追跡する**: (1) 変更ファイルの mutation・fetch・生成クライアントなど API 呼び出しを列挙し、段階 1 の `api_calls.json` と照合する。(2) 各呼び出しを example-api のルーター → usecase → CRUD → モデル・スキーマまで辿る。(3) 結果を `data_model.trace` に残す。
+    `trace` は `[{"entry": "web/foo.ts:20 の mutation", "steps": ["example-api/router.py:10", "usecase.py:30", "crud.py:40", "models.py:50"], "result": "addresses を読み書きする"}]` の配列。
     画面なしでは API・ジョブ・migration の入口から同様に追跡する。追加された入口が base に無ければ、head から既存処理へ辿り、base のモデル・スキーマと照合する。
   - フロントから API を呼ぶ処理が 1 つでもあればバックエンドの DB に到達するとみなし、ER 図を必須とする。
     **「テーブル・API を変更していない」は ER 図を省く理由にならない**。既存の呼び出しや diff 外の関連処理も対象にする。
@@ -84,7 +84,7 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
   3 者以上が絡み呼ぶ順番が結果を左右する、非同期・リトライ・コールバック・状態遷移がある、などが目安。画面 → API → DB の
   素直な一往復なら書かない。書くときも難しい部分だけに絞り、変わった箇所を `Note` で示す
 - `interfaces`: migration、API の入出力、設定値、feature flag、権限の差分。無ければ空の配列（「なし」と出る）
-- `focus`: `path` と head 側の `lines`（`10` または `10-20`）で重点箇所を指定する。該当範囲に重なる hunk は変更グループと同じ差分表で表示される。`side` は通常 `head`。削除箇所は `side: "base"` と base 側の行を指定できる。省略時も削除ファイルは自動で base 側にリンクする。`lines` を省くとファイル全体を対象にする。
+- `focus`: `path` と head 側の `lines`（`10` または `10-20`）で重点箇所を指定する。該当範囲に重なる hunk は差分表で表示される。`side` は通常 `head`。削除箇所は `side: "base"` と base 側の行を指定できる。省略時も削除ファイルは自動で base 側にリンクする。`lines` を省くとファイル全体を対象にする。
   互換性、データ移行、境界条件、権限、PR 本文に書かれていない副作用など、レビュアーが時間をかけるべき場所と理由
 - `unknowns`: 調べきれなかったこと、置いた仮定
 
@@ -108,23 +108,7 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 - 絵にも 1 と同じく根拠が要る。描いた箱や矢印の根拠のファイルと行を `caption` に書く（例: 「根拠: `app/x.ts:10-20`」）。
   推測で描いた部分があれば、それも `caption` に「推測」と書く
 
-## 4. 変更グループを仕上げる
-
-下書きの `groups.json` の各グループに、次を足す。`title` や並び順は直してよいが、**hunk の振り分けは崩さない**
-（直すなら、すべての hunk がちょうど 1 グループに入ったままにする）。
-
-- `summary`: 一覧に出す 1 文
-- `intent`: **なぜ**この変更をするのか
-- `risk`: 壊れたときの影響範囲と、変更の難しさで決める
-  - `high`（要注意）: 多くの画面・機能が通る共通処理、認証・権限、データ移行、互換性が切れる変更
-  - `medium`（注意）: 振る舞いが変わるが影響が局所的、置き換えが機械的だが量が多い
-  - `low`（低リスク）: ドキュメント、テストだけ、振る舞いの変わらない整理
-- `impact`（任意）: 影響範囲
-- `checkpoints`（任意）: そのグループでレビュアーが確かめること（「legacy-path でも URL が変わらないか」など）。
-  評価ではなく確認の観点として書く
-- `hunk_notes`（任意）: hunk 単体では意図が読めないところにだけ付ける
-
-## 5. 動作確認方法（`manual_test`）
+## 4. 動作確認方法（`manual_test`）
 
 通常のPR・stackは、次の段階でpr-behavior-reviewによるデータ準備と実画面確認を行う。
 ここでは変更内容と期待動作を根拠付きで整理し、未実行の確認計画を作る。画面がない変更はその旨を記し、実行可能な確認手段を示す。
@@ -138,9 +122,10 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 - `caution`: 削除など元に戻せない操作では必須。専用のテストデータを使うこと、変更・削除する対象、影響と復元可否を明記する。計画に書いたことだけを実行許可とみなさず、behaviorの許可範囲を守る。
 - `status`: 各ステップは段階2では`NOT RUN`。`PASS / FAIL / BLOCKED / NOT RUN`は段階3の観測に従って更新する。
 - `actual`: 実際に観測できた事実だけを書く。「未確認」「ただし条件が不明」等の留保を混在させない。段階2で成功例を捏造しない。
-- `pending`: 未確認事項と続行条件の文字列配列。契約・権限・SHA・flagの確認不足や、その確認方法はここへ分ける。期待結果に必要な条件が残るならPASSにしない。`image_note`は未実行・撮影不可の理由。
+- `pending`: 未確認事項と続行条件の文字列配列。契約・権限・flagの確認不足や、その確認方法はここへ分ける。環境とbriefのSHAの差はここではなく`execution.note`に書く。期待結果に必要な条件が残るならPASSにしない。`image_note`は未実行・撮影不可の理由。
 - `lesson_capture`: 段階3の終了前確認。`status`は`SAVED / NO_CHANGE / FAILED / NOT_RUN`、`files`は今回のbehavior設定config.mdの実体ディレクトリを基準にした相対POSIXパスの配列（例: `lessons/owner/repo/preview-login.md`）。一覧の`path`と同じ形式で、workやbrief.jsonからの相対パスではない。保存を確認したファイルだけを記録する。`note`は保存・追記不要・保存失敗等の理由。設定パスや秘密値は転記しない。
-- `execution`: 段階3で記録する全体の状況。`status`・`head_sha`・`url`・`account`（別名・ロール）・`run_at`・`note`。途中更新があれば元のSHAでの結果であることを記す。
+- `head_sha`・`sha_note`: 実行した`preparation`・`steps`の各要素に、操作時点の環境のSHA（不明なら「不明」）と確認方法・不明の理由を記録する。デプロイ変更前の準備データ・観測の由来を上書きしない。旧形式で省略されている場合のみ`execution`の記録を使う。
+- `execution`: 段階3で記録する全体の状況。`status`・`head_sha`（確認した環境のSHA）・`url`・`account`（別名・ロール）・`run_at`・`note`。`head_sha`がbriefのSHAと異なる場合は、SHAの差と確認方法を`note`に書く。SHAの差だけでは判定を変えない。
 - `cleanup`: 残したデータと削除・復元方法の文字列配列。
 
 `background.pages`がある変更の確認ステップは、画面の表示名を使ったUI操作と、画面で見える期待結果で書く。データ準備にDB/APIを使う場合も、動作確認自体はUIで行う。画面のないAPI・ジョブのみの変更は、API呼び出し・ジョブ実行・DB確認等の実際に可能な手段を`actions`、レスポンス・出力・値を`expected`に書き、画面の`url`は省く。
@@ -149,14 +134,11 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 旧形式の`seed`は既存レポートの互換性のため表示できるが、新規レポートでは`preparation`を使い、未実行のSQLを投入済みとして扱わない。
 各ステップに画像を貼るため、必要な撮影タイミングを段階3へ引き継ぐ。画像の取り込みと実結果の記録は`references/screenshots.md`に従う。
 
-## 6. HTML を作り、確かめる
+## 5. HTML を作り、確かめる
 
 `page` に書いた id が `background.pages` に無いと、`render_brief.py` がエラーにする。
 
-チケットモードでは 1 行目（`render_groups.py`）を飛ばす。
-
 ```bash
-python3 <skill>/scripts/render_groups.py --hunks <work>/hunks.json --groups <work>/groups.json --check full
 python3 <skill>/scripts/render_brief.py --workdir <work> --out <出力先の HTML>
 ```
 
@@ -164,7 +146,7 @@ python3 <skill>/scripts/render_brief.py --workdir <work> --out <出力先の HTM
 ファイル名に使えない文字（`/`・`\`・`:`・`*`・`?`・`"`・`'`・`` ` ``・`$`・`<`・`>`・`|`・制御文字）は `-` に置き換え、
 前後の空白と末尾の `.` を除く。ファイル名全体（接頭辞・区切り・拡張子を含む）が UTF-8 で 255 バイト以内になるよう、タイトルの末尾を文字単位で切り詰める。空になった場合は `変更内容` とする。
 例: `./.pr-reviewer-artifacts/pr-123/brief/pr-123_土地一覧の検索条件を追加.html`。日本語と途中の空白は残し、コマンドでは出力パスを単一引用符で囲む。
-エラーが出たら `brief.json`・`groups.json` を直して再実行する。
+エラーが出たら `brief.json` を直して再実行する。
 
 ## チケットモードのとき
 
@@ -181,7 +163,7 @@ PR ではなくチケットを渡されたとき。資料には **TL;DR・スタ
   `changes.before_after` を書く。PR ごとの 1 文のまとめは、stack の PR なら `prs[].summary`（スタック構成に出る）、
   それ以外の PR なら `related_prs` に書く。PR が無ければ、チケットに書かれた
   「これから変えること」を `changes.before_after` にまとめる（変更後の列は「チケットでの予定」と分かるように書く）
-- 変更グループ・絵・動作確認手順・重点的に見る箇所は書かない。`render_groups.py` の検査もしない
+- 絵・動作確認手順・重点的に見る箇所は書かない
 
 ## 終わり方
 

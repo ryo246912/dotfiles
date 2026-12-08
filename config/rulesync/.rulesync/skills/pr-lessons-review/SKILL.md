@@ -4,6 +4,8 @@ description: push や PR 作成の前に、agent-lessons に貯めた過去の�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[--base <refまたはSHA>] [--head <refまたはSHA>]"
 ---
 
 ## ヘルプ・引数

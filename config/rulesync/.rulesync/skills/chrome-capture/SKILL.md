@@ -4,6 +4,8 @@ description: Chrome や Chromium のタブを AV1 MP4 に録画する。指定 U
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<URL> [録画時間]"
 ---
 
 # Chrome タブの録画

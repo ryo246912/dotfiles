@@ -3,7 +3,8 @@
   "cleanupPeriodDays": 36500,
   "env": {
     "DISABLE_AUTOUPDATER": "1",
-    "AI_AGENT": "1"
+    "AI_AGENT": "1",
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
   },
   "permissions": {
     "deny": [
@@ -19,13 +20,25 @@
       "Edit(.env*)",
       "Edit(.envrc)",
       "Edit(fnox.local.toml)",
+      "Read(**/*-key)",
+      "Read(**/*-key.*)",
+      "Read(**/*.key)",
       "Read(**/*.secret)",
-      "Read(**/*key*)",
+      "Read(**/*_key)",
+      "Read(**/*_key.*)",
+      "Read(**/*api-key*)",
+      "Read(**/*api_key*)",
+      "Read(**/*apikey*)",
       "Read(**/*token*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/.envrc)",
       "Read(**/fnox.local.toml)",
+      "Read(**/key)",
+      "Read(**/key.*)",
+      "Read(**/keyfile*)",
+      "Read(**/keys)",
+      "Read(**/keys/**)",
       "Read(*.secret)",
       "Read(.env)",
       "Read(.env.*)",
@@ -33,8 +46,20 @@
       "Read(fnox.local.toml)",
       "Read(id_ed25519)",
       "Read(id_rsa)",
-      "Read(~/**/*key*)",
+      "Read(~/**/*-key)",
+      "Read(~/**/*-key.*)",
+      "Read(~/**/*.key)",
+      "Read(~/**/*_key)",
+      "Read(~/**/*_key.*)",
+      "Read(~/**/*api-key*)",
+      "Read(~/**/*api_key*)",
+      "Read(~/**/*apikey*)",
       "Read(~/**/*token*)",
+      "Read(~/**/key)",
+      "Read(~/**/key.*)",
+      "Read(~/**/keyfile*)",
+      "Read(~/**/keys)",
+      "Read(~/**/keys/**)",
       "Read(~/.ssh/id_ed25519)",
       "Read(~/.ssh/id_rsa)"
     ]
@@ -45,7 +70,10 @@
     "chrome-capture": "name-only",
     "crit": "on",
     "crit-cli": "on",
+    "explain-with-slides": "user-invocable-only",
+    "refactor-tests": "user-invocable-only",
     "ctx-agent-history-search": "user-invocable-only",
+    "delegate": "user-invocable-only",
     "design-artifact": "name-only",
     "desloppify": "name-only",
     "dev-context": "user-invocable-only",
@@ -64,13 +92,16 @@
     "grill-me": "name-only",
     "grilling": "name-only",
     "html": "name-only",
+    "html-bizdev": "name-only",
     "html-diagram": "name-only",
     "html-plan": "name-only",
     "html-prototype": "name-only",
     "html-wireframe": "name-only",
+    "impeccable": "name-only",
     "ipa-security-check": "user-invocable-only",
     "ipa-security-guide": "user-invocable-only",
     "kairo-implement": "user-invocable-only",
+    "last30days": "user-invocable-only",
     "lessons-harvest": "user-invocable-only",
     "lessons-record": "name-only",
     "lessons-review": "user-invocable-only",
@@ -88,64 +119,46 @@
     "pr-author-all-review": "name-only",
     "pr-behavior-review": "name-only",
     "pr-brief": "name-only",
+    "pr-code-structure-review": "name-only",
     "pr-crit": "name-only",
+    "pr-deferred-followups": "user-invocable-only",
     "pr-fix": "name-only",
+    "pr-library-review": "name-only",
     "pr-lessons-review": "name-only",
     "pr-mobile-review": "name-only",
     "pr-reviewer-all-review": "name-only",
     "pr-spec-review": "name-only",
+    "pr-tsuzuri": "name-only",
+    "pr-uiux-review": "name-only",
     "prompt-master": "user-invocable-only",
     "silent-failure-hunter": "name-only",
     "suggest-rules": "user-invocable-only",
     "supabase-postgres-best-practices": "name-only",
+    "postgres-performance-diagnostics": "name-only",
+    "postgres-config-tuning": "name-only",
+    "postgres-schema-review": "name-only",
+    "postgres-security-review": "name-only",
+    "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
-    "terminal-browser": "name-only",
+    "ticket-all-review": "name-only",
+    "ticket-spec-review": "name-only",
+    "ticket-uiux-review": "name-only",
     "tmux": "name-only",
+    "tsuzuri": "on",
     "uat-test-design": "user-invocable-only",
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",
-    "web-design-guidelines": "name-only"
+    "web-design-guidelines": "name-only",
+    "yomiyasu": "on"
   },
   "hooks": {
     "SessionStart": [
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      },
       {
         "hooks": [
           {
             "type": "command",
             "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
             "timeout": 40
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
           }
         ]
       }
@@ -173,6 +186,32 @@
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__wrap_up",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
           }
         ]
       }

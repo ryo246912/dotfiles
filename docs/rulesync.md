@@ -51,6 +51,8 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
 `mise run lint:rulesync` は一時ディレクトリで再生成し、`CLAUDE.md`・`AGENTS.md`・
 `.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
+続けてプロジェクト単位（リポジトリ直下）とグローバル（`config/rulesync/`）の両方で `rulesync doctor --strict` を実行し、
+設定の問題（`$schema` の欠落、Codex が切り詰める大きさの `AGENTS.md` など）を warning 以上で失敗させます。
 CI でも毎回実行するため、ソース・設定・生成物の更新漏れを検知できます。
 
 | 種類                               | 例                                                                              | git 管理 | 理由                                                                                                                              |
@@ -98,6 +100,12 @@ chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側
 そのまま repo の `claude/settings.json`・`codex/hooks.json`・`codex/config.toml` になる。これらの
 `hooks` / `permissions` 部分は rulesync の出力なので、直接編集せず source 側を編集して generate すること
 （それ以外のキー、例えば `claude/settings.json` の `env` や `statusLine` は手で編集してよい）。
+
+rulesync v43.13.0 以降、これらを更新する generate では `"~/.claude/settings.json" is a symbolic link to ...;
+files rulesync writes through it land there` のような warning が出るが、repo へ書き込む想定どおりの動作なので無視してよい。
+一方、checkout が `$HOME` の外にあり symlink の参照先が `$HOME` の外になる場合、rulesync は
+`Refusing to write ... through a symbolic link` として書き込みを拒否する（最後に `All files are up to date` と出ても
+実際には更新されていない）。その場合は `~/dotfiles` など `$HOME` 配下の checkout から apply する。
 
 ### hooks（`config/rulesync/.rulesync/hooks.json`）
 
@@ -153,11 +161,11 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                               |
-| ------------------ | ------------------------------------- | ------------------------------------------------------------------ |
-| `claudecode.hooks` | `~/.claude/settings.json`             | ai-rule-hook、plannotator、rtk、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | ai-rule-hook（`UserPromptSubmit` / `Stop`）、plannotator           |
-| `copilot.hooks`    | `~/.copilot/hooks/copilot-hooks.json` | ai-rule-hook（`copilotcli` target が `copilot.hooks` を参照する）  |
+| ブロック           | 生成先                                | 内容                                                                                                |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | plannotator、rtk、japanese-guard、yomiyasu、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー等                                                        |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                 |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は
@@ -169,8 +177,11 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 `fnox.local.toml`・SSH 鍵・`secrets/`）へのアクセスを禁止し、ツールごとの差分を tool-scoped ブロックで上書きする
 （tool-scoped の category は共通側の同名 category を丸ごと置き換えるので、共通のルールも再掲している）。
 
-- Claude Code: `~/.claude/settings.json` の `permissions.deny` に生成する。ファイル名に `token` / `key` を含む
-  ファイルも広く Read 禁止にしている（Claude Code の Read deny は Read ツールだけに効くため影響が小さい）。
+- Claude Code: `~/.claude/settings.json` の `permissions.deny` に生成する。ファイル名に `token` を含むファイルと、
+  `key`・`key.*`・`keyfile*`・`keys`・`keys/`・`*.key`・`*_key`・`*-key`・`*apikey*` など鍵ファイルらしい名前も Read 禁止にしている。
+  Claude Code の Read deny は Read・Grep・Glob・`@` メンションと同じパスの Edit・Write（v2.1.228 以降）に効くが、
+  Bash で起動したサブプロセスには効かないため、Codex より影響が小さい。`*key*` や `keys.*` にすると
+  `key_bindings.ron`・`keymap.toml`・`keys.lua` などの設定ファイルまで Read・Write できなくなるため使っていない。
 - Codex CLI: bash ルールは `~/.codex/rules/rulesync.rules`（execpolicy の `forbidden`）、ファイルのルールは
   `~/.codex/config.toml` の `[permissions.rulesync]` プロファイルに生成する。Codex のファイル deny は
   サンドボックス内のシェルコマンドにも効くため、`*token*` / `*key*` のような広い glob は入れていない。

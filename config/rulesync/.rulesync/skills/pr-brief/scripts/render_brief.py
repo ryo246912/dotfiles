@@ -1,10 +1,11 @@
-"""作業ディレクトリの brief.json・hunks.json・groups.json・スクリーンショットから、資料の HTML を 1 ファイルで作る。
+"""作業ディレクトリの brief.json・hunks.json・code-structure-review/・スクリーンショットから、資料の HTML を 1 ファイルで作る。
 
     python3 render_brief.py --workdir ./.pr-reviewer-artifacts/pr-123/brief --out './.pr-reviewer-artifacts/pr-123/brief/pr-123_土地一覧の検索条件を追加.html'
 
 モデルは中身（brief.json）だけを書き、HTML・CSS・図の座標・差分の表はすべてここで作る。
 文章の中では `コード`・**強調**・[文字](URL) が使える。書くことが無い項目は省くか空にする（その章は出ない）。
 スクリーンショットは <workdir>/screenshots/manifest.json があれば、手順の id・画面の shot で対応させて埋め込む。
+<workdir>/code-structure-review/code-structure-review.json があれば、pr-code-structure-review の render_code_structure_review.py で「コード解説」の章を作る。
 
 brief.json の書式:
 
@@ -58,6 +59,7 @@ brief.json の書式:
         "execution": {"status": "BLOCKED", "head_sha": "確認したSHA", "url": "http://localhost:3000",
                       "account": "テスト管理者 / admin", "run_at": "実行日時", "note": "全体の状況"},
         "preparation": [{"id": "prep-1", "title": "確認データを作る", "actions": ["データ作成操作"],
+                         "head_sha": "操作時点の環境SHA（不明なら不明）", "sha_note": "SHAの確認方法",
                          "expected": ["目的の状態になる"], "status": "PASS", "actual": "実際に確認した結果"}],
         "data": [{"purpose": "表示確認", "record": "id=1 / テスト項目", "state": "下書き",
                   "url": "http://localhost:3000/items/1", "source": "作成"}],
@@ -105,30 +107,38 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
+)
 
-from render_groups import render as render_groups
-from render_groups import render_hunk
-from render_groups import validate as validate_groups
+import render_code_structure_review
+from render_code_structure_review import url_spans
 from render_pictures import render_picture
 
-SCHEMA_VERSION = "1.3"
+SCHEMA_VERSION = "1.4"
+LARGE_HUNK_LINES = 300
 
 PAGE = Path(__file__).resolve().parent.parent / "assets" / "page.html"
 esc = html.escape
 
 
 def inline(text: str) -> str:
-    """`code`・**強調**・[文字](URL) だけを HTML にする。"""
-    codes: list[str] = []
+    """`code`・**強調**・[文字](URL)・裸の URL だけを HTML にする。"""
+    kept: list[str] = []
 
-    def keep(match: re.Match) -> str:  # コードの中は強調・リンクにしないよう、先に取り出しておく
-        codes.append(match.group(1))
-        return f"\0{len(codes) - 1}\0"
+    def keep(html_text: str) -> str:  # コードとリンクの中は強調にしないよう、目印に置き換えておく
+        kept.append(html_text)
+        return f"\0{len(kept) - 1}\0"
 
-    out = esc(re.sub(r"`([^`]+)`", keep, text.replace("\0", "")))  # 目印に使う NUL は入力から除く
-    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
-    out = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
-    return re.sub(r"\0(\d+)\0", lambda m: f"<code>{esc(codes[int(m.group(1))])}</code>", out)
+    source = text.replace("\0", "")  # 目印に使う NUL は入力から除く
+    source = re.sub(r"`([^`]+)`", lambda m: keep(f"<code>{esc(m.group(1))}</code>"), source)
+    pieces, pos = [], 0
+    for start, end, anchor in url_spans(source):
+        pieces += [source[pos:start], keep(anchor)]
+        pos = end
+    # 強調は全体にまとめて掛ける。断片ごとだと URL をまたぐ **…** が閉じない
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", esc("".join(pieces) + source[pos:]))
+    return re.sub(r"\0(\d+)\0", lambda m: kept[int(m.group(1))], out)
 
 
 def blob_link(brief: dict, path: str, lines: str | None, side: str) -> str:
@@ -178,7 +188,35 @@ def mermaid(code: str) -> str:
     return f'<pre class="mermaid">{esc(code)}</pre>'
 
 
-def header(brief: dict, has_groups: bool) -> str:
+def render_hunk(hunk: dict, blob_url: str | None) -> str:
+    path = esc(hunk["path"])
+    if hunk["old_path"] != hunk["path"]:
+        path = f"{esc(hunk['old_path'])} → {path}"
+    if blob_url and hunk["status"] != "deleted":
+        href = f"{blob_url}/{quote(hunk['path'], safe='/')}#L{hunk['new_start']}"
+        path = f'<a href="{esc(href)}">{path}</a>'
+    rows = []
+    for sign, old_no, new_no, text in hunk["lines"]:
+        kind = {"+": "add", "-": "del", "\\": "meta"}.get(sign, "ctx")
+        rows.append(
+            f'<tr class="{kind}"><td class="ln">{old_no or ""}</td><td class="ln">{new_no or ""}</td>'
+            f'<td class="sign">{esc(sign) if sign in "+-" else ""}</td><td class="code">{esc(text)}</td></tr>'
+        )
+    body = (
+        f'<table class="diff"><tbody>{"".join(rows)}</tbody></table>'
+        if rows
+        else f'<p class="evidence">差分の行なし（{esc(hunk["status"])}）</p>'
+    )
+    open_attr = "" if len(hunk["lines"]) > LARGE_HUNK_LINES else " open"
+    return (
+        f'<details class="hunk" id="{hunk["id"]}"{open_attr}><summary><span class="hunk-id">{hunk["id"]}</span>'
+        f'<code class="hunk-path">{path}</code><span class="hunk-range">{esc(hunk["header"].split(" @@")[0] + " @@" if hunk["lines"] else "")}</span>'
+        f'<span class="added">+{hunk["added"]}</span> <span class="removed">−{hunk["removed"]}</span></summary>'
+        f'<div class="diff-wrap">{body}</div></details>'
+    )
+
+
+def header(brief: dict) -> str:
     prs = brief.get("prs", [])
     meta = []
     ticket = brief.get("ticket")
@@ -206,21 +244,10 @@ def header(brief: dict, has_groups: bool) -> str:
             else None
         )
         sha_label = "<code>" + esc(brief["head_sha"][:7]) + "</code>"
-        head_link = (
-            f'<a href="#groups">{sha_label}</a>' if has_groups else link(commit_url, sha_label)
-        )
-        meta.append(f"<span>head {head_link}</span>")
-        if has_groups:
-            meta.append(f"<span>{link(commit_url, 'commit を GitHub で開く')}</span>")
+        meta.append(f"<span>head {link(commit_url, sha_label)}</span>")
     meta.append(f"<span>生成 {dt.datetime.now().strftime('%Y-%m-%d %H:%M')}</span>")
     meta.append(f"<span>skills schema v{SCHEMA_VERSION}</span>")
-    progress = (
-        '<div class="meta"><span class="tag" id="diff-stats"></span><span class="progress">確認 '
-        '<span id="progress-text">0/0</span><span class="progress-bar"><span id="progress-fill"></span></span></span></div>'
-        if has_groups
-        else ""
-    )
-    return f'<header><h1>{esc(brief["title"])}</h1><div class="meta">{"".join(meta)}</div>{progress}</header>'
+    return f'<header><h1>{esc(brief["title"])}</h1><div class="meta">{"".join(meta)}</div></header>'
 
 
 def stack_section(brief: dict) -> str:
@@ -283,7 +310,11 @@ def page_ref(brief: dict, page_id: str | None, where: str | None = None) -> str:
     parts = []
     if page_id:
         page = pages[page_id]
-        url = f" <code>{esc(page['url'])}</code>" if page.get("url") else ""
+        url = (
+            f" {link(page['url'], '<code>' + esc(page['url']) + '</code>')}"
+            if page.get("url")
+            else ""
+        )
         parts.append(f'<a href="#page-{esc(page_id)}">{esc(page.get("name") or page_id)}</a>{url}')
     if where:
         parts.append(inline(where))
@@ -646,11 +677,20 @@ def manual_test_section(brief: dict, workdir: Path) -> str:
         )
     execution = test.get("execution") or {}
     if execution:
+
+        def cell(key: str) -> str:
+            if key == "status":
+                return status_badge(execution[key])
+            value = inline(str(execution[key]))
+            if key == "head_sha":
+                if execution[key] == "不明":
+                    value += "（briefのSHAとの対応未確認）"
+                elif brief.get("head_sha") and execution[key] != brief["head_sha"]:
+                    value += f"（briefのSHA <code>{esc(brief['head_sha'][:7])}</code> と異なる）"
+            return value
+
         rows = [
-            [
-                label,
-                status_badge(execution[key]) if key == "status" else inline(str(execution[key])),
-            ]
+            [label, cell(key)]
             for key, label in (
                 ("status", "状況"),
                 ("head_sha", "確認したSHA"),
@@ -686,6 +726,10 @@ def manual_test_section(brief: dict, workdir: Path) -> str:
                 rows.append(
                     f"<dt>URL</dt><dd>{link(step['url'], '<code>' + esc(step['url']) + '</code>')}</dd>"
                 )
+            if step.get("head_sha"):
+                rows.append(f"<dt>観測した環境のSHA</dt><dd>{esc(step['head_sha'])}</dd>")
+            if step.get("sha_note"):
+                rows.append(f"<dt>SHAの確認方法・補足</dt><dd>{inline(step['sha_note'])}</dd>")
             rows.append(f"<dt>操作</dt><dd>{steps_list(step.get('actions', ''), 'ol')}</dd>")
             rows.append(f"<dt>期待結果</dt><dd>{steps_list(step.get('expected', ''), 'ul')}</dd>")
             rows.append(f"<dt>判定</dt><dd>{status_badge(step.get('status', 'NOT RUN'))}</dd>")
@@ -755,6 +799,7 @@ def check_manual_test(brief: dict) -> list[str]:
     errors = []
     ids = set()
     has_executed_step = False
+    has_item_sha_difference = False
     statuses = {"PASS", "FAIL", "BLOCKED", "NOT RUN"}
     for kind in ("preparation", "steps"):
         for i, step in enumerate(test.get(kind, [])):
@@ -767,6 +812,13 @@ def check_manual_test(brief: dict) -> list[str]:
             status = step.get("status", "NOT RUN")
             if status not in statuses:
                 errors.append(f"{name}: 判定はPASS / FAIL / BLOCKED / NOT RUN")
+            if "head_sha" in step or "sha_note" in step:
+                if not isinstance(step.get("head_sha"), str) or not step["head_sha"].strip():
+                    errors.append(f"{name}: 環境のSHAは文字列にする（不明なら「不明」）")
+                if not isinstance(step.get("sha_note"), str) or not step["sha_note"].strip():
+                    errors.append(f"{name}: SHAの確認方法をsha_noteに書く")
+            if step.get("head_sha") and step["head_sha"] != brief.get("head_sha"):
+                has_item_sha_difference = True
             pending = step.get("pending", [])
             if not isinstance(pending, list) or any(not isinstance(item, str) for item in pending):
                 errors.append(f"{name}: pendingは未確認事項の文字列配列にする")
@@ -787,8 +839,14 @@ def check_manual_test(brief: dict) -> list[str]:
     if has_executed_step or execution.get("status") in {"PASS", "FAIL"}:
         if not execution.get("head_sha"):
             errors.append("実行済みの結果には確認したhead_shaが必要")
-        elif brief.get("head_sha") and execution["head_sha"] != brief["head_sha"]:
-            errors.append("動作確認のSHAがbriefのSHAと異なる。現行版のPASS/FAILとして統合しない")
+        elif (
+            brief.get("head_sha")
+            and (execution["head_sha"] != brief["head_sha"] or has_item_sha_difference)
+            and (not isinstance(execution.get("note"), str) or not execution["note"].strip())
+        ):
+            errors.append(
+                "動作確認のSHAがbriefのSHAと異なる場合は、SHAの差と確認方法をexecution.noteに書く"
+            )
     if "execution" in test and not isinstance(test.get("lesson_capture"), dict):
         errors.append("実行結果には終了前確認のlesson_captureが必要")
     lesson = test.get("lesson_capture")
@@ -849,7 +907,7 @@ SCOPE_LAYERS = (
 )
 
 
-def scope_section(brief: dict, hunks: dict | None, groups: list[dict] | None) -> str:
+def scope_section(brief: dict, hunks: dict | None) -> str:
     """画面・サーバー・データベース・インフラのどこが変わるかを、層ごとに部品の行で出す。数は差分から数える。"""
     scope = brief.get("scope") or {}
     # (パスの先頭, 層, 部品の番号)。部品の番号が None なら、層の paths（どの部品にも当たらない分）
@@ -862,7 +920,7 @@ def scope_section(brief: dict, hunks: dict | None, groups: list[dict] | None) ->
     prefixes.sort(key=lambda item: -len(item[0]))
 
     def new_stat() -> dict:
-        return {"files": set(), "added": 0, "removed": 0, "groups": []}
+        return {"files": set(), "added": 0, "removed": 0}
 
     stats = {
         (key, i): new_stat()
@@ -870,19 +928,15 @@ def scope_section(brief: dict, hunks: dict | None, groups: list[dict] | None) ->
         for i in [None, *range(len((scope.get(key) or {}).get("parts", [])))]
     }
     stats[("other", None)] = new_stat()
-    for group in groups or []:
-        for hunk_id in group["hunks"]:
-            hunk = hunks[hunk_id]
-            key, part = next(
-                ((k, i) for p, k, i in prefixes if hunk["path"].startswith(p)), ("other", None)
-            )
-            for target in {(key, part), (key, "total")}:
-                stat = stats.setdefault(target, new_stat())
-                stat["files"].add(hunk["path"])
-                stat["added"] += hunk["added"]
-                stat["removed"] += hunk["removed"]
-                if group["id"] not in stat["groups"]:
-                    stat["groups"].append(group["id"])
+    for hunk in (hunks or {}).values():
+        key, part = next(
+            ((k, i) for p, k, i in prefixes if hunk["path"].startswith(p)), ("other", None)
+        )
+        for target in {(key, part), (key, "total")}:
+            stat = stats.setdefault(target, new_stat())
+            stat["files"].add(hunk["path"])
+            stat["added"] += hunk["added"]
+            stat["removed"] += hunk["removed"]
     known = hunks is not None  # 差分が無いときは、変わるかどうかを決めつけない（summary だけ出す）
 
     def size(stat: dict) -> str:
@@ -1010,25 +1064,25 @@ def build(workdir: Path) -> tuple[str, list[str]]:
     ticket_mode = brief.get("mode") == "ticket"
     errors = [f"brief.json に {key} が無い" for key in ("title", "tldr") if not brief.get(key)]
 
-    hunks_path, groups_path = workdir / "hunks.json", workdir / "groups.json"
-    groups_html = ""
-    hunks, groups = None, None
-    has_hunks, has_groups = hunks_path.exists(), groups_path.exists()
-    if has_hunks != has_groups:
-        errors.append(
-            "hunks.json と groups.json は両方そろえる（片方だけでは変更グループを作れない）"
-        )
-    elif has_hunks and not ticket_mode:
+    hunks_path = workdir / "hunks.json"
+    has_hunks = hunks_path.exists()
+    hunks = None
+    if has_hunks and not ticket_mode:
         hunks = {h["id"]: h for h in json.loads(hunks_path.read_text())["hunks"]}
-        groups = json.loads(groups_path.read_text())["groups"]
-        errors += validate_groups(hunks, groups, "full")
-        if not errors:
-            blob = (
-                f"https://github.com/{brief['repo']}/blob/{brief['head_sha']}"
-                if brief.get("repo") and brief.get("head_sha")
-                else None
+    code_structure_review = None
+    if (
+        workdir / "code-structure-review" / "code-structure-review.json"
+    ).exists() and not ticket_mode:
+        try:
+            code_structure_review = render_code_structure_review.load(
+                workdir / "code-structure-review"
             )
-            groups_html = render_groups(hunks, groups, blob)
+        except (
+            render_code_structure_review.CodeStructureReviewError,
+            ValueError,
+            OSError,
+        ) as error:
+            errors.append(f"code-structure-review/: {error}")
 
     api_calls = []
     api_calls_path = workdir / "api_calls.json"
@@ -1080,9 +1134,7 @@ def build(workdir: Path) -> tuple[str, list[str]]:
             section(
                 "scope",
                 "変更の範囲",
-                scope_section(
-                    brief, hunks if groups_html else None, groups if groups_html else None
-                ),
+                scope_section(brief, hunks),
             )
         )
     if pictures:
@@ -1126,8 +1178,15 @@ def build(workdir: Path) -> tuple[str, list[str]]:
         sections.append(section("manual-test", "動作確認方法", body))
     if brief.get("stack"):
         sections.append(section("stack", "スタック構成", stack_section(brief)))
-    if groups_html:
-        sections.append(section("groups", "変更グループ", groups_html))
+    if code_structure_review:
+        sections.append(
+            section(
+                "code-structure-review",
+                "コード解説",
+                render_code_structure_review.render_cards(code_structure_review)
+                + render_code_structure_review.rest_html(code_structure_review),
+            )
+        )
     if brief.get("focus") and not ticket_mode:
         items = []
         blob = (
@@ -1157,10 +1216,8 @@ def build(workdir: Path) -> tuple[str, list[str]]:
                     or (rows and min(rows) <= end and max(rows) >= start)
                     or (not rows and start <= hunk["new_start"] <= end)
                 ):
-                    # 同じ hunk が変更グループにも出るため、この表示用の ID にする
-                    matches.append(
-                        render_hunk({**hunk, "id": f"focus-{index}-{hunk['id']}"}, None, blob)
-                    )
+                    # 同じ hunk が複数の重点箇所に出ることがあるため、この表示用の ID にする
+                    matches.append(render_hunk({**hunk, "id": f"focus-{index}-{hunk['id']}"}, blob))
             diff = (
                 "".join(matches)
                 or '<p class="evidence">該当する差分なし（指定範囲はソースリンクで確認）</p>'
@@ -1191,26 +1248,26 @@ def build(workdir: Path) -> tuple[str, list[str]]:
                 if present
             )
             if links:
-                nav_items.append(f'<ul class="nav-groups">{links}</ul>')
-        if sid == "groups":
-            ordered_groups = sorted(groups, key=lambda g: g["kind"] == "generated")
+                nav_items.append(f'<ul class="nav-sub">{links}</ul>')
+        if sid == "code-structure-review":
             links = "".join(
-                f'<li><a href="#group-{esc(group["id"])}">{number}. {esc(group["title"])}</a></li>'
-                for number, group in enumerate(ordered_groups, start=1)
+                f'<li><a href="#{esc(anchor)}">{esc(label)}</a></li>'
+                for anchor, label in render_code_structure_review.nav_links(code_structure_review)
             )
-            nav_items.append(f'<ol class="nav-groups">{links}</ol>')
+            nav_items.append(f'<ul class="nav-sub">{links}</ul>')
     nav = '<nav aria-label="目次">' + "".join(nav_items) + "</nav>"
-    content = header(brief, bool(groups_html)) + "".join(body for _, _, body in sections)
+    content = header(brief) + "".join(body for _, _, body in sections)
     values = {
         "title": esc(brief["title"]),
         "head_sha": esc(brief.get("head_sha", "")),
         "generated": dt.datetime.now().isoformat(timespec="seconds"),
         "nav": nav,
         "content": content,
+        "extras": render_code_structure_review.assets() if code_structure_review else "",
     }
     # 1 回の置換で埋める（差し込んだ値の中に {{...}} があっても、それは置き換えない）
     page = re.sub(
-        r"\{\{(title|head_sha|generated|nav|content)\}\}",
+        r"\{\{(title|head_sha|generated|nav|content|extras)\}\}",
         lambda m: values[m.group(1)],
         PAGE.read_text(),
     )

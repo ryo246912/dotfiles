@@ -1,15 +1,19 @@
 # cSpell:disable
 
+# Disable T3 Code analytics and OpenTelemetry.
+export T3CODE_TELEMETRY_ENABLED=false
+export T3CODE_OTEL_SDK_DISABLED=true
+
 # launch tmux when start zsh
 should_auto_attach_tmux=0
 
 case "${TERM:-}" in
-  alacritty|rio|ghostty|xterm-ghostty)
+  ghostty|xterm-ghostty)
     should_auto_attach_tmux=1
     ;;
   *)
     case "${TERM_PROGRAM:-}" in
-      WezTerm|ghostty|Ghostty)
+      ghostty|Ghostty)
         should_auto_attach_tmux=1
         ;;
     esac
