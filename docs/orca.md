@@ -21,10 +21,16 @@ Docker Sandboxes が使える Mac で実行する。macOS bootstrap は公式 Ho
 [公式の Orca デスクトップアプリ](https://orca.dev/docs/install)を導入する。
 スマホには [公式の Orca Mobile](https://orca.dev/docs/mobile) を導入する。
 
+dotfiles の配置は `~/dotfiles` の checkout で行う。通常の `mise bootstrap dotfiles apply` は
+post-dotfiles hook で gh の認証確認とツール導入も行う。未ログインなら `gh auth login` が始まり、
+認証を完了できない場合は中断する。
+
 ```sh
+cd ~/dotfiles
 mise bootstrap dotfiles diff
 mise bootstrap dotfiles apply
 mise run bootstrap:mac-packages
+mise run sandbox:sbx-settings
 mise run sandbox:setup
 mise run sandbox:build-template claude
 mise run sandbox:claude-token account1
@@ -32,6 +38,8 @@ mise run sandbox:claude-token account1
 
 `--workspace` には sbx から操作する Git リポジトリ、またはそれだけを置いた親ディレクトリを指定する。
 指定したディレクトリの内容は、選択した各 sbx から読み書きできる。
+Git リポジトリの `.git` も変更でき、refs・設定・hooks の変更は後続のホスト側 Git 操作に影響するため、
+信頼できる agent にだけ共有する。
 subscription アカウントは使うものだけ token を登録する。
 
 ```sh
@@ -47,12 +55,17 @@ sbx に読み取り専用でマウントする。各サーバーの状態は
 OAuth 用の Claude は `mise run orca:cli -- --sbx oauth claude` で起動し、必要に応じて
 `/login` を実行する。サブスク用の Claude は選んだアカウントの subscription kit を使用する。
 Codex は使う sbx ごとに `mise run orca:cli -- --sbx account1 codex login --device-auth` で認証する。
-追加の MCP は対象の `orca-<account>` を選んで `mise run sandbox:mcp-load` で割り当てる。
+追加の MCP は先に `mise run sandbox:mcp-add` で登録し、
+`mise run sandbox:mcp-load orca-account1` で対象 sbx に割り当てる。
 
 ## PC とスマホを接続する
 
 Mac 上の Orca では、接続したいプロファイルのリンクを発行し **Remote Orca Servers → Add Server**
 で開く。以下は `account1` の例。
+
+固定版 v1.4.273 の `orca pair` は起動済みサーバーにリンクの発行を要求する。
+サービスの `--no-pairing` は起動ログへのリンク出力を抑える指定で、後からのペアリングは可能。
+サーバーを二重起動せず、同じプロファイルで以下を実行する。
 
 ```sh
 mise run orca:cli -- --sbx account1 orca pair --address 127.0.0.1
