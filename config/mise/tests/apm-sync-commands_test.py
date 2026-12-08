@@ -59,6 +59,9 @@ class SyncTests(unittest.TestCase):
 
     def test_retargeted_symlink_preserves_both_targets_and_state(self):
         self.run_sync()
+        command_output = self.home / ".claude/commands/tsumiki-test.md"
+        command_output.parent.mkdir(parents=True)
+        command_output.write_text("previous command\n")
         original_state = self.state.read_bytes()
         self.skills.rename(self.root / "original")
         external = self.root / "unrelated"
@@ -72,6 +75,7 @@ class SyncTests(unittest.TestCase):
         self.assertTrue((self.root / "original/example/SKILL.md").exists())
         self.assertEqual(self.state.read_bytes(), original_state)
         # 検証中に先行するcommand成果物も消していない。
+        self.assertEqual(command_output.read_text(), "previous command\n")
         self.assertTrue((self.home / ".config/rulesync/.rulesync/commands/tsumiki-test.md").exists())
 
     def test_legacy_plain_state_migrates(self):
