@@ -1389,6 +1389,7 @@ devcontainer との違いは 2 点です。
 | `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
 | `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
 | `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
+| `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                      |
 | NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
 | `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                             |
 
@@ -1417,10 +1418,10 @@ devcontainer との違いは 2 点です。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 
-crit（7842）と plannotator（19433）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
+crit（7842）、plannotator（19433）、tsuzuri の閲覧アプリ（8770）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
 新規作成時は環境定義の `ports` で `host` を省略します。作成後と再アタッチ時は `sbx ports <sandbox>` を確認し、
 数字の host port がないものを `sbx ports <sandbox> --publish <sandbox-port>` で再公開します。
-crit の割り当てが反映されるまで短時間再試行し、取得できた数字を sandbox に渡します。
+crit の割り当てが反映されるまで短時間再試行し、crit と tsuzuri の取得できた数字を sandbox に渡します。
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
@@ -1521,7 +1522,6 @@ crit の割り当てが反映されるまで短時間再試行し、取得でき
 | `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                 |
 | crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている      |
 | plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている         |
-| `ai-rule-hook`（セッション終了時のルール提案）       | ✅ スクリプトが image に入り、`~/.claude` もマウントされている         |
 | MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                   |
 | 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)） |
 
