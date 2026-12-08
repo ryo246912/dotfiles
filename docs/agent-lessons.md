@@ -504,7 +504,8 @@ agent-lessons-sync
   `--template custom` など別の template を使っていれば、その template 自体を更新してから再作成する。
   template を切り替える場合は、元の起動コマンドの他の引数を維持し、`--template <更新済みtemplate>` に変更して `--new` を付ける。
   `--no-template` の場合は、その指定を外し、依存ツールを含む template を `--template` で明示的に選び直す。template の再ビルドだけでは既存 sandbox には反映されない。
-  T3 に登録した sandbox の起動設定変更・再作成は、[T3 の sandbox](./docker-sandboxes.md#t3-の-sandbox) の手順に従い、profile と起動コマンドの設定を揃える。
+  上記の保存済み引数や手動の起動コマンドによる再作成は、T3 未登録の sandbox 向け。T3 登録済み sandbox はデータ保全後、ホストで `mise run sandbox:recreate <sandbox-name>` を使う（[T3 の sandbox](./docker-sandboxes.md#t3-の-sandbox)）。
+  T3 は profile から既定 template・config 有効の起動コマンドを再生成するため、手動の `--no-config` / `--template` 付き `--new` は使わない。
   同期に失敗した場合は、失敗箇所と導入状態、必要な反映手順を報告する。
   再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
