@@ -603,6 +603,10 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
+- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+  同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
+  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  `sbx-agent --new` で sandbox を作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
 - 反映するには `mise bootstrap dotfiles apply` を実行します（post-dotfiles hook がスクリプトの `mise install` と
   rulesync の同期を行います）。hook は新しく起動したセッションから有効になります。
