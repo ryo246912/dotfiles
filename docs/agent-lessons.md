@@ -496,9 +496,15 @@ agent-lessons-sync
   書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の `local/bin/agent-lessons-sync` の順で利用可能な実体を探し、そのパスで sandbox 内から実行する。
   変数・マウント・symlink が無い古い sandbox や `.git` が read-only の sandbox は、観察と sandbox 内だけのデータを保全してから、
   ホストで `mise run sandbox:recreate <sandbox-name>` により作成時の引数を再利用して作り直す。
-  作成記録が無い場合に限り、元の起動コマンドに `--new` を付ける。
-  `basic-memory` など template 内の依存ツールも不足している場合は、データ保全後にホストで `mise run sandbox:build-template <agent>` を実行し、
-  続けて上記の手順で sandbox を再作成する。template の再ビルドだけでは既存 sandbox には反映されない。
+  作成記録が無い場合は、元の起動コマンドに `--new` を付ける。
+  ただし `--no-config` で作成した場合は保存済み引数にも残るため、通常の `sandbox:recreate` だけでは共有は有効にならない。
+  共有を有効にするときは、データ保全後、元の sandbox 名・workspace・agent・その他の引数を維持し、`--no-config` を外して `--new` を付けた起動コマンドをホストで実行する。
+  `basic-memory` など template 内の依存ツールも不足している場合は、まず作成時の template 指定を確認する。
+  `sbx-agent:<agent>` を使っていれば、データ保全後にホストで `mise run sandbox:build-template <agent>` を実行し、上記の手順で再作成する。
+  `--template custom` など別の template を使っていれば、その template 自体を更新してから再作成する。
+  template を切り替える場合は、元の起動コマンドの他の引数を維持し、`--template <更新済みtemplate>` に変更して `--new` を付ける。
+  `--no-template` の場合は、その指定を外し、依存ツールを含む template を `--template` で明示的に選び直す。template の再ビルドだけでは既存 sandbox には反映されない。
+  T3 に登録した sandbox の起動設定変更・再作成は、[T3 の sandbox](./docker-sandboxes.md#t3-の-sandbox) の手順に従い、profile と起動コマンドの設定を揃える。
   同期に失敗した場合は、失敗箇所と導入状態、必要な反映手順を報告する。
   再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や

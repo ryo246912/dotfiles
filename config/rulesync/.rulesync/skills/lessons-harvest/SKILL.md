@@ -84,7 +84,7 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
    - そのブランチの PR が出ていれば（`gh pr list --head <ブランチ> --state open`）、`git switch main` だけする
    - 出ていなければ、途中の変更を `git stash push -u -m "aborted <ブランチ>"` で退避し、`git switch main` して
      `git branch -D <ブランチ>` で消す。退避したことは最後に報告する（中身は次の実行で集め直される）
-2. `lessons-record` の「同期する」に従い、`agent-lessons-sync` が PATH に無い場合も環境変数・マウント済み実体を順に探し、sandbox 内で利用可能なコマンドを実行して最新にする。実体や依存ツールが不足する場合は、同節が参照する導入状態・データ保全・再作成手順を案内して中断する（仕組み化のチェックリスト `escalation/<scope_key>.md` で印を付けた教訓は、全 Patterns の違反 fixture の検出と修正版の成功を検証できた場合だけ ruled になる。検証の失敗は sync のエラーとして扱い、先へ進まず、失敗した教訓のパス・Patterns・検証 JSON と fixture・エラー理由を報告して終える）
+2. `lessons-record` の「同期する」に従い、`agent-lessons-sync` が PATH に無い場合も環境変数・マウント済み実体を順に探し、sandbox 内で利用可能なコマンドを実行して最新にする。解決した実行パスを控え、段階 0 の移行後の再同期にも同じパスを使う。実体や依存ツールが不足する場合は、同節が参照する導入状態・データ保全・再作成手順を案内して中断する（仕組み化のチェックリスト `escalation/<scope_key>.md` で印を付けた教訓は、全 Patterns の違反 fixture の検出と修正版の成功を検証できた場合だけ ruled になる。検証の失敗は sync のエラーとして扱い、先へ進まず、失敗した教訓のパス・Patterns・検証 JSON と fixture・エラー理由を報告して終える）
 3. 未マージの週次 PR・月次の見直し（lessons-review）の PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する
    （未マージの集計の上に重ねると、同じ指摘を二重に数えたり、統合・retired にした教訓へ観察を足したりするため）
 
@@ -96,7 +96,7 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
 4. 教訓・観察の形式（`schema_version`）を確かめる。`python3 <skill>/scripts/migrate.py --check` の終了コードで分ける
    - 0: そのまま進む
    - 1: 古い形式がある。`python3 <skill>/scripts/migrate.py`、`git commit -qam "chore: migrate lessons to the current schema"`、
-     `git push -q`、`agent-lessons-sync` を順に行う。週次 PR とは分けて main に直接 push する（機械的な書き換えで、
+     `git push -q`、2 で解決した実行パスによる同期を順に行う。週次 PR とは分けて main に直接 push する（機械的な書き換えで、
      レビューする中身が無いため）。sync し直すのは、移行前の 2 の sync が `escalation/<scope_key>.md` の印を処理しないため。
      どれかが失敗したら、週次のブランチを作らずに終了して報告する
    - 2: この端末の dotfiles より新しい形式がある。何もせずに終了し、dotfiles の更新が要ると報告する
