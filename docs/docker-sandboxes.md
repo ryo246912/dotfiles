@@ -47,7 +47,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 
 ホスト側のスクリプトや bind mount 済みのファイルだけの変更なら、再アタッチで反映できる場合があります。
 template 内のツール、kit、作成時の mount 構成を更新する場合は、既存 sandbox を削除して再作成します。
-共有済み dotfiles の初期化スクリプトは再アタッチで更新されます（共有が無い場合は再作成が必要です）。
+ホストの dotfiles の初期化スクリプトは再アタッチで更新されます（共有が無い場合も標準入力で転送します）。
 単に停止・再開するだけでは新しい template は反映されません。
 
 ### 通常の sandbox
@@ -821,9 +821,11 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を read-only で渡し、
 sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
 既存 sandbox では共有済み dotfiles の更新後に再アタッチし、新しい Codex セッションを開始する。
-共有スクリプトが無い場合は `mise run sandbox:build-template codex` で template を再ビルドし、
-`mise run sandbox:recreate` または `sbx-agent codex --new` で作り直す。
-初期化スクリプトは共有済み dotfiles を優先するため再アタッチで更新されるが、image 内のツールは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
+共有スクリプトが見えない場合も、ホストの dotfiles の更新版を標準入力で転送する。
+ホストにもスクリプトが無い場合は警告して image 内のコピーを使うため、まずホストの dotfiles の配置を確認する。
+image 内のツールを更新する場合は `mise run sandbox:build-template codex` で template を再ビルドし、
+作成記録があれば `mise run sandbox:recreate`、記録が無い場合だけ元の起動コマンドに `--new` を付けて作り直す。
+初期化スクリプトはホストの dotfiles から再アタッチで更新されるが、image 内のツールは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
 
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
@@ -1385,8 +1387,9 @@ devcontainer との違いは 2 点です。
 `sbx-agent` が sandbox 作成後と再アタッチ時に
 `sbx exec` で共有済み dotfiles の `config/devcontainer/scripts/sandbox-post-create.sh` を優先して実行します。
 そのため、ホストの dotfiles と `sbx-agent` を更新すると、古い template で作った sandbox にも修復処理が届きます。
-`--no-config` などで共有スクリプトが見えない場合は警告し、image 内のコピーへフォールバックします。
-この場合は template の再ビルドと sandbox の再作成が必要です。
+`--no-config` などで共有スクリプトが見えない場合も、ホストの更新版を標準入力で転送して実行します。
+ホストの dotfiles が見つからない場合に限り、警告して image 内のコピーへフォールバックします。
+この場合はホストの dotfiles の配置と `DOTFILES_DIR` を確認してください。
 `sbx exec -d` は 0.45.0 で非対応になったので、初期化は前景で実行します。
 
 | 処理                          | 内容                                                                                                                                                         |
@@ -1406,7 +1409,7 @@ devcontainer との違いは 2 点です。
 > plannotator など sandbox 内のローカルサーバーへの接続も同じ問題を踏みうるので、初期化スクリプトが
 > `/etc/sandbox-persistent.sh` にループバック系をまとめて足します（bash / zsh の両方が読む）。
 > `crit` ラッパーと `plannotator-browser` も実行時に同じ値を足すので、二重に効きます。
-> 初期化処理は共有スクリプトで更新できますが、ラッパー自体は template に入っているため、その更新は `mise run sandbox:build-template` →
+> 初期化処理はホストのスクリプトで更新できますが、ラッパー自体は template に入っているため、その更新は `mise run sandbox:build-template` →
 > `sbx-agent --new` で反映してください。
 
 > [!NOTE]
@@ -1431,7 +1434,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
-`sandbox-post-create.sh` は共有済み dotfiles を優先するため再アタッチで更新されます。
+`sandbox-post-create.sh` はホストの dotfiles から（共有が無い場合も標準入力で）再アタッチ時に更新されます。
 `crit` ラッパーや他の image 内のツールの更新を含む新規 sandbox には、
 事前に `mise run sandbox:build-template <agent>` で template を再ビルドします。
 

@@ -950,20 +950,32 @@ run_post_create() {
 
     log_info "sandbox の初期化を実行します"
     # `if ! cmd; then` の中で $? を読むと `! cmd` の結果（常に 0）になるため、先に保存する
-    local rc=0 host_post_create=""
+    local rc=0 host_post_create="" post_create_input=/dev/null host_script_available=false
     # image 内のコピーは古い sandbox では更新されない。共有済みのホスト側を優先する。
-    if [[ -n "${dotfiles_repo:-}" ]]; then
-        host_post_create="${dotfiles_repo}/config/devcontainer/scripts/sandbox-post-create.sh"
+    local post_create_repo="${dotfiles_repo:-}"
+    if [[ -z "$post_create_repo" ]]; then
+        post_create_repo=$(find_dotfiles_repo) || post_create_repo=""
     fi
-    sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
+    if [[ -n "$post_create_repo" ]]; then
+        host_post_create="${post_create_repo}/config/devcontainer/scripts/sandbox-post-create.sh"
+        if [[ -r "$host_post_create" ]]; then
+            post_create_input="$host_post_create"
+            host_script_available=true
+        fi
+    fi
+    # 既存 sandbox の mount は変わらないため、共有が見えない場合にも stdin で更新版を届ける。
+    sbx exec -i --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
         bash -lc '
             if [ -n "$1" ] && [ -f "$1" ]; then
                 exec bash "$1"
             fi
-            printf "%s\n" "⚠️ 共有された初期化スクリプトが無いため image 内のコピーを使います。古い template の修復は反映されません" >&2
+            if [ "$3" = true ]; then
+                exec bash -s
+            fi
+            printf "%s\n" "⚠️ ホストの初期化スクリプトが見つからないため image 内のコピーを使います。古い template の修復は反映されません" >&2
             [ -x "$2" ] || exit 97
             exec "$2"
-        ' sbx-post-create "$host_post_create" "$SANDBOX_POST_CREATE" || rc=$?
+        ' sbx-post-create "$host_post_create" "$SANDBOX_POST_CREATE" "$host_script_available" < "$post_create_input" || rc=$?
     if [[ $rc -ne 0 ]]; then
         if [[ $rc -eq 97 ]]; then
             log_warn "初期化スクリプトが sandbox 内に見つかりません。カスタム template を使っていない可能性があります"

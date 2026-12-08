@@ -23,23 +23,28 @@ class SandboxPostCreateTest(unittest.TestCase):
     def bash(self, script):
         return subprocess.run(["bash", "-c", script], env=self.env, text=True, capture_output=True)
 
-    def run_post_create(self, host, image, bridge="false"):
-        self.env.update(HOST_SCRIPT=str(host), IMAGE_SCRIPT=str(image), HOST_BRIDGE=bridge)
+    def run_post_create(self, host, image, bridge="false", shared=True, mounted_repo=True):
+        self.env.update(HOST_SCRIPT=str(host), IMAGE_SCRIPT=str(image), HOST_BRIDGE=bridge,
+                        SHARED=str(shared).lower(), MOUNTED_REPO=str(mounted_repo).lower())
         return self.bash(RUN_POST_CREATE + '''
 log_info() { :; }
 log_warn() { printf '%s\\n' "$1" >&2; }
 sbx() {
-    shift
+    shift 2
     while [ "$1" = --env ]; do export "$2"; shift 2; done
     shift
+    # stdin は既に開かれている。sandbox から mount が見えない状態を再現する。
+    if [ "$SHARED" = false ]; then mv "$HOST_SCRIPT" "${HOST_SCRIPT}.hidden"; fi
     "$@"
 }
+find_dotfiles_repo() { printf '%s' "$HOST_SCRIPT"; }
 sandbox_host_port() { printf '%s' "$1"; }
 CRIT_SANDBOX_PORT=7842
 TSUZURI_SANDBOX_PORT=8770
 SANDBOX_NAME=test
 SANDBOX_POST_CREATE=$IMAGE_SCRIPT
-dotfiles_repo=$HOST_SCRIPT
+dotfiles_repo=""
+[ "$MOUNTED_REPO" = false ] || dotfiles_repo=$HOST_SCRIPT
 run_post_create
 ''')
 
@@ -64,6 +69,20 @@ run_post_create
         result = self.run_post_create(host, self.home / "missing-image", bridge="true")
         self.assertEqual(result.stdout, "7842 8770")
 
+    def test_unmounted_host_script_is_delivered_without_recreating_sandbox(self):
+        host = self.home / "dotfiles ' $(touch injected)"
+        shared = host / "config/devcontainer/scripts/sandbox-post-create.sh"
+        shared.parent.mkdir(parents=True)
+        shared.write_text('printf "updated %s %s\\n" "$SBX_CRIT_HOST_PORT" "$SBX_TSUZURI_HOST_PORT"')
+        image = self.home / "old-image.sh"
+        image.write_text('#!/bin/bash\nprintf "old\\n"\n')
+        image.chmod(0o700)
+        result = self.run_post_create(host, image, bridge="true", shared=False, mounted_repo=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "updated 7842 8770\n")
+        self.assertNotIn("image 内のコピー", result.stderr)
+        self.assertFalse((ROOT / "injected").exists())
+
     def test_missing_share_falls_back_to_image_with_warning(self):
         image = self.home / "old-image.sh"
         image.write_text('#!/bin/bash\nprintf "old\\n"\n')
@@ -76,8 +95,24 @@ run_post_create
         result = self.run_post_create(self.home / "missing", self.home / "missing-image")
         self.assertIn("mise run sandbox:build-template", result.stderr)
 
+    def test_unusable_config_reports_ssh_failure_and_recovery(self):
+        (self.home / ".config").write_text("not a directory\n")
+        key = self.home / "key"
+        key.write_text("fixture\n")
+        self.env["SBX_HOST_SSH_KEY"] = str(key)
+        result = self.bash(FUNCTIONS + '\nsetup_ssh_config')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("SSH config を作れませんでした", result.stderr)
+        self.assertIn("ls -ld ~/.config", result.stderr)
+        self.assertIn("アタッチし直してください", result.stderr)
+        self.assertNotIn("SSH config を生成しました", result.stdout)
+
     def require_sudo(self):
-        if subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode:
+        try:
+            has_sudo = subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0
+        except FileNotFoundError:
+            has_sudo = False
+        if not has_sudo:
             self.skipTest("passwordless sudo required")
 
     def root_config(self):
