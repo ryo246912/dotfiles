@@ -1,12 +1,12 @@
 # MCP サーバの定義。書式は APM の apm.yml の dependencies.mcp と同じ
 # （https://github.com/microsoft/apm の manifest schema）。
 #
-# MCP はどの agent の native MCP にも登録せず、mcpc（CLI）から必要な時だけ使う（docs/mcpc.md）。
+# MCP は既定では agent の native MCP に登録せず、mcpc（CLI）から必要な時だけ使う（docs/mcpc.md）。
 # - mise run apm:install（apm:install-mcpc）が mcp.yml と mcp.<name>.yml をまとめた manifest を
 #   隔離した HOME で apm install し、mcpc 専用の config（~/.local/state/mcpc/apm-home/.copilot/mcp-config.json）
 #   と sandbox 用の config（~/.config/mcpc/sandbox/mcp-config.json）を生成する。
 # - sandbox からは host の mcpc proxy（mise run sandbox:mcpc）経由で使う。sbx の gateway に載せる
-#   経路もオプションで残している（mise run sandbox:add-mcp）。
+#   経路もオプションで残している（mise run sandbox:mcp-add）。
 # - すべて self-defined（registry: false）で書く。registry 参照は解決後のコマンドが残らないため使えない。
 # - stdio はパッケージを args の `<package>@<version>` で固定し、Renovate で更新する
 #   （npx は npm、uvx は PyPI。command の直後に args を書く）。
@@ -22,15 +22,26 @@ dependencies:
       registry: false
       transport: http
       url: https://mcp.deepwiki.com/mcp
+    - name: iconmcp
+      registry: false
+      transport: http
+      url: https://iconmcp.com/mcp
     - name: context7
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@upstash/context7-mcp@4.3.0"]
+      args: ["-y", "@upstash/context7-mcp@4.9.4"]
     # ホストで起動している Chrome（--remote-debugging-port=9222）に CDP で接続する
     # （--browser-url が Playwright MCP の --cdp-endpoint に相当する）
     - name: chrome-devtools
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "chrome-devtools-mcp@1.10.1", "--browser-url=http://localhost:9222"]
+      args: ["-y", "chrome-devtools-mcp@1.15.0", "--browser-url=http://localhost:9222"]
+    # chrome-devtools と同じ Chrome（9222）に CDP で接続する。画面操作はこちら、コンソール・ネットワークの
+    # 調査は chrome-devtools と使い分ける（docs/ai.md の「ブラウザ操作」参照）
+    - name: playwright
+      registry: false
+      transport: stdio
+      command: npx
+      args: ["-y", "@playwright/mcp@0.0.86", "--cdp-endpoint=http://localhost:9222"]

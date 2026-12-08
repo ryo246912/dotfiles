@@ -1,3 +1,8 @@
+# 公式npm packageの同名aliasより、stack自動検出用の補助コマンドを優先する。
+pulls-review() {
+  "$HOME/.local/bin/pulls-review" "$@"
+}
+
 cb() {
   if command -v pbcopy &> /dev/null; then
     command pbcopy
@@ -7,11 +12,13 @@ cb() {
 }
 
 open() {
-  if command -v open &> /dev/null; then
-    command open
-  elif command -v xdg-open &> /dev/null; then
-    command xdg-open
-  fi
+  # command -v は関数 open 自身に一致し、$commands は実行できないファイルを含み起動後に入れたコマンドを見落とすため、whence -p で PATH を探す。
+  local opener
+  opener=$(whence -p open) || opener=$(whence -p xdg-open) || {
+    print -u2 "open: open も xdg-open も見つからない"
+    return 127
+  }
+  "$opener" "$@"
 }
 
 # install後にapply先のlockfileをdotfilesリポジトリへ戻す。

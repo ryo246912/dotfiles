@@ -1,15 +1,16 @@
 # mcpc で MCP を使う
 
 [mcpc](https://github.com/apify/mcpc) は MCP の操作をシェルコマンドとして提供する CLI client です。この dotfiles では
-**MCP サーバをどの agent の native MCP にも登録せず、mcpc から必要な時だけ使います**。MCP サーバの定義とバージョンは
+**既定では MCP サーバを agent の native MCP に登録せず、mcpc から必要な時だけ使います**。MCP サーバの定義とバージョンは
 APM（[`docs/apm.md`](apm.md)）の書式で管理します。
 
 ## なぜ mcpc を使うのか（コンテキスト節約の仕組み）
 
 agent（Claude Code など）の native MCP に server を登録すると、起動時に全 tool の定義（名前・説明・引数の JSON Schema）が
-system prompt に入り、使わない会話でもコンテキストを消費し続けます。server を足すほど毎回の会話が重くなります。
+system prompt に入る agent では、使わない会話でもコンテキストを消費し続けます。Claude Code の MCP tool search のように
+遅延読み込みする場合は、定義の読み込み量やタイミングが agent / version によって異なります。
 
-mcpc では MCP サーバを agent の設定に登録しません。
+mcpc の設定生成は MCP サーバを agent の設定に登録しません。手動で追加した native MCP 設定は別途管理します。
 
 1. MCP サーバの定義は、agent が読まない mcpc 専用の config にだけ置く。agent は起動時に MCP を何も読み込まない。
 2. 必要になったら agent が Bash で `mcpc connect <config>:<server> @<session>` を実行する。mcpc の bridge process が
@@ -30,7 +31,7 @@ config/mcpc/mcp.yml, mcp.<env>.yml        … MCP の定義（APM の dependenci
         ├─ host          : mcpc connect <host 用 config>:<server> @<session>
         ├─ devcontainer  : 同上（config を read-only mount）
         ├─ sandbox（既定）: host の `mise run sandbox:mcpc` が mcpc proxy を立て、sandbox 内の mcpc から接続
-        └─ sandbox（オプション）: `mise run sandbox:add-mcp` で sbx に add し、sandbox の gateway に load して agent の native MCP として使う
+        └─ sandbox（オプション）: `mise run sandbox:mcp-add` で sbx に add し、sandbox の gateway に load して agent の native MCP として使う
 ```
 
 | 経路                         | MCP サーバが動く場所 | agent のコンテキスト         | credential                               |
@@ -60,7 +61,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@upstash/context7-mcp@4.3.0"]
+      args: ["-y", "@upstash/context7-mcp@4.9.4"]
 ```
 
 - すべて self-defined（`registry: false`）で書きます。registry 参照は解決後のコマンドが残らないため使えません。
@@ -150,27 +151,28 @@ mcpc connect "$MCPC_SANDBOX_CONFIG:notion" @notion
 ### sbx gateway 経路（オプション。以前の `sandbox:mcp` の経路）
 
 以前は `mise run sandbox:mcp` で sbx に登録し、`sbx-agent` が起動時に全 server を gateway に load していました。今は
-登録が `sandbox:add-mcp`、load が起動後の `sandbox:load-mcp` に分かれ、起動時には何も load しません。認証の仕組みは
+登録が `sandbox:mcp-add`、load が `sandbox:mcp-load` に分かれ、既定では起動時に何も load しません。
+明示的な `--static-mcp` / `SBX_AGENT_STATIC_MCP` / multi-worktree の `static_mcp` は引き続き gateway に読み込みます。認証の仕組みは
 以前と同じで、MCP サーバの credential は sbx が host で持ち、送信時に注入します。
 
 | 場所    | 認証するもの                          | コマンド                                                                                  | ファイル・保存先                                                                         |
 | ------- | ------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| host    | remote の OAuth（server ごとに 1 回） | `mise run sandbox:add-mcp`（`sbx mcp add --url` の初回にブラウザで認可）                  | token は host の OS keychain（sbx が管理）。登録の記録は `~/.local/state/sbx-mcp/<name>` |
+| host    | remote の OAuth（server ごとに 1 回） | `mise run sandbox:mcp-add`（`sbx mcp add --url` の初回にブラウザで認可）                  | token は host の OS keychain（sbx が管理）。登録の記録は `~/.local/state/sbx-mcp/<name>` |
 | host    | header の値（`headers` の `${VAR}`）  | `sbx secret set <VAR>`（`headers` に書いた `${VAR}` は sbx の secret として解決される）   | sbx の secret store（`sbx secret ls`）                                                   |
 | host    | `mcp-remote` の OAuth                 | 初回の接続時にブラウザで認可                                                              | `~/.mcp-auth`                                                                            |
 | host    | aws-mcp                               | なし（profile で認証できる状態にする。`sbx_options` の `--dir` で作業ディレクトリを指定） | `~/.aws/config`                                                                          |
-| sandbox | なし                                  | `mise run sandbox:load-mcp`（host で実行。sandbox と server を fzf で選ぶ）               | agent の接続先は `http://mcp-gateway.docker.internal/mcp`（sbx が自動で設定する）        |
+| sandbox | なし                                  | `mise run sandbox:mcp-load`（host で実行。sandbox と server を fzf で選ぶ）               | agent の接続先は `http://mcp-gateway.docker.internal/mcp`（sbx が自動で設定する）        |
 
 sandbox で使うまでの流れ:
 
 ```bash
 # host（初回・定義を変えたとき）
-mise run sandbox:add-mcp                      # sbx mcp add。remote は初回だけブラウザで認可
+mise run sandbox:mcp-add                      # sbx mcp add。remote は初回だけブラウザで認可
 sbx mcp ls                                    # 登録を確認
 
 # host（使うとき）
 sbx-agent claude                              # 起動（MCP は load しない）
-mise run sandbox:load-mcp                     # 必要な server だけ gateway に load
+mise run sandbox:mcp-load                     # 必要な server だけ gateway に load
 
 # sandbox 内
 claude mcp list                               # gateway 経由で tool が見えるか確認
@@ -232,35 +234,35 @@ mcpc close @notion
 
 ## sandbox で使う：sbx gateway（オプション）
 
-agent の native MCP として使う経路に戻すための口です。tool の定義が agent のコンテキストに常に入るため、既定では使いません。
+agent の native MCP として使う経路です。tool の定義の扱いは agent によって異なります（後述）。既定では mcpc 経路を使います。
 
 ```bash
-mise run sandbox:add-mcp       # add: config/mcpc/mcp*.yml を host の sbx に登録（一度だけ）
+mise run sandbox:mcp-add       # add: config/mcpc/mcp*.yml を host の sbx に登録（一度だけ）
 sbx-agent claude               # sandbox を起動（MCP は何も load しない）
-mise run sandbox:load-mcp      # load: 必要な server だけ、起動後に sandbox の gateway へ（fzf で選ぶ）
+mise run sandbox:mcp-load      # load: 必要な server だけ、起動後に sandbox の gateway へ（fzf で選ぶ）
 ```
 
 仕組み（add と load の 2 段階）:
 
 | 段階 | コマンド                                               | 範囲                        | コンテキストへの影響              |
 | ---- | ------------------------------------------------------ | --------------------------- | --------------------------------- |
-| add  | `sbx mcp add`（`mise run sandbox:add-mcp`）            | host 全体の登録簿。一度だけ | なし                              |
-| load | `mise run sandbox:load-mcp`（起動後に `sbx mcp load`） | 特定の sandbox の gateway   | ここで tool の定義が agent に入る |
+| add  | `sbx mcp add`（`mise run sandbox:mcp-add`）            | host 全体の登録簿。一度だけ | なし                              |
+| load | `mise run sandbox:mcp-load`（起動後に `sbx mcp load`） | 特定の sandbox の gateway   | ここで tool の定義が agent に入る |
 
 - gateway は sandbox ごとの MCP の窓口（host の sandboxd 内の HTTP listener。sandbox からは
   `http://mcp-gateway.docker.internal/mcp`）で、load した server だけを 1 つの endpoint にまとめて中継する。
 - add は `sbx mcp add` で host の sbx に server を登録する。stdio は host で起動され、remote は host から接続される。
   OAuth token や API キーは host の OS keychain に入り、sbx のプロキシが送信時に注入する。
-- load は起動後の sandbox に `sbx mcp load` で add 済みの server を読み込む。`sbx-agent` は起動時に何も load
+- load は起動後の sandbox に `sbx mcp load` で add 済みの server を読み込む。`sbx-agent` は既定では起動時に何も load
   しない（必要な server だけを後から足し、使わない tool の定義をコンテキストに入れないため）。sandbox 内の agent は
   gateway（`http://mcp-gateway.docker.internal/mcp`）だけに MCP として接続し、読み込んだ server の全 tool が
-  native MCP として見える。`mise run sandbox:load-mcp` は sbx の TUI に MCP を load する操作が無いため用意した task で、
+  native MCP として見える。`mise run sandbox:mcp-load` は sbx の TUI に MCP を load する操作が無いため用意した task で、
   sandbox と server を fzf で選んで `sbx mcp load <name> --sandbox <sandbox>` を実行する。
   接続中の agent には MCP の `tools/list_changed` 通知で新しい tool が伝わる（反映するかは agent 次第）。
 - template の Claude Code の managed settings（`config/devcontainer/claude/mcp-policy.sandbox.json`）は URL の
   server だけを許可しており、gateway は通る（stdio は止まる）。
 
-`sandbox:add-mcp` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
+`sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 
 | mcp.yml                         | sbx mcp add                                            |
 | ------------------------------- | ------------------------------------------------------ |
@@ -281,7 +283,7 @@ mise run sandbox:load-mcp      # load: 必要な server だけ、起動後に sa
 **`sbx mcp add` だけではコンテキストに入りません。** host の sbx に登録するだけです。
 
 **sandbox の gateway に読み込んだ時点で、ツール定義が毎回コンテキストに入ります。** 読み込みは `sbx mcp load`
-（`mise run sandbox:load-mcp`）で起きます。agent は MCP クライアントとして gateway に接続し、
+（`mise run sandbox:mcp-load`）か、明示的な `--static-mcp` / `SBX_AGENT_STATIC_MCP` で起きます。agent は MCP クライアントとして gateway に接続し、
 `tools/list` で全ツールの定義を受け取ります。その定義が system prompt に入るので、使わない会話でも毎回消費します。
 
 **proxy してもツール定義の入り方は変わりません。** gateway がしているのは「server を host で動かし、credential を
@@ -324,21 +326,21 @@ mise run sandbox:load-mcp      # load: 必要な server だけ、起動後に sa
 3. host で sbx に add する（remote は初回だけブラウザで OAuth の認可が開く）。
 
    ```bash
-   mise run sandbox:add-mcp
+   mise run sandbox:mcp-add
    sbx mcp ls          # 登録されたか確認
    ```
 
 4. sandbox の gateway に load する。
 
    ```bash
-   mise run sandbox:load-mcp                       # 起動済みの sandbox に足す（sandbox と server を fzf で選ぶ）
-   mise run sandbox:load-mcp <sandbox> linear      # 指定して足す
+   mise run sandbox:mcp-load                       # 起動済みの sandbox に足す（sandbox と server を fzf で選ぶ）
+   mise run sandbox:mcp-load <sandbox>             # 指定した sandbox で fzf から選ぶ
    ```
 
 5. sandbox 内で `claude mcp list` を実行し、gateway 経由で tool が見えることを確認する。
 
 同じ定義は mcpc からも使えます（`mise run apm:install` で mcpc 用 config に入り、`mise run sandbox:mcpc <name>`
-で proxy できる）。定義を変えたら `mise run sandbox:add-mcp` を再実行すると、変わった server だけ登録し直します。
+で proxy できる）。定義を変えたら `mise run sandbox:mcp-add` を再実行すると、変わった server だけ登録し直します。
 
 ## sandbox の 2 経路の比較
 
@@ -375,39 +377,41 @@ gateway 経路は template の managed settings が最初から許可してい�
 mise run apm:install                 # config/mcpc/mcp*.yml から mcpc 用 config を生成
 mise run sandbox:build-template      # 初回・mcpc の version を上げたときだけ（template に mcpc を入れる）
 mise run sandbox:mcpc notion metabase
+unset SBX_AGENT_STATIC_MCP           # multi-worktree の static_mcp 設定も外す
 sbx-agent claude --new               # config の mount と token は作成時に渡るため、既存の sandbox は作り直す
 ```
 
-- `sandbox:add-mcp` による sbx への登録は使いません。gateway 経路から移ってきた場合、登録が残っていても
+- `sandbox:mcp-add` による sbx への登録は使いません。gateway 経路から移ってきた場合、登録が残っていても
   `sbx-agent` が読み込まないので害はありません。不要なら消します（OAuth の token も消えるため、gateway 経路に
   戻すときは認可をやり直します）。
 
   ```bash
   sbx mcp ls
   sbx mcp rm <name>                  # 一覧の server ごとに
-  rm -rf ~/.local/state/sbx-mcp      # sandbox:add-mcp の登録記録
+  rm -rf ~/.local/state/sbx-mcp      # sandbox:mcp-add の登録記録
   ```
 
 ### sbx gateway 経路（オプション）に切り替える
 
 ```bash
 mise run sandbox:mcpc-stop            # mcpc の proxy を止める（任意）
-mise run sandbox:add-mcp         # add: config/mcpc/mcp*.yml を host の sbx に登録（remote は初回だけ OAuth）
+mise run sandbox:mcp-add         # add: config/mcpc/mcp*.yml を host の sbx に登録（remote は初回だけ OAuth）
 sbx-agent claude                     # sandbox を起動（起動時には何も load しない）
-mise run sandbox:load-mcp            # load: 必要な server だけ起動中の sandbox に足す（fzf で選ぶ）
+mise run sandbox:mcp-load            # load: 必要な server だけ起動中の sandbox に足す（fzf で選ぶ）
 ```
 
-- 定義を変えたら `mise run sandbox:add-mcp` を再実行します（変わった server だけ登録し直す）。
+- 定義を変えたら `mise run sandbox:mcp-add` を再実行します（変わった server だけ登録し直す）。
 
 ### mcpc 経路に戻す
 
 ```bash
+unset SBX_AGENT_STATIC_MCP           # multi-worktree の static_mcp 設定も外す
 sbx-agent claude --new               # load 済みの server を外すため、sandbox を作り直す
 mise run sandbox:mcpc notion metabase
 ```
 
-起動済みの sandbox に load した server は、作り直すまで agent に見え続けます（`sbx-agent` は起動時に load しないので、
-作り直した sandbox の gateway は空です）。
+起動済みの sandbox に load した server は、`sbx mcp unload <name> --sandbox <sandbox>` で外せます。
+作り直す場合も `--static-mcp` やその既定値を指定しなければ、新しい sandbox の gateway は空です。
 
 ## devcontainer で使う
 
@@ -429,7 +433,7 @@ mcpc @context7 tools-call <tool-name> key:=value
 複雑な引数は JSON を標準入力から渡すと shell quoting の事故を避けられます。
 
 ```bash
-jq -n --arg name 'react' '{libraryName: $name}' |
+jq -n --arg name 'react' --arg query 'React の公式ドキュメント' '{libraryName: $name, query: $query}' |
   mcpc --json @context7 tools-call resolve-library-id
 ```
 

@@ -358,6 +358,9 @@ materialize_all() {
 	# ここが読めないと core.excludesfile の解決に失敗して git status 系が全部死ぬ。
 	materialize_file gitconfig-host "$HOME/.config/git/config" || return 1
 	materialize_file gitignore-host "$HOME/.config/git/gitignore" || return 1
+	# mergiraf を適用するファイルの指定。無くても通常の merge になるだけなので warning 止まりにする
+	materialize_file gitattributes-host "$HOME/.config/git/attributes" \
+		|| echo "⚠️ git/attributes の実体化に失敗しました" >&2
 
 	# agent の設定。無くても起動はできるので warning 止まりにする
 	materialize_file claude-config-host.json "$HOME/.claude.json" '{}' \
@@ -417,8 +420,12 @@ fi
 ensure_dir ~/.claude
 ensure_json_file ~/.claude/settings.json
 ensure_json_file ~/.claude.json
-ensure_dir ~/.claude-account2
-ensure_dir ~/.claude-work3
+# 追加アカウント（~/.claude-account2 など）の作成と ~/.claude の設定の symlink 共有
+if [ -x ~/.local/bin/claude-share-config ]; then
+	~/.local/bin/claude-share-config || echo "⚠️ ~/.claude-* への設定の共有に失敗しました" >&2
+else
+	echo "⚠️ ~/.local/bin/claude-share-config が無いため、~/.claude-* への設定の共有をスキップしました（dotfiles を適用してください）" >&2
+fi
 ensure_dir ~/.agents
 ensure_dir ~/.codex
 # ~/.codex 配下の設定は symlink-each で配置されるため、ディレクトリごとの mount では
@@ -427,8 +434,7 @@ ensure_dir ~/.codex
 ensure_empty_file ~/.codex/config.toml
 ensure_json_file ~/.codex/hooks.json
 ensure_dir ~/.copilot
-ensure_dir ~/.coderabbit
-# mcpc 専用 MCP config（apm:install-mcpc の生成先）。未生成でも mount source として必要
+# mcpc config の mount source（apm:install-mcpc が生成する）
 ensure_dir ~/.local/state/mcpc/apm-home/.copilot
 
 # .aws（config だけを mount する。AWS を使わないホストには無いため、無ければ空ファイルを用意する）
@@ -445,7 +451,7 @@ with_stage_lock materialize_all || exit 1
 # build context と Dockerfile の COPY 対象が揃っているか確認する
 # （dotfiles 未適用・リンク切れをここで検出し、分かりにくい docker build エラーを避ける）
 stage_missing=""
-for required in Dockerfile mise.toml tasks lint scripts lefthook.local.yml; do
+for required in Dockerfile mise.toml tasks lint scripts lefthook-local.yml; do
 	# 実体化コピーだけを見ると、過去の実行で作られた古いコピーが残っているせいで
 	# 「配置先から消えた・リンク切れになった」のを見逃す。配置先と両方を確認する
 	# （[ -e ] はリンク切れの symlink に対して偽になるのでリンク切れも検出できる）。
