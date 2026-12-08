@@ -125,5 +125,7 @@ EOF
 agent-lessons-sync
 ```
 
-コマンドが無い sandbox では、共有 clone を確認したうえでホストで `mise run lessons:sync` を実行するよう案内する。
+コマンドが無い sandbox でも未対応とは判断しない。共有 clone・`.git` の書き込み可否を確認し、
+`SBX_HOST_AGENT_LESSONS_SYNC` の指す実体やマウント済み dotfiles の `local/bin/agent-lessons-sync` が利用可能なら、そのパスで sandbox 内から実行する。
+実体や依存ツールが不足する場合は `docs/agent-lessons.md` の「制約と注意」に従って導入状態と既存 sandbox の再作成の必要性を確認し、同期できなかった理由と必要な反映手順を報告する。
 commit・pull・push・再インデックスまでを行う。secretlint で止まったら、該当箇所を書き直してから再実行する。
