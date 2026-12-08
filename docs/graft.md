@@ -9,12 +9,13 @@ Claude Code や Codex がコードの構造・依存関係を少ない探索で�
 
 | 項目         | 設定                                                              |
 | ------------ | ----------------------------------------------------------------- |
-| インストール | `dot_config/devcontainer/mise.toml` の `npm:@nanonets/graft`      |
+| インストール | `config/devcontainer/mise.toml` の `npm:@nanonets/graft`          |
 | 実行場所     | AI エージェントを起動する各プロジェクトの devcontainer 内         |
 | 主な連携先   | Claude Code (`claude`) / Codex (`agents`)                         |
 | 生成物       | プロジェクト内の `graft/`、エージェントごとの指示・hook・MCP 設定 |
 
-設定反映後は devcontainer を **Rebuild** してください。コンテナ内で次のコマンドが成功すれば
+`~/dotfiles` で `mise bootstrap dotfiles diff` を確認し、`mise bootstrap dotfiles apply` で設定を反映してから、
+devcontainer を **Rebuild** してください。コンテナ内で次のコマンドが成功すれば
 インストール済みです。
 
 ```bash
@@ -29,23 +30,23 @@ Graft のグラフとエージェント連携はプロジェクト単位です�
 ```bash
 cd /path/to/project
 
-# リポジトリ内・ユーザー領域を含む変更予定を表示するだけ
-graft init --agents claude agents --dry-run
+# プロジェクト内の変更予定を表示するだけ
+graft init --agents claude agents --no-global --dry-run
 
 # Claude Code と Codex を非対話で設定し、初回の構造グラフを生成する
-graft init --agents claude agents
+graft init --agents claude agents --no-global
 ```
 
 `claude` は `.claude/skills/graft/SKILL.md`、Claude Code 用 hook・statusline、プロジェクトの
 `.mcp.json` を設定します。`agents` は Codex などが読む `AGENTS.md` に Graft の指示を追記します。
-さらに devcontainer にはホストの `~/.codex` が bind mount されているため、Codex が検出される場合は
-`~/.codex/config.toml` の MCP 登録と `~/.codex/hooks*` の post-edit hook もホスト側へ永続化されます。
+現在の devcontainer ではホスト管理の Codex 設定と hooks を読み取り専用で mount するため、
+上記では `--no-global` を指定してユーザー領域への MCP 登録・post-edit hook の書き込みを避けています。
 既存の設定は Graft 管理の範囲だけが更新され、同じコマンドを再実行できます。
 
-> [!IMPORTANT]
-> `agents` のユーザー領域への変更は、同じ `~/.codex` を使うすべてのリポジトリに影響します。
-> プロジェクト内の `AGENTS.md` だけを設定したい場合は、初期化と dry-run の両方に
-> `--no-global` を追加してください。
+Codex の MCP 登録が必要なら、管理元の dotfiles の `codex/config.toml` に、対象プロジェクトを指定した
+`graft mcp /path/to/project` の設定を追加し、上記の diff・apply とコンテナ再作成で反映してください。`--no-global` を外す初期化は
+このコンテナ内では行いません。読み取り専用でない環境では、ユーザー設定への変更が同じ `~/.codex` を
+使うすべてのリポジトリに影響することに注意してください。
 
 初期化後は `git diff` を確認します。Graft が追加した `.claude/`、`.mcp.json`、`AGENTS.md` などの
 連携設定はチームで共有できます。一方、再生成可能なグラフは `graft build` が `.gitignore` に追加するため、
@@ -78,7 +79,8 @@ Graftでリポジトリ全体を把握してから、認証処理の変更影響
 
 Claude Code では、これに加えて statusline、プロンプトに関連する context の注入、編集後の変更影響表示と
 構造グラフの自動同期が有効になります。Codex では `AGENTS.md` の指示、MCP tools、post-edit hook を通じて
-利用します。
+利用できます。ただし上記の `--no-global` では Codex のユーザー領域の MCP・post-edit hook は
+自動設定されないため、追加設定前は `AGENTS.md` と CLI を利用します。
 
 ## CLI の基本操作
 
@@ -92,7 +94,7 @@ graft skeleton src/example.ts       # body を除いた API surface を表示
 graft callers authenticate -d 2     # 呼び出し元を2段階追跡
 graft callers authenticate --direction out # 呼び出し先を追跡
 graft grep "TODO|FIXME"             # indexed file を正規表現検索
-graft check                         # drift があれば exit 1
+graft check                         # drift またはグラフ未生成なら exit 1
 ```
 
 `ask`、`map`、`skeleton`、`callers`、`grep` は実行前に変更を検出し、必要な構造グラフを自動更新します。
@@ -101,8 +103,12 @@ graft check                         # drift があれば exit 1
 ## LLM による deep build（任意）
 
 `graft build --deep` は、構造解析に加えてファイル・symbol の要約や concept node を生成します。この処理だけは
-設定した provider の API を呼び出して課金が発生します。通常の自動同期が deep build を勝手に実行することは
-ありません。
+設定した provider の API を呼び出します。利用する provider によっては料金が発生します。通常の自動同期が
+deep build を勝手に実行することはありません。
+
+実行するとファイルや symbol のコード内容が設定先の LLM endpoint へ送信されます。機密コードを扱う場合は、
+送信先、データ保持期間、学習利用、処理リージョン、機密情報の取り扱いがプロジェクトの方針に適合するかを
+実行前に確認してください。
 
 ```bash
 # Anthropic の例（値は shell 履歴やリポジトリへ保存しない）
@@ -143,17 +149,17 @@ devcontainer を同時に使う場合は、ホスト側 port を固定せず衝�
 
 ```bash
 graft version                       # インストール版と公開版を確認
-graft init --agents claude agents   # Graft 管理部分を再設定
+graft init --agents claude agents --no-global   # Graft 管理部分を再設定
 graft check                         # グラフの drift を確認
 graft build                         # グラフを手動再生成
 ```
 
-- MCP tools が見えない: `graft init --agents claude agents --dry-run` で対象ファイルを確認し、エージェントを
-  再起動します。Codex のユーザー設定を避けた場合は `--no-global` の有無も確認します。
+- MCP tools が見えない: `graft init --agents claude agents --no-global --dry-run` で対象ファイルを確認し、エージェントを
+  再起動します。Codex では上記の手動 MCP 登録も確認します。
 - `graft: command not found`: dotfiles を適用して devcontainer を Rebuild し、`mise which graft` を確認します。
 - deep build の認証エラー: `GRAFT_PROVIDER`、`GRAFT_API_KEY`、`GRAFT_MODEL` と、互換 API の場合は
   `GRAFT_BASE_URL` を確認します。
 - 古い結果が返る: `graft check` の後に `graft build` を実行します。mtime/size ではなく全ファイルを hash して
   判定したい場合は `GRAFT_REFRESH=hash` を設定します。
 
-詳細と最新の対応 agent・option は [Graft の README](https://github.com/NanoNets/Graft#readme) を参照してください。
+詳細は [Graft 0.9.0 の README](https://github.com/NanoNets/Graft/tree/v0.9.0#readme) を参照してください。
