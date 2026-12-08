@@ -88,7 +88,10 @@ def ensure_app(ref, commit):
             ["fetch", "-q", "--depth", "1", REPO, commit],
             ["checkout", "-q", "FETCH_HEAD"],
         ):
-            subprocess.run(["git", "-C", work, *args], check=True)
+            if subprocess.run(["git", "-C", work, *args], check=False).returncode:
+                sys.exit(
+                    f"error: tsuzuri {ref}（{commit}）を取得できませんでした。上の git の出力を確認してください。"
+                )
         shutil.rmtree(app_dir, ignore_errors=True)
         work.rename(app_dir)
     finally:
@@ -225,12 +228,14 @@ def main():
             sys.exit(f"error: port {SANDBOX_PORT} を別のプロセスが使っています。")
 
     if args.port:
-        ports = [args.port]
+        if listening(args.port):
+            sys.exit(f"error: 指定した port {args.port} は使われています。")
+        port = args.port
     else:
         ports = [p for p in PORTS if not (host_port and p == SANDBOX_PORT)]
-    port = next((p for p in ports if not listening(p)), None)
-    if port is None:
-        sys.exit("error: 閲覧アプリを起動できる port がありません。")
+        port = next((p for p in ports if not listening(p)), None)
+        if port is None:
+            sys.exit("error: 閲覧アプリを起動できる port がありません。")
     proc, log = start_server(server, record, port)
     if proc is None:
         fail(log)
