@@ -74,10 +74,11 @@ jit migrate ~/src/my-project
 `.env` などは通常ファイルから named pipe (FIFO) を使う live mount に変わる場合があるため、
 **未コミットの変更を先に確認し、migration 後にも `git status` を確認する**。
 
-問題があれば直前の migration を復元できる。
+問題があれば、migration した対象の path を指定して復元できる。ディレクトリを指定すると、
+その配下の migration 済みファイルが対象になる。引数なしでは何も復元しない。
 
 ```sh
-jit migrate undo
+jit migrate undo ~/src/my-project
 ```
 
 1 project で挙動を確認した後、`jit scan` の提案に従って個別 path、または端末全体へ広げる。
@@ -194,13 +195,17 @@ jit status
 jit service ttl
 ```
 
-一括処理だけを承認する場合は `jit run --trust -- <command>`、離席を伴う場合は期限付き
-`jit grant` を検討する。利便性だけを理由に `jit service consent off` を常用しない。
+`jit run --trust -- <command>` は、その run の process tree 全体に対して、任意の credential の
+per-process consent を事前承認する。信頼できる command の一括処理に限定し、通常は既定の
+consent を有効にする。離席を伴う場合は、対象 process・profile・期限を限定した `jit grant` を
+優先する。利便性だけを理由に `jit service consent off` を常用しない。
 
 ### migration を戻したい
 
+実際に migration したファイル、またはその親ディレクトリを指定する。
+
 ```sh
-jit migrate undo
+jit migrate undo ~/src/my-project
 ```
 
 復元後に `git status` と対象 tool の動作を確認する。vault を含めて削除する操作は recovery

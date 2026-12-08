@@ -1,0 +1,121 @@
+#!/bin/sh
+# lefthook が生成する hook から LEFTHOOK_BIN 経由で呼ばれるラッパー。
+# worktree を作った直後の post-checkout でだけ、メインの checkout から .worktreeinclude のファイルをコピーし、
+# その後は常に本物の lefthook へ引き継ぐ。
+# - .git/hooks を書き換えないのは、lefthook install が既存の hook を .old にずらして実行しなくなるため
+# - core.hooksPath を使わないのは、lefthook install が失敗し、postinstall / prepare の lefthook install が壊れるため
+# - lefthook-local.yml に書かないのは、作った直後の worktree にはそのファイル自体がまだ無いため
+# - コピーは本物の lefthook が設定を読む前に終わるので、コピーされた lefthook-local.yml の job も同じ post-checkout で走る
+
+set -u
+
+is_real_lefthook() {
+	[ -n "$1" ] && [ -x "$1" ] && [ ! -d "$1" ] && ! [ "$1" -ef "$0" ]
+}
+
+# LEFTHOOK_BIN を設定すると hook は lefthook 側のフォールバックを使わなくなる。
+# ここで見つからないと lefthook を使う全リポジトリの hook が止まるため、探す先を多めに持つ。
+# lefthook 標準の `bundle exec` / `go tool` / `uv run` などは実行ファイルのパスを返せないため探さない。
+# それらでしか lefthook を用意しないリポジトリでは LEFTHOOK_REAL_BIN を指定するか LEFTHOOK_BIN を空にする
+find_real_lefthook() {
+	if [ -n "${LEFTHOOK_REAL_BIN-}" ]; then
+		printf '%s\n' "$LEFTHOOK_REAL_BIN"
+		return 0
+	fi
+
+	old_ifs=$IFS
+	IFS=:
+	set -f
+	for dir in $PATH; do
+		if is_real_lefthook "$dir/lefthook"; then
+			IFS=$old_ifs
+			set +f
+			printf '%s\n' "$dir/lefthook"
+			return 0
+		fi
+	done
+	IFS=$old_ifs
+	set +f
+
+	# Codex の hook など PATH に mise が無い環境もあるため、mise.run の既定の配置先も見る
+	for mise in "$(command -v mise 2>/dev/null)" "$HOME/.local/bin/mise"; do
+		[ -n "$mise" ] && [ -x "$mise" ] || continue
+		candidate=$("$mise" which lefthook 2>/dev/null) || continue
+		if is_real_lefthook "$candidate"; then
+			printf '%s\n' "$candidate"
+			return 0
+		fi
+	done
+
+	candidate="$(git rev-parse --show-toplevel 2>/dev/null)/node_modules/.bin/lefthook"
+	if is_real_lefthook "$candidate"; then
+		printf '%s\n' "$candidate"
+		return 0
+	fi
+	return 1
+}
+
+is_worktree_creation() {
+	[ "${1-}" = run ] && [ "${2-}" = post-checkout ] || return 1
+	# SHA-1 と SHA-256 のどちらの repo でも、作成時の元 HEAD は 0 だけの文字列になる
+	case ${3-} in
+	'' | *[!0]*) return 1 ;;
+	esac
+	[ "$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)" != \
+		"$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" ]
+}
+
+# 各行をメインの checkout からの相対 glob として展開する。
+# gitignore の書式を完全には解釈しない（`**` と `!` の否定は扱わない）。git ls-files で照合すると、
+# メインの node_modules や .venv まで走査して worktree の作成が遅くなるため
+list_include_files() {
+	main=$1
+	while IFS= read -r pattern || [ -n "$pattern" ]; do
+		case $pattern in
+		'' | '#'* | '!'*) continue ;;
+		esac
+		pattern=${pattern#/}
+		pattern=${pattern%/}
+		for src in "$main"/$pattern; do
+			[ -e "$src" ] || continue
+			rel=${src#"$main"/}
+			if [ -d "$src" ]; then
+				# パターンに直接一致した symlink と同じく、ディレクトリ配下の symlink もコピーする
+				(cd "$main" && find "$rel" \( -type f -o -type l \))
+			else
+				printf '%s\n' "$rel"
+			fi
+		done
+	done <"$main/.worktreeinclude"
+}
+
+copy_worktree_includes() {
+	main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+	top=$(git rev-parse --show-toplevel) || return 0
+	[ -n "$main" ] && [ "$main" != "$top" ] && [ -f "$main/.worktreeinclude" ] || return 0
+
+	list_include_files "$main" | while IFS= read -r rel; do
+		# 既存のファイル（その worktree で編集済みの設定など）は上書きしない
+		[ -e "$top/$rel" ] && continue
+		# cp -n を使わないのは、GNU coreutils の版によって既存ファイルを飛ばしたときの終了コードが異なるため
+		if mkdir -p "$top/$(dirname "$rel")" && cp -p "$main/$rel" "$top/$rel"; then
+			printf 'worktree-include: copied %s\n' "$rel" >&2
+		else
+			printf 'worktree-include: failed to copy %s\n' "$rel" >&2
+		fi
+	done
+}
+
+if ! real=$(find_real_lefthook); then
+	printf '%s\n' \
+		'lefthook-worktree-include: 本物の lefthook が見つからない。次のどちらかで回復できる' \
+		'  LEFTHOOK_REAL_BIN=/path/to/lefthook git ...   # lefthook の場所を指定する' \
+		'  LEFTHOOK_BIN= git ...                         # このラッパーを使わず、lefthook 標準の探索に戻す' >&2
+	exit 127
+fi
+
+if is_worktree_creation "$@"; then
+	copy_worktree_includes
+fi
+
+exec "$real" "$@"
