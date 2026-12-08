@@ -169,11 +169,11 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                               |
-| ------------------ | ------------------------------------- | ---------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | ai-rule-hook、plannotator、rtk、japanese-guard、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | ai-rule-hook（`UserPromptSubmit` / `Stop`）、plannotator                           |
-| `copilot.hooks`    | `~/.copilot/hooks/copilot-hooks.json` | ai-rule-hook（`copilotcli` target が `copilot.hooks` を参照する）                  |
+| ブロック           | 生成先                                | 内容                                                                                      |
+| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | plannotator、rtk、japanese-guard、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー等                                              |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                       |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は

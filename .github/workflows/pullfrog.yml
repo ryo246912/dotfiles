@@ -28,23 +28,29 @@ jobs:
   pullfrog:
     timeout-minutes: 30
     runs-on: ubuntu-latest
-    permissions:
+    permissions: &permissions
       id-token: write
       contents: read
+    outputs:
+      agent-outcome: ${{ steps.agent.outcome }}
     steps:
-      - name: Checkout code
+      - &checkout
+        name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
       - name: Run agent
+        id: agent
+        # 失敗を retry job に任せ、retry 前の失敗で run 全体を failure にしない
+        continue-on-error: true
         uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98
-        with:
+        with: &agent-with
           prompt: ${{ inputs.prompt }}
           # Router 残高なし・キーなしでも動く OpenCode Zen の無料モデル
           model: opencode/deepseek-v4.1-flash-free
-        env:
-          # add at least one provider API key
+        # add at least one provider API key
+        env: &agent-env
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -91,3 +97,20 @@ jobs:
           # both limits are required — set them to the real limits of that model
           # OPENAI_COMPATIBLE_CONTEXT: "128000"
           # OPENAI_COMPATIBLE_MAX_OUTPUT: "16384"
+
+  # OpenCode Zen の無料モデルの上限は IP ごとの日次リクエスト数で、GitHub-hosted
+  # runner の IP は他の利用者と共有するため、最初のリクエストから 429 になることがある。
+  # 同じ job 内で再試行しても IP は変わらないので、別の runner で 1 回だけやり直す。
+  # pullfrog job 自体が timeout などで失敗したときは、if に暗黙で付く success() により再実行しない。
+  retry:
+    needs: pullfrog
+    if: needs.pullfrog.outputs.agent-outcome == 'failure'
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    permissions: *permissions
+    steps:
+      - *checkout
+      - name: Run agent
+        uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98
+        with: *agent-with
+        env: *agent-env
