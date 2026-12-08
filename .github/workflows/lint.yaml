@@ -22,7 +22,7 @@ jobs:
       pull-requests: read
     timeout-minutes: 1
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -42,51 +42,93 @@ jobs:
               - "**/*.toml"
             actions:
               - ".github/workflows/*"
+              - ".github/jactionlint.yaml"
+              - ".github/jactionlint.yml"
+            dockerfile:
+              - "**/Dockerfile*"
+              - "**/docker-compose*.yml"
+              - "**/docker-compose*.yaml"
+              - "**/compose*.yml"
+              - "**/compose*.yaml"
             secret:
               - "**/*"
 
-      - uses: jdx/mise-action@1648a7812b9aeae629881980618f079932869151 # v4.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:rhysd/actionlint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:suzuki-shunsuke/pinact aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/jactionlint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:suzuki-shunsuke/pinact aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
+      - name: rulesync generated files
+        id: lint-rulesync
+        background: true
+        run: mise run lint:rulesync
+
       - name: oxfmt (json)
+        id: lint-json
         if: steps.changed-files.outputs.json_any_changed == 'true'
+        background: true
         run: mise run lint:json
 
       - name: oxfmt (yaml)
-        if: always() && steps.changed-files.outputs.yaml_any_changed == 'true'
+        id: lint-yaml
+        if: steps.changed-files.outputs.yaml_any_changed == 'true'
+        background: true
         run: mise run lint:yaml
 
       - name: oxfmt (markdown)
-        if: always() && steps.changed-files.outputs.md_any_changed == 'true'
+        id: lint-md
+        if: steps.changed-files.outputs.md_any_changed == 'true'
+        background: true
         run: mise run lint:md
 
       - name: taplo (toml)
-        if: always() && steps.changed-files.outputs.toml_any_changed == 'true'
+        id: lint-toml
+        if: steps.changed-files.outputs.toml_any_changed == 'true'
+        background: true
         run: mise run lint:toml
 
-      - name: actionlint
-        if: always() && steps.changed-files.outputs.actions_any_changed == 'true'
-        run: mise run lint:actionlint
+      - name: jactionlint
+        id: lint-jactionlint
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
+        run: mise run lint:jactionlint
 
       - name: ghalint
-        if: always() && steps.changed-files.outputs.actions_any_changed == 'true'
+        id: lint-ghalint
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
         run: mise run lint:ghalint
         env:
           GHALINT_LOG_COLOR: always
 
       - name: zizmor
-        if: always() && steps.changed-files.outputs.actions_any_changed == 'true'
+        id: lint-zizmor
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
         run: mise run lint:zizmor
         env:
           GH_TOKEN: ${{ github.token }}
 
       - name: pinact
-        if: always() && steps.changed-files.outputs.actions_any_changed == 'true'
+        id: lint-pinact
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
         run: mise run lint:pinact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: dockerfile-pin
+        id: lint-dockerfile-pin
+        if: steps.changed-files.outputs.dockerfile_any_changed == 'true'
+        background: true
+        run: mise run lint:dockerfile-pin
 
       - name: secretlint
-        if: always() && steps.changed-files.outputs.secret_any_changed == 'true'
+        id: lint-secret
+        if: steps.changed-files.outputs.secret_any_changed == 'true'
+        background: true
         run: mise run lint:secret
+
+      - name: wait for all lints
+        wait-all: true

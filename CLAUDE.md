@@ -1,199 +1,56 @@
-# CLAUDE.md
+# リポジトリの作業ルール
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+このリポジトリは、[mise](https://mise.jdx.dev/) の `[dotfiles]` 機能（`mise bootstrap dotfiles`）で管理する個人用 dotfiles です。
 
-## Repository Overview
+## 必ず守るルール
 
-This is a comprehensive personal dotfiles repository managed with [chezmoi](https://github.com/twpayne/chezmoi), a tool for managing configuration files across multiple machines. The repository contains configuration files for a cross-platform development environment supporting macOS and Windows/WSL2.
+- **必ずこのリポジトリ内のソースファイルを編集する**。配置済みのファイル（`~/.config/`、`~/.local/`、`~/` など）は直接編集しない。次回の `mise bootstrap dotfiles apply` で上書きされるため。
+- 編集後は `mise bootstrap dotfiles diff` で差分を確認し、`mise bootstrap dotfiles apply` で配置する。
 
-## Critical Rules
+## ツール管理
 
-### ALWAYS Edit Source Files, NEVER Edit Deployed Files
+ツールは [mise](https://mise.jdx.dev/)（`mise.toml`）で管理し、バージョン更新は [Renovate](https://docs.renovatebot.com/) で追跡します。
 
-- **This repository uses chezmoi to manage configuration files**
-- **Source files location:** `~/.local/share/chezmoi/` (THIS repository)
-- **Deployed files location:** `~/.config/`, `~/.local/`, `~/`, etc.
-- **ALWAYS edit files in this repository** and then run `chezmoi apply` to deploy changes
-- **NEVER edit `~/.xxx` or `~/.config/xxx` files directly** - they will be overwritten by chezmoi
-- After editing source files, use `chezmoi diff` to preview changes before applying
+## スクリプトの置き場所
 
-## Key Commands
+- 処理は極力 mise tasks（`mise.toml` の `[tasks]` や `tasks/*.toml`）として定義する
+- mise tasks にすると煩雑になる、または推奨しない事象がある場合だけ、スクリプトファイル（`scripts/` など）を作る。そのファイルの冒頭に、なぜ mise tasks にしなかったのかをコメントで書く
 
-### Chezmoi Management
+## Homebrew 系パッケージの導入設定
 
-- `chezmoi apply` - Apply changes from source to destination
-- `chezmoi apply --interactive` - Interactive apply with confirmation
-- `chezmoi edit --interactive --apply` - Edit and apply configuration files
-- `chezmoi diff` - Show differences between source and destination
-- `chezmoi list -p source-absolute -i files` - List all managed files
-- `chezmoi cd` - Change to chezmoi source directory
-- `chezmoi add <file>` - Add new file to chezmoi management
+- brew / brew-cask の導入設定を追加・変更する際は、まず mise bootstrap の `[bootstrap.packages]` で管理できるか検討する。対象の Mac で `mise bootstrap packages apply brew:<formula>` または `mise bootstrap packages apply brew-cask:<cask>` による導入を確認し、利用可能ならこの方式を優先する
+- 過去のコメントや Cask の `auto_updates` 宣言だけを根拠に mise bootstrap が未対応と判断しない。実行環境がなく確認できない場合は未検証と明記する。直接の `brew install` を呼ぶ例外タスクは、現在の mise で導入できない具体的な理由を確認してから追加する
 
-### Development Tools
+## コンテナの port をホストへ公開する
 
-**Package Management:**
+- devcontainer や sbx で動かすツールをホストのブラウザから開けるようにするときは、そのツール専用の port を公開する。crit（7842）や tsuzuri の閲覧アプリ（8770）と同じく、`devcontainer.json` の `appPort`、`sbx-agent` の公開する port、割り当てられた host port の記録（`~/.<ツール名>-host-port`）をそろえて追加する
+- 別のツールの port や `ensure-plannotator-tunnel` などの tunnel を流用して公開しない。複数のコンテナで host port が衝突し、どのツールがその port を使うのかも分からなくなるため
 
-- `mise install` - Install all tools defined in mise.toml
-- `mise use <tool>@<version>` - Use specific tool version
-- `mise run <task>` - Run defined tasks (lint, format, etc.)
+## このファイルの更新方法
 
-## Platform Support
+`CLAUDE.md` と `AGENTS.md` は、`.rulesync/rules/CLAUDE.md` から `rulesync generate` で生成します。生成ファイルを直接編集せず、ソースを編集してください。詳細は `docs/rulesync.md` を参照してください。
 
-### macOS (darwin)
+## ドキュメント
 
-- **Karabiner Elements** - TypeScript-based key remapping
-- **Raycast** - Launcher and productivity tool
-- **Homebrew** - Package manager (brew.json, brew_cask.json)
-- **macOS system settings** - Automated via `run_once_install-packages_mac.sh`
-  - Menu bar spacing, hidden files, keyboard speed, login items
-- **pinentry-mac** - GPG passphrase input
-- **zsh-auto-notify** - Command completion notifications
+- ドキュメントは `docs/` 配下に作成する。`README.md` には、新しいドキュメントへのリンクや、その他の新しいリンクを追加しない。
 
-### Windows/WSL2 (linux)
+## 詳細情報
 
-- **Scoop** - Package manager for Windows
-- **AutoHotkey** - Key remapping for Windows
-- **PowerShell** - Integration and compatibility
+`docs/**` と `README.md` を参照してください。
 
-## Setup Workflow
+## PR 作成後の動作確認
 
-### Initial Setup Process
+- このリポジトリで PR を作成したら、ユーザーの指示を待たずに `pr-verify-dotfiles` skill で PR の動作確認を行う。見つけた不具合や不備はその skill の手順で修正・push する
+- `mise bootstrap dotfiles apply` など配置を伴う確認は、worktree ではなく `~/dotfiles` の checkout で行う。worktree から apply すると symlink の参照先が worktree になるなど、配置が壊れるため
+- 配置を伴わない確認（lint、`rulesync generate --dry-run`、`mise bootstrap dotfiles diff` など）は worktree で行ってよい
 
-1. **Clone and initialize repository:**
+## Codex Cloud での実装・PR・レビュー対応
 
-   ```bash
-   chezmoi init --apply ryo246912
-   ```
-
-2. **Install system packages:**
-   - macOS: `run_once_install-packages_mac.sh` runs automatically
-   - Windows/WSL2: `run_once_install-packages_windows.sh` runs automatically
-
-3. **Basic setup:**
-   - `run_once_setup.sh` configures ZDOTDIR and symlinks
-
-4. **Install development tools:**
-
-   ```bash
-   mise install
-   ```
-
-5. **Configure Git and GPG:**
-
-   ```bash
-   setup-git-gpg
-   ```
-
-6. **Configure GitHub repositories:**
-
-   ```bash
-   setup-github
-   ```
-
-7. **Apply Karabiner key mappings (macOS only):**
-   ```bash
-   mise run karabiner:apply
-   ```
-
-### Daily Workflow
-
-1. **Make configuration changes:**
-   - Edit files in `/Users/ryo./.local/share/chezmoi/`
-   - Use `chezmoi edit` for convenience
-
-2. **Preview changes:**
-
-   ```bash
-   chezmoi diff
-   ```
-
-3. **Apply changes:**
-
-   ```bash
-   chezmoi apply
-   # or interactively
-   chezmoi apply --interactive
-   ```
-
-4. **Commit changes:**
-   ```bash
-   git add .
-   git commit -m "feat: description"  # Auto-signed with GPG
-   git push
-   ```
-
-## Important Development Patterns
-
-### 1. Infrastructure as Code Philosophy
-
-This repository treats personal development environment as code:
-
-- All configurations versioned in Git
-- Reproducible across machines
-- Platform-independent where possible
-- Automated setup and deployment
-
-### 2. Modularization
-
-- Zsh configuration split into `lazy/` modules
-- mise configuration split into `conf.d/` files
-- Zabrze abbreviations split by category
-- Chezmoi scripts split by purpose
-
-### 3. Lazy Loading
-
-- Zsh plugins loaded lazily with zinit `wait` modifier
-- Reduces shell startup time significantly
-- Only loads what's needed when needed
-
-### 4. Cross-Platform Design
-
-- Templates handle platform differences
-- Shared core with platform-specific extensions
-- Conditional loading based on OS detection
-
-### 5. Security Best Practices
-
-- GPG signing for all commits
-- Sensitive files excluded via .chezmoiignore
-- Private configurations separated from public
-- API keys and credentials never committed
-
-## Important Notes
-
-- **CRITICAL: Always edit source files in this repository, never edit deployed files directly**
-  - This repository uses chezmoi to manage configuration files
-  - The source files are located in `/Users/ryo./.local/share/chezmoi/` (this repository)
-  - Deployed files are located in `~/.config/`, `~/.local/`, etc.
-  - **Always edit files in this repository** and then run `chezmoi apply` to deploy changes
-  - **Never edit `~/.xxx` or `~/.config/xxx` files directly** as they will be overwritten by chezmoi
-  - After editing source files, use `chezmoi diff` to preview changes before applying
-
-- **Git worktree workflow is mandatory for feature/fix development**
-  - Always create dedicated worktrees for new work
-  - Verify code works correctly before committing
-  - Ensure no errors exist before committing
-
-- This repository contains personal configurations; be careful with sensitive data
-
-- The `.github/copilot-instructions.md` contains AI interaction logging preferences
-
-- Many configurations are cross-platform with conditional logic for OS-specific behavior
-
-- The abbreviation system is extensive - check `dot_config/zabrze/*.toml` for all command shortcuts
-- XDG Base Directory specification is fully implemented - all configs follow XDG standards
-
-- The repository supports both personal and work environments with dedicated configuration files
-
-- All command-line tools are managed through mise for version consistency
-
-- Chezmoi templates use hash-based change detection for efficient updates
-
-## Useful References
-
-- **setup.md** - Detailed step-by-step setup instructions
-- **README.md** - Repository overview and quick start
-- **mise.toml** - Complete list of managed tools and available tasks
-- **dot_config/zabrze/\*.toml** - All available command abbreviations
-- **dot_config/git/config.tmpl** - Git configuration and aliases
-- **.chezmoiignore** - Complete list of ignored files and patterns
+- Codex Cloud で実装を依頼された場合は、検証・コミット・push・PR 作成までを自律的に行う。既存の作業 PR がある場合はその PR を更新する。ユーザーが作業範囲を制限した場合はその指示を優先する
+- PR を作成した時点で作業を終えず、人間・bot のレビュー指摘と CI ステータスを自律的に確認する。妥当な指摘は修正・検証してコミット・push し、スレッドに対応内容を返信する。採用しない指摘には理由を返信する。この範囲の修正ごとに承認を求めない
+- CI が失敗したらログを確認して原因を調査する。今回の変更に起因する失敗と、ユーザーが対応を依頼した失敗は、自律的に修正・検証・コミット・push する。base 由来の既存の失敗も今回の作業範囲に含まれる場合は修正し、「既存のエラー」と報告するだけで対応を終えない
+- 作業範囲外の既存の失敗、外部サービスの障害、調査しても原因を特定できない反復的な失敗は、ログなどの根拠と未完了の内容を報告する。同じ失敗の修正や再実行を無限に繰り返さず、対応可能な指摘への処理を終えたうえで終了する
+- 修正を push するたびにレビュー指摘と CI ステータスを再確認し、新たな指摘・失敗があれば対応を繰り返す。依頼済みレビューが届き、未対応の指摘が無く、CI が通ったら結果と PR の URL を報告する。一定時間待っても届かないレビューは未着として報告する
+- 確認には `gh pr view` / `gh pr checks` / `gh api` などを使い、待機中は適切な間隔で再確認する
+- 作業範囲を大きく超える設計変更、矛盾・不明確な指摘、原因を特定できない反復的な失敗はユーザーに確認する。テストの無効化や force push で回避しない
+- 認証・権限・ネットワークの制限で push・PR 作成・レビュー確認ができない場合は、可能な実装と検証を完了し、未完了の操作と理由を報告する。成功したと偽らない

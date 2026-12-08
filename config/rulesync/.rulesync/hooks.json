@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "hooks": {},
+  "claudecode": {
+    "hooks": {
+      "sessionStart": [
+        {
+          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+          "timeout": 40
+        }
+      ],
+      "preToolUse": [
+        {
+          "matcher": "EnterPlanMode",
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator improve-context; fi",
+          "timeout": 5
+        },
+        {
+          "matcher": "Bash",
+          "command": "if command -v rtk >/dev/null 2>&1; then rtk hook claude; fi",
+          "timeout": 5
+        },
+        {
+          "matcher": "Bash",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        },
+        {
+          "matcher": "mcp__.*__wrap_up",
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "stop": [
+        {
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        },
+        {
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "permissionRequest": [
+        {
+          "matcher": "ExitPlanMode",
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
+          "timeout": 345600
+        }
+      ],
+      "postToolUse": [
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "jq -j '.tool_input.file_path + \"\\u0000\"' | xargs -0 -r -- perl -lpi -e 's/[ \\t]+$//' --"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "jq -j '(.tool_input.file_path | select(endswith(\".ts\") or endswith(\".tsx\"))) + \"\\u0000\"' | xargs -0 -r -- tsgo --noEmit --"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --"
+        }
+      ]
+    }
+  },
+  "codexcli": {
+    "hooks": {
+      "sessionStart": [
+        {
+          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+          "timeout": 40
+        }
+      ],
+      "stop": [
+        {
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
+          "timeout": 345600,
+          "statusMessage": "Opening plan in Plannotator"
+        }
+      ],
+      "preToolUse": [
+        {
+          "matcher": "Bash|exec_command|shell_command|shell",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        }
+      ]
+    }
+  },
+  "copilotcli": {
+    "hooks": {
+      "preToolUse": [
+        {
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
+          "timeout": 600,
+          "matcher": "bash"
+        }
+      ]
+    }
+  }
+}
