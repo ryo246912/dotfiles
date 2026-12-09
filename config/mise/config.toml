@@ -1,4 +1,4 @@
-# hard は global config 群（config.mac.toml の独自 tap の cask など）を読める最古の版に留め、Renovate では soft だけを上げる。
+# hard は global config 群（config.mac.toml の独自 tap の cask など）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise ではどのディレクトリでも mise がエラーになり、自動更新も動かなくなるため。
 min_version = { soft = "2026.9.12", hard = "2026.9.12" }
 
@@ -13,9 +13,9 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 
 # npm:renovate の trust_policy_excludes: @yarnpkg/libzip@3.2.2 は 3.2.0/3.2.1（yarnbot が provenance 付きで
 # 公開）と違いメンテナの arcanis が 2025-09-18 に手動公開したため、aube の trustPolicy=no-downgrade で拒否される。
-# 同日に @yarnpkg/fslib@3.1.3 も同様に手動公開され、fslib は以降の版で provenance 付き公開に戻っている。
-# 3.2.1 との tarball 差分は Dirent の parentPath 追加と型定義の更新のみで install script も無いため、この版だけ除外する。
-# renovate の更新で @yarnpkg/libzip が provenance 付きの版に上がったら除外を外すこと。
+# 同日に @yarnpkg/fslib@3.1.3 も同様に手動公開され、fslib は以降のバージョンで provenance 付き公開に戻っている。
+# 3.2.1 との tarball 差分は Dirent の parentPath 追加と型定義の更新のみで install script も無いため、このバージョンだけ除外する。
+# renovate の更新で @yarnpkg/libzip が provenance 付きのバージョンに上がったら除外を外すこと。
 #
 # aqua:codeberg.org/mergiraf/mergiraf は Codeberg 配布（aqua registry で type: http、repo_owner なし）のため、
 # mise は version 一覧を取れない（ls-remote/outdated/upgrade 不可）。version は tag 名（v 付き）で固定し、
