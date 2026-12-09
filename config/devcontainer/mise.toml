@@ -32,7 +32,7 @@ experimental    = true
 "core:go"                                                   = "1.27.4"
 "core:node"                                                 = "24.23.0"
 "core:python"                                               = "3.14.7"
-"github:backnotprop/plannotator"                            = "0.29.12"
+"github:backnotprop/plannotator"                            = "0.29.20"
 "github:betterleaks/betterleaks"                            = "1.10.1"
 "github:github/copilot-cli"                                 = "1.0.88"
 "github:github/gh-actions-lock"                             = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
