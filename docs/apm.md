@@ -19,7 +19,7 @@
 | **外部スキル（グローバル）**               | **APM**    | `apm/apm.yml` の `dependencies.apm`                          | `~/.claude/skills/` 等（`apm install -g`）                             |
 | MCP サーバ（sandbox 用）                   | sbx mcp    | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式） | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない |
 
-- **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` を正本として rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
+- **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` をソースとして rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
 - **カスタムスキル**は引き続き rulesync（`config/rulesync/`）で管理します。
 - **外部スキル**は upstream 依存として `dependencies.apm` に宣言します。skill 本文はこのリポジトリに持たず、
   pristine な upstream をそのまま使います。

@@ -33,8 +33,8 @@ def ascii_slug(text: str, fallback: str = "note") -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "-", text).strip("-") or fallback
 
 
-# 教訓・観察の形式のバージョン。形式を変えたら 1 上げ、migrate.py の MIGRATIONS に前の版からの移行を足す。
-# 書き込むスクリプトは、古い版のファイルが残っていると止まる（混ざった形式に書き足さないため）。
+# 教訓・観察の形式のバージョン。形式を変えたら 1 上げ、migrate.py の MIGRATIONS に前のバージョンからの移行を足す。
+# 書き込むスクリプトは、古いバージョンのファイルが残っていると止まる（混ざった形式に書き足さないため）。
 SCHEMA_VERSION = 1
 
 # 教訓の status。注入されるのは active だけ（ruled は仕組みに移したので注入しない）
@@ -169,7 +169,7 @@ def permalink_of(path: Path) -> str:
 
 
 def write(path: Path, meta: dict, body: str) -> None:
-    """常に今の版として書く。古い版のファイルは check_schema(strict=True) で先に止めておくこと。"""
+    """常に今のバージョンとして書く。古いバージョンのファイルは check_schema(strict=True) で先に止めておくこと。"""
     meta = {
         "schema_version": SCHEMA_VERSION,
         **{k: v for k, v in meta.items() if k != "schema_version"},
@@ -181,7 +181,7 @@ def write(path: Path, meta: dict, body: str) -> None:
 
 
 def version_of(meta: dict) -> int:
-    """schema_version が無いファイルは版を付ける前の形式（0）。"""
+    """schema_version が無いファイルはバージョンを付ける前の形式（0）。"""
     return int(meta.get("schema_version") or 0)
 
 
@@ -192,8 +192,8 @@ def note_files() -> list[Path]:
 
 
 def check_schema(strict: bool) -> bool:
-    """新しい版のファイルがあれば止める（この dotfiles が古い）。古い版は strict なら止め、そうでなければ警告だけ出す。
-    すべて今の版なら True。
+    """新しいバージョンのファイルがあれば止める（この dotfiles が古い）。古いバージョンは strict なら止め、そうでなければ警告だけ出す。
+    すべて今のバージョンなら True。
     """
     # git pull の autostash が衝突すると、マーカーが frontmatter に残ったまま commit される。parse は黙って壊れた値を読むため、先に止める
     broken = [
