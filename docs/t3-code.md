@@ -100,7 +100,7 @@ template は T3 追加後に再ビルドする。セットアップでは選択�
 T3 アプリは [公式ダウンロード](https://t3.codes/download) から導入する。
 macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 `mise bootstrap packages apply brew-cask:t3-code` で導入できる。
-Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応する版へ更新する。
+Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応するバージョンへ更新する。
 
 ## 最初にアカウントを選ぶ
 
@@ -188,7 +188,7 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 `sbx-agent claude --claude-oauth --name-prefix oauth` を使える。
 通常の `sbx-agent` はリポジトリ名・ブランチ名で sandbox 名を組み立てる。
 
-以前の版でホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
+以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
 
 ## OAuth 用の Sandbox と MCP
