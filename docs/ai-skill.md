@@ -150,7 +150,6 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
-- `terminal-browser`
 - Tsumiki skills
 - Ponytailの6 skill
 - `ctx-agent-history-search`
@@ -162,6 +161,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
+- `tsuzuri` / `yomiyasu`
 
 ### インストール
 
@@ -178,6 +178,39 @@ mise --cd "$HOME" run apm:install
 
 再現性のため、依存先は `apm/apm.yml` の ref または `apm/apm.lock.yaml` の `resolved_commit` で固定しています。
 更新方法は [APM の pin と Renovate による更新](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## `tsuzuri` / `yomiyasu`
+
+[tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。
+
+上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。
+
+書き上がった文章のレビューには `pr-tsuzuri` skill を使います。
+`/pr-tsuzuri <PR番号またはURL>` で PR の本文を、`/pr-tsuzuri <PR番号またはURL> <ファイルパス>...` で PR の head にあるファイルを、
+`/pr-tsuzuri <ファイルパス>...` で手元のファイルを、tsuzuri の「人の文を読む」手順で一文ずつ読みます。
+Codex では `/pr-tsuzuri` の代わりに `$pr-tsuzuri` で起動します。
+文ごとに推定した執筆意図と指摘を `${XDG_DATA_HOME:-~/.local/share}/pr-tsuzuri/` 配下の記録に残します。
+ファイルを指定したときは、反映する案を選んでもらってから、直した文だけを元のファイルに反映します。
+PR のファイルは、手元の checkout が PR の head のときだけ直します。PR の本文は直しません。
+レビュー後は閲覧アプリを起動します。閲覧アプリだけを開くときは `/pr-tsuzuri serve [<文書の名前>.tsuzuri]` を使います。
+skill はアプリをセッションから切り離して起動し、ブラウザで開く URL（既定は `http://localhost:8770/`）を出します。
+初回起動時と、lockfile の commit が更新されて取得済みのものと一致しなくなったときに、APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
+Python は既存の mise 管理のものを使用します。
+
+devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
+host port は自動で割り当てます。割り当てられた port は `~/.tsuzuri-host-port` に記録され
+（devcontainer は `post-start.sh`、sbx は `sbx-agent` と `sandbox-post-create.sh`）、skill はその port の URL を出します。
+閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
+Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
+公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
+既存の devcontainer は作り直すと port が公開されます。sbx は `mise run sandbox:build-template` で template を作り直してから
+`mise run sandbox:recreate` で作り直すと、port の公開と記録の両方が入ります。作り直すと sandbox 内だけのデータは消えるので、
+事前に退避します。作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
+sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
+
+閲覧アプリでコメントを付け、Claude Code に「tsuzuri のコメントを読んで直して」と依頼できます。
+
+要件・執筆意図・コメントなどは文章の隣の `*.tsuzuri/` に保存されるため、共有やバックアップ時には内容を確認してください。
 
 ## `last30days`
 
@@ -238,7 +271,7 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 | `$html-plan`       | plan、roadmap、rollout、実装手順                            |
 | `$html-diagram`    | architecture、sequence、process、state、hierarchyのdiagram  |
 
-`$html`は汎用の入り口です。作るものがwireframeやprototypeと明確な場合は、
+`$html`は汎用のskillです。作るものがwireframeやprototypeと明確な場合は、
 対応するspecialist skillを直接指定します。`$design-artifact`は他のskillと組み合わせて
 visual directionを調整する場合に使えます。
 
@@ -365,25 +398,6 @@ $crit を使って、現在のgit diffをreviewできるようにしてくださ
 
 devcontainerでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
 修正し、再reviewできます。CLIの構成、PR commentのpull / push、tool比較は[`docs/crit.md`](crit.md)を参照してください。
-
-## `terminal-browser`
-
-### 用途
-
-terminal pane内に実browserを表示し、エージェントが同じtabに対してsnapshot、click、入力、JavaScript評価を行うskillです。
-Web applicationの動作確認、生成したHTMLの可視化、browser上でしか確認できない状態の調査に使用します。
-
-### 使い方
-
-browserで確認したいURLと操作内容を自然言語で伝えます。明示的に指定する場合は、Claude Codeでは
-`/terminal-browser`、Codexでは`$terminal-browser`を使用します。
-
-```text
-$terminal-browser を使って http://localhost:3000 を開き、login formを操作してerrorがないか確認してください。
-```
-
-skillは必要に応じてterminalを分割し、`terminal-browser action`で開いているtabを操作します。認証情報や個人情報を
-入力させる場合は、実行する操作と送信先を事前に確認してください。
 
 ## Tsumiki skills
 

@@ -2,7 +2,7 @@
 # ツール一覧はここだけで定義する。tmux popup の中身は別プロセスの shell で
 # 評価されるため zsh の変数はそのままでは見えない。popup へ渡す文字列を
 # 組み立てる時点で zsh に展開させ、リテラルとして埋め込む。
-_SELECT_TOOL_LIST="lazygit\ne1s\nlazydocker\nd4s\nlazychezmoi\ngh-dash\nghui\nyazi"
+_SELECT_TOOL_LIST="lazygit\ne1s\nlazydocker\nd4s\nlazychezmoi\nghui\nyazi"
 
 _select_tool() {
   if [ -n "$TMUX" ]; then

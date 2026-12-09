@@ -86,7 +86,6 @@ capabilities:
           - "starship.rs"
           - "atuin.sh"
           - "docs.atuin.sh"
-          - "gh-dash.dev"
           - "lnav.org"
           - "yazi-rs.github.io"
           # Q&A・技術記事
@@ -98,6 +97,8 @@ capabilities:
           - "x.com"
           - "twitter.com"
           - "api.fxtwitter.com"
+          # FxTwitter で本文を取得できない投稿の代替（vxTwitter / BetterTwitFix）
+          - "api.vxtwitter.com"
           # 投稿に添付された画像・動画（FxTwitter が返す pbs / video の URL）の取得
           - "pbs.twimg.com"
           - "video.twimg.com"

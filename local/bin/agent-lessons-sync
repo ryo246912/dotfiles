@@ -74,7 +74,7 @@ if ! git pull --rebase --no-autostash --quiet; then
   exit 1
 fi
 
-# 仕組み化のチェックリスト（escalation/<scope_key>.md）で印を付けた教訓を ruled にする。別の端末や GitHub 上で付けた印も
+# 仕組み化のチェックリスト（escalation/<scope_key>.md）でチェックを付けた教訓を ruled にする。別の端末や GitHub 上で付けたチェックも
 # pull の後に拾う。skill は rulesync が配る先のどちらかにある。
 verifier_found=false
 for skill in "$HOME/.claude/skills/lessons-harvest" "$HOME/.agents/skills/lessons-harvest"; do
