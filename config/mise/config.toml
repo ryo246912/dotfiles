@@ -157,7 +157,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "npm:oxlint"                                                = "1.96.0"
 "npm:pulls.review"                                          = "0.3.5"
 "npm:renovate"                                              = { version = "45.6.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
-"npm:t3"                                                    = "0.1.13"
+"npm:t3"                                                    = "0.1.14"
 "npm:ulid"                                                  = "3.0.2"
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
 "pipx:context-tracker"                                      = "1.0.0"
