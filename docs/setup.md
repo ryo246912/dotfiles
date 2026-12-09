@@ -356,7 +356,7 @@
   - `config/fnox/config.toml` の `bws` provider は machine account の access token（`BWS_ACCESS_TOKEN`）で認証する。
     トークンは age で暗号化して `config/fnox/config.toml` に置いてあるので、machine account の作成は初回だけ、
     トークンの発行は初回と作り直すとき（期限切れ・漏洩時）だけでよい。2台目以降はどちらも行わず、
-    新しい PC の age 公開鍵を `recipients` に追加し、既存の PC で `fnox reencrypt --provider age` を実行して
+    新しい PC の age 公開鍵を `[providers.age.recipients]` に PC 名をキーにして追加し、既存の PC で `fnox reencrypt --provider age` を実行して
     `BWS_ACCESS_TOKEN` を再暗号化する（[docs/fnox.md の「複数 PC で使う場合」](./fnox.md#複数-pc-で使う場合2台目以降のセットアップ)）。
     以下の「初回・作り直し時のみ」の手順はスキップし、動作確認だけ行う
   - （初回・作り直し時のみ）Web 保管庫で machine account を追加し、access token を発行する
@@ -762,7 +762,6 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
 - [ ] その他ユーティリティ
   ```powershell
   scoop install bitwarden
-  scoop install alacritty
   scoop install autohotkey
   scoop install powertoys
   ```

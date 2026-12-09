@@ -301,9 +301,10 @@ for _spec in ${STATIC_MCP[@]+"${STATIC_MCP[@]}"}; do REPLAY_ARGS+=(--static-mcp 
 # scripts は Dockerfile.sandbox が image 内の agent ホーム配下へ COPY している
 readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/devcontainer/scripts"
 readonly SANDBOX_POST_CREATE="${SANDBOX_SCRIPTS_DIR}/sandbox-post-create.sh"
-# crit / plannotator は sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
+# crit / plannotator / tsuzuri の閲覧アプリは sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
 readonly CRIT_SANDBOX_PORT=7842
 readonly PLANNOTATOR_SANDBOX_PORT=19433
+readonly TSUZURI_SANDBOX_PORT=8770
 # mise run sandbox:build-template が agent ごとに作るローカル template の既定名。
 # 中身は同じで base image（FLAVOR）だけが agent に合わせてある。sbx は FLAVOR に合った
 # agent の kit（認証など）しか当てられないため、agent ごとに template を選ぶ。
@@ -694,6 +695,9 @@ if [[ "$AGENT" == claude && -n "${CLAUDE_CODE_ENABLE_CFC+x}" ]]; then
 fi
 # workspace の mise 設定を信頼し、非対話実行で trust prompt が出ないようにする
 add_env MISE_TRUSTED_CONFIG_PATHS "/mise:$WORKSPACE"
+# plannotator は host 連携の有無によらず image に入っている。version は mise で固定し Renovate で上げるため、
+# 自動の更新通知と GitHub への問い合わせを止める（明示的な `plannotator update` は止まらない）
+add_env PLANNOTATOR_UPDATE_CHECK 0
 if [[ "$HOST_BRIDGE" == true ]]; then
     # crit: ホストのブラウザから参照できるよう 0.0.0.0 にバインドし、固定ポートで待ち受ける
     add_env CRIT_HOST 0.0.0.0
@@ -886,7 +890,7 @@ sandbox_exists() {
 republish_ports() {
     [[ "$HOST_BRIDGE" != true ]] && return 0
     local port host_port
-    for port in "$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT"; do
+    for port in "$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT" "$TSUZURI_SANDBOX_PORT"; do
         if host_port=$(sandbox_host_port "$port") && [[ -n "$host_port" ]]; then
             continue
         fi
@@ -927,25 +931,27 @@ sandbox_host_port() {
 # 分離といったホスト連携と無関係な処理も含んでおり、mac-host 関連は
 # SBX_HOST_SSH_KEY が無ければスクリプト側で自動的にスキップされる。
 run_post_create() {
-    local crit_host_port="" attempt
+    local crit_host_port="" tsuzuri_host_port="" attempt
     if [[ "$HOST_BRIDGE" == true ]]; then
         # env create または republish_ports の公開結果が反映されるまで短時間待つ。
         for attempt in 1 2 3 4 5; do
-            if crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") && [[ -n "$crit_host_port" ]]; then
-                break
-            fi
-            crit_host_port=""
+            [[ -n "$crit_host_port" ]] || crit_host_port=$(sandbox_host_port "$CRIT_SANDBOX_PORT") || crit_host_port=""
+            [[ -n "$tsuzuri_host_port" ]] || tsuzuri_host_port=$(sandbox_host_port "$TSUZURI_SANDBOX_PORT") || tsuzuri_host_port=""
+            [[ -n "$crit_host_port" && -n "$tsuzuri_host_port" ]] && break
             [[ "$attempt" -eq 5 ]] || sleep 1
         done
         if [[ -z "$crit_host_port" ]]; then
             log_warn "crit の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
+        fi
+        if [[ -z "$tsuzuri_host_port" ]]; then
+            log_warn "tsuzuri の host port を確認できません。ホストで sbx ports $SANDBOX_NAME を実行してください"
         fi
     fi
 
     log_info "sandbox の初期化を実行します"
     # `if ! cmd; then` の中で $? を読むと `! cmd` の結果（常に 0）になるため、先に保存する
     local rc=0
-    sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" "$SANDBOX_NAME" \
+    sbx exec --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
         bash -lc "[ -x '$SANDBOX_POST_CREATE' ] || exit 97; '$SANDBOX_POST_CREATE'" || rc=$?
     if [[ $rc -ne 0 ]]; then
         if [[ $rc -eq 97 ]]; then
@@ -1107,7 +1113,7 @@ PYPROJECTS
         mounts_json=$(jq -cn --argjson m "$mounts_json" --arg p "$CLAUDE_PROJECTS_HOST" '$m + [{path:$p,target:"/home/agent/.claude/projects",readOnly:false}]') || exit 1
     fi
     if [[ "$HOST_BRIDGE" == true ]]; then
-        PUBLISH_PORTS+=("$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT")
+        PUBLISH_PORTS+=("$CRIT_SANDBOX_PORT" "$PLANNOTATOR_SANDBOX_PORT" "$TSUZURI_SANDBOX_PORT")
     fi
     for spec in ${PUBLISH_PORTS[@]+"${PUBLISH_PORTS[@]}"}; do
         ports_json=$(jq -cn --argjson p "$ports_json" --arg s "$spec" '$p + [($s | split(":") | if length == 1 then {sandbox:(.[0]|tonumber)} else {host:(.[0]|tonumber),sandbox:(.[1]|tonumber)} end)]') || exit 1

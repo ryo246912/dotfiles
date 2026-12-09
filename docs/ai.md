@@ -263,7 +263,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - セッションは別プロセスなので、増やしすぎるとメモリが枯渇します（`possibly low memory` で失敗する）。
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
-- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古い版です。`claude update` で更新します。
+- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。`claude update` で更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -595,6 +595,44 @@ auto-compact は作業の途中で発動します。区切りがついた時点�
 参考: [Manage costs effectively](https://code.claude.com/docs/en/costs) /
 [Model configuration — Context window and auto-compaction](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction) /
 [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+
+## 英語の応答を日本語に書き直させる（japanese-guard）
+
+[claude-code-japanese-guard](https://github.com/minorun365/claude-code-japanese-guard) を Claude Code の
+`Stop` hook と `PreToolUse` hook（matcher `mcp__.*__wrap_up`）に登録しています。ターンの本文が英語主体なら、
+終了を止めて日本語で書き直させます（1 ターンに 1 回まで）。Claude Code の transcript を読む実装なので、
+Codex CLI・Copilot CLI には登録していません。
+
+- スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
+  Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
+- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+  同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
+  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
+  作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
+- hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
+- 反映するには `mise bootstrap dotfiles apply` を実行します（post-dotfiles hook がスクリプトの `mise install` と
+  rulesync の同期を行います）。hook は新しく起動したセッションから有効になります。
+- 未導入（`mise install` 前）のときは何もせず通します。
+- `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
+  判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+
+## 英語の術語を無理に和訳した語を書き直させる（yomiyasu）
+
+`claude/yomiyasu-stop-hook.py` を Claude Code の `Stop` hook に登録しています。最後の応答を
+[yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
+「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+
+- 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
+- コードブロックとインラインコードの中は lint が対象外にします。
+- 語の一覧は dotfiles の `config/yomiyasu/words/` の `flag.txt`（「使わない語<TAB>使う語」で指摘を足す）と `allow.txt`（候補から外す）を
+  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答から効き、apply はいりません。
+  `--words` を渡すと yomiyasu はリポジトリの `.yomiyasu-words/` を探さないため、hook ではリポジトリごとの一覧は使いません。
+- 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
+  追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
+  `~/.claude` のものを使うので、再実行するまでも動きます。
+- sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
+- skill が未導入のときは何もせず通します。止めたくないときは `YOMIYASU_STOP_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル
 

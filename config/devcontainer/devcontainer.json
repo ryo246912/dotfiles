@@ -26,6 +26,8 @@
   "initializeCommand": "bash '${localEnv:HOME}/.config/devcontainer/scripts/initialize.sh'",
   "remoteEnv": {
     "AI_AGENT": "1",
+    // rulesync 管理の hook は RTK の自動検出対象外。ホストの設定fileは mount しない。
+    "RTK_SUPPRESS_HOOK_WARNING": "1",
     // 1 のときだけ post-create で lefthook-local.yml を配置して hook をインストールする（既定: 無効）
     "INSTALL_LOCAL_LEFTHOOK": "${localEnv:INSTALL_LOCAL_LEFTHOOK}",
     // workspace（/workspaces 配下と、同じ絶対パスに mount したホストのパス）の mise 設定を信頼する。
@@ -52,7 +54,9 @@
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
-    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser"
+    "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser",
+    // version はmiseで固定しRenovateで上げるため、Plannotatorの自動の更新通知とGitHubへの問い合わせを止める（明示的な`plannotator update`は止まらない）
+    "PLANNOTATOR_UPDATE_CHECK": "0"
   },
   // crit のreview UIをhostのbrowserから開けるようにportを公開する。
   // multi-worktree は devcontainer CLI (`devcontainer up`) で起動するが、CLI は forwardPorts を
@@ -60,7 +64,8 @@
   // ホストの loopback のみに束縛する。host port は固定せず Docker に自動採番させる
   // (devcontainer を複数同時起動してもポート衝突が起きないようにするため)。
   // 実際に割り当てられたhost portはpost-start.shが~/.crit-host-portへ書き出す（docs/crit.md参照）。
-  "appPort": ["127.0.0.1::7842"],
+  // 8770 は tsuzuri の閲覧アプリ（pr-tsuzuri skill）用で、host port は ~/.tsuzuri-host-port へ書き出す。
+  "appPort": ["127.0.0.1::7842", "127.0.0.1::8770"],
   // localWorkspaceFolder: ホスト側の作業ディレクトリ(.git/wk/{project}-{branch})を指す
   // "workspaceFolder": "${localWorkspaceFolder}",
   "mounts": [
