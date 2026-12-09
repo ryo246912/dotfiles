@@ -25,7 +25,7 @@ ARG AGENT_HOME=/home/agent
 USER root
 
 # curl / ca-certificates / git は base image に入っているが、下の mise のインストールや
-# git 操作に必須なので、別の版でビルドしても困らないよう明示しておく。
+# git 操作に必須なので、別のバージョンでビルドしても困らないよう明示しておく。
 #
 # apt のパッケージリストとダウンロード済み .deb は BuildKit の cache mount に置く。
 # image の layer には残らないので apt-get clean / rm -rf /var/lib/apt/lists/* は不要で、

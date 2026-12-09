@@ -129,6 +129,7 @@
     "pr-mobile-review": "name-only",
     "pr-reviewer-all-review": "name-only",
     "pr-spec-review": "name-only",
+    "pr-tsuzuri": "name-only",
     "pr-uiux-review": "name-only",
     "prompt-master": "user-invocable-only",
     "silent-failure-hunter": "name-only",
@@ -144,10 +145,12 @@
     "ticket-spec-review": "name-only",
     "ticket-uiux-review": "name-only",
     "tmux": "name-only",
+    "tsuzuri": "on",
     "uat-test-design": "user-invocable-only",
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",
-    "web-design-guidelines": "name-only"
+    "web-design-guidelines": "name-only",
+    "yomiyasu": "on"
   },
   "hooks": {
     "SessionStart": [
@@ -217,6 +220,11 @@
           {
             "type": "command",
             "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
           }
         ]

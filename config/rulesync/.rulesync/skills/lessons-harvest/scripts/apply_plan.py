@@ -32,7 +32,7 @@ targets.yml（個人）にあるときだけで、それ以外は行わずに「
 skip した観察と retired にした教訓は、同じ相対パスのまま archived/ の下へ移す（注入・集計・plan の材料から外すため）。
   仕組み化の候補       active になった後に 2 回以上また指摘された（plan.json の escalate に案がある教訓も）。
                        構造化した案があれば escalation/<scope_key>.md の「未対応」に足す。案が無ければ「要確認」に回す。
-                       印が付いたら escalation.py が fixture で検証して ruled にする
+                       チェックが付いたら escalation.py が fixture で検証して ruled にする
 """
 
 from __future__ import annotations

@@ -264,7 +264,7 @@ mise bootstrap packages apply --yes
 mise install --jobs=2
 ```
 
-#### 注意点（共有 prefix の宿命）
+#### 注意点（共有 prefix ゆえの制約）
 
 mise brew も real brew も同じ `/opt/homebrew` prefix を使うため、Phase 2 でブロッカーを抜けても、
 その後 real brew 側で `brew upgrade` / `brew doctor` / `brew cleanup` を走らせると、mise が張った
@@ -672,7 +672,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 バイナリで動作確認済み。旧 `mise dotfiles`（サブコマンドなし版）は deprecated
 （2028.2.0 で削除予定）なので、必ず `mise bootstrap dotfiles` を使うこと。
 
-## mise 自体の必要版（`min_version`）
+## mise 自体の必要バージョン（`min_version`）
 
 `mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
 
@@ -686,16 +686,16 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
 | `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
 
-- `soft` は推奨版。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
-  が新しく入れる mise もこの版になる。
-- `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
+- `soft` は推奨バージョン。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
+  が新しく入れる mise もこのバージョンになる。
+- `hard` はその設定ファイルを読める最古のバージョンに留め、設定で新しい機能を使うときだけ手で上げる。
   mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
-  上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
-  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
+  上げるときは使う機能が入ったバージョンを mise の CHANGELOG で確かめる。
+  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古のバージョン。2026.9.15 は
     `unsupported lockfile version 3` で lockfile を読めない）。
   - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
     独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
-    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
+    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古いバージョンで入っている）。
 - Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
   `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
   広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
