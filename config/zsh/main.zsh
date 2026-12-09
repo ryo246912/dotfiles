@@ -49,6 +49,13 @@ if [ "$(uname)" = "Darwin" ]; then
   stty susp undef
 fi
 
+# TUI が modifyOtherKeys を有効にしたまま終わると、tmux はプロンプトへ
+# ペーストした改行を ESC[27;5;106~ に変換して送る。lazy/*.zsh では最初のプロンプトに
+# 間に合わないため、ここでプロンプトを出すたびに既定へ戻す
+autoload -Uz add-zsh-hook
+__reset_modify_other_keys() { print -n '\e[>4m' }
+add-zsh-hook precmd __reset_modify_other_keys
+
 zstyle ':completion:*:default' menu select=1
 # makeコマンド補完
 zstyle ':completion:*:make:*:targets' call-command true
