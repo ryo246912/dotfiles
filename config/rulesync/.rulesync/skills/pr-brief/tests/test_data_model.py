@@ -13,7 +13,7 @@ from render_brief import build, check_data_model
 class DataModelTest(unittest.TestCase):
     def exemption(self):
         return {
-            "note": "固定文字列のみを表示する。入口から描画まで追跡済み。",
+            "note": "固定文字列のみを表示する。エントリポイントから描画まで追跡済み。",
             "trace": [
                 {
                     "entry": "web/title.ts:1",

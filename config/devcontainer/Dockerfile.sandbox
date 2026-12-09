@@ -25,7 +25,7 @@ ARG AGENT_HOME=/home/agent
 USER root
 
 # curl / ca-certificates / git は base image に入っているが、下の mise のインストールや
-# git 操作に必須なので、別の版でビルドしても困らないよう明示しておく。
+# git 操作に必須なので、別のバージョンでビルドしても困らないよう明示しておく。
 #
 # apt のパッケージリストとダウンロード済み .deb は BuildKit の cache mount に置く。
 # image の layer には残らないので apt-get clean / rm -rf /var/lib/apt/lists/* は不要で、
@@ -59,7 +59,7 @@ RUN usermod --shell /usr/bin/zsh agent \
 
 # shim の未 trust 設定スキップに必要な版を指定し、古い導入 layer の cache も無効化する。
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=v2026.12.3
+ARG MISE_VERSION=v2026.12.4
 RUN curl -fsSL https://mise.run -o /tmp/mise-install.sh \
     && MISE_VERSION="$MISE_VERSION" MISE_INSTALL_PATH=/usr/local/bin/mise sh /tmp/mise-install.sh \
     && rm -f /tmp/mise-install.sh
