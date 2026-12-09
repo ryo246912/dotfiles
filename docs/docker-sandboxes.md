@@ -848,7 +848,7 @@ sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側デ�
 > 実行されます。sandbox の外に影響し得る経路なので、変更は `git diff codex/` で確認してください。
 
 secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言しています。
-`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証を準備する入り口です。
+`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証をまとめて準備するタスクです。
 
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
@@ -1571,7 +1571,7 @@ sandbox は `~/.claude` や `~/.claude.json` をホストと共有するため�
 
 - 許可リストに `serverUrl` しか無いため、**stdio サーバ（`npx` / `uvx` で起動するもの）はすべて読み込まれません**。
   gateway は URL で登録されるので影響を受けません。
-- remote（HTTP / SSE）サーバは許可リストを通りますが、宛先は network policy で別途止まります。
+- remote（HTTP / SSE）サーバは許可リストで許可されますが、宛先は network policy で別途止まります。
 - managed settings なので `~/.claude/settings.json` などの共有設定では上書きできず、ホスト側の
   `~/.claude.json` も書き換えません（ホストでは今まで通り全サーバが使えます）。
 - この制限は Claude Code だけです。Codex などは自身の設定（`~/.codex/config.toml` など）に MCP サーバが
@@ -1672,7 +1672,7 @@ multi-worktree からは `[settings.sandbox].static_mcp` でも指定できま�
   `sbx-agent` も起動時に指定されたサーバを 1 つずつ `sbx mcp load ... --sandbox` しています。
   読み込んでいないサーバはツール一覧に出ないため、ツール定義のトークンも使いません。
 - sandbox 内の Claude Code は template の managed settings（[上記](#エージェント自身の-mcp-設定を止める)）で
-  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストを通るため、
+  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストで許可されるため、
   network policy で宛先が許可されていれば、gateway で `load` していなくてもツールが見えることがあります。
 
 一度 `load` したサーバのツールは、その sandbox の agent から見えるようになります
@@ -1851,9 +1851,9 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
 
-### 設定の正本
+### 設定の管理場所
 
-| 設定                                         | 正本・処理                                          |
+| 設定                                         | 管理場所・処理                                      |
 | -------------------------------------------- | --------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |
