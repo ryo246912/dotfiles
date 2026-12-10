@@ -495,7 +495,7 @@ sbx-agent --help
    `local/bin/agent-lessons-sync` の順で実体を探し、そのパスで sandbox 内から実行する。書き込み不可なら同期せず報告する。
    再作成の前に、ホストで実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
    その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` が無ければ、先にホストで checkout を復旧・更新する。
-   配置が必要な場合は、ホストの上記で確認した checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。保全後に配置先の差分を再確認し、apply の直前に同じ checkout で `git status --short --untracked-files=all` を再実行する。失敗した場合や出力が空でない場合は配置を中断する。成功して出力が空の場合だけ、その checkout で `mise bootstrap dotfiles apply` を実行し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
+   配置が必要な場合は、ホストの上記で確認した checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。人が copy 配置先の必要な編集をソースへ取り込み、配置に含める変更をコミットする。配置に含めない作業中の変更は、未追跡ファイルも含めて `git stash push -u` などで退避し、checkout を clean にする。コピーで保全するだけでは checkout の未コミット変更は消えない。保全後に配置先の差分を再確認し、apply の直前に同じ checkout で `git status --short --untracked-files=all` を再実行する。失敗した場合や出力が空でない場合は配置を中断する。成功して出力が空の場合だけ、その checkout で `mise bootstrap dotfiles apply` を実行し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
    実体やマウントが無い古い sandbox は、観察と sandbox 内だけのデータを保全してから `mise run sandbox:recreate <sandbox-name>` で作り直す。
    作成記録が無い場合は、元の起動コマンドに `--new` を付ける。
    `--no-config` は保存済み引数にも残るため、通常の `sandbox:recreate` だけでは共有は有効にならない。
