@@ -6,12 +6,17 @@
 
 `config/mise/config.toml` の `github:erkamyaman/sleepytoken` でバージョンを固定し、公式 GitHub Releases のバイナリを導入します。更新は既存の Renovate の mise manager が追跡します。Homebrew や npm での重複導入は不要です。
 
-この変更を取り込んだ `~/dotfiles` の checkout で実行します。worktree から apply しないでください。
+この変更を取り込んだ `~/dotfiles` の checkout で実行します。worktree から apply しないでください。未コミット・未追跡の変更がある場合は apply を中止します。
 
 ```bash
-cd ~/dotfiles
-mise bootstrap dotfiles diff
-mise bootstrap dotfiles apply
+cd ~/dotfiles || exit 1
+mise bootstrap dotfiles diff || exit 1
+dotfiles_status=$(git status --short --untracked-files=all) || exit 1
+if [ -n "$dotfiles_status" ]; then
+  printf '%s\n' "$dotfiles_status" '作業ツリーが汚れているため apply を中止します' >&2
+  exit 1
+fi
+mise bootstrap dotfiles apply || exit 1
 mise install github:erkamyaman/sleepytoken
 sleepytoken --version
 ```
