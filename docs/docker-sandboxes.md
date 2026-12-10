@@ -495,7 +495,7 @@ sbx-agent --help
    `local/bin/agent-lessons-sync` の順で実体を探し、そのパスで sandbox 内から実行する。書き込み不可なら同期せず報告する。
    再作成の前に、ホストで実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
    その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` が無ければ、先にホストで checkout を復旧・更新する。
-   配置が必要な場合は、ホストの `~/dotfiles` で `git status --short` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。保全後に差分を再確認して `mise bootstrap dotfiles apply` で配置し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
+   配置が必要な場合は、ホストの上記で確認した checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。保全後に配置先の差分を再確認し、apply の直前に同じ checkout で `git status --short --untracked-files=all` を再実行する。失敗した場合や出力が空でない場合は配置を中断する。成功して出力が空の場合だけ、その checkout で `mise bootstrap dotfiles apply` を実行し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
    実体やマウントが無い古い sandbox は、観察と sandbox 内だけのデータを保全してから `mise run sandbox:recreate <sandbox-name>` で作り直す。
    作成記録が無い場合は、元の起動コマンドに `--new` を付ける。
    `--no-config` は保存済み引数にも残るため、通常の `sandbox:recreate` だけでは共有は有効にならない。
@@ -511,7 +511,7 @@ sbx-agent --help
    上記の保存済み引数や手動の起動コマンドによる再作成は、T3 未登録の sandbox 向け。T3 登録済み sandbox はデータ保全後、ホストで `mise run sandbox:recreate <sandbox-name>` を使う（[T3 の sandbox](#t3-の-sandbox)）。
    T3 は profile から config 有効の起動コマンドを再生成するため、手動の `--no-config` / `--template` 付き `--new` は使わない。
    template は再作成を実行するホスト環境の `SBX_AGENT_TEMPLATE` を引き継ぐ。既定の `sbx-agent:claude` を使う場合は `env -u SBX_AGENT_TEMPLATE mise run sandbox:recreate <sandbox-name>` で上書きを外す。
-   独自 template を使う場合は、その template 自体を更新し、`SBX_AGENT_TEMPLATE=<更新済みtemplate> mise run sandbox:recreate <sandbox-name>` で明示する。自動起動サービスから後日再作成する場合も、その起動環境の `SBX_AGENT_TEMPLATE` と `SBX_AGENT_MOUNTS` を同じ指定にそろえる。
+   独自 template を使う場合は、その template 自体を更新し、`SBX_AGENT_TEMPLATE=<更新済みtemplate> mise run sandbox:recreate <sandbox-name>` で明示する。自動起動サービスの生成環境には `SBX_AGENT_TEMPLATE` と `SBX_AGENT_MOUNTS` は保存されないため、ホストで設定してもサービス起動には引き継がれない。サービスが後日 sandbox を再作成すると既定 template・追加 mount なしになる。独自設定が必要な再作成は、上記のホストコマンドで両変数を明示して実行する。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
