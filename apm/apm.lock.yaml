@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-10T12:39:33.324119+00:00'
+generated_at: '2026-12-10T12:44:37.866530+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -5599,6 +5599,186 @@ dependencies:
     .claude/skills/why/SKILL.md: sha256:6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd
     .claude/skills/why/agents/openai.yaml: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
   content_hash: sha256:42b002277d72708e867551e0b9b9acc299f2ed5727b1fb3a5fb928bab6ca8194
+- repo_url: jakubkrehel/skills
+  name: better-accessibility
+  host: github.com
+  resolved_commit: db4bc36c5ad3689c880b638a9d97aefee2ce25d4
+  version: unknown
+  virtual_path: skills/better-accessibility
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/better-accessibility
+  - .agents/skills/better-accessibility/SKILL.md
+  - .agents/skills/better-accessibility/agents/openai.yaml
+  - .agents/skills/better-accessibility/focus-and-keyboard.md
+  - .agents/skills/better-accessibility/forms.md
+  - .agents/skills/better-accessibility/hit-areas.md
+  - .agents/skills/better-accessibility/motion-and-zoom.md
+  - .agents/skills/better-accessibility/reporting.md
+  - .agents/skills/better-accessibility/screen-readers.md
+  - .agents/skills/better-accessibility/semantics-and-aria.md
+  - .claude/skills/better-accessibility
+  - .claude/skills/better-accessibility/SKILL.md
+  - .claude/skills/better-accessibility/agents/openai.yaml
+  - .claude/skills/better-accessibility/focus-and-keyboard.md
+  - .claude/skills/better-accessibility/forms.md
+  - .claude/skills/better-accessibility/hit-areas.md
+  - .claude/skills/better-accessibility/motion-and-zoom.md
+  - .claude/skills/better-accessibility/reporting.md
+  - .claude/skills/better-accessibility/screen-readers.md
+  - .claude/skills/better-accessibility/semantics-and-aria.md
+  deployed_file_hashes:
+    .agents/skills/better-accessibility/SKILL.md: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+    .agents/skills/better-accessibility/agents/openai.yaml: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+    .agents/skills/better-accessibility/focus-and-keyboard.md: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+    .agents/skills/better-accessibility/forms.md: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+    .agents/skills/better-accessibility/hit-areas.md: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+    .agents/skills/better-accessibility/motion-and-zoom.md: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+    .agents/skills/better-accessibility/reporting.md: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+    .agents/skills/better-accessibility/screen-readers.md: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+    .agents/skills/better-accessibility/semantics-and-aria.md: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+    .claude/skills/better-accessibility/SKILL.md: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+    .claude/skills/better-accessibility/agents/openai.yaml: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+    .claude/skills/better-accessibility/focus-and-keyboard.md: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+    .claude/skills/better-accessibility/forms.md: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+    .claude/skills/better-accessibility/hit-areas.md: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+    .claude/skills/better-accessibility/motion-and-zoom.md: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+    .claude/skills/better-accessibility/reporting.md: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+    .claude/skills/better-accessibility/screen-readers.md: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+    .claude/skills/better-accessibility/semantics-and-aria.md: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+  content_hash: sha256:feef8e2a72e2bb7b06c2c3a1bbac8ec0a33aa751d49ce964031b2775be7f1f6f
+- repo_url: jakubkrehel/skills
+  name: better-layout
+  host: github.com
+  resolved_commit: db4bc36c5ad3689c880b638a9d97aefee2ce25d4
+  version: unknown
+  virtual_path: skills/better-layout
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/better-layout
+  - .agents/skills/better-layout/SKILL.md
+  - .agents/skills/better-layout/agents/openai.yaml
+  - .agents/skills/better-layout/grouping-and-alignment.md
+  - .agents/skills/better-layout/reporting.md
+  - .agents/skills/better-layout/spacing-and-adaptivity.md
+  - .claude/skills/better-layout
+  - .claude/skills/better-layout/SKILL.md
+  - .claude/skills/better-layout/agents/openai.yaml
+  - .claude/skills/better-layout/grouping-and-alignment.md
+  - .claude/skills/better-layout/reporting.md
+  - .claude/skills/better-layout/spacing-and-adaptivity.md
+  deployed_file_hashes:
+    .agents/skills/better-layout/SKILL.md: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+    .agents/skills/better-layout/agents/openai.yaml: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+    .agents/skills/better-layout/grouping-and-alignment.md: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+    .agents/skills/better-layout/reporting.md: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+    .agents/skills/better-layout/spacing-and-adaptivity.md: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+    .claude/skills/better-layout/SKILL.md: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+    .claude/skills/better-layout/agents/openai.yaml: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+    .claude/skills/better-layout/grouping-and-alignment.md: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+    .claude/skills/better-layout/reporting.md: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+    .claude/skills/better-layout/spacing-and-adaptivity.md: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+  content_hash: sha256:9e3b431f5cb984d86679f13360755d5be40700dabc5a34954c4003a193d08909
+- repo_url: jakubkrehel/skills
+  name: better-typography
+  host: github.com
+  resolved_commit: db4bc36c5ad3689c880b638a9d97aefee2ce25d4
+  version: unknown
+  virtual_path: skills/better-typography
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/better-typography
+  - .agents/skills/better-typography/SKILL.md
+  - .agents/skills/better-typography/agents/openai.yaml
+  - .agents/skills/better-typography/choosing-fonts.md
+  - .agents/skills/better-typography/css-cheat-sheet.md
+  - .agents/skills/better-typography/details-and-accessibility.md
+  - .agents/skills/better-typography/reporting.md
+  - .agents/skills/better-typography/spacing-and-sizing.md
+  - .agents/skills/better-typography/variable-fonts-and-opentype.md
+  - .agents/skills/better-typography/wrapping-and-punctuation.md
+  - .claude/skills/better-typography
+  - .claude/skills/better-typography/SKILL.md
+  - .claude/skills/better-typography/agents/openai.yaml
+  - .claude/skills/better-typography/choosing-fonts.md
+  - .claude/skills/better-typography/css-cheat-sheet.md
+  - .claude/skills/better-typography/details-and-accessibility.md
+  - .claude/skills/better-typography/reporting.md
+  - .claude/skills/better-typography/spacing-and-sizing.md
+  - .claude/skills/better-typography/variable-fonts-and-opentype.md
+  - .claude/skills/better-typography/wrapping-and-punctuation.md
+  deployed_file_hashes:
+    .agents/skills/better-typography/SKILL.md: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+    .agents/skills/better-typography/agents/openai.yaml: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+    .agents/skills/better-typography/choosing-fonts.md: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+    .agents/skills/better-typography/css-cheat-sheet.md: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+    .agents/skills/better-typography/details-and-accessibility.md: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+    .agents/skills/better-typography/reporting.md: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+    .agents/skills/better-typography/spacing-and-sizing.md: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+    .agents/skills/better-typography/variable-fonts-and-opentype.md: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+    .agents/skills/better-typography/wrapping-and-punctuation.md: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+    .claude/skills/better-typography/SKILL.md: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+    .claude/skills/better-typography/agents/openai.yaml: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+    .claude/skills/better-typography/choosing-fonts.md: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+    .claude/skills/better-typography/css-cheat-sheet.md: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+    .claude/skills/better-typography/details-and-accessibility.md: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+    .claude/skills/better-typography/reporting.md: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+    .claude/skills/better-typography/spacing-and-sizing.md: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+    .claude/skills/better-typography/variable-fonts-and-opentype.md: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+    .claude/skills/better-typography/wrapping-and-punctuation.md: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+  content_hash: sha256:74ee44f91f814dbf2caead88f5ada131dd4a8d55a41d72618e0f63d8c00d4231
+- repo_url: jakubkrehel/skills
+  name: viewport-audit
+  host: github.com
+  resolved_commit: db4bc36c5ad3689c880b638a9d97aefee2ce25d4
+  version: unknown
+  virtual_path: skills/viewport-audit
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/viewport-audit
+  - .agents/skills/viewport-audit/SKILL.md
+  - .agents/skills/viewport-audit/agents/openai.yaml
+  - .agents/skills/viewport-audit/browsers.md
+  - .agents/skills/viewport-audit/checks.md
+  - .agents/skills/viewport-audit/measure.js
+  - .agents/skills/viewport-audit/no-browser.md
+  - .agents/skills/viewport-audit/regression-test.md
+  - .agents/skills/viewport-audit/reporting.md
+  - .agents/skills/viewport-audit/sweep.mjs
+  - .claude/skills/viewport-audit
+  - .claude/skills/viewport-audit/SKILL.md
+  - .claude/skills/viewport-audit/agents/openai.yaml
+  - .claude/skills/viewport-audit/browsers.md
+  - .claude/skills/viewport-audit/checks.md
+  - .claude/skills/viewport-audit/measure.js
+  - .claude/skills/viewport-audit/no-browser.md
+  - .claude/skills/viewport-audit/regression-test.md
+  - .claude/skills/viewport-audit/reporting.md
+  - .claude/skills/viewport-audit/sweep.mjs
+  deployed_file_hashes:
+    .agents/skills/viewport-audit/SKILL.md: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+    .agents/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .agents/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .agents/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .agents/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .agents/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .agents/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .agents/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .agents/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+    .claude/skills/viewport-audit/SKILL.md: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+    .claude/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .claude/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .claude/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .claude/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .claude/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .claude/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .claude/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .claude/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+  content_hash: sha256:15fbcfdef4ddeb83b62adfed998bafc0422a3a1a9756a5f6e4924eb1cf0c92bf
 deployments:
 - kind: project-relative
   target: claude
@@ -29000,3 +29180,651 @@ deployments:
   - backnotprop/pstack/skills/why
   active_owner: backnotprop/pstack/skills/why
   content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/focus-and-keyboard.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/forms.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/hit-areas.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/motion-and-zoom.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/screen-readers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/semantics-and-aria.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/grouping-and-alignment.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/spacing-and-adaptivity.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/choosing-fonts.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/css-cheat-sheet.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/details-and-accessibility.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/spacing-and-sizing.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/variable-fonts-and-opentype.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/wrapping-and-punctuation.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/focus-and-keyboard.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/forms.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/hit-areas.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/motion-and-zoom.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/screen-readers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/semantics-and-aria.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/grouping-and-alignment.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/spacing-and-adaptivity.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/choosing-fonts.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/css-cheat-sheet.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/details-and-accessibility.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/spacing-and-sizing.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/variable-fonts-and-opentype.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/wrapping-and-punctuation.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42

@@ -567,6 +567,36 @@ Kairo、個別TDD、DIRECTが必要な既存workflowでは、upstreamの`tsumiki
 `docs/dev/context.md`、planを`docs/dev/plans/<plan-name>/`で管理し、個別のTDD commandではなく`dev-impl`が
 test-first実装を担当します。
 
+## Interfaces の `viewport-audit`
+
+[Interfaces の紹介ページ](https://interfaces.dev/magazine/skills/viewport-audit)で公開されている
+[`jakubkrehel/skills` の viewport-audit](https://github.com/jakubkrehel/skills/tree/main/skills/viewport-audit)を
+APM で Claude Code・Codex 向けに配布します。修正基準として参照する `better-layout`、
+`better-typography`、`better-accessibility` も取得します。本文・補助スクリプト・参照文書・
+Codex 用 `agents/openai.yaml` は upstream のまま配布し、タグがないため lockfile の commit で固定します。
+
+各ルートとメニュー・ダイアログなどの状態を、320px から 1920px、実際の breakpoint の前後、
+横向きのスマートフォンで確認します。横はみ出し・文字切れ・不自然な折り返しなどを調べ、
+既存のデザインを保つ範囲で修正し、変更前後の注釈付きスクリーンショットを残します。
+新しいナビゲーションやテーブルのカード化など、再設計が必要な問題は報告に留めます。
+
+通常の bootstrap、または `~/dotfiles` で `mise bootstrap dotfiles apply` を行った後の
+`mise --cd "$HOME" run apm:install` で導入します。
+Claude Code は `/viewport-audit`、Codex は `$viewport-audit` で明示して呼び出します。
+
+```text
+/viewport-audit スマートフォンで横スクロールや文字切れが起きる箇所を確認して
+```
+
+実行対象のアプリと、利用可能な `agent-browser` またはプロジェクトに導入済みの Playwright が必要です。
+skill 自体はブラウザを追加インストールしません。ブラウザが使えない場合はソースから確実に判断できる
+修正と手動確認候補だけを扱い、スクリーンショットや `report.md` は生成しません。
+ブラウザ使用時は `~/Desktop/viewport-audit/<project>-<date>/` に証拠と `report.md` を保存します。
+Desktop がない環境ではプロジェクト直下の `viewport-audit/` に保存し、Git のローカル除外へ追加します。
+認証が必要なルートは開発用セッションがないと未確認になり、データを書き込むフォームは送信しません。
+導入だけでは監査を実行しません。実行すると対象アプリの作業ツリーと回帰テストを変更するため、
+確認するアプリ・URL・対象範囲を依頼に含めます。
+
 ## pstack の `no-prose`・`no-comments`
 
 [公式 pstack](https://github.com/cursor/plugins/tree/main/pstack) の

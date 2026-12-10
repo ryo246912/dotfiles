@@ -75,6 +75,11 @@ dependencies:
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
+    # Interfaces の viewport-audit と、修正基準として参照する3 skills（tag なし）。
+    - jakubkrehel/skills/skills/viewport-audit
+    - jakubkrehel/skills/skills/better-layout
+    - jakubkrehel/skills/skills/better-typography
+    - jakubkrehel/skills/skills/better-accessibility
     # pstack の2 skillsと、その監査・評価経路が参照する依存。tag なし、lockfile の commit で固定。
     - backnotprop/pstack/skills/no-prose
     - backnotprop/pstack/skills/no-comments
