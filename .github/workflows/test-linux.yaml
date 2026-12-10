@@ -129,14 +129,14 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          # zshenv(ZDOTDIR/mise activate) → .zshrc(zinit 等) が致命エラー無く起動することを確認する。
+          # zshenv(ZDOTDIR/mise activate) → .zshrc(sheldon 等) が致命エラー無く起動することを確認する。
           if ! out=$(timeout 300 zsh -i -c 'echo ZSH_STARTED_OK' 2>&1); then
             echo "$out"
             echo "error: zsh 起動に失敗しました"
             exit 1
           fi
           echo "$out"
-          echo "$out" | grep -q ZSH_STARTED_OK || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
+          grep -q ZSH_STARTED_OK <<< "$out" || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
           echo "OK: zsh started"
 
   comment:

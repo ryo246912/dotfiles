@@ -4,7 +4,7 @@
 
 - OS: MacOS/Windows(WSL2)
 - shell: zsh
-  - plugin manager: [zinit](https://github.com/zdharma-continuum/zinit)
+  - plugin manager: sheldon
 - Terminal: [Ghostty](https://ghostty.org/)
   - Terminal Multiplexer: [tmux](https://github.com/tmux/tmux)
 - Editor: VSCode,NeoVim
