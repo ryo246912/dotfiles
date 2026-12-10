@@ -53,7 +53,10 @@ fi
 # ペーストした改行を ESC[27;5;106~ に変換して送る。lazy/*.zsh では最初のプロンプトに
 # 間に合わないため、ここでプロンプトを出すたびに既定へ戻す
 autoload -Uz add-zsh-hook
-__reset_modify_other_keys() { print -n '\e[>4m' }
+__reset_modify_other_keys() {
+  # stdout のリダイレクトに影響されず端末へ送り、制御端末がない場合は何もしない
+  { print -n '\e[>4m' > /dev/tty } 2>/dev/null || true
+}
 add-zsh-hook precmd __reset_modify_other_keys
 
 zstyle ':completion:*:default' menu select=1
