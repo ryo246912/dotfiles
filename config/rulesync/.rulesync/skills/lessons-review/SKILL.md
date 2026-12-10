@@ -48,7 +48,7 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
      - checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy 配置先の未反映編集がある場合は、状況を報告して中断する。
      - dotfiles checkout の取り込み・退避・apply はこの skill では行わない（この段階の手順 1 の agent-lessons clone の退避は対象外）。
      - 配置が必要なら人が docs/agent-lessons.md「制約と注意」の配置手順に従うよう案内する。配置を変えず、確認した dotfiles checkout の `local/bin/agent-lessons-sync` を使う方法も案内し、checkout が clean でもこの実行は終了する。同期を完了しないままこの段階の手順 3 以降へは進まない。
-   - clone の初期化・Basic Memory project の登録が不足する場合は `mise run lessons:setup` を案内する
+   - host で clone の初期化・Basic Memory project の登録が不足する場合は `mise run lessons:setup` を案内する（sandbox では同節の導入状態・データ保全・再作成手順を案内する）
 3. 未マージの週次 PR・見直しの PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する（未マージの教訓の上で
    統合すると、PR 同士がぶつかるため）
 
