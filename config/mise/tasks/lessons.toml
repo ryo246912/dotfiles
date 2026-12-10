@@ -35,7 +35,7 @@ if ! git -C "$dir" ls-remote --exit-code origin refs/heads/main >/dev/null; then
 fi
 
 # 同名のクラウド project が複数の workspace にあると行が増えるので、ローカルの登録先だけを見る
-registered=$(basic-memory tool project list --json | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
+registered=$(basic-memory tool project-list --json | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
 if [ -z "$registered" ]; then
   basic-memory project add agent-lessons "$dir"
 elif [ "$(realpath "$registered")" != "$(realpath "$dir")" ]; then
