@@ -493,17 +493,25 @@ sbx-agent --help
    これにより sandbox 内では `agent-lessons-sync` で同期できる。週次収集の pull / ブランチ作成 / commit / push もできる。
    コマンドが PATH に無くても、共有 clone・`.git` が書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の
    `local/bin/agent-lessons-sync` の順で実体を探し、そのパスで sandbox 内から実行する。書き込み不可なら同期せず報告する。
+   再作成の前に、ホストで実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
+   その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` が無ければ、先にホストで checkout を復旧・更新する。
+   配置が必要な場合は、ホストの `~/dotfiles` で `git status --short` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。保全後に差分を再確認して `mise bootstrap dotfiles apply` で配置し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
    実体やマウントが無い古い sandbox は、観察と sandbox 内だけのデータを保全してから `mise run sandbox:recreate <sandbox-name>` で作り直す。
    作成記録が無い場合は、元の起動コマンドに `--new` を付ける。
    `--no-config` は保存済み引数にも残るため、通常の `sandbox:recreate` だけでは共有は有効にならない。
    共有を有効にするときは、データ保全後、元の sandbox 名・workspace・agent・その他の引数を維持し、`--no-config` を外して `--new` を付けた起動コマンドをホストで実行する。
+   agent-lessons を明示的に read-only で mount していた場合、保存済み引数の `--mount "<cloneのパス>:ro"` や保存された `SBX_AGENT_MOUNTS` も再利用されるため、通常の再作成だけでは書き込み可能にならない。
+   T3 未登録なら、元の sandbox 名・workspace・agent・その他の引数を維持し、該当する `--mount` の `:ro` を外すか指定自体を外し、`SBX_AGENT_MOUNTS` の該当指定も同様に変更した環境で、元の起動コマンドに `--new` を付けて実行する。
+   T3 登録済みなら、再作成を実行するホスト環境の `SBX_AGENT_MOUNTS` から該当する read-only 指定を外し、下記の T3 用の手順で再作成する。再作成後は共有 clone と inbox・`.git` の書き込み可否を再確認する。
    `basic-memory` など template 内の依存ツールが不足する場合は、まず作成時の template 指定を確認する。
    `sbx-agent:<agent>` なら、データ保全後、ホストで `mise run sandbox:build-template <agent>` を実行してから再作成する。
    `--template custom` など別の template なら、その template 自体を更新してから再作成する。
    template を切り替える場合は、元の起動コマンドの他の引数を維持し、`--template <更新済みtemplate>` に変更して `--new` を付ける。
    `--no-template` の場合は、その指定を外し、依存ツールを含む template を `--template` で明示的に選び直す。再ビルドだけでは既存 sandbox には反映されない。
    上記の保存済み引数や手動の起動コマンドによる再作成は、T3 未登録の sandbox 向け。T3 登録済み sandbox はデータ保全後、ホストで `mise run sandbox:recreate <sandbox-name>` を使う（[T3 の sandbox](#t3-の-sandbox)）。
-   T3 は profile から既定 template・config 有効の起動コマンドを再生成するため、手動の `--no-config` / `--template` 付き `--new` は使わない。
+   T3 は profile から config 有効の起動コマンドを再生成するため、手動の `--no-config` / `--template` 付き `--new` は使わない。
+   template は再作成を実行するホスト環境の `SBX_AGENT_TEMPLATE` を引き継ぐ。既定の `sbx-agent:claude` を使う場合は `env -u SBX_AGENT_TEMPLATE mise run sandbox:recreate <sandbox-name>` で上書きを外す。
+   独自 template を使う場合は、その template 自体を更新し、`SBX_AGENT_TEMPLATE=<更新済みtemplate> mise run sandbox:recreate <sandbox-name>` で明示する。自動起動サービスから後日再作成する場合も、その起動環境の `SBX_AGENT_TEMPLATE` と `SBX_AGENT_MOUNTS` を同じ指定にそろえる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
