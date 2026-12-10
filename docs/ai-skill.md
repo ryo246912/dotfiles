@@ -583,6 +583,7 @@ Codex 用 `agents/openai.yaml` は upstream のまま配布し、タグがない
 通常の bootstrap、または `~/dotfiles` で `mise bootstrap dotfiles apply` を行った後の
 `mise --cd "$HOME" run apm:install` で導入します。
 Claude Code は `/viewport-audit`、Codex は `$viewport-audit` で明示して呼び出します。
+Claude Code の `skillOverrides` は `name-only` とし、`pr-uiux-review` からも名前を指定して呼び出せるようにします。
 
 ```text
 /viewport-audit スマートフォンで横スクロールや文字切れが起きる箇所を確認して
@@ -620,17 +621,31 @@ Cursor や pstack plugin 本体のインストールは不要です。ただし2
 Claude Code は `/no-prose`・`/no-comments`、Codex は `$no-prose`・`$no-comments` で明示して呼び出します。
 移植版には Codex の暗黙呼び出しを無効化する `agents/openai.yaml` があり、APM がこれも配布します。
 
+パスを省略して呼び出せます。既定の対象範囲はスキルごとに異なります。
+
+| 呼び出し       | パスを省略した場合の対象                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/no-prose`    | リポジトリルートを起点に、`AGENTS.md`・`CLAUDE.md`・rules・skills・設計/仕様文書などのエージェント向け文章を監査 |
+| `/no-comments` | 基点ブランチ（既定は `main`）との差分と作業ツリーの変更に含まれるコメントを監査                                  |
+
+`no-comments` は省略時にリポジトリ全体の既存コメントを走査するわけではありません。
+全体を対象にしたい場合は「リポジトリ全体」、別の基点を使いたい場合はブランチ名を依頼に含めます。
+Codex では同じように `$no-prose`・`$no-comments` を引数なしで呼び出せます。
+
 ```text
-/no-prose docs/ AGENTS.md
-/no-comments src/example.ts
+/no-prose
+/no-comments
+/no-comments develop との差分を対象にして
 ```
+
+範囲を絞るときだけ `/no-prose docs/ AGENTS.md` や `/no-comments src/example.ts` のようにパスを渡します。
 
 `no-comments` は登録済みの専用 agent がなくても、同梱の Comment Sicko 指示を汎用 subagent に渡せます。
 サブエージェント起動機能と、`arena`・評価で使う複数モデルへのアクセスは実行環境側で必要です。
 モデル選択を変更する場合は upstream の
 [Subagents 手順](https://github.com/backnotprop/pstack/blob/main/skills/poteto-mode/SKILL.md#subagents)に従います。
 導入だけでは監査や評価は実行されません。`no-prose` の比較評価は複数の隔離実行を伴い、
-`no-comments` はコードコメントを削除・修正するため、対象ファイルや差分を指定して使います。
+`no-comments` はコードコメントを削除・修正します。引数なしでも既定範囲への変更を伴います。
 
 ## Ponytail skills
 
