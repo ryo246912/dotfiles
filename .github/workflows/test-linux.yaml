@@ -45,7 +45,7 @@ jobs:
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          version: "2026.12.4"
+          version: "2026.12.5"
           install: false
 
       - name: Validate configs（bootstrap 前の高速フィードバック）
@@ -136,7 +136,7 @@ jobs:
             exit 1
           fi
           echo "$out"
-          echo "$out" | grep -q ZSH_STARTED_OK || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
+          grep -q ZSH_STARTED_OK <<<"$out" || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
           echo "OK: zsh started"
 
   comment:
