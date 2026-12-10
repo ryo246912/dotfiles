@@ -144,7 +144,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ## 配布とインストール
 
-外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。このページでは次のskillの使い方を説明します。
+外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。移行が完了するまで、新規・更新する汎用の自作 skill は `config/rulesync/.rulesync/skills/` で管理します。現在の `pr-uiux-review` もここが正本です。APM の配置後に `rulesync:generate-local-skills` で dotfiles 側の版を再生成するため、APM 更新で変更が戻ることはありません。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
 - [`explain-with-slides`](#explain-with-slides)

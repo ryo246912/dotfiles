@@ -189,6 +189,7 @@ run = [
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
+    "mise run rulesync:generate-local-skills",
 ]
 
 ["apm:ci"]
@@ -201,7 +202,25 @@ run = [
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
+    "mise run rulesync:generate-local-skills",
 ]
+
+["rulesync:generate-local-skills"]
+description = "Apply dotfiles-managed skills after APM until skill migration is complete"
+run = '''
+set -eu
+global_dir="$HOME/.config/rulesync"
+if [ ! -d "$global_dir/.rulesync/skills" ]; then
+  exit 0
+fi
+if ! command -v rulesync >/dev/null 2>&1; then
+  echo "warning: rulesync is not installed; dotfiles-managed skills were not generated" >&2
+  exit 0
+fi
+cd "$global_dir"
+rulesync generate --targets claudecode,codexcli --features skills
+'''
+shell = "bash -c"
 
 ["apm:deploy"]
 description = "Install APM dependencies while preserving personal skill settings"
