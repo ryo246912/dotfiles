@@ -79,7 +79,7 @@ dotfiles の `docs/agent-lessons.md` の「やり直す」）。`<日付>` が `
 
 sandbox では操作の前に `lessons-record` の共有 clone・書き込み可否の確認と未共有観察の移行手順に従う。確認できなければ中断する。
 
-1. `cd <repo>` し、`git rev-parse --quiet --verify HEAD` が失敗する（まだ commit が無い）場合、host では `mise run lessons:setup` で初期化する。sandbox では `lessons-record` が参照する導入状態・データ保全・再作成手順を案内して中断する。
+1. `cd <repo>` し、`git rev-parse --quiet --verify HEAD` が失敗する（まだ commit が無い）場合、host では `mise run lessons:setup` で初期化する。sandbox では共有 clone の状態とエラーを報告し、ホストで `mise run lessons:setup` により初期化するよう案内して中断する。同じ共有 clone を使う sandbox を再作成するだけでは commit は増えない。
    `git branch --show-current` が `main` でなければ、前回の実行が途中で止まっている。
    - そのブランチの PR が出ていれば（`gh pr list --head <ブランチ> --state open`）、`git switch main` だけする
    - 出ていなければ、途中の変更を `git stash push -u -m "aborted <ブランチ>"` で退避し、`git switch main` して
@@ -91,7 +91,8 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
      - checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy 配置先の未反映編集がある場合は、状況を報告して中断する。
      - dotfiles checkout の取り込み・退避・apply はこの skill では行わない（この段階の手順 1 の agent-lessons clone の退避は対象外）。
      - 配置が必要なら人が docs/agent-lessons.md「制約と注意」の配置手順に従うよう案内する。配置を変えず、確認した dotfiles checkout の `local/bin/agent-lessons-sync` を使う方法も案内し、checkout が clean でもこの実行は終了する。同期を完了しないままこの段階の手順 3 以降へは進まない。
-   - host で clone の初期化・Basic Memory project の登録が不足する場合は `mise run lessons:setup` を案内する（sandbox では同節の導入状態・データ保全・再作成手順を案内する）
+   - 共有 clone に commit が無い場合は、host・sandbox ともホストで `mise run lessons:setup` により初期化するよう案内して中断する。sandbox 内で初期化せず、同じ共有 clone を使う sandbox の再作成だけでは解消しないことを伝える。
+   - Basic Memory project の登録が不足する場合は、host では `mise run lessons:setup` を案内する。sandbox では同節が参照する導入状態・データ保全・再作成手順を案内して中断する。
    - 仕組み化のチェックリスト `escalation/<scope_key>.md` でチェックを付けた教訓は、全 Patterns の違反 fixture の検出と修正版の成功を検証できた場合だけ ruled になる。検証の失敗は sync のエラーとして扱い、先へ進まず、失敗した教訓のパス・Patterns・検証 JSON と fixture・エラー理由を報告して終える
 3. 未マージの週次 PR・月次の見直し（lessons-review）の PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する
    （未マージの集計の上に重ねると、同じ指摘を二重に数えたり、統合・retired にした教訓へ観察を足したりするため）
