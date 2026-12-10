@@ -41,7 +41,14 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
      stash では残らないので**何もせずに終了**し、ブランチ名と commit を報告する
    - commit が無ければ、途中の変更を `git stash push -u -m "aborted <ブランチ>"` で退避し、`git switch main` して
      `git branch -D <ブランチ>` で消す。退避したことは最後に報告する（中身は次の実行で作り直される）
-2. `lessons-record` の「同期する」に従い、現在の実行環境の `agent-lessons-sync` で最新にする。sandbox では PATH に無い場合も環境変数・マウント済み実体を順に探し、その sandbox 内で実行する。実体や依存ツールが不足する場合は中断する。sandbox では同節が参照する導入状態・データ保全・再作成手順を案内する。host でコマンド自体が無い場合は、実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` の有無を確認し、同じ checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy 配置先の未反映編集がある場合は、状況を報告して中断する。dotfiles checkout の取り込み・退避・apply はこの skill では行わない（この段階の手順 1 の agent-lessons clone の退避は対象外）。配置が必要なら人が docs/agent-lessons.md「制約と注意」の配置手順に従うよう案内する。配置を変えず、確認した dotfiles checkout の `local/bin/agent-lessons-sync` を使う方法も案内し、checkout が clean でもこの実行は終了する。同期を完了しないままこの段階の手順 3 以降へは進まない。clone の初期化・Basic Memory project の登録が不足する場合は `mise run lessons:setup` を案内する
+2. `lessons-record` の「同期する」に従い、現在の実行環境の `agent-lessons-sync` で最新にする。sandbox では PATH に無い場合も環境変数・マウント済み実体を順に探し、その sandbox 内で実行する。実体や依存ツールが不足する場合は中断する。sandbox では同節が参照する導入状態・データ保全・再作成手順を案内する。
+   - host でコマンド自体が無い場合は、次の手順に従う。
+     - 実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
+     - その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` の有無を確認し、同じ checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。
+     - checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy 配置先の未反映編集がある場合は、状況を報告して中断する。
+     - dotfiles checkout の取り込み・退避・apply はこの skill では行わない（この段階の手順 1 の agent-lessons clone の退避は対象外）。
+     - 配置が必要なら人が docs/agent-lessons.md「制約と注意」の配置手順に従うよう案内する。配置を変えず、確認した dotfiles checkout の `local/bin/agent-lessons-sync` を使う方法も案内し、checkout が clean でもこの実行は終了する。同期を完了しないままこの段階の手順 3 以降へは進まない。
+   - clone の初期化・Basic Memory project の登録が不足する場合は `mise run lessons:setup` を案内する
 3. 未マージの週次 PR・見直しの PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する（未マージの教訓の上で
    統合すると、PR 同士がぶつかるため）
 
