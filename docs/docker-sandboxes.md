@@ -489,7 +489,7 @@ sbx-agent --help
 2. 同名の sandbox が無ければ `sbx env create` で作成する。このとき
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
-   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
+   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
    これにより sandbox 内では `agent-lessons-sync` で同期できる。週次収集の pull / ブランチ作成 / commit / push もできる。
    コマンドが PATH に無くても、共有 clone・`.git` が書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の
    `local/bin/agent-lessons-sync` の順で実体を探し、そのパスで sandbox 内から実行する。書き込み不可なら同期せず報告する。
