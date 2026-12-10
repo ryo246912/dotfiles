@@ -201,8 +201,33 @@ uvx = true
 postinstall = """
 command -v lefthook >/dev/null 2>&1 || exit 0
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-cd "$root" || exit 0
-[ -f "${LEFTHOOK_CONFIG:-lefthook.yml}" ] || exit 0
+cd "$root" || exit 1
+# lefthook install は設定が無いと lefthook.yml を勝手に生成してしまうので、設定の有無で
+# ガードする。判定は lefthook 自身に任せる（対応する名前・形式や extends /
+# lefthook-local.yml の合成は lefthook dump が知っている）。
+if ! lefthook dump >/dev/null 2>&1; then
+  # dump は設定が無いときだけでなく、設定が壊れていて読めないときにも失敗する。
+  # 後者は黙って飛ばさず lefthook install に進め、パースエラーを表に出す。
+  # LEFTHOOK_CONFIG があると lefthook は既定の名前を一切見ずそのパスだけを読むので、
+  # 判定もそのパスだけで行う（相対パスは repo root 基準。すでに root にいる）。
+  if [ -n "${LEFTHOOK_CONFIG:-}" ]; then
+    if [ -f "$LEFTHOOK_CONFIG" ]; then
+      lefthook install
+      exit
+    fi
+    exit 0
+  fi
+  # 名前と拡張子は lefthook の internal/config/loader.go の定義に合わせている。
+  for name in lefthook .lefthook .config/lefthook lefthook-local .lefthook-local .config/lefthook-local; do
+    for ext in yml yaml json jsonc toml; do
+      if [ -f "$name.$ext" ]; then
+        lefthook install
+        exit
+      fi
+    done
+  done
+  exit 0
+fi
 lefthook install
 """
 
@@ -264,3 +289,60 @@ value  = 10
 "~/.config/git/config"                       = { mode = "track" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }
 "~/.zshenv"                                  = { mode = "track" }
+
+# mise doctor project でのみ実行する。global config の check は実行時のディレクトリで走る。
+# pre-push を実際に定義しているリポジトリでのみ検証する。global 宣言の check は実行時の
+# ディレクトリで走るため無条件にすると lefthook を使わないリポジトリで必ず落ちるし、
+# lefthook install は「設定された」フックしか作らないので pre-commit だけの構成でも落ちる。
+# 判定は lefthook dump に委譲する（設定ファイルを直接 grep すると extends や
+# lefthook-local.yml 経由の pre-push を取りこぼすし、対応する設定ファイル名も取り違える）。
+[doctor.checks.lefthook]
+description = "lefthook pre-push hook is installed and executable where lefthook configures pre-push"
+hint = "Run `lefthook install` (mise's postinstall hook normally does this on `mise install`). git silently skips a hook that is not executable, so the pre-push lint would not run at all."
+run = '''
+command -v lefthook >/dev/null 2>&1 || exit 0
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$root" || exit 1
+if dump="$(lefthook dump 2>/dev/null)"; then
+  printf '%s\n' "$dump" | grep -q '^pre-push:' || exit 0
+else
+  # dump は設定が無いときだけでなく、設定が壊れていて読めないときにも失敗する。
+  # 前者は対象外なので skip、後者は lefthook install も通らない異常なので FAIL させる。
+  # LEFTHOOK_CONFIG があると lefthook は既定の名前を一切見ずそのパスだけを読むので、
+  # 判定もそのパスだけで行う（相対パスは repo root 基準。すでに root にいる）。
+  if [ -n "${LEFTHOOK_CONFIG:-}" ]; then
+    if [ -f "$LEFTHOOK_CONFIG" ]; then exit 1; fi
+    exit 0
+  fi
+  # 名前と拡張子は lefthook の internal/config/loader.go の定義に合わせている。
+  for name in lefthook .lefthook .config/lefthook lefthook-local .lefthook-local .config/lefthook-local; do
+    for ext in yml yaml json jsonc toml; do
+      if [ -f "$name.$ext" ]; then exit 1; fi
+    done
+  done
+  exit 0
+fi
+hook="$(git rev-parse --git-path hooks/pre-push)"
+[ -x "$hook" ] && grep -q lefthook "$hook"
+'''
+timeout = "5s"
+
+[doctor.checks.gh-auth]
+description = "gh is authenticated"
+hint        = "Run `gh auth login --scopes project`. The dotfiles repo's `lint:zizmor` / `lint:pinact` need a token."
+run         = "gh auth token >/dev/null"
+timeout     = "10s"
+
+[doctor.checks.git-secrets]
+description = "git-secrets patterns are registered for this machine"
+hint        = "Deploy the git config with `mise bootstrap dotfiles apply` from ~/dotfiles: templates/git/config.tera registers the [secrets] providers/patterns into ~/.config/git/config. With none registered, `mise run lint:git-secrets` passes without scanning anything."
+run         = "git config --get-all secrets.patterns >/dev/null || git config --get-all secrets.providers >/dev/null"
+timeout     = "5s"
+
+# config/zsh/lazy/mise.zsh は `fnox get` の失敗を握りつぶすため、age 未設定でも
+# シェルは正常に起動し、bws 経由の secret だけが静かに欠ける。
+[doctor.checks.fnox-bws]
+description = "fnox can resolve BWS_ACCESS_TOKEN"
+hint        = 'Run `FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global --provider age BWS_ACCESS_TOKEN`, then run `mise bootstrap dotfiles diff` and `mise bootstrap dotfiles apply` from ~/dotfiles (see docs/fnox.md). Edit the source config so apply cannot wipe the value; this check reads the deployed config. Until deployed, zsh silently skips the export and bws-backed secrets are missing.'
+run         = "fnox get BWS_ACCESS_TOKEN >/dev/null"
+timeout     = "5s"
