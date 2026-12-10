@@ -567,6 +567,41 @@ Kairo、個別TDD、DIRECTが必要な既存workflowでは、upstreamの`tsumiki
 `docs/dev/context.md`、planを`docs/dev/plans/<plan-name>/`で管理し、個別のTDD commandではなく`dev-impl`が
 test-first実装を担当します。
 
+## pstack の `no-prose`・`no-comments`
+
+[公式 pstack](https://github.com/cursor/plugins/tree/main/pstack) の
+[backnotprop/pstack 移植版](https://github.com/backnotprop/pstack)を APM で取得します。
+Cursor や pstack plugin 本体のインストールは不要です。ただし2つの `SKILL.md` だけでは
+参照先が欠けるため、監査・評価経路の依存も導入します。本文を dotfiles にコピーしません。
+タグがないため `apm/apm.lock.yaml` の commit で固定し、Renovate の lockFileMaintenance で更新します。
+
+| skill         | 用途                                                                           | 同時に取得する参照先                                                               |
+| ------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `no-prose`    | エージェント向けの説明を検査し、実行可能な検査への置き換えや比較評価で削減する | `principle-encode-lessons-in-structure`、`poteto-mode` の Eval playbook、`arena`   |
+| `no-comments` | 独立した Comment Sicko レビューを行い、受け入れた指摘を修正する                | 同梱の `references/comment-sicko.md`、`why`、`architect`、`arena`、関連 principles |
+
+関連 principles は `principle-fix-root-causes`、`principle-redesign-from-first-principles`、
+`principle-separate-before-serializing-shared-state`、`principle-prove-it-works` です。
+`poteto-mode` は共通の Subagents・Harness 手順と評価 playbook の参照先として取得します。
+この選択導入は `/poteto-mode` の全 playbook の依存を揃えるものではありません。
+
+通常の bootstrap、または `~/dotfiles` での `mise bootstrap dotfiles apply` 後に
+`mise --cd "$HOME" run apm:install` を実行すると、Claude Code と Codex 共通の skills 配置先へ導入されます。
+Claude Code は `/no-prose`・`/no-comments`、Codex は `$no-prose`・`$no-comments` で明示して呼び出します。
+移植版には Codex の暗黙呼び出しを無効化する `agents/openai.yaml` があり、APM がこれも配布します。
+
+```text
+/no-prose docs/ AGENTS.md
+/no-comments src/example.ts
+```
+
+`no-comments` は登録済みの専用 agent がなくても、同梱の Comment Sicko 指示を汎用 subagent に渡せます。
+サブエージェント起動機能と、`arena`・評価で使う複数モデルへのアクセスは実行環境側で必要です。
+モデル選択を変更する場合は upstream の
+[Subagents 手順](https://github.com/backnotprop/pstack/blob/main/skills/poteto-mode/SKILL.md#subagents)に従います。
+導入だけでは監査や評価は実行されません。`no-prose` の比較評価は複数の隔離実行を伴い、
+`no-comments` はコードコメントを削除・修正するため、対象ファイルや差分を指定して使います。
+
 ## Ponytail skills
 
 Ponytailは、YAGNI、standard library、native platform機能、既存dependencyの順に検討し、要件を満たす最小の実装を

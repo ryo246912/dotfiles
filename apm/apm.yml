@@ -75,6 +75,18 @@ dependencies:
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
+    # pstack の2 skillsと、その監査・評価経路が参照する依存。tag なし、lockfile の commit で固定。
+    - backnotprop/pstack/skills/no-prose
+    - backnotprop/pstack/skills/no-comments
+    - backnotprop/pstack/skills/poteto-mode
+    - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+    - backnotprop/pstack/skills/why
+    - backnotprop/pstack/skills/architect
+    - backnotprop/pstack/skills/arena
+    - backnotprop/pstack/skills/principle-fix-root-causes
+    - backnotprop/pstack/skills/principle-redesign-from-first-principles
+    - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+    - backnotprop/pstack/skills/principle-prove-it-works
     # Ponytail は skill ディレクトリ単位で配布する。
     - DietrichGebert/ponytail/skills/ponytail#v5.3.3
     - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
