@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import fcntl
+import getpass
 from hashlib import sha256
 import json
 import os
@@ -168,6 +169,8 @@ def choose_cli_command():
         "login": (["login"], "Claude / Codex のログイン先を選ぶ"),
         "connect": (["connect", "link", "--headless"], "スマホ用 T3 Connect の初回認証（成功後に対象 sbx を再起動）"),
         "tailscale": (["tailscale"], "Tailscale 経由でスマホ接続用の Address / Token を発行"),
+        "link": (["link"], "別マシンの tailscale で発行した Address / Token でリンク（スレッド移動用）"),
+        "links": (["environment", "list"], "リンク済みの環境と応答状況"),
         "sessions": (["auth", "session", "list"], "接続を許可した端末の一覧"),
         "ports": (["ports"], "sandbox の公開ポートを表示"),
         "server-status": (["server-status"], "ホスト側 T3 サービスの状態"),
@@ -352,6 +355,32 @@ def tailscale_pair(profile):
     print("Token は一度使うと無効です。ブラウザで Pair URL を開かず、アプリに直接入力してください。")
     print("この serve は同じ tailnet の端末すべてから到達できます。経路を止めるには "
           f"`tailscale serve --https={https_port} off` を実行してください。")
+
+
+def link_environment(profile):
+    if not sys.stdin.isatty():
+        raise ValueError("対話ターミナルで実行するか、environment link <Address> --pairing-code <Token> を直接指定してください")
+    address = input("リンク先の Address（リンク先で tailscale を選んで表示されたもの）: ").strip()
+    parsed = urlsplit(address)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください")
+    token = getpass.getpass("Token（入力は表示されません）: ").strip()
+    if not token:
+        raise ValueError("Token が空です")
+    access = choose_cli_item({
+        "full-access": (["full-access"], "移したスレッドを制限なしで使う"),
+        "approval-required": (["approval-required"], "コマンドとファイル変更の前に確認する"),
+        "auto-accept-edits": (["auto-accept-edits"], "ファイル変更だけ自動で許可"),
+        "auto": (["auto"], "自動で許可"),
+        "read-only": (["read-only"], "読み取りのみ"),
+    }, "access")[0]
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], f"{parsed.hostname}:{port}"])
+    # CalledProcessError would print the pairing code in its command line.
+    if subprocess.run(sandbox_command(profile, [
+            "environment", "link", address, "--pairing-code", token, "--access", access])).returncode:
+        raise ValueError("リンクに失敗しました。上の出力を確認し、リンク先で tailscale を選んで新しい Token を発行してください")
+    print("リンクしました。スレッドのメニューの Continue on another machine から移せます。links で状態を確認できます。")
 
 
 def host_service_command(profile, repository):
@@ -1055,6 +1084,9 @@ def main():
                 allow_t3_connect_network(profile)
             if arguments == ["tailscale"]:
                 tailscale_pair(profile)
+                return
+            if arguments == ["link"]:
+                link_environment(profile)
                 return
             if arguments[0] == "pair" and not any(flag in arguments for flag in ("--help", "-h", "--tailscale")):
                 pair(profile, arguments)
