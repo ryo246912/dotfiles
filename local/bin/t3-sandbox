@@ -256,10 +256,10 @@ def prepare(profile, recreate=False):
         raise ValueError(f"{profile['name']} の T3 ポートが profile と一致しません。sbx ports で確認してください")
 
 
-def sandbox_command(profile, arguments, interactive=False, tool="t3"):
+def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=False):
     # Avoid login-shell mise activation before the missing registry can be fetched.
     # Keep sbx credentials/configuration without sourcing the user's shell startup.
-    terminal = ["-i"] if interactive else []
+    terminal = ["-i"] if interactive or stdin else []
     if interactive and sys.stdin.isatty() and sys.stdout.isatty():
         terminal.append("-t")
     # T3 starts Claude through its server, so enable Chrome in the server's environment.
@@ -362,7 +362,7 @@ def link_environment(profile):
         raise ValueError("対話ターミナルで実行するか、environment link <Address> --pairing-code <Token> を直接指定してください")
     address = input("リンク先の Address（リンク先で tailscale を選んで表示されたもの）: ").strip()
     parsed = urlsplit(address)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or any(c.isspace() for c in address):
         raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください")
     token = getpass.getpass("Token（入力は表示されません）: ").strip()
     if not token:
@@ -376,9 +376,9 @@ def link_environment(profile):
     }, "access")[0]
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], f"{parsed.hostname}:{port}"])
-    # CalledProcessError would print the pairing code in its command line.
-    if subprocess.run(sandbox_command(profile, [
-            "environment", "link", address, "--pairing-code", token, "--access", access])).returncode:
+    # --pairing-code would expose the code in the process list and in CalledProcessError.
+    if subprocess.run(sandbox_command(profile, ["environment", "link", "--from", "-", "--access", access], stdin=True),
+                      input=f"{address} {token}\n", text=True).returncode:
         raise ValueError("リンクに失敗しました。上の出力を確認し、リンク先で tailscale を選んで新しい Token を発行してください")
     print("リンクしました。スレッドのメニューの Continue on another machine から移せます。links で状態を確認できます。")
 
