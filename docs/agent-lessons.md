@@ -494,9 +494,9 @@ agent-lessons-sync
   `~/.local/bin/agent-lessons-sync` へ symlink を作る。`command -v agent-lessons-sync` で見つからなくても
   sandbox 未対応とは判断しない。共有 clone・`.git` が書き込み不可なら同期せず、その旨を報告する。
   書き込み可能なら `SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の `local/bin/agent-lessons-sync` の順で利用可能な実体を探し、そのパスで sandbox 内から実行する。
-  再作成の前に、ホストで実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
-  その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` が無ければ、先にホストで checkout を復旧・更新する。
-  配置が必要な場合は、ホストの上記で確認した checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy 配置先の未反映編集を保全するまでは apply しない。人が copy 配置先の必要な編集をソースへ取り込み、配置に含める変更をコミットする。配置に含めない作業中の変更は、未追跡ファイルも含めて `git stash push -u` などで退避し、checkout を clean にする。コピーで保全するだけでは checkout の未コミット変更は消えない。保全後に配置先の差分を再確認し、apply の直前に同じ checkout で `git status --short --untracked-files=all` を再実行する。失敗した場合や出力が空でない場合は配置を中断する。成功して出力が空の場合だけ、その checkout で `mise bootstrap dotfiles apply` を実行し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
+  再作成の前に、ホストで`sbx-agent` の `find_dotfiles_repo` と同じ順で、`~/.config/zsh/main.zsh`、`~/.config/git/gitignore`、`~/.claude/settings.json` の symlink を解決し、リンク先から親へたどって最初に `.git` と `[dotfiles]` 設定を持つ `mise.toml` が見つかった checkout を使う（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
+  checkout の更新前に、同じ checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認し、確認に失敗したら更新を中断する。copy・template 配置先にしかない必要な編集はリポジトリ外へバックアップする。macOS の Vicinae の GUI 編集も対象にし、保全できなければ更新を中断する。`git pull` の post-merge hook は apply するため、更新は hook を一時的に無効にした `git -c core.hooksPath=/dev/null pull --ff-only` で行う。未コミット変更があれば人が保全・退避し、clean にしてから更新する。更新後にその checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` を確認し、不足していれば中断して復旧する。
+  配置が必要な場合は、ホストの上記で確認した checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。未コミット変更や copy・template 配置先の未反映編集を保全するまでは apply しない。人がバックアップと配置先の必要な編集を copy のソース、または template と端末固有の変数へ取り込み（Vicinae は [docs/raycast.md](./raycast.md) の手順で終了してから作業する）、配置に含める変更をコミットする。配置に含めない作業中の変更は、未追跡ファイルも含めて `git stash push -u` などで退避し、checkout を clean にする。コピーで保全するだけでは checkout の未コミット変更は消えない。保全後に配置先の差分を再確認し、apply の直前に同じ checkout で `git status --short --untracked-files=all` を再実行する。失敗した場合や出力が空でない場合は配置を中断する。成功して出力が空の場合だけ、その checkout で `mise bootstrap dotfiles apply` を実行し、checkout と実行ファイルを再確認してから再作成する。worktree からは apply しない。
   変数・マウント・symlink が無い古い sandbox や `.git` が read-only の sandbox は、観察と sandbox 内だけのデータを保全してから、
   ホストで `mise run sandbox:recreate <sandbox-name>` により作成時の引数を再利用して作り直す。
   作成記録が無い場合は、元の起動コマンドに `--new` を付ける。
@@ -505,6 +505,7 @@ agent-lessons-sync
   agent-lessons を明示的に read-only で mount していた場合、保存済み引数の `--mount "<cloneのパス>:ro"` や保存された `SBX_AGENT_MOUNTS` も再利用されるため、通常の再作成だけでは書き込み可能にならない。
   T3 未登録なら、元の sandbox 名・workspace・agent・その他の引数を維持し、該当する `--mount` の `:ro` を外すか指定自体を外し、`SBX_AGENT_MOUNTS` の該当指定も同様に変更した環境で、元の起動コマンドに `--new` を付けて実行する。
   T3 登録済みなら、再作成を実行するホスト環境の `SBX_AGENT_MOUNTS` から該当する read-only 指定を外し、下記の T3 用の手順で再作成する。再作成後は共有 clone と inbox・`.git` の書き込み可否を再確認する。
+  Basic Memory project の登録不足では、sandbox 内で `basic-memory tool list-projects` の `agent-lessons` と `local_path`、`~/.local/state/agent-lessons/setup.log` を確認する。ログが無い場合も登録済みとは判断せず、post-create の出力で登録 skip の理由を確認する。`basic-memory`・`jq`・`flock`・`timeout` の有無と共有 clone の書き込み可否を確認し、不足があれば下記の template 更新・再作成で復旧する（更新する template にこれら全てを含める）。依存が揃ったらホストから元の sandbox 名・workspace・agent・その他の引数を維持した `sbx-agent`（`--new` なし）で同じ sandbox に再アタッチし、post-create の登録・索引作成を再試行する。完了後に sandbox 内で登録先が `SBX_HOST_AGENT_LESSONS` の実体と一致することと `setup.log` の成功を確認してから同期を再実行する。別の登録先を指す場合や再試行が失敗する場合は、エラーと登録先を報告して中断し、登録を自動で置き換えない。
   `basic-memory` など template 内の依存ツールも不足している場合は、まず作成時の template 指定を確認する。
   `sbx-agent:<agent>` を使っていれば、データ保全後にホストで `mise run sandbox:build-template <agent>` を実行し、上記の手順で再作成する。
   `--template custom` など別の template を使っていれば、その template 自体を更新してから再作成する。

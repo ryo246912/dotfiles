@@ -33,7 +33,8 @@ codexcli:
 
 sandbox では操作の前に `lessons-record` の共有 clone・書き込み可否の確認と未共有観察の移行手順に従う。確認できなければ中断する。
 
-1. `cd <repo>` し、`git branch --show-current` が `main` でなければ、週次か前回の見直しが途中で止まっている。
+1. `cd <repo>` し、ブランチ判定の前に `git rev-parse --quiet --verify HEAD` で commit の有無を確認する。失敗したら host・sandbox ともホストで `mise run lessons:setup` により初期化するよう案内して中断する。sandbox 内では初期化せず、同じ共有 clone の再作成だけでは解消しないことを伝える。
+   HEAD がある場合だけ `git branch --show-current` を確認し、`main` でなければ、週次か前回の見直しが途中で止まっている。
    - `weekly/` でも `review/` でもないブランチなら、人の作業なので**何もせずに終了**し、ブランチ名を報告する
    - そのブランチの PR が出ていれば（`gh pr list --head <ブランチ> --state open`）、`git switch main` だけする
      （その PR は下の 3 で見つかって止まる）
@@ -43,13 +44,13 @@ sandbox では操作の前に `lessons-record` の共有 clone・書き込み可
      `git branch -D <ブランチ>` で消す。退避したことは最後に報告する（中身は次の実行で作り直される）
 2. `lessons-record` の「同期する」に従い、現在の実行環境の `agent-lessons-sync` で最新にする。sandbox では PATH に無い場合も環境変数・マウント済み実体を順に探し、その sandbox 内で実行する。実体や依存ツールが不足する場合は中断する。sandbox では同節が参照する導入状態・データ保全・再作成手順を案内する。
    - host でコマンド自体が無い場合は、次の手順に従う。
-     - 実際に設定の symlink が指す dotfiles checkout を確認する（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
+     - `sbx-agent` の `find_dotfiles_repo` と同じ順で、`~/.config/zsh/main.zsh`、`~/.config/git/gitignore`、`~/.claude/settings.json` の symlink を解決し、リンク先から親へたどって最初に `.git` と `[dotfiles]` 設定を持つ `mise.toml` が見つかった checkout を使う（見つからなければ `DOTFILES_DIR`、次に `~/dotfiles`）。
      - その checkout の `mise.toml` と実行可能な `local/bin/agent-lessons-sync` の有無を確認し、同じ checkout で `git status --short --untracked-files=all` と `mise bootstrap dotfiles diff` を確認する。
-     - checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy 配置先の未反映編集がある場合は、状況を報告して中断する。
+     - checkout を解決できない場合や実体が不足する場合は、その旨を報告して中断する。確認に失敗した場合や未コミット変更・copy・template 配置先の未反映編集がある場合は、状況を報告して中断する。
      - dotfiles checkout の取り込み・退避・apply はこの skill では行わない（この段階の手順 1 の agent-lessons clone の退避は対象外）。
      - 配置が必要なら人が docs/agent-lessons.md「制約と注意」の配置手順に従うよう案内する。配置を変えず、確認した dotfiles checkout の `local/bin/agent-lessons-sync` を使う方法も案内し、checkout が clean でもこの実行は終了する。同期を完了しないままこの段階の手順 3 以降へは進まない。
    - 共有 clone に commit が無い場合は、host・sandbox ともホストで `mise run lessons:setup` により初期化するよう案内して中断する。sandbox 内で初期化せず、同じ共有 clone を使う sandbox の再作成だけでは解消しないことを伝える。
-   - Basic Memory project の登録が不足する場合は、host では `mise run lessons:setup` を案内して中断する。sandbox では同節が参照する導入状態・データ保全・再作成手順を案内して中断する。
+   - Basic Memory project の登録が不足する場合は、host では `mise run lessons:setup` を案内して中断する。sandbox では docs/agent-lessons.md「制約と注意」の project 登録復旧手順に従い、登録先・`setup.log`・`flock` / `timeout` を含む依存ツールを確認し、再アタッチによる登録再試行または template 更新・再作成を案内して中断する。
 3. 未マージの週次 PR・見直しの PR を探す。あれば**何もせずに終了**し、その PR の URL を報告する（未マージの教訓の上で
    統合すると、PR 同士がぶつかるため）
 
