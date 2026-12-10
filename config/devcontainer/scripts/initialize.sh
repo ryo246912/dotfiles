@@ -434,6 +434,8 @@ ensure_dir ~/.codex
 ensure_empty_file ~/.codex/config.toml
 ensure_json_file ~/.codex/hooks.json
 ensure_dir ~/.copilot
+# mcpc config の mount source（apm:install-mcpc が生成する）
+ensure_dir ~/.local/state/mcpc/apm-home/.copilot
 
 # .aws（config だけを mount する。AWS を使わないホストには無いため、無ければ空ファイルを用意する）
 ensure_empty_file ~/.aws/config

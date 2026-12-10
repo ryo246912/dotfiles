@@ -793,7 +793,7 @@ playwright-cli）を用途で使い分けます。両方の MCP を常に読み�
 
 ### MCP の設定
 
-sandbox からは `config/sbx/mcp.yml` の `chrome-devtools` と `playwright` を sbx mcp（gateway）経由で使います
+sandbox からは `config/mcpc/mcp.yml` の `chrome-devtools` と `playwright` を sbx mcp（gateway）経由で使います
 （登録は `mise run sandbox:mcp-add`。詳細は [docs/docker-sandboxes.md](./docker-sandboxes.md#mcp-の扱い)）。
 どちらもホストで起動している同じ Chrome に CDP で接続する（`chrome-devtools` は `--browser-url`、`playwright` は
 `--cdp-endpoint` に `http://localhost:9222` を指定）ので、先にホストでデバッグポート付きの Chrome を起動しておきます。
@@ -806,5 +806,5 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 ```
 
 - `--user-data-dir` を普段のプロファイルと分けておくと、そのプロファイルでログインした状態のまま調査できます。
-- 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/sbx/mcp.work2.yml.example` を参考に
+- 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/mcpc/mcp.work2.yml.example` を参考に
   `chrome-devtools-2` / `chrome-devtools-3` を追加します。

@@ -19,7 +19,7 @@ microVM の中で動かすための Docker 製ツールです。CLI は `sbx`。
 > mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
 > mise run sandbox:setup           # skills / SSH 鍵 / Claude 認証
 > mise run sandbox:build-template  # devcontainer と同じツール群入りの template をビルド
-> mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホストの sbx mcp へ登録
+> mise run sandbox:mcp-add             # config/mcpc/mcp*.yml の MCP をホストの sbx mcp へ登録
 > ```
 
 ## mise タスク一覧
@@ -36,7 +36,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:claude-auth-check` | 初回取得した組織 ID の確認（保存済みなら再取得しない。`--refresh` で明示的に再取得）                                                                                                     | 認証先を確認するとき                       |
 | `sandbox:secret-rm`         | 指定した sbx secret を削除（`--sandbox` で対象限定）                                                                                                                                     | 不要な secret を削除するとき               |
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
-| `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
+| `sandbox:mcp-add`           | `config/mcpc/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                           | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
@@ -805,7 +805,7 @@ ssh-add --apple-use-keychain ~/.ssh/id_ed25519  # コミット署名用の鍵を
 gh auth refresh -h github.com -s admin:ssh_signing_key  # signing key 登録用の scope を追加
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "sbx signing ($(hostname -s))"  # GitHub に Signing key として登録
 mise run sandbox:build-template  # devcontainer と同じツールチェイン入りの template
-mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホストの sbx mcp へ登録
+mise run sandbox:mcp-add             # config/mcpc/mcp*.yml の MCP をホストの sbx mcp へ登録
 ```
 
 > [!NOTE]
@@ -853,7 +853,7 @@ secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言�
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
 
-sandbox で使う MCP は `config/sbx/mcp*.yml` から `mise run sandbox:mcp-add` で登録します。
+sandbox で使う MCP は `config/mcpc/mcp*.yml` から `mise run sandbox:mcp-add` で登録します。
 `sbx-agent` は既定では読み込まないので、使うものだけ指定するか後から足します（[MCP の扱い](#mcp-の扱い)）。
 
 ### タスクごと
@@ -1542,6 +1542,9 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ## MCP の扱い
 
+既定では CLI の mcpc から必要な server だけを使います。設定生成・ホスト proxy の起動と認証は
+[mcpc の手順](mcpc.md)を参照してください。以下は agent の native MCP として使う場合の gateway 経路です。
+
 sandbox では **MCP サーバへの接続をホスト側（`sbx mcp` の gateway）に寄せます**。
 sandbox 内の Claude Code は自身の MCP 設定にある stdio サーバを読まず、ホストに登録したサーバを
 gateway 経由で使います（Codex には同じ制限を入れていません。下記）。
@@ -1581,7 +1584,7 @@ sandbox は `~/.claude` や `~/.claude.json` をホストと共有するため�
 
 ### 登録するサーバの管理
 
-MCP サーバの定義とバージョンは `config/sbx/mcp.yml` で管理します。書式は APM の
+MCP サーバの定義とバージョンは `config/mcpc/mcp.yml` で管理します。書式は APM の
 `apm.yml` の `dependencies.mcp` と同じで、すべて self-defined（`registry: false`、起動方法を自分で書く形式）で書きます。
 ホストの agent には登録しません（`apm install` は `--only apm`。[docs/apm.md](./apm.md#mcp-サーバ)）。
 
@@ -1601,7 +1604,7 @@ dependencies:
 
 - stdio サーバはパッケージを `args` の `<package>@<version>` で固定します。Renovate が `npx` は npm、
   `uvx` は PyPI の新しいバージョンで更新します（`command` の直後に `args` を書いたものが対象）。
-- work3 / private など特定の環境だけで使うサーバは `config/sbx/mcp.<name>.yml` に書きます。
+- work3 / private など特定の環境だけで使うサーバは `config/mcpc/mcp.<name>.yml` に書きます。
   gitignore 済みなのでコミットされず、Renovate の更新対象にもなりません。雛形は `mcp.work2.yml.example` / `mcp.work3.yml.example` です。
   同じ name を複数のファイルに書いた場合は、先に読んだ方（`mcp.yml`）を使います。
 

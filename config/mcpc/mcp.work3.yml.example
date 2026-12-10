@@ -79,7 +79,7 @@ dependencies:
       registry: false
       transport: stdio
       command: uvx
-      args: ["--overrides", "config/sbx/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=restricted"]
+      args: ["--overrides", "config/mcpc/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=restricted"]
       env:
         DATABASE_URI: postgresql://postgres@localhost:15432/postgres
         PGPASSWORD: postgres
@@ -88,7 +88,7 @@ dependencies:
       registry: false
       transport: stdio
       command: uvx
-      args: ["--overrides", "config/sbx/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=unrestricted"]
+      args: ["--overrides", "config/mcpc/postgres-mcp-overrides.txt", "postgres-mcp@0.3.0", "--access-mode=unrestricted"]
       env:
         DATABASE_URI: postgresql://postgres@localhost:15432/postgres
         PGPASSWORD: postgres
