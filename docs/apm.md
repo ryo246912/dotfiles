@@ -165,6 +165,25 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 
 [スキルの呼び出し方と CLI の使用例](ai-skill.md#modern-web-guidance)を参照してください。
 
+### 配置済みのスキルや設定を確認する
+
+APM 0.40 以降の `apm list` は、ネットワークへ接続せず、ディスク上の skill・agent・instruction・hook・
+plugin・MCP server を一覧にします。APM 以外で配置した設定も含め、folder ごとに package・pin・lock の
+状態を確認できます。既定では project と user scope の両方を表示するため、この dotfiles の user scope
+だけを確認するときは `-g` を付けます。
+
+```bash
+apm list -g
+apm list -g --target codex
+apm list -g -f json
+```
+
+`-f json` は `schema_version` を含む1つの JSON document を返します。`harnesses` は非推奨で schema 2
+から削除されるため、JSON を処理するときは `lock_target` を使います。
+
+`apm list` は `apm.yml` の scripts を表示しなくなりました。scripts の一覧だけを確認する場合は、対象の
+project directory で `apm run --list` を実行します（script は実行されません）。
+
 ### 外部スキルを追加・更新する（依存として取り込む）
 
 `apm/apm.yml` の `dependencies.apm` を編集し（tag pin、tag が無ければ ref なし）、`mise bootstrap dotfiles apply` → `mise --cd "$HOME" run apm:install`
