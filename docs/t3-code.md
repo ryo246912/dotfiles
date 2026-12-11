@@ -483,6 +483,11 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。
 初期設定では worktree の自動削除は無効で、アーカイブから何日後に消えるという既定の期限はない。
+0.1.15 から、スレッド詳細カードの **Machine load → Disk** で使用量と総容量を確認できる。
+Machine load は既定では非表示なので、詳細カードを右クリックして有効にする。
+Disk にポインタを合わせると空き容量が表示され、複数ディスクがある場合は合計とディスク別の使用量も確認できる。
+[容量表示の実装](https://github.com/pingdotgg/t3code/blob/v0.1.15/apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx)
+
 ストレージ設定で自動クリーンアップを有効にすると、最終活動からの日数、作業完了（settled）からの日数、
 PR のマージ、アーカイブ済みまたは完了済みで基準ブランチに未統合のコミットがないことなど、
 設定した条件を満たした worktree が次のクリーンアップで削除候補になる。
@@ -518,6 +523,10 @@ Claude の `account1` / `account2` / `work3` とは別のもの。
 スマホ・別の PC からの経路は、T3 Connect と Tailscale の 2 つ。
 機密を含む作業は「Tailscale で接続する場合」を使う（比較は「スマホからの接続経路」を参照）。
 
+0.1.15 から、T3 Connect にサインインすると同じアカウントの対応環境が自動で追加される。
+その端末で削除した環境は自動追加されず、既に別経路で保存した環境にも T3 Connect 経路を追加しない。
+[自動接続の変更](https://github.com/pingdotgg/t3code/pull/49797)
+
 ### ホストで T3 Connect に登録する
 
 1. `mise run t3:cli` を実行し、**connect** → 公開する Sandbox（例: **work3**） を選ぶ。
@@ -541,6 +550,18 @@ Claude の `account1` / `account2` / `work3` とは別のもの。
 
 既に PC のアプリへ pair で接続済みなら、対象環境の Settings → Sharing & access から
 **T3 Connect** を有効化して本人認証する方法も使える。
+
+#### サインイン済みの端末から追加を承認する
+
+0.1.15 から、ブラウザーのないホストをサインイン済みの端末から追加する方法も使える。
+対象 sandbox 内で `t3 connect --for <T3アカウントの確認済みメールアドレス>` を実行し、
+サインイン済み端末のアカウント画面で **T3 Connect → Machines waiting to join** を開く。
+sandbox に表示された確認コードと一致することを確かめて **Add machine** を押す。
+状態は `t3 connect request status`、取り消しは `t3 connect request cancel` で確認・操作できる。
+この方法では sandbox にアカウントのサインイン情報を渡さない。
+上の `mise run t3:cli` の connect メニューは従来の認証 URL を使う手順を維持している。
+[CLI の実装](https://github.com/pingdotgg/t3code/blob/v0.1.15/apps/server/src/cli/connectRequest.ts) ·
+[承認画面の実装](https://github.com/pingdotgg/t3code/blob/v0.1.15/apps/web/src/components/cloud/HostRequests.tsx)
 
 ### T3 Connect を sbx 内で使うためのバージョン
 
