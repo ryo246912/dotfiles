@@ -148,8 +148,14 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
 
 1. age keypair を作る（まだ無ければ）。:
    ```sh
-   age-keygen -o ~/.config/fnox/age.txt
+   age-keygen -pq=false -o ~/.config/fnox/age.txt
    ```
+   age 1.4.0 から `age-keygen` の既定が post-quantum 鍵（`age1pq1...`）になったが、fnox 1.51.0 までは
+   PQ 鍵に対応していない（age crate 0.12）。fnox 1.52.0 では age crate 0.13 に更新され、PQ 鍵に対応した。
+   ただし、PQ 鍵と既存の `age1...` 鍵は同じ provider に混在できないため、この構成では引き続き
+   `-pq=false` で従来の X25519 鍵を作る。PQ へ移行する場合は、全 PC を対応版に更新し、旧秘密鍵を
+   保持したまま各 PC に PQ 鍵を用意してから、recipients 全体を切り替えて既存 ciphertext を再暗号化する
+   （鍵を作り直して旧秘密鍵を失うと、既存 ciphertext を復号できなくなる）。
    出力される `age1...` から始まる公開鍵を、`config/fnox/config.toml` の
    `[providers.age.recipients]` に PC 名をキーにして追加する。`recipients` は暗号化に使う公開鍵の
    **一覧**です（後述の複数 PC 対応のため、複数指定できる）。キー名はどの PC の鍵かを示すラベルに
@@ -194,9 +200,9 @@ age の秘密鍵は PC ごとに別々に生成するのが基本です（同じ
 リストで持てるので、「新しい PC の公開鍵を追加してから、既存の ciphertext をその公開鍵向けに
 再暗号化する」という手順になります。
 
-1. 2台目の PC で新しい age keypair を作る（1台目とは別の鍵）:
+1. 2台目の PC で新しい age keypair を作る（1台目とは別の鍵。`-pq=false` の理由は上の 1. を参照）:
    ```sh
-   age-keygen -o ~/.config/fnox/age.txt
+   age-keygen -pq=false -o ~/.config/fnox/age.txt
    ```
 2. 出力された公開鍵を、`config/fnox/config.toml` の `[providers.age.recipients]` に PC 名をキーに
    して追記する（1台目の公開鍵は消さず、2つ目のエントリを足すだけ）。キー名は後から変えても
