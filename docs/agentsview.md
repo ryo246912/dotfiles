@@ -164,7 +164,7 @@ postgresql://agentsview_read:<read password>@<SQL host>:26257/<database>?sslmode
 まずlocal AgentsViewに存在するprojectをsession数の少ない順に表示する。
 
 ```sh
-agentsview projects --format json |
+agentsview project list --format json |
   jq -r 'sort_by(.session_count)[] | select(.name != "" and .session_count > 0) | [.session_count, .name] | @tsv'
 ```
 
@@ -175,7 +175,7 @@ export AGENTSVIEW_MIGRATION_PROJECTS='dotfiles'
 fnox exec -- sh -c '
   AGENTSVIEW_PG_SCHEMA=agentsview \
   AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_OWNER_PG_URL" \
-    agentsview pg push --no-vectors --projects "$AGENTSVIEW_MIGRATION_PROJECTS"
+    agentsview replica pg push --no-vectors --projects "$AGENTSVIEW_MIGRATION_PROJECTS"
 '
 ```
 
@@ -203,7 +203,7 @@ Linuxでは通常`/etc/ssl/certs/ca-certificates.crt`を使う。どのOSでも`
 
 このcommandもSQLSTATE `28P01`になる場合、infraリポジトリのTerraformがSQL userへ設定した`TF_VAR_cockroach_owner_password`と、後から手作業で作った`AGENTSVIEW_COCKROACH_OWNER_PG_URL`内のpasswordが一致していない。特に、SQL user作成後にBitwardenの`TF_VAR_cockroach_owner_password`だけを更新した場合や、URLへ別userのpasswordを貼った場合に発生する。
 
-5. 上記`psql`を再実行し、`current_user`が`agentsview_owner`になることを確認してから`agentsview pg push`へ進む。
+5. 上記`psql`を再実行し、`current_user`が`agentsview_owner`になることを確認してから`agentsview replica pg push`へ進む。
 
 CockroachDB Console等でpasswordを別途変更していない前提で、infraリポジトリ側のplanが`No changes`なのにURLだけが28P01になる場合、URL secretだけが誤っている可能性が高い。`TF_VAR_cockroach_owner_password`と同じ値で`AGENTSVIEW_COCKROACH_OWNER_PG_URL`を作り直し、Terraform applyは行わず`psql`を再試行する。Consoleで変更した履歴がある場合は、planの有無にかかわらず上記rotationを実施してinfraリポジトリのTerraformをsource of truthへ戻す。
 
@@ -252,7 +252,7 @@ fnox exec -- sh -c 'psql "$AGENTSVIEW_COCKROACH_READ_PG_URL" -X -v ON_ERROR_STOP
 
 macOSでは`PGSSLROOTCERT`が必要になる（`config/mise/config.mac.toml`が`/etc/ssl/cert.pem`を設定する）。TLS errorが出る場合は`echo $PGSSLROOTCERT`で読めるpathになっているか確認する。
 
-**完了確認:** ownerでschemaが作成され、push userで`agentsview pg status`が成功し、read userの`SELECT`は成功、DMLはpermission deniedになる。
+**完了確認:** ownerでschemaが作成され、push userで`agentsview replica pg status`が成功し、read userの`SELECT`は成功、DMLはpermission deniedになる。
 
 ##### 作業6. Artifact Registryへ最初のimageをbuildする
 
@@ -334,7 +334,7 @@ logの最初のerror行に応じて対処する。
 
   出力の`cumulative time spent due to contention`と`sql cpu time`を比べる。
 
-  **contentionがexecution timeのほとんどを占める場合（lock待ち）。** これが実際に起きたcaseである。`sql cpu time: 4ms`／`KV rows decoded: 4,367`に対して`KV contention time: 1m22s`だった。表が小さく全走査自体は一瞬なので、indexを足しても直らない。`sessions`へ書き込みintentを残したまま終わっていないtransactionが原因である。中断した`agentsview pg push`や`pg watch`が典型。
+  **contentionがexecution timeのほとんどを占める場合（lock待ち）。** これが実際に起きたcaseである。`sql cpu time: 4ms`／`KV rows decoded: 4,367`に対して`KV contention time: 1m22s`だった。表が小さく全走査自体は一瞬なので、indexを足しても直らない。`sessions`へ書き込みintentを残したまま終わっていないtransactionが原因である。中断した`agentsview replica pg push`や`pg watch`が典型。
 
   ```sh
   # 実行中transactionを古い順に見る。startが極端に古いものが原因。
@@ -348,7 +348,7 @@ logの最初のerror行に応じて対処する。
   FROM crdb_internal.cluster_locks WHERE table_name = '"'"'sessions'"'"' LIMIT 20;"'
   ```
 
-  原因のsessionを止める。まず各PCで`agentsview pg push`／`pg watch`／daemonが残っていないかを確認し、残っていなければCockroachDB側でcancelする。
+  原因のsessionを止める。まず各PCで`agentsview replica pg push`／`pg watch`／daemonが残っていないかを確認し、残っていなければCockroachDB側でcancelする。
 
   ```sh
   fnox exec -- sh -c 'psql "$AGENTSVIEW_COCKROACH_OWNER_PG_URL" -X -c "CANCEL SESSION '"'"'<session_id>'"'"';"'
@@ -418,7 +418,7 @@ done
 
 > **前提:**
 >
-> - `pg serve`は起動時にschema互換checkを行い、`sessions` tableが無いとlistenする前にexitする。read roleではmigrationを実行できないため、作業5の権限設定と`agentsview pg status`でtableが作られていることを先に確認する。まだ無い場合は作業9の`agentsview:cockroach:push:remote`を先に済ませる。
+> - `pg serve`は起動時にschema互換checkを行い、`sessions` tableが無いとlistenする前にexitする。read roleではmigrationを実行できないため、作業5の権限設定と`agentsview replica pg status`でtableが作られていることを先に確認する。まだ無い場合は作業9の`agentsview:cockroach:push:remote`を先に済ませる。
 > - **Cloud Run imageのAgentsView versionは、CockroachDBへpushする側のversionと揃える。** viewerは自分より新しいdata versionのarchiveを開けず、read roleではmigrationもできないため起動に失敗する。push側を上げたら`config/agentsview/Dockerfile`の`FROM`も上げて再buildする。現在のDB側のdata versionは次で確認できる。
 >
 > ```sh
@@ -459,20 +459,20 @@ curl -i "${AGENTSVIEW_CLOUD_RUN_URL}/api/v1/sessions"
 
 ##### 作業9. 小規模projectでpushとCloud Run検証を行う
 
-各PCのlocal SQLite archiveがsource of truthなので、CockroachDBへは`agentsview pg push`で入れ直す。
+各PCのlocal SQLite archiveがsource of truthなので、CockroachDBへは`agentsview replica pg push`で入れ直す。
 
-まず対象projectを決める。`AGENTSVIEW_MIGRATION_PROJECTS`にはGoogle Cloud等のproject名ではなく、`agentsview projects --format json`に表示される既存のAgentsView projectから、session数の少ないものを1つ指定する。
+まず対象projectを決める。`AGENTSVIEW_MIGRATION_PROJECTS`にはGoogle Cloud等のproject名ではなく、`agentsview project list --format json`に表示される既存のAgentsView projectから、session数の少ないものを1つ指定する。
 
 ```sh
-agentsview projects --format json | jq -r '.[].name'
+agentsview project list --format json | jq -r '.[].name'
 ```
 
-全PCの`agentsview pg push`、`pg watch`、cron／launchd／systemd timerを一時停止する。Atuinは別systemなので停止しない。停止確認後だけ次を実行する。
+全PCの`agentsview replica pg push`、`pg watch`、cron／launchd／systemd timerを一時停止する。Atuinは別systemなので停止しない。停止確認後だけ次を実行する。
 
 ```sh
-export AGENTSVIEW_MIGRATION_PROJECTS='<agentsview projectsで確認した実在名>'
+export AGENTSVIEW_MIGRATION_PROJECTS='<agentsview project listで確認した実在名>'
 fnox exec -- mise run agentsview:cockroach:push:remote -- --projects "$AGENTSVIEW_MIGRATION_PROJECTS"
-fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'
+fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'
 ```
 
 最初の`push`がCockroachDBの`agentsview` schemaにtableを作る。push userには`CREATE`があるため、この経路でだけschemaが作られる。read roleで動くCloud Run viewerは自分でschemaを作れないので、**viewerより先にpushを済ませる**。
@@ -490,20 +490,20 @@ fnox exec -- sh -c 'curl -fsS \
 
 UIではCloud Runの**Logs**または**Logging > Logs Explorer**を開き、resource typeをCloud Run Revision、service nameを`ryo-agentsview`に絞る。startup error、CockroachDB接続error、secret値、`token=`付きURLが記録されていないことを確認する。CockroachDB Consoleのcluster Metrics／Usageでstorage、RU、connection数を記録する。
 
-**完了確認:** 上の`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'`が対象projectのsessionを報告し、認証済みAPI、session一覧、detail、analytics、usageが表示され、Cloud RunとCockroachDBにerrorがない。
+**完了確認:** 上の`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'`が対象projectのsessionを報告し、認証済みAPI、session一覧、detail、analytics、usageが表示され、Cloud RunとCockroachDBにerrorがない。
 
 ##### 作業10. 全projectへ広げて運用を始める
 
 1. 全PCのpush／watch／timerを停止し、停止した端末一覧とUTC時刻を記録する。
 2. 各PCで残りの全projectを`agentsview:cockroach:push:remote`する（`--projects`を付けなければ全project）。
-3. remoteの`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'`とCloud Run viewerで、想定するsessionが揃っていることを確認する（`agentsview:cockroach:status`はlocal containerを見るtaskなので、ここでは使わない）。
+3. remoteの`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'`とCloud Run viewerで、想定するsessionが揃っていることを確認する（`agentsview:cockroach:status`はlocal containerを見るtaskなので、ここでは使わない）。
 4. 各PCの通常taskを`agentsview:cockroach:push:remote`へ切り替え、小さいprojectから再開する。
 5. Cloud Runを再度smoke testする。
 6. 数日はCloud Run error、CockroachDBのRU／storage、backupを毎日確認する。
 
 ```sh
 fnox exec -- mise run agentsview:cockroach:push:remote
-fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'
+fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'
 fnox exec -- mise run agentsview:cockroach:merge
 mise run agentsview:cockroach:dump:local
 ```
@@ -597,13 +597,13 @@ NorthflankはUIの分かりやすさでは魅力があるが、今回の目的�
 1. 各PCのlocal SQLite archiveがsource of truthである。CockroachDBはそこからの派生なので、まずlocal archiveが健全であることを確認する。
 
 ```sh
-agentsview projects --format json | jq -r '.[] | "\(.name)\t\(.session_count // "?")"'
+agentsview project list --format json | jq -r '.[] | "\(.name)\t\(.session_count // "?")"'
 ```
 
 2. 既にCockroachDBを使っている場合は、現在の件数を控えておく。作業後の比較対象になる。
 
 ```sh
-fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'
+fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'
 ```
 
 3. local CockroachDBへ統合backupを作れる状態にしておく。CockroachDBとlocal archiveの両方をまとめたdumpが手元に残る。
@@ -841,14 +841,14 @@ mise run agentsview:cloudrun:rollback -- --revision ryo-agentsview-00006-def
 
 ### 3. CockroachDB schemaをbootstrapしてlocalからpush
 
-**方針: local archiveからpushして作る。** AgentsViewのlocal SQLite archiveが各PCのsource of truthであり、CockroachDBはそこからの派生である。したがって他のDBからdump／restoreするのではなく、各PCから`agentsview pg push`で入れ直す。
+**方針: local archiveからpushして作る。** AgentsViewのlocal SQLite archiveが各PCのsource of truthであり、CockroachDBはそこからの派生である。したがって他のDBからdump／restoreするのではなく、各PCから`agentsview replica pg push`で入れ直す。
 
 #### 3.1 小さいprojectでbootstrap
 
-`AGENTSVIEW_MIGRATION_PROJECTS`には、Google Cloud等のproject名ではなく`agentsview projects --format json`に表示される既存のAgentsView projectから、最初に試すsession数の少ないものを1つ指定する。任意の`small-project`という名前を新規作成する意味ではない。候補一覧と選び方は作業5の手順を参照する。
+`AGENTSVIEW_MIGRATION_PROJECTS`には、Google Cloud等のproject名ではなく`agentsview project list --format json`に表示される既存のAgentsView projectから、最初に試すsession数の少ないものを1つ指定する。任意の`small-project`という名前を新規作成する意味ではない。候補一覧と選び方は作業5の手順を参照する。
 
 ```sh
-export AGENTSVIEW_MIGRATION_PROJECTS='<agentsview projectsで確認した実在名>'
+export AGENTSVIEW_MIGRATION_PROJECTS='<agentsview project listで確認した実在名>'
 fnox exec -- mise run agentsview:cockroach:push:remote -- --projects "$AGENTSVIEW_MIGRATION_PROJECTS"
 ```
 
@@ -876,7 +876,7 @@ AGENTSVIEW_NO_DAEMON=1 fnox exec -- mise run agentsview:cockroach:push:remote --
 #### 3.3 内容を照合
 
 ```sh
-fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'
+fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'
 ```
 
 CockroachDB側の件数はowner／read接続で直接確認できる。
@@ -895,7 +895,7 @@ WHERE table_schema = 'agentsview'
 ORDER BY table_name;
 ```
 
-比較対象はlocal archiveである。`agentsview projects --format json`のsession数と、Cloud Run viewerに表示される件数が一致することを確認する。
+比較対象はlocal archiveである。`agentsview project list --format json`のsession数と、Cloud Run viewerに表示される件数が一致することを確認する。
 
 semantic／hybrid searchを利用している場合、CockroachDBではpgvectorが使えないためここで中止する。利用しない場合は、vector searchが`501 Not Available`になる機能差を受け入れて先へ進む。
 
@@ -903,14 +903,14 @@ semantic／hybrid searchを利用している場合、CockroachDBではpgvector�
 
 #### 結論: pushは可能、DBからlocalへのpullは提供されない
 
-AgentsViewの同期元はlocal databaseではなく、各PCにあるsession fileとAgentsViewのlocal SQLite indexである。`agentsview pg push`は、local sessionを同期してからshared databaseへupsertする**一方向同期**であり、shared databaseからlocal SQLite／session fileへ戻す`pg pull` commandはない。
+AgentsViewの同期元はlocal databaseではなく、各PCにあるsession fileとAgentsViewのlocal SQLite indexである。`agentsview replica pg push`は、local sessionを同期してからshared databaseへupsertする**一方向同期**であり、shared databaseからlocal SQLite／session fileへ戻す`pg pull` commandはない。
 
 CockroachDBはPostgreSQL wire protocolで接続でき、AgentsView 0.38.1はCockroachDBをshared databaseとして扱える。このrepositoryでは次の経路を採用する。
 
 ```text
 各PCのsession file + local SQLite
     │
-    │ agentsview pg push（public TLS、push role）
+    │ agentsview replica pg push（public TLS、push role）
     ▼
 CockroachDB Cloud Basic
     │                                │
@@ -918,7 +918,7 @@ CockroachDB Cloud Basic
     ▼                                ▼
 Cloud Run上のagentsview pg serve     local CockroachDB（single-nodeのcontainer）
                                      │
-                                     │ agentsview pg serve（mise run agentsview:serve:cockroach）
+                                     │ agentsview replica pg serve（mise run agentsview:serve:cockroach）
                                      ▼
                                      手元のviewer／SQL
 ```
@@ -927,7 +927,7 @@ Cloud Run上のagentsview pg serve     local CockroachDB（single-nodeのcontain
 
 ```sh
 # 接続とwatermarkを確認
-fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'
+fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'
 
 # まず1 projectだけ
 fnox exec -- mise run agentsview:cockroach:push:remote -- --projects '<project>'
@@ -983,20 +983,20 @@ importはINSERTを一定件数ごとのtransactionへ分けて流す。Cockroach
 
 ```text
 fatal: pg push --watch: already locked (~/.agentsview/pg-watch.lock)
-agentsview pg push --watch exited with status 1; stopping serve
+agentsview replica pg push --watch exited with status 1; stopping serve
 fatal: pg serve: schema migration failed: creating pg tables: context canceled
 ```
 
-前回の`agentsview pg push --watch`がまだ生きている。lockは`flock`なのでprocessが終われば外れ、lock fileを消しても意味はない（最後の`context canceled`はwatcherの失敗でserveを止めた巻き添えで、原因ではない）。
+前回の`agentsview replica pg push --watch`がまだ生きている。lockは`flock`なのでprocessが終われば外れ、lock fileを消しても意味はない（最後の`context canceled`はwatcherの失敗でserveを止めた巻き添えで、原因ではない）。
 
 今すぐの対応は、残っているprocessを確認して止めることである。
 
 ```sh
-ps -o pid,ppid,args -e | grep -E 'localdb.sh serve|agentsview pg' | grep -v grep
+ps -o pid,ppid,args -e | grep -E 'localdb.sh serve|agentsview (replica )?pg' | grep -v grep
 ```
 
 - PPIDが`1`の`localdb.sh serve`があれば、取り残された残骸である。そのPIDへ`kill <pid>`を送ると、scriptの後片付け（`cleanup_serve`）がwatcherと`pg serve`も止める。
-- `localdb.sh serve`が無く`agentsview pg push --watch`だけが残っている場合は、そのPIDへ`kill <pid>`を送る。
+- `localdb.sh serve`が無く`agentsview replica pg push --watch`だけが残っている場合は、そのPIDへ`kill <pid>`を送る。
 - 親が生きている（別terminalやghostで動いている）場合は、そちらのserveを止める。
 
 止めたあと、もう一度psで何も出ないことを確かめてから`mise run agentsview:serve:cockroach`を実行する。
@@ -1060,13 +1060,13 @@ dump周りのregressionは`mise run test:agentsview`で走る（`config/agentsvi
 
 #### localをCockroachDBに揃える理由と制約
 
-| 項目       | local（`compose.yaml`）                            | remote（CockroachDB Cloud Basic）         |
-| ---------- | -------------------------------------------------- | ----------------------------------------- |
-| engine     | `cockroachdb/cockroach`のsingle-node               | Basic cluster（複数node）                 |
-| 認証       | `--insecure`（TLSなし・passwordなし、`root`接続）  | `sslmode=verify-full`＋role別password     |
-| port       | `127.0.0.1:26257`（DB consoleは`127.0.0.1:18080`） | 公開SQL endpointの`26257`                 |
-| schema作成 | `agentsview pg push`（`root`）                     | `agentsview pg push`（`agentsview_push`） |
-| vector     | 使わない（`--no-vectors`）                         | 使わない（`--no-vectors`）                |
+| 項目       | local（`compose.yaml`）                            | remote（CockroachDB Cloud Basic）                 |
+| ---------- | -------------------------------------------------- | ------------------------------------------------- |
+| engine     | `cockroachdb/cockroach`のsingle-node               | Basic cluster（複数node）                         |
+| 認証       | `--insecure`（TLSなし・passwordなし、`root`接続）  | `sslmode=verify-full`＋role別password             |
+| port       | `127.0.0.1:26257`（DB consoleは`127.0.0.1:18080`） | 公開SQL endpointの`26257`                         |
+| schema作成 | `agentsview replica pg push`（`root`）             | `agentsview replica pg push`（`agentsview_push`） |
+| vector     | 使わない（`--no-vectors`）                         | 使わない（`--no-vectors`）                        |
 
 localをPostgreSQLにしていると、取り込みのたびにDDL・sequence・型・transaction semanticsの差を迂回する必要があり、「remoteで動くがlocalで再現できない」状態が生まれる。engineを揃えると、AgentsViewのmigrationとqueryがlocalでも本番と同じcode pathを通り、remoteのdumpをそのまま取り込める。
 
@@ -1279,10 +1279,10 @@ AgentsViewでtoken使用量・cost・作業傾向を分析するときの「ど�
 | Cloud Run上のWeb UI（`$AGENTSVIEW_CLOUD_RUN_URL`）         | CockroachDB Cloudへpush済みの**全端末**                        | 普段の分析。端末をまたいだ合計・比較              |
 | `mise run agentsview:serve:cockroach`（local CockroachDB） | local CockroachDBへmergeした端末（dumpを取り込んだ分）＋このPC | Cloud Runを使わずに全端末をまとめて見る           |
 | `mise run agentsview:serve`（local SQLite）                | **このPCのlocal SQLite archiveだけ**                           | このPCのsessionを手早く見る。Insights生成もできる |
-| `agentsview usage daily`／`stats`などのCLI                 | **このPCのlocal SQLite archiveだけ**                           | このPCの日次cost、scriptやstatuslineへの組込      |
+| `agentsview report usage daily`／`stats`などのCLI          | **このPCのlocal SQLite archiveだけ**                           | このPCの日次cost、scriptやstatuslineへの組込      |
 | REST API（`/api/v1/usage/summary`など、Cloud Run経由）     | Cloud Run UIと同じ（全端末）                                   | jqで加工したい、定期的に数値を取りたい            |
 
-- Web UIのPG-backed表示（`pg serve`）はread-onlyで、SSEによる自動更新がない。最新値は各画面の**refresh**ボタンか期間変更で取り直す。数字が古いときは、まず各PCから`agentsview pg push`（または`agentsview:cockroach:push:remote`）されているかを疑う。
+- Web UIのPG-backed表示（`pg serve`）はread-onlyで、SSEによる自動更新がない。最新値は各画面の**refresh**ボタンか期間変更で取り直す。数字が古いときは、まず各PCから`agentsview replica pg push`（または`agentsview:cockroach:push:remote`）されているかを疑う。
 - CLIは`pg serve`を見ない。CLIの数字とCloud Run UIの数字が違うのは、CLIがこのPC分しか持っていないためで正常である。
 - 端末ごとに分けたいときは、Web UIの**Machine**フィルタを使う。machine名は`templates/zsh/.zshenv.tera`で`HOST_ENV`から作っている。
 
@@ -1332,7 +1332,7 @@ token「総量」はcache readが支配するので、**比較はcostかoutput t
 - **Concurrency chart**: 青がinteractive、橙がautomated。**Overlay**で`Tokens`か`Cost`を重ねると、どの時間帯に費用が出たかがわかる。bucketをclickするとその時間帯のsessionだけに絞れる
 - **Breakdown**: `Agent-min`と`Cost`を切り替えてProject／Model／Agent別に並べる。「時間はかかっているがcostは小さい」「短時間だが高い」projectを見分ける
 
-Total Costは、同じ日・timezone・集計対象（UIではMachine filter。CLIはこのPCのsessionだけ）にそろえた場合にUsage画面や`agentsview usage daily`と一致する（subagent・fork sessionも含めて重複除去済み）。
+Total Costは、同じ日・timezone・集計対象（UIではMachine filter。CLIはこのPCのsessionだけ）にそろえた場合にUsage画面や`agentsview report usage daily`と一致する（subagent・fork sessionも含めて重複除去済み）。
 
 #### Dashboard: 使い方の傾向
 
@@ -1349,7 +1349,7 @@ session未選択時のトップ画面。tokenではなく「どう使ってい�
 | Agent Comparison           | agentごとのsession数・応答時間・tool利用                                               |
 | Session Health             | health score、completed／erroredの数、tool失敗率、compaction回数（特に作業途中のもの） |
 
-**Export CSV**でsummary／activity／projects／tools／velocityをまとめてCSV出力できる。ほかに**More → Trends**で任意の単語（例: `flaky`、`timeout`）の出現頻度の推移を描ける。
+**Export CSV**でsummary／activity／projects／tools／velocityをまとめてCSV出力できる。任意の単語（例: `flaky`、`timeout`）の出現頻度の推移は、Cloud Run（0.39.0 image）では**More → Trends**で描ける。0.48.0以降のlocal `agentsview serve`ではTrends画面が削除されたため、MCPの`get_term_trends`で取る。
 
 > [!NOTE]
 > **More → Insights**（AIによる要約生成）はread-onlyの`pg serve`では無効。Cloud Run UIでは既存のinsightを見るだけになる。生成したい場合は、そのPCでlocalの`agentsview serve`を使う。
@@ -1380,29 +1380,29 @@ CLIはlocal SQLite archiveを読むので、このPCのsessionだけが対象。
 
 ```sh
 # 直近30日の日次cost（input／output／cache write／cache read／cost／model）
-agentsview usage daily
+agentsview report usage daily
 
 # model別の内訳行を付ける
-agentsview usage daily --breakdown
+agentsview report usage daily --breakdown
 
 # 期間・agentを指定
-agentsview usage daily --since 2026-10-01 --agent claude
+agentsview report usage daily --since 2026-10-01 --agent claude
 
 # 今日のcostを1行で（tmuxやstarshipのstatusline向け）
-agentsview usage statusline
+agentsview report usage statusline
 
 # 今月の合計cost
-agentsview usage daily --since "$(date +%Y-%m-01)" --json | jq '.totals.totalCost'
+agentsview report usage daily --since "$(date +%Y-%m-01)" --json | jq '.totals.totalCost'
 
 # 特定sessionのtokenとcost（session IDはWeb UIのURLや`agentsview session list`で取得）
 agentsview session usage <session-id>
 
 # 直近28日の利用傾向（session数、tool／model mix、cache economics、outcomeなど。experimental）
-agentsview stats
-agentsview stats --since 2026-10-01 --agent claude --format json
+agentsview report stats
+agentsview report stats --since 2026-10-01 --agent claude --format json
 
 # 時間帯別の稼働・並行度・cost（Activity画面と同じreport）
-agentsview activity report --preset week --date 2026-10-10
+agentsview report activity --preset week --date 2026-10-10
 ```
 
 `--offline`を付けるとLiteLLMの価格表を取りに行かず、組込みのfallback価格で計算する。
@@ -1610,7 +1610,7 @@ CodeBurn、context-analyzer、rtkはこのdotfilesで導入済みである。使
 
 ### 数字が合わない・出ないとき
 
-- **Cloud Run UIに最近のsessionがない**: そのPCからpushされていない。`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview pg status'`でremote（CockroachDB Cloud）のwatermarkを確認し、`mise run agentsview:cockroach:push:remote`を実行する（「4. local dataとCockroachDBのpush／pull」）。
+- **Cloud Run UIに最近のsessionがない**: そのPCからpushされていない。`fnox exec -- sh -c 'AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" AGENTSVIEW_PG_SCHEMA=agentsview agentsview replica pg status'`でremote（CockroachDB Cloud）のwatermarkを確認し、`mise run agentsview:cockroach:push:remote`を実行する（「4. local dataとCockroachDBのpush／pull」）。
 - **costが付かないsession／model**: そのmodelがLiteLLM価格表にない、またはagentがtokenをlocal logへ書いていない。AgentsViewはagentが書き出したtokenしか集計できない。
 - **dashboardが`request timed out`になる**: 期間が長く、CockroachDBへの集計が重なっている。期間を短くして切り分ける。恒常的なら「`HealthCheckContainerError`で初回revisionが起動しない場合」内の`request timed out`の項（`--write-timeout`）を参照。
 - **CLIとUIの合計が違う**: CLIはこのPCだけ、UIは全端末。UIでMachineをこのPCに絞ると近い値になる。
