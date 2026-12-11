@@ -575,7 +575,7 @@ pr-lessons-review も同じヘルプを受け付けます。
 配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
 
-### Basic Memory 1.1 への更新
+## Basic Memory 1.1 への更新
 
 1.1 では project 一覧の CLI が `basic-memory tool project-list --json` に変わりました。
 `lessons:setup` と sandbox 初期化もこの名前を使います。更新後は MCP クライアントを再起動し、
