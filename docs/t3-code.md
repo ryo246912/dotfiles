@@ -554,6 +554,11 @@ Claude の `account1` / `account2` / `work3` とは別のもの。
 #### サインイン済みの端末から追加を承認する
 
 0.1.15 から、ブラウザーのないホストをサインイン済みの端末から追加する方法も使える。
+事前に、対象 sandbox で `clerk.t3.codes:443`、`relay.t3.codes:443`、`app.t3.codes:443`、
+`*.t3coderelay.com:443` への TCP 通信を許可する。トンネル接続の TCP・UDP 7844 と
+`feature.udp-egress` も、[sbx から接続するためのネットワーク設定](#sbx-から接続するためのネットワーク設定)
+に従って準備する。sandbox 内で直接実行する場合、上の connect メニューによる許可設定は行われない。
+
 対象 sandbox 内で `t3 connect --for <T3アカウントの確認済みメールアドレス>` を実行し、
 サインイン済み端末のアカウント画面で **T3 Connect → Machines waiting to join** を開く。
 sandbox に表示された確認コードと一致することを確かめて **Add machine** を押す。
