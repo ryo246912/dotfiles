@@ -13,14 +13,14 @@ AgentsViewとの使い分けは次のとおりです。
 
 ## 導入
 
-`config/mise/config.toml`で`npm:codeburn`としてversionをpinしています。Node.js 22.13以上が必要で、miseの`core:node`で満たしています。
+`config/mise/config.toml`で`npm:codeburn`としてversionをpinしています。Node.js 22.15以上が必要で、miseの`core:node`で満たしています。versionはRenovateのPRで上げるので、`codeburn update`は使いません。
 
 ```bash
 mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。
+読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは各sessionを、読み込んだconfig dir（既定は`~/.claude`だけ）でsession開始時点にloginしていたaccountへ振り分け、そのconfig dirで最初にaccountを観測する前に始まったsessionは`unattributed`にします。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです（0.9.28はpackageの実装で確認）。
 
 価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
@@ -101,13 +101,13 @@ codeburn web --port 4800 --no-open   # port指定、browserを自動で開かな
 
 ### webで見られないもの
 
-次はCLIだけの機能です（codeburn 0.9.25で確認）。
+次はCLIだけの機能です（codeburn 0.9.25で実行して確認。0.9.28はpackageの実装で各コマンドが残っていることを確認）。
 
 | 知りたいこと                     | コマンド                                                                                             |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | 無駄の検出と修正案（`optimize`） | `codeburn optimize`（JSONなら`--format json`）                                                       |
 | Bashコマンド別の呼び出し数       | `codeburn report`のTUIの**Shell Commands**、またはJSONの`.shellCommands`（「まず見るもの」のjqの例） |
-| sessionごとのcost一覧            | `codeburn sessions --no-pager`                                                                       |
+| sessionごとのcost・cache hit率   | `codeburn sessions --no-pager`                                                                       |
 | 期間の比較                       | `codeburn compare-periods`                                                                           |
 
 webの**Tools**はtool別（Bash、Read、Editなど）の呼び出し数までで、Bashの中身のコマンド別には分かれません。
@@ -147,7 +147,7 @@ codeburn context <session-id> --full
 ### その他の切り口
 
 ```bash
-# sessionごとのcost一覧
+# sessionごとのcost一覧。Cache列はcache hit率（JSONでは各行の`cacheHitPercent`）
 codeburn sessions -p 30days --no-pager
 
 # model別。--by-taskで作業種別ごと、--by-agentでsubagent種別ごと
@@ -162,8 +162,9 @@ codeburn yield -p 30days
 # 生のtoken値とcodeburnのcost計算の照合（数字が怪しいとき）
 codeburn audit
 
-# CSV／JSONで書き出す
+# CSV／JSONで書き出す（既定はCSV）。JSONのtop-levelの`schema`は`codeburn.export.v3`で、各フィールドはcamelCaseの固定key
 codeburn export
+codeburn export --format json
 ```
 
 ## 改善の進め方
