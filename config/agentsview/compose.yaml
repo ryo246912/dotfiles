@@ -1,6 +1,6 @@
 services:
   cockroach:
-    image: cockroachdb/cockroach:v26.3.2@sha256:bc15746ef2c2493b2cfd46a76898a745587d068b1a259fff3c4447c3f3b36ea2
+    image: cockroachdb/cockroach:v26.4.2@sha256:ad63ef3bd0c6ff6bd85755200c21a17b0efad83ac063981172dd7865fbbc3ea7
     # local専用なので--insecure（TLSなし・password認証なし）で動かす。remoteは
     # sslmode=verify-fullとrole別passwordを使うため、認証方式だけが本番と異なる。
     #
