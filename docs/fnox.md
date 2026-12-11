@@ -151,10 +151,11 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    age-keygen -pq=false -o ~/.config/fnox/age.txt
    ```
    age 1.4.0 から `age-keygen` の既定が post-quantum 鍵（`age1pq1...`）になったが、fnox 1.51.0 までは
-   PQ 鍵に対応していない（age crate 0.12）。既存の `age1...` 鍵と同じ provider に並べられないため、
-   当面は `-pq=false` で従来の X25519 鍵を作る。fnox が PQ 対応したら、旧秘密鍵を保持したまま各 PC に
-   PQ 鍵を追加し、対応版への更新後に recipients を切り替えて既存 ciphertext を再暗号化する（鍵を作り直して
-   旧秘密鍵を失うと、既存 ciphertext を復号できなくなる）。
+   PQ 鍵に対応していない（age crate 0.12）。fnox 1.52.0 では age crate 0.13 に更新され、PQ 鍵に対応した。
+   ただし、PQ 鍵と既存の `age1...` 鍵は同じ provider に混在できないため、この構成では引き続き
+   `-pq=false` で従来の X25519 鍵を作る。PQ へ移行する場合は、全 PC を対応版に更新し、旧秘密鍵を
+   保持したまま各 PC に PQ 鍵を用意してから、recipients 全体を切り替えて既存 ciphertext を再暗号化する
+   （鍵を作り直して旧秘密鍵を失うと、既存 ciphertext を復号できなくなる）。
    出力される `age1...` から始まる公開鍵を、`config/fnox/config.toml` の
    `[providers.age.recipients]` に PC 名をキーにして追加する。`recipients` は暗号化に使う公開鍵の
    **一覧**です（後述の複数 PC 対応のため、複数指定できる）。キー名はどの PC の鍵かを示すラベルに
