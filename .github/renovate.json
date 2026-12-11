@@ -11,7 +11,7 @@
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
   },
   "constraints": {
-    "apm": "0.39.4"
+    "apm": "0.40.0"
   },
   "apm": {
     "lockFileMaintenance": {
@@ -79,6 +79,12 @@
     {
       "matchManagers": ["gomod"],
       "groupName": "Go modules"
+    },
+    {
+      "description": "mise の npm 版と aqua 版の pnpm を同じ PR で更新する",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["pnpm", "pnpm/pnpm"],
+      "groupName": "pnpm"
     },
     {
       "matchDepNames": ["github:jonas/tig"],

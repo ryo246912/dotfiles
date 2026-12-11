@@ -1,6 +1,6 @@
 lockfile_version: '4'
 generated_at: '2026-12-09T23:06:36.963096+00:00'
-apm_version: 0.39.4
+apm_version: 0.40.0
 manifest_targets:
 - claude
 - codex

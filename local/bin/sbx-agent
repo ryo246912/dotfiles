@@ -529,6 +529,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # lazy.nvim の lockfile は AI_AGENT が立っているとき stdpath("state") 側へ逃がしている
     # （config/nvim/init.lua 参照）ため、read-only でもプラグイン管理は動く。
     add_mount "${HOME}/.config/nvim:ro"
+    add_mount "${HOME}/Documents/obsidian"
     # agent-lessons（教訓の private リポジトリ）。skill / hook は ~/.local/share/agent-lessons 固定で
     # 読み書きするため、sandbox 内の $HOME から symlink を張る（sandbox-post-create.sh）。
     # lessons-record の観察記録と lessons-harvest の週次収集（pull / branch / commit / push）を
