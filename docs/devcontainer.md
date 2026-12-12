@@ -13,12 +13,14 @@ devcontainer はいずれもここに書かれた仕組みを共有します。
 > [docs/docker-sandboxes.md](./docker-sandboxes.md) を参照してください。
 >
 > このページのツールチェイン（`mise.toml` / `tasks/` / `lint/`）とホスト連携スクリプト
-> （通知・crit・plannotator・host-tmux・lefthook）は **`Dockerfile.sandbox` 経由で sandbox 側にも
+> （通知・crit・plannotator・host-tmux・yab・lefthook）は **`Dockerfile.sandbox` 経由で sandbox 側にも
 > 移植済み**で、同じファイルを共有しています。これらは bind mount ではなく image へ COPY して
 > いるため、`mise.toml` / `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` のいずれかを
 > 変更したら `mise run sandbox:build-template` で sandbox 用 template を作り直してください。
 > 項目ごとの再現状況と、まだ差分が残っている点（生成物ディレクトリの分離など）は
 > [devcontainer との機能対応表](./docker-sandboxes.md#devcontainer-との機能対応表) にまとめています。
+> `yab` は `mac-host` の SSH 接続でホストの Yab CLI を呼び出します。ホスト設定とパスの扱いは
+> [sbx から Yab を使う](./docker-sandboxes.md#sbx-から-yab-を使う) の CLI 経路と共通です。
 
 ## workspace と Git metadata の mount 範囲
 
