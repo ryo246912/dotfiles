@@ -5,6 +5,9 @@
 PGSSLROOTCERT = "/etc/ssl/cert.pem"
 
 [tools]
+# SimSlim CLI（Apple Silicon）。公式 release の tarball を指定して Homebrew bottle を除外する。
+# brew:mobai-app/tap/simslim は Mac 実機で未検証のため、既存の GitHub backend で管理する。
+"github:MobAI-App/simslim" = { version = "0.16.0", platforms.macos-arm64 = { asset_pattern = "simslim-v*-macos-arm64.tar.gz" }, bin = "simslim" }
 # Docker Sandboxes (sbx)。Apple Silicon 専用。0.55.0 は CVE-2026-136998 の修正版。
 # T3 Connect が使う SRV/TXT の修正は v0.55.0-rc4 から収録。
 # https://github.com/docker/sbx-releases/issues/791
