@@ -42,7 +42,7 @@ mkdir -p "$import_cwd"
 まず、JSON 内の会話の `uuid` を1つ選び、`CONVERSATION_UUID` をその値に置き換える。
 
 ```sh
-python3 scripts/claudeai-import.py "$export_json" "$config_dir" "$import_cwd" \
+python3 config/rulesync/.rulesync/skills/cloud-import-claude/scripts/convert.py "$export_json" "$config_dir" "$import_cwd" \
   --uuid CONVERSATION_UUID
 
 cd "$import_cwd"
@@ -55,11 +55,11 @@ CLAUDE_CONFIG_DIR="$config_dir" claude --resume
 
 ```sh
 cd ~/dotfiles
-python3 scripts/claudeai-import.py "$export_json" "$config_dir" "$import_cwd" --all
+python3 config/rulesync/.rulesync/skills/cloud-import-claude/scripts/convert.py "$export_json" "$config_dir" "$import_cwd" --all
 ```
 
 別の場所に checkout している場合は、`cd ~/dotfiles` をそのパスに読み替える。
-使い方は `python3 scripts/claudeai-import.py --help` でも確認できる。
+使い方は `python3 config/rulesync/.rulesync/skills/cloud-import-claude/scripts/convert.py --help` でも確認できる。
 
 ## 保存先と再実行
 
@@ -93,15 +93,22 @@ API キー経由や明示的に許可された場合を除き、bot や script �
 添付などの復元、会話の分岐、元のモデルやトークン使用量の再現は対象外とし、
 単純なメッセージの連鎖として保存する。モデル名 `claude-imported` と使用量0は変換用の値で、元の利用実績を表さない。
 
-スクリプトは JSONL の処理を TOML に埋め込まず保守できるよう `scripts/` に置き、配置の対象には追加していない。
-この追加だけなら dotfiles の apply は不要で、リポジトリ内から直接実行できる。
+変換スクリプトは `cloud-import-claude` skill の `scripts/convert.py` に同梱する。
+JSONL の処理を TOML に埋め込まず、配布先の skill だけで実行できるようにするためである。
+ソースは `config/rulesync/.rulesync/skills/` に置き、通常の dotfiles apply と rulesync generate で配布する。
+リポジトリ内のスクリプトは apply 前にも直接実行できる。
+
+Claude Code では `/cloud-import-claude`、Codex では `$cloud-import-claude` で取り込み手順を呼び出せる。
+Codex Cloud の履歴には別の `cloud-import-codex` skill を使う。
+こちらは取得済みの会話本文をローカル app-server API で新しいスレッドに保存する方式で、
+Cloud の実行環境やコード変更を復元するものではない。会話全文を取得できない場合は、その段階で止める。
 
 ## スクリプトを変更したときの確認
 
 構文チェックは次で実行できる。
 
 ```sh
-PYTHONPYCACHEPREFIX=/tmp/claudeai-import-pycache python3 -m py_compile scripts/claudeai-import.py
+PYTHONPYCACHEPREFIX=/tmp/claudeai-import-pycache python3 -m py_compile config/rulesync/.rulesync/skills/cloud-import-claude/scripts/convert.py
 ```
 
 変換を変更した場合は、サンプル JSON と一時ディレクトリで、1件変換・空の本文の除外・再実行時の上書き防止を確認する。
