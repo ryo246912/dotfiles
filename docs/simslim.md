@@ -12,10 +12,12 @@ Renovate の既存 mise manager の対象で、追加のタスクや常駐設定
 SwiftUI の SimSlim.app は含めない。GUI が必要なら公式 README の `make app` を参照する。
 
 Mac の `~/dotfiles` checkout で変更を取り込んだ後に実行する。worktree から apply しない。
+`git status --short --untracked-files=all` の出力が空であることを確認し、未コミット変更や未追跡ファイルがある場合は apply しない。
 
 ```sh
 cd ~/dotfiles
 mise bootstrap dotfiles diff
+git status --short --untracked-files=all  # 出力が空であることを確認してから apply する
 mise bootstrap dotfiles apply
 mise install github:MobAI-App/simslim
 mise exec -- simslim --help
@@ -95,7 +97,9 @@ simslim off UDID
 古い runtime では `on` が拒否されるため、`simslim on UDID --no-reboot --except store,web` を使う。
 その場合は起動セッションのみ有効で、再起動するたびに適用し直す。
 
-`simslim watch` は起動中だけでなく停止中のデバイスにも設定を書き込むため、この dotfiles では自動実行しない。
+`simslim watch` は、永続化に対応した runtime では停止中のデバイスにも設定を書き込む。
+古い runtime では停止中に永続化できず、デバイスが起動するたびに起動セッションへ適用する。
+この dotfiles では自動実行しない。
 対象を限定した `on` から始める。
 
 ## 容量確認と注意点
