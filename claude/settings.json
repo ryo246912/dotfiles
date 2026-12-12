@@ -65,6 +65,7 @@
     ]
   },
   "skillOverrides": {
+    "search-x": "name-only",
     "ai-qa-review": "name-only",
     "android-debug": "name-only",
     "chrome-capture": "name-only",
@@ -129,6 +130,7 @@
     "pr-mobile-review": "name-only",
     "pr-reviewer-all-review": "name-only",
     "pr-spec-review": "name-only",
+    "pr-tsuzuri": "name-only",
     "pr-uiux-review": "name-only",
     "prompt-master": "user-invocable-only",
     "silent-failure-hunter": "name-only",
@@ -140,56 +142,25 @@
     "postgres-security-review": "name-only",
     "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
-    "terminal-browser": "name-only",
     "ticket-all-review": "name-only",
     "ticket-spec-review": "name-only",
     "ticket-uiux-review": "name-only",
     "tmux": "name-only",
+    "tsuzuri": "on",
     "uat-test-design": "user-invocable-only",
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",
-    "web-design-guidelines": "name-only"
+    "web-design-guidelines": "name-only",
+    "yomiyasu": "on"
   },
   "hooks": {
     "SessionStart": [
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      },
       {
         "hooks": [
           {
             "type": "command",
             "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
             "timeout": 40
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool claude",
-            "timeout": 30
           }
         ]
       }
@@ -237,6 +208,11 @@
           {
             "type": "command",
             "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
           }
         ]
