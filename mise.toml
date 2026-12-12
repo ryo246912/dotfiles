@@ -1,6 +1,6 @@
 # hard はこの設定（mise.lock の lockfile_version 3）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
-min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+min_version = { soft = "2026.12.6", hard = "2026.9.16" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。

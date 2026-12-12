@@ -1,6 +1,6 @@
 # hard は global config 群（config.mac.toml の独自 tap の cask など）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise ではどのディレクトリでも mise がエラーになり、自動更新も動かなくなるため。
-min_version = { soft = "2026.9.12", hard = "2026.9.12" }
+min_version = { soft = "2026.12.6", hard = "2026.9.12" }
 
 [env]
 # https://evermeet.cx/ffmpeg/
