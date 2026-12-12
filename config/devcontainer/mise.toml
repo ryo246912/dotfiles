@@ -30,10 +30,10 @@ experimental    = true
 "aqua:tamasfe/taplo"                                        = "0.10.0"
 "aqua:zizmorcore/zizmor"                                    = "1.33.1"
 "core:bun"                                                  = "1.4.2"
-"core:go"                                                   = "1.27.4"
+"core:go"                                                   = "1.27.5"
 "core:node"                                                 = "24.23.0"
 "core:python"                                               = "3.15.3"
-"github:backnotprop/plannotator"                            = "0.29.12"
+"github:backnotprop/plannotator"                            = "0.29.26"
 "github:betterleaks/betterleaks"                            = "1.10.1"
 "github:github/copilot-cli"                                 = "1.0.88"
 "github:github/gh-actions-lock"                             = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
@@ -46,7 +46,7 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.80.0"
 "npm:oxlint"                                                = "1.96.0"
 "npm:pnpm"                                                  = "11.29.0"
-"npm:t3"                                                    = "0.1.14"
+"npm:t3"                                                    = "0.1.15"
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow", python = "3.14" }
 "pipx:desloppify"                                           = { version = "1.0", extras = "full", python = "3.14" }
 
