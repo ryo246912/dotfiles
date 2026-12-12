@@ -438,7 +438,7 @@ def background_section(brief: dict, workdir: Path) -> str:
                 ]
                 for t in model["trace"]
             ]
-            parts.append("<h4>データの追跡結果</h4>" + table(["入口", "追跡経路", "結果"], rows))
+            parts.append("<h4>データの追跡結果</h4>" + table(["エントリポイント", "追跡経路", "結果"], rows))
         if not model.get("tables"):
             parts.append(evidence_links(brief, model.get("evidence", [])))
         if model.get("tables"):

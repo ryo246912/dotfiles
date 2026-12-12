@@ -30,6 +30,11 @@ globs:
 - brew / brew-cask の導入設定を追加・変更する際は、まず mise bootstrap の `[bootstrap.packages]` で管理できるか検討する。対象の Mac で `mise bootstrap packages apply brew:<formula>` または `mise bootstrap packages apply brew-cask:<cask>` による導入を確認し、利用可能ならこの方式を優先する
 - 過去のコメントや Cask の `auto_updates` 宣言だけを根拠に mise bootstrap が未対応と判断しない。実行環境がなく確認できない場合は未検証と明記する。直接の `brew install` を呼ぶ例外タスクは、現在の mise で導入できない具体的な理由を確認してから追加する
 
+## コンテナの port をホストへ公開する
+
+- devcontainer や sbx で動かすツールをホストのブラウザから開けるようにするときは、そのツール専用の port を公開する。crit（7842）や tsuzuri の閲覧アプリ（8770）と同じく、`devcontainer.json` の `appPort`、`sbx-agent` の公開する port、割り当てられた host port の記録（`~/.<ツール名>-host-port`）をそろえて追加する
+- 別のツールの port や `ensure-plannotator-tunnel` などの tunnel を流用して公開しない。複数のコンテナで host port が衝突し、どのツールがその port を使うのかも分からなくなるため
+
 ## このファイルの更新方法
 
 `CLAUDE.md` と `AGENTS.md` は、`.rulesync/rules/CLAUDE.md` から `rulesync generate` で生成します。生成ファイルを直接編集せず、ソースを編集してください。詳細は `docs/rulesync.md` を参照してください。

@@ -3,6 +3,7 @@
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -14,7 +15,9 @@ class SyncFrontmatterTest(unittest.TestCase):
             for parent in Path(__file__).resolve().parents
             if (parent / "mise.toml").exists()
         )
-        task = (repo / "local/bin/agent-lessons-sync").read_text()
+        task = tomllib.loads((repo / "config/mise/tasks/lessons.toml").read_text())[
+            "lessons:sync"
+        ]["run"]
         check = task.split("python3 - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
         cases = [
             ("behavor/README.md", "# Readme\n", True),
@@ -22,6 +25,16 @@ class SyncFrontmatterTest(unittest.TestCase):
                 "behavor/owner/repo/valid.md",
                 '---\npermalink: "agent-lessons/behavor/owner/repo/valid"\n---\nbody\n=======\n',
                 True,
+            ),
+            (
+                "behavor/owner/repo/crlf-marker.md",
+                '---\r\npermalink: "valid"\r\n=======\r\n---\r\nbody',
+                False,
+            ),
+            (
+                "behavor/owner/repo/null-permalink.md",
+                "---\npermalink: null\n---\nbody",
+                False,
             ),
             ("behavor/owner/repo/missing.md", "# Missing frontmatter", False),
             (

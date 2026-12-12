@@ -143,7 +143,7 @@ Request Unitsは保存容量と別の上限であり、repositoryから実際の
 
 [Atuin 18.8.0のPostgreSQL migration](https://github.com/atuinsh/atuin/tree/v18.8.0/crates/atuin-server-postgres/migrations)には、`CREATE OR REPLACE FUNCTION ... RETURNS trigger`、`LANGUAGE plpgsql VOLATILE COST 100`、`TG_OP`、`CREATE TRIGGER ... EXECUTE PROCEDURE`が含まれる。CockroachDBの一般的なwire compatibilityだけでは、このmigrationと将来のAtuin upgradeを保証できない。upstreamにもCockroachDBをsupported backendとする記載やtestを確認できなかったため、**Atuin DBはCockroachDBへ移さない**。
 
-#### 本番移行前の最終ゲート
+#### 本番移行前の最終チェック
 
 upstreamの対応表があっても、実アカウント／実schemaの検証なしでcutoverはしない。CockroachDB Cloud Basicの検証clusterで次を通す。
 
