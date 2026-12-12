@@ -88,6 +88,7 @@
     "dev-webtest": "user-invocable-only",
     "dev-webtest-plan": "user-invocable-only",
     "diagram-design": "name-only",
+    "stack-diagram": "name-only",
     "find-skills": "user-invocable-only",
     "grill-me": "name-only",
     "grilling": "name-only",

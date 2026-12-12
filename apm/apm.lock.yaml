@@ -4985,6 +4985,96 @@ dependencies:
     .agents/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
     .claude/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
   content_hash: sha256:913b9d37d0d54047dd65222bb8c67b2bf04e3cb87dcad1729068d7a8b2c8c396
+- repo_url: caru-ini/stack-diagram
+  name: stack-diagram
+  host: github.com
+  resolved_commit: c01b08ccd30cc4a97481cfe94f5c37fda17fc758
+  resolved_ref: v0.3.0
+  version: unknown
+  virtual_path: skills/stack-diagram
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/stack-diagram
+  - .agents/skills/stack-diagram/LICENSE
+  - .agents/skills/stack-diagram/SKILL.md
+  - .agents/skills/stack-diagram/assets/fonts/Geist.woff2
+  - .agents/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2
+  - .agents/skills/stack-diagram/assets/fonts/OFL-Geist.txt
+  - .agents/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt
+  - .agents/skills/stack-diagram/assets/fonts/README.md
+  - .agents/skills/stack-diagram/assets/generic/browser.svg
+  - .agents/skills/stack-diagram/assets/generic/device.svg
+  - .agents/skills/stack-diagram/assets/generic/internet.svg
+  - .agents/skills/stack-diagram/assets/generic/server.svg
+  - .agents/skills/stack-diagram/assets/generic/user.svg
+  - .agents/skills/stack-diagram/assets/template.html
+  - .agents/skills/stack-diagram/references/geometry.md
+  - .agents/skills/stack-diagram/references/tsx.md
+  - .agents/skills/stack-diagram/scripts/build.py
+  - .agents/skills/stack-diagram/scripts/fetch_icons.py
+  - .agents/skills/stack-diagram/scripts/render_png.py
+  - .agents/skills/stack-diagram/scripts/share.py
+  - .claude/skills/stack-diagram
+  - .claude/skills/stack-diagram/LICENSE
+  - .claude/skills/stack-diagram/SKILL.md
+  - .claude/skills/stack-diagram/assets/fonts/Geist.woff2
+  - .claude/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2
+  - .claude/skills/stack-diagram/assets/fonts/OFL-Geist.txt
+  - .claude/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt
+  - .claude/skills/stack-diagram/assets/fonts/README.md
+  - .claude/skills/stack-diagram/assets/generic/browser.svg
+  - .claude/skills/stack-diagram/assets/generic/device.svg
+  - .claude/skills/stack-diagram/assets/generic/internet.svg
+  - .claude/skills/stack-diagram/assets/generic/server.svg
+  - .claude/skills/stack-diagram/assets/generic/user.svg
+  - .claude/skills/stack-diagram/assets/template.html
+  - .claude/skills/stack-diagram/references/geometry.md
+  - .claude/skills/stack-diagram/references/tsx.md
+  - .claude/skills/stack-diagram/scripts/build.py
+  - .claude/skills/stack-diagram/scripts/fetch_icons.py
+  - .claude/skills/stack-diagram/scripts/render_png.py
+  - .claude/skills/stack-diagram/scripts/share.py
+  deployed_file_hashes:
+    .agents/skills/stack-diagram/LICENSE: sha256:be10012fc23bb7f2e332d62312b80cfca01c3eb7abd8970ebb1cdf8ff5b04faa
+    .agents/skills/stack-diagram/SKILL.md: sha256:e55f02cf12cd353bdadcb2cf407aa54493b2e522d90a55518fa1b21e1b5f3706
+    .agents/skills/stack-diagram/assets/fonts/Geist.woff2: sha256:19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1
+    .agents/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2: sha256:2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4
+    .agents/skills/stack-diagram/assets/fonts/OFL-Geist.txt: sha256:c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90
+    .agents/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt: sha256:8790c0909f720c509810f95268779450cd6b0aa75b6d24e32f0878afe068427c
+    .agents/skills/stack-diagram/assets/fonts/README.md: sha256:9b858f504cefd75b79970b724dc55c4b8e16ecb3dc59bba059bdea38c5dff551
+    .agents/skills/stack-diagram/assets/generic/browser.svg: sha256:626b27b7681ff5ff0c25b1d235ca49883bdb59185fe2b4063b44ab9a147f88a8
+    .agents/skills/stack-diagram/assets/generic/device.svg: sha256:abe1c203068bef6c10727e434614fefcb68d3b02139838fcfd3a9b9d2fac7f91
+    .agents/skills/stack-diagram/assets/generic/internet.svg: sha256:f28c67cdda8b1b234f4993d1ac557b20fb8e5cb307e398c1cf720f54ef5dc3de
+    .agents/skills/stack-diagram/assets/generic/server.svg: sha256:81a828c927db27160a7af9d076e541686ae0b6ec96794638b7a265a4e3e26289
+    .agents/skills/stack-diagram/assets/generic/user.svg: sha256:a383d2e82346d3c14958eab164946898a0cf07f0f33defce7f55532ec1c9f1e9
+    .agents/skills/stack-diagram/assets/template.html: sha256:d3d329a7b706d3a00d8c1d82c74efa461fdaa437add7a8b2d6d12c69d5df5069
+    .agents/skills/stack-diagram/references/geometry.md: sha256:0b823440933abb5c1c25dbd19f98e74bf3289e89b4adecb970c5e99c56e09f6e
+    .agents/skills/stack-diagram/references/tsx.md: sha256:7f39b64a61c64c2860ca78868a99b63c6f1ee909f686efd625d3bfd6d8751053
+    .agents/skills/stack-diagram/scripts/build.py: sha256:28049a14bbec3a1264a9b61a7d6abe435f1932393ba9b991068ea5690e83d3a7
+    .agents/skills/stack-diagram/scripts/fetch_icons.py: sha256:3172292fdc8c016c094f5ded64c64152baf7fe8846152021e9127d0185f7c553
+    .agents/skills/stack-diagram/scripts/render_png.py: sha256:588873e0441cf4e796a1f916e00f90975c23c952def4a9477f01ef8ebb0f206b
+    .agents/skills/stack-diagram/scripts/share.py: sha256:a363482a18f6c0b2aab0b690cdb5bc02d6213c54fca158e1814082c5ba0bf4cc
+    .claude/skills/stack-diagram/LICENSE: sha256:be10012fc23bb7f2e332d62312b80cfca01c3eb7abd8970ebb1cdf8ff5b04faa
+    .claude/skills/stack-diagram/SKILL.md: sha256:e55f02cf12cd353bdadcb2cf407aa54493b2e522d90a55518fa1b21e1b5f3706
+    .claude/skills/stack-diagram/assets/fonts/Geist.woff2: sha256:19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1
+    .claude/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2: sha256:2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4
+    .claude/skills/stack-diagram/assets/fonts/OFL-Geist.txt: sha256:c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90
+    .claude/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt: sha256:8790c0909f720c509810f95268779450cd6b0aa75b6d24e32f0878afe068427c
+    .claude/skills/stack-diagram/assets/fonts/README.md: sha256:9b858f504cefd75b79970b724dc55c4b8e16ecb3dc59bba059bdea38c5dff551
+    .claude/skills/stack-diagram/assets/generic/browser.svg: sha256:626b27b7681ff5ff0c25b1d235ca49883bdb59185fe2b4063b44ab9a147f88a8
+    .claude/skills/stack-diagram/assets/generic/device.svg: sha256:abe1c203068bef6c10727e434614fefcb68d3b02139838fcfd3a9b9d2fac7f91
+    .claude/skills/stack-diagram/assets/generic/internet.svg: sha256:f28c67cdda8b1b234f4993d1ac557b20fb8e5cb307e398c1cf720f54ef5dc3de
+    .claude/skills/stack-diagram/assets/generic/server.svg: sha256:81a828c927db27160a7af9d076e541686ae0b6ec96794638b7a265a4e3e26289
+    .claude/skills/stack-diagram/assets/generic/user.svg: sha256:a383d2e82346d3c14958eab164946898a0cf07f0f33defce7f55532ec1c9f1e9
+    .claude/skills/stack-diagram/assets/template.html: sha256:d3d329a7b706d3a00d8c1d82c74efa461fdaa437add7a8b2d6d12c69d5df5069
+    .claude/skills/stack-diagram/references/geometry.md: sha256:0b823440933abb5c1c25dbd19f98e74bf3289e89b4adecb970c5e99c56e09f6e
+    .claude/skills/stack-diagram/references/tsx.md: sha256:7f39b64a61c64c2860ca78868a99b63c6f1ee909f686efd625d3bfd6d8751053
+    .claude/skills/stack-diagram/scripts/build.py: sha256:28049a14bbec3a1264a9b61a7d6abe435f1932393ba9b991068ea5690e83d3a7
+    .claude/skills/stack-diagram/scripts/fetch_icons.py: sha256:3172292fdc8c016c094f5ded64c64152baf7fe8846152021e9127d0185f7c553
+    .claude/skills/stack-diagram/scripts/render_png.py: sha256:588873e0441cf4e796a1f916e00f90975c23c952def4a9477f01ef8ebb0f206b
+    .claude/skills/stack-diagram/scripts/share.py: sha256:a363482a18f6c0b2aab0b690cdb5bc02d6213c54fca158e1814082c5ba0bf4cc
+  content_hash: sha256:5f3f9e5ef53b046fae4732eacdef0317c38cf0bcb0e25e50a26b1925027a3a9f
 deployments:
 - kind: project-relative
   target: claude
@@ -25884,3 +25974,363 @@ deployments:
   - classmethod/tsumiki
   active_owner: classmethod/tsumiki
   content_hash: sha256:cb40a98d985fdc02524ba40935f0de2cfdd2b1b6b1872921c7fba15cf0a715c2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:be10012fc23bb7f2e332d62312b80cfca01c3eb7abd8970ebb1cdf8ff5b04faa
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:e55f02cf12cd353bdadcb2cf407aa54493b2e522d90a55518fa1b21e1b5f3706
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/fonts/Geist.woff2
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/fonts/OFL-Geist.txt
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:8790c0909f720c509810f95268779450cd6b0aa75b6d24e32f0878afe068427c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/fonts/README.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:9b858f504cefd75b79970b724dc55c4b8e16ecb3dc59bba059bdea38c5dff551
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/generic/browser.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:626b27b7681ff5ff0c25b1d235ca49883bdb59185fe2b4063b44ab9a147f88a8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/generic/device.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:abe1c203068bef6c10727e434614fefcb68d3b02139838fcfd3a9b9d2fac7f91
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/generic/internet.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:f28c67cdda8b1b234f4993d1ac557b20fb8e5cb307e398c1cf720f54ef5dc3de
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/generic/server.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:81a828c927db27160a7af9d076e541686ae0b6ec96794638b7a265a4e3e26289
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/generic/user.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:a383d2e82346d3c14958eab164946898a0cf07f0f33defce7f55532ec1c9f1e9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/assets/template.html
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:d3d329a7b706d3a00d8c1d82c74efa461fdaa437add7a8b2d6d12c69d5df5069
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/references/geometry.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:0b823440933abb5c1c25dbd19f98e74bf3289e89b4adecb970c5e99c56e09f6e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/references/tsx.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:7f39b64a61c64c2860ca78868a99b63c6f1ee909f686efd625d3bfd6d8751053
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/scripts/build.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:28049a14bbec3a1264a9b61a7d6abe435f1932393ba9b991068ea5690e83d3a7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/scripts/fetch_icons.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:3172292fdc8c016c094f5ded64c64152baf7fe8846152021e9127d0185f7c553
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/scripts/render_png.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:588873e0441cf4e796a1f916e00f90975c23c952def4a9477f01ef8ebb0f206b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/stack-diagram/scripts/share.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:a363482a18f6c0b2aab0b690cdb5bc02d6213c54fca158e1814082c5ba0bf4cc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:be10012fc23bb7f2e332d62312b80cfca01c3eb7abd8970ebb1cdf8ff5b04faa
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:e55f02cf12cd353bdadcb2cf407aa54493b2e522d90a55518fa1b21e1b5f3706
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/fonts/Geist.woff2
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/fonts/JetBrainsMono.woff2
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/fonts/OFL-Geist.txt
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/fonts/OFL-JetBrainsMono.txt
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:8790c0909f720c509810f95268779450cd6b0aa75b6d24e32f0878afe068427c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/fonts/README.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:9b858f504cefd75b79970b724dc55c4b8e16ecb3dc59bba059bdea38c5dff551
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/generic/browser.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:626b27b7681ff5ff0c25b1d235ca49883bdb59185fe2b4063b44ab9a147f88a8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/generic/device.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:abe1c203068bef6c10727e434614fefcb68d3b02139838fcfd3a9b9d2fac7f91
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/generic/internet.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:f28c67cdda8b1b234f4993d1ac557b20fb8e5cb307e398c1cf720f54ef5dc3de
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/generic/server.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:81a828c927db27160a7af9d076e541686ae0b6ec96794638b7a265a4e3e26289
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/generic/user.svg
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:a383d2e82346d3c14958eab164946898a0cf07f0f33defce7f55532ec1c9f1e9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/assets/template.html
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:d3d329a7b706d3a00d8c1d82c74efa461fdaa437add7a8b2d6d12c69d5df5069
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/references/geometry.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:0b823440933abb5c1c25dbd19f98e74bf3289e89b4adecb970c5e99c56e09f6e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/references/tsx.md
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:7f39b64a61c64c2860ca78868a99b63c6f1ee909f686efd625d3bfd6d8751053
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/scripts/build.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:28049a14bbec3a1264a9b61a7d6abe435f1932393ba9b991068ea5690e83d3a7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/scripts/fetch_icons.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:3172292fdc8c016c094f5ded64c64152baf7fe8846152021e9127d0185f7c553
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/scripts/render_png.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:588873e0441cf4e796a1f916e00f90975c23c952def4a9477f01ef8ebb0f206b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/stack-diagram/scripts/share.py
+  runtime: null
+  scope: project
+  owners:
+  - caru-ini/stack-diagram/skills/stack-diagram
+  active_owner: caru-ini/stack-diagram/skills/stack-diagram
+  content_hash: sha256:a363482a18f6c0b2aab0b690cdb5bc02d6213c54fca158e1814082c5ba0bf4cc
