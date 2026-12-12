@@ -23,7 +23,7 @@ Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設
     `~/.config/rulesync/.rulesync/` に残っていても削除はされない）
   - `rulesync.jsonc` の `"global": true` により、`~/.config/rulesync` から実行しても出力は
     カレントディレクトリではなく実際の `$HOME` 配下（`~/.claude/skills/...` 等）に書き込まれる
-  - 汎用の自作 skill は private の `ryo246912/skills` へ移し、APM で配布する。ここには
+  - 移行済みの汎用の自作 skill は private の `ryo246912/skills` から APM で配布する。移行中の skill は下記の手順で管理する。ここには
     共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
     （`config/rulesync/.rulesync/hooks.json`）、permissions
     （`config/rulesync/.rulesync/permissions.jsonc`）が入っている
@@ -42,6 +42,17 @@ Agent Skillへ変換するため、`$tsumiki-<name>`として利用できます�
 `/prompts:...`形式には依存しません。同期対象はmise task内のPython `command_sources`で宣言し、他の外部packageも
 module path・namespace・APMが生成したnamespaceなしcommandの削除先を追加して配布できます。sourceの同期と生成は
 `mise run apm:install` がまとめて実行します。
+
+## skill 移行中の管理
+
+移行が完了するまで、新規・更新する汎用の自作 skill は dotfiles の
+`config/rulesync/.rulesync/skills/` に置き、同じ PR で変更します。
+`pr-uiux-review` の正本もここに置き、Claude Code・Codex 向けに生成します。
+既存の APM package に同名 skill があっても、`apm:install`・`apm:ci` の最後に
+`rulesync:generate-local-skills` を実行し、配置済みソースから dotfiles 側の版を反映します。
+このタスクは `--features skills` を明示します。通常のグローバル `rulesync generate` は skills を対象にせず、APM 版を上書きしません。
+配置先の `.rulesync/skills` ディレクトリがなければ、このタスクは何もせず成功します。ディレクトリがある場合は rulesync 未導入ならタスクは失敗します。APM 版が残るため、rulesync 導入後に `apm:install` または `apm:ci` を再実行してください。
+移行が完了したら、正本の移動とこの上書き処理の撤去を一緒に行います。
 
 ## `rulesync init` で生成されるファイルの扱い
 

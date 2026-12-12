@@ -68,6 +68,32 @@ dependencies:
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
+    # Interfaces の viewport-audit と、修正基準として参照する3 skills（tag なし）。
+    - jakubkrehel/skills/skills/viewport-audit
+    - jakubkrehel/skills/skills/better-layout
+    - jakubkrehel/skills/skills/better-typography
+    - jakubkrehel/skills/skills/better-accessibility
+    # pstack の2 skillsと、その監査・評価経路が参照する依存。tag なし、lockfile の commit で固定。
+    - backnotprop/pstack/skills/no-prose
+    - backnotprop/pstack/skills/no-comments
+    # no-prose → Eval playbook、no-comments / arena → Subagents の起動・推論設定。
+    - backnotprop/pstack/skills/poteto-mode
+    # no-prose → 説明を型・lint・テストへ置き換える判断基準。
+    - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+    # no-comments / 同梱 Comment Sicko → コメントの制約・意図を履歴から検証。
+    - backnotprop/pstack/skills/why
+    # no-comments → 構造変更が必要な指摘の設計スケッチ。
+    - backnotprop/pstack/skills/architect
+    # no-prose → Eval playbook → 並列候補と別 vendor の評価、no-comments → architect → 大きい・対立する設計。
+    - backnotprop/pstack/skills/arena
+    # no-comments → 受け入れた指摘の根本原因を修正する判断基準。
+    - backnotprop/pstack/skills/principle-fix-root-causes
+    # no-comments → 根本修正、arena → 候補の統合で使う設計原則。
+    - backnotprop/pstack/skills/principle-redesign-from-first-principles
+    # arena → 候補ごとの作業領域を分離（no-prose / no-comments からの間接依存）。
+    - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+    # arena → 統合結果を検証（no-prose / no-comments からの間接依存）。
+    - backnotprop/pstack/skills/principle-prove-it-works
     # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。
     - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
     - nanaism/yomiyasu/skills/yomiyasu#v3.3.0

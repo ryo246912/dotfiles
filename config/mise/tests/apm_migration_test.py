@@ -71,6 +71,45 @@ class MigrationTest(unittest.TestCase):
                     "new",
                 )
 
+    def test_local_skill_generation_reports_missing_rulesync_and_failures(self):
+        for tool_status in (None, 0, 7):
+            with (
+                self.subTest(tool_status=tool_status),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                home = Path(directory)
+                source = home / ".config/rulesync/.rulesync/skills"
+                source.mkdir(parents=True)
+                bin_dir = home / "bin"
+                bin_dir.mkdir()
+                if tool_status is not None:
+                    tool = bin_dir / "rulesync"
+                    tool.write_text(
+                        '#!/bin/sh\n'
+                        'printf "%s\\n" "$PWD" "$@" > "$HOME/invocation"\n'
+                        f'exit {tool_status}\n'
+                    )
+                    tool.chmod(0o755)
+                result = subprocess.run(
+                    ["/bin/bash", "-c", TASKS["rulesync:generate-local-skills"]["run"]],
+                    env={"HOME": str(home), "PATH": str(bin_dir)},
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(
+                    result.returncode, 1 if tool_status is None else tool_status
+                )
+                if tool_status is None:
+                    self.assertIn("rulesync is not installed", result.stderr)
+                else:
+                    self.assertEqual(
+                        (home / "invocation").read_text().splitlines(),
+                        [
+                            str(source.parents[1]), "generate", "--targets",
+                            "claudecode,codexcli", "--features", "skills",
+                        ],
+                    )
+
     def test_command_source_migration_preserves_unowned_settings(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

@@ -144,12 +144,14 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ## 配布とインストール
 
-外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。このページでは次のskillの使い方を説明します。
+外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。移行が完了するまで、新規・更新する汎用の自作 skill は `config/rulesync/.rulesync/skills/` で管理します。現在の `pr-uiux-review` もここが正本です。`apm:install`・`apm:ci` は APM 配置後に `rulesync:generate-local-skills` で dotfiles 側の版を再生成します。反映には配置済みのソースと rulesync が必要です。配置済みソースディレクトリがある場合に rulesync が未導入ならタスクは失敗し、APM 版が残るため、導入後にタスクを再実行してください。直接の `apm install` ではこの再生成を行いません。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
 - [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
+- [Interfaces の `viewport-audit`](#interfaces-の-viewport-audit)
+- [pstack の `no-prose`・`no-comments`](#pstack-の-no-proseno-comments)
 - Tsumiki skills
 - Ponytailの6 skill
 - `ctx-agent-history-search`
@@ -580,6 +582,95 @@ Kairo、個別TDD、DIRECTが必要な既存workflowでは、upstreamの`tsumiki
 新規作業でKairoの成果物や手順をそのままDev Skillsへ読み替えないでください。Dev Skillsではcontextを
 `docs/dev/context.md`、planを`docs/dev/plans/<plan-name>/`で管理し、個別のTDD commandではなく`dev-impl`が
 test-first実装を担当します。
+
+## Interfaces の `viewport-audit`
+
+[Interfaces の紹介ページ](https://interfaces.dev/magazine/skills/viewport-audit)で公開されている
+[`jakubkrehel/skills` の viewport-audit](https://github.com/jakubkrehel/skills/tree/main/skills/viewport-audit)を
+APM で Claude Code・Codex 向けに配布します。修正基準として参照する `better-layout`、
+`better-typography`、`better-accessibility` も取得します。本文・補助スクリプト・参照文書・
+Codex 用 `agents/openai.yaml` は upstream のまま配布し、タグがないため lockfile の commit で固定します。
+
+各ルートとメニュー・ダイアログなどの状態を、320px から 1920px、実際の breakpoint の前後、
+横向きのスマートフォンで確認します。横はみ出し・文字切れ・不自然な折り返しなどを調べ、
+既存のデザインを保つ範囲で修正し、変更前後の注釈付きスクリーンショットを残します。
+新しいナビゲーションやテーブルのカード化など、再設計が必要な問題は報告に留めます。
+
+通常の bootstrap、または `~/dotfiles` で `mise bootstrap dotfiles apply` を行った後の
+`mise --cd "$HOME" run apm:install` で導入します。
+Claude Code は `/viewport-audit`、Codex は `$viewport-audit` で明示して呼び出します。
+Claude Code の `skillOverrides` は一覧での表示を `name-only` にしますが、upstream のモデル呼び出し制限は解除しません。
+`pr-uiux-review` の段階 4 は本レビュー自身が複数幅の表示を確認し、`viewport-audit` へ委譲しません。
+その確認ではソース・回帰テストを変更せず、証拠は参照手順に従いリポジトリ外の専用一時ディレクトリへ保存します。
+別途 `viewport-audit` を希望する場合は、使い捨て worktree または一時 clone と、その checkout のアプリを使う検証用 URL を用意し、
+ユーザーがそこで `/viewport-audit` または `$viewport-audit` を明示実行します。呼び出し制限をファイル参照で迂回しません。
+上流 skill は作業ツリーを修正して回帰テストを追加し、証拠は下記の通常保存先へ書き込みます。
+親レビューから変更禁止や一時ディレクトリへの保存を保証しません。結果をレビューに使う場合は比較対象の SHA・未コミット変更と画面・幅を照合し、修正前の観察と修正後の検証を区別します。
+`ux-design-review`・`product-design`・`tradeoff-analysis` は本リポジトリでは配布しない任意の補助です。
+未導入の場合も `pr-uiux-review` 本体のタスク分析・代替案比較・難易度評価を行います。
+
+```text
+/viewport-audit スマートフォンで横スクロールや文字切れが起きる箇所を確認して
+```
+
+実行対象のアプリと、利用可能な `agent-browser` またはプロジェクトに導入済みの Playwright が必要です。
+skill 自体はブラウザを追加インストールしません。ブラウザが使えない場合はソースから確実に判断できる
+修正と手動確認候補だけを扱い、スクリーンショットや `report.md` は生成しません。
+ブラウザ使用時は `~/Desktop/viewport-audit/<project>-<date>/` に証拠と `report.md` を保存します。
+Desktop がない環境ではプロジェクト直下の `viewport-audit/` に保存し、Git のローカル除外へ追加します。
+認証が必要なルートは開発用セッションがないと未確認になり、データを書き込むフォームは送信しません。
+導入だけでは監査を実行しません。実行すると対象アプリの作業ツリーと回帰テストを変更するため、
+確認するアプリ・URL・対象範囲を依頼に含めます。
+
+## pstack の `no-prose`・`no-comments`
+
+[公式 pstack](https://github.com/cursor/plugins/tree/main/pstack) の
+[backnotprop/pstack 移植版](https://github.com/backnotprop/pstack)を APM で取得します。
+Cursor や pstack plugin 本体のインストールは不要です。ただし2つの `SKILL.md` だけでは
+参照先が欠けるため、監査・評価経路の依存も導入します。本文を dotfiles にコピーしません。
+タグがないため `apm/apm.lock.yaml` の commit で固定し、Renovate の lockFileMaintenance で更新します。
+
+| skill         | 用途                                                                           | 同時に取得する参照先                                                               |
+| ------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `no-prose`    | エージェント向けの説明を検査し、実行可能な検査への置き換えや比較評価で削減する | `principle-encode-lessons-in-structure`、`poteto-mode` の Eval playbook、`arena`   |
+| `no-comments` | 独立した Comment Sicko レビューを行い、受け入れた指摘を修正する                | 同梱の `references/comment-sicko.md`、`why`、`architect`、`arena`、関連 principles |
+
+関連 principles は `principle-fix-root-causes`、`principle-redesign-from-first-principles`、
+`principle-separate-before-serializing-shared-state`、`principle-prove-it-works` です。
+`poteto-mode` は共通の Subagents・Harness 手順と評価 playbook の参照先として取得します。
+この選択導入は `/poteto-mode` の全 playbook の依存を揃えるものではありません。
+
+通常の bootstrap、または `~/dotfiles` での `mise bootstrap dotfiles apply` 後に
+`mise --cd "$HOME" run apm:install` を実行すると、Claude Code と Codex 共通の skills 配置先へ導入されます。
+Claude Code は `/no-prose`・`/no-comments`、Codex は `$no-prose`・`$no-comments` で明示して呼び出します。
+依存 skill もモデルからの呼び出しが制限されています。親 skill が依存の実行を必要とするときは、ユーザーに対象 skill の明示実行を案内し、実行されなければ未実施として記録します。呼び出し制限のある skill をファイル参照で代行しません。`name-only` はこの制限を解除しません。
+移植版には Codex の暗黙呼び出しを無効化する `agents/openai.yaml` があり、APM がこれも配布します。
+
+パスを省略して呼び出せます。既定の対象範囲はスキルごとに異なります。
+
+| 呼び出し       | パスを省略した場合の対象                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/no-prose`    | リポジトリルートを起点に、`AGENTS.md`・`CLAUDE.md`・rules・skills・設計/仕様文書などのエージェント向け文章を監査 |
+| `/no-comments` | 基点ブランチ（既定は `main`）との差分と作業ツリーの変更に含まれるコメントを監査                                  |
+
+`no-comments` は省略時にリポジトリ全体の既存コメントを走査するわけではありません。
+全体を対象にしたい場合は「リポジトリ全体」、別の基点を使いたい場合はブランチ名を依頼に含めます。
+Codex では同じように `$no-prose`・`$no-comments` を引数なしで呼び出せます。
+
+```text
+/no-prose
+/no-comments
+/no-comments develop との差分を対象にして
+```
+
+範囲を絞るときだけ `/no-prose docs/ AGENTS.md` や `/no-comments src/example.ts` のようにパスを渡します。
+
+`no-comments` は登録済みの専用 agent がなくても、同梱の Comment Sicko 指示を汎用 subagent に渡せます。
+サブエージェント起動機能と、`arena`・評価で使う複数モデルへのアクセスは実行環境側で必要です。
+モデル選択を変更する場合は upstream の
+[Subagents 手順](https://github.com/backnotprop/pstack/blob/main/skills/poteto-mode/SKILL.md#subagents)に従います。
+導入だけでは監査や評価は実行されません。`no-prose` の比較評価は複数の隔離実行を伴い、
+`no-comments` はコードコメントを削除・修正します。引数なしでも既定範囲への変更を伴います。
 
 ## Ponytail skills
 
