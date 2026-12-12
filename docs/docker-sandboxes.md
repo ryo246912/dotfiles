@@ -1393,8 +1393,10 @@ sbx からは次の 2 経路を使えます。
   `localhost:22` の許可が必要です。`--no-host-bridge` で作成した環境では利用できません。
 - **MCP**: `config/sbx/mcp.yml` の `yab-browser` はホストの
   `/Applications/yab.app/Contents/MacOS/yab mcp` を stdio で起動します。
-  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込むか、
-  `sbx-agent <agent> --static-mcp yab-browser` で指定します。CLI の SSH 経路とは独立しています。
+  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込みます。
+  このタスクは既存の MCP を全て unload して選択したものだけを load し直すため、
+  `yab-browser` と使い続ける MCP を全て選択してください。
+  作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
 
 ```bash
 # sandbox 内。ブラウザの既存タブを操作せず接続を確認する
@@ -1411,11 +1413,16 @@ sandbox にしかない JS は `yab exec - < FILE.js` で渡してください�
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
 このラッパーは `config/devcontainer/scripts/` から template に入ります。
-既存の sbx へ反映するには `mise run sandbox:build-template` の後、作業を終了して
-`mise run sandbox:recreate` を実行してください。Yab はホストのローカル socket を利用するので、
-socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
-調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を
-sbx にも渡すには、ホストで `sbx skills import` を実行し、sandbox を再作成してください。
+既存の sbx へ反映するには、対象 agent（`claude` / `codex` / `copilot`）を指定して
+`mise run sandbox:build-template <agent>` を実行してください。引数なしの非対話実行では `claude` だけが対象です。
+再作成前に、sandbox 内だけにあるファイル・未 push の変更やコミット・必要な認証情報を退避して作業を終了し、
+`mise run sandbox:recreate` で対象 sandbox を選択してください。workspace 外のデータは、
+自動退避される副エージェントのログインを除いて引き継がれず、実行中のセッションも終了します。
+Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
+調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で
+sbx にも渡すには、ホストで `sbx skills import` を実行し、上記と同じ退避をしてから sandbox を再作成してください。
+`--skills=off` で作成した sandbox は共有 store を mount しません。`sandbox:recreate` は元の作成指定を再利用するため、
+元の起動指定を `--skills=readonly` などに変更して作成し直してください。
 
 ### 初期化の流れ
 
