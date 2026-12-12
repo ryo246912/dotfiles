@@ -19,7 +19,7 @@
 | **外部スキル（グローバル）**               | **APM**    | `apm/apm.yml` の `dependencies.apm`                          | `~/.claude/skills/` 等（`apm install -g`）                             |
 | MCP サーバ（sandbox 用）                   | sbx mcp    | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式） | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない |
 
-- **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` を正本として rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
+- **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` をソースとして rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
 - **汎用の自作スキル**の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) で管理し、APM から Claude / Codex 向け生成済み package を取得します。Claude 用は `targets: [claude]`、Codex 用は `targets: [codex, cursor]` に限定し、argument-hint と Codex policy を保持します。
 - **外部スキル**は upstream 依存として `dependencies.apm` に宣言します。skill 本文はこのリポジトリに持たず、
   pristine な upstream をそのまま使います。
@@ -28,7 +28,12 @@
 
 `ryo246912/skills` の `.rulesync/skills/` が正本です。新リポジトリで `mise run generate` を実行し、生成した `plugins/claude/skills/` と `plugins/codex/skills/` も commit します。dotfiles の object 形式の2依存は ref を省略し、lockfile の commit で固定します。更新時はこの checkout で `mise run apm:lock-local --update` を実行します。このコマンドは他の依存も更新するため、差分を確認してください。
 
-private repo の read 権限を持つ GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` では取得できません。CI と Renovate の private repo 認証は別途設定が必要です。
+private repo の read 権限を持つ GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` では取得できません。
+
+- `/test-linux` / `/test-mac` の bootstrap step は Actions secret `SKILLS_READ_TOKEN` を優先して `GH_TOKEN` / `GITHUB_TOKEN` に渡します。対象 private repo の Contents: read に限定した credential を管理者が登録してください。未登録時は公開依存用の `github.token` に戻るため、private 依存の取得は失敗します。secret は PR コードを実行する step に渡るため、実行対象のコードを確認できる信頼済み管理者だけがテストを起動します。
+- Renovate も同じ private repo を読める権限が必要です。Actions secret は Renovate App には渡りません。Renovate の実行環境側で private repo にアクセスできる GitHub App / bot と Git 認証を設定してください。self-hosted では APM を起動する子プロセスにも read credential を渡します。token 本体を公開の `.github/renovate.json` に書かないでください。
+
+2026-12-12 の確認時点では Actions の `SKILLS_READ_TOKEN` は未登録で、Renovate 側の private repo 認証も未検証です。設定後、両 bootstrap workflow と Renovate の lockfile 更新を実行し、取得成功を確認するまでこの認証移行は未完了です。
 
 `apm:install` / `apm:ci` は `apm:deploy` を通し、個人設定を退避・復元します。直接の `apm install -g` はこの保護を通りません。対象と移行手順は [rulesync](rulesync.md#汎用の自作-skill-の-private-リポジトリへの移行) を参照してください。
 
@@ -74,7 +79,7 @@ dependencies:
 ```
 
 配置名は path の末尾（path が無ければ repo 名）になります。これが期待する skill 名と異なる場合だけ、object
-形式の `alias` で配置名を明示します（例: `zenbu-labs/terminal-browser` の `skill/`）。依存ごとに配布先を
+形式の `alias` で配置名を明示します（例: `peteromallet/desloppify` の `desloppify/data/global`）。依存ごとに配布先を
 絞る `targets` も object 形式で指定します。Renovate の組み込み apm manager による version 更新は文字列形式が対象です。
 
 pluginが選択可能なskillsを公開しており、その一部だけが必要な場合はobject formへ`skills`を追加します
@@ -104,7 +109,7 @@ dependencies:
 - **object 形式で ref が無い依存**: `fkubota/understand-mode` は `targets: [claude]` を指定するため、object 形式で宣言します。
   apm manager による version 更新の対象外ですが、lockFileMaintenance の `apm install --update` で
   `resolved_commit` が upstream の既定ブランチの最新 commit に再解決されます。
-- **object 形式で ref を固定する依存**: `terminal-browser` は object 形式なので対象外です。desloppify も object 形式ですが、
+- **object 形式で ref を固定する依存**: desloppify は object 形式のため組み込みの apm manager の対象外ですが、
   `.github/renovate.json` の regex manager が `ref` だけを更新し、mise の `pipx:desloppify` と同じPRにまとめます。
   組み込みの apm manager ではないため lockfile は再生成されず、そのPRのブランチで
   `mise run apm:lock-local` を実行して lockfile を再生成し、commit します。

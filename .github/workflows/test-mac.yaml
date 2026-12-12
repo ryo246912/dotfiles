@@ -95,8 +95,9 @@ jobs:
         # full mise install（aqua/github backend）が GitHub API を使うため、read-only の
         # github.token を実行するこのステップに限定して注入する（ghalint: job env 禁止）。
         env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
+          # private skills の Contents:read 専用 credential。未登録時は公開依存用 token のみ。
+          GH_TOKEN: ${{ secrets.SKILLS_READ_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ secrets.SKILLS_READ_TOKEN || github.token }}
           # rulesync:sync 等のタスクは既定で ~/dotfiles を checkout とみなすため、
           # 既定と異なるパス（GITHUB_WORKSPACE）に checkout される CI ではここで明示する。
           DOTFILES_DIR: ${{ github.workspace }}
@@ -165,7 +166,7 @@ jobs:
             exit 1
           fi
           echo "$out"
-          echo "$out" | grep -q ZSH_STARTED_OK || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
+          grep -q ZSH_STARTED_OK <<< "$out" || { echo "error: zsh 起動マーカーが出力されませんでした"; exit 1; }
           echo "OK: zsh started"
 
   comment:

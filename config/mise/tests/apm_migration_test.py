@@ -1,4 +1,5 @@
 # 個人設定を消す install の成功・失敗を再現するため、mise task の外で unittest と mock を使う。
+import json
 import shutil
 import subprocess
 import tempfile
@@ -127,13 +128,92 @@ class MigrationTest(unittest.TestCase):
             with patch("pathlib.Path.home", return_value=home):
                 for _ in range(2):
                     exec(compile(task_python("apm:sync-commands", "PY"), "sync", "exec"), {})
-            self.assertFalse(legacy.exists())
+            self.assertTrue(legacy.exists())
             self.assertEqual(setting.read_text(), "personal")
             self.assertIn(
                 "Sample workflow",
                 (home / ".config/rulesync/.rulesync-commands/skills/tsumiki-sample/SKILL.md")
                 .read_text(),
             )
+
+    def test_retargeted_managed_root_never_deletes_new_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            source = home / ".apm/apm_modules/classmethod/tsumiki/commands"
+            source.mkdir(parents=True)
+            (source / "sample.md").write_text("Sample workflow\n")
+            first = home / "first"
+            second = home / "second"
+            first.mkdir()
+            second.mkdir()
+            harness = home / ".agents"
+            harness.mkdir()
+            managed = harness / "skills"
+            managed.symlink_to(first, target_is_directory=True)
+            with patch("pathlib.Path.home", return_value=home):
+                code = compile(task_python("apm:sync-commands", "PY"), "sync", "exec")
+                exec(code, {})
+                victim = second / "tsumiki-sample"
+                victim.mkdir()
+                (victim / "personal.md").write_text("unrelated settings")
+                managed.unlink()
+                managed.symlink_to(second, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "Managed root changed"):
+                    exec(code, {})
+            self.assertEqual((victim / "personal.md").read_text(), "unrelated settings")
+
+    def test_invalid_late_manifest_path_does_not_partially_delete_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            source = home / ".apm/apm_modules/classmethod/tsumiki/commands"
+            source.mkdir(parents=True)
+            (source / "sample.md").write_text("Sample workflow\n")
+            with patch("pathlib.Path.home", return_value=home):
+                code = compile(task_python("apm:sync-commands", "PY"), "sync", "exec")
+                exec(code, {})
+                state = home / ".local/state/apm-command-sync/generated-paths.json"
+                data = json.loads(state.read_text())
+                output = next(home / path for path in data["paths"] if (home / path).exists())
+                data["paths"].append("../unowned")
+                state.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, "Invalid generated path"):
+                    exec(code, {})
+                self.assertTrue(output.exists())
+
+    def test_restore_failure_preserves_backup_and_install_error(self):
+        for install_fails in (False, True):
+            with self.subTest(install_fails=install_fails), tempfile.TemporaryDirectory() as directory:
+                home = Path(directory)
+                setting = home / ".claude/skills/pr-behavior-review/config.md"
+                setting.parent.mkdir(parents=True)
+                setting.write_text("personal")
+                original_copy = shutil.copy2
+                backups = []
+
+                def copy(source, destination, **kwargs):
+                    if str(source).startswith(str(home)):
+                        backups.append(Path(destination))
+                        return original_copy(source, destination, **kwargs)
+                    raise OSError("restore denied")
+
+                def install(arguments, check):
+                    setting.unlink()
+                    if install_fails:
+                        raise subprocess.CalledProcessError(7, arguments)
+
+                with (
+                    patch("pathlib.Path.home", return_value=home),
+                    patch("subprocess.run", side_effect=install),
+                    patch("shutil.copy2", side_effect=copy),
+                ):
+                    expected = subprocess.CalledProcessError if install_fails else ExceptionGroup
+                    with self.assertRaises(expected) as caught:
+                        exec(compile(task_python("apm:deploy", "PYDEPLOY"), "deploy", "exec"), {})
+                if install_fails:
+                    self.assertEqual(caught.exception.returncode, 7)
+                    self.assertIsInstance(caught.exception.__cause__, ExceptionGroup)
+                self.assertEqual(backups[0].read_text(), "personal")
+                shutil.rmtree(backups[0].parents[2])
 
 
 if __name__ == "__main__":
