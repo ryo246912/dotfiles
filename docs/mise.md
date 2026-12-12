@@ -625,6 +625,9 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     `mise bootstrap dotfiles save`、history-watch、full bootstrap、
     素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
     `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
+  - `post-checkout` は lefthook の再登録だけを行う。mise の更新・dotfiles の再適用・
+    ツール導入は実行しない。ブランチ変更後に設定を反映したい場合は、その checkout の
+    ルートで `mise bootstrap dotfiles diff` を確認し、`mise run bootstrap:dotfiles:apply` を実行する。
   - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
     `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
     global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
@@ -632,8 +635,6 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
     この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
     導入済みなら数秒で終わる。以前 post-merge の install を止めたときに遅かったのは、global の
     lockfile が無くて毎回 version を network 越しに解決していたためと考えられる（今は hook が lockfile を用意する）。
-    `post-checkout` は branch 切り替えや worktree 作成のたびに install しないよう、
-    `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを止める。
     mise に組み込まれた aube（npm backend）は aube CLI と違い開けるファイル数の上限（`RLIMIT_NOFILE`）を
     引き上げないため、macOS の既定値 256 のままだと `Too many open files (os error 24)` で失敗する。スクリプト内で
     `ulimit -Sn 10240`（soft limit だけ）に引き上げてから実行する（手動で `mise install` する場合も同じく引き上げが必要）。
@@ -682,7 +683,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
 | ----------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `soft` 以上             | 何も出さない                                             | 何もしない                                                                                                           |
-| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
+| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`）が `soft` まで self-update する                                     |
 | `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
 
 - `soft` は推奨バージョン。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`

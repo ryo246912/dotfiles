@@ -9,10 +9,9 @@ output:
   - execution_out
 
 post-merge:
-  # post-checkout では glob が常に "no files for inspection" で skip されるため、glob で絞り込まない。
+  # マージで取り込んだ設定だけを自動反映する。checkout ではホスト設定を変更しない。
   jobs:
-    - &ensure-mise-version
-      name: ensure-mise-version
+    - name: ensure-mise-version
       run: |
         # hard 未満だと mise exec 自体が失敗してここまで来ないため、soft（推奨版）まで上げる。
         required_mise_version=$(awk '/^[[:space:]]*min_version[[:space:]]*=/ {
@@ -56,7 +55,7 @@ post-merge:
           exit 1
         fi
     - name: dotfiles-apply
-      skip: &skip-ai-agent
+      skip:
         - run: test -n "${AI_AGENT:-}"
       # `mise bootstrap dotfiles apply` はpre/post-dotfilesフック（APM/rulesync同期を含む）も
       # 実行する。通常のapplyが~/.config全体のprotective checkpointを前後2回作ると数十秒
@@ -71,7 +70,7 @@ post-merge:
       # copy 時代や chezmoi 時代の実ファイルが残っている間だけ conflict で落ちる。force は
       # 自動では付けない（全エントリのライブ編集を巻き込むため）。移行は target を絞って
       # 1回だけ手動で流す（docs/setup.md の手順と同じコマンド）。
-      fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
+      fail_text: '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
     - &lefthook-install
       name: lefthook-install
       run: |
@@ -82,13 +81,6 @@ post-merge:
 
 post-checkout:
   jobs:
-    - *ensure-mise-version
-    # branch 切り替えや worktree 作成のたびに install しないよう、post-dotfiles フックの
-    # mise install を DOTFILES_SKIP_TOOLS_INSTALL=1 で抑止する。
-    - name: dotfiles-apply
-      skip: *skip-ai-agent
-      run: MISE_HISTORY_ENABLED=0 DOTFILES_SKIP_TOOLS_INSTALL=1 mise bootstrap dotfiles apply --yes
-      fail_text: *dotfiles-apply-fail-text
     - *lefthook-install
 
 pre-push:
@@ -99,6 +91,9 @@ pre-push:
       group:
         parallel: true
         jobs:
+          - name: lint:contracts
+            run: mise run lint:contracts
+            fail_text: "❌ [pre-push] config contracts failed. Run: mise run lint:contracts"
           - name: lint:toml
             run: mise run lint:toml
             glob: "**/*.toml"

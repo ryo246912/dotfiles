@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Check the repository's version and formatter scheduling contracts (Python 3.11+)."""
+
+# Graph traversal and fixture-based regressions are clearer here than in inline mise tasks.
+
+import fnmatch
+import json
+import sys
+import tomllib
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+TASK_DIRECTORIES = ("tasks", "config/mise/tasks", "config/devcontainer/tasks")
+OXLINT_PINS = ("mise.toml", "config/mise/config.toml", "config/devcontainer/mise.toml")
+
+
+def load_toml(path):
+    with path.open("rb") as stream:
+        return tomllib.load(stream)
+
+
+def check_versions(root):
+    errors = []
+    versions = [load_toml(root / path)["tools"]["npm:oxlint"] for path in OXLINT_PINS]
+    if len(set(versions)) != 1:
+        errors.append("oxlint-version: project・global・devcontainer の pin が一致しません")
+    schema = json.loads((root / "config/devcontainer/lint/oxlint.json").read_text())["$schema"]
+    expected = (
+        "https://raw.githubusercontent.com/oxc-project/oxc/"
+        f"oxlint_v{versions[0]}/npm/oxlint/configuration_schema.json"
+    )
+    if schema != expected:
+        errors.append("oxlint-schema: schema URL を mise の pin と揃えてください")
+    return errors
+
+
+def check_tasks(tasks):
+    """Detect a task being scheduled twice through depends or run-task entries."""
+    errors = []
+
+    def dependencies(name):
+        result = []
+        for item in tasks[name].get("depends", []):
+            if not isinstance(item, str):
+                errors.append(f"task-dependency: {name}: 配列形式の依存は検査未対応です")
+                continue
+            # mise は glob に一致した自分自身を依存から除くので、同じ扱いにする。
+            matches = sorted(match for match in fnmatch.filter(tasks, item) if match != name)
+            if not matches:
+                errors.append(f"task-dependency: {name}: {item} の対象がありません")
+            result.extend(matches)
+        return result
+
+    def run_tasks(name):
+        result = []
+        run = tasks[name].get("run", [])
+        for step in run if isinstance(run, list) else []:
+            if isinstance(step, dict) and "task" in step:
+                if step["task"] in tasks:
+                    result.append(step["task"])
+                else:
+                    errors.append(f"task-dependency: {name}: {step['task']} が未定義です")
+        return result
+
+    def dependency_closure(name):
+        found, pending = set(), [name]
+        while pending:
+            current = pending.pop()
+            if current not in found:
+                found.add(current)
+                pending.extend(dependencies(current))
+        return found
+
+    @cache
+    def executions(name):
+        # depends は同じ invocation 内で共有し、各 run は新しい invocation を起動する。
+        scope = dependency_closure(name)
+        counts = Counter(scope)
+        for owner in scope:
+            for step in run_tasks(owner):
+                counts.update(executions(step))
+        return counts
+
+    done = set()
+
+    def visit(name, ancestors):
+        if name in ancestors:
+            errors.append(f"task-cycle: {' -> '.join((*ancestors, name))}")
+            return
+        if name in done:
+            return
+        for child in (*dependencies(name), *run_tasks(name)):
+            visit(child, (*ancestors, name))
+        done.add(name)
+
+    for name in tasks:
+        visit(name, ())
+    # 循環があると invocation の展開は終了しない。
+    if any(error.startswith("task-cycle:") for error in errors):
+        return sorted(set(errors))
+    for name in tasks:
+        duplicates = sorted(task for task, count in executions(name).items() if count > 1)
+        if duplicates:
+            errors.append(f"task-duplicate: {name}: 複数回起動: {', '.join(duplicates)}")
+    return sorted(set(errors))
+
+
+def check(root):
+    errors = check_versions(root)
+    for directory in TASK_DIRECTORIES:
+        tasks = {}
+        for path in sorted((root / directory).glob("*.toml")):
+            for name, definition in load_toml(path).items():
+                if name in tasks:
+                    errors.append(f"task-definition: {directory}: {name} が重複しています")
+                tasks[name] = definition
+        errors.extend(f"{directory}: {error}" for error in check_tasks(tasks))
+    return errors
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    try:
+        errors = check(root)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"config-contract: {exc}", file=sys.stderr)
+        return 1
+    for error in errors:
+        print(error, file=sys.stderr)
+    return bool(errors)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
