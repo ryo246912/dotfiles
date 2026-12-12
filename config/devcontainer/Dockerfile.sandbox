@@ -135,6 +135,8 @@ RUN --mount=type=secret,id=github_token \
 RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry
 
 # mise 管理のバイナリをローカル gh extension として登録する。
+# shim 経由の gh を root で実行すると /mise/cache に root 所有のファイルが残り、agent の mise が
+# 書き込めずペアリングが失敗するため、最後に /mise/cache も agent へ渡す。
 RUN set -eu; \
     tmp_config="$(mktemp -d)"; \
     install -d -o agent -g agent "${AGENT_HOME}/.local" "${AGENT_HOME}/.local/share" "${AGENT_HOME}/.local/share/gh" "${AGENT_HOME}/.local/share/gh-local-extensions"; \
@@ -147,7 +149,7 @@ RUN set -eu; \
         /mise/data/shims/gh extension install .); \
     done; \
     rm -rf "$tmp_config"; \
-    chown -R agent:agent "${AGENT_HOME}/.local/share/gh" "${AGENT_HOME}/.local/share/gh-local-extensions"
+    chown -R agent:agent "${AGENT_HOME}/.local/share/gh" "${AGENT_HOME}/.local/share/gh-local-extensions" /mise/cache
 
 # tasks と設定ツリーは install の後に COPY する（上記の理由でキャッシュを守るため）。
 # devcontainer が bind mount していたのと同じ ~/.config/devcontainer 配下へ置くので、

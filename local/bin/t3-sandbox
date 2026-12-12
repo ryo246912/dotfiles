@@ -259,6 +259,8 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3"):
     terminal = ["-i"] if interactive else []
     if interactive and sys.stdin.isatty() and sys.stdout.isatty():
         terminal.append("-t")
+    # Sandboxes built from templates before #1828 keep a root-owned /mise/cache left by `gh extension install`,
+    # which makes the registry fetch fail. Repair ownership at runtime; sbx's agent has passwordless sudo.
     # T3 starts Claude through its server, so enable Chrome in the server's environment.
     chrome_env = "export CLAUDE_CODE_ENABLE_CFC=1; " if profile["account"] == "oauth" else ""
     return ["sbx", "exec", *terminal, "-u", "agent", profile["name"], "bash", "--noprofile", "--norc", "-c",
@@ -268,6 +270,8 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3"):
             'export TUNNEL_TRANSPORT_PROTOCOL=quic;'
             'if ! compgen -G "${MISE_CACHE_DIR:-/mise/cache}/aqua-registry/sources/*.yaml" >/dev/null; then '
             'printf "%s\n" "Aqua レジストリを取得しています（初回のみ）..." >&2; '
+            'if [ -d "${MISE_CACHE_DIR:-/mise/cache}" ]; then '
+            'sudo -n chown -R "$(id -u):$(id -g)" "${MISE_CACHE_DIR:-/mise/cache}" || exit 1; fi; '
             'mise --cd /mise cache clear aqua:cli/cli && '
             'mise --cd /mise ls-remote --no-versions-host aqua:cli/cli >/dev/null || exit 1; fi; '
             + chrome_env + 'shift 2; exec mise exec -- "$@"',
