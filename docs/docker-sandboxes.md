@@ -1984,7 +1984,10 @@ host command / credential の保護を含みます。詳細は
 `kits` を `sbx env create` に渡すため、変更は不要です。kit の追加・変更は環境定義を
 更新し、元の `sbx-agent <agent名> ...` の起動引数に `--new` を付けて再作成します。
 作成時の呼び出し記録がある場合は `mise run sandbox:recreate <sandbox名>` も使えます。
-再作成は既存 sandbox を削除するため、必要な会話ログと作業ファイルを先に退避してください。
+再作成は既存 sandbox を削除します。先に作業を終了し、sandbox 内だけのファイル、
+未 push のコミット、必要な会話ログと作業ファイルを sandbox の外へ退避してください。
+必要な認証情報の保存先と再設定手段も確認し、自動復元の対象外で退避が必要なものは
+安全な保存先へ退避してから再作成してください。
 
 kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
 同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
