@@ -136,10 +136,68 @@ else
 fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
+  mise run rulesync:prune-stale-skills
   (cd "$global_dir" && rulesync generate)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
 fi
+'''
+shell = "bash -c"
+
+["rulesync:prune-stale-skills"]
+description = "Remove retired skill directories left by dotfiles deployment"
+hide = true
+run = '''
+set -eu
+
+source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+case "$source_dir" in
+  "~") source_dir="$HOME" ;;
+  "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
+esac
+skills_rel="config/rulesync/.rulesync/skills"
+source_skills="$source_dir/$skills_rel"
+deployed_skills="$HOME/.config/rulesync/.rulesync/skills"
+[ -f "$source_dir/mise.toml" ] && [ -d "$deployed_skills" ] || exit 0
+source_dir=$(cd "$source_dir" && pwd -P)
+# 全 skill を消した直後は source 側のディレクトリ自体が無いため、存在するときだけ実体パスにする。
+if [ -d "$source_skills" ]; then
+  source_skills=$(cd "$source_skills" && pwd -P)
+fi
+deployed_skills=$(cd "$deployed_skills" && pwd -P)
+[ "$source_skills" != "$deployed_skills" ] || exit 0
+
+# SKILL.md のない旧ディレクトリも rulesync はスキルとして読み込む。
+# 旧名の下に残った mise のリンク切れだけを外し、空になった階層を削除する。
+for skill in "$deployed_skills"/*; do
+  [ -d "$skill" ] && [ ! -L "$skill" ] || continue
+  [ ! -e "$source_skills/${skill##*/}" ] && [ ! -f "$skill/SKILL.md" ] || continue
+  # 末尾一致だけでは別リポジトリも消すため、存在する root の実体も照合する。
+  find "$skill" -type l -exec bash -eu -c '
+    deployed_skills=$1
+    skills_rel=$2
+    source_dir=$3
+    shift 3
+    for link; do
+      [ ! -e "$link" ] || continue
+      target=$(readlink "$link")
+      case "$target" in
+        /*) ;;
+        *) target="${link%/*}/$target" ;;
+      esac
+      suffix="/$skills_rel/${link#"$deployed_skills"/}"
+      case "$target" in
+        *"$suffix") target_root=${target%"$suffix"} ;;
+        *) continue ;;
+      esac
+      target_root=$(cd "$target_root" 2>/dev/null && pwd -P) || continue
+      if [ "$target_root" = "$source_dir" ]; then
+        rm -f "$link"
+      fi
+    done
+  ' bash "$deployed_skills" "$skills_rel" "$source_dir" {} +
+  find "$skill" -depth -type d -empty -delete
+done
 '''
 shell = "bash -c"
 
@@ -476,6 +534,7 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
+mise run rulesync:prune-stale-skills
 cd ~/.config/rulesync && rulesync generate --targets claudecode --features commands --simulate-commands
 cd ~/.config/rulesync && rulesync generate --targets codexcli --features skills
 '''
