@@ -489,13 +489,14 @@ sbx-agent --help
 2. 同名の sandbox が無ければ `sbx env create` で作成する。このとき
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
-   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
+   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
    これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
    後続のホスト側 Git 操作（SessionStart の pull や `lessons:sync`）でコード実行につながる。
    この共有 clone はホストでのコード実行を許容できる信頼済み agent に限って使い、sandbox をホスト実行の信頼境界の内側として扱う。
+   `~/Documents/obsidian` も agent がホストの vault を変更・削除でき、`.obsidian` の設定やプラグインは後でホストが読み込む可能性があります。このマウントも信頼済み agent に限って使ってください。自動マウントが不要なら `--no-config` を指定します。
    Git 設定は `~/.config/git` ディレクトリ全体を read-only で mount する。ファイル単位では
    checkout や設定再生成による inode の置換に追従できず、`Stale file handle` になるため。
    ホスト側のファイル変更は再起動なしで参照でき、`allowed_signers` や `config.*.secret` も共有される。
@@ -848,7 +849,7 @@ sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側デ�
 > 実行されます。sandbox の外に影響し得る経路なので、変更は `git diff codex/` で確認してください。
 
 secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言しています。
-`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証を準備する入り口です。
+`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証をまとめて準備するタスクです。
 
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
@@ -1427,6 +1428,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 | `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
 | `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
 | `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
+| `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                      |
 | NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
 | `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                             |
 
@@ -1455,10 +1457,10 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 
-crit（7842）と plannotator（19433）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
+crit（7842）、plannotator（19433）、tsuzuri の閲覧アプリ（8770）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
 新規作成時は環境定義の `ports` で `host` を省略します。作成後と再アタッチ時は `sbx ports <sandbox>` を確認し、
 数字の host port がないものを `sbx ports <sandbox> --publish <sandbox-port>` で再公開します。
-crit の割り当てが反映されるまで短時間再試行し、取得できた数字を sandbox に渡します。
+crit の割り当てが反映されるまで短時間再試行し、crit と tsuzuri の取得できた数字を sandbox に渡します。
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
@@ -1560,7 +1562,6 @@ crit の割り当てが反映されるまで短時間再試行し、取得でき
 | `yab`（ホスト Yab の操作）                           | ✅ 同じ SSH ラッパーが PATH にあり、`mac-host` 経由で動く（[詳細](#sbx-から-yab-を使う)） |
 | crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている                         |
 | plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている                            |
-| `ai-rule-hook`（セッション終了時のルール提案）       | ✅ スクリプトが image に入り、`~/.claude` もマウントされている                            |
 | MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                                      |
 | 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)）                    |
 
@@ -1610,7 +1611,7 @@ sandbox は `~/.claude` や `~/.claude.json` をホストと共有するため�
 
 - 許可リストに `serverUrl` しか無いため、**stdio サーバ（`npx` / `uvx` で起動するもの）はすべて読み込まれません**。
   gateway は URL で登録されるので影響を受けません。
-- remote（HTTP / SSE）サーバは許可リストを通りますが、宛先は network policy で別途止まります。
+- remote（HTTP / SSE）サーバは許可リストで許可されますが、宛先は network policy で別途止まります。
 - managed settings なので `~/.claude/settings.json` などの共有設定では上書きできず、ホスト側の
   `~/.claude.json` も書き換えません（ホストでは今まで通り全サーバが使えます）。
 - この制限は Claude Code だけです。Codex などは自身の設定（`~/.codex/config.toml` など）に MCP サーバが
@@ -1711,7 +1712,7 @@ multi-worktree からは `[settings.sandbox].static_mcp` でも指定できま�
   `sbx-agent` も起動時に指定されたサーバを 1 つずつ `sbx mcp load ... --sandbox` しています。
   読み込んでいないサーバはツール一覧に出ないため、ツール定義のトークンも使いません。
 - sandbox 内の Claude Code は template の managed settings（[上記](#エージェント自身の-mcp-設定を止める)）で
-  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストを通るため、
+  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストで許可されるため、
   network policy で宛先が許可されていれば、gateway で `load` していなくてもツールが見えることがあります。
 
 一度 `load` したサーバのツールは、その sandbox の agent から見えるようになります
@@ -1890,9 +1891,9 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
 
-### 設定の正本
+### 設定の管理場所
 
-| 設定                                         | 正本・処理                                          |
+| 設定                                         | 管理場所・処理                                      |
 | -------------------------------------------- | --------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |

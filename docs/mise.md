@@ -264,7 +264,7 @@ mise bootstrap packages apply --yes
 mise install --jobs=2
 ```
 
-#### 注意点（共有 prefix の宿命）
+#### 注意点（共有 prefix ゆえの制約）
 
 mise brew も real brew も同じ `/opt/homebrew` prefix を使うため、Phase 2 でブロッカーを抜けても、
 その後 real brew 側で `brew upgrade` / `brew doctor` / `brew cleanup` を走らせると、mise が張った
@@ -488,7 +488,7 @@ mise には `[dotfiles]` セクションと `mise bootstrap dotfiles` サブコ�
 | バージョン履歴              | git（source dir 自体が git repo）                                                                                                        | git（source dir）に加え、mise 独自の checkpoint/history ストアが並走する模様                                                |
 | 暗号化・秘密情報            | 組み込みテンプレート関数でパスワードマネージャー多数連携（bitwarden/1Password/pass/keyring等） + 外部ツール（本リポジトリは `fnox`）併用 | エントリに `encrypt = true` + `[history.encryption].recipients`（age 系）。パスワードマネージャー連携の組み込み関数は未確認 |
 | 外部ファイル取得            | `.chezmoiexternal.toml`（URL/アーカイブから取得・展開）                                                                                  | 相当機能は未確認                                                                                                            |
-| CI 再現性・実績             | 10年以上の実績、本リポジトリで GitHub Actions 上の apply 検証が既に確立済み                                                              | dotfiles 機能自体がここ最近の新機能。実績・エコシステム記事は少数（今回参照できたブログ2本のみ）                            |
+| CI 再現性・実績             | 10年以上の実績                                                                                                                           | dotfiles 機能自体がここ最近の新機能。実績・エコシステム記事は少数（今回参照できたブログ2本のみ）                            |
 | ネイティブ Windows 対応     | Go 製、Windows ネイティブで動作。symlink 権限問題は同様に発生                                                                            | Rust 製、Windows ネイティブで動作。Developer Mode 時のみ real symlink、それ以外は copy フォールバック                       |
 | bootstrap 全体との統合      | chezmoi 単体はパッケージ管理等を持たず、本リポジトリでは mise の `[bootstrap.packages]` 等と併用（post-apply hook で連携）               | `[dotfiles]` は `mise bootstrap` の1フェーズとして最初から統合済み（`[tools]`/`[bootstrap.packages]` と同じ設定ファイル内） |
 | 学習コスト                  | 独自の命名規則・テンプレート関数を新規に覚える必要                                                                                       | 本リポジトリは既に mise 濃度が高い（`[bootstrap.*]` を多用）ため、設定ファイルの置き場所という意味では親和性が高い          |
@@ -671,7 +671,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 バイナリで動作確認済み。旧 `mise dotfiles`（サブコマンドなし版）は deprecated
 （2028.2.0 で削除予定）なので、必ず `mise bootstrap dotfiles` を使うこと。
 
-## mise 自体の必要版（`min_version`）
+## mise 自体の必要バージョン（`min_version`）
 
 `mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
 
@@ -685,16 +685,16 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
 | `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
 
-- `soft` は推奨版。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
-  が新しく入れる mise もこの版になる。
-- `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
+- `soft` は推奨バージョン。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
+  が新しく入れる mise もこのバージョンになる。
+- `hard` はその設定ファイルを読める最古のバージョンに留め、設定で新しい機能を使うときだけ手で上げる。
   mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
-  上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
-  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
+  上げるときは使う機能が入ったバージョンを mise の CHANGELOG で確かめる。
+  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古のバージョン。2026.9.15 は
     `unsupported lockfile version 3` で lockfile を読めない）。
   - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
     独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
-    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
+    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古いバージョンで入っている）。
 - Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
   `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
   広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
@@ -773,7 +773,7 @@ root に固定する書き方は mise 2026.9.15 以降でしか効かないた�
   運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
   各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
 - **絶対に配りたくないファイル**（旧 chezmoi の `.chezmoiignore` で丸ごと除外していた
-  もの。例: `vscode`/`dbeaver`/`sidebery`/`rclone`/`karabiner-ts`/`raycast`/
+  もの。例: `vscode`/`dbeaver`/`rclone`/`karabiner-ts`/`raycast`/
   `rectangle`/`vimium`）は `unmanaged/` に置く（`[dotfiles]` が配布しない、という
   用途を名前で表している）。`raycast`/`rectangle` はアプリ自体の Import 機能で
   手動反映する想定（`.rayconfig` はバイナリで diff できないため。docs/raycast.md
@@ -877,7 +877,7 @@ apply で配る」chezmoi と同じ片方向モデルだが、mise にはこれ�
 直接編集し、その変更を自動で記録する**運用（`mode = "track"`）もある。ブログ記事の
 "self-saving" の核心はこちら。本リポジトリでは `~/.config` のうち `config/`・`config-mac/`・
 `config-linux/` 直下に存在する名前と同名のもの（apm/claude/codex/local は主に tool 管理で
-history の恩恵が薄いため対象外）に採用した。名前だけで選ぶため、`agentsview/tests` や
+history の恩恵が薄いため対象外）に採用した。名前だけで選ぶため、`hunk/extensions` や
 他 OS 専用のディレクトリのように symlink-each の exclude・OS 別 overlay で配っていないものも、
 `~/.config` 側に実在すれば track される。
 
@@ -1029,8 +1029,8 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 つまり private リポジトリが前提の推奨構成であり、それ自体は追加の暗号化を必須と
 していない。ただし「過去の checkpoint も丸ごと送られる」ため、一時的にせよ
 secretを書いてcommitしてしまった履歴がある場合、後で消しても history 経由で
-残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、alacritty/ghostty/
-git/mise/rio の各 config、`~/.zshenv`、`apm.yml`/
+残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、ghostty/
+git/mise の各 config、`~/.zshenv`、`apm.yml`/
 `apm.lock.yaml`、`claude/settings.json`、`codex/config.toml`/`hooks.json` —
 はいずれもsecretを直接書く想定のファイルではないため、通常はこの懸念に当たらない）。
 `dotfiles-history` リポジトリ自体を**private** のまま運用し、他人に共同管理者

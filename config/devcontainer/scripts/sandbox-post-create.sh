@@ -17,7 +17,7 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
@@ -174,6 +174,20 @@ EOF
     else
         rm -f "${HOME}/.crit-host-port"
         log_skip "crit の有効な host port がないため記録をスキップしました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# tsuzuri
+# ---------------------------------------------------------------------------
+# tsuzuri の閲覧アプリ（pr-tsuzuri skill）も crit と同じく、sbx-agent が調べた host port を記録する。
+setup_tsuzuri() {
+    if [[ "${SBX_TSUZURI_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
+        printf '%s\n' "$SBX_TSUZURI_HOST_PORT" >"${HOME}/.tsuzuri-host-port"
+        log_ok "tsuzuri の host port (${SBX_TSUZURI_HOST_PORT}) を ~/.tsuzuri-host-port に記録しました"
+    else
+        rm -f "${HOME}/.tsuzuri-host-port"
+        log_skip "tsuzuri の有効な host port がないため記録をスキップしました"
     fi
 }
 
@@ -374,6 +388,7 @@ setup_lefthook_worktree_include
 setup_no_proxy
 setup_ssh_config
 setup_crit
+setup_tsuzuri
 setup_agent_configs
 
 # plannotator のホスト側トンネルは mac-host 経由。スクリプト自体は image に入っている。

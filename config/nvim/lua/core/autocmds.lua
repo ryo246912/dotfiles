@@ -144,7 +144,7 @@ vim.api.nvim_create_autocmd('TermOpen', {
 })
 
 -- mise の tera テンプレート（*.tera）は、.tera を外したファイル名から中身の filetype を判定し
--- "<中身>.tera" の複合 filetype にする（例: alacritty.toml.tera → toml.tera, git/config.tera → gitconfig.tera）。
+-- "<中身>.tera" の複合 filetype にする（例: history-track.toml.tera → toml.tera, git/config.tera → gitconfig.tera）。
 -- 中身の syntax の上に after/syntax/tera.vim が tera タグのハイライトを重ねる。
 -- vim-polyglot は読み込み時に Neovim 標準の filetypedetect の autocmd を消し（au! filetypedetect）、
 -- did_load_filetypes を立てて再読み込みも止める。そのため vim.filetype.add や組み込みの tera 検出は

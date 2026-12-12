@@ -1,4 +1,4 @@
-# hard はこの設定（mise.lock の lockfile_version 3）を読める最古の版に留め、Renovate では soft だけを上げる。
+# hard はこの設定（mise.lock の lockfile_version 3）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
 min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 
@@ -24,7 +24,7 @@ includes = ["tasks/*.toml"]
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
 "github:betterleaks/betterleaks" = "v1.10.1"
-"github:dyoshikawa/rulesync"     = "v43.18.2"
+"github:dyoshikawa/rulesync"     = "v43.20.0"
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.80.0"
 "npm:oxlint"                     = "1.96.0"
@@ -155,7 +155,7 @@ mise --cd "$HOME" run rulesync:sync
 # 実際の ~/.aws/config・credentials（アカウント ID や認証情報を含む）は source に無いため触らない。
 #
 # 以下のエントリは常に git 側の内容へ収束させたい copy/template。このうち "~/.config" 配下の
-# 単一ファイルエントリ（alacritty/ghostty/git/rio）と
+# 単一ファイルエントリ（ghostty/git）と
 # "~/.zshenv" は、
 # config/mise/config.toml 側で同じ target に track も追加宣言している（mise の
 # 「ownership」パターン。dotfiles.html#ownership 参照。「copyで丸ごと管理する
@@ -196,12 +196,10 @@ mise --cd "$HOME" run rulesync:sync
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
 "~/.claude"                                  = { source = "claude", mode = "symlink-each" }
 "~/.codex"                                   = { source = "codex", mode = "symlink-each" }
-"~/.config/alacritty/alacritty.toml"         = { source = "templates/alacritty/alacritty.toml.tera", mode = "template", template = "tera" }
 "~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
 "~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
 "~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
 "~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
-"~/.config/rio/config.toml"                  = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
 "~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
@@ -218,7 +216,7 @@ mise --cd "$HOME" run rulesync:sync
 # 対象外になり `Cannot find package 'react'` で読み込みに失敗する（hunk v0.23.0 の
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
 [dotfiles."~/.config"]
-exclude = ["agentsview/tests", "hunk/extensions"]
+exclude = ["hunk/extensions"]
 mode    = "symlink-each"
 source  = "config"
 
