@@ -26,6 +26,8 @@ capabilities:
         allow:
           # Host bridge for notifications / plannotator / host-tmux.
           - "localhost:22"
+          # android-debug skill がホストの adb サーバーへ繋ぐ。
+          - "localhost:5037"
           # テンプレートの副エージェントでも OAuth ログインと更新ができるようにする。
           - "auth.openai.com"
           - "chatgpt.com"
@@ -86,7 +88,6 @@ capabilities:
           - "starship.rs"
           - "atuin.sh"
           - "docs.atuin.sh"
-          - "gh-dash.dev"
           - "lnav.org"
           - "yazi-rs.github.io"
           # Q&A・技術記事
@@ -98,6 +99,8 @@ capabilities:
           - "x.com"
           - "twitter.com"
           - "api.fxtwitter.com"
+          # FxTwitter で本文を取得できない投稿の代替（vxTwitter / BetterTwitFix）
+          - "api.vxtwitter.com"
           # 投稿に添付された画像・動画（FxTwitter が返す pbs / video の URL）の取得
           - "pbs.twimg.com"
           - "video.twimg.com"

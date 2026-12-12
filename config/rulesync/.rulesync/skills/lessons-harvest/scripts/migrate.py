@@ -1,15 +1,15 @@
 """agent-lessons の教訓・観察を、今の形式（lessonlib.SCHEMA_VERSION）へ移行する。
 
-    python3 migrate.py --check     # 版ごとの件数を出す。移行が要るなら終了コード 1、新しい版があれば 2
-    python3 migrate.py             # 古い版のファイルを今の版まで順に移行して書き換える
+    python3 migrate.py --check     # バージョンごとの件数を出す。移行が要るなら終了コード 1、新しいバージョンがあれば 2
+    python3 migrate.py             # 古いバージョンのファイルを今のバージョンまで順に移行して書き換える
 
-ファイルごとに frontmatter の `schema_version` を見て、MIGRATIONS を版の順に当てる（v0 → v1 → v2 …）。
-同じファイルに何度実行しても結果は変わらない。新しい版のファイル（この dotfiles より新しい形式）があれば、
+ファイルごとに frontmatter の `schema_version` を見て、MIGRATIONS をバージョンの順に当てる（v0 → v1 → v2 …）。
+同じファイルに何度実行しても結果は変わらない。新しいバージョンのファイル（この dotfiles より新しい形式）があれば、
 何も書かずに終了コード 2 で止める（呼び出し側が「移行が要る（1）」と区別できるようにするため）。
 
 形式を変えるときの手順:
   1. lessonlib.SCHEMA_VERSION を 1 上げる
-  2. MIGRATIONS に「前の版 → 今の版」の関数を足す（meta と本文を受け取り、直したものを返す）
+  2. MIGRATIONS に「前のバージョン → 今のバージョン」の関数を足す（meta と本文を受け取り、直したものを返す）
   3. 書き込むスクリプト（write_observations.py・apply_plan.py）と lessons-record skill の雛形を新しい形式にする
 """
 
@@ -28,7 +28,7 @@ Migration = Callable[[dict, str], tuple[dict, str]]
 
 
 def v0_to_v1(meta: dict, body: str) -> tuple[dict, str]:
-    """版を付ける前の形式から v1 へ。観察に date が無ければ、タイトル先頭の日付から足す。"""
+    """バージョンを付ける前の形式から v1 へ。観察に date が無ければ、タイトル先頭の日付から足す。"""
     if meta.get("type") == "lesson_observation" and not meta.get("date"):
         m = re.match(r"\d{4}-\d{2}-\d{2}", str(meta.get("title", "")))
         if m:
@@ -36,7 +36,7 @@ def v0_to_v1(meta: dict, body: str) -> tuple[dict, str]:
     return meta, body
 
 
-# キーは移行元の版。MIGRATIONS[n] は v{n} を v{n+1} にする
+# キーは移行元のバージョン。MIGRATIONS[n] は v{n} を v{n+1} にする
 MIGRATIONS: dict[int, Migration] = {
     0: v0_to_v1,
 }
