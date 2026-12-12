@@ -2,7 +2,7 @@
 
 [APM](https://github.com/microsoft/apm) は、AI エージェント用のスキル・プロンプト・MCP サーバ等の
 プリミティブを `apm.yml` で宣言し、`apm install` で各エージェントの設定ディレクトリへ配布する
-パッケージマネージャです。このリポジトリでは **外部スキルの管理** に APM を利用します。
+パッケージマネージャです。このリポジトリでは **外部スキルと汎用の自作スキルの配布** に APM を利用します。
 
 外部スキルは vendor（本文をリポジトリにコミット）せず、**すべて upstream リポジトリからの依存**として
 `apm.yml`（`~/.apm/apm.yml`）に宣言します（npm の `package.json` に相当）。各依存は release tag、または
@@ -15,14 +15,27 @@
 | 対象                                       | 管理ツール | ソース                                                       | 配布先                                                                 |
 | ------------------------------------------ | ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | このリポジトリの `CLAUDE.md` / `AGENTS.md` | rulesync   | `.rulesync/rules/CLAUDE.md`                                  | リポジトリ直下の `CLAUDE.md` / `AGENTS.md`（Git 管理）                 |
-| グローバルな自作 skill / rule              | rulesync   | `config/rulesync/.rulesync/`                                 | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）             |
+| グローバルな共通 rule                      | rulesync   | `config/rulesync/.rulesync/`                                 | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）             |
 | **外部スキル（グローバル）**               | **APM**    | `apm/apm.yml` の `dependencies.apm`                          | `~/.claude/skills/` 等（`apm install -g`）                             |
 | MCP サーバ（sandbox 用）                   | sbx mcp    | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式） | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない |
 
 - **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` をソースとして rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
-- **カスタムスキル**は引き続き rulesync（`config/rulesync/`）で管理します。
+- **汎用の自作スキル**の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) で管理し、APM から Claude / Codex 向け生成済み package を取得します。Claude 用は `targets: [claude]`、Codex 用は `targets: [codex, cursor]` に限定し、argument-hint と Codex policy を保持します。
 - **外部スキル**は upstream 依存として `dependencies.apm` に宣言します。skill 本文はこのリポジトリに持たず、
   pristine な upstream をそのまま使います。
+
+## private の自作 skill
+
+`ryo246912/skills` の `.rulesync/skills/` が正本です。新リポジトリで `mise run generate` を実行し、生成した `plugins/claude/skills/` と `plugins/codex/skills/` も commit します。dotfiles の object 形式の2依存は ref を省略し、lockfile の commit で固定します。更新時はこの checkout で `mise run apm:lock-local --update` を実行します。このコマンドは他の依存も更新するため、差分を確認してください。
+
+private repo の read 権限を持つ GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` では取得できません。
+
+- Linux/macOS の bootstrap workflow は main 側で削除されたため、Actions secret `SKILLS_READ_TOKEN` を渡す経路は現在ありません。CI で bootstrap を再導入する場合は、対象 private repo の Contents: read に限定した credential を管理者が登録し、取得 step にだけ渡してください。公開依存用の `github.token` では private 依存の取得は失敗します。secret を PR コードへ渡す場合は、実行対象のコードを確認できる信頼済み管理者だけが起動します。
+- Renovate も同じ private repo を読める権限が必要です。Actions secret は Renovate App には渡りません。Renovate の実行環境側で private repo にアクセスできる GitHub App / bot と Git 認証を設定してください。self-hosted では APM を起動する子プロセスにも read credential を渡します。token 本体を公開の `.github/renovate.json` に書かないでください。
+
+2026-12-12 の確認時点では Actions の `SKILLS_READ_TOKEN` は未登録で、Renovate 側の private repo 認証も未検証です。workflow の削除は認証の解決を意味しません。bootstrap を実行する環境と Renovate の lockfile 更新で private 依存の取得成功を確認するまで、この認証移行は未完了です。
+
+`apm:install` / `apm:ci` は `apm:deploy` を通し、個人設定を退避・復元します。直接の `apm install -g` はこの保護を通りません。対象と移行手順は [rulesync](rulesync.md#汎用の自作-skill-の-private-リポジトリへの移行) を参照してください。
 
 ## MCP サーバ
 

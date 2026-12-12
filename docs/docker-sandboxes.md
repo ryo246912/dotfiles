@@ -496,6 +496,7 @@ sbx-agent --help
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
    後続のホスト側 Git 操作（SessionStart の pull や `lessons:sync`）でコード実行につながる。
    この共有 clone はホストでのコード実行を許容できる信頼済み agent に限って使い、sandbox をホスト実行の信頼境界の内側として扱う。
+   `~/Documents/obsidian` も agent がホストの vault を変更・削除でき、`.obsidian` の設定やプラグインは後でホストが読み込む可能性があります。このマウントも信頼済み agent に限って使ってください。自動マウントが不要なら `--no-config` を指定します。
    Git 設定は `~/.config/git` ディレクトリ全体を read-only で mount する。ファイル単位では
    checkout や設定再生成による inode の置換に追従できず、`Stale file handle` になるため。
    ホスト側のファイル変更は再起動なしで参照でき、`allowed_signers` や `config.*.secret` も共有される。

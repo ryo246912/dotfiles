@@ -69,7 +69,7 @@ rulesync_hash=$(
     rulesync --version 2>/dev/null
     {
       # ~/.config 配下は config/ への symlink-each（mise.toml 参照）なので -L でリンク先を辿る
-      find -L "$source_dir/.rulesync" "$HOME/.config/rulesync/.rulesync" -type f 2>/dev/null
+      find -L "$source_dir/.rulesync" "$HOME/.config/rulesync/.rulesync" "$HOME/.config/rulesync/.rulesync-commands" -type f 2>/dev/null
       for f in "$source_dir/rulesync.jsonc" "$HOME/.config/rulesync/rulesync.jsonc"; do
         [ -f "$f" ] && echo "$f"
       done
@@ -97,12 +97,12 @@ elif [ -f "$HOME/.config/rulesync/rulesync.jsonc" ] && [ ! -f "$HOME/.claude/CLA
 fi
 if [ "$rulesync_needs_generate" = "1" ]; then
   echo "Running mise run rulesync:generate..."
-  if mise run rulesync:generate; then
+  if mise run rulesync:generate && mise run rulesync:generate-commands; then
     if ! printf '%s' "$rulesync_hash" > "$state_dir/rulesync-hash" 2>/dev/null; then
       echo "warning: rulesync-hash マーカーの書き込みに失敗しました（次回実行時に再生成されます）"
     fi
   else
-    echo "warning: 'mise run rulesync:generate' に失敗しました。次回実行時に再試行します"
+    echo "warning: rulesync の rules または commands の再生成に失敗しました（mise run rulesync:generate と mise run rulesync:generate-commands）。次回実行時に再試行します"
   fi
 fi
 '''
@@ -178,14 +178,14 @@ fi
 shell = "bash -c"
 
 ["apm:install"]
-description = "Deploy user-scope external skills and commands to agent dirs"
+description = "Deploy user-scope skills and commands from APM dependencies"
 # apm install -g は cwd に依存せず ~/.apm/apm.yml を読む。
 # ~/.apm は [dotfiles] が配置するため、事前に `mise bootstrap dotfiles apply` 済みであること。
 # --only apm: スキル等の APM パッケージだけを配布し、MCP はホストの agent（~/.claude.json など）に
 # 登録しない。MCP は sandbox からホストの sbx mcp 経由でだけ使う（config/sbx/mcp.yml、docs/apm.md 参照）。
 run = [
     "mise run apm:validate-lock-version",
-    "apm install -g --only apm",
+    "mise run apm:deploy",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
@@ -197,11 +197,86 @@ description = "Reproduce user-scope APM install exactly from apm.lock.yaml"
 run = [
     "mise run apm:validate-lock-version",
     # apm:install と同じく MCP は配布しない
-    "apm install -g --frozen --only apm",
+    "mise run apm:deploy --frozen",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
     "mise run rulesync:generate-commands",
 ]
+
+["apm:deploy"]
+description = "Install APM dependencies while preserving personal skill settings"
+run = '''
+python3 - <<'PYDEPLOY'
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# APM は skill directory を置き換えるため、package に含めない個人設定だけを退避する。
+settings = {
+    "pr-behavior-review": ["config.md", "lessons"],
+    "pr-author-all-review": ["*.md"],
+    "pr-reviewer-all-review": ["*.md"],
+}
+with tempfile.TemporaryDirectory(prefix="apm-skill-settings-", delete=False) as temporary:
+    print(f"Personal skill settings backup: {temporary}", flush=True)
+    saved = []
+    for harness in (".claude", ".agents"):
+        for name, patterns in settings.items():
+            skill = Path.home() / harness / "skills" / name
+            for pattern in patterns:
+                for source in skill.glob(pattern):
+                    if source.name == "SKILL.md":
+                        continue
+                    backup = Path(temporary) / harness / name / source.name
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    if source.is_dir() and not source.is_symlink():
+                        shutil.copytree(source, backup, symlinks=True)
+                    else:
+                        shutil.copy2(source, backup, follow_symlinks=False)
+                    saved.append((backup, source))
+    arguments = ["apm", "install", "-g", "--only", "apm"]
+    if os.environ.get("usage_frozen", "false") == "true":
+        arguments.append("--frozen")
+    install_error = None
+    try:
+        subprocess.run(arguments, check=True)
+    except BaseException as error:
+        install_error = error
+    restore_errors = []
+    for backup, destination in saved:
+        try:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if backup.is_dir() and not backup.is_symlink():
+                shutil.copytree(backup, destination, dirs_exist_ok=True, symlinks=True)
+            else:
+                if destination.is_symlink():
+                    destination.unlink()
+                shutil.copy2(backup, destination, follow_symlinks=False)
+        except Exception as error:
+            restore_errors.append(error)
+    if restore_errors:
+        # 復元できなかった個人設定は唯一のコピーになり得るため、バックアップを残す。
+        print(f"Restore failed; recover personal settings from {temporary}", file=sys.stderr)
+        for error in restore_errors:
+            print(f"Restore error: {error}", file=sys.stderr)
+        if install_error is not None:
+            raise install_error from ExceptionGroup("Personal settings restore failed", restore_errors)
+        raise ExceptionGroup("Personal settings restore failed", restore_errors)
+    try:
+        shutil.rmtree(temporary)
+    except Exception as error:
+        print(f"Backup cleanup failed: {temporary}: {error}", file=sys.stderr)
+        if install_error is not None:
+            raise install_error from error
+        raise
+    if install_error is not None:
+        raise install_error
+PYDEPLOY
+'''
+usage = 'flag "--frozen" help "lockfile の依存を変更せず配置する"'
 
 ["apm:sync-lock"]
 description = "Copy the user-scope APM lockfile into the dotfiles source tree"
@@ -323,17 +398,26 @@ legacy_generated_directories = [".codex/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
-rulesync_dir = home / ".config" / "rulesync" / ".rulesync" / "commands"
-rulesync_skills_dir = home / ".config" / "rulesync" / ".rulesync" / "skills"
-rulesync_dir.mkdir(parents=True, exist_ok=True)
-rulesync_skills_dir.mkdir(parents=True, exist_ok=True)
+rulesync_dir = home / ".config" / "rulesync" / ".rulesync-commands" / "commands"
+rulesync_skills_dir = home / ".config" / "rulesync" / ".rulesync-commands" / "skills"
 
 # 前回このtaskが所有したpathだけを記録する。prefix一致では削除せず、同名のユーザー作成物を保護する。
 state_dir = home / ".local" / "state" / "apm-command-sync"
 state_file = state_dir / "generated-paths.json"
-previous_paths = json.loads(state_file.read_text()) if state_file.exists() else []
-if not isinstance(previous_paths, list) or not all(isinstance(path, str) for path in previous_paths):
+previous_state = json.loads(state_file.read_text()) if state_file.exists() else None
+if isinstance(previous_state, list) and all(isinstance(path, str) for path in previous_state):
+    # 旧manifestにはrootの実体がなく、安全に所有権を証明できないため削除しない。
+    print("Legacy command sync state: preserving old outputs; review stale paths manually")
+    previous_state = None
+if previous_state is not None and (
+    not isinstance(previous_state, dict)
+    or previous_state.get("version") != 2
+    or not isinstance(previous_state.get("roots"), dict)
+    or not isinstance(previous_state.get("paths"), list)
+    or not all(isinstance(path, str) for path in previous_state["paths"])
+):
     raise ValueError(f"Invalid command sync state: {state_file}")
+previous_paths = previous_state["paths"] if previous_state else []
 
 # 全packageを先に検証し、package間の出力名衝突でも成果物を変更する前に停止する。
 prepared_sources = []
@@ -341,6 +425,9 @@ generated_command_owners = {}
 managed_roots = {
     PurePosixPath(rulesync_dir.relative_to(home).as_posix()),
     PurePosixPath(rulesync_skills_dir.relative_to(home).as_posix()),
+    # 移行前の state が所有する command source も安全に片付けるため残す。
+    PurePosixPath(".config/rulesync/.rulesync/commands"),
+    PurePosixPath(".config/rulesync/.rulesync/skills"),
     *(PurePosixPath(directory) for directory in legacy_generated_directories),
 }
 for command_source in command_sources:
@@ -388,7 +475,16 @@ for command_source in command_sources:
         (command_source, namespace, source_dir, generated_commands, generated_outputs)
     )
 
-# validation完了後に、state manifestへ記録された前回成果物だけを削除する。
+resolved_roots = {
+    str(root): str(home.joinpath(*root.parts).resolve()) for root in managed_roots
+}
+if previous_state:
+    for root, resolved in previous_state["roots"].items():
+        if root not in resolved_roots or resolved_roots[root] != resolved:
+            raise ValueError(f"Managed root changed since previous sync: {root}")
+
+# 全pathを検証してから削除し、後半の不正なpathによる部分削除を避ける。
+old_outputs = []
 for previous_path in previous_paths:
     relative_previous = PurePosixPath(previous_path)
     matching_roots = [
@@ -404,15 +500,22 @@ for previous_path in previous_paths:
         or not is_managed_path
     ):
         raise ValueError(f"Invalid generated path in state: {previous_path}")
+    if previous_state["roots"].get(str(matching_roots[0])) != resolved_roots[str(matching_roots[0])]:
+        raise ValueError(f"Missing recorded managed root: {previous_path}")
     old_output = home.joinpath(*relative_previous.parts)
     managed_root_path = home.joinpath(*matching_roots[0].parts)
     if not old_output.resolve(strict=False).is_relative_to(managed_root_path.resolve(strict=False)):
         raise ValueError(f"Generated path escapes managed root: {previous_path}")
+    old_outputs.append(old_output)
+
+for old_output in old_outputs:
     if old_output.is_dir():
         shutil.rmtree(old_output)
     else:
         old_output.unlink(missing_ok=True)
 
+rulesync_dir.mkdir(parents=True, exist_ok=True)
+rulesync_skills_dir.mkdir(parents=True, exist_ok=True)
 owned_paths = set()
 for command_source, namespace, source_dir, generated_commands, generated_outputs in prepared_sources:
 
@@ -459,7 +562,7 @@ for command_source, namespace, source_dir, generated_commands, generated_outputs
 # source作成がすべて成功した後にmanifestをatomicに更新する。
 state_dir.mkdir(parents=True, exist_ok=True)
 temporary_state = state_file.with_suffix(".tmp")
-temporary_state.write_text(json.dumps(sorted(owned_paths), indent=2) + "\n")
+temporary_state.write_text(json.dumps({"version": 2, "roots": resolved_roots, "paths": sorted(owned_paths)}, indent=2, sort_keys=True) + "\n")
 temporary_state.replace(state_file)
 PY
 '''
@@ -476,8 +579,9 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && rulesync generate --targets claudecode --features commands --simulate-commands
-cd ~/.config/rulesync && rulesync generate --targets codexcli --features skills
+cd ~/.config/rulesync
+rulesync generate --input-roots .rulesync-commands --global --targets claudecode --features commands --simulate-commands
+rulesync generate --input-roots .rulesync-commands --global --targets codexcli --features skills
 '''
 shell = "bash -c"
 

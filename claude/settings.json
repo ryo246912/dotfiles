@@ -65,6 +65,7 @@
     ]
   },
   "skillOverrides": {
+    "search-x": "name-only",
     "ai-qa-review": "name-only",
     "android-debug": "name-only",
     "chrome-capture": "name-only",

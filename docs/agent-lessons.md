@@ -527,7 +527,7 @@ agent-lessons-sync
 
 ## なぜこの構成か
 
-- **自作のツールを増やさない。** 保存は git と Basic Memory、セッション履歴は ctx、配布は rulesync に任せ、
+- **自作のツールを増やさない。** 保存は git と Basic Memory、セッション履歴は ctx、配布は APM と rulesync に任せ、
   自作は skill（手順書と、skill に同梱するスクリプト）と SessionStart hook の小さなスクリプトだけにした
 - **SessionStart hook だけ自作した理由。** Basic Memory 標準の `basic-memory hook session-start` は、注入するノートの
   種類が task・decision・session に固定されていて、リポジトリや org で絞れない
@@ -557,14 +557,13 @@ agent-lessons-sync
 `/pr-author-all-review` は教訓照合、code-review、変更ファイルに該当する専門レビュー、pr-fix を順に実行します。
 妥当な推奨案に沿った修正・検証・commit・push、CI と再レビューの確認を繰り返し、判断が必要な項目は最後にまとめて提示します。
 各レビューの責務は個別 skill に残し、追加するレビューは
-`config/rulesync/.rulesync/skills/pr-author-all-review/references/stages.md` の一覧で管理します。
+`ryo246912/skills/.rulesync/skills/pr-author-all-review/references/stages.md` の一覧で管理します。
 
 ### リポジトリ別の追加レビュー
 
-dotfiles の `config/rulesync/.rulesync/skills/pr-author-all-review/` で `work3.md.example` を
+配置先の `~/.claude/skills/pr-author-all-review/` または `~/.agents/skills/pr-author-all-review/` で `work3.md.example` を
 同じディレクトリの `work3.md` にコピーし、対象リポジトリと追加スキルを記入します。
-work2 なども別の `*.md` で管理できます。実設定は Git の除外対象で、Rulesync により
-`SKILL.md` と同じ場所へ配布されます。
+work2 なども別の `*.md` で管理できます。実設定は private の skills リポジトリにも commit せず、配置先のローカルデータとして保持します。
 PR のマージ先（PR がなければ `origin`）が対象リポジトリに一致し、かつ関連ファイルが変わった行だけを実行します。
 追加スキルは、その環境で利用できるよう別途配布しておきます。
 
@@ -572,7 +571,7 @@ PR のマージ先（PR がなければ `origin`）が対象リポジトリに�
 対象は pr-fix、pr-author-all-review、lessons-harvest、pr-brief です。
 pr-lessons-review も同じヘルプを受け付けます。
 
-配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
+配布時は `mise --cd "$HOME" run apm:install` に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
 
 同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。

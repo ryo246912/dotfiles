@@ -244,7 +244,7 @@ Viewedのチェックはreview fileに保存されるため、critを再起動�
 通常は選んだ指摘を**未submit（PENDING）のdraft review**として投稿し、GitHubの画面からsubmitできます。
 公開指示に `submit` を使うと（`submit` 単独や開始時の `--submit` も含む）、投稿する No が決まり次第、追加の文面確認を挟まず公開します。既定の種別はCommentです。
 
-この流れは`pr-crit` skill（`config/rulesync/.rulesync/skills/pr-crit/SKILL.md`、rulesyncでglobal配布）にまとめています。
+この流れは`pr-crit` skill（`ryo246912/skills/.rulesync/skills/pr-crit/SKILL.md`、APMでglobal配布）にまとめています。
 agentに`/pr-crit 123`（Codexでは`$pr-crit 123`）のように頼むと、以下を順に進めます。指摘の区分（must / should / imo /
 nit / Q）、本PRとの関係（◯ / △ / ☓）、投稿コメントやsubmit本文の書式は、critを使わない`pr-reviewer-all-review` skillと共通です。
 
@@ -276,7 +276,7 @@ crit stop
 ```
 
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
-詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
+詳細は共通手順の[公開指定がある場合](https://github.com/ryo246912/skills/blob/main/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
 壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すと、`crit --wait`で待っていたagentが起こされ、
 未resolveのcommentとreplyを読み、各threadへreplyしてから手順3と同じ方法で次のラウンドを開き直します。何往復でもできます。

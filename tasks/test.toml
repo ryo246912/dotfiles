@@ -1,0 +1,3 @@
+["test:apm-migration"]
+description = "Check personal skill settings and command source migration"
+run         = "python3 config/mise/tests/apm_migration_test.py"
