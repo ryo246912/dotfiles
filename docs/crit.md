@@ -34,6 +34,36 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 - `no_open` … コンテナ内にはブラウザが無いため自動オープンを無効化（UIはホスト側で開く）
 - `agent_cmd` … コメントの「Send to agent」で、コンテナ内の `claude` に権限スキップで処理を委譲
 
+## v0.25.0 の保存先と操作変更
+
+v0.25.0 は XDG に対応し、新規インストールでは設定を
+`${XDG_CONFIG_HOME:-~/.config}/crit/config.json`、レビュー・セッションを
+`${XDG_STATE_HOME:-~/.local/state}/crit/` に保存します。既存の `~/.crit.config.json` や
+`~/.crit/` があれば従来の保存先を継続します。XDG 側に対象のファイル・ディレクトリが存在すると、
+その項目は XDG 側が優先されます。プロジェクトの `.crit/` は変わりません。
+
+このリポジトリの devcontainer / sbx は初期化時に `~/.crit.config.json` を生成するため、
+新しいコンテナでも従来の保存先を使います。独自ラッパーの `~/.crit/detach-client` と
+`~/.crit-host-port` は引き続き利用します。設定を XDG へ移した場合は、初期化スクリプトが生成する
+従来の設定より XDG の `config.json` が優先されるため、`no_open` / `agent_cmd` も移してください。
+保存先を自動で移動する処理は追加していません。
+
+- Finish Review は既定でプロンプトをクリップボードへコピーしなくなりました。待機中の agent への返却は
+  継続するので、`--detach` / `--wait` のレビュー往復はそのまま使えます。手動コピーは終了ダイアログの
+  Copy、常時コピーは Settings → Display → Copy prompt on finish を使います。
+- `crit comment` は追加したコメントの ID を出力します。コメントカードのリンクボタンで
+  `#c_...` 付き URL をコピーでき、コメント本文の `[関連指摘](#c_...)` でも相互参照できます。
+  story では対象コメントの章まで開きます。
+- テキスト選択時のツールバーからコメントや固定テンプレートを追加できます。
+  Settings → Selection toolbar で位置の変更・無効化が可能です。
+- `crit preview` は HTML を別 origin の sandbox に隔離します。プレビュー HTML から crit の API に
+  アクセスする作りには依存しないでください。
+- ポート範囲を指定できるようになりましたが、この構成はコンテナの `7842` を公開するため固定のままです。
+  host port の競合は既存の Docker 自動採番で回避します。
+
+公式情報: [v0.25.0](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.0)、
+[保存先の選択ロジック](https://github.com/tomasz-tomczyk/crit/blob/v0.25.0/internal/userdirs/userdirs.go)
+
 ## 使い方
 
 コンテナ内でエージェント（または自分）が crit を起動します。
@@ -161,6 +191,20 @@ crit push --dry-run 123      # PR #123を明示
 crit push                    # default event: comment
 crit push 123                # PR #123へ投稿
 ```
+
+v0.25.0 では `--commit <sha>` でレビュー対象のコミットを固定できます。レビュー開始時に
+対象 PR の head と手元の HEAD が一致することを確認し、その SHA を記録してください。
+投稿までに PR が更新されても、コメントや承認が未確認の新しいコミットに付くのを防ぎます。
+
+```bash
+reviewed_commit=$(git rev-parse HEAD) # レビュー開始時に記録し、投稿時まで保持する
+# レビュー・コメント作成後、同じ SHA で確認と投稿を行う
+crit push 123 --commit "$reviewed_commit" --dry-run
+crit push 123 --commit "$reviewed_commit"
+```
+
+`--commit` は対象コミットの固定だけを行います。後述の draft 非対応や、reply・編集・削除を含む
+投稿内容の確認は引き続き必要です。
 
 review全体のmessageを付ける場合は`--message`（短縮形`-m`）、review outcomeを指定する場合は`--event`を使います。
 
