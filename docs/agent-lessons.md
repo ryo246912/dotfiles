@@ -362,7 +362,7 @@ active になった後も指摘され続ける教訓は、週次の集計が Che
 1. 対象リポジトリに仕組みを入れ、`仕組み:` に内容や PR の URL を書く
 2. Patterns の各「→」の左側を違反例とし、一般化した実行可能な違反 fixture と修正版 fixture を用意する
 3. `検証:` に agent-lessons 内の検証 JSON の相対パスを書き、`[ ]` を `[x]` にする
-4. `agent-lessons-sync` は `lessons-harvest` の `escalation.py` が利用可能な場合に検証を実行する。見つからない場合は警告して検証をスキップするため、skill を配置して再実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
+4. `lessons:sync`（互換コマンド: `agent-lessons-sync`）は `lessons-harvest` の `escalation.py` が利用可能な場合に検証を実行する。見つからない場合は警告して検証をスキップするため、skill を配置して再実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
 
 検証 JSON の例（`fixtures/private-import.json`）:
 
@@ -488,8 +488,8 @@ agent-lessons-sync
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
   sandbox ごとに登録して、アタッチのたびに索引を作り直す（索引の SQLite はホストと共有しない）。sandbox で書いた観察は
-  ホストの clone に直接入り、sandbox では `agent-lessons-sync` で同期できる。週次収集は skill のブランチ・PR 手順に従う。
-  同期コマンドの実体は dotfiles の `local/bin/agent-lessons-sync`（`lessons:sync` も同じコマンドを呼ぶ）。
+  ホストの clone に直接入り、sandbox でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。週次収集は skill のブランチ・PR 手順に従う。
+  同期処理はホストと共有する mise task に集約し、dotfiles の `local/bin/agent-lessons-sync` は `mise run lessons:sync` を呼ぶ互換ラッパー。既存 sandbox はホストのソース更新後に `sbx-agent` で再アタッチすれば取り込まれ、必要なツールが導入済みなら再ビルド・再作成は不要。
   `sbx-agent` が `SBX_HOST_AGENT_LESSONS_SYNC` で実体のパスを渡し、`sandbox-post-create.sh` が
   `~/.local/bin/agent-lessons-sync` へ symlink を作る。`command -v agent-lessons-sync` で見つからなくても
   sandbox 未対応とは判断しない。共有 clone・`.git` が書き込み不可なら同期せず、その旨を報告する。
@@ -600,3 +600,7 @@ pr-lessons-review も同じヘルプを受け付けます。
 
 配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
+
+同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
+異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
+ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
