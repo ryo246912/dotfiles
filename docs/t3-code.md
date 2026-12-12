@@ -282,8 +282,9 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 リンク先のマシンで **tailscale** を選び、表示された Address と Token をリンク元のマシンの **link** に入力する。
 Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
 両方のマシンで Settings → Labs → Linked environments をオンにしておく。
-許可する範囲は既定の候補を `full-access` にしている。それ未満では、移したスレッドがリンク先で制限付きになるため。
-sbx のネットワーク制限で止まらないよう、`link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
+許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
+`link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
+ただし、この許可だけで MagicDNS の名前に届くかは実機で未確認。
 
 ## 普段の操作
 

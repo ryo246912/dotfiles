@@ -359,11 +359,18 @@ def tailscale_pair(profile):
 
 def link_environment(profile):
     if not sys.stdin.isatty():
-        raise ValueError("対話ターミナルで実行するか、environment link <Address> --pairing-code <Token> を直接指定してください")
+        raise ValueError("対話ターミナルで mise run t3:cli を実行し、link を選び直してください")
     address = input("リンク先の Address（リンク先で tailscale を選んで表示されたもの）: ").strip()
-    parsed = urlsplit(address)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname or any(c.isspace() for c in address):
-        raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください")
+    try:
+        parsed = urlsplit(address)
+        port = parsed.port
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                or any(c.isspace() for c in address) or port == 0):
+            raise ValueError
+    except ValueError:
+        raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください（ポートは 1〜65535）") from None
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
     token = getpass.getpass("Token（入力は表示されません）: ").strip()
     if not token:
         raise ValueError("Token が空です")
@@ -374,7 +381,6 @@ def link_environment(profile):
         "auto": (["auto"], "自動で許可"),
         "read-only": (["read-only"], "読み取りのみ"),
     }, "access")[0]
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
     run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], f"{parsed.hostname}:{port}"])
     # --pairing-code would expose the code in the process list and in CalledProcessError.
     if subprocess.run(sandbox_command(profile, ["environment", "link", "--from", "-", "--access", access], stdin=True),
