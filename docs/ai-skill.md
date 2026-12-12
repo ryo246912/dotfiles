@@ -91,11 +91,11 @@ codexcli:
 
 ### 3 層に分けて管理する
 
-| 層                         | 置き場所                                                                                | 役割                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 本体                       | `apm/apm.yml`・`ryo246912/skills/.rulesync/skills/` → `~/.claude/skills`                | skill をインストールする。どのプロジェクトでも使える状態にする |
-| 既定の見せ方               | `claude/settings.json`（`~/.claude/settings.json`）の `skillOverrides`                  | 普段の一覧を軽くしておく                                       |
-| プロジェクトごとの切り替え | 各リポジトリの `.claude/settings.local.json`（commit しない）か `.claude/settings.json` | そのプロジェクトで使う skill を `"on"` に上げる                |
+| 層                         | 置き場所                                                                                                                                   | 役割                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| 本体                       | `apm/apm.yml` → private `ryo246912/skills` の生成済み `plugins/claude` / `plugins/codex` package → `~/.claude/skills` / `~/.agents/skills` | skill をインストールする。どのプロジェクトでも使える状態にする |
+| 既定の見せ方               | `claude/settings.json`（`~/.claude/settings.json`）の `skillOverrides`                                                                     | 普段の一覧を軽くしておく                                       |
+| プロジェクトごとの切り替え | 各リポジトリの `.claude/settings.local.json`（commit しない）か `.claude/settings.json`                                                    | そのプロジェクトで使う skill を `"on"` に上げる                |
 
 プロジェクト側に書くときは、`claude/settings.json` の `skillOverrides` を丸ごとコピーしてから、そのプロジェクトで
 使う skill の値だけを変えます。

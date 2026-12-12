@@ -89,7 +89,7 @@ init が作ろうとする雛形がぶつかる場合は、init ではなく既�
 ワークフローを使うか、手で `.rulesync/rules/` に移してから生成 output を `.gitignore` に入れてください。
 
 グローバル側も同様に、source は `config/rulesync/.rulesync/` 配下で git 管理し、
-chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側の `~/.config/rulesync/.rulesync/` で
+mise の `[dotfiles]` が `~/.config/rulesync/.rulesync/` へ配置します。実ホーム側の `~/.config/rulesync/.rulesync/` で
 直接 `rulesync init` して作ったファイルは、ソースではないため git 管理しません。必要な内容だけ
 `config/rulesync/.rulesync/` へ移してください。
 
@@ -276,8 +276,10 @@ Codex CLI の hooks が GA（デフォルト有効）になったため、rulesy
 
 既存の `~/.config/rulesync/.rulesync/skills/` は copy 配置のため残る場合があります。古いソースが APM の配置を上書きしないよう、グローバルの通常生成では skills を対象外にしています。Tsumiki 由来の生成ソースは `.rulesync-commands/` に分け、`rulesync:generate-commands` がこの入力だけを読みます。state manifest に記録された旧 Tsumiki source は同期時に片付けます。自作 skill の古い source や個人設定は一括削除しません。
 
+command 同期の所有 manifest は生成先 root の実体パスも記録します。symlink の参照先が変わった場合は削除前に停止します。旧リスト形式の manifest は実体パスを記録していないため、初回移行では旧成果物を削除せず、新しい manifest に切り替えます。旧 `.rulesync/commands`・`.rulesync/skills` の `tsumiki-*` など、残った成果物は所有物であることを確認してから手動で片付けてください。
+
 移行前に配置先へ追加した `config.md` や `work3.md` は新 repo に取り込まず、`apm:deploy` がインストール前に退避し、成功・失敗のいずれでも復元します。`pr-behavior-review` の `config.md` と `lessons/`、作者・レビュアー用統合 skill のルートにある `SKILL.md` 以外の Markdown が対象です。`apm:install` / `apm:ci` 経由で実行し、直接の `apm install -g` はこの保護を通りません。編集した `SKILL.md` に差分があると APM が上書きを拒否する場合があるため、差分を正本へ反映するか別途退避してから再実行してください。force で上書きしないでください。
 
 private repo への read 権限がある GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` は別の private repo を読めません。bootstrap の CI と Renovate で private 依存を取得するには、専用 token または GitHub App の権限設定が別途必要です。認証情報をリポジトリへ commit しないでください。
 
-配置は `~/dotfiles` の checkout で `mise bootstrap dotfiles diff` → `mise bootstrap dotfiles apply` の順に実行します。worktree から apply しません。Claude Web では Customize → Plugins → Add → Add marketplace → Add from a repository で `ryo246912/skills` を登録します。Web での登録・実行は未検証です。
+配置は `~/dotfiles` の clean な checkout で行います。`git status --short --untracked-files=all` が成功して空であることを確認し、`mise bootstrap dotfiles diff` が成功した場合だけ `mise bootstrap dotfiles apply` を実行します。worktree から apply しません。Claude Web では Customize → Plugins → Add → Add marketplace → Add from a repository で `ryo246912/skills` を登録します。Web での登録・実行は未検証です。

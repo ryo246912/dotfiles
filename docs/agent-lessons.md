@@ -571,5 +571,5 @@ PR のマージ先（PR がなければ `origin`）が対象リポジトリに�
 対象は pr-fix、pr-author-all-review、lessons-harvest、pr-brief です。
 pr-lessons-review も同じヘルプを受け付けます。
 
-配布時は APM の install に加え、旧名の生成済み skill を配布先から手動で削除してください。
+配布時は `mise --cd "$HOME" run apm:install` に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
