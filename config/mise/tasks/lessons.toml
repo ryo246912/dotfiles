@@ -12,12 +12,14 @@ if [ ! -d "$dir/.git" ]; then
 fi
 # 既存の checkout を使い回すときに、別のリポジトリへ教訓を push しないため
 # （push 先は pushurl で fetch 先と別にできるので両方を見る）
-for origin in "$(git -C "$dir" remote get-url origin)" "$(git -C "$dir" remote get-url --push origin)"; do
+origin_urls=$(git -C "$dir" remote get-url --all origin)
+push_urls=$(git -C "$dir" remote get-url --push --all origin)
+while IFS= read -r origin; do
   if ! [[ "$origin" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)ryo246912/agent-lessons(\.git)?$ ]]; then
     echo "error: $dir の origin が ryo246912/agent-lessons ではありません: $origin" >&2
     exit 1
   fi
-done
+done <<< "$origin_urls"$'\n'"$push_urls"
 
 # 空のリポジトリ（README なしで作ったもの）を clone したときは、main に最初の commit を作って push する。
 # commit が無いと lessons:sync の pull や週次のブランチ作成ができないため。
@@ -51,4 +53,110 @@ shell = "bash -c"
 
 ["lessons:sync"]
 description = "Commit local agent-lessons changes, pull, rule lessons checked in escalation/<scope_key>.md, push, and reindex Basic Memory"
-run         = 'agent-lessons-sync'
+run = '''
+set -euo pipefail
+dir="$HOME/.local/share/agent-lessons"
+cd "$dir"
+
+if ! git rev-parse --quiet --verify HEAD >/dev/null; then
+  echo "error: $dir にまだ commit がありません。mise run lessons:setup で初期化してください" >&2
+  exit 1
+fi
+branch=$(git branch --show-current)
+if [ "$branch" != "main" ]; then
+  echo "error: $dir は $branch を checkout しています。main に戻してから実行してください" >&2
+  exit 1
+fi
+# lessons:setup の後で remote が変えられても、別のリポジトリへ教訓を push しないため
+origin_urls=$(git remote get-url --all origin)
+push_urls=$(git remote get-url --push --all origin)
+while IFS= read -r origin; do
+  if ! [[ "$origin" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)ryo246912/agent-lessons(\.git)?$ ]]; then
+    echo "error: $dir の origin が ryo246912/agent-lessons ではありません: $origin" >&2
+    exit 1
+  fi
+done <<< "$origin_urls"$'\n'"$push_urls"
+
+# agent-lessons-context の裏の pull と同じロックを、git add より前に取る。取らないと、そちらの rebase 中の index を
+# 触ったり、下の rebase --abort で中止したりする。ロックは clone の .git 内に置く（sandbox とホストで共有するのは
+# clone だけで、$HOME 配下の state は共有しない）。namespace をまたぐ PID の生存確認はできないため、
+# 残ったロックは自動回収せず、実行中の同期が無いことを確認してから手動で消す。
+gitdir=$(git rev-parse --absolute-git-dir)
+lock="$gitdir/sync.lock"
+if ! mkdir "$lock" 2>/dev/null; then
+  echo "error: 別の同期が進行中です（$lock）。ホスト・全 sandbox で同期が動いていないことを確認し、異常終了の残骸なら rmdir \"$lock\" で除去して再実行してください" >&2
+  exit 1
+fi
+trap 'rmdir "$lock"' EXIT
+
+for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  if [ -e "$gitdir/$state" ]; then
+    echo "error: $dir で Git 操作が進行中です（$state）。その操作を完了または中止してから再実行してください" >&2
+    exit 1
+  fi
+done
+
+git add --all
+if ! git diff --cached --quiet; then
+  # 衝突マーカーは frontmatter を壊し、日本語のファイル名は Basic Memory が壊れた permalink を作る。どちらも commit しない。
+  # grep -q は最初の一致で閉じて git diff が SIGPIPE になり、pipefail で検査が素通りするうえ、-P は macOS の grep に無い
+  python3 - <<'PY'
+import re
+import subprocess
+import sys
+
+CONFLICT = re.compile(r"^(?:<{7}|\|{7}|={7}|>{7})(?: |\r?$)", re.M)
+FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.S)
+git = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True).stdout
+names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "--no-renames", "-z").decode().split("\0")
+errors = []
+for name in filter(None, names):
+    if not name.isascii():
+        errors.append(f"ASCII でないファイル名: {name}（<日付>-<category>-<hash>.md の形に改名する）")
+    if name.endswith(".md"):
+        m = FRONTMATTER.match(git("show", f":{name}").decode(errors="replace"))
+        if m and CONFLICT.search(m[1]):
+            errors.append(f"frontmatter に衝突マーカーが残っている: {name}")
+        # マーカーが先頭の --- より前にある・終わりの --- が欠けると match できず、検査が素通りするため
+        elif not m and name.split("/")[0] in ("inbox", "lessons", "archived"):
+            errors.append(f"frontmatter を読み取れない（衝突マーカーの可能性）: {name}")
+if errors:
+    sys.exit("error: " + "\nerror: ".join(errors))
+PY
+  git diff --cached --no-renames --name-only --diff-filter=ACM -z \
+    | xargs -0 -r secretlint --secretlintrc "$HOME/.config/secretlint/secretlintrc.json"
+  git commit --quiet -m "chore: record lessons from $(uname -n)"
+fi
+# 直前に commit 済みなので作業ツリーは clean。autostash すると Basic Memory の書き換えと upstream が衝突し、
+# マーカーが残ったまま次の sync で commit されるため、無効にして衝突したら rebase を中止する
+if ! git pull --rebase --no-autostash --quiet origin main; then
+  git rebase --abort 2>/dev/null || true
+  echo "error: git pull --rebase に失敗しました。$dir の状態を確かめてください" >&2
+  exit 1
+fi
+
+# 仕組み化のチェックリスト（escalation/<scope_key>.md）でチェックを付けた教訓を ruled にする。別の端末や GitHub 上で付けたチェックも
+# pull の後に拾う。skill は rulesync が配る先のどちらかにある。
+verifier_found=false
+for skill in "$HOME/.claude/skills/lessons-harvest" "$HOME/.agents/skills/lessons-harvest"; do
+  if [ -f "$skill/scripts/escalation.py" ]; then
+    verifier_found=true
+    python3 "$skill/scripts/escalation.py" --apply
+    git add --all
+    if ! git diff --cached --quiet; then
+      git diff --cached --no-renames --name-only --diff-filter=ACM -z \
+        | xargs -0 -r secretlint --secretlintrc "$HOME/.config/secretlint/secretlintrc.json"
+      git commit --quiet -m "chore: rule lessons checked in escalation/<scope_key>.md"
+    fi
+    break
+  fi
+done
+
+if [ "$verifier_found" = false ]; then
+  echo "warning: lessons-harvest の escalation.py が見つからないため、仕組み化の検証をスキップしました。skill を配置して再実行してください" >&2
+fi
+
+git push --quiet origin HEAD:refs/heads/main
+basic-memory reindex --search -p agent-lessons
+'''
+shell = "bash -c"

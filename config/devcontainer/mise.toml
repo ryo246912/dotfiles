@@ -30,7 +30,7 @@ experimental    = true
 "aqua:tamasfe/taplo"                                        = "0.10.0"
 "aqua:zizmorcore/zizmor"                                    = "1.33.1"
 "core:bun"                                                  = "1.4.2"
-"core:go"                                                   = "1.27.4"
+"core:go"                                                   = "1.27.5"
 "core:node"                                                 = "24.23.0"
 "core:python"                                               = "3.14.7"
 "github:backnotprop/plannotator"                            = "0.29.12"
@@ -46,7 +46,7 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.80.0"
 "npm:oxlint"                                                = "1.96.0"
 "npm:pnpm"                                                  = "11.29.0"
-"npm:t3"                                                    = "0.1.14"
+"npm:t3"                                                    = "0.1.15"
 "pipx:basic-memory"                                         = "1.1.0"
 "pipx:desloppify"                                           = { version = "1.0", extras = "full" }
 
