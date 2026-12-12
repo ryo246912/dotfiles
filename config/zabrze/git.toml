@@ -84,7 +84,7 @@ trigger = "gcho"
 [[snippets]]
 evaluate = true
 name     = "git checkout origin default branch"
-snippet  = '$(ref=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) && printf "git checkout %q" "$ref~0")'
+snippet  = "git checkout $(git symbolic-ref --short refs/remotes/origin/HEAD)~0"
 trigger  = "gchom"
 
 [[snippets]]
