@@ -112,3 +112,15 @@ key_repeat         = 2
 [bootstrap.macos.defaults]
 "NSGlobalDomain"   = { "com.apple.swipescrolldirection" = false }
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }
+
+# AgentsView の15分ごとのpush。ログ先の作成を含む適用手順は docs/agentsview.md を参照。
+# mac overlay の PGSSLROOTCERT を非対話起動にも渡す。
+[bootstrap.macos.launchd.agents.agentsview-push]
+args           = ["run", "agentsview:cockroach:push:daemon"]
+environment    = { MISE_ENV = "mac" }                        # config.mac.toml の [env]（PGSSLROOTCERT 等）を読ませる
+keep_alive     = false
+program        = "~/.local/bin/mise"
+run_at_load    = true
+start_interval = 900                                         # 15 min
+stderr_path    = "~/.local/state/agentsview/push.log"
+stdout_path    = "~/.local/state/agentsview/push.log"
