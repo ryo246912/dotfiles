@@ -1,0 +1,99 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type tmux__hv
+  $ zsh -f -c '( echo -e "v\nh" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__pane_from
+  $ zsh -f -c '( echo "." &&   tmux lsp -a   -F "#S:#I.#P [#{b:pane_current_path}] [#{pane_current_command}] [#{pane_width}x#{pane_height}] #{pane_current_path} #{pane_tty}"   | column -t ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__pane_to
+  $ zsh -f -c '( echo "." &&   tmux lsp -a   -F "#S:#I.#P [#{b:pane_current_path}] [#{pane_current_command}] [#{pane_width}x#{pane_height}] #{pane_current_path} #{pane_tty}"   | column -t ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__tty
+  $ zsh -f -c '( tmux lsp -a   -F "#S:#I.#P [#{b:pane_current_path}] [#{pane_current_command}] [#{pane_width}x#{pane_height}] #{pane_current_path} #{pane_tty}"   | column -t ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $6; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__resurrect_file
+  $ zsh -f -c '( find ~/.local/share/tmux/resurrect/ -type f -name '\''tmux_resurrect_*.txt'\'' | sort -r ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__target_pane
+  $ zsh -f -c '( tmux lsp -a   -F "#S:#I.#P [#{b:pane_current_path}] [#{pane_current_command}] [#{pane_width}x#{pane_height}] #{pane_current_path} #{pane_tty}"   | column -t ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type tmux__message
+  $ zsh -f -c '( echo "usage limitで中断した作業の続きを進めて" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( sed "s/'\''/'\''\\\\'\'''\''/g" ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+recipe "[tmux] keys"
+  $ tmux list-keys | less -iRMW --use-color
+
+recipe "[tmux] list-panes"
+  $ tmux list-panes -s -F "#S:#I.#P [#{b:pane_current_path}] [#{pane_current_command}] [#{pane_width}x#{pane_height}] #{pane_current_path} #{pane_tty} [history #{history_size}/#{history_limit}, #{history_bytes} bytes]" | column -t
+
+recipe "[tmux] move pane"
+  $ tmux choose-tree -F "[#I#P] #{pane_current_command} #{pane_current_path}" -w -Z -f '#{!=:#{window_active},1}' "join-pane -t '%%'"
+
+recipe "[tmux] move pane from to [-h:yoko,-v:tate]"
+  $ tmux join-pane -<hv> -s <pane_from> -t <pane_to>
+  arg <hv> tmux__hv
+  arg <pane_from> tmux__pane_from
+  arg <pane_to> tmux__pane_to
+
+recipe "[tmux] move window"
+  $ tmux choose-tree -F "[#I#P] #{pane_current_command} #{pane_current_path}" -w -Z -s "move-window -t '%%'"
+
+recipe "[tmux] swap(move) window"
+  $ tmux swap-window -t <window_no>
+
+recipe "[tmux] create new session"
+  $ tmux new-session -d -s "$(basename "$(pwd)")" -c "$(pwd)"
+
+recipe "[tmux] respawn-current-pane [-k:kill existing command,-c:start-directory]"
+  $ tmux respawn-pane -k -c '#{pane_current_path}' -t .
+
+recipe "[tmux] respawn-pane [-k:kill existing command,-c:start-directory]"
+  $ tmux respawn-pane -k -c '#{pane_current_path}' -t <pane_to>
+  arg <pane_to> tmux__pane_to
+
+recipe "[tmux] pipe-pane"
+  $ tmux pipe-pane -t <pane_from> 'cat | grep '<word>' >> '<tty> ; read ; tmux pipe-pane -t <pane_from>
+  arg <pane_from> tmux__pane_from
+  arg <tty> tmux__tty
+
+recipe "[tmux] capture-pane [-p:print,-S:start-line,-t:pane]"
+  $ tmux capture-pane -p -S -100 -t <pane_from>
+  arg <pane_from> tmux__pane_from
+
+recipe "[tmux] arrange layout"
+  $ tmux select-layout tiled
+
+recipe "[tmux] restore resurrect file"
+  $ ln -sf <resurrect_file> ~/.local/share/tmux/resurrect/last && tmux run-shell "$(mise where http:tmux-resurrect)/scripts/restore.sh"
+  arg <resurrect_file> tmux__resurrect_file
+
+recipe "[tmux] relink resurrect file"
+  $ ln -fs <resurrect_file> ~/.local/share/tmux/resurrect/last
+  arg <resurrect_file> tmux__resurrect_file
+
+recipe "[tmux] send-keys to resume ai agent after usage limit at specified time [caffeinate:prevent sleep]"
+  $ nohup caffeinate -i bash -c ' T="'<send_time>'"; target=$(gdate -d "$T" +%s) || { echo "時刻の計算に失敗。中止します"; exit 1; }; [ "$target" -le "$(gdate +%s)" ] && target=$(gdate -d "tomorrow $T" +%s); secs=$(( target - $(gdate +%s) )); echo "$(gdate): ${secs}秒後($(gdate -d @$target))に送信予定"; sleep "$secs" || { echo "sleep失敗。中止します"; exit 1; }; case "$(tmux display-message -p -t '<target_pane>' "#{pane_current_command}")" in zsh|bash|fish|sh) ;; *) tmux send-keys -t '<target_pane>' Escape && sleep 1 || { echo "$(gdate): 送信失敗。中止します"; exit 1; } ;; esac; tmux send-keys -t '<target_pane>' -l "$1" && sleep 1 && tmux send-keys -t '<target_pane>' Enter || { echo "$(gdate): 送信失敗。中止します"; exit 1; }; echo "$(gdate): 送信完了"; ' _ <message> > ~/claude-resume.log 2>&1 &
+  arg <target_pane> tmux__target_pane
+  arg <message> tmux__message

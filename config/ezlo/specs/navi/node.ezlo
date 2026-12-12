@@ -1,0 +1,43 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[node] nodenv display current version & installed versions"
+  $ nodenv versions
+
+recipe "[node] nodenv installable versions"
+  $ nodenv install --list | less -iRMW --use-color
+
+recipe "[node] nodenv install version"
+  $ nodenv install <version>
+
+recipe "[npm&pnpm] display bin directory [ex: $(npm root)/.bin/cspell]"
+  $ $(npm root)/.bin/<command>
+
+recipe "[npm&pnpm] open package files [ex:npm edit axios]"
+  $ npm edit <package>
+
+recipe "[npm&pnpm] open package homepage [ex:npm home axios]"
+  $ npm home <package>
+
+recipe "[npm&pnpm] open package repo [ex:npm repo axios]"
+  $ npm repo <package>
+
+recipe "[npm&pnpm] open package issue page [ex:npm bugs axios]"
+  $ npm bugs <package>
+
+recipe "[npm&pnpm] prune unnecessary package"
+  $ npm prune
+
+recipe "[npm&pnpm] npx for pnpm"
+  $ pnpm dlx <package>
+
+recipe "[npx] eslint : show config"
+  $ npx eslint --print-config .eslintrc.js
+
+recipe "[npx] tsc : show config"
+  $ npx tsc --showConfig
+
+recipe "[npx] sort package-json"
+  $ npx sort-package-json
+
+recipe "[storybook] storybook : run local-server"
+  $ npm run build-storybook ; echo "入力待ちです" ; read ; cd ./storybook-static && python -m http.server 8888

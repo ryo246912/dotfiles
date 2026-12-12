@@ -50,6 +50,9 @@ jobs:
               - "**/docker-compose*.yaml"
               - "**/compose*.yml"
               - "**/compose*.yaml"
+            ezlo:
+              - "config/navi/cheats/**"
+              - "config/ezlo/**"
             secret:
               - "**/*"
 
@@ -123,6 +126,12 @@ jobs:
         if: steps.changed-files.outputs.dockerfile_any_changed == 'true'
         background: true
         run: mise run lint:dockerfile-pin
+
+      - name: ezlo specs
+        id: lint-ezlo
+        if: steps.changed-files.outputs.ezlo_any_changed == 'true'
+        background: true
+        run: mise run lint:ezlo
 
       - name: secretlint
         id: lint-secret

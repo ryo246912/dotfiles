@@ -1,0 +1,19 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[jq] if"
+  $ jq -r '. | (if .'<key>' then "◯" else "☓" end)'
+
+recipe "[jq] key-value output [ex:jq -r '.scripts | to_entries[] | [.key,.value] | @csv']"
+  $ jq -r '.'<key>' | to_entries[] | [.key,.value]'
+
+recipe "[jq] sort [ex:jq 'sort_by(.updatedAt) | reverse | .[] | [.nameWithOwner ,.updatedAt]']"
+  $ jq -r 'sort_by(.'<key>') | reverse | .[]'
+
+recipe "[jq] str + str [ex:jq '\"\\(.time) \\(.fields.operation.Snapshot.op.commit_hash) \\(.fields.operation.Snapshot.repo)\"']"
+  $ jq -r '"\(.'<key>') \(.'<key2>')"'
+
+recipe "[jq] format time [ex:(.pushed_at | strptime(\"%Y-%m-%dT%H:%M:%SZ\") | strftime(\"%Y/%m/%d %H:%M:%S\"))]"
+  $ jq -r '(.'<key>' | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))'
+
+recipe "[jq] header"
+  $ jq -r '["'<key1>'","'<key2>'"], (.[] | [.'<key1>' , .'<key2>']) | @tsv'

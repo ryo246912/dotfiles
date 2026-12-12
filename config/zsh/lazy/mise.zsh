@@ -88,6 +88,30 @@ if command -v delta >/dev/null 2>&1; then
     compdef _gnu_generic delta
 fi
 
+# ezlo
+if command -v ezlo >/dev/null 2>&1; then
+    # Ctrl-G は navi（widget.zsh）、Ctrl-R は fzf / atuin に残し、ezlo の recipe picker は空いているキーに置く
+    zstyle ':ezlo:keys' search ''
+    if [ "$(uname)" = "Darwin" ]; then
+        zstyle ':ezlo:keys' pick '^Q^E'
+    else
+        zstyle ':ezlo:keys' pick '^[Q^[E'
+    fi
+    eval "$(ezlo init zsh)"
+    # ezlo は viins の Esc を _ezlo_esc に置き換え、menu を閉じる以外は何もしない。
+    # `zstyle ':ezlo:keys' cancel ''` では空のキーを bind できず Esc が効かなくなるため、
+    # ezlo の UI が開いているときだけ _ezlo_esc に任せ、それ以外は vi の normal mode に入る
+    _ezlo_esc_or_vicmd() {
+        if [[ -n $_ezlo_tr_state ]] || (( ${#_ezlo_explain_lines} || _ezlo_menu_visible )); then
+            zle _ezlo_esc
+        else
+            zle vi-cmd-mode
+        fi
+    }
+    zle -N _ezlo_esc_or_vicmd
+    bindkey -M viins '^[' _ezlo_esc_or_vicmd
+fi
+
 # fnox
 if command -v fnox >/dev/null 2>&1; then
     # BWS_ACCESS_TOKEN は bws provider 自体が要求する bootstrap 値なので、fnox activate より前に

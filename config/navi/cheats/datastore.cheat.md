@@ -1,5 +1,6 @@
 ```sh
 % datastore
+; ezlo:skip
 
 # sql : __key__ [ex. SELECT * WHERE __key__ HAS ANCESTOR KEY(XXXProfile, ""own:1340001"")]
 SELECT * WHERE __key__ HAS ANCESTOR KEY(<table>, "own:<id>")

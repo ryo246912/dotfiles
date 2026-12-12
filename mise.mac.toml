@@ -1,6 +1,6 @@
 # "~/.config" は mise.toml の共通エントリを、旧 .chezmoiignore の darwin 分岐
 # （**/*win*・.config/atuin/fly.toml）の除外を足して上書きする。同一キーは merge ではなく
-# 上書きになるため、共通の exclude（"hunk/extensions"）も繰り返し書くこと。
+# 上書きになるため、共通の exclude（"ezlo/scripts"・"ezlo/tests"・"hunk/extensions"）も繰り返し書くこと。
 # vicinae は macOS 限定の設定なので config-mac/ から symlink-each で配る。
 # vicinae の shortcuts/snippets は ~/.local/share 配下のデータファイルだが、共有してよい分を
 # templates/vicinae/*.json.tera から生成する。秘密の値・PC ごとの値（vicinae.secret.yaml、下の [vars] で
@@ -17,6 +17,6 @@ _.file = "templates/vicinae/vicinae.secret.yaml"
 "~/Library/Application Support/rtk/config.toml"   = { source = "rtk/config.toml", mode = "symlink" }
 
 [dotfiles."~/.config"]
-exclude = ["hunk/extensions", "*win*", "atuin/fly.toml"]
+exclude = ["ezlo/scripts", "ezlo/tests", "hunk/extensions", "*win*", "atuin/fly.toml"]
 mode    = "symlink-each"
 source  = "config"

@@ -27,6 +27,7 @@ brew home <app_name>
 cat ~/Library/Application\ Support/Google/Chrome/Local\ State | jq -r '.profile.info_cache | to_entries[] | "\(.key): \(.value.name)"'
 ```
 
+% brew
 $ app_name: brew list -1 | grep -v "==>"
 $ _--filter: echo -e "\n --formula\n --cask"
 $ _--dry-run: echo -e "\n --dry-run"

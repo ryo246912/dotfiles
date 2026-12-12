@@ -1,0 +1,189 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type shell_command__header
+  $ zsh -f -c '( echo -e "\naccept: application/json\nCookie: X-CSRF-Token=" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type shell_command__username
+  $ zsh -f -c '( whoami ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type shell_command__shells
+  $ zsh -f -c '( cat /etc/shells | sed 1,4d ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type shell_command__file_or_directory
+  $ zsh -f -c '( echo -e "f\nd" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type shell_command__make_command
+  $ zsh -f -c '( grep "^[a-zA-Z\-]*:" Makefile | sed -e '\''s/://'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'' | while IFS= read -r row; do print -r -- "$(print -r -- "${row%%$'\''\t'\''*}" | ( cut -d'\'' '\'' -f1 ))"$'\''\t'\''"${row#*$'\''\t'\''}"; done'
+  cols value line
+  insert value
+  show line
+
+type shell_command__extension
+  $ zsh -f -c '( echo -e "tar.gz\ntgz" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[shell:command] cal : calendar[-y:year]"
+  $ cal -3
+
+recipe "[shell:command] cal : calendar"
+  $ cal <month_year>
+
+recipe "[shell:command] cat : concatenate command output(process substitution)"
+  $ cat <(${(Q)${(z)${:-<command1>}}}) <(${(Q)${(z)${:-<command2>}}})
+
+recipe "[shell:command] cat : output file(here document)"
+  $ cat << EOF > <filename>
+
+recipe "[shell:command] curl : download file[-O:remote-name][-o:output filename][-s:silence][-S:show error when -s]"
+  $ curl -sS -O <url>
+
+recipe "[shell:command] curl : curl http header[-I:display only header][-H:header ex: -H 'Content-Type: application/json']"
+  $ curl -sI <url> -H <header>
+  arg <header> shell_command__header
+
+recipe "[shell:command] curl : POST [-i:include headers][-X:request method][-d:post data ex: -d '{\"key1\":\"value1\", \"key2\":\"'\"$value2\"'\"}']"
+  $ curl -isS -X 'POST' <url> -H <header> -d '{"'<key1>'":"'<value1>'","'<key2>'":"'"$<value2>"'"}'
+  arg <header> shell_command__header
+
+recipe "[shell:command] chown : change file owner [-c:display change details] [chown <owner>:<group> .]"
+  $ sudo chown -Rc <username>:<username> <file>
+  arg <username> shell_command__username
+
+recipe "[shell:command] chmod : change file permission [4=read(r),2=write(w),1=exec(x)/7=rwx,6=rw-,4=r--][764=owner:7,group:6,other=4]"
+  $ sudo chmod -R 764 <file>
+
+recipe "[shell:command] chmod : change file permission [ugo+-=rwx : u=user,g=group,o=other : +=add,-=remove,=set][ex: chmod u+x file, chmod g-w file]"
+  $ sudo chmod -R u+wrx <file>
+
+recipe "[shell:command] chsh : change shell [ex:chsh -s $(which zsh)]"
+  $ chsh -s <shells>
+  arg <shells> shell_command__shells
+
+recipe "[shell:command] echo args[$@:args(array)][$*:args(string)]"
+  $ echo $* $@
+
+recipe "[shell:command] echo exit status"
+  $ echo $?
+
+recipe "[shell:command] echo $path"
+  $ echo $PATH | sed -e 's/:/\n/g'
+
+recipe "[shell:command] df : disk free [--total:linux only][-h:human-readable]"
+  $ df -h
+
+recipe "[shell:command] df : disk free [--total:linux only][-h:human-readable] (--total)"
+  $ df -h --total
+
+recipe "[shell:command] du : disk usage [-c:display total][-s:display only depth0 directory][-h:human-readable]"
+  $ du -csh
+
+recipe "[shell:command] find : find path (option) [ex:find . -name '*.app'][-depth,-maxdepth,-mindepth:directory depth][-printf:print format]"
+  $ find . -maxdepth 1
+
+recipe "[shell:command] find : output directory [-type:d,f,l=link][-path:pathname ex:./app/src/models/users][-not:not operator]"
+  $ find . -type d -path '*' -not -path '.*'
+
+recipe "[shell:command] find : output file [-type:d,f,l=link][-path:pathname ex:./app/src/models/users][-name:filename ex:user.py][-not:not operator]"
+  $ find . -type f -path '*' -name '*' -not -name '.*'
+
+recipe "[shell:command] find : output file [-regex:filename regex]"
+  $ find . -type f -path '*' -regex '.*'
+
+recipe "[shell:command] find : and condition [-a:and]"
+  $ find . -regex '.*' -a -not -regex '.*'
+
+recipe "[shell:command] find : prune or print [-prune:not search recursively,\"condition1 -prune\" -o \"condition2 -print\"][-o:or][-print:default action][-exec:command(ex:-exec sha1sum {} \\;)]"
+  $ find $PWD -type d -path "$PWD/.*" -prune -o -type <file_or_directory> -name '*' -print
+  arg <file_or_directory> shell_command__file_or_directory
+
+recipe "[shell:command] find : delete file [ex:find . -type f -path \"*:Zone.Identifier\" -delete]"
+  $ find . -type f -path <file> -delete
+
+recipe "[shell:command] find : exclude '.*' directory&file"
+  $ find $PWD -type d -path "$PWD/.*" -prune -o -not -name '.*' -type <file_or_directory> -name '*' -print
+  arg <file_or_directory> shell_command__file_or_directory
+
+recipe "[shell:command] groups : display group"
+  $ groups
+
+recipe "[shell:command] id : display uid gid groups"
+  $ id
+
+recipe "[shell:command] kill : [-s:signal,9=KILL,15=TERM(default)]"
+  $ kill -s KILL <pid>
+
+recipe "[shell:command] killall : [-s:signal,9=KILL,15=TERM(default)][ex:killall mysqld]"
+  $ killall <command_name>
+
+recipe "[shell:command] ln : link [-s:symbolic][-f:force(overwrite)][-b:create backup][ex:ln -sf ~/.private/.zprofile.secret ~]"
+  $ ln -s <file> <dir>
+
+recipe "[shell:command] lsof(=list open files) : display file,pid,user[-i:port]"
+  $ lsof -i:<port>
+
+recipe "[shell:command] make help"
+  $ grep "^[a-zA-Z\-]*:" Makefile | sed -e 's/^/make /' -e 's/://'
+
+recipe "[shell:command] make print"
+  $ make -n ${(Q)${(z)${:-<make_command>}}}
+  arg <make_command> shell_command__make_command
+
+recipe "[shell:command] create jwt key"
+  $ openssl rand -hex 32
+
+recipe "[shell:command] ping : [-c <num>:ping count][-w:ping while][ex:ping www.google.co.jp]"
+  $ ping <address>
+
+recipe "[shell:command] ps : [a:other tty process][x:no tty process][u:user-friendly=USER,PID,%CPU,%MEM,VSZ,RSS,TT,STAT,STARTED,TIME,COMMAND]"
+  $ ps axu | less -iRMW --use-color
+
+recipe "[shell:command] ps : [o:format][pgid:process group id][sess:session id]"
+  $ ps axo pid,ppid,pgid,sess,tty,user,start,command | less -iRMW --use-color
+
+recipe "[shell:command] sudo : sudo cd & exec command"
+  $ sudo sh -c "cd "<directory>"; "<command>
+
+recipe "[shell:command] set : set shell option [-o:set option][+o:unset option][ex:set -o noclobber]"
+  $ set -o <option>
+
+recipe "[shell:command] set : display shell option command"
+  $ set +o
+
+recipe "[shell:command] tar : display contents [-t(--list):display content][-v:verbose][-f:archive file][ex:tar -tvf libs.tar.gz]"
+  $ tar -tvf <file>
+
+recipe "[shell:command] tar : create archive [-c:create archive][-z(--gzip):extract or compress gzip][ex:tar -czvf libs.tgz *]"
+  $ tar -czvf <name>.<extension> *
+  arg <extension> shell_command__extension
+
+recipe "[shell:command] tar : extract archive [-x:extract archive][ex:tar -xzvf libs.tgz '*.txt']"
+  $ tar -xzvf <file>
+
+recipe "[shell:command] type : [a:all][ex:type -a python]"
+  $ type -a ${(Q)${(z)${:-<command>}}}
+
+recipe "[shell:command] tree : [-L <num>>:directory depth]"
+  $ tree
+
+recipe "[shell:command] unset : unset shell variable"
+  $ unset <var>
+
+recipe "[shell:command] watch : [-e:exit if error][-d:emphasis diff][-t:no title][-n:exec timespan(s)]"
+  $ watch -n <second> -edt <command>
+
+recipe "[shell:command] watch :"
+  $ watch -edt <command>' ; ! echo $?'
