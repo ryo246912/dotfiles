@@ -293,7 +293,7 @@ shell = "bash -c"
 usage = 'flag "--update" help "依存を最新の ref/commit に解決し直す（既定は lockfile の pin を維持）"'
 
 ["apm:sync-commands"]
-description = "Sync namespaced commands from APM modules into Rulesync sources"
+description = "Sync namespaced commands into Rulesync sources and copy Claude skills from APM modules"
 run = '''
 python3 - <<'PY'
 import json
@@ -317,9 +317,18 @@ command_sources = [
         "codex_skills": True,
     },
 ]
-# 以前のRulesyncが使っていた生成先。state manifestに残る旧pathを削除できるよう管理対象に含める。
+# Claude Code plugin形式のpackageは、APM 0.38+がClaude向けにnative pluginとして配布し、そのmarketplace名が
+# project scope（Renovate）とuser scopeで異なってlockfileが一致しないため、apm.ymlのtargetsからclaudeを外している。
+# そのpackageのskillはここでClaude Codeのskill directoryへコピーする。
+# module_path: ~/.apm/apm_modules からの相対path（skill directoryを並べたdirectory）
+# directory: HOMEからの相対pathのコピー先
+skill_sources = [
+    {"module_path": "classmethod/tsumiki/skills", "directory": ".claude/skills"},
+]
+# 現在の設定から外れた生成先・コピー先。state manifestに残る旧pathを削除できるよう管理対象に含める。
 # Rulesync v9.1.0でCodex skillsの生成先が`.codex/skills`から`.agents/skills`へ移動した。
-legacy_generated_directories = [".codex/skills"]
+# `.claude/skills`はskill_sourcesからpackageを外した後も、前回コピーしたskillを削除できるよう常に含める。
+legacy_generated_directories = [".codex/skills", ".claude/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
@@ -331,7 +340,18 @@ rulesync_skills_dir.mkdir(parents=True, exist_ok=True)
 # 前回このtaskが所有したpathだけを記録する。prefix一致では削除せず、同名のユーザー作成物を保護する。
 state_dir = home / ".local" / "state" / "apm-command-sync"
 state_file = state_dir / "generated-paths.json"
-previous_paths = json.loads(state_file.read_text()) if state_file.exists() else []
+previous_state = json.loads(state_file.read_text()) if state_file.exists() else []
+# 旧list形式はsymlinkを経由しない配置だけ自動移行する。旧stateにはリンク先の所有根拠がない。
+previous_roots = {}
+if isinstance(previous_state, dict):
+    previous_roots = previous_state.get("resolved_roots")
+    previous_paths = previous_state.get("paths")
+    if not isinstance(previous_roots, dict) or not all(
+        isinstance(root, str) and isinstance(target, str) for root, target in previous_roots.items()
+    ):
+        raise ValueError(f"Invalid command sync roots: {state_file}")
+else:
+    previous_paths = previous_state
 if not isinstance(previous_paths, list) or not all(isinstance(path, str) for path in previous_paths):
     raise ValueError(f"Invalid command sync state: {state_file}")
 
@@ -388,7 +408,30 @@ for command_source in command_sources:
         (command_source, namespace, source_dir, generated_commands, generated_outputs)
     )
 
+prepared_skills = []
+copied_skill_owners = {}
+for skill_source in skill_sources:
+    relative_module = PurePosixPath(skill_source["module_path"])
+    relative_destination = PurePosixPath(skill_source["directory"])
+    for relative in (relative_module, relative_destination):
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"Invalid skill source path: {relative}")
+    source_dir = modules_dir.joinpath(*relative_module.parts)
+    if not source_dir.is_dir():
+        raise FileNotFoundError(f"APM skill source not found: {source_dir}")
+    managed_roots.add(relative_destination)
+    destination_dir = home.joinpath(*relative_destination.parts)
+    for skill_dir in sorted(path for path in source_dir.iterdir() if (path / "SKILL.md").is_file()):
+        destination = destination_dir / skill_dir.name
+        if destination in copied_skill_owners:
+            raise ValueError(
+                f"Duplicate copied skill {destination}: {copied_skill_owners[destination]} and {skill_dir}"
+            )
+        copied_skill_owners[destination] = skill_dir
+        prepared_skills.append((skill_dir, destination))
+
 # validation完了後に、state manifestへ記録された前回成果物だけを削除する。
+validated_outputs = []
 for previous_path in previous_paths:
     relative_previous = PurePosixPath(previous_path)
     matching_roots = [
@@ -406,8 +449,21 @@ for previous_path in previous_paths:
         raise ValueError(f"Invalid generated path in state: {previous_path}")
     old_output = home.joinpath(*relative_previous.parts)
     managed_root_path = home.joinpath(*matching_roots[0].parts)
-    if not old_output.resolve(strict=False).is_relative_to(managed_root_path.resolve(strict=False)):
+    resolved_root = managed_root_path.resolve(strict=False)
+    expected_root = previous_roots.get(matching_roots[0].as_posix())
+    if expected_root is None:
+        expected_root = str(home.resolve().joinpath(*matching_roots[0].parts))
+    if str(resolved_root) != expected_root:
+        raise ValueError(
+            f"Managed root changed or legacy symlink is unverified: {managed_root_path}. "
+            f"Inspect {state_file} and the destination before migrating the state."
+        )
+    if not old_output.resolve(strict=False).is_relative_to(resolved_root):
         raise ValueError(f"Generated path escapes managed root: {previous_path}")
+    validated_outputs.append(old_output)
+
+# 全pathの検証が通るまで削除しない。
+for old_output in validated_outputs:
     if old_output.is_dir():
         shutil.rmtree(old_output)
     else:
@@ -456,10 +512,24 @@ for command_source, namespace, source_dir, generated_commands, generated_outputs
                 generated_path = destination / destination_name
             owned_paths.add(generated_path.relative_to(home).as_posix())
 
+for skill_dir, destination in prepared_skills:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.is_symlink():
+        raise FileExistsError(f"Skill destination is a symlink: {destination}")
+    # APM 0.38 以前が配置した同名 directory を初回に引き継げるよう、既存の実 directory は拒否せず上書きする。
+    shutil.copytree(skill_dir, destination, dirs_exist_ok=True)
+    owned_paths.add(destination.relative_to(home).as_posix())
+
 # source作成がすべて成功した後にmanifestをatomicに更新する。
 state_dir.mkdir(parents=True, exist_ok=True)
 temporary_state = state_file.with_suffix(".tmp")
-temporary_state.write_text(json.dumps(sorted(owned_paths), indent=2) + "\n")
+temporary_state.write_text(json.dumps({
+    "paths": sorted(owned_paths),
+    "resolved_roots": {
+        root.as_posix(): str(home.joinpath(*root.parts).resolve(strict=False))
+        for root in sorted(managed_roots)
+    },
+}, indent=2) + "\n")
 temporary_state.replace(state_file)
 PY
 '''

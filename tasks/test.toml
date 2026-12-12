@@ -1,0 +1,3 @@
+["test:apm-sync-commands"]
+description = "Run APM command sync cleanup regressions in disposable HOME directories"
+run         = "python3 config/mise/tests/apm-sync-commands_test.py"
