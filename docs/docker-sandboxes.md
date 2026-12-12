@@ -1378,6 +1378,44 @@ devcontainer との違いは 2 点です。
 共通の手順です（[docs/devcontainer.md](./devcontainer.md) 参照）。`mise run sandbox:setup` が
 `initialize.sh` を流用して鍵を用意します。
 
+### sbx から Yab を使う
+
+ホストの Yab を操作するため、**sbx 内への公式 CLI のインストールは不要**です。
+ホストでは Yab の **Settings → Developers** で CLI をインストールし、
+**Let agents use Yab** を有効にしてください。ホストの `yab status --json` と
+`yab guide setup` で状態・設定方法を確認できます。Yab のエージェントへタスクを委譲する場合は、
+Yab 側の AI plan の接続も必要です。`exec` / MCP で直接操作する場合は別の AI run を起動しません。
+
+sbx からは次の 2 経路を使えます。
+
+- **CLI**: template の PATH 上の `yab` ラッパーが `mac-host` への SSH で
+  ホストの `~/.local/bin/yab` を実行します。上記の SSH 鍵・リモートログインと
+  `localhost:22` の許可が必要です。`--no-host-bridge` で作成した環境では利用できません。
+- **MCP**: `config/sbx/mcp.yml` の `yab-browser` はホストの
+  `/Applications/yab.app/Contents/MacOS/yab mcp` を stdio で起動します。
+  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込みます。
+  このタスクは既存の MCP を全て unload して選択したものだけを load し直すため、
+  `yab-browser` と使い続ける MCP を全て選択してください。
+  作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
+
+CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
+`yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
+sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
+ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+サインイン・承認が必要な場合はホストの Yab で対応します。
+
+このラッパーは `config/devcontainer/scripts/` から template に入ります。
+既存の sbx へ反映するには、対象 agent（`claude` / `codex` / `copilot`）を指定して
+`mise run sandbox:build-template <agent>` を実行してください。引数なしの非対話実行では `claude` だけが対象です。
+再作成前に、sandbox 内だけにあるファイル・未 push の変更やコミット・必要な認証情報を退避して作業を終了し、
+`mise run sandbox:recreate` で対象 sandbox を選択してください。workspace 外のデータは、
+自動退避される副エージェントのログインを除いて引き継がれず、実行中のセッションも終了します。
+Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
+調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で
+sbx にも渡すには、ホストで `sbx skills import` を実行し、上記と同じ退避をしてから sandbox を再作成してください。
+`--skills=off` で作成した sandbox は共有 store を mount しません。`sandbox:recreate` は元の作成指定を再利用するため、
+元の起動指定を `--skills=readonly` などに変更して作成し直してください。
+
 ### 初期化の流れ
 
 `sbx-agent` が sandbox 作成後と再アタッチ時に
@@ -1512,18 +1550,19 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### コンテナ内でできていたこと
 
-| できていたこと                                       | sandbox                                                                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                   |
-| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                    |
-| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                      |
-| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                           |
-| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）           |
-| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                 |
-| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている      |
-| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている         |
-| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                   |
-| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)） |
+| できていたこと                                       | sandbox                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                                      |
+| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                                       |
+| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                                         |
+| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                                              |
+| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）                              |
+| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                                    |
+| `yab`（ホスト Yab の操作）                           | ✅ 同じ SSH ラッパーが PATH にあり、`mac-host` 経由で動く（[詳細](#sbx-から-yab-を使う)） |
+| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている                         |
+| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている                            |
+| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                                      |
+| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)）                    |
 
 ### 残っている差分
 

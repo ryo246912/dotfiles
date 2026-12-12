@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# CLI/MCP の stdin を SSH に直結する実行ファイルなので mise task にはしない。
+# sandbox / devcontainer からホストの Yab CLI を呼ぶ（公式 CLI は macOS 用）。
+set -euo pipefail
+
+ssh_config="${HOME}/.config/ssh/config"
+if [[ ! -f "$ssh_config" ]]; then
+	echo "yab: SSH config not found: $ssh_config (enable the mac-host bridge)" >&2
+	exit 1
+fi
+
+# SSH は引数をリモートのシェルで再解釈するため、空文字・改行を含め単一引用符で保護する。
+# shellcheck disable=SC2016 # HOME はホスト側で展開する。
+remote_command='exec "$HOME/.local/bin/yab"'
+for arg in "$@"; do
+	remote_command+=" '${arg//\'/\'\\\'\'}'"
+done
+
+# -T は MCP の JSON lines を PTY で変換しないため。stdin と終了コードもそのまま返す。
+exec ssh -T -F "$ssh_config" -o BatchMode=yes -o ConnectTimeout=5 mac-host "$remote_command"
