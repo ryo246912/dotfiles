@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-11T17:42:36.244198+00:00'
+generated_at: '2026-12-12T13:12:04.876839+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -4600,8 +4600,8 @@ dependencies:
 - repo_url: tomasz-tomczyk/crit
   name: crit
   host: github.com
-  resolved_commit: f28f95bea6aa3a37e1a05ca0293a35a474ce93a3
-  resolved_ref: v0.24.0
+  resolved_commit: c05192baf3a4a4848ae0af0475a8a77084b9df82
+  resolved_ref: v0.25.0
   version: unknown
   virtual_path: integrations/claude-code/skills/crit
   is_virtual: true
@@ -4618,8 +4618,8 @@ dependencies:
 - repo_url: tomasz-tomczyk/crit
   name: crit-cli
   host: github.com
-  resolved_commit: f28f95bea6aa3a37e1a05ca0293a35a474ce93a3
-  resolved_ref: v0.24.0
+  resolved_commit: c05192baf3a4a4848ae0af0475a8a77084b9df82
+  resolved_ref: v0.25.0
   version: unknown
   virtual_path: integrations/claude-code/skills/crit-cli
   is_virtual: true
@@ -4630,9 +4630,9 @@ dependencies:
   - .claude/skills/crit-cli
   - .claude/skills/crit-cli/SKILL.md
   deployed_file_hashes:
-    .agents/skills/crit-cli/SKILL.md: sha256:8c02c2c3bb89e22c1fd4dbf64d990faa470fd94956aefab2a4dec620f47c4e28
-    .claude/skills/crit-cli/SKILL.md: sha256:8c02c2c3bb89e22c1fd4dbf64d990faa470fd94956aefab2a4dec620f47c4e28
-  content_hash: sha256:2a3c0f8cf24e832ee813929796ad0c76f2e2bc2bbe3d2a02cd75f51684c2a9b3
+    .agents/skills/crit-cli/SKILL.md: sha256:e7993d2de672847cff34120ac9cad28af8c48513b1436492b89e86e7bcc11292
+    .claude/skills/crit-cli/SKILL.md: sha256:e7993d2de672847cff34120ac9cad28af8c48513b1436492b89e86e7bcc11292
+  content_hash: sha256:04f7a4a983a24fc9477779d1c8707ba10c840fe2b11dce3bcf78d55191de4600
 - repo_url: vercel-labs/agent-skills
   name: vercel-react-best-practices
   host: github.com
@@ -5336,7 +5336,7 @@ deployments:
   owners:
   - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli
   active_owner: tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli
-  content_hash: sha256:8c02c2c3bb89e22c1fd4dbf64d990faa470fd94956aefab2a4dec620f47c4e28
+  content_hash: sha256:e7993d2de672847cff34120ac9cad28af8c48513b1436492b89e86e7bcc11292
 - kind: project-relative
   target: claude
   value: .claude/skills/crit/SKILL.md
@@ -15596,7 +15596,7 @@ deployments:
   owners:
   - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli
   active_owner: tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli
-  content_hash: sha256:8c02c2c3bb89e22c1fd4dbf64d990faa470fd94956aefab2a4dec620f47c4e28
+  content_hash: sha256:e7993d2de672847cff34120ac9cad28af8c48513b1436492b89e86e7bcc11292
 - kind: project-relative
   target: codex
   value: .agents/skills/crit/SKILL.md
