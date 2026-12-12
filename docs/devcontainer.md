@@ -17,7 +17,9 @@ devcontainer はいずれもここに書かれた仕組みを共有します。
 > 移植済み**で、同じファイルを共有しています。これらは bind mount ではなく image へ COPY して
 > いるため、`mise.toml` / `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` のいずれかを
 > 変更したら `mise run sandbox:build-template <agent>` で利用中の agent（`claude` / `codex` / `copilot`）の
-> sandbox 用 template を作り直し、sandbox も作り直してください。引数なしの非対話実行では `claude` だけが対象です。
+> sandbox 用 template を作り直してください。引数なしの非対話実行では `claude` だけが対象です。
+> sandbox 内だけのファイル・未 push の変更やコミット・必要な認証情報を退避して作業を終了し、
+> `mise run sandbox:recreate` で sandbox を作り直してください。
 > 項目ごとの再現状況と、まだ差分が残っている点（生成物ディレクトリの分離など）は
 > [devcontainer との機能対応表](./docker-sandboxes.md#devcontainer-との機能対応表) にまとめています。
 > `yab` は `mac-host` の SSH 接続でホストの Yab CLI を呼び出します。ホスト設定とパスの扱いは
