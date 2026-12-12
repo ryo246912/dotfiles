@@ -27,9 +27,9 @@ fi
 mise trust
 echo "✓ mise trust を実行しました"
 
-# crit の appPort (127.0.0.1::7842) は host port を Docker に自動採番させているため、
+# crit (7842) と tsuzuri の閲覧アプリ (8770) の appPort は host port を Docker に自動採番させているため、
 # 実際に割り当てられた port を mac-host 経由の `docker port` で調べ、
-# ~/.crit-host-port に記録した上でホストへ通知する（devcontainer を複数同時起動しても
+# ~/.crit-host-port と ~/.tsuzuri-host-port に記録する（devcontainer を複数同時起動しても
 # ポート衝突が起きないようにするため。詳細は docs/crit.md 参照）。
 # HOSTNAME はコンテナの short ID（Docker のデフォルトのホスト名）と一致する。
 #
@@ -39,24 +39,28 @@ echo "✓ mise trust を実行しました"
 #   accept-new を設定済みのため、ここで no を指定すると host key の変更検知が無効化されてしまう
 # - timeout でラップ: ConnectTimeout は接続確立までしかカバーしないため、接続後に
 #   リモートコマンドが固まった場合に備える
-CRIT_HOST_PORT_FILE=~/.crit-host-port
 SSH_OPTS=(-F ~/.config/ssh/config -o BatchMode=yes -o ConnectTimeout=2)
 
-# docker port の取得はネットワークの一時的な不調で失敗することがあるため数回リトライする。
-# （再起動直後で docker port さえ引ければ port 番号自体は同一コンテナである限り変わらないため、
-# 一時的な失敗で ~/.crit-host-port を消して有効なキャッシュを失わないようにする）
-CRIT_HOST_PORT=""
-for _ in 1 2; do
-	CRIT_HOST_PORT=$(timeout 5 ssh "${SSH_OPTS[@]}" mac-host \
-		"docker port '${HOSTNAME}' 7842/tcp" 2>/dev/null | tail -n1 | sed -E 's/.*://') || true
-	[ -n "$CRIT_HOST_PORT" ] && break
-	sleep 1
-done
+record_host_port() {
+	local name="$1" port="$2" file="$3" host_port=""
+	# docker port の取得はネットワークの一時的な不調で失敗することがあるため数回リトライする。
+	# （再起動直後で docker port さえ引ければ port 番号自体は同一コンテナである限り変わらないため、
+	# 一時的な失敗で記録を消して有効なキャッシュを失わないようにする）
+	for _ in 1 2; do
+		host_port=$(timeout 5 ssh "${SSH_OPTS[@]}" mac-host \
+			"docker port '${HOSTNAME}' ${port}/tcp" 2>/dev/null | tail -n1 | sed -E 's/.*://') || true
+		[ -n "$host_port" ] && break
+		sleep 1
+	done
 
-if [ -n "$CRIT_HOST_PORT" ]; then
-	echo "$CRIT_HOST_PORT" >"$CRIT_HOST_PORT_FILE"
-	echo "✓ crit の host port (${CRIT_HOST_PORT}) を ${CRIT_HOST_PORT_FILE} に記録しました"
-else
-	rm -f "$CRIT_HOST_PORT_FILE"
-	echo "ℹ️ crit の host port 取得をスキップしました（devcontainer 外、または mac-host に接続できない環境）"
-fi
+	if [ -n "$host_port" ]; then
+		echo "$host_port" >"$file"
+		echo "✓ ${name} の host port (${host_port}) を ${file} に記録しました"
+	else
+		rm -f "$file"
+		echo "ℹ️ ${name} の host port 取得をスキップしました（devcontainer 外、または mac-host に接続できない環境）"
+	fi
+}
+
+record_host_port crit 7842 ~/.crit-host-port
+record_host_port tsuzuri 8770 ~/.tsuzuri-host-port
