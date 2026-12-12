@@ -1978,6 +1978,33 @@ host command / credential の保護を含みます。詳細は
 [0.50.0](https://github.com/docker/sbx-releases/releases/tag/v0.50.0) と
 [0.50.1](https://github.com/docker/sbx-releases/releases/tag/v0.50.1) を参照してください。
 
+### sbx 0.56.0 への更新
+
+`sbx kit add` は非推奨です。このリポジトリは `sbxenv.yaml` と runtime overlay の
+`kits` を `sbx env create` に渡すため、変更は不要です。kit の追加・変更は環境定義を
+更新し、`sbx-agent --new` または `mise run sandbox:recreate` で再作成して反映します。
+
+kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
+同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
+回収されません。標準のローカル kit は block volume を宣言していませんが、独自 kit を
+使っている場合はホストで `sbx volume ls` を確認してください。不要になった volume は
+`sbx volume rm --help` で対象の指定方法を確認し、データが不要と判断したものだけ削除します。
+
+sandbox のタイムゾーンはホストのタイムゾーン名を使うようになり、夏時間の切り替えにも
+追従します。既存 sandbox の非 TTY の `sbx exec` に反映するには再作成が必要です。
+これはスリープ後の時計ずれとは別で、時計ずれには従来どおり stop / run を使います。
+
+`WORKSPACE_DIR`・`SANDBOX_NAME`・`SANDBOX_ID`・`IS_SANDBOX` は sbx が設定し、
+kit や `--env` の同名の値は無視されます。kit からは `${{ kit.env.NAME }}` で参照できます。
+現在の runtime overlay はこれらを上書きしていないため、ラッパーの変更は不要です。
+
+`sbx mcp add --sandbox-identity-headers` を明示すると、MCP gateway が
+`X-SBX-Sandbox-ID` / `X-SBX-Sandbox-Name` を送信します。受信サーバが識別に使う場合だけ
+`mcp*.yml` の `sbx_options` に追加します。標準の MCP 定義には追加しません。
+新しい `secret.allowPlaintextHTTP` は既定の HTTPS 限定を維持します。
+
+詳細は [0.56.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.56.0)を参照してください。
+
 ### kits（v3）
 
 OCI パッケージで「workload（ベース環境とコマンド）＋ mixin（ツール・設定・認証・network 許可・
