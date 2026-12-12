@@ -15,3 +15,7 @@ run         = "python3 config/agentsview/tests/prepare-dump-auth_test.py"
 description = "Run the batch-insert-dump regression"
 hide        = true
 run         = "python3 config/agentsview/tests/batch-insert-dump_test.py"
+
+["test:yab-bridge"]
+description = "Check the Yab SSH bridge quoting, stdin and exit status"
+run         = "python3 config/devcontainer/tests/yab_test.py"

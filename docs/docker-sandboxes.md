@@ -1378,6 +1378,45 @@ devcontainer との違いは 2 点です。
 共通の手順です（[docs/devcontainer.md](./devcontainer.md) 参照）。`mise run sandbox:setup` が
 `initialize.sh` を流用して鍵を用意します。
 
+### sbx から Yab を使う
+
+ホストの Yab を操作するため、**sbx 内への公式 CLI のインストールは不要**です。
+ホストでは Yab の **Settings → Developers** で CLI をインストールし、
+**Let agents use Yab** を有効にしてください。ホストの `yab status --json` と
+`yab guide setup` で状態・設定方法を確認できます。Yab のエージェントへタスクを委譲する場合は、
+Yab 側の AI plan の接続も必要です。`exec` / MCP で直接操作する場合は別の AI run を起動しません。
+
+sbx からは次の 2 経路を使えます。
+
+- **CLI**: template の PATH 上の `yab` ラッパーが `mac-host` への SSH で
+  ホストの `~/.local/bin/yab` を実行します。上記の SSH 鍵・リモートログインと
+  `localhost:22` の許可が必要です。`--no-host-bridge` で作成した環境では利用できません。
+- **MCP**: `config/sbx/mcp.yml` の `yab-browser` はホストの
+  `/Applications/yab.app/Contents/MacOS/yab mcp` を stdio で起動します。
+  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込むか、
+  `sbx-agent <agent> --static-mcp yab-browser` で指定します。CLI の SSH 経路とは独立しています。
+
+```bash
+# sandbox 内。ブラウザの既存タブを操作せず接続を確認する
+yab status --json
+yab exec 'return 2 + 2' --json
+# スクリプトを stdin から渡す場合（ファイルは sandbox 側で読む）
+printf '%s\n' 'return 2 + 2' | yab exec - --json
+```
+
+CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
+`yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
+sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
+ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+サインイン・承認が必要な場合はホストの Yab で対応します。
+
+このラッパーは `config/devcontainer/scripts/` から template に入ります。
+既存の sbx へ反映するには `mise run sandbox:build-template` の後、作業を終了して
+`mise run sandbox:recreate` を実行してください。Yab はホストのローカル socket を利用するので、
+socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
+調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を
+sbx にも渡すには、ホストで `sbx skills import` を実行し、sandbox を再作成してください。
+
 ### 初期化の流れ
 
 `sbx-agent` が sandbox 作成後と再アタッチ時に
