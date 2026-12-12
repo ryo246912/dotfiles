@@ -26,6 +26,8 @@ capabilities:
         allow:
           # Host bridge for notifications / plannotator / host-tmux.
           - "localhost:22"
+          # android-debug skill がホストの adb サーバーへ繋ぐ。
+          - "localhost:5037"
           # テンプレートの副エージェントでも OAuth ログインと更新ができるようにする。
           - "auth.openai.com"
           - "chatgpt.com"

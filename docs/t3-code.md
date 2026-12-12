@@ -100,7 +100,7 @@ template は T3 追加後に再ビルドする。セットアップでは選択�
 T3 アプリは [公式ダウンロード](https://t3.codes/download) から導入する。
 macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 `mise bootstrap packages apply brew-cask:t3-code` で導入できる。
-Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応する版へ更新する。
+Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応するバージョンへ更新する。
 
 ## 最初にアカウントを選ぶ
 
@@ -188,7 +188,7 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 `sbx-agent claude --claude-oauth --name-prefix oauth` を使える。
 通常の `sbx-agent` はリポジトリ名・ブランチ名で sandbox 名を組み立てる。
 
-以前の版でホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
+以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
 
 ## OAuth 用の Sandbox と MCP
@@ -422,7 +422,7 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
 オプションは書いた順のまま子の skill に渡す。
 skill 名の代わりにやってほしいことを文で書くと、1 つの子スレッドがその依頼に対応する。
 この場合、子は親と同じ checkout・ブランチで作業するため、子の完了まで親の checkout は触らない。
-先頭に `--worktree` を付けると、親のコミットから作った別の worktree で作業する。
+先頭に `-w` / `--worktree` を付けると、親のコミットから作った別の worktree で作業する。
 Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
 Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
 
@@ -432,6 +432,7 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 /delegate @opus pr-brief 2020        # 子のモデルを指定する
 /delegate flag-admin-bulk-add-users の分岐を削除してコミットして
 /delegate --worktree README のリンク切れを直して PR を作って
+/delegate -w docker sandbox のイメージに pnpm を入れて
 ```
 
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。

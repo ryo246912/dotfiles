@@ -250,6 +250,8 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
   devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
+  あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
+  （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review` と Effective HTML の6スキルは APM でユーザー環境へ配布します。
 - Web アプリのレビューには Rulesync で配布する `plannotator-custom-app-annotate` を使います。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
@@ -289,7 +291,7 @@ upstream が提供するスキルの一覧です。このリポジトリで APM 
 | `$html-plan`       | plan、roadmap、rollout、実装手順                            |
 | `$html-diagram`    | architecture、sequence、process、state、hierarchyのdiagram  |
 
-`$html`は汎用の入り口です。作るものがwireframeやprototypeと明確な場合は、
+`$html`は汎用のskillです。作るものがwireframeやprototypeと明確な場合は、
 対応するspecialist skillを直接指定します。`$design-artifact`は他のskillと組み合わせて
 visual directionを調整する場合に使えます。
 

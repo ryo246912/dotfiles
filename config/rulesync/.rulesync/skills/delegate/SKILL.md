@@ -5,7 +5,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "[@モデル] <skill> [PR番号またはURL...] [skill のオプション...] | [@モデル] [--worktree] <やってほしいこと>"
+  argument-hint: "[@モデル] <skill> [PR番号またはURL...] [skill のオプション...] | [@モデル] [-w|--worktree] <やってほしいこと>"
 ---
 
 # delegate — 作業を子スレッドに任せる
@@ -15,7 +15,7 @@ claudecode:
 ```text
 /delegate [@モデル] <skill> <PR...> [skill のオプション...]   # PR ごとに子スレッドで skill を実行する
 /delegate [@モデル] <skill> [skill のオプション...]           # 1 つの子スレッドで skill を実行する
-/delegate [@モデル] [--worktree] <やってほしいこと>            # 1 つの子スレッドで依頼に対応する
+/delegate [@モデル] [-w|--worktree] <やってほしいこと>         # 1 つの子スレッドで依頼に対応する
 ```
 
 例:
@@ -26,6 +26,7 @@ claudecode:
 /delegate @opus pr-brief https://github.com/owner/repo/pull/2020
 /delegate flag-admin-bulk-add-users の分岐を削除して、テスト・lint・型チェックを通してコミットして
 /delegate --worktree README のリンク切れを直して PR を作って
+/delegate -w docker sandbox のイメージに pnpm を入れて
 ```
 
 `-h` / `--help` だけが渡された場合は、この節だけを表示して終了する。
@@ -45,7 +46,7 @@ claudecode:
 
 ### 依頼文
 
-1. 依頼文の先頭の `--worktree` は、子を親とは別の worktree で動かす指定として取り出す。依頼文の途中にある `--worktree` は依頼文の一部として扱う。
+1. 依頼文の先頭の `-w` / `--worktree` は、子を親とは別の worktree で動かす指定として取り出す。依頼文の途中にある `-w` / `--worktree` は依頼文の一部として扱う。
 2. 残りを依頼文とし、言い換えたり分割したりせず、そのまま 1 つの子に渡す。
 3. 依頼文に PR が複数含まれていても、PR ごとには分けない。PR ごとに分けたい場合は skill 指定を使う。
 
@@ -53,7 +54,7 @@ claudecode:
 
 次の場合は委譲を始めず、理由とこの節の使い方を示して終了する。
 
-- 引数が空、または `@<名前>` / `--worktree` だけで依頼文がない
+- 引数が空、または `@<名前>` / `-w` / `--worktree` だけで依頼文がない
 - skill 名が `delegate` 自身
 - `delegate_task` が使えない（T3 Code の外で動いている）。Agent・Workflow・CLI では代替しない
 
@@ -78,7 +79,7 @@ PR の URL が渡された場合はそのまま使う。番号だけの場合は
 
 ### 依頼文の子
 
-- `isolation`: `--worktree` があれば `worktree`、なければ `shared`（親と同じ checkout・ブランチで作業し、コミットもそのブランチに積む）
+- `isolation`: 依頼文の先頭から取り出した `-w` / `--worktree` があれば `worktree`、なければ `shared`（親と同じ checkout・ブランチで作業し、コミットもそのブランチに積む）
 - `title`: 依頼文を 30 文字程度に縮めた名前
 - `task`: 次のテンプレートを埋めた文。依頼文は `<<<` と `>>>` の間にそのまま入れる。
 
