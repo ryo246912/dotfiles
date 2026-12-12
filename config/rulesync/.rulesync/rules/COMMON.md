@@ -13,6 +13,15 @@ globs:
 
 - 必ず日本語で回答してください。
 
+## 実行環境（sbx / host）の確認
+
+- 作業開始時に、自分が Docker Sandboxes（sbx）内か、それ以外（host・devcontainer）かを認識してからコマンドを選ぶ。sbx 固有の `/etc/sandbox-persistent.sh` が存在すれば sbx 内と判断する。`SBX_HOST_*` 環境変数は sbx-agent が host 連携を有効にした場合だけ渡される補助的な手がかりで、無くても sbx でないとは判断しない。一般的なパス・OS・`sbx` コマンドの有無だけでは判断しない。判別できない場合は host と決めつけず、環境依存の操作を保留して不明点を報告する
+- sbx 内で教訓を同期するときは、sandbox 内で `mise run lessons:sync`（互換ラッパー `agent-lessons-sync` も利用可）を使う。タスク本体は host の dotfiles と共有するが、実行は sandbox 内で行う。共有 clone はホストでのコード実行を許容できる信頼済み agent に限って使う。sandbox が変更した `.git/hooks` や `.git/config` は、後続の host Git 操作でコードを実行しうる。実行前に共有 clone・`.git` の書き込み可否を確認し、書き込み不可なら同期せず、その旨を報告する
+- sbx 内で `command -v agent-lessons-sync` で見つからなくても未対応と決めつけず、`SBX_HOST_AGENT_LESSONS_SYNC`、マウント済み dotfiles の `local/bin/agent-lessons-sync` の順で利用可能な実体を探し、そのパスで sandbox 内から実行する。実体や依存ツールが不足する場合は、古い sandbox の再作成など導入状態を調べ、同期できなかった理由と必要な反映手順を報告する
+- sbx 内では、host にあるコマンド・パッケージ・依存関係・設定が揃っていると仮定しない。実行前に `command -v <command>` やプロジェクトの依存関係を確認し、不足による失敗をコードの不具合と混同しない
+- sbx 内で不足が見つかっても、host 向けのセットアップ・設定の適用やパッケージの一括導入を自動で実行しない。利用可能なツールで進め、検証できなかった項目と理由、host 側で必要な確認を報告する
+- sbx 以外（host・devcontainer）では、通常の skill・プロジェクトの手順に従う
+
 ## 最近の動きや現場の声を調べる
 
 - 最新の発表、障害報告、実際の利用例や利用者の反応など、鮮度や現場の声が重要な調査では、通常のウェブ検索に加えて X の投稿も調べる。Claude Code / Codex CLI では `search-x` skill に従う。skill が配布されない Copilot / Copilot CLI では、`site:x.com` でも検索し、本文を確認できない公開投稿は URL の `/status/` に続く数字を使い `curl -fsS --max-time 15 'https://api.fxtwitter.com/status/<id>' | jq -er '.tweet.text'` で取得する。
