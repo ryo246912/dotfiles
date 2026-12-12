@@ -416,6 +416,51 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 未確認の tap を安易に `[bootstrap.packages]` に入れると、bootstrap 全体を壊すリスクが
 ある。追加する場合は先に `mise bootstrap packages apply --dry-run` で個別に検証してから。
 
+## AtAt のインストール
+
+AtAt（<https://atatapp.com/>）は、配布元の
+[インストールガイド](https://atatapp.com/download)から導入できる。
+Apple silicon の Mac と macOS 15 以降が必要。ダウンロード後は次の順に操作する。
+
+```bash
+open https://atatapp.com/download
+```
+
+1. ダウンロードした DMG を開く。
+2. 表示されたウィンドウで AtAt を Applications フォルダ（`/Applications`）へドラッグする。
+3. Applications から AtAt を起動し、初回セットアップの案内に従う。
+
+2026-12-08 に確認した配布元のガイドは、Homebrew の `xinyao27/tap/atat` も案内している。
+[cask 定義](https://github.com/xinyao27/homebrew-tap/blob/main/Casks/atat.rb)には、
+固定バージョンの DMG URL と SHA-256 がある。「固定 URL やチェックサム、公式に案内された tap がない」
+ことを理由に導入不可とは判断しない。
+
+ただし、この追記の検証環境は Linux のため、対象 Mac での mise bootstrap による導入は未検証。
+`auto_updates` の宣言だけで未対応とは判断せず、対象 Mac の `~/dotfiles` で次を実行して確認する。
+
+```bash
+cd ~/dotfiles
+MISE_ENV=mac mise bootstrap packages apply brew-cask:xinyao27/tap/atat
+```
+
+導入できることを確認した場合は、ソースの `config-mac/mise/config.mac.toml` の
+`[bootstrap.packages]` に以下を追加して管理する。確認できるまでは設定へ追加しない。
+
+```toml
+"brew-cask:xinyao27/tap/atat" = "latest"
+```
+
+設定追加後も `~/dotfiles` から対象を絞って配置・適用する。
+
+```bash
+MISE_ENV=mac mise bootstrap dotfiles diff ~/.config/mise/config.mac.toml
+MISE_ENV=mac mise bootstrap dotfiles apply ~/.config/mise/config.mac.toml
+MISE_ENV=mac mise bootstrap packages apply brew-cask:xinyao27/tap/atat
+```
+
+mise での導入に失敗した場合はエラーと原因を確認する。確認前に直接 `brew install` を呼ぶ
+例外 task や、HTML から DMG URL をスクレイピングする独自 task は追加しない。
+
 # chezmoi ↔ mise dotfiles 比較検討
 
 [jdx (mise 作者) のブログ記事「Dotfiles that save themselves」(2026-09-07 公開)](https://jdx.dev/posts/2026-09-07-dotfiles-that-save-themselves/)
