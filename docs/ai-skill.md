@@ -600,8 +600,12 @@ Codex 用 `agents/openai.yaml` は upstream のまま配布し、タグがない
 `mise --cd "$HOME" run apm:install` で導入します。
 Claude Code は `/viewport-audit`、Codex は `$viewport-audit` で明示して呼び出します。
 Claude Code の `skillOverrides` は一覧での表示を `name-only` にしますが、upstream のモデル呼び出し制限は解除しません。
-`pr-uiux-review` からは呼び出し制限を迂回せず、ユーザーに `/viewport-audit` または `$viewport-audit` の明示実行を案内します。実行されなければ未実施として記録します。
-親レビューの比較範囲に限ってユーザーが明示実行する場合はソース・回帰テストを変更せず、通常の保存先をリポジトリ外の専用一時ディレクトリ（画像保存前に `mktemp -d` 等で作成し、権限を 0700 にする）へ変更して、マスク済みの証拠と `report.md` を返します。
+`pr-uiux-review` の段階 4 は本レビュー自身が複数幅の表示を確認し、`viewport-audit` へ委譲しません。
+その確認ではソース・回帰テストを変更せず、証拠は参照手順に従いリポジトリ外の専用一時ディレクトリへ保存します。
+別途 `viewport-audit` を希望する場合は、使い捨て worktree または一時 clone と、その checkout のアプリを使う検証用 URL を用意し、
+ユーザーがそこで `/viewport-audit` または `$viewport-audit` を明示実行します。呼び出し制限をファイル参照で迂回しません。
+上流 skill は作業ツリーを修正して回帰テストを追加し、証拠は下記の通常保存先へ書き込みます。
+親レビューから変更禁止や一時ディレクトリへの保存を保証しません。結果をレビューに使う場合は比較対象の SHA・未コミット変更と画面・幅を照合し、修正前の観察と修正後の検証を区別します。
 `ux-design-review`・`product-design`・`tradeoff-analysis` は本リポジトリでは配布しない任意の補助です。
 未導入の場合も `pr-uiux-review` 本体のタスク分析・代替案比較・難易度評価を行います。
 
