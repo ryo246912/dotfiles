@@ -16,8 +16,40 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
+# image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
+setup_shared_runtime() {
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
+    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    if [ ! -L "$target" ] && [ -e "$target" ]; then
+        if ! mv -T "$target" "$target.image"; then
+            log_warn "image の設定を退避できないためホスト共有をスキップしました"
+            return 1
+        fi
+    fi
+    mkdir -p "$(dirname "$target")" || return 1
+    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+
+    # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
+    # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
+    mkdir -p "$tasks" || return 1
+    for file in "$tasks"/*.toml; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
+            rm "$file" || return 1
+        fi
+    done
+    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+        [ -f "$file" ] || continue
+        ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
+    done
+    log_ok "実行時の設定・scripts・mise tasks はホストの dotfiles を参照します"
+}
+
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
@@ -381,6 +413,7 @@ if [ "${1:-}" = --agent-lessons-index ]; then
     exit $?
 fi
 
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons

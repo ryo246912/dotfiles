@@ -272,7 +272,7 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 | `$html-plan`       | plan、roadmap、rollout、実装手順                            |
 | `$html-diagram`    | architecture、sequence、process、state、hierarchyのdiagram  |
 
-`$html`は汎用の入り口です。作るものがwireframeやprototypeと明確な場合は、
+`$html`は汎用のskillです。作るものがwireframeやprototypeと明確な場合は、
 対応するspecialist skillを直接指定します。`$design-artifact`は他のskillと組み合わせて
 visual directionを調整する場合に使えます。
 
