@@ -280,6 +280,9 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 
 `link` は T3 Connect を使わず、Tailscale だけで別マシンの T3 とリンクする。
 リンク先のマシンで **tailscale** を選び、表示された Address と Token をリンク元のマシンの **link** に入力する。
+期限内の既存リンクがある場合、新しい Token やアクセス範囲を入力しても既存リンクは変更されない。
+アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから **link** をやり直す。
+**links** で状態とアクセス範囲を確認する。
 Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
 両方のマシンで Settings → Labs → Linked environments をオンにしておく。
 許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。

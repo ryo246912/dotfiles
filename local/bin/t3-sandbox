@@ -371,6 +371,8 @@ def link_environment(profile):
         raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください（ポートは 1〜65535）") from None
     if port is None:
         port = 443 if parsed.scheme == "https" else 80
+    print("期限内の既存リンクでは Token とアクセス範囲は変更されません。")
+    print("アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから実行してください。")
     token = getpass.getpass("Token（入力は表示されません）: ").strip()
     if not token:
         raise ValueError("Token が空です")
@@ -386,7 +388,8 @@ def link_environment(profile):
     if subprocess.run(sandbox_command(profile, ["environment", "link", "--from", "-", "--access", access], stdin=True),
                       input=f"{address} {token}\n", text=True).returncode:
         raise ValueError("リンクに失敗しました。上の出力を確認し、リンク先で tailscale を選んで新しい Token を発行してください")
-    print("リンクしました。スレッドのメニューの Continue on another machine から移せます。links で状態を確認できます。")
+    print("リンク処理が完了しました。期限内の既存リンクは変更されません。links で状態とアクセス範囲を確認してください。")
+    print("スレッドのメニューの Continue on another machine から移せます。")
 
 
 def host_service_command(profile, repository):
