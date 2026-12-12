@@ -739,15 +739,43 @@ mise run t3:cli -- --sbx work3 tailscale
 sandbox を停止・再起動した後に接続できなくなった場合は、`ports` で公開ポートを確認し、`tailscale` をもう一度実行する。
 この経路だけを止める場合は、対応するポートを指定して `tailscale serve --https=<公開ポート> off` を実行する。
 
+#### 別の PC（machine B）のアプリで同じセッションを開く
+
+T3 サーバーと sandbox が動く Mac を machine A、セッションを開く PC を machine B とする。
+B のアプリは A のサーバーに接続するクライアントになり、スレッド・worktree・エージェントは A で動き続ける。
+A の環境で見えるのは、A の T3 が起動したスレッドだけ。
+B のアプリで **Local environment** を有効にしている場合は、B 自身の環境とスレッドも見える。
+
+前提:
+
+- 上の「前提」を A で満たし、B も同じ tailnet に Tailscale でログインして接続しておく。
+- B に [公式 T3 Code アプリ](https://t3.codes/download) を導入する。B では sbx や T3 サーバーを用意しなくてよい。
+- A はスリープさせない。A の sandbox と T3 サーバーも起動したままにする。
+
+手順:
+
+1. A で `mise run t3:cli -- --sbx work3 tailscale` を実行する（他のアカウントは `--sbx` を置き換え、専用環境は対象リポジトリ内で `--repo` を付ける）。
+   スマホ向けの案内が表示されるが、出力された Address と Token は B のアプリでも使える。
+2. 10 分以内に、B の T3 Code アプリで Settings → Environments → **Add environment** を開き、
+   表示された `https://<MagicDNS名>:<公開ポート>` と Token を入力する。
+   B 自身の環境を使わない場合は、B で **Local environment** をオフにしてよい。
+3. 追加した環境を選び、プロジェクトとスレッドを開く。A と同じ履歴を閲覧・操作できる。
+4. 共有環境と専用環境、複数のアカウントを B から開く場合は、環境ごとに 1〜3 を行う。
+
+注意:
+
+- `pair` が表示する `http://127.0.0.1:<公開ポート>` は A 自身を指すので、B では使えない。B では `tailscale` の出力を使う。
+- `tailscale` が発行する Token のラベルは、B 向けでも `phone` になる。
+- ペアリングは、接続先の環境ごとに B で一度行う。以降は B のアプリで環境を選ぶだけで、30 日使わずにセッションが切れたら 1 からやり直す。
+- A で動いているスレッドを B から操作する方法で、スレッドは B に移らない。B へ移す場合は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照する。
+
 ## 別ホストのセッションを引き継ぐ
 
-T3 Code に、別ホストで動いているスレッドを手元のホストへ移し替える機能はない。
-スレッドは元のホストで動かしたまま、別の端末から接続して続きを操作する。
+別ホストのスレッドを続ける方法は 2 つある。元のホストで動かしたまま別の端末から接続して操作するか、
+v0.1.14 以降の Continue on another machine でスレッドを別のマシンへ移す。
 以下は T3 Code 公式リポジトリ（`pingdotgg/t3code`）の `docs/user/`
-に基づく。接続方法は `remote-access.md`、会話の取り込みは `welcome-page.md`、
-データの退避は `thread-migration.md` を参照している。
-「スレッドを別のサーバーへ移す方法はない」の Linked environments と portable handoff は、
-公式ドキュメントの `portable-handoffs.md` などを参照した情報で、このリポジトリの作業では原文を再確認していない。
+に基づく。接続方法・Linked environments・スレッドの移動は `remote-access.md`、会話の取り込みは `welcome-page.md`、
+portable handoff は `portable-handoffs.md`、データの退避は `thread-migration.md` を参照している。
 バージョンにより項目名が異なる可能性がある。
 
 ### 1. 元のホストへ接続して続ける（基本）
@@ -791,12 +819,58 @@ T3 Code の外で `claude` / `codex` を直接使っていた会話は、取り�
 取り込んだスレッドが、元のプロバイダーのセッションを再開するのか、
 会話ログから新しく始めるのかは、ドキュメントに記載が無く未確認。
 
-### 3. スレッドを別のサーバーへ移す方法はない
+### 3. スレッドを別のマシンへ移す（v0.1.14 以降）
 
-ドキュメントにも、スレッド全体を書き出すコマンドは無いと書かれている。代替手段は次のとおり。
+v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシンへ移す **Continue on another machine** が入った。
+移した後は移動先の新しい worktree で続き、元のホストのスレッドは読み取り専用になる。
+この dotfiles の `npm:t3` は現在 0.1.13 固定なので、利用には更新が必要。
+この sandbox 構成で実際に移動を試してはいない。
+以下の基本手順と制約は、公式の [v0.1.14 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.14/docs/user/remote-access.md#continue-a-thread-on-another-machine) に基づく。
 
-- **Linked environments（beta）**: 両方のマシンの Settings → Labs で有効にしてリンクすると、
-  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする
+前提として、移動元と移動先を Linked environments（beta）でリンクする。
+
+1. 両方のマシンで Settings → Labs → **Linked environments** をオンにする
+   （`userdata/settings.json` の `"linkedEnvironmentsEnabled": true` でもよい）。
+2. 移動元で Settings → Environments → Linked environments → **Link** を選ぶ。
+   CLI では `t3 environment link <address> --pairing-code <code> --access <mode>`。
+3. リンクは一方向なので、逆向きにも移すなら **Also link … back** にチェックする。リンクは連鎖せず、30 日使わないと期限切れになる。
+4. アクセスは必要な権限に合わせて選ぶ。Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
+
+移し方:
+
+- スレッドのメニューかコマンドパレット（モバイルは長押しメニュー）で **Continue on another machine** を選び、移動先を選ぶ。
+  スレッドは idle である必要がある。
+- エージェントに「このスレッドを VPS に移して」と頼んでもよい。エージェントは確認カードを出すだけで、
+  ユーザーが移動先を選んで **Move** を押すと、エージェントの返答が終わってから移る。それまでにメッセージを送ると取り消される。
+- 移動先にリンクが無くても、アプリが移動先に接続済みならカードの **Link and move** でリンクと移動を同時に行える。
+- 移動先にプロジェクトが無ければ **Add project and move** で clone してから移る。
+
+移るもの・移らないもの:
+
+- 会話（長い場合は直近のメッセージ）、未 push のコミット、未コミットの編集、新規ファイルが移る。50 MB を超える場合は先に push を求められる。
+- `.env` など ignore されたファイルは移らない。
+- Git LFS のファイルを含むリポジトリは移せない。v0.1.14 では、サブモジュールのあるリポジトリも移せない。
+- 移動先のブランチに移動元に無いコミットがあると拒否され、どちらのマシンも変わらない。
+- Full access 未満のリンクで移したスレッドは、移動先にも接続したアプリから移すか、移動先で **Make it a normal thread** を選ぶと制限が外れる。
+- Claude Code / Codex のセッション自体が移るのかはドキュメントに記載が無い。
+  会話は取り込んだ履歴として渡るため、移動先では新しいセッションで再開すると考えられるが未確認。
+  重要な前提は移動後のメッセージで書き直して渡す。
+
+v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) で確認）:
+
+- サブモジュールのあるリポジトリも移動でき、移動先の worktree 設定に従ってリモートから checkout される。
+  サブモジュール内の変更は先に commit・push する。移動先の設定が **Skip** で、サブモジュール内の未コミット変更や
+  親リポジトリの未コミットの gitlink 変更があると移動を拒否される。親の gitlink 変更を commit するか、移動先の設定を変更する。
+  移動後にサブモジュールで Git 操作を行う場合は、先に移動先で `git submodule init -- <path>` を実行する。
+- Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
+
+この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
+リンクの `<address>` に `tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使えるかは未検証。
+
+その他の方法:
+
+- **Linked environments でリンク先を読む**: リンク先のスレッドや委譲したタスクのリンクを開くと、右パネルで読み取り専用で追える。
+  操作するときは Connect to interact で直接ペアリングする
 - **新しいスレッドで引き継ぐ**: 移したい先で新しいスレッドを作り、要点のまとめを貼る。
   プロバイダー切替時にも使われる portable handoff は履歴の一部しか渡さず、
   上限は既定 16k トークン（`T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` で変更可）。
