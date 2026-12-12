@@ -245,8 +245,9 @@ age の秘密鍵は PC ごとに別々に生成するのが基本です（同じ
 
 ## secret ファイル運用
 
-- `.env`, `.envrc`, `*.secret`, `fnox.local.toml` には secret を保存しない（`claude/settings.json`
-  の deny でこれらの Read/Write は AI ツールからもブロックしている）。
+- `.env`, `.envrc`, `*.secret` や local override には平文の secret を保存しない。
+  `fnox.local.toml` / `.fnox.local.toml` の暗号化 cache は、下記の同期 task で生成して gitignore する。
+  `claude/settings.json` の deny による secret ファイルの Read/Write 制限も維持する。
 - `fnox.toml` は `provider = "age"` の暗号文か、リモート provider への参照キーのみを持つ
   （plain text default は使わない）。
 - このリポジトリ自身（dotfiles）が使う secret は `config/fnox/config.toml`
@@ -263,3 +264,48 @@ age の秘密鍵は PC ごとに別々に生成するのが基本です（同じ
   [secrets]
   DATABASE_URL = { provider = "bws", value = "DATABASE_URL" }
   ```
+
+## Bitwarden の値を age でローカルキャッシュする
+
+これは `.env.local` を生成する仕組みではありません。commit する `fnox.toml` には Bitwarden の
+参照先だけを書き、`fnox sync` が取得した値を age で暗号化して、個人用の
+`fnox.local.toml`（`.fnox.toml` を使う場合は `.fnox.local.toml`）に保存します。つまり、値は
+local override の `sync` フィールドに暗号文として書き出され、以後は Bitwarden へ接続せずに
+ローカルで復号できます。local override は暗号化済みですが、端末ごとの cache であり
+source of truth ではないため **gitignore したまま運用**します。GitHub に同期したい暗号文は、team/CI
+全員を recipient に含めた別の age provider で `fnox.toml` に保存してください。
+
+この dotfiles では既存の Bitwarden Secrets Manager (`bws`) provider と個人用の `sync-age` provider を
+使う global mise task を用意しています。初回実行時は両方の local override 名を project の
+`.gitignore` に自動追加します。Git worktree 外では cache を生成せず停止するため、
+先に `git init` を実行してください。既に git 管理されている場合も、安全のため同期前に停止します。
+
+```toml
+# project の fnox.toml（commit する）
+[providers.bws]
+type = "bitwarden-sm"
+project_id = "xxx" # repository/environment ごとに Secrets Manager project を分けられる
+
+[secrets]
+DATABASE_URL = { provider = "bws", value = "DATABASE_URL" }
+```
+
+```sh
+# BWS_ACCESS_TOKEN は global fnox config の age 暗号文から shell 起動時に設定される
+mise run fnox:sync
+
+# Bitwarden 側で値をローテーションした後は cache を強制更新
+mise run fnox:sync -- --force
+
+# cache された値を環境変数として対象 process だけに渡す
+fnox exec -- your-command
+```
+
+新しい secret は、まず Bitwarden Secrets Manager の対象 project に保存し、その secret 名または ID の
+参照を `fnox.toml` の `[secrets]` に追加してから task を実行します。Password Manager の vault を使う
+`bitwarden` (`bw`) provider ではなく、セッション切れのない machine account 向けの
+`bitwarden-sm` (`bws`) provider をこの task の対象にしています。
+
+`config/fnox/config.toml` の `[providers.age]` を鍵設定の正とし、端末の追加・削除時は
+`[providers.sync-age]` の `key_file` と `recipients` もそろえてください。既存 cache は
+各 project で `mise run fnox:sync -- --force` を実行して更新します。
