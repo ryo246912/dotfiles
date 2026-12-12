@@ -172,6 +172,15 @@
     },
     {
       "customType": "regex",
+      "description": "Claude 限定の Plannotator hook は object 形式のため ref を追跡する（更新PRで apm:lock-local を実行）",
+      "managerFilePatterns": ["apm/apm.yml"],
+      "matchStrings": [
+        "git:\\s*(?<depName>backnotprop/plannotator)\\s*\\n\\s*path:\\s*apps/hook\\s*\\n\\s*ref:\\s*(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
       "description": "object 形式（git:/path:/ref:）の apm 依存は組み込みの apm manager が読めないため、desloppify の ref だけを扱う",
       "managerFilePatterns": ["apm/apm.yml"],
       "matchStrings": [

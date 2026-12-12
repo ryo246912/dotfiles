@@ -97,6 +97,7 @@
     "html-plan": "name-only",
     "html-prototype": "name-only",
     "html-wireframe": "name-only",
+    "i-have-adhd": "user-invocable-only",
     "impeccable": "name-only",
     "ipa-security-check": "user-invocable-only",
     "ipa-security-guide": "user-invocable-only",
@@ -150,7 +151,7 @@
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",
     "web-design-guidelines": "name-only",
-    "yomiyasu": "on"
+    "yomiyasu": "user-invocable-only"
   },
   "hooks": {
     "SessionStart": [
@@ -164,17 +165,18 @@
         ]
       }
     ],
-    "PreToolUse": [
+    "SessionEnd": [
       {
-        "matcher": "EnterPlanMode",
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v plannotator >/dev/null 2>&1; then plannotator improve-context; fi",
+            "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
             "timeout": 5
           }
         ]
-      },
+      }
+    ],
+    "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
@@ -191,12 +193,32 @@
         ]
       },
       {
+        "matcher": "EnterPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "plannotator improve-context",
+            "timeout": 5
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*__wrap_up",
         "hooks": [
           {
             "type": "command",
             "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|mcp__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+            "timeout": 10
           }
         ]
       }
@@ -213,18 +235,11 @@
             "type": "command",
             "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
+          },
           {
             "type": "command",
-            "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
-            "timeout": 345600
+            "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+            "timeout": 30
           }
         ]
       }
@@ -248,6 +263,46 @@
           {
             "type": "command",
             "command": "jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --"
+          },
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.local/bin/yomiyasu-md-hook\"; [ -x \"$f\" ] || exit 0; exec \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "^(yomiyasu|yomiyasu:yomiyasu)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "plannotator",
+            "timeout": 345600
           }
         ]
       }

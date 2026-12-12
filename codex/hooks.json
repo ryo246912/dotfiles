@@ -11,6 +11,17 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -19,6 +30,11 @@
             "type": "command",
             "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
             "timeout": 345600
+          },
+          {
+            "type": "command",
+            "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+            "timeout": 30
           }
         ]
       }
@@ -31,6 +47,39 @@
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$|^mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+            "timeout": 5
           }
         ]
       }

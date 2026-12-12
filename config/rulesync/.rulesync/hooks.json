@@ -3,22 +3,22 @@
   "hooks": {},
   "claudecode": {
     "hooks": {
-      "sessionStart": [
+      "sessionEnd": [
         {
-          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
-          "timeout": 40
+          "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+          "timeout": 5
         }
       ],
       "preToolUse": [
         {
-          "matcher": "EnterPlanMode",
-          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator improve-context; fi",
-          "timeout": 5
-        },
-        {
           "matcher": "Bash",
           "command": "if command -v rtk >/dev/null 2>&1; then rtk hook claude; fi",
           "timeout": 5
+        },
+        {
+          "matcher": "^(Bash|mcp__.*)$",
+          "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+          "timeout": 10
         },
         {
           "matcher": "Bash",
@@ -39,13 +39,10 @@
         {
           "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 15
-        }
-      ],
-      "permissionRequest": [
+        },
         {
-          "matcher": "ExitPlanMode",
-          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
-          "timeout": 345600
+          "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+          "timeout": 30
         }
       ],
       "postToolUse": [
@@ -64,6 +61,30 @@
         {
           "matcher": "Write|Edit|MultiEdit",
           "command": "jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "f=\"$HOME/.local/bin/yomiyasu-md-hook\"; [ -x \"$f\" ] || exit 0; exec \"$f\"",
+          "timeout": 30
+        }
+      ],
+      "userPromptExpansion": [
+        {
+          "matcher": "^(yomiyasu|yomiyasu:yomiyasu)$",
+          "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+          "timeout": 5
+        }
+      ],
+      "beforeSubmitPrompt": [
+        {
+          "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host claude-code",
+          "timeout": 5
+        }
+      ],
+      "sessionStart": [
+        {
+          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+          "timeout": 40
         }
       ]
     }
@@ -76,11 +97,21 @@
           "timeout": 40
         }
       ],
+      "beforeSubmitPrompt": [
+        {
+          "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+          "timeout": 5
+        }
+      ],
       "stop": [
         {
           "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
           "timeout": 345600,
           "statusMessage": "Opening plan in Plannotator"
+        },
+        {
+          "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+          "timeout": 30
         }
       ],
       "preToolUse": [
@@ -88,6 +119,24 @@
           "matcher": "Bash|exec_command|shell_command|shell",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
+        },
+        {
+          "matcher": "^Bash$|^mcp__.*",
+          "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+          "timeout": 10
+        }
+      ],
+      "postToolUse": [
+        {
+          "matcher": "^Bash$",
+          "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+          "timeout": 10
+        }
+      ],
+      "sessionEnd": [
+        {
+          "command": "s=\"$HOME/.agents/skills/yomiyasu/scripts/yomiyasu_hook.py\"; [ -f \"$s\" ] && command -v python3 >/dev/null 2>&1 || exit 0; exec python3 -B \"$s\" --host codex",
+          "timeout": 5
         }
       ]
     }

@@ -161,11 +161,18 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                                                |
-| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | plannotator、rtk、japanese-guard、yomiyasu、CodeRabbit レビュー、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー等                                                        |
-| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                 |
+| ブロック           | 生成先                                | 内容                                                                                                                        |
+| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | rtk、japanese-guard、CodeRabbit レビュー、yomiyasu、編集後の formatter / type check 等（plannotator は APM の plugin hook） |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー、yomiyasu                                                                        |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                         |
+
+yomiyasu の hook（`yomiyasu_hook.py`）は upstream が plugin として配布しない任意の hook なので、rulesync で設定する。
+APM が配布した `skills/yomiyasu/scripts/yomiyasu_hook.py` を `python3 -B` で呼び、スクリプトか `python3` が無い環境では
+何もせず終了する。登録した原稿にだけ作用し、登録は `yomiyasu_check.py start` のほか、既存のファイルを指定した
+`/yomiyasu` や `$yomiyasu` の呼び出しでも自動で行われる（詳細は [AIスキル](ai-skill.md#yomiyasu)）。Claude Code の Plannotator plan review hook（`EnterPlanMode` / `ExitPlanMode`）は
+APM の plugin hook として Claude のみに配布するため、rulesync の hooks には書かない。
+Codex の plan review hook（`Stop`）は引き続き rulesync で設定する。
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は

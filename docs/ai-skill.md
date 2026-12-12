@@ -156,6 +156,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
 - `find-skills`
+- [`yomiyasu`](#yomiyasu)
 - `last30days`
 - `modern-web-guidance`
 - [`impeccable`](#impeccableimpeccable)
@@ -254,8 +255,11 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
   Plannotator用のslash command fileを別途管理しません。
-- Claude Codeのplan review hookはRulesyncのglobal hook、Codexのplan review hookは`~/.codex/hooks.json`で
-  設定します。どちらもplan終了時にCLIを呼び、Plannotatorが未インストールのhostでは何もせず終了します。
+- Claude Codeのplan review hookはAPMの`backnotprop/plannotator/apps/hook`plugin（upstream配布、依存の `targets: [claude]` で配布先を限定）が
+  `~/.claude/settings.json`へ追加します。`EnterPlanMode`ではplan開始時に`plannotator improve-context`を、
+  `ExitPlanMode`ではplan終了時に`plannotator`を呼びます。plugin hookは`plannotator`を直接呼ぶため、
+  CLIが未インストールのhostではplan modeの開始・終了のたびにhookのエラーが出ますが、plan自体は止まりません。
+  Codexのplan review hook（`Stop`）はRulesyncのglobal hookで、CLIが無いhostでは何もせず終了します。
 - code、HTML、agent responseのreviewはhookでは自動起動せず、次のskillを明示的に呼び出します。
 
 ### HTML artifactを作成してreviewする
@@ -782,6 +786,101 @@ npx skills find testing --owner vercel-labs
 候補が見つかると、用途、install数、配布元、install command、詳細ページが提示されます。提示されたskillをこの
 dotfilesで継続管理する場合は、提案された`npx skills add`を直接実行するのではなく、upstreamを確認して
 `apm/apm.yml`へcommit SHAまたはrelease tagでpinし、APMでインストールしてください。
+
+## `yomiyasu`
+
+[yomiyasu](https://github.com/nanaism/yomiyasu) は、AI が生成した日本語を、意味と条件を保ったまま読みやすく整える skill です。
+APM で `nanaism/yomiyasu/skills/yomiyasu` を user scope へ配布します（`apm/apm.yml`、配布先は
+`~/.claude/skills/yomiyasu/`・`~/.agents/skills/yomiyasu/`）。Claude Code では `skillOverrides` を
+`user-invocable-only` にしているため、`/yomiyasu` で明示的に呼び出します。
+
+### skill として使う
+
+文章を貼るか、ファイルを指定して呼びます。
+
+```text
+/yomiyasu docs/draft.md を読みやすくして        # Claude Code
+$yomiyasu docs/draft.md を読みやすくして         # Codex
+```
+
+- 文書の種類（`pr`・`article`・`incident`・`proposal`・`minutes`・`manual`・`slides`・`essay`・`formal`・
+  `promo`・`mail`・`paper`・`script`）と読者（`expert`・`informed`・`general`）は依頼文で伝えられる。
+  伝えなければ行き先と本文から推定する。
+- 原文のファイルは書き換えず、最終稿を同じフォルダの別名で保存する。
+- 返答の末尾に「変えたところ」「残したAIっぽいところ」「書き手に確かめたい点」「確認の記録」が付く。
+
+### 付属スクリプト
+
+skill と一緒に `scripts/` が配られる。Python の標準ライブラリだけで動く。PATH には入らないので、
+`python3 -B` に配置先のパスを付けて呼ぶ（Claude Code は `~/.claude/skills/yomiyasu/scripts`、
+Codex は `~/.agents/skills/yomiyasu/scripts`）。
+
+| スクリプト          | 用途                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| `yomiyasu_lint.py`  | 表現・書式の見直し候補を出す（意味や読みやすさは判定しない） |
+| `yomiyasu_diff.py`  | 推敲の前後を比べる                                           |
+| `yomiyasu_check.py` | lint と diff をまとめて実行し、検査記録を残す                |
+| `yomiyasu_hook.py`  | 登録した原稿の最終稿が検査記録と合うかを確かめる hook        |
+
+```bash
+S=~/.claude/skills/yomiyasu/scripts
+python3 -B $S/yomiyasu_lint.py --doc-type article docs/draft.md   # 種類を指定すると、その種類で普通な書き方は候補から外れる
+python3 -B $S/yomiyasu_lint.py --fail-on warn docs/draft.md       # warn 以上があれば終了コード 1
+```
+
+語の一覧（`allow.txt`・`flag.txt`）は git の最上位の `.yomiyasu-words/` に置くと自動で読まれる。
+
+### hook
+
+hook は rulesync（`config/rulesync/.rulesync/hooks.json`）で設定する。upstream は hook を plugin として
+配らないため、APM ではなく rulesync で足している。skill のスクリプトか `python3` が無い環境では何もせず終了する。
+
+#### 登録した原稿の検査（`yomiyasu_hook.py`）
+
+登録した原稿だけが対象で、登録していない原稿には何もしない。登録は次のどちらかで行われる。
+
+- `python3 -B ~/.claude/skills/yomiyasu/scripts/yomiyasu_check.py start --source docs/draft.md` を実行する。
+- `/yomiyasu docs/draft.md` や `$yomiyasu docs/draft.md` のように、既存のファイルを指定して skill を呼ぶ。
+  hook が依頼文からファイルを見つけて自動で登録する（`start` を実行していなくても登録される）。
+
+返答の終わりに最終稿が検査記録と合うかを確かめ、合わなければ作業を続けさせる（2 回まで）。
+Claude Code は `UserPromptExpansion`・`UserPromptSubmit`・`PreToolUse`・`Stop`・`SessionEnd`、
+Codex は `UserPromptSubmit`・`PreToolUse`・`PostToolUse`・`Stop`・`SessionEnd` で呼ぶ。
+
+投稿（`gh pr create` など）の本文は、`python3 -B ~/.claude/skills/yomiyasu/scripts/yomiyasu_check.py export --final 最終稿` で書き出した写しを使う。
+照合が合わない投稿は止められる。
+
+#### Markdown の編集後 lint（`yomiyasu-md-hook`）
+
+Claude Code が `.md` を `Write`・`Edit`・`MultiEdit` で編集するたびに、`local/bin/yomiyasu-md-hook`
+（適用後は `~/.local/bin/yomiyasu-md-hook`）が `yomiyasu_lint.py --fail-on warn` を実行する。lint は LLM を
+使わない決定的な Python スクリプトなので、実行そのものにトークンは使わない。
+
+- 日本語を含む `.md` だけが対象。英語だけのファイル、`node_modules/`・`.yomiyasu/`・`.git/` 配下は何もしない。
+- 動きは環境変数 `YOMIYASU_MD_HOOK` で切り替える。
+
+| 値             | 動き                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `warn`（既定） | 候補があれば利用者の画面に警告（`systemMessage`）を出すだけ。Claude には渡さないのでトークンを使わず、直すかは利用者が決める |
+| `feedback`     | 候補の先頭 40 行を標準エラーへ出して終了コード 2 で終わり、Claude に推敲を促す（出力ぶんのトークンを使う）                   |
+| `0`            | 何もしない                                                                                                                   |
+
+- ファイルは書き換えない。候補なので、直すかどうかは文脈で判断する。
+- lint 自体が失敗した（終了コードが 0 でも 1 でもない）場合は、候補なしとは扱わず、同じ経路で
+  検査できなかったことを知らせる（`warn` は画面に警告、`feedback` は終了コード 2）。
+- skill や python3 が無い環境では何もせず終了する。
+
+Codex の編集（`apply_patch`）は入力の形が違うため、この hook は Claude Code のみ。
+
+#### APM の hook との関係
+
+rulesync は `preserveUnownedHooks: true` のため、rulesync が書いていない hook（APM の plugin が配る
+plannotator の plan review hook）を残したまま、自分の hook を追加する。置き換えにはならない。
+同じ event と matcher の hook は 1 つのグループにまとまる。詳細は [rulesync.md](rulesync.md)。
+
+`ayghri/i-have-adhd/skills/i-have-adhd` の skill ディレクトリだけを指定し、upstream の常時有効化
+hook（`hooks/always-on.mjs`）は取り込まない。repo root を依存にすると、APM が skill_bundle として解決しても
+plugin の SessionStart hook を追加するためである。`skillOverrides` は `user-invocable-only` とし、明示的に呼び出す。
 
 ## Impeccable（`impeccable`）
 
