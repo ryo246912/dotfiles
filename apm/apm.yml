@@ -47,8 +47,8 @@ dependencies:
       targets:
         - claude
     # crit（tomasz-tomczyk/crit プラグイン）。
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.25.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.25.0
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
     - classmethod/tsumiki
     - ctxrs/ctx/skills/ctx-agent-history-search#v0.25.0
