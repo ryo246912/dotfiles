@@ -293,10 +293,10 @@ url = "https://github.com/superfly/flyctl/releases/download/v0.4.29/flyctl_0.4.2
 url_api = "https://api.github.com/repos/superfly/flyctl/releases/assets/385745065"
 
 [[tools."npm:oxfmt"]]
-version = "0.80.0"
-aube = { path = ".mise/locks/npm-oxfmt/0.80.0", digest = "sha256:fa6a6ae0fbf529982a681ada265799f34785c81627f2d3671cd17bfd44c11d9e" }
+version = "0.82.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.82.0", digest = "sha256:e6bc909c647bae25cc737d11c27fdde46a28f36a1d1cfa1739a65a851677efcf" }
 backend = "npm:oxfmt"
-specifiers = ["0.80.0"]
+specifiers = ["0.82.0"]
 
 [[tools."npm:oxlint"]]
 version = "1.96.0"
