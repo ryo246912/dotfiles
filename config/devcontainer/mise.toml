@@ -7,7 +7,7 @@ experimental    = true
 # pnpm を aqua 版にしないのは、aqua 版の 11.x が non-PIE バイナリで、ページサイズ 16k の sandbox（arm64）では segfault するため。
 [tools]
 "aqua:BurntSushi/ripgrep"                                   = "16.0.0"
-"aqua:anthropics/claude-code"                               = "2.1.292"
+"aqua:anthropics/claude-code"                               = "2.1.340"
 "aqua:astral-sh/ruff"                                       = "0.17.6"
 "aqua:astral-sh/uv"                                         = "0.13.10"
 "aqua:awslabs/git-secrets"                                  = "1.3.0"
