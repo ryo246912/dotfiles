@@ -215,7 +215,7 @@ mise --cd "$HOME" run rulesync:sync
 # 対象外になり `Cannot find package 'react'` で読み込みに失敗する（hunk v0.23.0 の
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
 [dotfiles."~/.config"]
-exclude = ["agentsview/tests", "hunk/extensions"]
+exclude = ["hunk/extensions"]
 mode    = "symlink-each"
 source  = "config"
 

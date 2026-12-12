@@ -81,6 +81,12 @@
       "groupName": "Go modules"
     },
     {
+      "description": "mise の npm 版と aqua 版の pnpm を同じ PR で更新する",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["pnpm", "pnpm/pnpm"],
+      "groupName": "pnpm"
+    },
+    {
       "matchDepNames": ["github:jonas/tig"],
       "versionCompatibility": "^(?<compatibility>tig-)(?<version>.*)$"
     },
