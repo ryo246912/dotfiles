@@ -85,7 +85,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
-[bootstrap.macos.dock]
+[bootstrap.settings.macos.dock]
 autohide = true
 # persistent-apps を宣言順に並べる。Finder は常に先頭に固定されるため書かない。
 # 列挙したアプリが 1 つでも存在しないと apply できない。
@@ -101,14 +101,14 @@ apps = [
     "/System/Library/CoreServices/Applications/Keychain Access.app",
 ]
 
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 show_pathbar   = true
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 initial_key_repeat = 15
 key_repeat         = 2
 
-[bootstrap.macos.defaults]
+[bootstrap.settings.macos.defaults]
 "NSGlobalDomain"   = { "com.apple.swipescrolldirection" = false }
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }

@@ -18,8 +18,8 @@ if ! gh auth token >/dev/null 2>&1; then
 	gh auth login --scopes 'project' || true
 fi
 # token なしの install は GitHub API の rate limit で途中から失敗するため、続行せずに止める。
-github_token=$(gh auth token 2>/dev/null || true)
-if [ -z "$github_token" ]; then
+# token は global config の github.credential_command（gh auth token）で mise が取得する。
+if ! gh auth token >/dev/null 2>&1; then
 	echo "error: gh 未ログインのため中断します。'gh auth login --scopes project' 後に再実行してください" >&2
 	exit 1
 fi
@@ -39,8 +39,8 @@ echo "Running mise install..."
 # repo と global の両方が宣言する tool（rulesync など）は、repo 直下の install だと project 側として入り、
 # global の lockfile に entry が入らない。repo 側で入った後の global の install は "already installed" で
 # lock を書かないため、global scope を先に install する。
-GITHUB_TOKEN=$github_token mise --cd "$HOME" install --jobs=2
-GITHUB_TOKEN=$github_token mise install --jobs=2
+mise --cd "$HOME" install --jobs=2
+mise install --jobs=2
 # 以前に repo 側で入って entry が欠けたままの環境は install では直らないので、post-dotfiles の同期が
 # MISE_LOCKED=1 で使う tool だけを lock する。引数なしの `lock --global` は全 tool を解決して数十秒かかる。
-GITHUB_TOKEN=$github_token mise --cd "$HOME" lock --global aqua:microsoft/apm github:dyoshikawa/rulesync core:python
+mise --cd "$HOME" lock --global aqua:microsoft/apm github:dyoshikawa/rulesync core:python

@@ -8,6 +8,7 @@ depends = [
     "lint:yaml",
     "lint:json",
     "lint:md",
+    "lint:mise-lock",
     "lint:secret",
     "lint:git-secrets",
     "lint:betterleaks:staged",
@@ -53,6 +54,11 @@ run         = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}'"
 description = "Run lint JSON files"
 hide        = true
 run         = "oxfmt --disable-nested-config --check '**/*.json'"
+
+["lint:mise-lock"]
+description = "Check that mise.lock matches mise.toml"
+# 成功時も各 platform entry の provenance を一覧表示して lint の出力を埋めるため、stdout を捨てる（不整合は stderr に出る）。
+run = "mise lock --check >/dev/null"
 
 ["lint:md"]
 description = "Run lint Markdown files"

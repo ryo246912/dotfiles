@@ -1,11 +1,11 @@
 [[snippets]]
 name            = "mise install"
-snippet         = "GITHUB_TOKEN=$(gh auth token) mise install --jobs=2"
+snippet         = "mise install --jobs=2"
 trigger-pattern = "^mi$"
 
 [[snippets]]
 name            = "mise install interactive"
-snippet         = "{ _a=($(mise ls --current | fzf -m | awk '{print $1}')); [[ ${#_a[@]} -gt 0 ]] && GITHUB_TOKEN=$(gh auth token) mise install --jobs=2 \"${_a[@]}\"; unset _a; }"
+snippet         = "{ _a=($(mise ls --current | fzf -m | awk '{print $1}')); [[ ${#_a[@]} -gt 0 ]] && mise install --jobs=2 \"${_a[@]}\"; unset _a; }"
 trigger-pattern = "^mii$"
 
 [[snippets]]

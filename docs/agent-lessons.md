@@ -255,7 +255,7 @@ clone 先は `~/.local/share/agent-lessons`、リポジトリは `ryo246912/agen
 dotfiles に記録するため（[docs/mise.md](mise.md) の track の節）。
 
 ```bash
-mise install pipx:basic-memory
+mise install pypi:basic-memory
 mise run lessons:setup
 mise --cd "$HOME" run rulesync:generate   # SessionStart hook と skill を配る
 ```

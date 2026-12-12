@@ -132,7 +132,7 @@
       "groupName": "plannotator"
     },
     {
-      "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pipx:desloppify）を同じPRで更新する",
+      "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pypi:desloppify）を同じPRで更新する",
       "matchPackageNames": ["desloppify", "peteromallet/desloppify"],
       "groupName": "desloppify"
     },
@@ -156,7 +156,7 @@
       "customType": "regex",
       "managerFilePatterns": ["config/mise/config.toml"],
       "matchStrings": [
-        "\"pipx:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
+        "\"pypi:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
@@ -262,13 +262,6 @@
       "depNameTemplate": "mergiraf/mergiraf",
       "datasourceTemplate": "gitea-releases",
       "registryUrlTemplate": "https://codeberg.org"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "awslogs",
-      "datasourceTemplate": "pypi"
     },
     {
       "customType": "regex",
