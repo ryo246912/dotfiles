@@ -1419,7 +1419,8 @@ sandbox にしかない JS は `yab exec - < FILE.js` で渡してください�
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
 このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
-既存の sbx はホストのソース更新後に `sbx-agent` で再アタッチすれば共有へ切り替わります。
+既存の sbx は、ホストの dotfiles checkout がマウント済みなら、ソース更新後に `sbx-agent` で再アタッチすると共有へ切り替わります。
+未マウントなら、先にホストで `sbx mount <sandbox名> ~/dotfiles:ro` を実行してください（別の checkout はその絶対パスを使います）。
 ツールチェイン導入済みの sandbox なら、ラッパーの追加・更新に template 再ビルドや sandbox 再作成は不要です。
 Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
 調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で

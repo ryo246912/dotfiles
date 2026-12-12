@@ -34,7 +34,10 @@ setup_shared_runtime() {
     # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
     mkdir -p "$tasks" || return 1
     for file in "$tasks"/*.toml; do
-        if [ -L "$file" ] && [ ! -e "$file" ]; then
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
             rm "$file" || return 1
         fi
     done
@@ -410,7 +413,7 @@ if [ "${1:-}" = --agent-lessons-index ]; then
     exit $?
 fi
 
-setup_shared_runtime
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons

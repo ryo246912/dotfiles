@@ -574,3 +574,7 @@ pr-lessons-review も同じヘルプを受け付けます。
 
 配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
+
+同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
+異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
+ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
