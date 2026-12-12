@@ -197,7 +197,13 @@ v0.25.0 では `--commit <sha>` でレビュー対象のコミットを固定で
 投稿までに PR が更新されても、コメントや承認が未確認の新しいコミットに付くのを防ぎます。
 
 ```bash
-reviewed_commit=$(git rev-parse HEAD) # レビュー開始時に記録し、投稿時まで保持する
+if ! pr_head=$(gh pr view 123 --json headRefOid --jq .headRefOid) ||
+  ! reviewed_commit=$(git rev-parse HEAD) ||
+  [ "$pr_head" != "$reviewed_commit" ]; then
+  printf 'PR head の取得または local HEAD との一致確認に失敗しました\n' >&2
+  exit 1
+fi
+# 一致した SHA をレビュー開始時から投稿時まで保持する
 # レビュー・コメント作成後、同じ SHA で確認と投稿を行う
 crit push 123 --commit "$reviewed_commit" --dry-run
 crit push 123 --commit "$reviewed_commit"
