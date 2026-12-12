@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import fcntl
+import getpass
 from hashlib import sha256
 import json
 import os
@@ -168,6 +169,8 @@ def choose_cli_command():
         "login": (["login"], "Claude / Codex のログイン先を選ぶ"),
         "connect": (["connect", "link", "--headless"], "スマホ用 T3 Connect の初回認証（成功後に対象 sbx を再起動）"),
         "tailscale": (["tailscale"], "Tailscale 経由でスマホ接続用の Address / Token を発行"),
+        "link": (["link"], "別マシンの tailscale で発行した Address / Token でリンク（スレッド移動用）"),
+        "links": (["environment", "list"], "リンク済みの環境と応答状況"),
         "sessions": (["auth", "session", "list"], "接続を許可した端末の一覧"),
         "ports": (["ports"], "sandbox の公開ポートを表示"),
         "server-status": (["server-status"], "ホスト側 T3 サービスの状態"),
@@ -253,10 +256,10 @@ def prepare(profile, recreate=False):
         raise ValueError(f"{profile['name']} の T3 ポートが profile と一致しません。sbx ports で確認してください")
 
 
-def sandbox_command(profile, arguments, interactive=False, tool="t3"):
+def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=False):
     # Avoid login-shell mise activation before the missing registry can be fetched.
     # Keep sbx credentials/configuration without sourcing the user's shell startup.
-    terminal = ["-i"] if interactive else []
+    terminal = ["-i"] if interactive or stdin else []
     if interactive and sys.stdin.isatty() and sys.stdout.isatty():
         terminal.append("-t")
     # T3 starts Claude through its server, so enable Chrome in the server's environment.
@@ -352,6 +355,41 @@ def tailscale_pair(profile):
     print("Token は一度使うと無効です。ブラウザで Pair URL を開かず、アプリに直接入力してください。")
     print("この serve は同じ tailnet の端末すべてから到達できます。経路を止めるには "
           f"`tailscale serve --https={https_port} off` を実行してください。")
+
+
+def link_environment(profile):
+    if not sys.stdin.isatty():
+        raise ValueError("対話ターミナルで mise run t3:cli を実行し、link を選び直してください")
+    address = input("リンク先の Address（リンク先で tailscale を選んで表示されたもの）: ").strip()
+    try:
+        parsed = urlsplit(address)
+        port = parsed.port
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                or any(c.isspace() for c in address) or port == 0):
+            raise ValueError
+    except ValueError:
+        raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください（ポートは 1〜65535）") from None
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
+    print("期限内の既存リンクでは Token とアクセス範囲は変更されません。")
+    print("アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから実行してください。")
+    token = getpass.getpass("Token（入力は表示されません）: ").strip()
+    if not token:
+        raise ValueError("Token が空です")
+    access = choose_cli_item({
+        "full-access": (["full-access"], "移したスレッドを制限なしで使う"),
+        "approval-required": (["approval-required"], "コマンドとファイル変更の前に確認する"),
+        "auto-accept-edits": (["auto-accept-edits"], "ファイル変更だけ自動で許可"),
+        "auto": (["auto"], "自動で許可"),
+        "read-only": (["read-only"], "読み取りのみ"),
+    }, "access")[0]
+    run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], f"{parsed.hostname}:{port}"])
+    # --pairing-code would expose the code in the process list and in CalledProcessError.
+    if subprocess.run(sandbox_command(profile, ["environment", "link", "--from", "-", "--access", access], stdin=True),
+                      input=f"{address} {token}\n", text=True).returncode:
+        raise ValueError("リンクに失敗しました。上の出力を確認し、リンク先で tailscale を選んで新しい Token を発行してください")
+    print("リンク処理が完了しました。期限内の既存リンクは変更されません。links で状態とアクセス範囲を確認してください。")
+    print("スレッドのメニューの Continue on another machine から移せます。")
 
 
 def host_service_command(profile, repository):
@@ -1055,6 +1093,9 @@ def main():
                 allow_t3_connect_network(profile)
             if arguments == ["tailscale"]:
                 tailscale_pair(profile)
+                return
+            if arguments == ["link"]:
+                link_environment(profile)
                 return
             if arguments[0] == "pair" and not any(flag in arguments for flag in ("--help", "-h", "--tailscale")):
                 pair(profile, arguments)

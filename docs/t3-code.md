@@ -263,6 +263,8 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 | login          | Claude / Codex を選んでログイン                                 |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
+| link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
+| links          | リンク済みの環境と応答状況                                      |
 | sessions       | 接続を許可した端末の一覧                                        |
 | ports          | sandbox の公開ポートを表示                                      |
 | server-status  | ホスト側 T3 サービスの状態                                      |
@@ -275,6 +277,17 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 保存済みのコード・履歴・認証情報は保持し、sandbox 自体は削除しない。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
+
+`link` は T3 Connect を使わず、Tailscale だけで別マシンの T3 とリンクする。
+リンク先のマシンで **tailscale** を選び、表示された Address と Token をリンク元のマシンの **link** に入力する。
+期限内の既存リンクがある場合、新しい Token やアクセス範囲を入力しても既存リンクは変更されない。
+アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから **link** をやり直す。
+**links** で状態とアクセス範囲を確認する。
+Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
+両方のマシンで Settings → Labs → Linked environments をオンにしておく。
+許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
+`link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
+ただし、この許可だけで MagicDNS の名前に届くかは実機で未確認。
 
 ## 普段の操作
 
