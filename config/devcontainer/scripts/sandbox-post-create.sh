@@ -16,8 +16,40 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
+# image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
+setup_shared_runtime() {
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
+    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    if [ ! -L "$target" ] && [ -e "$target" ]; then
+        if ! mv -T "$target" "$target.image"; then
+            log_warn "image の設定を退避できないためホスト共有をスキップしました"
+            return 1
+        fi
+    fi
+    mkdir -p "$(dirname "$target")" || return 1
+    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+
+    # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
+    # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
+    mkdir -p "$tasks" || return 1
+    for file in "$tasks"/*.toml; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
+            rm "$file" || return 1
+        fi
+    done
+    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+        [ -f "$file" ] || continue
+        ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
+    done
+    log_ok "実行時の設定・scripts・mise tasks はホストの dotfiles を参照します"
+}
+
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
@@ -178,6 +210,20 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
+# tsuzuri
+# ---------------------------------------------------------------------------
+# tsuzuri の閲覧アプリ（pr-tsuzuri skill）も crit と同じく、sbx-agent が調べた host port を記録する。
+setup_tsuzuri() {
+    if [[ "${SBX_TSUZURI_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
+        printf '%s\n' "$SBX_TSUZURI_HOST_PORT" >"${HOME}/.tsuzuri-host-port"
+        log_ok "tsuzuri の host port (${SBX_TSUZURI_HOST_PORT}) を ~/.tsuzuri-host-port に記録しました"
+    else
+        rm -f "${HOME}/.tsuzuri-host-port"
+        log_skip "tsuzuri の有効な host port がないため記録をスキップしました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # AI agent の設定
 # ---------------------------------------------------------------------------
 setup_agent_configs() {
@@ -231,6 +277,27 @@ setup_nvim() {
 }
 
 # ---------------------------------------------------------------------------
+# Codex のユーザー共通 skills
+# ---------------------------------------------------------------------------
+# ホストの .agents は同じ絶対パスに read-only でマウントされるが、sandbox の HOME は別。
+# Codex が読む sandbox 側の ~/.agents/skills からホストの skills を参照させる。
+setup_codex_skills() {
+    local source="${SBX_HOST_CODEX_SKILLS:-}"
+    local target="${HOME}/.agents/skills"
+    if [ -z "$source" ] || [ ! -d "$source" ]; then
+        log_skip "ホストの Codex skills が渡されていないためスキップしました"
+    elif [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+        log_skip "Codex skills の symlink は既に存在します"
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+        log_warn "既存の ${target} を維持します。ホストの skills を使うには配置を確認してください"
+    elif mkdir -p "$(dirname "$target")" && ln -s "$source" "$target"; then
+        log_ok "Codex skills を共有しました: ${target} -> ${source}（新しい Codex セッションで反映）"
+    else
+        log_warn "Codex skills の symlink に失敗しました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # agent-lessons
 # ---------------------------------------------------------------------------
 # ホストの ~/.local/share/agent-lessons は書き込み可でホストと同じ絶対パスにマウントされる。
@@ -244,6 +311,24 @@ setup_nvim() {
 setup_agent_lessons() {
     local host_lessons="${SBX_HOST_AGENT_LESSONS:-}"
     local target="${HOME}/.local/share/agent-lessons"
+
+    local source target_path
+    for source in "${SBX_HOST_AGENT_LESSONS_SYNC:-}" "${SBX_HOST_SECRETLINT_CONFIG:-}"; do
+        [ -f "$source" ] || continue
+        case "$source" in
+            */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
+            *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
+        esac
+        if [ -L "$target_path" ] && [ "$(readlink "$target_path")" = "$source" ]; then
+            log_skip "${target_path} は既に設定されています"
+        elif [ -e "$target_path" ] || [ -L "$target_path" ]; then
+            log_warn "既存の ${target_path} を維持します"
+        elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
+            log_ok "${target_path} -> ${source}"
+        else
+            log_warn "${target_path} の symlink に失敗しました"
+        fi
+    done
 
     if [ -z "$host_lessons" ] || [ ! -d "$host_lessons" ]; then
         log_skip "agent-lessons が渡されていないためスキップしました（SBX_HOST_AGENT_LESSONS=${host_lessons:-未設定}）"
@@ -328,12 +413,15 @@ if [ "${1:-}" = --agent-lessons-index ]; then
     exit $?
 fi
 
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
 setup_nvim
+setup_codex_skills
 setup_agent_lessons
 setup_lefthook_worktree_include
 setup_no_proxy
 setup_ssh_config
 setup_crit
+setup_tsuzuri
 setup_agent_configs
 
 # plannotator のホスト側トンネルは mac-host 経由。スクリプト自体は image に入っている。

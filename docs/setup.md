@@ -356,7 +356,7 @@
   - `config/fnox/config.toml` の `bws` provider は machine account の access token（`BWS_ACCESS_TOKEN`）で認証する。
     トークンは age で暗号化して `config/fnox/config.toml` に置いてあるので、machine account の作成は初回だけ、
     トークンの発行は初回と作り直すとき（期限切れ・漏洩時）だけでよい。2台目以降はどちらも行わず、
-    新しい PC の age 公開鍵を `recipients` に追加し、既存の PC で `fnox reencrypt --provider age` を実行して
+    新しい PC の age 公開鍵を `[providers.age.recipients]` に PC 名をキーにして追加し、既存の PC で `fnox reencrypt --provider age` を実行して
     `BWS_ACCESS_TOKEN` を再暗号化する（[docs/fnox.md の「複数 PC で使う場合」](./fnox.md#複数-pc-で使う場合2台目以降のセットアップ)）。
     以下の「初回・作り直し時のみ」の手順はスキップし、動作確認だけ行う
   - （初回・作り直し時のみ）Web 保管庫で machine account を追加し、access token を発行する
@@ -762,7 +762,6 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
 - [ ] その他ユーティリティ
   ```powershell
   scoop install bitwarden
-  scoop install alacritty
   scoop install autohotkey
   scoop install powertoys
   ```
@@ -864,10 +863,16 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
   （dotfiles配置後に）この trust 状態を明示的な設定としても持たせるためのもので、
   初回セットアップの成立自体には不要。
   直後の `mise` は `mise.run` インストーラで入れた最新版なので、`min_version` の
-  更新は初回は不要（`mise bootstrap` は config を読む際に `min_version` 未満だと
-  実行を拒否するが、新規インストール直後は常に満たしている）。2回目以降、
-  リポジトリ側で `min_version` が上がった場合は、後述の `mise bootstrap` 完了後に
-  `lefthook.yml` の `post-merge` フックが `git pull` のたびに自動で self-update する。
+  更新は初回は不要（`min_version` は `{ soft, hard }` の表形式で、mise は config を読む際に
+  `hard` 未満だと実行を拒否し、`soft` 未満だと警告だけ出す。新規インストール直後は両方とも満たしている）。
+  2回目以降、Renovate がリポジトリ側の `soft` を上げた場合は、後述の `mise bootstrap` 完了後に
+  `lefthook.yml` の `post-merge` フックが `git pull` のたびに `soft` まで自動で self-update する。
+  `hard` は設定で新しい機能を使うときだけ手で上げる。手元の mise が `hard` 未満だと、
+  git hook は lefthook を `mise exec` 経由で起動するため `mise version X is required` で hook ごと失敗し、
+  自動の self-update まで届かない。このエラーが出たら
+  `MISE_NO_CONFIG=1 mise self-update --yes <soft の値>` で手動で上げ
+  （brew・apt で入れた mise はパッケージマネージャー側で更新する）、失敗した `post-merge` の分を
+  `mise bootstrap dotfiles apply --yes` で反映する。
 
 - [ ] mise bootstrap の実行（**sudo のパスワード入力が要るので対話端末で実行すること**。
       **必ず `MISE_ENV=linux` を明示する**。

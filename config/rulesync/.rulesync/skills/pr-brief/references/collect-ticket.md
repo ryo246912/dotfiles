@@ -52,10 +52,11 @@ pr-brief skill のチケットモードの段階 1。PR ではなくチケット
   ```
 
 - 見つかったら、open な PR のうち一番新しいもの（open が無ければ merged のうち一番新しいもの）について `get_stack.py --pr <N>` を実行し、出力に
-  `"mode": "ticket"` と `"ticket": "<ID>"` を足して `target.json` を上書きする（stack ならスタック構成が出る）
+  `"mode": "ticket"` と `"ticket": "<ID>"` を足して `target.json` を上書きする（stack ならスタック構成が出る）。
+  段階 0 で書いた `behavior_mode`・`behavior_skip_reason`・`code_structure_review` は元の値のまま残す
 - 各 PR について `collect.md` の 1 と同じく `pr-<N>.json` を取る
-- 差分は hunk に分けない（チケットモードでは変更グループを出さない）。`gh pr diff <N> --name-only` で変更ファイルの一覧だけ見て、
-  `notes.md` の「変更の入口」に使う
+- 差分は hunk に分けない（チケットモードでは差分表もコード解説も出さない）。`gh pr diff <N> --name-only` で変更ファイルの一覧だけ見て、
+  `notes.md` の「変更のエントリポイント」に使う
 - 見つからなければ PR なしで進める（変更内容はチケットに書かれた「これから変えること」になる）
 
 ## 3. 引き継ぎメモと SHA を書く

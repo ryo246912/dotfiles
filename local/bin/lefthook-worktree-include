@@ -97,7 +97,7 @@ copy_worktree_includes() {
 	list_include_files "$main" | while IFS= read -r rel; do
 		# 既存のファイル（その worktree で編集済みの設定など）は上書きしない
 		[ -e "$top/$rel" ] && continue
-		# cp -n を使わないのは、GNU coreutils の版によって既存ファイルを飛ばしたときの終了コードが異なるため
+		# cp -n を使わないのは、GNU coreutils のバージョンによって既存ファイルを飛ばしたときの終了コードが異なるため
 		if mkdir -p "$top/$(dirname "$rel")" && cp -p "$main/$rel" "$top/$rel"; then
 			printf 'worktree-include: copied %s\n' "$rel" >&2
 		else

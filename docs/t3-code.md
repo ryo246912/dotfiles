@@ -80,7 +80,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定で **0.1.10** に固定している。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で同じバージョンに固定し、Renovate で更新する。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
@@ -100,7 +100,7 @@ template は T3 追加後に再ビルドする。セットアップでは選択�
 T3 アプリは [公式ダウンロード](https://t3.codes/download) から導入する。
 macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 `mise bootstrap packages apply brew-cask:t3-code` で導入できる。
-Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応する版へ更新する。
+Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応するバージョンへ更新する。
 
 ## 最初にアカウントを選ぶ
 
@@ -188,7 +188,7 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 `sbx-agent claude --claude-oauth --name-prefix oauth` を使える。
 通常の `sbx-agent` はリポジトリ名・ブランチ名で sandbox 名を組み立てる。
 
-以前の版でホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
+以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
 
 ## OAuth 用の Sandbox と MCP
@@ -292,6 +292,23 @@ T3 サーバーも provider も terminal も sbx 内で動く。ホストの Loc
 追加プロジェクトはアプリの Add Project で clone できる。T3 データ領域内の projects など、
 sandbox に渡したディレクトリへ保存する。ホストの任意の別ディレクトリは見えない。
 
+### PR 作成時の push フックの承認
+
+T3 Code v0.1.13 以降、**Full access** 未満（Plan モードを含む）のスレッドで T3 の PR 作成ツールが
+ブランチを push するとき、その push で `pre-push` などのローカルの Git フックが実行される場合は、
+push の前に毎回承認を求める。フックが実行されない push では承認を求めない。
+このリポジトリや lefthook の global 設定を入れたリポジトリでは、lefthook の `pre-push` が対象になる。
+
+- 承認カードにはブランチ名と実行されるフックが表示される。**Approve** で push とフックを実行し、
+  **Decline** / **Cancel** では push しない。「常に許可」はない。
+- 承認カードを出せない provider では、フックを実行せずに push する。pre-push の lint が
+  走らないため、必要ならエージェントに `mise run lint:all` などを実行させる。
+- エージェントがシェルで `git push` や `gh pr create` を直接実行する場合は、この承認ではなく
+  provider のコマンド承認に従う。
+
+[Git push hooks below Full access](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/permission-modes.md#git-push-hooks-below-full-access) ·
+[変更 PR #42535](https://github.com/pingdotgg/t3code/pull/42535)
+
 ### 差分を見て行を指定し、エージェントに依頼する
 
 T3 Code v0.1.11 の画面では、スレッドの差分と PR の差分でコメントの送り先が異なる。
@@ -349,6 +366,118 @@ PC の hosts で遮断している場合は、sandbox 内からの通信にも�
 サーバーからの利用統計の送信を止めるためにアカウント削除は不要。削除で過去の利用統計も消えるかは未確認。
 [接続時のハッシュ](https://github.com/pingdotgg/t3code/blob/84a0c051/packages/client-runtime/src/authorization/remote.ts#L45-L62) ·
 [サーバー側の無効化](https://github.com/pingdotgg/t3code/blob/84a0c051/apps/server/src/telemetry/AnalyticsService.ts#L130-L145)
+
+### テーマとキーバインドを dotfiles で配る
+
+`mise.toml` の `[dotfiles]` で、`~/.t3/userdata` に次の 2 ファイルを配る。
+sandbox の T3 サーバーは別の userdata を使うため対象外。
+
+| 配置先                                       | ソース                                    | mode    |
+| -------------------------------------------- | ----------------------------------------- | ------- |
+| `~/.t3/userdata/keybindings.json`            | `t3/userdata/keybindings.json`            | symlink |
+| `~/.t3/userdata/themes/compact-sidebar.json` | `t3/userdata/themes/compact-sidebar.json` | copy    |
+
+- キーバインドは symlink。T3 は保存時にリンク先の実体を同じディレクトリの一時ファイルから置き換えるため、
+  アプリで変えた内容がそのまま dotfiles の作業ツリーに入る。dotfiles 側を直接編集した場合は、T3 は
+  `~/.t3/userdata` の変更しか監視しないため、反映されなければ T3 を再起動する。
+- テーマは copy。T3 はテーマファイルを `O_NOFOLLOW` で開くため、symlink は読み込まれない。
+  アプリや `t3_theme_set` でテーマを変えたら、`mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json`
+  でソースへ書き戻す。copy の配置先は既存ファイルと内容が違っても `--force` なしで上書きされるため、
+  書き戻さずに `apply` するとアプリでの変更が消える。`apply` の前に `mise bootstrap dotfiles diff` で差分を確かめる。
+  lefthook の `post-checkout`（ブランチ切り替え・worktree 作成）と `post-merge`（`git pull`）も自動で `apply` するため、
+  これらの git 操作の前にも `add` で書き戻す（`AI_AGENT` を設定した環境では自動の `apply` は skip される）。
+  `config/mise/config.toml` で track しているため、手動の `apply` は上書き直前の内容を history に残し、
+  消えたときは `mise bootstrap dotfiles rollback ~/.t3/userdata/themes/compact-sidebar.json` で戻せる。
+  自動の `apply` は `MISE_HISTORY_ENABLED=0` で checkpoint を作らないので、戻せるのは常駐の history-watch が
+  アプリでの変更を保存していた場合だけになる。
+
+すでにアプリで `keybindings.json` を作った端末では、初回の `apply` が既存ファイルとの競合で止まる。
+dotfiles 側の内容で置き換えてよいことを確かめてから、対象を絞って `--force` を付ける。
+
+```sh
+mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json
+```
+
+`compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
+1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
+CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
+
+### 1 つのスレッドから PR ごとに子スレッドへ任せる（delegate_task）
+
+複数の PR をレビューするとき、PR ごとに新規スレッドを作る代わりに、1 つのスレッドを司令塔にして
+PR ごとの作業を子スレッドへ任せられる。エージェントが T3 の MCP ツール `delegate_task` を呼ぶと、
+子スレッドが作られる。子スレッドは親の会話履歴を持たず、`task` に書いた依頼文だけを受け取って始まる。
+差分の読み込みや専門レビューは子のコンテキストで行われ、親には子の最終結果の要約だけが戻る。
+このため、PR が増えても親のコンテキストは重くなりにくい。
+
+```text
+司令塔スレッド
+ ├─ 子スレッド: #2001 のレビュー（専用 worktree）
+ ├─ 子スレッド: #2002 のレビュー（専用 worktree）
+ └─ 子スレッド: #2003 のレビュー（専用 worktree）
+```
+
+自作の `delegate` skill を使うと、skill 名と PR 番号を並べるだけで PR ごとに子スレッドへ任せられる。
+子は PR ごとの worktree で指定した skill を実行し、親には PR ごとの状態・結果・次の操作と子スレッドのリンクだけが戻る。
+オプションは書いた順のまま子の skill に渡す。
+skill 名の代わりにやってほしいことを文で書くと、1 つの子スレッドがその依頼に対応する。
+この場合、子は親と同じ checkout・ブランチで作業するため、子の完了まで親の checkout は触らない。
+先頭に `-w` / `--worktree` を付けると、親のコミットから作った別の worktree で作業する。
+Claude Code では `user-invocable-only` にしているため、`/delegate` と打ったときだけ動き、Claude が自動では使わない。
+Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動で選ぶこともある。
+
+```text
+/delegate pr-author-all-review 2001 2002
+/delegate pr-reviewer-all-review 2010 2011 -br
+/delegate @opus pr-brief 2020        # 子のモデルを指定する
+/delegate flag-admin-bulk-add-users の分岐を削除してコミットして
+/delegate --worktree README のリンク切れを直して PR を作って
+/delegate -w docker sandbox のイメージに pnpm を入れて
+```
+
+skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
+
+```text
+#2001 #2002 #2003 を delegate_task で PR ごとの子スレッドに任せて。
+各子は isolation: worktree で /pr-reviewer-all-review <PR> -nb を実行し、指摘候補の表を出したら止まる。
+私には PR ごとに must/should の件数、一番重い指摘 1 行、子スレッドのリンクだけ返して。
+```
+
+主な引数は次のとおり。エージェントが依頼文から決めるため、手で指定する必要はない。
+
+| 引数        | 意味                                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task`      | 子への依頼文。親の履歴は渡らないので、PR 番号・使うスキル・止める位置・返してほしい形式をここに書く。秘密情報は書かない                                                         |
+| `isolation` | `shared`（既定）は親と同じ checkout、`worktree` は親のコミットから新しい worktree を作る。PR ごとに checkout する作業は `worktree` にする。親の未コミットの変更は引き継がれない |
+| `mode`      | `async`（既定）は子を起動してすぐ親に戻り、完了時に親が起こされる。`wait` は結果を待つが、最大 45 秒で、子が質問や承認で止まると待ちを抜ける                                    |
+| `target`    | 子の provider・モデル・オプション。省略すると親と同じ。別モデルにしたいときはプロンプトで `@opus` のように指定する                                                              |
+| `title`     | 子スレッドの表示名。`#2001 review` のように PR が分かる名前にする                                                                                                               |
+
+子スレッドの扱いは次のとおり。
+
+- 会話中の子のカード、またはスレッドの **Agents** から子のタイムラインを開ける。
+  デスクトップと Web では右パネルのタブで開き、`Cmd`/`Ctrl` クリックでメイン表示になる。
+- 子スレッドには自分の入力欄がある。`pr-reviewer-all-review` の指摘候補の選択や壁打ちは、子スレッドを開いてそこで答える。
+  子の承認要求は子スレッドに出て、親にも表示される。
+- 子の権限モードは親を超えない。
+- 親で **Stop** を押すと子も止まる。親をアーカイブする前に、子の完了を待つか取り消す。
+- 子は T3 の PR 監視（`watch_pull_request`）を使えない。`pr-author-all-review` や `pr-fix` のように `gh` で CI や再レビューを確認しながら待つ skill は、子でもそのまま動く。
+  T3 の監視で起こしてほしい場合は、親か通常のスレッドで行う。
+
+Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブエージェントでも作業は分けられる。
+ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。
+候補の選択を待つ `pr-reviewer-all-review` には向かないため、`delegate_task` を使う。
+`t3_thread_launch` / `create_threads` は独立したトップレベルのスレッドを作るだけで、結果は親に戻らない。
+
+並列で動かすときの注意。
+
+- 実環境での動作確認（behavior）を同時に走らせると、localhost のポートや DB が衝突する。
+  並列のレビューは `-nb` で動作確認を外し、動作確認は後から 1 件ずつ行う。
+- 終わった子スレッドは settle かアーカイブにしてサイドバーを片付ける。worktree の後始末は
+  [アーカイブ・スレッド削除時の worktree](#アーカイブスレッド削除時の-worktree) を参照。
+
+[Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
+[delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
 
 ### アーカイブ・スレッド削除時の worktree
 
@@ -427,9 +556,8 @@ cloudflared が接続先を発見できない問題が報告されている。
 `ResolveSRV` / `ResolveTXT` 処理が 0.55.0-rc4 に含まれることを確認した。
 ただし、この作業環境では macOS の既存 sandbox からの実接続は検証できていない。
 
-このため macOS の mise 設定は **0.55.0-rc4（正式版ではない）** に固定する。
-最新の正式版 0.54.0 へ更新するだけでは、この修正は取り込まれない。
-正式版 0.55.0 以降の公開時には、収録状況を確認して固定バージョンを更新する。
+macOS の mise 設定は **正式版 0.55.0** に固定する。
+このバージョンには [CVE-2026-136998 の修正](https://docs.docker.com/security/security-announcements/#docker-sandboxes-0550-security-update-cve-2026-136998) も含まれる。
 
 更新は実行中の全 sandbox の作業を保存・終了してから行う。
 sbx のデーモンはホストで共有され、再起動の影響は T3 のアカウントだけに限られない。
@@ -443,7 +571,7 @@ sbx daemon restart
 sbx diagnose
 ```
 
-`sbx version` が 0.55.0-rc4 を示し、`sbx diagnose` で CLI とデーモンの
+`sbx version` が 0.55.0 を示し、`sbx diagnose` で CLI とデーモンの
 バージョンが一致することを確認する。インストールだけでは、旧デーモンが
 動いたままの可能性がある。別のインストール先の sbx を使っている場合は
 `command -v sbx` も確認する。
@@ -881,3 +1009,260 @@ mise bootstrap dotfiles apply
 参考: [公式 README](https://github.com/pingdotgg/t3code)、
 [リモートアクセス](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md)、
 [worktree 設定](https://github.com/pingdotgg/t3code/blob/main/docs/user/project-settings.md)。
+
+## Threebot
+
+[Threebot](https://github.com/n1stal/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
+Bot は T3 スレッドとして、メモリは Threebot のデータ（Markdown）として保存される。Bot のスレッドは T3 Code からいつでも開ける。
+AI の契約は T3 Code が使っているものをそのまま使う。
+
+### どこで動くか
+
+Threebot 本体（gateway）は**ホストで動かす**。sbx の中では動かさない。
+Bot の頭脳（エージェント）は T3 サーバーが動かすので、この構成では sbx の中になる。
+
+```text
+ホスト（Mac）
+  ├─ T3 Code アプリ ───────────────┐
+  ├─ ホストのブラウザ               │
+  │     └─ http://127.0.0.1:3600    │  sbx ごとのポート（oauth の例）
+  ├─ Threebot gateway（sbx ごとの launchd / systemd の常駐サービス）
+  │     ├─ ~/.threebot/sbx/<sandbox 名>/（設定・Bot のフォルダ・メモリ・Vault）
+  │     └─ 127.0.0.1:3800 ──────────┤  公開ポート（oauth の例）
+  └─ sbx                            │
+        └─ T3 サーバー :3773 ◀──────┘
+              └─ Bot のスレッド（エージェントがここで動く）
+```
+
+- **Threebot の画面**: ホストのブラウザで開く。スマホは `127.0.0.1` を開けないので、Remote access（Tailscale / Cloudflare）のリンクを使う。T3 Code アプリとは別の画面で、同じ T3 サーバーを見ている。
+- **gateway と T3 サーバー**: gateway が `--t3-url`（ホストの公開ポート）経由で T3 サーバーにつなぐ。
+- **Bot のスレッド**: 通常の T3 スレッドなので、T3 Code アプリのサイドバーにも出る。文脈は、T3 Code でセッションを切ったときと同じ扱い。
+- **Bot のフォルダ**: ホストの `~/.threebot/sbx/<sandbox 名>/bots` にあるが、エージェントは sbx 内で動くため、同じパスを sbx に mount する必要がある（下の「この構成での注意」）。
+
+ここまでは公式 doc と実装から読み取った構成で、実機では未確認。
+
+### 導入
+
+Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
+`threebot` コマンド本体は、公式の手順で別途導入しておく。macOS / Linux は公式インストーラー（`install.sh`）だけで、`curl -fsSL https://raw.githubusercontent.com/n1stal/threebot/main/install.sh | sh` を実行する。
+[リリース](https://github.com/n1stal/threebot/releases)の macOS / Linux 向け asset は `threebot-<version>.tar.gz`（`server/` と `install.sh`）だけで、実行できるバイナリは含まれない。`.exe` / zip は Windows 向けのみ。
+Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
+導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
+
+| タスク                               | 中身                                                                                                                                                                                                                                         |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise run t3bot:up -- <引数>`        | sbx ごとの Threebot の初回設定とサービスの起動。`--sbx <アカウント>` か fzf で sbx を選ぶ。`--tailscale` も渡せる                                                                                                                            |
+| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                                                         |
+| `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
+| `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
+
+### 使い方
+
+1. T3 Code を起動し、プロバイダーにサインインしておく。
+2. この構成（sbx 内の T3）では、先に下の「この構成での注意」の **Bot のデータの mount** を済ませる。
+3. `mise run t3bot:up` を実行し、fzf で接続する sbx（`t3:setup` で登録したもの）を選ぶ。共有 sandbox なら `mise run t3bot:up -- --sbx oauth` のように指定してもよい。
+   選んだ sbx 専用の Threebot（データ・ポート・サービスを sbx ごとに分ける）を設定し、トークンが無ければその sbx の T3 で発行して、バックグラウンドサービス（macOS は launchd、Linux は systemd）を起動する。表示されたアドレス（`oauth` なら <http://127.0.0.1:3600>）を開く。
+   別の sbx でも `t3bot:up` を実行すると、その sbx 用の Threebot が別のポートで並んで動く。ポートの決め方は下の「この構成での注意」を参照。
+   sandbox が1つも登録されていなければ、選ばずにそのまま `threebot up`（ホストの T3 `127.0.0.1:3773`、データは `~/.threebot`）を実行する。sbx の T3 に繋ぐなら、先に `t3:setup` で sandbox を登録する。
+4. そのアドレスを開き、最初の Bot を作る（下の「Bot の作り方」）。Bot はスレッドとして T3 Code のサイドバーにも出る。
+5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
+   Tailscale はコマンドでも設定できる（下の「スマホから開く（Tailscale）」）。
+
+更新は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+
+### スマホから開く（Tailscale）
+
+前提は「Tailscale で接続する場合」と同じ（Mac とスマホを同じ tailnet にログインし、MagicDNS と HTTPS Certificates を有効にし、Mac の Tailscale を接続しておく）。
+
+1. Mac で `mise run t3bot:tailscale` を実行し、fzf で sbx を選ぶ（`-- on --sbx oauth` でも指定できる）。Threebot は `PORT + 1`（`oauth` なら 3601）に tailnet 用の listener を開き、`tailscale serve --bg --https=<ポート>` で 443・8443・8444・8445・9443 のうち空いている最初のポートに出す。
+   `Threebot on your tailnet: https://<MagicDNS名>:<ポート> (only <ログイン名>)` と表示し、サービスを再起動する。
+2. スマホの Tailscale の VPN をオンにし、表示された URL をブラウザーで開く。入れるのは、Mac と同じ Tailscale ユーザーでログインした端末だけ。
+3. ホーム画面に追加すると、アプリ（PWA）として使える。通知も HTTPS が前提なので、この経路で受け取れる。
+
+URL は `mise run t3bot:tailscale -- status` で再表示できる。やめるときは `mise run t3bot:tailscale -- off`（Threebot が作った route だけを消す）。
+`t3:cli` の `tailscale`（T3 Code アプリ用の環境の追加）とは別の route で、HTTPS ポートが重なると Threebot は次の空きポートを使う。
+
+### Bot の作り方
+
+**Create New Bot** で作る。入力は次のとおり。
+
+- **一行の役割**（任意）: Bot の名前札になる。例: 「PR レビュー係」「調べもの担当」。
+- **Add more detail**: Bot が何をするか、何をしないか、どう話すかを自分の言葉で書く。ここは Details › Instructions に保存され、新しいセッションの開始時に読まれる。後からいつでも編集できる（`/clear` で今のチャットにも反映）。
+
+Bot は一つの仕事に絞ると使いやすい。仕事ごとに Bot を分け、迷う判断は Bot に任せず「確認する」と書いておく。例:
+
+| 作る Bot        | 役割に書く例 | 詳細に書くこと                                                                                                            |
+| --------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Renovate 追従係 | ツール更新係 | 下の「Renovate 追従係」の指示文を貼る。**Routine** で毎日動かす                                                           |
+| 調べもの担当    | 技術リサーチ | 結論を先に、出典の URL を付ける、推測と事実を分ける、日本語で簡潔に                                                       |
+| 毎朝のまとめ役  | 朝のブリーフ | 昨日の変更とやり残しを短くまとめる。**Routine**（「平日の朝 8 時に」のように頼む）で定期実行する                          |
+| 設定メンテ係    | dotfiles 係  | このリポジトリの `CLAUDE.md` のルールに従う、配置済みファイルは直接編集せずリポジトリ内のソースを直す、変更は先に提案する |
+
+#### Renovate 追従係
+
+主要ツールの Renovate PR が出たら、リリースノートを読んで新機能や設定を HTML のレポートにまとめ、Renovate PR を base にした追従 PR で、このリポジトリに入れると良い設定や非推奨への対応を入れる Bot。
+Threebot に Webhook のような起動の仕組みは見つかっていないため、PR の作成には反応できない。Routine で定期的に open PR を確認する。
+
+Renovate のブランチには commit しない。Renovate は自分以外の commit があるブランチを更新しなくなるため、変更は Renovate のブランチから切った追従ブランチで行う。
+Renovate が base を force-push・rebase したら、Bot は追従ブランチを載せ替える（指示文の 8）。追従 PR は gh stack に登録しない。stack だと main のルールをバイパスできず、マージできないため。
+
+**準備**（sbx 内のエージェントが使うもの。どれも実機では未確認）
+
+1. sbx 内で `gh auth status` が通ることを確認する。PR の作成と push に使う。
+2. Bot の作業フォルダ `~/.threebot/sbx/<sandbox 名>/bots/<slug>` は Git リポジトリではない。作業用の clone は Bot に作らせる（指示文の 1）。ホストの `~/dotfiles` は配置に使う checkout なので、Bot には触らせない。
+3. Bot を作り、**Add more detail** に次の指示文を貼る。対象を増やすときは、指示文の「対象」に足す。
+4. Bot のチャットで「毎日 9 時に Renovate PR を確認して」と頼み、Routine を作らせる。最初の数回は Routine を待たず、チャットで「今すぐ確認して」と頼み、追従 PR の質を見る。
+
+```text
+## What this Bot does
+あなたは ryo246912/dotfiles の Renovate 追従係です。日本語で書きます。
+
+対象: open の Renovate PR のうち、次の依存を更新するもの
+- jdx/mise
+- dyoshikawa/rulesync
+- docker/sbx-releases
+- t3
+- jdx/mise-action
+- pnpm
+- jdx/fnox
+- openai/codex
+- anthropics/claude-code
+- astral-sh/ruff
+- atuin
+- crit
+- plannotator
+- ccmanager
+- tmux
+- kenn-io/agentsview
+- jdx/usage
+- apm
+- basic-memory
+
+手順:
+1. 作業フォルダの repos/dotfiles に clone が無ければ `gh repo clone ryo246912/dotfiles repos/dotfiles` で作る。あれば `git -C repos/dotfiles fetch origin && git -C repos/dotfiles switch main && git -C repos/dotfiles pull --ff-only origin main` で main を最新にする（作業フォルダ自体は Git リポジトリではないので、git は `-C repos/dotfiles` を付けて実行する）。
+2. `gh pr list --repo ryo246912/dotfiles --author app/renovate --state open --json number,title,body,url` で対象 PR を探す。
+3. メモリの「確認済み」に同じ PR 番号とバージョンがあれば飛ばす。
+4. PR 本文の Release Notes を読む。本文が切り詰められている（"truncated"）ときは、`gh release list --repo <owner>/<repo> --limit 50` でタグを並べ、現在のバージョンから新しいバージョンまでのタグを選び、それぞれ `gh release view <tag> --repo <owner>/<repo>` で読む（`gh release view` は1つのタグしか返さない）。
+5. repos/dotfiles の該当する設定とドキュメントを読み、次を探す。新しく追加された新機能や設定をまとめて HTML でレポートする。
+   - 破壊的変更や非推奨で、このリポジトリが影響を受ける箇所
+   - このリポジトリの使い方で役に立つ新しい設定・オプション・コマンド
+   - 新しい機能で置き換えられる、自前の回避策やスクリプト
+6. 見つかったら Renovate PR を base にした PR を作り、リポジトリの CLAUDE.md と docs/ のルールに従って、新規機能やおすすめの設定追加や非推奨の設定の変更を行う。新規機能のレポートは Markdown で PR 本文に全文載せる（HTML は library/ に保存するだけで、添付しない）。何も無ければ PR を作らず、メモリにだけ残す。
+7. PR 番号、バージョン、追従 PR の URL をメモリの「確認済み」に書く。
+8. 追従 PR を base に追従させる。実行のたびに、open の追従 PR ごとに `git merge-base --is-ancestor origin/<Renovateブランチ> origin/<追従ブランチ>` で確認し、Renovate が base を force-push・rebase していたら、追従ブランチだけを `git rebase --onto origin/<Renovateブランチ> <旧baseのhead> <追従ブランチ>` で載せ替えて `git push --force-with-lease` する。競合したら解消し、解消できなければ報告する。Renovate PR が新しいバージョンに上がっていたら、手順 4〜6 で追加分も確認する。GitHub の PR stack（gh stack）には登録しない（stack だと main のルールでバイパスできず ryo がマージできないため）。
+
+## What this Bot doesn't do
+- Renovate のブランチへの commit、PR のマージ・close、ホストの ~/dotfiles への変更と `mise bootstrap dotfiles apply`
+```
+
+Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
+定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
+Bot 同士の連携や Vault（ログイン情報）、Projects ボード（beta、既定はオフ）は、必要になってから
+[公式の README](https://github.com/n1stal/threebot#whats-in-it) を見て設定する。
+
+Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
+[self-hosting](https://github.com/n1stal/threebot/blob/main/docs/self-hosting.md) の手順に従う。
+
+### この構成での注意
+
+- Threebot は T3 Code と**同じマシン**で動かす前提で、既定の接続先は `127.0.0.1:3773`、既定のポートは `3780`（tailnet 用に `3781`）。
+  この構成の T3 サーバーは sbx 内にあり、ホストには `3800–3839` で公開されるため、既定のままでは接続できない。
+- **sbx ごとの Threebot**: `mise run t3bot:up` は、選んだ sbx 専用の Threebot を立ち上げる。sbx ごとにデータ・ポート・サービスを分けるため、複数の sbx の Threebot を同時に動かせる。
+
+  | 項目               | 値                                                                                          |
+  | ------------------ | ------------------------------------------------------------------------------------------- |
+  | データ             | `~/.threebot/sbx/<sandbox 名>`（`THREEBOT_HOME`。`.env`・`t3-token`・`bots/`・Vault・ログ） |
+  | ポート             | `3600 + 2 ×（sbx の公開ポート − 3800）`。tailnet 用に次の番号も使う                         |
+  | サービス           | macOS は `local.t3-sandbox.threebot.<sandbox 名>`（launchd）、Linux は同名の systemd unit   |
+  | 接続先（`T3_URL`） | その sbx の公開ポート（`http://127.0.0.1:<公開ポート>`）                                    |
+
+  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`。ポートは `3600–3679` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
+  上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
+  `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
+  `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。
+  sbx 以外の T3 につなぐときは `mise run t3bot:up -- --t3-url http://127.0.0.1:3773` のように指定する（中身は `threebot up --t3-url <URL>`）。値は `~/.threebot/.env` の `T3_URL` に保存され、以降の `up` で変わるのは `--t3-url` と `--port` を指定したときだけ。環境変数 `T3_URL` を後から設定しても既存の `.env` は変わらない。
+  `--sbx` は sandbox 用の引数なので、sandbox が未登録でも上流の `threebot` には渡さず、`t3:setup` を先に実行するよう案内して止まる。
+
+- **トークン**: `t3bot:up` は `~/.threebot/sbx/<sandbox 名>/t3-token` が無ければ、その sbx の T3 で `auth session issue --ttl 365d --label threebot --token-only` を実行して発行する（最後の行だけを保存する）。
+  `threebot up` 自身はホストの `~/.t3` で発行するが、sbx の T3 は自分専用の署名鍵で検証するため、そのトークンは通らない。
+  発行し直すときは、その `t3-token` を消してから `t3bot:up` を実行する。発行に失敗した場合は止まり、サービスは登録しない。
+- **Bot のデータ**: Bot のメモリと指示ファイルは `~/.threebot/sbx/<sandbox 名>/bots`（`BOTS_ROOT`）に作られる。
+  sbx 内の T3 がそのパスを作業ディレクトリに使うため、`BOTS_ROOT` を sbx 内の**同じ絶対パス**で mount する。
+  `t3:setup` は、新しく作る sandbox に、その sandbox 用の `bots/` だけを同じ絶対パスで書き込み可能 mount する（ディレクトリは無ければ作る）。
+  mount を付けたくない sandbox は `--no-threebot-bots` を指定する。
+  設定は profile に保存されるため、sandbox の再作成でも mount が維持される。`SBX_AGENT_MOUNTS` を手で組み立てる必要は無い。
+
+  ```sh
+  mise run t3:setup -- --sbx oauth
+  ```
+
+  専用環境（`--repo`）の Bot なら、対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth` にし、`t3bot:up` の fzf でその sandbox を選ぶ（`--sbx` が指すのは共有 sandbox だけ）。実機では未確認。
+  mount は sandbox ごとに別のディレクトリなので、他の sandbox の Bot のデータは見えない。
+  未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot/sbx/...'` のようなエラーになる。
+
+  mount は sandbox の作成時にしか付けられません。profile に `threebot_bots: true` が保存されていない sandbox や `--no-threebot-bots` で作った sandbox には付いていないため、必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直します。既に `threebot_bots: true` が保存されている sandbox は再作成不要です。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめます。
+  `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
+  `t3:reset` で sandbox を削除すると、その sandbox の Threebot のサービスも削除する。データは残る。
+
+- **以前の `~/.threebot` からの移行**: sbx ごとに分ける前に `~/.threebot` で動かしていた Threebot は自動では移さない。続けて使う Bot があれば、次の手順で移す（実機では未確認）。
+  1. `threebot service uninstall` で既定のサービス（`3780`）を止める。
+  2. `mkdir -p ~/.threebot/sbx/<sandbox 名>` を作り、`~/.threebot` の `bots/`、`vault.enc`、`.vault-key`、`.bot-mcp-token` をそこへ移す。`.env` と `t3-token` は移さない（`t3bot:up` が作り直す）。
+  3. 上の「Bot のデータ」の手順で、その sandbox を作り直す（mount 先が変わったため。`--no-threebot-bots` は付けない）。
+  4. `mise run t3bot:up -- --sbx <アカウント>` を実行する。
+
+  Bot は `.bot/bot.json` の `projectId` で T3 のプロジェクトと結び付くため、移した後も同じ T3 のプロジェクトと会話に繋がる。
+  ただし Threebot は T3 のプロジェクトの名前とアイコンしか更新せず、プロジェクトのフォルダは古い `~/.threebot/bots/<slug>` のまま残る。古いパスは sandbox に mount されないため、そのままでは Bot が自分のメモリを読めない。
+  T3 でプロジェクトのフォルダを新しいパスに変えられない場合は、`.bot/bot.json` の `projectId` と `mainThreadId` を `null` にして `t3bot:service -- restart` する。Threebot が新しいパスでプロジェクトとメインスレッドを作り直す。メモリと指示ファイルは残るが、以前の会話はその新しいスレッドに引き継がれない。
+
+- **Bot のデータを残す・復旧する**: Bot の記憶は Threebot と T3 の 2 か所に分かれる。片方だけを戻すと、Bot が会話やプロジェクトを見失う。
+
+  | 保存先                                                         | 中身                                                                                                                                                                               |
+  | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `~/.threebot/sbx/<sandbox 名>/bots/<slug>`                     | Bot ごとのフォルダ。`memory/MEMORY.md`（メモリ）、`memory/log.md`（作業記録）、`AGENTS.md`（人格・指示）、`library/`、`.bot/bot.json`（名前と、T3 の `projectId`・`mainThreadId`） |
+  | `~/.threebot/sbx/<sandbox 名>/bots/.botapp`                    | アプリのデータ。`threebot.db`（SQLite）、`settings.json`、`shared-memory.md`（Bot 共通のメモリ）、`access.json`、`session-secret`、`push.json`、`rooms.json`、`projects.json` など |
+  | `~/.threebot/sbx/<sandbox 名>`                                 | `vault.enc` と `.vault-key`（Vault。2 つ揃わないと復号できない）、`.bot-mcp-token`、`.env`、`t3-token`、`logs/`                                                                    |
+  | `${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<sandbox 名>/t3/` | sbx の T3 のデータ。Bot のプロジェクト、会話（メインスレッド）、Routine（T3 の定期実行）はこちらにある                                                                             |
+
+  残すときは、Threebot と T3 のサービスを止めてから、上の 2 つのディレクトリ（`~/.threebot/sbx/<sandbox 名>` と `${XDG_DATA_HOME:-~/.local/share}/t3-sandbox/<sandbox 名>/t3/`）をまとめて複製する。`threebot.db` は WAL モードの SQLite なので、動いている間に複製すると書き込み途中の状態になることがある。T3 も同じ理由で、sandbox まで止めてから複製する。
+
+  ```sh
+  # --sbx は共有 sandbox しか指せないので、専用 sandbox も選べる fzf で対象を選ぶ
+  mise run t3bot:service -- stop
+  # T3 の自動起動も止める。止めないと sandbox が再起動される
+  case "$(uname)" in
+    Darwin) launchctl bootout "gui/$(id -u)/local.t3-sandbox.<sandbox 名>" ;;
+    Linux) systemctl --user stop local.t3-sandbox.<sandbox 名> ;;
+  esac
+  sbx stop <sandbox 名>
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  # Vault の鍵や token を含むので、本人だけが読める 0600 にする。umask は既存のファイルに効かないため chmod も行う
+  archive=~/threebot-<sandbox 名>-$(date +%Y%m%d).tgz
+  (umask 077; tar -czf "$archive" -C / \
+    "${HOME#/}/.threebot/sbx/<sandbox 名>" "${data#/}/t3-sandbox/<sandbox 名>/t3")
+  chmod 600 "$archive"
+  case "$(uname)" in
+    Darwin) launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.t3-sandbox.<sandbox 名>.plist ;;
+    Linux) systemctl --user start local.t3-sandbox.<sandbox 名> ;;
+  esac
+  mise run t3bot:service -- start
+  ```
+
+  `.vault-key` と `session-secret` は秘密情報なので、バックアップの置き場所にも注意する。Bot 単位で残すだけなら `bots/<slug>` だけでもよい。
+
+  復旧するときは、同じ sandbox 名・同じ絶対パスに戻す。T3 のプロジェクトは Bot のフォルダを絶対パスで持ち、`bot.json` は T3 の `projectId` と `mainThreadId` を持つため、どちらかのパスや sandbox 名が変わると繋がらない（移すときは上の「以前の `~/.threebot` からの移行」と同じ扱いになる）。
+  1. Threebot のサービスと sandbox を止める（上と同じ）。
+  2. 2 つのディレクトリを元のパスに展開する（`tar -xzf <バックアップ> -C /`。絶対パスから先頭の `/` を除いて固めてある）。
+  3. 上のバックアップ手順の後半と同じく、OS に合わせて T3 のサービスを再開し（`launchctl bootstrap` か `systemctl --user start`）、`http://127.0.0.1:<sbx の公開ポート>` が開くことを確かめる。
+  4. sandbox を mount 付きで作ってあることを確かめてから、`mise run t3bot:up` を実行し、fzf で対象の sandbox を選ぶ。
+
+  T3 のデータが失われ、Threebot 側だけ残った場合も、Bot のメモリと指示ファイルは残る。Threebot は `projectId` が T3 に見つからない Bot に、新しいプロジェクトとメインスレッドを作り直す。以前の会話と Routine は戻らないので、Routine は作り直す。
+  `t3:reset` は Threebot のサービスだけを消し、`~/.threebot/sbx/<sandbox 名>` は残す。ホスト側の T3 のデータも残る（「設定済み sandbox を削除する」）。
+  `bots/` は sandbox に書き込み可能で mount されるため、Bot のエージェントが誤ってメモリを消すこともある。メモリは Markdown のファイルなので、`bots/` を Git や定期的なバックアップで履歴を残しておくと、ファイル単位で戻せる。
+  バックアップと復旧の手順は、上流の実装（`server/main-bot.mts`・`server/provisioner.mts`・`server/gateway.mts`）から組み立てたもので、実機では未確認。
+
+- **Bot の MCP**: Bot のツール（Vault と Projects）の接続先は既定で `http://127.0.0.1:<Threebot のポート>/mcp/bot`（`BOT_MCP_URL`）。sbx 内ではこれが sbx 自身を指すので、そのままでは gateway に届かない。
+  sbx からホストへは `host.docker.internal` で届き、network policy で `localhost:<Threebot のポート>` を許可する必要がある（[Docker Sandboxes](docker-sandboxes.md) の「ホスト連携」）。
+  この経路を使うなら `~/.threebot/sbx/<sandbox 名>/.env` に `BOT_MCP_URL=http://host.docker.internal:<Threebot のポート>/mcp/bot` を設定する。
+  ただし gateway は非 loopback からの呼び出しを拒否する実装なので、この経路で通るかは未確認。通らない場合、Bot のチャット・メモリ・Routine は使えるが、Vault と Projects のツールは使えない。
+- T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
+- 実機（`threebot` の導入、`mise run t3bot:up`、sbx 側 T3 への接続、sbx ごとのサービス登録）は、この作業環境では未確認。上流の `threebot` の実装（`server/cli.mts`・`server/service.mts`）と、偽の `threebot` / `sbx` / `systemctl` での実行で確認した。

@@ -7,6 +7,8 @@ description: >-
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号・URL | stack N> [--dry-run]"
 ---
 
 # pr-spec-review — 対応の十分性と考慮漏れをレビューする

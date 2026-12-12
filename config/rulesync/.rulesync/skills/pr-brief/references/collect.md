@@ -8,16 +8,16 @@ pr-brief skill の段階 1。軽いモデル（Haiku）で行う前提で、**�
 
 出力（すべて `<work>` に置く）:
 
-| ファイル          | 中身                                                                       |
-| ----------------- | -------------------------------------------------------------------------- |
-| `pr-<N>.json`     | 各 PR の `gh pr view` の結果                                               |
-| `diff.patch`      | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head） |
-| `hunks.json`      | `split_hunks.py` の出力                                                    |
-| `hunks-index.txt` | hunk の一覧（1 hunk 1 行）                                                 |
-| `groups.json`     | 変更グループの下書き（id・title・kind・hunks・prs だけ）                   |
-| `notes.md`        | 段階 2 への引き継ぎメモ（下の書式）                                        |
-| `shas.json`       | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）             |
-| `ticket.json`     | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）       |
+| ファイル                 | 中身                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `pr-<N>.json`            | 各 PR の `gh pr view` の結果                                                                          |
+| `diff.patch`             | 全体の差分（stack なら、一番下の未 merge の PR の base から一番上の head）                            |
+| `hunks.json`             | pr-code-structure-review の `split_hunks.py` の出力                                                   |
+| `hunks-index.txt`        | hunk の一覧（1 hunk 1 行）                                                                            |
+| `code-structure-review/` | pr-code-structure-review に渡す材料と、コード解説の候補（`code_structure_review` が true のときだけ） |
+| `notes.md`               | 段階 2 への引き継ぎメモ（下の書式）                                                                   |
+| `shas.json`              | 根拠リンク用の SHA（`{"base_sha": "...", "head_sha": "..."}`）                                        |
+| `ticket.json`            | 関連するチケットの内容（見つかったときだけ。`references/ticket.md`）                                  |
 
 ## 1. PR の情報を取る
 
@@ -39,7 +39,7 @@ git fetch origin <diff_base>
 git fetch origin pull/<top_pr>/head   # 別々に取る（まとめて取ると FETCH_HEAD の 1 行目が base 側になる）
 git rev-parse FETCH_HEAD              # target.json の top_head_sha と一致すること
 git diff origin/<diff_base>...FETCH_HEAD > <work>/diff.patch
-python3 <skill>/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
+python3 <skill>/../pr-code-structure-review/scripts/split_hunks.py <work>/diff.patch --out <work>/hunks.json --index > <work>/hunks-index.txt
 ```
 
 根拠のリンクがずれないよう、変更前の SHA（merge base）と head の SHA を固定して記録する。
@@ -49,29 +49,34 @@ printf '{"base_sha": "%s", "head_sha": "%s"}\n' "$(git merge-base origin/<diff_b
 ```
 
 `FETCH_HEAD` が `top_head_sha` と違えば、段階 0 のあとに PR が更新されている。`get_stack.py` を同じ引数で実行し直して
-`target.json` を上書きしてから、この手順をやり直す（資料の対象 SHA と解説する差分をそろえるため）。
+`target.json` を上書きしてから、この手順をやり直す（資料の対象 SHA と解説する差分をそろえるため）。上書きするときは、
+段階 0 でメインが追記した `behavior_mode`・`behavior_skip_reason`・`code_structure_review` を元の値のまま残す。
 
 手元に無ければ、単体の PR は `gh pr diff <N> > <work>/diff.patch`、stack は
 `gh api repos/<owner>/<repo>/compare/<diff_base>...<top_head_sha> -H "Accept: application/vnd.github.diff"` を使う。
 `shas.json` の `base_sha` は `gh api repos/<owner>/<repo>/compare/<diff_base>...<top_head_sha> --jq .merge_base_commit.sha`、
 `head_sha` は `top_head_sha` にする。
 
-## 3. 変更グループの下書きを作る
+## 3. コード解説の候補を点数付けする
 
-`hunks-index.txt` を見て、hunk を**同じ意図で一緒に読むと分かる変更**のまとまりに振り分け、`<work>/groups.json` に書く。
-書式は `<skill>/scripts/render_groups.py` の冒頭。この段階では `id`・`title`・`kind`・`hunks`（stack なら `prs` も）だけを書く。
+前回の結果が混ざらないよう、`code_structure_review` の値によらず先に `rm -rf <work>/code-structure-review` で消す。`target.json` の `code_structure_review` が
+false ならここで終える（消さないと、前回の `code-structure-review.json` を `render_brief.py` が読んで章が残る）。true なら、pr-code-structure-review の段階 2 が
+読む材料を `<work>/code-structure-review/` に置く。
 
-- ファイル単位ではない。1 つのファイルの hunk が複数のグループに分かれてよい。迷ったら、変更行の中身を `diff.patch` で見る
-- `title` は何をする変更かが分かる短い名前（「URL 生成の共通化」など）
-- **読む順に並べる**: 土台（共通処理・型・スキーマ）→ それを使う側 → 周辺 → テスト・ドキュメント
-- lockfile・生成物・スナップショットは `kind: "generated"` の 1 グループにまとめ、**最後に置く**（並び順がそのまま
-  資料のグループ番号になるため）
-- stack なら `prs` に、そのグループの hunk がどの PR の変更か（各 `pr-<N>.json` の `files` と突き合わせる）を入れる
-- 書いたら検査し、エラーが無くなるまで直す
+- `threads.json`: `target.json` の `prs` の各 PR について、`<skill>/../pr-code-structure-review/references/collect.md` の 2. と同じ問い合わせで
+  レビュースレッドを取り、配列をつなげて 1 つにする（`jq -s 'add'`）
+- `shas.json`: `<work>/shas.json` の値に `"dirty": false` を足したもの
+- `candidates.json`: 次のコマンドで作る
 
   ```bash
-  python3 <skill>/scripts/render_groups.py --hunks <work>/hunks.json --groups <work>/groups.json --check draft
+  python3 <skill>/../pr-code-structure-review/scripts/score_hunks.py --repo <リポジトリのルート> --hunks <work>/hunks.json \
+    --threads <work>/code-structure-review/threads.json --rev-range <base_sha>..<head_sha> \
+    --out <work>/code-structure-review/candidates.json --index > <work>/code-structure-review/candidates.txt
   ```
+
+- `target.json`: `{"kind": "pr", "repo_root": "<リポジトリのルート>", "repo": "<owner/name>", "label": "#<最上位の PR 番号>",
+  "pr": <最上位の PR 番号>, "files": [], "ranged": false, "comment": null, "doc": null, "max": 3, "verify": true,
+  "mode": "auto", "selected": [<candidates.json の上位 3 件の id>]}`。候補が無ければ `selected` は `[]`
 
 ## 4. 関連するチケットを取る
 
@@ -97,7 +102,7 @@ PR に紐づくチケット（Linear・Notion・Jira・GitHub Issue など）を
 
 - レビューコメントで出ている論点（誰が・何を）
 
-# 変更の入口
+# 変更のエントリポイント
 
 - 画面・API・ジョブなど、変更が始まる場所と、そのファイル
 
@@ -130,4 +135,4 @@ PR に紐づくチケット（Linear・Notion・Jira・GitHub Issue など）を
 
 ## 終わり方
 
-最後に 1 行だけ返す: `files=<数> hunks=<数> lines=<追加+削除> groups=<数>`。
+最後に 1 行だけ返す: `files=<数> hunks=<数> lines=<追加+削除> candidates=<数>`。

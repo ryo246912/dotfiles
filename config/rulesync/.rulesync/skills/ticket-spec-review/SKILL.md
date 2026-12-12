@@ -4,6 +4,8 @@ description: Notion・Jira などのタスクチケット、Slack のリンク�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<チケット URL・ID | Slack リンク | 要望の本文>"
 ---
 
 # チケット・要望の仕様レビュー

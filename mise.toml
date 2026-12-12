@@ -1,4 +1,6 @@
-min_version = "2026.9.16"
+# hard はこの設定（mise.lock の lockfile_version 3）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
+# hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
+min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
@@ -14,18 +16,18 @@ includes = ["tasks/*.toml"]
 "aqua:awslabs/git-secrets"       = "1.3.0"
 "aqua:azu/dockerfile-pin"        = "1.7.0"
 "aqua:evilmartians/lefthook"     = "2.2.1"
-"aqua:jdx/jactionlint"           = "2.6.0"
-"aqua:mvdan/sh"                  = "3.14.1"
+"aqua:jdx/jactionlint"           = "2.7.0"
+"aqua:mvdan/sh"                  = "3.15.0"
 "aqua:secretlint/secretlint"     = "14.1.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
 "aqua:suzuki-shunsuke/pinact"    = "5.0.2"
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
 "github:betterleaks/betterleaks" = "v1.10.1"
-"github:dyoshikawa/rulesync"     = "32.0.0"
+"github:dyoshikawa/rulesync"     = "v43.20.0"
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.80.0"
-"npm:oxlint"                     = "1.95.0"
+"npm:oxlint"                     = "1.96.0"
 
 [hooks]
 postinstall = """
@@ -153,7 +155,7 @@ mise --cd "$HOME" run rulesync:sync
 # 実際の ~/.aws/config・credentials（アカウント ID や認証情報を含む）は source に無いため触らない。
 #
 # 以下のエントリは常に git 側の内容へ収束させたい copy/template。このうち "~/.config" 配下の
-# 単一ファイルエントリ（alacritty/ghostty/git/rio）と
+# 単一ファイルエントリ（ghostty/git）と
 # "~/.zshenv" は、
 # config/mise/config.toml 側で同じ target に track も追加宣言している（mise の
 # 「ownership」パターン。dotfiles.html#ownership 参照。「copyで丸ごと管理する
@@ -190,18 +192,23 @@ mise --cd "$HOME" run rulesync:sync
 # --force-dotfiles。mise の CLI reference で確認）。移行が済めば実ファイルは残らない
 # ので、以降の apply に force は不要。
 [dotfiles]
-"~/.apm"                                   = { source = "apm", mode = "symlink-each" }
-"~/.aws"                                   = { source = "aws", mode = "symlink-each" }
-"~/.claude"                                = { source = "claude", mode = "symlink-each" }
-"~/.codex"                                 = { source = "codex", mode = "symlink-each" }
-"~/.config/alacritty/alacritty.toml"       = { source = "templates/alacritty/alacritty.toml.tera", mode = "template", template = "tera" }
-"~/.config/ghostty/config"                 = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
-"~/.config/git/config"                     = { source = "templates/git/config.tera", mode = "template", template = "tera" }
-"~/.config/hunk/extensions"                = { source = "config/hunk/extensions", mode = "symlink" }
-"~/.config/mise/conf.d/history-track.toml" = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
-"~/.config/rio/config.toml"                = { source = "templates/rio/config.toml.tera", mode = "template", template = "tera" }
-"~/.local"                                 = { source = "local", mode = "symlink-each" }
-"~/.zshenv"                                = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.apm"                                     = { source = "apm", mode = "symlink-each" }
+"~/.aws"                                     = { source = "aws", mode = "symlink-each" }
+"~/.claude"                                  = { source = "claude", mode = "symlink-each" }
+"~/.codex"                                   = { source = "codex", mode = "symlink-each" }
+"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
+"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
+"~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
+"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
+"~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
+"~/.local"                                   = { source = "local", mode = "symlink-each" }
+"~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
+"~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
+"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+
+# T3 Code のテーマは copy で配る。T3 はテーマを O_NOFOLLOW で開くため symlink だと読み込まれない
+# （T3 Code 0.1.13 の readThemeFileGuarded で確認）。keybindings.json は T3 がリンク先の実体を
+# 書き換えて symlink を保つため、UI での変更がそのまま dotfiles に入る symlink にする。
 
 # "~/.config/hunk/extensions" は "~/.config" の symlink-each から exclude し、ディレクトリごと
 # symlink にする。hunk は拡張に自身の React を渡す処理を「拡張ディレクトリ（とその実体パス）配下」
@@ -209,7 +216,7 @@ mise --cd "$HOME" run rulesync:sync
 # 対象外になり `Cannot find package 'react'` で読み込みに失敗する（hunk v0.23.0 の
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
 [dotfiles."~/.config"]
-exclude = ["agentsview/tests", "hunk/extensions"]
+exclude = ["hunk/extensions"]
 mode    = "symlink-each"
 source  = "config"
 

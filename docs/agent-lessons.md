@@ -182,12 +182,12 @@ diff で探すもの（grep する語・コードの形）を書く。
 
 ### status と昇格の基準
 
-| status      | 意味                                                                                                                 | 注入   |
-| ----------- | -------------------------------------------------------------------------------------------------------------------- | ------ |
-| `candidate` | 昇格条件をまだ満たしていない                                                                                         | しない |
-| `active`    | 繰り返し出た。守るべき教訓                                                                                           | する   |
-| `ruled`     | 仕組み（lint・hook・テスト・CLAUDE.md などのルールファイル）に移した。`escalation/<scope_key>.md` で印を付けると付く | しない |
-| `retired`   | 出なくなった・他の教訓に統合した・月次の見直しで不要とした。`archived/` へ移す                                       | しない |
+| status      | 意味                                                                                                                       | 注入   |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `candidate` | 昇格条件をまだ満たしていない                                                                                               | しない |
+| `active`    | 繰り返し出た。守るべき教訓                                                                                                 | する   |
+| `ruled`     | 仕組み（lint・hook・テスト・CLAUDE.md などのルールファイル）に移した。`escalation/<scope_key>.md` でチェックを付けると付く | しない |
+| `retired`   | 出なくなった・他の教訓に統合した・月次の見直しで不要とした。`archived/` へ移す                                             | しない |
 
 | 変更                | 条件                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -204,29 +204,29 @@ diff で探すもの（grep する語・コードの形）を書く。
 
 ### 形式のバージョン（schema_version）
 
-教訓と観察の frontmatter には、形式のバージョン `schema_version` を入れる（今は `1`）。今の版は
+教訓と観察の frontmatter には、形式のバージョン `schema_version` を入れる（今は `1`）。今のバージョンは
 `lessons-harvest/scripts/lessonlib.py` の `SCHEMA_VERSION` で決まり、スクリプトが書くファイルには常にその値が入る。
-`schema_version` が無いファイルは、版を付ける前の形式（v0）として扱う。
+`schema_version` が無いファイルは、バージョンを付ける前の形式（v0）として扱う。
 
-| 状況                            | 動き                                                                                                            |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 古い版のファイルがある          | 書き込むスクリプト（`write_observations.py`・`apply_plan.py`）は止まる。`lessons_query.py` は警告だけ出して読む |
-| 新しい版のファイルがある        | どのスクリプトも止まる。その端末の dotfiles が古いので、更新して rulesync で skill を配り直す                   |
-| 週次の集計（`lessons-harvest`） | 段階 0 で `migrate.py` が古い版を今の版まで移行し、週次 PR とは別に main へ push する                           |
+| 状況                             | 動き                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 古いバージョンのファイルがある   | 書き込むスクリプト（`write_observations.py`・`apply_plan.py`）は止まる。`lessons_query.py` は警告だけ出して読む |
+| 新しいバージョンのファイルがある | どのスクリプトも止まる。その端末の dotfiles が古いので、更新して rulesync で skill を配り直す                   |
+| 週次の集計（`lessons-harvest`）  | 段階 0 で `migrate.py` が古いバージョンを今のバージョンまで移行し、週次 PR とは別に main へ push する           |
 
 形式を変えるときは、次の 3 つを同じ PR で行う。
 
 1. `lessonlib.py` の `SCHEMA_VERSION` を 1 上げる
-2. `migrate.py` の `MIGRATIONS` に「前の版 → 今の版」の関数を足す（frontmatter と本文を受け取り、直したものを返す）。
-   古いファイルは版の順に移行される（v0 → v1 → v2 …）。何度実行しても結果は変わらないように書く
+2. `migrate.py` の `MIGRATIONS` に「前のバージョン → 今のバージョン」の関数を足す（frontmatter と本文を受け取り、直したものを返す）。
+   古いファイルはバージョンの順に移行される（v0 → v1 → v2 …）。何度実行しても結果は変わらないように書く
 3. 書き込むスクリプトと `lessons-record` skill の雛形（`schema_version` を含む）を新しい形式にする
 
-手で移行するときは次のとおり。
+手で移行するときは次のとおり。ホストでは `mise run lessons:sync` でも同期できる。
 
 ```bash
-python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py --check   # 版ごとの件数。移行が要るなら終了コード 1
-python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py           # 今の版まで移行する
-mise run lessons:sync
+python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py --check   # バージョンごとの件数。移行が要るなら終了コード 1
+python3 ~/.claude/skills/lessons-harvest/scripts/migrate.py           # 今のバージョンまで移行する
+agent-lessons-sync
 ```
 
 ## セットアップ
@@ -275,7 +275,7 @@ Claude Desktop のサイドバーの **Routines** から新しいタスクを作
 | フォルダ     | `~/.local/share/agent-lessons` |
 | Instructions | `/lessons-harvest を実行して`  |
 
-- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `mise run lessons:sync` の
+- 作ったら一度 **Run now** で実行し、`gh` / `git` / `python3` / `basic-memory` / `secretlint` / `agent-lessons-sync` / `mise run lessons:sync` の
   コマンド実行と、`~/.local/share/agent-lessons`・`~/.local/state/agent-lessons` へのファイル編集の権限確認で「常に許可」を
   選んでおく。以後の週次実行は同じ操作なら確認なしで通り、許可していない操作が出たときだけ止まって承認を待つ
   （サイドバーの **Scheduled** に残る）
@@ -362,7 +362,7 @@ active になった後も指摘され続ける教訓は、週次の集計が Che
 1. 対象リポジトリに仕組みを入れ、`仕組み:` に内容や PR の URL を書く
 2. Patterns の各「→」の左側を違反例とし、一般化した実行可能な違反 fixture と修正版 fixture を用意する
 3. `検証:` に agent-lessons 内の検証 JSON の相対パスを書き、`[ ]` を `[x]` にする
-4. `mise run lessons:sync` が検証を実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
+4. `lessons:sync`（互換コマンド: `agent-lessons-sync`）は `lessons-harvest` の `escalation.py` が利用可能な場合に検証を実行する。見つからない場合は警告して検証をスキップするため、skill を配置して再実行する。全違反例の検出と全修正版の成功を確認できた教訓だけ `ruled` にして「済み」へ移す
 
 検証 JSON の例（`fixtures/private-import.json`）:
 
@@ -476,10 +476,10 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --full
 python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 
 # 手で編集したあと・他の端末の変更を取り込むとき
-mise run lessons:sync
+agent-lessons-sync
 ```
 
-教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `mise run lessons:sync`）。
+教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `agent-lessons-sync`）。
 
 ## 制約と注意
 
@@ -488,8 +488,9 @@ mise run lessons:sync
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
   sandbox ごとに登録して、アタッチのたびに索引を作り直す（索引の SQLite はホストと共有しない）。sandbox で書いた観察は
-  ホストの clone に直接入り、`mise run lessons:sync` はホストでも sandbox でも実行できる。週次収集は skill のブランチ・PR 手順に従う。
-  以前の `.git` が read-only の sandbox やマウントの無い sandbox は、`sbx-agent <agent> --new` で作り直す。
+  ホストの clone に直接入り、sandbox でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。タスク本体はホストの dotfiles と共有する。既存 sandbox はホストのソース更新後に `sbx-agent` で再アタッチすれば取り込まれ、必要なツールが導入済みなら再ビルド・再作成は不要。週次収集は skill のブランチ・PR 手順に従う。
+  再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
+  以前の `.git` が read-only の sandbox やマウントの無い sandbox は、観察を保全してから `sbx-agent <agent> --new` で作り直す。
   **この共有 clone は、ホストでのコード実行を許容できる信頼済み agent に限って使う。** sandbox が変更した `.git/hooks` や
   `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）は、後続のホスト側 Git 操作
   （SessionStart の pull や `lessons:sync`）でコードを実行しうる。この clone については sandbox をホスト実行の信頼境界の内側として扱う。
@@ -532,7 +533,7 @@ mise run lessons:sync
   種類が task・decision・session に固定されていて、リポジトリや org で絞れない
 - **MCP ではなく CLI で使う理由。** MCP サーバを登録すると、ツール定義が常にコンテキストを使う。skill から CLI を
   呼べば、使うときだけで済み、Claude Code と Codex で同じ手順になる
-- **却下されたものだけを機械的に除く理由。** 指摘は返信や resolve をせずに直されることも多く、採用の印で絞ると
+- **却下されたものだけを機械的に除く理由。** 指摘は返信や resolve をせずに直されることも多く、採用の形跡で絞ると
   取りこぼす。bot の誤検知や好みの違いまで数えると守る必要のない教訓が増えるが、それは文面を読まないと決められないので、
   観察を書く段階でモデルが外す
 - **トークンを抑える作り。** `pr-brief` と同じく、週次の集計を段階に分けて `haiku` / `sonnet` の subagent に
@@ -573,3 +574,7 @@ pr-lessons-review も同じヘルプを受け付けます。
 
 配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
 `delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
+
+同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
+異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
+ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。

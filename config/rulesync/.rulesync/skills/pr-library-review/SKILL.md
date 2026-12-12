@@ -4,6 +4,8 @@ description: PRやローカルのGit差分を対象に、ライブラリ・フ�
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "[PR番号・URL・ブランチ]"
 ---
 
 # PRライブラリレビュー
