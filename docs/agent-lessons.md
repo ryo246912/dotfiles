@@ -549,6 +549,7 @@ agent-lessons-sync
   diff で確認できる
 - **教訓を項目単位で更新する理由。** LLM にファイル全体を書き直させると、根拠や細部が少しずつ失われる
 - `basic-memory` 0.23.2 は fastmcp のプレリリース版に固定されているため、mise の設定で `uvx_args = "--prerelease=allow"` を付けている
+- `basic-memory` は依存する onnxruntime（fastembed 経由）に Python 3.15 の wheel が無く、既定の Python のままでは入らないため、mise の設定で `python = "3.14"` を付けて専用の Python で入れている。onnxruntime が cp315 の wheel を出したら外す
 
 ## 作者向けレビューの実行
 
