@@ -30,10 +30,10 @@
 
 private repo の read 権限を持つ GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` では取得できません。
 
-- `/test-linux` / `/test-mac` の bootstrap step は Actions secret `SKILLS_READ_TOKEN` を優先して `GH_TOKEN` / `GITHUB_TOKEN` に渡します。対象 private repo の Contents: read に限定した credential を管理者が登録してください。未登録時は公開依存用の `github.token` に戻るため、private 依存の取得は失敗します。secret は PR コードを実行する step に渡るため、実行対象のコードを確認できる信頼済み管理者だけがテストを起動します。
+- private 依存を取得する `apm:install` / `apm:ci` の実行環境に、対象 private repo の Contents: read に限定した GitHub credential を設定してください。このブランチには `/test-linux` / `/test-mac` の bootstrap workflow はありません。Actions secret を登録するだけではローカル実行や Renovate の認証には使われません。
 - Renovate も同じ private repo を読める権限が必要です。Actions secret は Renovate App には渡りません。Renovate の実行環境側で private repo にアクセスできる GitHub App / bot と Git 認証を設定してください。self-hosted では APM を起動する子プロセスにも read credential を渡します。token 本体を公開の `.github/renovate.json` に書かないでください。
 
-2026-12-12 の確認時点では Actions の `SKILLS_READ_TOKEN` は未登録で、Renovate 側の private repo 認証も未検証です。設定後、両 bootstrap workflow と Renovate の lockfile 更新を実行し、取得成功を確認するまでこの認証移行は未完了です。
+2026-12-12 の確認時点では Renovate 側の private repo 認証は未検証です。設定後、認証を渡した環境で `mise run apm:ci` と Renovate の lockfile 更新を実行し、取得成功を確認するまでこの認証移行は未完了です。
 
 `apm:install` / `apm:ci` は `apm:deploy` を通し、個人設定を退避・復元します。直接の `apm install -g` はこの保護を通りません。対象と移行手順は [rulesync](rulesync.md#汎用の自作-skill-の-private-リポジトリへの移行) を参照してください。
 
