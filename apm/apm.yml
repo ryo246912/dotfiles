@@ -58,7 +58,7 @@ dependencies:
     - cathrynlavery/diagram-design/skills/diagram-design
     - vercel-labs/skills/skills/find-skills#v1.9.1
     - mvanhorn/last30days-skill/skills/last30days#v4.6.0
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.3
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.4
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
     # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。

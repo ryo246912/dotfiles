@@ -490,7 +490,7 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
+   これにより sandbox 内でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。設定共有は次回の `sbx-agent` アタッチ時に初期化するため、既存 sandbox もツールが導入済みなら再ビルド・再作成は不要。週次収集の pull / ブランチ作成 / commit / push もできる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
@@ -1357,7 +1357,21 @@ template を渡すときは **`--pull missing` を付けます**。`sbx create` 
 `never` ではなく `missing` なのは、`SBX_AGENT_TEMPLATE` にレジストリ上の参照を指定した場合に
 取得できなくなるのを避けるためです（ローカルに有れば引きません）。
 
-`mise.toml` や `tasks/` / `lint/` / `scripts/` を変えたら **template を再ビルド**してください。
+`Dockerfile.sandbox` や `config/devcontainer/mise.toml` のツール・mise 設定を変えたら **template を再ビルドし、sandbox を作り直す**必要があります。
+
+通常の `sbx-agent` は、マウント済みのホスト dotfiles を使い、`~/.config/devcontainer` を
+`config/devcontainer` への symlink に切り替えます。image のコピーは `.config/devcontainer.image` に退避します。
+`scripts/`、`lint/`、`lefthook-local.yml` など既存ファイルの変更は、そのまま sandbox に届きます。
+`tasks/*.toml` と `config/mise/tasks/lessons.toml` も `/mise/tasks` からホストのソースを参照するため、
+タスク本体の編集に再ビルド・再作成は不要です。タスクファイルの追加・削除は次回のアタッチ時に反映します。
+`mise run lessons:sync` の本体も mise task に集約し、ホスト・sandbox で同じ定義を使います。
+
+共有するのは配置済み symlink が指すホストの dotfiles checkout です。PR の worktree を編集しただけでは
+ホストの checkout は変わりません。共有への初回切り替えはホストのソースを更新してから `sbx-agent` で再アタッチします。
+既存 sandbox にその checkout がマウントされていない場合は、ホストで
+`sbx mount <sandbox名> ~/dotfiles:ro` を実行してから再アタッチしてください（checkout が別の場所ならその絶対パスを使います）。
+設定共有を無効にして作成した sandbox（`--no-config` や dotfiles が見つからない場合）は、image 内のコピーを使います。
+これは sbx の実行時設定の共有で、ツールのインストール先 `/mise/data` や `/mise/config.toml` はホストと共有しません。
 
 ## ホスト連携（mac-host への SSH 経路）
 
@@ -1377,6 +1391,42 @@ devcontainer との違いは 2 点です。
 鍵の生成とホストの `authorized_keys` への登録、リモートログインの有効化は devcontainer と
 共通の手順です（[docs/devcontainer.md](./devcontainer.md) 参照）。`mise run sandbox:setup` が
 `initialize.sh` を流用して鍵を用意します。
+
+### sbx から Yab を使う
+
+ホストの Yab を操作するため、**sbx 内への公式 CLI のインストールは不要**です。
+ホストでは Yab の **Settings → Developers** で CLI をインストールし、
+**Let agents use Yab** を有効にしてください。ホストの `yab status --json` と
+`yab guide setup` で状態・設定方法を確認できます。Yab のエージェントへタスクを委譲する場合は、
+Yab 側の AI plan の接続も必要です。`exec` / MCP で直接操作する場合は別の AI run を起動しません。
+
+sbx からは次の 2 経路を使えます。
+
+- **CLI**: template の PATH 上の `yab` ラッパーが `mac-host` への SSH で
+  ホストの `~/.local/bin/yab` を実行します。上記の SSH 鍵・リモートログインと
+  `localhost:22` の許可が必要です。`--no-host-bridge` で作成した環境では利用できません。
+- **MCP**: `config/sbx/mcp.yml` の `yab-browser` はホストの
+  `/Applications/yab.app/Contents/MacOS/yab mcp` を stdio で起動します。
+  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込みます。
+  このタスクは既存の MCP を全て unload して選択したものだけを load し直すため、
+  `yab-browser` と使い続ける MCP を全て選択してください。
+  作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
+
+CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
+`yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
+sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
+ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+サインイン・承認が必要な場合はホストの Yab で対応します。
+
+このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
+既存の sbx は、ホストの dotfiles checkout がマウント済みなら、ソース更新後に `sbx-agent` で再アタッチすると共有へ切り替わります。
+未マウントなら、先にホストで `sbx mount <sandbox名> ~/dotfiles:ro` を実行してください（別の checkout はその絶対パスを使います）。
+ツールチェイン導入済みの sandbox なら、ラッパーの追加・更新に template 再ビルドや sandbox 再作成は不要です。
+Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
+調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で
+sbx にも渡すには、ホストで `sbx skills import` を実行し、上記と同じ退避をしてから sandbox を再作成してください。
+`--skills=off` で作成した sandbox は共有 store を mount しません。`sandbox:recreate` は元の作成指定を再利用するため、
+元の起動指定を `--skills=readonly` などに変更して作成し直してください。
 
 ### 初期化の流れ
 
@@ -1400,8 +1450,7 @@ devcontainer との違いは 2 点です。
 > plannotator など sandbox 内のローカルサーバーへの接続も同じ問題を踏みうるので、初期化スクリプトが
 > `/etc/sandbox-persistent.sh` にループバック系をまとめて足します（bash / zsh の両方が読む）。
 > `crit` ラッパーと `plannotator-browser` も実行時に同じ値を足すので、二重に効きます。
-> いずれも template に入っているため、既存の sandbox へは `mise run sandbox:build-template` →
-> `sbx-agent --new` で反映してください。
+> 通常はホスト共有のスクリプトを使うため、ホストのソース更新後に `sbx-agent` で再アタッチすれば反映されます。
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
@@ -1425,8 +1474,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
-`sandbox-post-create.sh` と `crit` ラッパーは template に含まれます。両スクリプトの更新を含む新規 sandbox には、
-事前に `mise run sandbox:build-template <agent>` で template を再ビルドします。
+`sandbox-post-create.sh` と `crit` ラッパーも通常はホストのソースを参照し、更新に template の再ビルドは不要です。
 
 ホスト連携が不要な場合は `sbx-agent claude --no-host-bridge` のように agent 名を指定して無効化できます。
 
@@ -1451,7 +1499,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 | mise + 各種ツール（lint 群 / 言語処理系 / crit / plannotator）   | ✅ `Dockerfile.sandbox` が同じ `mise.toml` で入れる                                                                                                   |
 | mise cache mount によるリビルド高速化                            | ✅ 同じ BuildKit cache mount 方式                                                                                                                     |
 | `crit` ラッパーを mise shim より前の PATH に置く                 | ✅ `ENV PATH=~/.config/devcontainer/scripts:/mise/data/shims:$PATH`                                                                                   |
-| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 同じパスへ COPY（tasks の config 参照がそのまま解決する）                                                                                          |
+| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 通常はホストのソースを参照（設定共有なしでは image の COPY）                                                                                       |
 | claude / codex / copilot の CLI                                  | ✅ mise で入れる（base image には claude しか無いため。バージョンは `config/devcontainer/mise.toml`）                                                 |
 | nvim（設定をホストと共有）                                       | ✅ `aqua:neovim/neovim` を同じ `mise.toml` に追加し、`~/.config/nvim` を `:ro` で渡して symlink（lockfile は `AI_AGENT=1` のとき state dir へ逃がす） |
 | 公開 workload の Linux + zsh を既定シェルに                      | ✅ `usermod --shell /usr/bin/zsh agent`。`/etc/zsh/zshenv` から `/etc/sandbox-persistent.sh` も読む                                                   |
@@ -1473,7 +1521,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 | `~/.claude-account2` / `~/.claude-work3`  | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
 | workspace をホストと同じ絶対パスに mount  | ✅ sbx の標準動作                                                                                                                             |
 | common git dir（実体リポジトリの `.git`） | ✅ 追加 workspace として自動で渡す                                                                                                            |
-| `~/.config/devcontainer`（設定ツリー）    | ✅ マウントではなく template に COPY（再ビルドで更新）                                                                                        |
+| `~/.config/devcontainer`（設定ツリー）    | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
 | `~/.config/mise`                          | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
 | `~/.coderabbit`                           | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
 | `~/.claude/settings.json` だけ read-only  | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
@@ -1512,18 +1560,19 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### コンテナ内でできていたこと
 
-| できていたこと                                       | sandbox                                                                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                   |
-| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                    |
-| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                      |
-| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                           |
-| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）           |
-| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                 |
-| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている      |
-| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている         |
-| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                   |
-| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)） |
+| できていたこと                                       | sandbox                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                                      |
+| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                                       |
+| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                                         |
+| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                                              |
+| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）                              |
+| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                                    |
+| `yab`（ホスト Yab の操作）                           | ✅ 同じ SSH ラッパーが PATH にあり、`mac-host` 経由で動く（[詳細](#sbx-から-yab-を使う)） |
+| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている                         |
+| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている                            |
+| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                                      |
+| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)）                    |
 
 ### 残っている差分
 
@@ -1964,8 +2013,8 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
   信頼境界を分けたい場合は `--skills=off`。
 - 生成物（`node_modules` / `.venv` / `target`）は worktree に書かれる。worktree は sandbox、main の
   チェックアウトはホストと持ち主を分けて運用する（[詳細](#生成物node_modules-等の扱い)）。
-- `mise.toml` / `tasks/` / `lint/` / `scripts/` を変えたら `mise run sandbox:build-template` で
-  template を作り直す（マウントではなく image に COPY しているため）。
+- `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えたら、
+  `mise run sandbox:build-template` で template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
 
 ## トラブルシューティング
 
