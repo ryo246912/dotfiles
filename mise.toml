@@ -27,7 +27,7 @@ includes = ["tasks/*.toml"]
 "github:dyoshikawa/rulesync"     = "v43.20.0"
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.80.0"
-"npm:oxlint"                     = "1.96.0"
+"npm:oxlint"                     = "1.97.0"
 
 [hooks]
 postinstall = """
