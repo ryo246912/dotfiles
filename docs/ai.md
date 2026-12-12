@@ -261,7 +261,8 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - セッションは別プロセスなので、増やしすぎるとメモリが枯渇します（`possibly low memory` で失敗する）。
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
-- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。`claude update` で更新します。
+- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。
+  `DISABLE_UPDATES` で `claude update` は使えないため、`config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げて更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -324,7 +325,6 @@ Claude Code はメッセージを送るたびに会話全体をモデルへ再�
 会話全体を最初から処理し直します。ステータスラインには cache の残り時間を表示し、
 cold になったら次のメッセージで再キャッシュされるトークン数を表示します。
 あわせて、git branch・モデルと effort・コンテキストの残り・session id・rate limit（5h / weekly）の残りを表示します。
-subagent が動いているときは、agent panel の各行にも model と effort を表示します（[subagent の行](#subagent-の行)）。
 
 `claude/statusline.sh`（`~/.claude/statusline.sh` に配置）が描画します。
 `claude/settings.json` の `statusLine.refreshInterval: 30` で、カウントダウンを
@@ -389,20 +389,12 @@ subagent のリクエストはこの統計に含まれません。
 
 ### subagent の行
 
-agent panel（プロンプト下の subagent 一覧）の各行は、`claude/subagent-statusline.sh`
-（`settings.json` の `subagentStatusLine`）が描画します。既定の行に、subagent の model と effort を足しています。
+agent panel（プロンプト下の subagent 一覧）の各行は Claude Code 既定の表示です。
+`subagentStatusLine` は Claude Code v2.1.323 で廃止され、行に model と effort を足す自作スクリプトは使えなくなりました。
+以前の `claude/subagent-statusline.sh` を配置済みの環境では、参照先の無い symlink が残ります。
 
-```text
-reviewer · Reading files · haiku-5-5 low · 12k tokens
-Explore · Find callers of login · 800 tokens
-```
-
-- effort は subagent 定義の frontmatter（`effort: low` など）か、呼び出し時に指定された値です。
-  未指定のときは表示しません（セッションの effort を引き継ぐ）。数値（トークン予算）のときは `8k tok` のように表示します。
-- model は解決されるまで表示しません。色は effort はメインのステータスラインと同じ、model は紫です。
-- `claude/` に新しく追加したファイルなので、初回は `mise bootstrap dotfiles apply` で `~/.claude` へ symlink を作成します。
-
-参考: [Customize your status line — Subagent status lines](https://code.claude.com/docs/en/statusline#subagent-status-lines)
+- `~/.claude/subagent-statusline.sh`: `~/.claude` は `symlink-each` なので、`mise bootstrap dotfiles apply` で参照先の無い symlink が削除されます。
+- `~/.claude-*/subagent-statusline.sh`: `claude-share-config` で追加アカウントに張った共有 symlink は mise の管理外なので、手動で削除してください。
 
 ### cache を長持ちさせるための注意
 
@@ -614,6 +606,42 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+
+## 応答言語と commit の attribution
+
+`claude/settings.json` の `language: "japanese"` で、応答とセッションタイトルを日本語にしています。
+共通ルール（`COMMON.md`）の「日本語で回答」を、rule を読み込む前の応答やセッションタイトルにも効かせるためです。
+
+commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の既定のままです。
+以前あった `git.includeCoAuthor` は Claude Code に存在しないキーで、効いていなかったので削除しました。
+消したい場合は `attribution` を使います（`includeCoAuthoredBy` は v2.0.62 から非推奨）。
+
+```json
+{
+  "attribution": false
+}
+```
+
+参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
+[Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
+
+## 自動更新の無効化
+
+Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
+`DISABLE_AUTOUPDATER` は自動更新だけを止め、`claude update` / `claude install` による手動更新は止めません。
+`DISABLE_UPDATES` は両方を止めるので、mise が固定したバージョン以外に入れ替わりません。
+更新するときは `config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げます。
+
+参考: [Environment variables](https://code.claude.com/docs/en/env-vars)
+
+## CodeRabbit hook の起動条件
+
+Claude Code の CodeRabbit レビュー hook は、ハンドラーの `if` で `git push`・`git -C <path> push`・`gh pr create` に絞って起動します。
+Bash を実行するたびに Python のプロセスを起動しないためです。
+`if` の照合はベストエフォートなので、`$()` を含むコマンドや push を引数に含む一部の git コマンドでも起動しますが、対象外なら hook 側ですぐ終了します。
+設定のソースと注意点は [rulesync — hooks](rulesync.md#hooksconfigrulesyncrulesynchooksjson) を参照してください。
+
+参考: [Hooks reference — How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#how-if-patterns-match-bash-commands)
 
 ## 英語の術語を無理に和訳した語を書き直させる（yomiyasu）
 

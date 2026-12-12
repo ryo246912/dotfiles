@@ -22,6 +22,19 @@
         },
         {
           "matcher": "Bash",
+          "if": "Bash(git push *)",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        },
+        {
+          "matcher": "Bash",
+          "if": "Bash(git -* push*)",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        },
+        {
+          "matcher": "Bash",
+          "if": "Bash(gh pr create *)",
           "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
         },
