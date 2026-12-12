@@ -90,6 +90,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "core:node"                                                 = "24.23.0"
 "core:python"                                               = "3.14.7"
 "core:rust"                                                 = "1.94.1"
+"github:GoogleCloudPlatform/scion"                          = { version = "0.4.0", bin = "scion" }
 "github:Morantron/tmux-fingers"                             = { version = "2.7.1", bin = "tmux-fingers" }
 "github:Ryooooooga/zabrze"                                  = "0.7.3"
 "github:SoCkEt7/Livediff"                                   = "3.4.0"
