@@ -1493,6 +1493,21 @@ cmd_recreate() {
     return 1
 }
 
+# fzf を使用してタスクを選択する
+select_task_via_fzf() {
+    if ! command_exists fzf; then
+        log_error "fzf が見つかりません。インストールしてください。"
+        return 127
+    fi
+
+    local selected preview_script
+    printf -v preview_script '%q' "$0"
+    selected=$(cmd_list | fzf --delimiter=$'\t' --header "Select a task" \
+        --preview "$preview_script status {1}") || return $?
+    [[ -n "$selected" ]] || return 130
+    printf '%s\n' "${selected%%$'\t'*}"
+}
+
 # list サブコマンド
 cmd_list() {
     # 全グループを取得
@@ -2453,6 +2468,7 @@ main() {
     fi
 
     local subcommand="$1"
+    local fzf_task fzf_status
     shift
 
     case "$subcommand" in
@@ -2498,9 +2514,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             local task_name="$1"
@@ -2540,9 +2560,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             if [[ "$1" == "main" ]]; then
@@ -2571,9 +2595,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             local task_name="$1"
@@ -2604,9 +2632,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             cmd_cd "$1" "${2:-}"
@@ -2616,9 +2648,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             local task_name="$1"
@@ -2631,9 +2667,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             if [[ "$1" == "main" ]]; then
@@ -2678,9 +2718,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             cmd_open "$1"
@@ -2690,9 +2734,13 @@ main() {
             check_config || return 1
 
             if [[ $# -eq 0 ]]; then
-                log_error "タスク名を指定してください"
-                show_usage
-                return 1
+                if fzf_task=$(select_task_via_fzf); then
+                    set -- "$fzf_task"
+                else
+                    fzf_status=$?
+                    [[ $fzf_status -eq 130 ]] && return 0
+                    return "$fzf_status"
+                fi
             fi
 
             local task_name="$1"
