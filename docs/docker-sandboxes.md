@@ -1398,14 +1398,6 @@ sbx からは次の 2 経路を使えます。
   `yab-browser` と使い続ける MCP を全て選択してください。
   作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
 
-```bash
-# sandbox 内。ブラウザの既存タブを操作せず接続を確認する
-yab status --json
-yab exec 'return 2 + 2' --json
-# スクリプトを stdin から渡す場合（ファイルは sandbox 側で読む）
-printf '%s\n' 'return 2 + 2' | yab exec - --json
-```
-
 CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
 `yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
 sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
