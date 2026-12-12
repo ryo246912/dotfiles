@@ -1982,7 +1982,9 @@ host command / credential の保護を含みます。詳細は
 
 `sbx kit add` は非推奨です。このリポジトリは `sbxenv.yaml` と runtime overlay の
 `kits` を `sbx env create` に渡すため、変更は不要です。kit の追加・変更は環境定義を
-更新し、`sbx-agent --new` または `mise run sandbox:recreate` で再作成して反映します。
+更新し、元の `sbx-agent <agent名> ...` の起動引数に `--new` を付けて再作成します。
+作成時の呼び出し記録がある場合は `mise run sandbox:recreate <sandbox名>` も使えます。
+再作成は既存 sandbox を削除するため、必要な会話ログと作業ファイルを先に退避してください。
 
 kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
 同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
