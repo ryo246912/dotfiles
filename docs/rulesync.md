@@ -276,7 +276,9 @@ Codex CLI の hooks が GA（デフォルト有効）になったため、rulesy
 
 既存の `~/.config/rulesync/.rulesync/skills/` は copy 配置のため残る場合があります。古いソースが APM の配置を上書きしないよう、グローバルの通常生成では skills を対象外にしています。Tsumiki 由来の生成ソースは `.rulesync-commands/` に分け、`rulesync:generate-commands` がこの入力だけを読みます。state manifest に記録された旧 Tsumiki source は同期時に片付けます。自作 skill の古い source や個人設定は一括削除しません。
 
-command 同期の所有 manifest は生成先 root の実体パスも記録します。symlink の参照先が変わった場合は削除前に停止します。旧リスト形式の manifest は実体パスを記録していないため、初回移行では旧成果物を削除せず、新しい manifest に切り替えます。旧 `.rulesync/commands`・`.rulesync/skills` の `tsumiki-*` など、残った成果物は所有物であることを確認してから手動で片付けてください。
+command 同期の所有 manifest は生成先 root の実体パスも記録します。symlink の参照先が変わった場合は削除前に停止します。`Managed root changed since previous sync` で停止した場合は、意図しない symlink の変更なら元の参照先へ戻して再実行します。意図した変更なら、旧・新 root の生成物と個人編集を確認・保全してから、`${XDG_STATE_HOME:-$HOME/.local/state}/apm-command-sync/generated-paths.json` を管理対象 root の外へ退避し、`mise --cd "$HOME" run apm:install` を再実行します。旧 root の成果物は自動削除されないため、所有物と確認できたものだけ手動で片付けます。
+
+旧リスト形式の manifest は実体パスを記録していないため、初回移行では旧成果物を削除せず、新しい manifest に切り替えます。旧 `.rulesync/commands`・`.rulesync/skills` の `tsumiki-*` など、残った成果物は所有物であることを確認してから手動で片付けてください。
 
 移行前に配置先へ追加した `config.md` や `work3.md` は新 repo に取り込まず、`apm:deploy` がインストール前に退避し、成功・失敗のいずれでも復元します。`pr-behavior-review` の `config.md` と `lessons/`、作者・レビュアー用統合 skill のルートにある `SKILL.md` 以外の Markdown が対象です。`apm:install` / `apm:ci` 経由で実行し、直接の `apm install -g` はこの保護を通りません。編集した `SKILL.md` に差分があると APM が上書きを拒否する場合があるため、差分を正本へ反映するか別途退避してから再実行してください。force で上書きしないでください。
 
