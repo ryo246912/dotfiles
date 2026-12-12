@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-11T17:42:36.244198+00:00'
+generated_at: '2026-12-12T13:13:15.837579+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: backnotprop/plannotator
@@ -2400,8 +2400,8 @@ dependencies:
   materialization_repo_url: MaryCache/tsuzuri
   name: tsuzuri
   host: github.com
-  resolved_commit: 1ee82cb91424ad793fca0d64f55a9d6c271805c4
-  resolved_ref: v1.0.0
+  resolved_commit: 45662f33af171271f8889822a187d7758f8a6438
+  resolved_ref: v1.2.0
   version: unknown
   virtual_path: skills/tsuzuri
   is_virtual: true
@@ -2413,13 +2413,16 @@ dependencies:
   - .agents/skills/tsuzuri/references/cold-read.md
   - .agents/skills/tsuzuri/references/cold-reader-prompt.md
   - .agents/skills/tsuzuri/references/intent-quality.md
+  - .agents/skills/tsuzuri/references/read-review.md
   - .agents/skills/tsuzuri/references/requirements-and-design.md
   - .agents/skills/tsuzuri/references/review-load.md
+  - .agents/skills/tsuzuri/references/revise.md
   - .agents/skills/tsuzuri/references/session-log-prompt.md
   - .agents/skills/tsuzuri/references/tag-vocabulary.md
   - .agents/skills/tsuzuri/references/templates/README.md
   - .agents/skills/tsuzuri/references/templates/ブログとエッセイ.md
   - .agents/skills/tsuzuri/references/templates/仕事の報告と提案.md
+  - .agents/skills/tsuzuri/references/templates/論文（LaTeX）.md
   - .agents/skills/tsuzuri/references/words.tsv
   - .agents/skills/tsuzuri/scripts/tsuzuri.py
   - .agents/skills/tsuzuri/tests/test_docs.py
@@ -2431,54 +2434,63 @@ dependencies:
   - .claude/skills/tsuzuri/references/cold-read.md
   - .claude/skills/tsuzuri/references/cold-reader-prompt.md
   - .claude/skills/tsuzuri/references/intent-quality.md
+  - .claude/skills/tsuzuri/references/read-review.md
   - .claude/skills/tsuzuri/references/requirements-and-design.md
   - .claude/skills/tsuzuri/references/review-load.md
+  - .claude/skills/tsuzuri/references/revise.md
   - .claude/skills/tsuzuri/references/session-log-prompt.md
   - .claude/skills/tsuzuri/references/tag-vocabulary.md
   - .claude/skills/tsuzuri/references/templates/README.md
   - .claude/skills/tsuzuri/references/templates/ブログとエッセイ.md
   - .claude/skills/tsuzuri/references/templates/仕事の報告と提案.md
+  - .claude/skills/tsuzuri/references/templates/論文（LaTeX）.md
   - .claude/skills/tsuzuri/references/words.tsv
   - .claude/skills/tsuzuri/scripts/tsuzuri.py
   - .claude/skills/tsuzuri/tests/test_docs.py
   - .claude/skills/tsuzuri/tests/test_sample.py
   - .claude/skills/tsuzuri/tests/test_tsuzuri.py
   deployed_file_hashes:
-    .agents/skills/tsuzuri/SKILL.md: sha256:482632f6047dd50d86effe6908bfed1a84d1809cf950ec76978fa4eca49c6990
+    .agents/skills/tsuzuri/SKILL.md: sha256:9db395c2fe2976578542f00e7e145fef6bef65b358345ad71f3ebf3c012d4949
     .agents/skills/tsuzuri/references/checklist.md: sha256:49a7ac93f10622eff2901dd83b18236b87863eec165873c5367d6ec4d21e8126
     .agents/skills/tsuzuri/references/cold-read.md: sha256:de9f315592a9d6b61cf53cc58732dc4a8ca50562104ea1ca00e165e76ed62d05
     .agents/skills/tsuzuri/references/cold-reader-prompt.md: sha256:01976aea31e25441abada3734fa7772fad6b54fd14694e2e7ad1ead9019a3111
     .agents/skills/tsuzuri/references/intent-quality.md: sha256:4bd33136c0c86f1178d70b6a743b65578ece1c28ad2875dd62a62f1d7f5cab1c
-    .agents/skills/tsuzuri/references/requirements-and-design.md: sha256:c0a2fc753f6946855bc0f7dd6ee51a35f8195b0e1085e5076671950852dc19d2
+    .agents/skills/tsuzuri/references/read-review.md: sha256:16efd8e1755b21120981b8875691fef4c843898b799b529ad337254473e3a04a
+    .agents/skills/tsuzuri/references/requirements-and-design.md: sha256:ffb6f0dae5ca56cc03b4a31d275242a943aa47b5d25a646923cbdbb5ccbab50a
     .agents/skills/tsuzuri/references/review-load.md: sha256:c05da1ba0696e87beb4fa090b1005a3c7f4a040839a40961051c7aee652bab46
+    .agents/skills/tsuzuri/references/revise.md: sha256:943aaea86b77f612f7ccf667c457c72d5a13b9e7cb8c68f7275b2d440a3766d3
     .agents/skills/tsuzuri/references/session-log-prompt.md: sha256:b3fcdd3cca2b01c7b11637840d711abb02b5e94a1ffd66ef444f286cd4d7a2e1
-    .agents/skills/tsuzuri/references/tag-vocabulary.md: sha256:e791b9f079637a4d2df80312a65e94df23a68b070768c1cd528151f401908f09
+    .agents/skills/tsuzuri/references/tag-vocabulary.md: sha256:9ab6fc51c5d7c3f3ab472d05d8bad5d0414cfd090b78110d494894e50b4d6776
     .agents/skills/tsuzuri/references/templates/README.md: sha256:40d1c4c92634908ee7023ac8e3ddd4e495feb6ee7d3b1a7e741557c8a011566c
     .agents/skills/tsuzuri/references/templates/ブログとエッセイ.md: sha256:614f4aee00a4582c1651468099be6d8d9483c3d499e4f9312fc62b2c58f0ace8
     .agents/skills/tsuzuri/references/templates/仕事の報告と提案.md: sha256:fb64bda3f4cf7b2c2c036089469ca3927ef1920039ccfb4d39e7dd86818b0441
+    .agents/skills/tsuzuri/references/templates/論文（LaTeX）.md: sha256:fee34394f2a9c14e3bb8b8492ea8c0bdc2c667ec9be5c19b57299a34deac2091
     .agents/skills/tsuzuri/references/words.tsv: sha256:4769bce9e02ec0504445b277666030f46cd60a4d3b45c68bf7904386741fcbb9
-    .agents/skills/tsuzuri/scripts/tsuzuri.py: sha256:9423d1276145815a8a3357a83f197a7baa026897af9091feab4e55b79ce1e4f3
-    .agents/skills/tsuzuri/tests/test_docs.py: sha256:767391246a12f06d5cb01878155ddacd342d2f69aed803828724d7d74ffc1e18
+    .agents/skills/tsuzuri/scripts/tsuzuri.py: sha256:327807302d8fd5fcf56704d8edb775a98366239df9157f8bdf971e57f81e0487
+    .agents/skills/tsuzuri/tests/test_docs.py: sha256:92268bc9ff2561f01d575a48ecfea3ef3dc2d43ad09eb969909447420b4047ea
     .agents/skills/tsuzuri/tests/test_sample.py: sha256:486d68291999d5003cc4857ec934d1c8db3b8d25f7d245e06b4e0a5ae5e4abb2
-    .agents/skills/tsuzuri/tests/test_tsuzuri.py: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
-    .claude/skills/tsuzuri/SKILL.md: sha256:482632f6047dd50d86effe6908bfed1a84d1809cf950ec76978fa4eca49c6990
+    .agents/skills/tsuzuri/tests/test_tsuzuri.py: sha256:923a375ec13a60fe621e2c1606b54ac0294618e5d173a29451f28bb1a787059d
+    .claude/skills/tsuzuri/SKILL.md: sha256:9db395c2fe2976578542f00e7e145fef6bef65b358345ad71f3ebf3c012d4949
     .claude/skills/tsuzuri/references/checklist.md: sha256:49a7ac93f10622eff2901dd83b18236b87863eec165873c5367d6ec4d21e8126
     .claude/skills/tsuzuri/references/cold-read.md: sha256:de9f315592a9d6b61cf53cc58732dc4a8ca50562104ea1ca00e165e76ed62d05
     .claude/skills/tsuzuri/references/cold-reader-prompt.md: sha256:01976aea31e25441abada3734fa7772fad6b54fd14694e2e7ad1ead9019a3111
     .claude/skills/tsuzuri/references/intent-quality.md: sha256:4bd33136c0c86f1178d70b6a743b65578ece1c28ad2875dd62a62f1d7f5cab1c
-    .claude/skills/tsuzuri/references/requirements-and-design.md: sha256:c0a2fc753f6946855bc0f7dd6ee51a35f8195b0e1085e5076671950852dc19d2
+    .claude/skills/tsuzuri/references/read-review.md: sha256:16efd8e1755b21120981b8875691fef4c843898b799b529ad337254473e3a04a
+    .claude/skills/tsuzuri/references/requirements-and-design.md: sha256:ffb6f0dae5ca56cc03b4a31d275242a943aa47b5d25a646923cbdbb5ccbab50a
     .claude/skills/tsuzuri/references/review-load.md: sha256:c05da1ba0696e87beb4fa090b1005a3c7f4a040839a40961051c7aee652bab46
+    .claude/skills/tsuzuri/references/revise.md: sha256:943aaea86b77f612f7ccf667c457c72d5a13b9e7cb8c68f7275b2d440a3766d3
     .claude/skills/tsuzuri/references/session-log-prompt.md: sha256:b3fcdd3cca2b01c7b11637840d711abb02b5e94a1ffd66ef444f286cd4d7a2e1
-    .claude/skills/tsuzuri/references/tag-vocabulary.md: sha256:e791b9f079637a4d2df80312a65e94df23a68b070768c1cd528151f401908f09
+    .claude/skills/tsuzuri/references/tag-vocabulary.md: sha256:9ab6fc51c5d7c3f3ab472d05d8bad5d0414cfd090b78110d494894e50b4d6776
     .claude/skills/tsuzuri/references/templates/README.md: sha256:40d1c4c92634908ee7023ac8e3ddd4e495feb6ee7d3b1a7e741557c8a011566c
     .claude/skills/tsuzuri/references/templates/ブログとエッセイ.md: sha256:614f4aee00a4582c1651468099be6d8d9483c3d499e4f9312fc62b2c58f0ace8
     .claude/skills/tsuzuri/references/templates/仕事の報告と提案.md: sha256:fb64bda3f4cf7b2c2c036089469ca3927ef1920039ccfb4d39e7dd86818b0441
+    .claude/skills/tsuzuri/references/templates/論文（LaTeX）.md: sha256:fee34394f2a9c14e3bb8b8492ea8c0bdc2c667ec9be5c19b57299a34deac2091
     .claude/skills/tsuzuri/references/words.tsv: sha256:4769bce9e02ec0504445b277666030f46cd60a4d3b45c68bf7904386741fcbb9
-    .claude/skills/tsuzuri/scripts/tsuzuri.py: sha256:9423d1276145815a8a3357a83f197a7baa026897af9091feab4e55b79ce1e4f3
-    .claude/skills/tsuzuri/tests/test_docs.py: sha256:767391246a12f06d5cb01878155ddacd342d2f69aed803828724d7d74ffc1e18
+    .claude/skills/tsuzuri/scripts/tsuzuri.py: sha256:327807302d8fd5fcf56704d8edb775a98366239df9157f8bdf971e57f81e0487
+    .claude/skills/tsuzuri/tests/test_docs.py: sha256:92268bc9ff2561f01d575a48ecfea3ef3dc2d43ad09eb969909447420b4047ea
     .claude/skills/tsuzuri/tests/test_sample.py: sha256:486d68291999d5003cc4857ec934d1c8db3b8d25f7d245e06b4e0a5ae5e4abb2
-    .claude/skills/tsuzuri/tests/test_tsuzuri.py: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
-  content_hash: sha256:badcecabcf1fffeab2dcfee8ac507ec67c73f01c8fab3e2fcdde3bacb61fad13
+    .claude/skills/tsuzuri/tests/test_tsuzuri.py: sha256:923a375ec13a60fe621e2c1606b54ac0294618e5d173a29451f28bb1a787059d
+  content_hash: sha256:043f75b3bfca0a0284494d7ba43c09f87cb4dba91a5c52934c88c2ebc26efc96
 - repo_url: mattpocock/skills
   name: grill-me
   host: github.com
@@ -14795,7 +14807,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:482632f6047dd50d86effe6908bfed1a84d1809cf950ec76978fa4eca49c6990
+  content_hash: sha256:9db395c2fe2976578542f00e7e145fef6bef65b358345ad71f3ebf3c012d4949
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/references/checklist.md
@@ -14834,13 +14846,22 @@ deployments:
   content_hash: sha256:4bd33136c0c86f1178d70b6a743b65578ece1c28ad2875dd62a62f1d7f5cab1c
 - kind: project-relative
   target: claude
+  value: .claude/skills/tsuzuri/references/read-review.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:16efd8e1755b21120981b8875691fef4c843898b799b529ad337254473e3a04a
+- kind: project-relative
+  target: claude
   value: .claude/skills/tsuzuri/references/requirements-and-design.md
   runtime: null
   scope: project
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:c0a2fc753f6946855bc0f7dd6ee51a35f8195b0e1085e5076671950852dc19d2
+  content_hash: sha256:ffb6f0dae5ca56cc03b4a31d275242a943aa47b5d25a646923cbdbb5ccbab50a
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/references/review-load.md
@@ -14850,6 +14871,15 @@ deployments:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
   content_hash: sha256:c05da1ba0696e87beb4fa090b1005a3c7f4a040839a40961051c7aee652bab46
+- kind: project-relative
+  target: claude
+  value: .claude/skills/tsuzuri/references/revise.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:943aaea86b77f612f7ccf667c457c72d5a13b9e7cb8c68f7275b2d440a3766d3
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/references/session-log-prompt.md
@@ -14867,7 +14897,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:e791b9f079637a4d2df80312a65e94df23a68b070768c1cd528151f401908f09
+  content_hash: sha256:9ab6fc51c5d7c3f3ab472d05d8bad5d0414cfd090b78110d494894e50b4d6776
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/references/templates/README.md
@@ -14897,6 +14927,15 @@ deployments:
   content_hash: sha256:fb64bda3f4cf7b2c2c036089469ca3927ef1920039ccfb4d39e7dd86818b0441
 - kind: project-relative
   target: claude
+  value: .claude/skills/tsuzuri/references/templates/論文（LaTeX）.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:fee34394f2a9c14e3bb8b8492ea8c0bdc2c667ec9be5c19b57299a34deac2091
+- kind: project-relative
+  target: claude
   value: .claude/skills/tsuzuri/references/words.tsv
   runtime: null
   scope: project
@@ -14912,7 +14951,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:9423d1276145815a8a3357a83f197a7baa026897af9091feab4e55b79ce1e4f3
+  content_hash: sha256:327807302d8fd5fcf56704d8edb775a98366239df9157f8bdf971e57f81e0487
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/tests/test_docs.py
@@ -14921,7 +14960,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:767391246a12f06d5cb01878155ddacd342d2f69aed803828724d7d74ffc1e18
+  content_hash: sha256:92268bc9ff2561f01d575a48ecfea3ef3dc2d43ad09eb969909447420b4047ea
 - kind: project-relative
   target: claude
   value: .claude/skills/tsuzuri/tests/test_sample.py
@@ -14939,7 +14978,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
+  content_hash: sha256:923a375ec13a60fe621e2c1606b54ac0294618e5d173a29451f28bb1a787059d
 - kind: project-relative
   target: claude
   value: .claude/skills/understand
@@ -25055,7 +25094,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:482632f6047dd50d86effe6908bfed1a84d1809cf950ec76978fa4eca49c6990
+  content_hash: sha256:9db395c2fe2976578542f00e7e145fef6bef65b358345ad71f3ebf3c012d4949
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/references/checklist.md
@@ -25094,13 +25133,22 @@ deployments:
   content_hash: sha256:4bd33136c0c86f1178d70b6a743b65578ece1c28ad2875dd62a62f1d7f5cab1c
 - kind: project-relative
   target: codex
+  value: .agents/skills/tsuzuri/references/read-review.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:16efd8e1755b21120981b8875691fef4c843898b799b529ad337254473e3a04a
+- kind: project-relative
+  target: codex
   value: .agents/skills/tsuzuri/references/requirements-and-design.md
   runtime: null
   scope: project
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:c0a2fc753f6946855bc0f7dd6ee51a35f8195b0e1085e5076671950852dc19d2
+  content_hash: sha256:ffb6f0dae5ca56cc03b4a31d275242a943aa47b5d25a646923cbdbb5ccbab50a
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/references/review-load.md
@@ -25110,6 +25158,15 @@ deployments:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
   content_hash: sha256:c05da1ba0696e87beb4fa090b1005a3c7f4a040839a40961051c7aee652bab46
+- kind: project-relative
+  target: codex
+  value: .agents/skills/tsuzuri/references/revise.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:943aaea86b77f612f7ccf667c457c72d5a13b9e7cb8c68f7275b2d440a3766d3
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/references/session-log-prompt.md
@@ -25127,7 +25184,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:e791b9f079637a4d2df80312a65e94df23a68b070768c1cd528151f401908f09
+  content_hash: sha256:9ab6fc51c5d7c3f3ab472d05d8bad5d0414cfd090b78110d494894e50b4d6776
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/references/templates/README.md
@@ -25157,6 +25214,15 @@ deployments:
   content_hash: sha256:fb64bda3f4cf7b2c2c036089469ca3927ef1920039ccfb4d39e7dd86818b0441
 - kind: project-relative
   target: codex
+  value: .agents/skills/tsuzuri/references/templates/論文（LaTeX）.md
+  runtime: null
+  scope: project
+  owners:
+  - marycache/tsuzuri/skills/tsuzuri
+  active_owner: marycache/tsuzuri/skills/tsuzuri
+  content_hash: sha256:fee34394f2a9c14e3bb8b8492ea8c0bdc2c667ec9be5c19b57299a34deac2091
+- kind: project-relative
+  target: codex
   value: .agents/skills/tsuzuri/references/words.tsv
   runtime: null
   scope: project
@@ -25172,7 +25238,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:9423d1276145815a8a3357a83f197a7baa026897af9091feab4e55b79ce1e4f3
+  content_hash: sha256:327807302d8fd5fcf56704d8edb775a98366239df9157f8bdf971e57f81e0487
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/tests/test_docs.py
@@ -25181,7 +25247,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:767391246a12f06d5cb01878155ddacd342d2f69aed803828724d7d74ffc1e18
+  content_hash: sha256:92268bc9ff2561f01d575a48ecfea3ef3dc2d43ad09eb969909447420b4047ea
 - kind: project-relative
   target: codex
   value: .agents/skills/tsuzuri/tests/test_sample.py
@@ -25199,7 +25265,7 @@ deployments:
   owners:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
-  content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
+  content_hash: sha256:923a375ec13a60fe621e2c1606b54ac0294618e5d173a29451f28bb1a787059d
 - kind: project-relative
   target: codex
   value: .agents/skills/web-design-guidelines
