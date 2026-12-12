@@ -10,7 +10,12 @@ show_preview = true
 
 timezone = "+9"
 
-common_subcommands = ["git", "npm", "gh", "docker", "docker-compose", "make"]
+# atuin が shell に足すキー割り当て。18.26.0 で atuin init の --disable-ctrl-r / --disable-up-arrow は
+# 非推奨になり、ここで指定する形に統一された。Ctrl-R・上矢印は zsh 側の割り当てを使う。
+# 18.26.0 から threads 有効時は Ctrl-T が既定で atuin resume になるため、これも止める。
+bind_ai_resume = false
+bind_ctrl_r    = false
+bind_up_arrow  = false
 
 # 既定の同期はコマンド実行時にしか走らない（sync_frequency 経過判定も実行契機）。
 # コマンドをあまり叩かなくても同期するよう daemon を使い、シェル起動時に自動起動させる。
@@ -20,3 +25,6 @@ common_subcommands = ["git", "npm", "gh", "docker", "docker-compose", "make"]
 autostart      = true
 enabled        = true
 sync_frequency = 300
+
+[stats]
+common_subcommands = ["git", "npm", "gh", "docker", "docker-compose", "make"]
