@@ -1,4 +1,4 @@
-# hard はこの設定（mise.lock の lockfile_version 3）を読める最古の版に留め、Renovate では soft だけを上げる。
+# hard はこの設定（mise.lock の lockfile_version 3）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
 min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 
@@ -216,7 +216,7 @@ mise --cd "$HOME" run rulesync:sync
 # 対象外になり `Cannot find package 'react'` で読み込みに失敗する（hunk v0.23.0 の
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
 [dotfiles."~/.config"]
-exclude = ["agentsview/tests", "ezlo/scripts", "ezlo/tests", "hunk/extensions"]
+exclude = ["ezlo/scripts", "ezlo/tests", "hunk/extensions"]
 mode    = "symlink-each"
 source  = "config"
 
