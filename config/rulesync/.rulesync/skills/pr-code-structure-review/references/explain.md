@@ -6,6 +6,7 @@ pr-code-structure-review skill の段階 2。選ばれた候補ごとに 1 枚�
 `target.json`（`selected` に選ばれた候補の id）、`shas.json`、`candidates.json`、`threads.json`、あれば `doc_hits.json` がある。
 `target.json` の `ranged` が true なら、`candidates.json` の候補（範囲そのもの）をすべて対象にする。
 コマンドは `target.json` の `repo_root`（以下 `<repo>`）で実行する。
+ファイル探索では `find /` や `bfs /` などルートからの全体検索を使わず、`<repo>` 配下の `git ls-files`・`git grep` か `<skill>`・`<work>` の既知のパスを使う。依存インストールと I/O が競合して負荷を上げ、サンドボックスが応答しなくなるため。
 
 `code-structure-review.json` の書式は `<skill>/scripts/render_code_structure_review.py` の冒頭にある。先に読む。
 
