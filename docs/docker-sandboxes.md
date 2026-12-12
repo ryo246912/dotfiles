@@ -1418,12 +1418,9 @@ sandbox にしかない JS は `yab exec - < FILE.js` で渡してください�
 ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
-このラッパーは `config/devcontainer/scripts/` から template に入ります。
-既存の sbx へ反映するには、対象 agent（`claude` / `codex` / `copilot`）を指定して
-`mise run sandbox:build-template <agent>` を実行してください。引数なしの非対話実行では `claude` だけが対象です。
-再作成前に、sandbox 内だけにあるファイル・未 push の変更やコミット・必要な認証情報を退避して作業を終了し、
-`mise run sandbox:recreate` で対象 sandbox を選択してください。workspace 外のデータは、
-自動退避される副エージェントのログインを除いて引き継がれず、実行中のセッションも終了します。
+このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
+既存の sbx はホストのソース更新後に `sbx-agent` で再アタッチすれば共有へ切り替わります。
+ツールチェイン導入済みの sandbox なら、ラッパーの追加・更新に template 再ビルドや sandbox 再作成は不要です。
 Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
 調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で
 sbx にも渡すには、ホストで `sbx skills import` を実行し、上記と同じ退避をしてから sandbox を再作成してください。
@@ -1452,8 +1449,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > plannotator など sandbox 内のローカルサーバーへの接続も同じ問題を踏みうるので、初期化スクリプトが
 > `/etc/sandbox-persistent.sh` にループバック系をまとめて足します（bash / zsh の両方が読む）。
 > `crit` ラッパーと `plannotator-browser` も実行時に同じ値を足すので、二重に効きます。
-> いずれも template に入っているため、既存の sandbox へは `mise run sandbox:build-template` →
-> `sbx-agent --new` で反映してください。
+> 通常はホスト共有のスクリプトを使うため、ホストのソース更新後に `sbx-agent` で再アタッチすれば反映されます。
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
@@ -1477,8 +1473,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
 
 既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
-`sandbox-post-create.sh` と `crit` ラッパーは template に含まれます。両スクリプトの更新を含む新規 sandbox には、
-事前に `mise run sandbox:build-template <agent>` で template を再ビルドします。
+`sandbox-post-create.sh` と `crit` ラッパーも通常はホストのソースを参照し、更新に template の再ビルドは不要です。
 
 ホスト連携が不要な場合は `sbx-agent claude --no-host-bridge` のように agent 名を指定して無効化できます。
 
@@ -2017,8 +2012,8 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
   信頼境界を分けたい場合は `--skills=off`。
 - 生成物（`node_modules` / `.venv` / `target`）は worktree に書かれる。worktree は sandbox、main の
   チェックアウトはホストと持ち主を分けて運用する（[詳細](#生成物node_modules-等の扱い)）。
-- `mise.toml` / `tasks/` / `lint/` / `scripts/` を変えたら `mise run sandbox:build-template` で
-  ツール・image の変更なら template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
+- `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えたら、
+  `mise run sandbox:build-template` で template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
 
 ## トラブルシューティング
 

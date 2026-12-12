@@ -12,14 +12,13 @@ devcontainer はいずれもここに書かれた仕組みを共有します。
 > 付けたときのフォールバック経路です。移行の背景と sandbox 側の使い方は
 > [docs/docker-sandboxes.md](./docker-sandboxes.md) を参照してください。
 >
-> このページのツールチェイン（`mise.toml` / `tasks/` / `lint/`）とホスト連携スクリプト
-> （通知・crit・plannotator・host-tmux・yab・lefthook）は **`Dockerfile.sandbox` 経由で sandbox 側にも
-> 移植済み**で、同じファイルを共有しています。これらは bind mount ではなく image へ COPY して
-> いるため、`mise.toml` / `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` のいずれかを
-> 変更したら `mise run sandbox:build-template <agent>` で利用中の agent（`claude` / `codex` / `copilot`）の
-> sandbox 用 template を作り直してください。引数なしの非対話実行では `claude` だけが対象です。
-> sandbox 内だけのファイル・未 push の変更やコミット・必要な認証情報を退避して作業を終了し、
-> `mise run sandbox:recreate` で sandbox を作り直してください。
+> sandbox は Linux 用ツールを `Dockerfile.sandbox` で導入し、`tasks/` / `lint/` / `scripts/` /
+> `lefthook-local.yml` は通常、ホストの dotfiles を参照します。既存ファイルの編集は即時に反映され、
+> 初回の共有切り替えとタスクファイルの追加・削除は `sbx-agent` の再アタッチ時に反映します。
+> `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えた場合は、
+> `mise run sandbox:build-template <agent>` で対象 agent の template を再ビルドしてください。
+> 引数なしの非対話実行では `claude` だけが対象です。再作成前には sandbox 内だけのファイル・未 push の
+> 変更やコミット・必要な認証情報を退避して作業を終了し、`mise run sandbox:recreate` を実行してください。
 > 項目ごとの再現状況と、まだ差分が残っている点（生成物ディレクトリの分離など）は
 > [devcontainer との機能対応表](./docker-sandboxes.md#devcontainer-との機能対応表) にまとめています。
 > `yab` は `mac-host` の SSH 接続でホストの Yab CLI を呼び出します。ホスト設定とパスの扱いは
