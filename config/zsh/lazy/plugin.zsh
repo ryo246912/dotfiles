@@ -76,6 +76,11 @@ zinit wait lucid light-mode blockf for \
 zinit wait lucid light-mode blockf for \
     @'azu/ni.zsh'
 
+# ctrl + sでhalfpipe起動（プラグイン読込後に設定）
+zinit wait lucid light-mode for \
+    atload'bindkey "^S" halfpipe-toggle-live-output; bindkey -M viins "^S" halfpipe-toggle-live-output' \
+    @'raimo/zsh-halfpipe'
+
 zinit wait lucid light-mode for \
     @'diverdale/colored-man-pages-plus'
 
