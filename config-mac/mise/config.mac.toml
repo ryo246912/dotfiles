@@ -8,7 +8,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 # Docker Sandboxes (sbx)。Apple Silicon 専用。0.55.0 は CVE-2026-136998 の修正版。
 # T3 Connect が使う SRV/TXT の修正は v0.55.0-rc4 から収録。
 # https://github.com/docker/sbx-releases/issues/791
-"github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
+"github:docker/sbx-releases" = { version = "0.56.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 "github:hzqtc/taproom"       = { version = "0.7.2", bin = "taproom" }
 
 [bootstrap.packages]
