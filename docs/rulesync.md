@@ -282,6 +282,6 @@ command 同期の所有 manifest は生成先 root の実体パスも記録し�
 
 移行前に配置先へ追加した `config.md` や `work3.md` は新 repo に取り込まず、`apm:deploy` がインストール前に退避し、成功・失敗のいずれでも復元します。`pr-behavior-review` の `config.md` と `lessons/`、作者・レビュアー用統合 skill のルートにある `SKILL.md` 以外の Markdown が対象です。`apm:install` / `apm:ci` 経由で実行し、直接の `apm install -g` はこの保護を通りません。編集した `SKILL.md` に差分があると APM が上書きを拒否する場合があるため、差分を正本へ反映するか別途退避してから再実行してください。force で上書きしないでください。
 
-private repo への read 権限がある GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` は別の private repo を読めません。bootstrap の CI と Renovate で private 依存を取得するには、専用 token または GitHub App の権限設定が別途必要です。認証情報をリポジトリへ commit しないでください。
+private repo への read 権限がある GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` は別の private repo を読めません。現在のブランチには bootstrap の CI workflow はありません。Renovate で private 依存を取得するには、専用 token または GitHub App の権限設定が別途必要です。将来 CI に取得経路を追加する場合も、read 権限のある認証をその実行環境へ明示的に渡す必要があります。認証情報をリポジトリへ commit しないでください。
 
 配置は `~/dotfiles` の clean な checkout で行います。`git status --short --untracked-files=all` が成功して空であることを確認し、`mise bootstrap dotfiles diff` が成功した場合だけ `mise bootstrap dotfiles apply` を実行します。worktree から apply しません。Claude Web では Customize → Plugins → Add → Add marketplace → Add from a repository で `ryo246912/skills` を登録します。Web での登録・実行は未検証です。
