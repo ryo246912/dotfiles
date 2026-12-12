@@ -202,6 +202,7 @@ mise --cd "$HOME" run rulesync:sync
 "~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
 "~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
+"~/.srt-settings.json"                       = { source = "srt-settings.json", mode = "symlink" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
 "~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
