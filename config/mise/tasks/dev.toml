@@ -214,8 +214,8 @@ if [ ! -d "$global_dir/.rulesync/skills" ]; then
   exit 0
 fi
 if ! command -v rulesync >/dev/null 2>&1; then
-  echo "warning: rulesync is not installed; dotfiles-managed skills were not generated" >&2
-  exit 0
+  echo "error: rulesync is not installed; install it and rerun apm:install or apm:ci" >&2
+  exit 1
 fi
 cd "$global_dir"
 rulesync generate --targets claudecode,codexcli --features skills

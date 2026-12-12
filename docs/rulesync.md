@@ -49,7 +49,9 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 `config/rulesync/.rulesync/skills/` に置き、同じ PR で変更します。
 `pr-uiux-review` の正本もここに置き、Claude Code・Codex 向けに生成します。
 既存の APM package に同名 skill があっても、`apm:install`・`apm:ci` の最後に
-`rulesync:generate-local-skills` を実行し、dotfiles 側のソースを反映します。
+`rulesync:generate-local-skills` を実行し、配置済みソースから dotfiles 側の版を反映します。
+このタスクは `--features skills` を明示します。通常のグローバル `rulesync generate` は skills を対象にせず、APM 版を上書きしません。
+rulesync 未導入ならタスクは失敗します。APM 版が残るため、rulesync 導入後に `apm:install` または `apm:ci` を再実行してください。
 移行が完了したら、正本の移動とこの上書き処理の撤去を一緒に行います。
 
 ## `rulesync init` で生成されるファイルの扱い

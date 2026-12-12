@@ -144,13 +144,15 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ## 配布とインストール
 
-外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。移行が完了するまで、新規・更新する汎用の自作 skill は `config/rulesync/.rulesync/skills/` で管理します。現在の `pr-uiux-review` もここが正本です。APM の配置後に `rulesync:generate-local-skills` で dotfiles 側の版を再生成するため、APM 更新で変更が戻ることはありません。このページでは次のskillの使い方を説明します。
+外部 skill と汎用の自作 skill は `apm/apm.yml` から配布します。自作 skill の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) にあり、Rulesync で生成した Claude / Codex 用 package を APM が取得します。dotfiles 専用 skill は従来どおりこのリポジトリの `.rulesync/skills/` に残します。移行が完了するまで、新規・更新する汎用の自作 skill は `config/rulesync/.rulesync/skills/` で管理します。現在の `pr-uiux-review` もここが正本です。`apm:install`・`apm:ci` は APM 配置後に `rulesync:generate-local-skills` で dotfiles 側の版を再生成します。反映には配置済みのソースと rulesync が必要です。rulesync が未導入ならタスクは失敗し、APM 版が残るため、導入後にタスクを再実行してください。直接の `apm install` ではこの再生成を行いません。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
 - [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
 - `terminal-browser`
+- [Interfaces の `viewport-audit`](#interfaces-の-viewport-audit)
+- [pstack の `no-prose`・`no-comments`](#pstack-の-no-proseno-comments)
 - Tsumiki skills
 - Ponytailの6 skill
 - `ctx-agent-history-search`
@@ -583,7 +585,11 @@ Codex 用 `agents/openai.yaml` は upstream のまま配布し、タグがない
 通常の bootstrap、または `~/dotfiles` で `mise bootstrap dotfiles apply` を行った後の
 `mise --cd "$HOME" run apm:install` で導入します。
 Claude Code は `/viewport-audit`、Codex は `$viewport-audit` で明示して呼び出します。
-Claude Code の `skillOverrides` は `name-only` とし、`pr-uiux-review` からも名前を指定して呼び出せるようにします。
+Claude Code の `skillOverrides` は一覧での表示を `name-only` にしますが、upstream のモデル呼び出し制限は解除しません。
+`pr-uiux-review` では導入済みの `SKILL.md` と参照ファイルを読み、比較範囲の監査手順だけを適用します。
+その場合はソース・回帰テストを変更せず、通常の保存先をリポジトリ外の専用一時ディレクトリへ変更して、マスク済みの証拠と `report.md` を返します。
+`ux-design-review`・`product-design`・`tradeoff-analysis` は本リポジトリでは配布しない任意の補助です。
+未導入の場合も `pr-uiux-review` 本体のタスク分析・代替案比較・難易度評価を行います。
 
 ```text
 /viewport-audit スマートフォンで横スクロールや文字切れが起きる箇所を確認して
@@ -619,6 +625,7 @@ Cursor や pstack plugin 本体のインストールは不要です。ただし2
 通常の bootstrap、または `~/dotfiles` での `mise bootstrap dotfiles apply` 後に
 `mise --cd "$HOME" run apm:install` を実行すると、Claude Code と Codex 共通の skills 配置先へ導入されます。
 Claude Code は `/no-prose`・`/no-comments`、Codex は `$no-prose`・`$no-comments` で明示して呼び出します。
+依存 skill もモデルからの呼び出しが制限されています。親 skill が依存を参照するときは、導入済みの `SKILL.md` と必要な参照ファイルを読んで該当手順を適用します。`name-only` はこの制限を解除しません。
 移植版には Codex の暗黙呼び出しを無効化する `agents/openai.yaml` があり、APM がこれも配布します。
 
 パスを省略して呼び出せます。既定の対象範囲はスキルごとに異なります。
