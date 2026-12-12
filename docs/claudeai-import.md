@@ -98,13 +98,14 @@ API キー経由や明示的に許可された場合を除き、bot や script �
 
 ## スクリプトを変更したときの確認
 
-実データを使わない変換テストは次で実行できる。出力先はテスト内の一時ディレクトリで、終了時に削除する。
+構文チェックは次で実行できる。
 
 ```sh
 PYTHONPYCACHEPREFIX=/tmp/claudeai-import-pycache python3 -m py_compile scripts/claudeai-import.py
-python3 scripts/tests/claudeai-import_test.py
 ```
 
-2026-12-12 の追加時には上記に加え、合成会話だけを入れた一時 `CLAUDE_CONFIG_DIR` と専用 cwd で、
+変換を変更した場合は、サンプル JSON と一時ディレクトリで、1件変換・空の本文の除外・再実行時の上書き防止を確認する。
+
+2026-12-12 の追加時にはこれらに加え、合成会話だけを入れた一時 `CLAUDE_CONFIG_DIR` と専用 cwd で、
 Claude Code `2.1.340` の `--resume <UUID> --print` が取り込んだ履歴中の合言葉を答えることを確認した。
 対話画面の一覧表示と実データの全件取り込みは、この確認には含めていない。
