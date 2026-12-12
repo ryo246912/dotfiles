@@ -490,7 +490,7 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内では `agent-lessons-sync` で同期できる。同期コマンドが無い既存 sandbox は `mise run sandbox:build-template <agent>` で template を再ビルドしてから作り直すか、ホストで `mise run lessons:sync` を実行する。週次収集の pull / ブランチ作成 / commit / push もできる。
+   これにより sandbox 内でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。設定共有は次回の `sbx-agent` アタッチ時に初期化するため、既存 sandbox もツールが導入済みなら再ビルド・再作成は不要。週次収集の pull / ブランチ作成 / commit / push もできる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
@@ -1357,7 +1357,21 @@ template を渡すときは **`--pull missing` を付けます**。`sbx create` 
 `never` ではなく `missing` なのは、`SBX_AGENT_TEMPLATE` にレジストリ上の参照を指定した場合に
 取得できなくなるのを避けるためです（ローカルに有れば引きません）。
 
-`mise.toml` や `tasks/` / `lint/` / `scripts/` を変えたら **template を再ビルド**してください。
+`Dockerfile.sandbox` や `config/devcontainer/mise.toml` のツール・mise 設定を変えたら **template を再ビルドし、sandbox を作り直す**必要があります。
+
+通常の `sbx-agent` は、マウント済みのホスト dotfiles を使い、`~/.config/devcontainer` を
+`config/devcontainer` への symlink に切り替えます。image のコピーは `.config/devcontainer.image` に退避します。
+`scripts/`、`lint/`、`lefthook-local.yml` など既存ファイルの変更は、そのまま sandbox に届きます。
+`tasks/*.toml` と `config/mise/tasks/lessons.toml` も `/mise/tasks` からホストのソースを参照するため、
+タスク本体の編集に再ビルド・再作成は不要です。タスクファイルの追加・削除は次回のアタッチ時に反映します。
+`mise run lessons:sync` の本体も mise task に集約し、ホスト・sandbox で同じ定義を使います。
+
+共有するのは配置済み symlink が指すホストの dotfiles checkout です。PR の worktree を編集しただけでは
+ホストの checkout は変わりません。共有への初回切り替えはホストのソースを更新してから `sbx-agent` で再アタッチします。
+既存 sandbox にその checkout がマウントされていない場合は、ホストで
+`sbx mount <sandbox名> ~/dotfiles:ro` を実行してから再アタッチしてください（checkout が別の場所ならその絶対パスを使います）。
+設定共有を無効にして作成した sandbox（`--no-config` や dotfiles が見つからない場合）は、image 内のコピーを使います。
+これは sbx の実行時設定の共有で、ツールのインストール先 `/mise/data` や `/mise/config.toml` はホストと共有しません。
 
 ## ホスト連携（mac-host への SSH 経路）
 
@@ -1489,7 +1503,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 | mise + 各種ツール（lint 群 / 言語処理系 / crit / plannotator）   | ✅ `Dockerfile.sandbox` が同じ `mise.toml` で入れる                                                                                                   |
 | mise cache mount によるリビルド高速化                            | ✅ 同じ BuildKit cache mount 方式                                                                                                                     |
 | `crit` ラッパーを mise shim より前の PATH に置く                 | ✅ `ENV PATH=~/.config/devcontainer/scripts:/mise/data/shims:$PATH`                                                                                   |
-| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 同じパスへ COPY（tasks の config 参照がそのまま解決する）                                                                                          |
+| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 通常はホストのソースを参照（設定共有なしでは image の COPY）                                                                                       |
 | claude / codex / copilot の CLI                                  | ✅ mise で入れる（base image には claude しか無いため。バージョンは `config/devcontainer/mise.toml`）                                                 |
 | nvim（設定をホストと共有）                                       | ✅ `aqua:neovim/neovim` を同じ `mise.toml` に追加し、`~/.config/nvim` を `:ro` で渡して symlink（lockfile は `AI_AGENT=1` のとき state dir へ逃がす） |
 | 公開 workload の Linux + zsh を既定シェルに                      | ✅ `usermod --shell /usr/bin/zsh agent`。`/etc/zsh/zshenv` から `/etc/sandbox-persistent.sh` も読む                                                   |
@@ -1511,7 +1525,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 | `~/.claude-account2` / `~/.claude-work3`  | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
 | workspace をホストと同じ絶対パスに mount  | ✅ sbx の標準動作                                                                                                                             |
 | common git dir（実体リポジトリの `.git`） | ✅ 追加 workspace として自動で渡す                                                                                                            |
-| `~/.config/devcontainer`（設定ツリー）    | ✅ マウントではなく template に COPY（再ビルドで更新）                                                                                        |
+| `~/.config/devcontainer`（設定ツリー）    | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
 | `~/.config/mise`                          | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
 | `~/.coderabbit`                           | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
 | `~/.claude/settings.json` だけ read-only  | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
@@ -2004,7 +2018,7 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
 - 生成物（`node_modules` / `.venv` / `target`）は worktree に書かれる。worktree は sandbox、main の
   チェックアウトはホストと持ち主を分けて運用する（[詳細](#生成物node_modules-等の扱い)）。
 - `mise.toml` / `tasks/` / `lint/` / `scripts/` を変えたら `mise run sandbox:build-template` で
-  template を作り直す（マウントではなく image に COPY しているため）。
+  ツール・image の変更なら template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
 
 ## トラブルシューティング
 
