@@ -688,11 +688,6 @@ snippet         = "gitpane --root ~/work"
 trigger-pattern = "(gpa|glv)"
 
 [[snippets]]
-name            = "gitui"
-snippet         = "gitui"
-trigger-pattern = "^gu$"
-
-[[snippets]]
 name            = "lazygit"
 snippet         = "lazygit"
 trigger-pattern = "^lg$"
