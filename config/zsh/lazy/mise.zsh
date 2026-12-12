@@ -17,45 +17,52 @@ mise() {
 MISE_COMPLETIONS_DIR="$HOME/.cache/mise/completions"
 mkdir -p "$MISE_COMPLETIONS_DIR"
 
+# 再読み込みでも補完パスを重複登録しない。
+(( ${fpath[(Ie)$MISE_COMPLETIONS_DIR]} )) || fpath=("$MISE_COMPLETIONS_DIR" "${fpath[@]}")
+
 # 補完ファイル生成とロードの関数
 __generate_and_load_completion() {
     local tool="$1"
     local completion_file="$MISE_COMPLETIONS_DIR/_${tool}"
 
     case "$tool" in
+        "atuin"|"gh"|"wt"|"gwq"|"mise"|"ov")
+            [[ -s "$completion_file" ]] && return 0
+            ;;
+        "aws-vault"|"taws")
+            # 既存の毎回更新する挙動を保持する。
+            ;;
+        *) return 0 ;;
+    esac
+
+    local tmp_file
+    tmp_file=$(mktemp "${completion_file}.XXXXXX") || return 1
+    local generation_status
+    case "$tool" in
         "atuin")
-            [ ! -f "$completion_file" ] && atuin gen-completions --shell zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            atuin gen-completions --shell zsh > "$tmp_file" 2>/dev/null
             ;;
         "aws-vault")
-            curl -fs https://raw.githubusercontent.com/byteness/aws-vault/master/contrib/completions/zsh/aws-vault.zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            curl -fs https://raw.githubusercontent.com/byteness/aws-vault/master/contrib/completions/zsh/aws-vault.zsh > "$tmp_file" 2>/dev/null
             ;;
         "gh")
-            [ ! -f "$completion_file" ] && gh completion -s zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            gh completion -s zsh > "$tmp_file" 2>/dev/null
             ;;
-        "wt")
-            [ ! -f "$completion_file" ] && wt completion zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
-            ;;
-        "gwq")
-            [ ! -f "$completion_file" ] && gwq completion zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
-            ;;
-        "mise")
-            [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+        "wt"|"gwq"|"mise"|"taws")
+            "$tool" completion zsh > "$tmp_file" 2>/dev/null
             ;;
         "ov")
-            [ ! -s "$completion_file" ] && ov --completion zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
-            ;;
-        "taws")
-            taws completion zsh > "$completion_file" 2>/dev/null
-            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            ov --completion zsh > "$tmp_file" 2>/dev/null
             ;;
     esac
+    generation_status=$?
+    # 成功した非空の出力だけを公開し、失敗時は次回の生成を妨げない。
+    if (( generation_status == 0 )) && [[ -s "$tmp_file" ]]; then
+        mv -f "$tmp_file" "$completion_file"
+    else
+        rm -f "$tmp_file"
+        return 1
+    fi
 }
 
 # atuin
