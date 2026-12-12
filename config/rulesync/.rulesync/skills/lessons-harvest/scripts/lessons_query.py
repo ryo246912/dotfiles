@@ -4,7 +4,7 @@
     python3 lessons_query.py --source given,team --full
     python3 lessons_query.py --index                      # 全教訓の一覧（集計の段階で使う）
 
-Basic Memory を 1 件ずつ read-note するとトークンも時間もかかるため、clone の Markdown を直接読む。
+Basic Memory を 1 件ずつ tool read で読むとトークンも時間もかかるため、clone の Markdown を直接読む。
 既定ではカレントディレクトリの `origin` から scope_key（global・owner・repo）を決め、active な教訓だけを出す。
 
   --source   received / given / team をカンマ区切りで（既定はすべて）
