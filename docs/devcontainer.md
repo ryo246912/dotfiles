@@ -154,7 +154,7 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
 ## ツールの導入タイミングとビルドキャッシュ
 
 `config/devcontainer/mise.toml` の全ツール定義とバージョン管理は共通のままです。
-`tasks/container-image.toml` の `sandbox:tools:install-image` が、image に入れる対象を選びます。
+リポジトリ直下の `tasks/sandbox.toml` の `sandbox:tools:install-image` が、image に入れる対象を選びます。
 
 - image に入れる mise ツールは Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit の8つです。
   gh は Git 認証、jq は hook、Python は sandbox の認証設定と Python 製 hook に使います。
@@ -175,7 +175,9 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
   CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async
   ```
 
-image の選定 task は起動後の task とファイルを分けているため、非同期処理だけの変更では導入 layer を再実行しません。
+image の選定と起動後の導入 task は `tasks/sandbox.toml` に集約し、
+`config/devcontainer/tasks/sandbox.toml` の symlink 経由でコンテナにも渡します。
+この共通 task を変更すると導入 layer は再実行されます。
 image の導入は BuildKit の cache mount（id: `devcontainer-mise-data`）へ保存し、次回ビルドで
 rsync により選定対象の install dir だけ復元します。全ツール入りの旧キャッシュでも対象外はコピーしません。
 既存の導入先にある対象外はまとめて削除し、対象ツールの古いバージョンだけ `mise prune --tools` で削除します。

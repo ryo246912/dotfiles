@@ -1082,7 +1082,8 @@ root が sandbox から見えないため、`~/.config` 配下の symlink を解
 > 同じ理由で、Docker の build context も「配置先」ではなく**リポジトリ側**を使います。
 > BuildKit はコンテキストの外を指す symlink を辿らないため、`~/.config/devcontainer` を
 > context にすると `COPY mise.toml` が `"/mise.toml": not found` で失敗します。
-> `mise run sandbox:build-template` はリポジトリの `config/devcontainer` を context にし、
+> `mise run sandbox:build-template` はリポジトリの `config/devcontainer` の symlink を
+> 解決した一時コピーを context にし（共通の `tasks/sandbox.toml` も含む）、
 > devcontainer 側は `initialize.sh` が symlink を解決したコピーを作ってそれを context にします
 > （[docs/devcontainer.md](./devcontainer.md#symlink-で配置されたホスト設定の扱い) 参照）。
 

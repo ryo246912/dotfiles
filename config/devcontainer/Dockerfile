@@ -50,8 +50,8 @@ RUN install -d -o vscode -g vscode \
     /home/vscode/.config \
     /home/vscode/.config/gh
 COPY --chown=vscode:vscode mise.toml /mise/config.toml
-# image の選定 task だけ先に渡し、他の tasks の変更では install layer を無効にしない。
-COPY --chown=vscode:vscode tasks/container-image.toml /mise/tasks/container-image.toml
+# sandbox task はホスト・コンテナ共通の定義を使う。
+COPY --chown=vscode:vscode tasks/sandbox.toml /mise/tasks/sandbox.toml
 
 USER vscode
 
