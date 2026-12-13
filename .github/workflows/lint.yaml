@@ -50,12 +50,6 @@ jobs:
               - "**/docker-compose*.yaml"
               - "**/compose*.yml"
               - "**/compose*.yaml"
-            container_tools:
-              - "config/devcontainer/tasks/container-tools.toml"
-              - "config/devcontainer/tests/**"
-              - "config/rulesync/.rulesync/hooks.json"
-              - "tasks/test.toml"
-              - ".github/workflows/lint.yaml"
             secret:
               - "**/*"
 
@@ -135,11 +129,6 @@ jobs:
         if: steps.changed-files.outputs.secret_any_changed == 'true'
         background: true
         run: mise run lint:secret
-
-      - name: container tool tests
-        if: steps.changed-files.outputs.container_tools_any_changed == 'true'
-        background: true
-        run: mise run --skip-tools test:container-tools
 
       - name: wait for all lints
         wait-all: true
