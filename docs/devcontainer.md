@@ -163,7 +163,9 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
   起動・再アタッチ時に非同期で `mise install` します。
   起動・アタッチは導入完了を待ちません。Node.js、uv、Basic Memory、gh extension、rtk、CodeRabbit、crit、t3、lint ツールなどは導入後から使えます。
   `INSTALL_LOCAL_LEFTHOOK=1` の hook 設定も導入完了後に行います。
-  未導入の formatter / type check は hook でスキップします。sandbox の Basic Memory の登録・索引作成も
+  Claude の編集後 hook は未導入の formatter / type check をスキップします。
+  Lefthook の検査は省略しません。ツール導入前や一部失敗時は検査に失敗することがあります。
+  sandbox の Basic Memory の登録・索引作成も
   導入後に開始します。導入前のセッションでは教訓の注入をスキップするため、必要なら導入後にセッションを開始し直します。
 - 同じコンテナでは `flock` により同時導入を防ぎます。処理は30分で打ち切り、失敗・中断した場合も
   次回の起動・アタッチで再試行します。ログは `/mise/state/container-tools/install.log` です。

@@ -41,6 +41,34 @@ done <<< "$installed"
 '''
 shell = "bash -c"
 
+["sandbox:tools:ensure-t3"]
+description = "Prepare Node.js and T3 when explicitly starting T3"
+dir = "/mise"
+run = '''
+set -euo pipefail
+if mise which node >/dev/null 2>&1 && mise which t3 >/dev/null 2>&1; then
+    exit 0
+fi
+configured=$(NO_COLOR=1 mise ls --current --no-header --no-truncate)
+node_enabled=0
+t3_enabled=0
+while read -r tool _; do
+    case "$tool" in
+        node) node_enabled=1 ;;
+        npm:t3) t3_enabled=1 ;;
+    esac
+done <<< "$configured"
+if [ "$node_enabled" != 1 ] || [ "$t3_enabled" != 1 ]; then
+    echo 'T3 requires node and npm:t3; check MISE_DISABLE_TOOLS' >&2
+    exit 1
+fi
+state_dir="${MISE_STATE_DIR:-/mise/state}/container-tools"
+mkdir -p "$state_dir"
+echo 'Waiting for Node.js and T3 installation (up to 30 minutes)' >&2
+timeout -k 10 1800 flock "$state_dir/install.lock" mise -C /mise install --yes core:node npm:t3
+'''
+shell = "bash -c"
+
 ["sandbox:tools:install-async"]
 description = "Start remaining container tool installation in the background"
 run = '''

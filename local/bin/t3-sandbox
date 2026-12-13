@@ -270,6 +270,7 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3"):
             'printf "%s\n" "Aqua レジストリを取得しています（初回のみ）..." >&2; '
             'mise --cd /mise cache clear aqua:cli/cli && '
             'mise --cd /mise ls-remote --no-versions-host aqua:cli/cli >/dev/null || exit 1; fi; '
+            + ('mise -C /mise run --skip-tools sandbox:tools:ensure-t3 || exit $?; ' if tool == "t3" else '')
             + chrome_env + 'shift 2; exec mise exec -- "$@"',
             "bash", profile["workspace"], str(Path(profile["storage"]) / "t3"), tool, *arguments]
 

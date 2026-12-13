@@ -1346,12 +1346,22 @@ if [[ -n "$LOGIN_BACKUP" && -f "$LOGIN_BACKUP" ]]; then
     rm -f "$LOGIN_BACKUP" || exit 1
 fi
 
-# ブラウザーログインは新規作成時だけ試し、失敗しても sandbox の利用を続ける。
+# 新規作成時にログインを予約する。CLI の非同期導入前なら次回アタッチまで保留する。
+# 成功時だけ予約を消し、導入中やログイン失敗で sandbox の起動を止めない。
+coderabbit_pending="${ENV_OVERLAY%/*}/coderabbit-login-pending"
 if [[ "$SANDBOX_CREATED" == true ]]; then
-    if coderabbit_repo=$(find_dotfiles_repo); then
+    (umask 077; touch "$coderabbit_pending") || exit 1
+fi
+if [[ -f "$coderabbit_pending" ]]; then
+    if ! sbx exec -u agent "$SANDBOX_NAME" mise -C /mise which coderabbit >/dev/null 2>&1; then
+        log_info "CodeRabbit は導入待ちです。導入後の再アタッチでブラウザーログインを再試行します"
+    elif coderabbit_repo=$(find_dotfiles_repo); then
         log_info "CodeRabbit のブラウザーログインを開始します"
-        mise -C "$coderabbit_repo" run sandbox:coderabbit-login "$SANDBOX_NAME" \
-            || log_warn "CodeRabbit のログインに失敗しました。sandbox の作成は完了しています。後から mise run sandbox:coderabbit-login $SANDBOX_NAME で再実行してください"
+        if mise -C "$coderabbit_repo" run sandbox:coderabbit-login "$SANDBOX_NAME"; then
+            rm -f "$coderabbit_pending" || exit 1
+        else
+            log_warn "CodeRabbit のログインに失敗しました。再アタッチまたは mise run sandbox:coderabbit-login $SANDBOX_NAME で再実行してください"
+        fi
     else
         log_warn "dotfiles の配置が見つからないため CodeRabbit のログインをスキップします（DOTFILES_DIR）"
     fi

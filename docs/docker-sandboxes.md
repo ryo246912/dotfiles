@@ -1928,7 +1928,8 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
-`sandbox:coderabbit-login` でブラウザーログインします。失敗しても sandbox の作成はエラーにしません。
+CodeRabbit の導入済み確認後に `sandbox:coderabbit-login` でブラウザーログインします。
+未導入なら保留し、導入後の再アタッチで再試行します。失敗しても sandbox の作成はエラーにしません。
 API key / fnox profile は使わず、認証情報は CLI が各 sandbox 内に保存します。
 Claude の `--claude-account` は検証済みの専用 token を scoped secret に登録し、
 subscription kit を overlay に追加します。アカウントの検証・組織 ID の取得処理は維持しています。
@@ -2180,8 +2181,9 @@ input/output error
 private / work3 とも同じブラウザーログインを使います。API key、fnox の profile、
 独自の認証ファイルは不要です。`sbx-agent` は新規作成した sandbox の初期化後に、
 対象名を指定して `mise run sandbox:coderabbit-login` を自動実行します（`--setup-only` も対象）。
-ログインに失敗しても警告を表示して続行し、sandbox の作成はエラーにしません。
-既存 sandbox への再接続時には自動実行しません。手動で再実行すれば、再作成せずにログインできます。
+CLI が未導入なら自動ログインを保留し、非同期導入完了後の再アタッチで再試行します。
+ログイン失敗時も予約を残して再アタッチで再試行し、成功後は自動実行しません。
+失敗しても sandbox の作成はエラーにしません。手動で再実行することもできます。
 
 CodeRabbit の callback は sandbox の localhost で待ち受けます。
 ホストのブラウザーから届くように、sbx の SSH 転送で同じポート番号をつなぎます。
