@@ -76,7 +76,7 @@ RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGE
 # 設定ツリー全体をここで COPY すると、scripts/ を 1 行直しただけで下の重い install layer が
 # 無効化されてしまうため、残りは install の後に COPY する。
 COPY --chown=agent:agent mise.toml /mise/config.toml
-# sandbox task はホスト・コンテナ共通の定義を使う。
+# コンテナ用の sandbox task を先に渡す（ホスト用 tasks/sandbox.toml とは別）。
 COPY --chown=agent:agent tasks/sandbox.toml /mise/tasks/sandbox.toml
 
 # Claude Code / Codex は image に入れ、Copilot など残りは起動後に非同期で入れる。

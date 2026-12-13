@@ -50,7 +50,7 @@ RUN install -d -o vscode -g vscode \
     /home/vscode/.config \
     /home/vscode/.config/gh
 COPY --chown=vscode:vscode mise.toml /mise/config.toml
-# sandbox task はホスト・コンテナ共通の定義を使う。
+# コンテナ用の sandbox task を先に渡す（ホスト用 tasks/sandbox.toml とは別）。
 COPY --chown=vscode:vscode tasks/sandbox.toml /mise/tasks/sandbox.toml
 
 USER vscode
