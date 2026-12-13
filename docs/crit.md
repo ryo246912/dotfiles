@@ -64,6 +64,16 @@ v0.25.0 は XDG に対応し、新規インストールでは設定を
 公式情報: [v0.25.0](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.0)、
 [保存先の選択ロジック](https://github.com/tomasz-tomczyk/crit/blob/v0.25.0/internal/userdirs/userdirs.go)
 
+### v0.25.1 の補足
+
+保存済みレビューを列挙・整理するコマンドは、選択中の state root に加えて、存在する XDG・legacy・
+既定の `~/.local/state/crit` も読みます。hook と shell の `XDG_STATE_HOME` が違う場合や、
+移行途中で保存先が混在した場合も、レビューを見失いにくくなりました。新しい書き込み先の優先順位は従来どおりです。
+また、rebase 後の範囲コメントの引き継ぎと、古いファイル内容への行コメントを拒否する判定が修正されています。
+
+公式情報: [v0.25.1](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.1)、
+[StateDirs](https://github.com/tomasz-tomczyk/crit/blob/v0.25.1/internal/userdirs/userdirs.go)
+
 ## 使い方
 
 コンテナ内でエージェント（または自分）が crit を起動します。
