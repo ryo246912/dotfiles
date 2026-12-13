@@ -1307,20 +1307,16 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-ソースの取得だけを `config-mac/mise/config.mac.toml` の `http:t3-fleet` で管理する。dotfiles の通常の配置を `~/dotfiles` checkout から済ませた後、Mac のホームで以下を実行する。
+`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` が upstream の `build.sh` を実行するため、**先に署名済み T3 Code (Beta) アプリを導入しておく**。アプリが無い、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
+
+実行前に上記の upstream ソースを確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
 ```bash
 cd ~
 mise install http:t3-fleet
-cd "$(mise where http:t3-fleet)"
 ```
 
-取得したソースを確認してからビルドする。既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら、実行前に `export T3_APP="/absolute/path/to/T3 Code (Beta).app"` を設定する。
-
-```bash
-cd "$(mise where http:t3-fleet)"
-./build.sh
-```
+既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みなら、初回だけ `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
@@ -1355,14 +1351,20 @@ Fleet のソースは commit 固定。更新するときは upstream の変更�
 ```bash
 cd ~
 mise install http:t3-fleet
+```
+
+**T3 アプリ更新後も再ビルドが必要**。同じ Fleet の版が既に導入済みなら通常の `mise install` では `postinstall` が再実行されないため、ホームから次を実行する。
+
+```bash
+cd ~
 cd "$(mise where http:t3-fleet)"
 ./build.sh
 ```
 
-**T3 アプリ更新後も再ビルドが必要**。上と同じビルド手順を実行する。ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
+ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 
 不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
 
-今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
+今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
 
 仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/README.md)、[build.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/install-updater.sh)。
