@@ -1349,6 +1349,15 @@ mise の shim が base image の `~/.local/bin` より前にあるため、導�
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
 この除外は image 内に保持され、起動後の非同期導入でも適用されます。
 
+非同期導入の前に `/mise/cache` の書き込めない項目を確認し、既存 image に残る root 所有の
+キャッシュを `sudo -n chown` で実行ユーザーへ戻します。修復に失敗した場合はログに残し、
+導入を中断します。新しい image では root での gh extension 登録後にも所有権を戻します。
+
+Mergiraf の取得先 `codeberg.org` は共通 kit で許可しています。既存 sandbox で
+`Approval required for codeberg.org:443` が出る場合は、ホストで
+`sbx policy allow network codeberg.org` を実行してから、sandbox 内で
+`mise -C /mise run --skip-tools sandbox:tools:install-async` を実行すると再試行できます。
+
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
 `--template` か `SBX_AGENT_TEMPLATE`（全 agent に同じ template が効くので FLAVOR に注意）、
 `--no-template` で sbx の既定 template に戻せます

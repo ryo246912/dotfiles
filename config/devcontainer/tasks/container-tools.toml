@@ -71,6 +71,12 @@ run = '''
 set -euo pipefail
 trap 'printf "Container tools: finished with status %s at %s\n" "$?" "$(date -Is)"' EXIT
 printf 'Container tools: started at %s\n' "$(date -Is)"
+# 既存 sandbox では image の root 実行が作った tool ごとの cache が残る。
+# cache mount 外で gh shim を呼ぶ layer でも作られるため、実行ユーザーへ戻してから導入する。
+if [ -d /mise/cache ] && [ -n "$(find /mise/cache ! -writable -print -quit)" ]; then
+    echo 'Container tools: repairing cache ownership'
+    sudo -n chown -R "$(id -u):$(id -g)" /mise/cache
+fi
 install_status=0
 mise install --yes || install_status=$?
 mise reshim || install_status=$?
