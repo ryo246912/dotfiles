@@ -1307,16 +1307,16 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` が upstream の `build.sh` を実行するため、**先に署名済み T3 Code (Beta) アプリを導入しておく**。アプリが無い、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
+`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Beta) アプリがある場合に upstream の `build.sh` を実行する。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code (Beta) アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 
-実行前に上記の upstream ソースを確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
+`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
 ```bash
 cd ~
 mise install http:t3-fleet
 ```
 
-既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みなら、初回だけ `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。
+既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` と指定する。
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
@@ -1346,7 +1346,7 @@ mise install http:t3-fleet
 
 ### 更新と復旧
 
-Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。mise の取得ディレクトリ内で `git pull` は行わない。
+Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。別のアプリ位置を使う場合は、初回と同じ `T3_APP` を以下の `mise install` にも指定する。mise の取得ディレクトリ内で `git pull` は行わない。
 
 ```bash
 cd ~
@@ -1360,6 +1360,8 @@ cd ~
 cd "$(mise where http:t3-fleet)"
 ./build.sh
 ```
+
+別のアプリ位置を使う場合は、上の `./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Beta).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
 
 ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 

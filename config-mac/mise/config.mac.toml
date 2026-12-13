@@ -12,7 +12,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "github:hzqtc/taproom"       = { version = "0.7.2", bin = "taproom" }
 
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
-"http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh' }
+"http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'if [ -d "${T3_APP:-/Applications/T3 Code (Beta).app}" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Beta), then run mise install --force http:t3-fleet"; fi' }
 
 [bootstrap.packages]
 # silicon は mac 専用（config.mac.toml の brew:silicon, native arm64。harfbuzz 等の依存も
