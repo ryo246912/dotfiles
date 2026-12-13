@@ -430,6 +430,19 @@ for skill_source in skill_sources:
         copied_skill_owners[destination] = skill_dir
         prepared_skills.append((skill_dir, destination))
 
+# copytreeのmergeは配下のsymlinkも辿るため、全コピー先を削除前に検証する。
+# 安定したmanaged rootのsymlinkは許容し、skill directory自体とその配下だけを拒否する。
+def reject_skill_symlinks(path):
+    if path.is_symlink():
+        raise FileExistsError(f"Skill destination contains a symlink: {path}")
+    if path.is_dir():
+        for child in path.iterdir():
+            reject_skill_symlinks(child)
+
+
+for _, destination in prepared_skills:
+    reject_skill_symlinks(destination)
+
 # validation完了後に、state manifestへ記録された前回成果物だけを削除する。
 validated_outputs = []
 for previous_path in previous_paths:

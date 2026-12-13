@@ -141,6 +141,8 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 `apm:sync-commands` は `~/.local/state/apm-command-sync/generated-paths.json` に所有パスと
 管理ルートの実パスを記録します。`~/.claude/skills` などを HOME 外へ symlink で配置していても、
 前回と同じ参照先なら同期と削除を継続できます。参照先が変わった場合は、削除を始める前に停止します。
+コピー先の個別 skill directory 自体やその配下に symlink がある場合も、既存成果物の削除前に停止します。
+表示されたパスのリンク先と内容を確認し、リンクを退避するか通常のファイル・directory に戻して再実行してください。
 
 旧形式（パスの配列だけ）の state は、symlink を経由しない管理ルートなら自動移行します。
 旧形式で symlink を使っている場合は、前回の参照先を確認できないため停止します。
