@@ -44,6 +44,15 @@ devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontai
 multi-worktree の task root では `--config` を省略します（task root に生成された
 `.devcontainer/devcontainer.json` が使われます）。
 
+### 内蔵 Bash sandbox を有効にする場合
+
+Claude Code 2.1.341 以降、内蔵 Bash sandbox を有効にすると、保存済みの SSH・クラウド資格情報は既定で読めません。
+必要なパスだけ `sandbox.filesystem.allowRead` で許可します。`sandbox.credentials.preset: "none"` は
+標準の資格情報の遮断全体を解除するため、このリポジトリの共通設定には追加していません。
+現在の共通設定では内蔵 sandbox を有効にしておらず、この変更による設定追加は不要です。
+内蔵 sandbox の設定は、sbx の mount・secret 注入とは別です。
+詳細は公式の [sandbox.credentials.preset](https://code.claude.com/docs/en/settings-reference#sandboxcredentialspreset) を参照してください。
+
 ## セッションを分岐する（fork）
 
 既存セッションの会話履歴をコピーして、**新しいセッション ID の別セッション**として続けます。
