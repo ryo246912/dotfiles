@@ -11,7 +11,6 @@ _.file = "templates/vicinae/vicinae.secret.yaml"
 [dotfiles]
 "~/.config/mise/config.mac.toml"                  = { source = "config-mac/mise/config.mac.toml", mode = "symlink" }
 "~/.config/mise/tasks/bootstrap-mac.toml"         = { source = "config-mac/mise/tasks/bootstrap-mac.toml", mode = "symlink" }
-"~/.config/mise/tasks/t3-fleet.toml"              = { source = "config-mac/mise/tasks/t3-fleet.toml", mode = "symlink" }
 "~/.config/vicinae"                               = { source = "config-mac/vicinae", mode = "symlink-each" }
 "~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", template = "tera" }
 "~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", template = "tera" }
