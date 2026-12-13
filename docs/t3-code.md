@@ -1316,7 +1316,7 @@ cd "$HOME/.t3/frontend-src/fleet"
 | Note                             | ローカルのメモ・チェックリスト・画像を置く   |
 | Usage / Machines                 | 使用量・残り枠、CPU・RAM を確認する          |
 
-地球アイコンのプレビューには、この Mac から到達できる loopback URL を指定する。リモートのページは既存のツール専用転送ポートを使う。Fleet のために他ツールの tunnel を転用しない。サイトによっては埋め込めない。
+地球アイコンのプレビューには、この Mac から到達できる loopback URL を指定する。サイトによっては埋め込めない。
 
 キャンバスはデスクトップ profile の local storage（`fleet.canvas.v1`）に保存され、他端末へは同期しない。再ビルドでは保持されるが、アプリの storage を消すと失われることがある。メモは Fleet からエージェントへ送信されない。認証情報・接続 secret・生成された T3 client はこのリポジトリへ追加しない。
 
