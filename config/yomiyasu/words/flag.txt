@@ -1,0 +1,3 @@
+# yomiyasu の語の一覧（Stop hook が --words で渡す）。1行に「使わない語<TAB>使う語」か「使わない語」を書く。
+# project_term（info）として指摘され、Stop hook が書き直しを求める。
+見張り	監視

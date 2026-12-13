@@ -70,7 +70,7 @@ ruled の教訓と、まとめる先（`scope_key`・`key`）に既に教訓が�
 
 各教訓の `## Check` と `## Patterns` を根拠に分類する。同じ `tool`・`detection` の案はまとめて実装できるよう、表記を揃える。
 `since_active` が 2 以上でも案が無ければ、スクリプトは空案の項目を作らず PR の「要確認」に回す。
-足した先は agent-lessons の `escalation/<scope_key>.md`。ユーザーが仕組みと検証設定を入れて印を付け、
+足した先は agent-lessons の `escalation/<scope_key>.md`。ユーザーが仕組みと検証設定を入れてチェックを付け、
 `lessons:sync` が Patterns の違反例を fixture として仕組みの検出を検証できたときだけ ruled になる。
 ルールファイルも URL を置くだけでは ruled にせず、検知できる検証方法が必要。
 

@@ -187,11 +187,11 @@ crit push --event request-changes -m "未対応の指摘があります"
 > `crit push`はremoteへ書き込む操作です。AI agentに実行させる場合も、少なくとも運用開始時は`--dry-run`の結果をuserが
 > 確認してから本番の`push`を許可してください。対象PR・file・line・comment bodyが意図どおりかを確認します。
 
-### `--viewed`: Viewedの印を同期する
+### `--viewed`: Viewedのチェックを同期する
 
-`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
-`crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
-新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedの印は付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
+`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedのチェックもGitHub PRと同期します（GitHubのみ）。
+`crit push --viewed`はpending commentを投稿してからViewedのチェックを付けるため、Viewedのチェックだけを同期するoptionではありません。
+新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedのチェックは付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
 
 ```bash
 crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
@@ -199,7 +199,7 @@ crit push --viewed --dry-run
 crit push --viewed        # commentを投稿し、localでViewedにしたfileをGitHub PRでもViewedにする
 ```
 
-Viewedの印はreview fileに保存されるため、critを再起動しても残ります。印を付けた後に内容が変わったfileはpushされません。
+Viewedのチェックはreview fileに保存されるため、critを再起動しても残ります。チェックを付けた後に内容が変わったfileはpushされません。
 
 ### 推奨するPR review loop
 
@@ -307,7 +307,7 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 
 振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
 付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
-外の指摘として扱います。手順の正本は`pr-reviewer-all-review`の`references/stack.md`です。
+外の指摘として扱います。手順のソースは`pr-reviewer-all-review`の`references/stack.md`です。
 
 ### pr-reviewer-all-reviewとの共通化
 

@@ -13,7 +13,7 @@ mise install
 rtk --version
 ```
 
-hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
+hookは`PreToolUse`の`Bash` matcherで登録しています。ソースはrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
 
 ```json
 {
@@ -130,7 +130,7 @@ RTK_DISABLED=1 git log -n 3
 | macOS | `~/Library/Application Support/rtk/config.toml` |
 | Linux | `~/.config/rtk/config.toml`                     |
 
-このdotfilesでは`rtk/config.toml`を正本として管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの正本を編集してください。
+このdotfilesでは`rtk/config.toml`を元ファイルとして管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの`rtk/config.toml`を編集してください。
 
 ```toml
 [hooks]
@@ -146,7 +146,7 @@ exclude_commands = ["git diff"]
 
 以前に`rtk config --create`や手動で設定fileを作った環境では、通常のapplyは既存の実ファイルと衝突して停止します。次の操作はworktreeではなく`~/dotfiles`で行ってください。
 
-1. 既存fileと正本の差分を確認します（`diff`の終了コード1は差分ありを示します）。Linuxでは次を実行します。
+1. 既存fileとrepoの`rtk/config.toml`の差分を確認します（`diff`の終了コード1は差分ありを示します）。Linuxでは次を実行します。
 
    ```bash
    cd ~/dotfiles
