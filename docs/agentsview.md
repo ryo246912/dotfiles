@@ -1282,6 +1282,21 @@ agentsview report activity --preset week --date 2026-10-10
 
 `--offline`を付けるとLiteLLMの価格表を取りに行かず、組込みのfallback価格で計算する。
 
+### v0.51 の失敗・再接続診断
+
+`agentsview session retries --group-by-error` で Codex の再接続エラーを調べられます。
+daemon が保存した retry は full content の local SQLite archive 限定で、Cloud Run / `--server` /
+`--pg` からは取得できません。
+
+`agentsview session search 'pattern' --failed --tool Bash` は失敗した Bash の既出例を探します。
+remote でこの filter を使うには API version 55 以上が必要です。Cloud Run の 0.39.0 では利用しません。
+
+Privacy & storage で収集を usage only にしたり tool result を除外したりすると、本文・tool 結果を使う調査が
+制限されます。現在の保存方針は変更しません。`[raw_sync] hosted = true` は local の解析と replica push を
+停止するため、現在の local → CockroachDB の運用には追加しません。
+
+出典: [v0.51.0](https://github.com/kenn-io/agentsview/releases/tag/v0.51.0)
+
 ### API で全端末の数字を取る
 
 Cloud Run上のAPIはWeb UIと同じく全端末分を返す。bearer tokenはfnox経由で渡し、shellやhistoryへ出さない。headerは`printf`（shell組み込み）からstdin経由で`curl -H @-`へ渡し、process一覧（`ps`）にtokenが出ないようにする（`-H @-`はcurl 7.55.0以降が必要。macOS同梱のcurlならCatalina以降）。
