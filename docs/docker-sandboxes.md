@@ -1330,7 +1330,8 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
 3. `container:tools:install-image` で devcontainer と同じ13ツールと依存 runtime を入れる
    （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
-   BuildKit の cache mount で差分ビルドし、`GH_TOKEN` は build secret で渡してレート制限を避ける。
+   BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
+   未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
    残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を **devcontainer と同じ
    `~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
@@ -1346,6 +1347,7 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
 `config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
 mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
+この除外は image 内に保持され、起動後の非同期導入でも適用されます。
 
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
 `--template` か `SBX_AGENT_TEMPLATE`（全 agent に同じ template が効くので FLAVOR に注意）、

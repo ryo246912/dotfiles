@@ -160,7 +160,8 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
   CodeRabbit、oxfmt、t3、basic-memory、crit、jq、taplo の13ツールです。
 - npm / pipx 版を起動直後から使うため、依存する Node.js・uv・Python も含めます。
   これらのバージョンも元の `mise.toml` を使います。
-- 残りは `postStartCommand` / `postAttachCommand` が非同期で `mise install` します。
+- 残りは devcontainer の `postStartCommand` / `postAttachCommand`、sandbox の `sbx-agent` の
+  起動・再アタッチ時に非同期で `mise install` します。
   起動・アタッチは導入完了を待ちません。Copilot、lint ツール、Go、Bun、pnpm などは完了後から使えます。
   `INSTALL_LOCAL_LEFTHOOK=1` の hook 設定も導入完了後に行います。
 - 同じコンテナでは `flock` により同時導入を防ぎます。処理は30分で打ち切り、失敗・中断した場合も
@@ -575,7 +576,7 @@ ssh -F ~/.config/ssh/config mac-host \
 ## AIエージェント向けpre-commit
 
 devcontainerでは`AI_AGENT`を設定し、ホストで`INSTALL_LOCAL_LEFTHOOK=1`を設定している場合に限り、
-作成時にAIエージェント向けのLefthook pre-commit（`lefthook-local.yml`）を各リポジトリへ配置してインストールする
+非同期ツール導入後にAIエージェント向けのLefthook pre-commit（`lefthook-local.yml`）を各リポジトリへ配置してインストールする
 （既定では配置もインストールも行わない）。ジョブは`AI_AGENT`が空でない場合に実行するため、
 エージェント側が`claude-code_2-1-218_agent`のような識別子で値を上書きしても動作する。
 

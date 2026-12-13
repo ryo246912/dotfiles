@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# git の identity / 署名設定は、他の補助的な処理（生成物の分離・Lefthook）より先に行う。
+# git の identity / 署名設定は、他の補助的な処理（生成物の分離など）より先に行う。
 # このスクリプトは set -e のため、後段のどれかが失敗すると以降の処理が実行されず、
 # ~/.gitconfig が作られないまま commit 時に "Author identity unknown" になってしまう。
 

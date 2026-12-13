@@ -21,15 +21,31 @@ image_tools=(
 )
 # npm / pipx 版を起動直後から使うための依存。version は元の mise.toml だけで管理する。
 runtime_tools=(core:node aqua:astral-sh/uv core:python)
-mise install "${runtime_tools[@]}" "${image_tools[@]}"
+# mise 自身の有効ツール一覧を使い、DISABLE_TOOLS の正規化も mise に任せる。
+# 一覧の先頭列だけを読む。jq / Python 自体を除外しても選定と削除を実行できる。
+configured=$(NO_COLOR=1 mise ls --current --no-header --no-truncate)
+keep=("${runtime_tools[@]#core:}" "${image_tools[@]}")
+selected=()
+while read -r tool _; do
+    [ -n "$tool" ] || continue
+    case " ${keep[*]} " in
+        *" $tool "*) selected+=("$tool") ;;
+    esac
+done <<< "$configured"
+# 空配列で mise install を呼ぶと全ツールを導入してしまう。
+if [ -n "${selected[*]}" ]; then
+    mise install "${selected[@]}"
+fi
 
-# 旧 image の cache に全ツールが残っていても、選定外を layer に持ち込まない。
-keep=$(printf '%s\n' "${runtime_tools[@]#core:}" "${image_tools[@]}" | jq -R . | jq -s .)
-remove=$(mise ls --installed --json | jq -r --argjson keep "$keep" \
-    'keys[] | select(. as $tool | $keep | index($tool) | not)')
-while IFS= read -r tool; do
-    [ -z "$tool" ] || mise uninstall --yes --all "$tool"
-done <<< "$remove"
+# 除外設定に隠れた旧 cache のツールも列挙し、対象外を layer に持ち込まない。
+installed=$(MISE_DISABLE_TOOLS="" NO_COLOR=1 mise ls --installed --no-header --no-truncate)
+while read -r tool _; do
+    [ -n "$tool" ] || continue
+    case " ${selected[*]} " in
+        *" $tool "*) ;;
+        *) MISE_DISABLE_TOOLS="" mise uninstall --yes --all "$tool" ;;
+    esac
+done <<< "$installed"
 '''
 shell = "bash -c"
 
@@ -55,21 +71,26 @@ run = '''
 set -euo pipefail
 trap 'printf "Container tools: finished with status %s at %s\n" "$?" "$(date -Is)"' EXIT
 printf 'Container tools: started at %s\n' "$(date -Is)"
-mise install --yes --jobs=2
-mise reshim
+install_status=0
+mise install --yes --jobs=2 || install_status=$?
+mise reshim || install_status=$?
 
 # image では gh-stack だけを登録し、後から入る extension はここで登録する。
-if [ ! -e "$HOME/.local/share/gh/extensions/gh-actions-lock" ]; then
+if mise which gh-actions-lock >/dev/null 2>&1 && mise which gh >/dev/null 2>&1 &&
+    [ ! -e "$HOME/.local/share/gh/extensions/gh-actions-lock" ]; then
     ext_dir="$HOME/.local/share/gh-local-extensions/gh-actions-lock"
-    mkdir -p "$ext_dir"
-    ln -sfn /mise/data/shims/gh-actions-lock "$ext_dir/gh-actions-lock"
     tmp_config=$(mktemp -d)
-    (cd "$ext_dir" && XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" gh extension install .)
+    if ! (mkdir -p "$ext_dir" &&
+        ln -sfn /mise/data/shims/gh-actions-lock "$ext_dir/gh-actions-lock" &&
+        cd "$ext_dir" &&
+        XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" gh extension install .); then
+        install_status=1
+    fi
     rm -rf "$tmp_config"
 fi
 
 # Lefthook 自体も非同期導入するため、任意の hook 設定は導入完了後に行う。
-if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ]; then
+if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ] && mise which lefthook >/dev/null 2>&1; then
     cd "${CONTAINER_WORKSPACE:?CONTAINER_WORKSPACE is required}"
     workspace_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
     workspace_branch=""
@@ -87,14 +108,13 @@ if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ]; then
     elif [ -n "$workspace_root" ]; then
         repo_roots+=("$workspace_root")
     fi
-    hook_status=0
     for repo_root in "${repo_roots[@]}"; do
         if ! bash "$HOME/.config/devcontainer/scripts/install-local-lefthook.sh" "$repo_root"; then
             echo "Container tools: hook setup failed in $repo_root; retry by restarting or reattaching" >&2
-            hook_status=1
+            install_status=1
         fi
     done
-    exit "$hook_status"
 fi
+exit "$install_status"
 '''
 shell = "bash -c"

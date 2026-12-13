@@ -83,6 +83,8 @@ COPY --chown=agent:agent tasks/container-tools.toml /mise/tasks/container-tools.
 # version は共通の mise.toml で管理する。PATH は mise shim が base image より前になる。
 # 特定のツールを外したい場合は --build-arg DISABLE_TOOLS=<tool>,... で指定する。
 ARG DISABLE_TOOLS=""
+# 起動・再アタッチ時の非同期導入にもビルド時の除外を引き継ぐ。
+ENV MISE_DISABLE_TOOLS=${DISABLE_TOOLS}
 
 # root で install して最後に chown する。BuildKit の cache mount の uid を base image の
 # agent ユーザーに合わせて決め打ちしないための措置（uid は image 側の都合で変わりうる）。
