@@ -1279,18 +1279,18 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-Git を使って手動で導入する。以下は初回のみ実行する（同じパスに既存 checkout があれば、後述の更新手順を使う）。
+ソースの取得だけを `config-mac/mise/config.mac.toml` の `http:t3-fleet` で管理する。dotfiles の通常の配置を `~/dotfiles` checkout から済ませた後、Mac のホームで以下を実行する。
 
 ```bash
-git clone --single-branch --branch main https://github.com/Lxvi101/t3-fleet.git "$HOME/.t3/frontend-src/fleet"
-cd "$HOME/.t3/frontend-src/fleet"
-git log -1 --oneline
+cd ~
+mise install http:t3-fleet
+cd "$(mise where http:t3-fleet)"
 ```
 
 取得したソースを確認してからビルドする。既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら、実行前に `export T3_APP="/absolute/path/to/T3 Code (Beta).app"` を設定する。
 
 ```bash
-cd "$HOME/.t3/frontend-src/fleet"
+cd "$(mise where http:t3-fleet)"
 ./build.sh
 ```
 
@@ -1322,25 +1322,16 @@ cd "$HOME/.t3/frontend-src/fleet"
 
 ### 更新と復旧
 
-Fleet の更新はソースの変更を確認してから取り込み、再ビルドする。ローカルに編集がある場合は先に保存する。
+Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。mise の取得ディレクトリ内で `git pull` は行わない。
 
 ```bash
-cd "$HOME/.t3/frontend-src/fleet"
-git fetch origin
-git diff HEAD..origin/main
-# 変更を確認してから実行する
-git pull --ff-only
+cd ~
+mise install http:t3-fleet
+cd "$(mise where http:t3-fleet)"
 ./build.sh
 ```
 
-**T3 アプリ更新後も再ビルドが必要**。上記 checkout で `./build.sh` を実行する。任意で `./install-updater.sh` を実行すると、T3 アプリ変更時に再ビルドする macOS LaunchAgent が登録される。これは GitHub からソースを取得しないので、Fleet 自体の更新には上の手順を使う。
-
-自動 updater だけを解除する場合:
-
-```bash
-launchctl bootout "gui/$(id -u)/local.t3code.fleet-rebuild"
-rm "$HOME/Library/LaunchAgents/local.t3code.fleet-rebuild.plist"
-```
+**T3 アプリ更新後も再ビルドが必要**。上と同じビルド手順を実行する。ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 
 不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
 
