@@ -59,7 +59,7 @@
         },
         {
           "matcher": "Write|Edit|MultiEdit",
-          "command": "jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --"
+          "command": "if command -v taplo >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --; fi"
         },
         {
           "matcher": "Write|Edit|MultiEdit",

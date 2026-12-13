@@ -92,18 +92,6 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
     rsync -a --delete /mise/data/ /mise/data-cache/; \
     /usr/local/bin/mise trust /mise/config.toml
 
-# mise 管理のバイナリをローカル gh extension として登録する。
-RUN set -eu; \
-    tmp_config="$(mktemp -d)"; \
-    for extension in gh-stack; do \
-      ext_dir="$HOME/.local/share/gh-local-extensions/$extension"; \
-      mkdir -p "$ext_dir"; \
-      ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension"; \
-      (cd "$ext_dir" && MISE_TRUSTED_CONFIG_PATHS=/mise XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" \
-        /mise/data/shims/gh extension install .); \
-    done; \
-    rm -rf "$tmp_config"
-
 # tasks の変更で上の重い install layer が無効化されないよう、install の後に COPY する。
 COPY --chown=vscode:vscode tasks /mise/tasks
 

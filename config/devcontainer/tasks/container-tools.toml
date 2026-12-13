@@ -6,25 +6,17 @@ run = '''
 set -euo pipefail
 image_tools=(
     aqua:anthropics/claude-code
-    aqua:cli/cli
     aqua:openai/codex
-    aqua:rtk-ai/rtk
-    github:github/gh-stack
-    http:claude-code-japanese-guard
-    http:coderabbit
-    npm:oxfmt
-    npm:t3
-    pipx:basic-memory
-    github:tomasz-tomczyk/crit
+    aqua:cli/cli
     aqua:jqlang/jq
-    aqua:tamasfe/taplo
+    core:python
 )
-# npm / pipx 版を起動直後から使うための依存。version は元の mise.toml だけで管理する。
-runtime_tools=(core:node aqua:astral-sh/uv core:python)
+# Python は sandbox の認証設定と Python 製 hook が起動直後から使う。
+# version は元の mise.toml だけで管理する。
 # mise 自身の有効ツール一覧を使い、DISABLE_TOOLS の正規化も mise に任せる。
 # 一覧の先頭列だけを読む。jq / Python 自体を除外しても選定と削除を実行できる。
 configured=$(NO_COLOR=1 mise ls --current --no-header --no-truncate)
-keep=("${runtime_tools[@]#core:}" "${image_tools[@]}")
+keep=("${image_tools[@]#core:}")
 selected=()
 while read -r tool _; do
     [ -n "$tool" ] || continue
@@ -81,18 +73,26 @@ install_status=0
 mise install --yes || install_status=$?
 mise reshim || install_status=$?
 
-# image では gh-stack だけを登録し、後から入る extension はここで登録する。
-if mise which gh-actions-lock >/dev/null 2>&1 && mise which gh >/dev/null 2>&1 &&
-    [ ! -e "$HOME/.local/share/gh/extensions/gh-actions-lock" ]; then
-    ext_dir="$HOME/.local/share/gh-local-extensions/gh-actions-lock"
-    tmp_config=$(mktemp -d)
-    if ! (mkdir -p "$ext_dir" &&
-        ln -sfn /mise/data/shims/gh-actions-lock "$ext_dir/gh-actions-lock" &&
-        cd "$ext_dir" &&
-        XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" gh extension install .); then
-        install_status=1
+# extension 本体も非同期で導入する。途中失敗でも入ったものだけ登録する。
+for extension in gh-stack gh-actions-lock; do
+    if mise which "$extension" >/dev/null 2>&1 && mise which gh >/dev/null 2>&1 &&
+        [ ! -e "$HOME/.local/share/gh/extensions/$extension" ]; then
+        ext_dir="$HOME/.local/share/gh-local-extensions/$extension"
+        tmp_config=$(mktemp -d)
+        if ! (mkdir -p "$ext_dir" &&
+            ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension" &&
+            cd "$ext_dir" &&
+            XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" gh extension install .); then
+            install_status=1
+        fi
+        rm -rf "$tmp_config"
     fi
-    rm -rf "$tmp_config"
+done
+
+# Basic Memory の導入前に初期化をスキップした sandbox も、再アタッチなしで登録する。
+if [ -n "${SBX_HOST_AGENT_LESSONS:-}" ] &&
+    mise which basic-memory >/dev/null 2>&1 && mise which jq >/dev/null 2>&1; then
+    bash "$HOME/.config/devcontainer/scripts/sandbox-post-create.sh" --agent-lessons-setup || install_status=1
 fi
 
 # Lefthook 自体も非同期導入するため、任意の hook 設定は導入完了後に行う。

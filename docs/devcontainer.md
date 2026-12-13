@@ -156,14 +156,15 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
 `config/devcontainer/mise.toml` の全ツール定義とバージョン管理は共通のままです。
 `tasks/container-tools.toml` の `sandbox:tools:install-image` が、image に入れる対象を選びます。
 
-- image に入れるのは Claude Code、gh、Codex、rtk、gh-stack、claude-code-japanese-guard、
-  CodeRabbit、oxfmt、t3、basic-memory、crit、jq、taplo の13ツールです。
-- npm / pipx 版を起動直後から使うため、依存する Node.js・uv・Python も含めます。
-  これらのバージョンも元の `mise.toml` を使います。
+- image に入れる mise ツールは Claude Code、Codex、gh、jq、Python の5つです。
+  gh は Git 認証、jq は hook、Python は sandbox の認証設定と Python 製 hook に使います。
+  バージョンは元の `mise.toml` を使います。
 - 残りは devcontainer の `postStartCommand` / `postAttachCommand`、sandbox の `sbx-agent` の
   起動・再アタッチ時に非同期で `mise install` します。
-  起動・アタッチは導入完了を待ちません。Copilot、lint ツール、Go、Bun、pnpm などは完了後から使えます。
+  起動・アタッチは導入完了を待ちません。Node.js、uv、Basic Memory、gh extension、rtk、CodeRabbit、crit、t3、lint ツールなどは導入後から使えます。
   `INSTALL_LOCAL_LEFTHOOK=1` の hook 設定も導入完了後に行います。
+  未導入の formatter / type check は hook でスキップします。sandbox の Basic Memory の登録・索引作成も
+  導入後に開始します。導入前のセッションでは教訓の注入をスキップするため、必要なら導入後にセッションを開始し直します。
 - 同じコンテナでは `flock` により同時導入を防ぎます。処理は30分で打ち切り、失敗・中断した場合も
   次回の起動・アタッチで再試行します。ログは `/mise/state/container-tools/install.log` です。
   手動で再試行する場合は、workspace から次を実行します。

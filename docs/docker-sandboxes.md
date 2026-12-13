@@ -1328,7 +1328,7 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `sandbox:tools:install-image` で devcontainer と同じ13ツールと依存 runtime を入れる
+3. `sandbox:tools:install-image` で devcontainer と同じ5ツール（Claude Code、Codex、gh、jq、Python） を入れる
    （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
    BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
    未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
@@ -1351,7 +1351,7 @@ mise の shim が base image の `~/.local/bin` より前にあるため、導�
 
 非同期導入の前に `/mise/cache` の書き込めない項目を確認し、既存 image に残る root 所有の
 キャッシュを `sudo -n chown` で実行ユーザーへ戻します。修復に失敗した場合はログに残し、
-導入を中断します。新しい image では root での gh extension 登録後にも所有権を戻します。
+導入を中断します。新しい image では cache mount 外の初期化後にも所有権を戻します。
 
 Mergiraf の取得先 `codeberg.org` は共通 kit で許可しています。既存 sandbox で
 `Approval required for codeberg.org:443` が出る場合は、ホストで
@@ -1466,8 +1466,8 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
-> `gh actions-lock` とともに **mise 管理のバイナリを template（image）のビルド時にローカル extension として登録しています**
-> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install .`）。
+> `gh actions-lock` とともに **非同期導入後にローカル extension として登録します**
+> （`sandbox:tools:install` の `gh extension install .`）。導入が終わるまでは使えません。
 > gh 2.102 以降、`stack` は「公式 extension を入れてください」と表示して exit 1 するだけの
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
@@ -1475,7 +1475,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
 >   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。devcontainer で
->   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても image のものが見えます。
+>   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても導入後のものが見えます。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 

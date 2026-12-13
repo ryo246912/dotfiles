@@ -361,7 +361,7 @@ setup_agent_lessons() {
     fi
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
+        log_skip "basic-memory / jq は非同期導入後に登録します"
         return 0
     fi
     # sbx exec の入出力を引き継がず、登録と索引作成を別プロセスで進める。
@@ -408,6 +408,10 @@ index_agent_lessons() {
 }
 
 # バックグラウンド worker は他の初期化処理を再実行しない。
+if [ "${1:-}" = --agent-lessons-setup ]; then
+    setup_agent_lessons
+    exit $?
+fi
 if [ "${1:-}" = --agent-lessons-index ]; then
     index_agent_lessons
     exit $?
