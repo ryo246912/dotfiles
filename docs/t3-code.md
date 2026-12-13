@@ -1045,16 +1045,42 @@ Bot の頭脳（エージェント）は T3 サーバーが動かすので、こ
 
 ### 導入
 
-Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
-`threebot` コマンド本体は、公式の手順で別途導入しておく。macOS / Linux は公式インストーラー（`install.sh`）だけで、`curl -fsSL https://raw.githubusercontent.com/n1stal/threebot/main/install.sh | sh` を実行する。
-[リリース](https://github.com/n1stal/threebot/releases)の macOS / Linux 向け asset は `threebot-<version>.tar.gz`（`server/` と `install.sh`）だけで、実行できるバイナリは含まれない。`.exe` / zip は Windows 向けのみ。
-Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
+Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` と `github:swk-tools/threebot` で本体の導入を管理する。macOS / Linux が対象。配布元は [swk-tools/threebot](https://github.com/swk-tools/threebot)（旧 `n1stal/threebot`）。Renovate が通常の GitHub release として固定バージョンを追跡する。
+
+設定を通常の dotfiles 手順で配置した後、ホームから以下を実行する。
+
+```bash
+cd ~
+mise install github:swk-tools/threebot
+mise exec -- threebot --version
+mise exec -- threebot --help
+```
+
+リリースの `threebot-<version>.tar.gz` は実行バイナリではなく、ビルド済み Web UI と `server/` のソース・lockfile を含む。mise が展開し、ツール単位の `postinstall` で `npm ci --omit=dev` を実行して `bin/threebot` を CLI へリンクする。Node は `depends` で先に解決する。インストール時に `threebot up` やサービス登録は行わず、追加の mise task も作らない。
+
+公式インストーラーで導入済みの場合は `type -a threebot` を確認する。`~/.local/bin/threebot` の旧ランチャーが優先されていたら、内容が公式インストーラー生成のものか確認して別名に退避し、新しいターミナルで `command -v threebot` が mise の導入先を指すことを確かめる。`~/.threebot` の Bot・設定・認証情報は削除しない。既存のサービスは古い実行パスを保持するので、下の「mise 管理版の更新」と同様に再登録する。
+
+mise 管理版は `threebot update`、Settings → Updates からの自己更新を使わず、固定バージョンを更新する。既存の `t3bot:update` task は公式インストーラー版向けで、mise 管理版には使わない。
+
+#### mise 管理版の更新
+
+Renovate などで `config/mise/config.toml` の版を更新して配置し、ホームで `mise install github:swk-tools/threebot` を実行する。作業中の Bot が終わってから、登録済みの sbx ごとに次を実行する（`oauth` は対象名に置き換える）。
+
+```bash
+mise run t3bot:service -- stop --sbx oauth
+mise run t3bot:up -- --sbx oauth
+```
+
+`up` は既存のデータを使い、新しい CLI の実行パスでサービスを再登録する。単なる `restart` では保存された旧パスが変わらない。sbx を使わず公式の単一サービスで動かす場合は `threebot service uninstall` の後に `threebot up` で再登録する。旧版のサービスを再登録し終わるまで `mise prune` で古い実行ファイルを消さない。
+
+今回の Linux 環境では隔離ディレクトリで mise の実導入、依存導入、`threebot --help`・`--version`（0.1.55）を確認した。macOS 実機、T3 への接続、サービスの実再登録は未検証。
+
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
 | タスク                               | 中身                                                                                                                                                                                                                                         |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mise run t3bot:up -- <引数>`        | sbx ごとの Threebot の初回設定とサービスの起動。`--sbx <アカウント>` か fzf で sbx を選ぶ。`--tailscale` も渡せる                                                                                                                            |
-| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                                                         |
+| `mise run t3bot:update`              | 公式インストーラー版専用の `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                              |
 | `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
 | `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
@@ -1070,7 +1096,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
    Tailscale はコマンドでも設定できる（下の「スマホから開く（Tailscale）」）。
 
-更新は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+mise 管理版の更新は上の「mise 管理版の更新」を参照する。公式インストーラー版は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
 
 ### スマホから開く（Tailscale）
 
