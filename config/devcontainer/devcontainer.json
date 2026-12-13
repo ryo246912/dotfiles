@@ -28,10 +28,10 @@
     "AI_AGENT": "1",
     // rulesync 管理の hook は RTK の自動検出対象外。ホストの設定fileは mount しない。
     "RTK_SUPPRESS_HOOK_WARNING": "1",
-    // 1 のときだけ post-create で lefthook-local.yml を配置して hook をインストールする（既定: 無効）
+    // 1 のときだけ非同期ツール導入後に lefthook-local.yml を配置して hook をインストールする（既定: 無効）
     "INSTALL_LOCAL_LEFTHOOK": "${localEnv:INSTALL_LOCAL_LEFTHOOK}",
     // workspace（/workspaces 配下と、同じ絶対パスに mount したホストのパス）の mise 設定を信頼する。
-    // post-create の lefthook install などが mise を経由すると trust 確認の prompt が出て、
+    // 非同期の lefthook install などが mise を経由すると trust 確認の prompt が出て、
     // TTY のない ccmanager の devcontainer up では失敗するため。
     "MISE_TRUSTED_CONFIG_PATHS": "/workspaces:${localWorkspaceFolder}",
     "GH_TOKEN": "${localEnv:GH_TOKEN}",
@@ -137,5 +137,6 @@
     "source=devcontainer-dind-var-lib-docker-${devcontainerId},target=/var/lib/docker,type=volume"
   ],
   "postCreateCommand": "bash /home/vscode/.config/devcontainer/scripts/post-create.sh",
-  "postStartCommand": "bash /home/vscode/.config/devcontainer/scripts/post-start.sh"
+  "postStartCommand": "bash /home/vscode/.config/devcontainer/scripts/post-start.sh",
+  "postAttachCommand": "CONTAINER_WORKSPACE=\"$PWD\" mise -C /mise run --skip-tools sandbox:tools:install-async || echo \"warning: background tool installation could not start\" >&2"
 }
