@@ -83,6 +83,12 @@ trigger = "gcho"
 
 [[snippets]]
 evaluate = true
+name     = "git checkout origin default branch"
+snippet  = "git checkout $(git symbolic-ref --short refs/remotes/origin/HEAD)~0"
+trigger  = "gchom"
+
+[[snippets]]
+evaluate = true
 name     = "git checkout master"
 snippet  = "git checkout $(git symbolic-ref refs/remotes/origin/HEAD | cut -d'/' -f4)"
 trigger  = "gchm"

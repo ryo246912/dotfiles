@@ -1,5 +1,7 @@
 # T3 Code — 普段はアプリだけで操作する
 
+T3 と実行に必要な Node.js は image に同期導入します。起動時に非同期導入の完了を待つ必要はありません。
+
 初回だけターミナルでアカウントと接続を設定する。以降は T3 Code アプリから
 新規セッション・再開・実装・差分確認・コミット・PR 作成まで操作する。
 
@@ -1279,3 +1281,75 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   ただし gateway は非 loopback からの呼び出しを拒否する実装なので、この経路で通るかは未確認。通らない場合、Bot のチャット・メモリ・Routine は使えるが、Vault と Projects のツールは使えない。
 - T3 Code 0.1.6 以降が必要。T3 の API 変更で壊れることがあるため、T3 を更新したら Threebot も更新する。
 - 実機（`threebot` の導入、`mise run t3bot:up`、sbx 側 T3 への接続、sbx ごとのサービス登録）は、この作業環境では未確認。上流の `threebot` の実装（`server/cli.mts`・`server/service.mts`）と、偽の `threebot` / `sbx` / `systemctl` での実行で確認した。
+
+## Fleet Canvas（macOS のカスタムフロントエンド）
+
+[Fleet](https://github.com/Lxvi101/t3-fleet) は T3 のサイドバーに、複数マシンのエージェント・スレッド・リソースを見渡すキャンバスを追加する。現行の `main` は macOS デスクトップ用で、旧 standalone dashboard は `legacy` ブランチに分かれている。`install.sh` は現行版の導入コマンドではない。
+
+[upstream の画面例](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/docs/canvas.png)（README 掲載、デモデータ）。マシンを起点に各スレッドのカードを線でつなぎ、実行中・入力待ちや親子関係を表示する。
+
+### 前提と導入
+
+- 署名済みの **T3 Code (Beta)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は T3 **0.1.16**。それ以外のバージョンは互換性を保証できない。
+- 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
+- ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
+
+ソースの取得だけを `config-mac/mise/config.mac.toml` の `http:t3-fleet` で管理する。dotfiles の通常の配置を `~/dotfiles` checkout から済ませた後、Mac のホームで以下を実行する。
+
+```bash
+cd ~
+mise install http:t3-fleet
+cd "$(mise where http:t3-fleet)"
+```
+
+取得したソースを確認してからビルドする。既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら、実行前に `export T3_APP="/absolute/path/to/T3 Code (Beta).app"` を設定する。
+
+```bash
+cd "$(mise where http:t3-fleet)"
+./build.sh
+```
+
+ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
+
+### 初回の選択と確認
+
+1. T3 の未送信の下書きを保存する。
+2. T3 の **View → Use Custom Frontend…** を選ぶ。フォルダー選択で **⌘⇧G** を押し、`~/.t3/frontends/t3-fleet` を選ぶ。
+3. 内容を信頼できる場合に **Trust and Use** を選ぶ。カスタムフロントエンドには T3 デスクトップと同じ権限が渡る。
+4. サイドバー下部の **Fleet** を開く。接続済みマシンとスレッドが表示されることを確認する。古い表示なら下書きを保存して **⌘⇧R** で再読み込みする。
+
+### 代表的な操作
+
+| 操作                             | 用途                                         |
+| -------------------------------- | -------------------------------------------- |
+| Live / 24h / 7d、マシン選択、`/` | 進行中・最近のスレッドを絞り込む             |
+| Needs input、スレッドのカード    | 質問・承認待ちを探し、該当スレッドを開く     |
+| ドラッグ、ピン、Projects         | スレッドを配置し、プロジェクト単位で整理する |
+| `F` / `0`、ピンチ、`+` / `−`     | 全体表示 / 実寸、ズーム                      |
+| 端末・ブランチのアイコン         | 最近の操作や Git 変更を表示する              |
+| ブラウザー・スマホのボタン       | T3 にあるセッションを閲覧専用で表示する      |
+| Note                             | ローカルのメモ・チェックリスト・画像を置く   |
+| Usage / Machines                 | 使用量・残り枠、CPU・RAM を確認する          |
+
+地球アイコンのプレビューには、この Mac から到達できる loopback URL を指定する。サイトによっては埋め込めない。
+
+キャンバスはデスクトップ profile の local storage（`fleet.canvas.v1`）に保存され、他端末へは同期しない。再ビルドでは保持されるが、アプリの storage を消すと失われることがある。メモは Fleet からエージェントへ送信されない。認証情報・接続 secret・生成された T3 client はこのリポジトリへ追加しない。
+
+### 更新と復旧
+
+Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。mise の取得ディレクトリ内で `git pull` は行わない。
+
+```bash
+cd ~
+mise install http:t3-fleet
+cd "$(mise where http:t3-fleet)"
+./build.sh
+```
+
+**T3 アプリ更新後も再ビルドが必要**。上と同じビルド手順を実行する。ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
+
+不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
+
+今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
+
+仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/README.md)、[build.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/install-updater.sh)。
