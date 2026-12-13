@@ -226,6 +226,29 @@ url = "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-aar
 url_api = "https://api.github.com/repos/zizmorcore/zizmor/releases/assets/780655957"
 provenance = "github-attestations"
 
+[[tools."github:becheran/mlc"]]
+version = "2.0.0"
+backend = "github:becheran/mlc"
+specifiers = ["2.0.0"]
+
+[tools."github:becheran/mlc"."platforms.linux-arm64"]
+checksum = "sha256:55f3b9436a5834fdc784b3dbb088d6cca2fe2a9150a5d7490fc5ca6781fb26bb"
+checksum_source = "mise-versions"
+url = "https://github.com/becheran/mlc/releases/download/v2.0.0/mlc-aarch64-linux"
+url_api = "https://api.github.com/repos/becheran/mlc/releases/assets/758737297"
+
+[tools."github:becheran/mlc"."platforms.linux-x64"]
+checksum = "sha256:6beb49ec68ea6c48ca945a3589f920aebf9b3e5e8ef17a4587fae628cf109748"
+checksum_source = "mise-versions"
+url = "https://github.com/becheran/mlc/releases/download/v2.0.0/mlc-x86_64-linux"
+url_api = "https://api.github.com/repos/becheran/mlc/releases/assets/758737296"
+
+[tools."github:becheran/mlc"."platforms.macos-arm64"]
+checksum = "sha256:5b0e1f519461806e03d836f6fc483ae3ba3af11d49bfaaae8b5edbcef7d488e0"
+checksum_source = "mise-versions"
+url = "https://github.com/becheran/mlc/releases/download/v2.0.0/mlc-aarch64-apple-darwin"
+url_api = "https://api.github.com/repos/becheran/mlc/releases/assets/758737302"
+
 [[tools."github:betterleaks/betterleaks"]]
 version = "1.10.1"
 backend = "github:betterleaks/betterleaks"
