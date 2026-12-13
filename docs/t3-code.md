@@ -1014,7 +1014,7 @@ mise bootstrap dotfiles apply
 
 ## Threebot
 
-[Threebot](https://github.com/n1stal/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
+[Threebot](https://github.com/swk-tools/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
 Bot は T3 スレッドとして、メモリは Threebot のデータ（Markdown）として保存される。Bot のスレッドは T3 Code からいつでも開ける。
 AI の契約は T3 Code が使っているものをそのまま使う。
 
@@ -1051,12 +1051,12 @@ Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` と `g
 
 ```bash
 cd ~
-mise install github:swk-tools/threebot
+mise install core:node github:swk-tools/threebot
 mise exec -- threebot --version
 mise exec -- threebot --help
 ```
 
-リリースの `threebot-<version>.tar.gz` は実行バイナリではなく、ビルド済み Web UI と `server/` のソース・lockfile を含む。mise が展開し、ツール単位の `postinstall` で `npm ci --omit=dev` を実行して `bin/threebot` を CLI へリンクする。Node は `depends` で先に解決する。インストール時に `threebot up` やサービス登録は行わず、追加の mise task も作らない。
+リリースの `threebot-<version>.tar.gz` は実行バイナリではなく、ビルド済み Web UI と `server/` のソース・lockfile を含む。mise が展開し、ツール単位の `postinstall` で `npm ci --omit=dev` を実行して `bin/threebot` を CLI へリンクする。`depends` は導入順を指定するだけなので、上のコマンドでは Node も明示して先に導入する。インストール時に `threebot up` やサービス登録は行わず、追加の mise task も作らない。
 
 公式インストーラーで導入済みの場合は `type -a threebot` を確認する。`~/.local/bin/threebot` の旧ランチャーが優先されていたら、内容が公式インストーラー生成のものか確認して別名に退避し、新しいターミナルで `command -v threebot` が mise の導入先を指すことを確かめる。`~/.threebot` の Bot・設定・認証情報は削除しない。既存のサービスは古い実行パスを保持するので、下の「mise 管理版の更新」と同様に再登録する。
 
@@ -1064,7 +1064,7 @@ mise 管理版は `threebot update`、Settings → Updates からの自己更新
 
 #### mise 管理版の更新
 
-Renovate などで `config/mise/config.toml` の版を更新して配置し、ホームで `mise install github:swk-tools/threebot` を実行する。作業中の Bot が終わってから、登録済みの sbx ごとに次を実行する（`oauth` は対象名に置き換える）。
+Renovate などで `config/mise/config.toml` の版を更新して配置し、ホームで `mise install core:node github:swk-tools/threebot` を実行する。作業中の Bot が終わってから、登録済みの sbx ごとに次を実行する（`oauth` は対象名に置き換える）。
 
 ```bash
 mise run t3bot:service -- stop --sbx oauth
@@ -1186,10 +1186,10 @@ Renovate が base を force-push・rebase したら、Bot は追従ブランチ�
 Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
 定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
 Bot 同士の連携や Vault（ログイン情報）、Projects ボード（beta、既定はオフ）は、必要になってから
-[公式の README](https://github.com/n1stal/threebot#whats-in-it) を見て設定する。
+[公式の README](https://github.com/swk-tools/threebot#whats-in-it) を見て設定する。
 
 Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
-[self-hosting](https://github.com/n1stal/threebot/blob/main/docs/self-hosting.md) の手順に従う。
+[self-hosting](https://github.com/swk-tools/threebot/blob/main/docs/self-hosting.md) の手順に従う。
 
 ### この構成での注意
 
