@@ -1328,7 +1328,7 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `sandbox:tools:install-image` で devcontainer と同じ5ツール（Claude Code、Codex、gh、jq、Python） を入れる
+3. `sandbox:tools:install-image` で devcontainer と同じ8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit） を入れる
    （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
    BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
    未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
@@ -1928,8 +1928,8 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
-CodeRabbit の導入済み確認後に `sandbox:coderabbit-login` でブラウザーログインします。
-未導入なら保留し、導入後の再アタッチで再試行します。失敗しても sandbox の作成はエラーにしません。
+`sandbox:coderabbit-login` でブラウザーログインします。CLI は image に同期導入します。
+失敗しても sandbox の作成はエラーにしません。
 API key / fnox profile は使わず、認証情報は CLI が各 sandbox 内に保存します。
 Claude の `--claude-account` は検証済みの専用 token を scoped secret に登録し、
 subscription kit を overlay に追加します。アカウントの検証・組織 ID の取得処理は維持しています。
@@ -2181,9 +2181,9 @@ input/output error
 private / work3 とも同じブラウザーログインを使います。API key、fnox の profile、
 独自の認証ファイルは不要です。`sbx-agent` は新規作成した sandbox の初期化後に、
 対象名を指定して `mise run sandbox:coderabbit-login` を自動実行します（`--setup-only` も対象）。
-CLI が未導入なら自動ログインを保留し、非同期導入完了後の再アタッチで再試行します。
-ログイン失敗時も予約を残して再アタッチで再試行し、成功後は自動実行しません。
-失敗しても sandbox の作成はエラーにしません。手動で再実行することもできます。
+CLI は image に同期導入するため、非同期導入の完了を待つ必要はありません。
+ログインに失敗しても警告を表示して続行し、sandbox の作成はエラーにしません。
+既存 sandbox への再接続時には自動実行しません。手動で再実行できます。
 
 CodeRabbit の callback は sandbox の localhost で待ち受けます。
 ホストのブラウザーから届くように、sbx の SSH 転送で同じポート番号をつなぎます。

@@ -77,7 +77,7 @@ RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGE
 # 無効化されてしまうため、残りは install の後に COPY する。
 COPY --chown=agent:agent mise.toml /mise/config.toml
 # image の選定 task だけ先に渡し、他の tasks の変更では install layer を無効にしない。
-COPY --chown=agent:agent tasks/container-tools.toml /mise/tasks/container-tools.toml
+COPY --chown=agent:agent tasks/container-image.toml /mise/tasks/container-image.toml
 
 # Claude Code / Codex は image に入れ、Copilot など残りは起動後に非同期で入れる。
 # version は共通の mise.toml で管理する。PATH は mise shim が base image より前になる。
@@ -91,7 +91,7 @@ ENV MISE_DISABLE_TOOLS=${DISABLE_TOOLS}
 #
 # mise.toml が変わるとこの RUN は必ず再実行されるが、image 対象を毎回ゼロから入れ直すと遅いため、
 # インストール済みツール(/mise/data)を cache mount(/mise/data-cache)へ保存し、次回ビルド時に
-# 復元してから `mise install` する。差分（バージョンが変わったツール）だけが取得される。
+# 対象ツールの install dir だけ復元してから `mise install` する。差分（バージョンが変わったツール）だけが取得される。
 # cache mount は `docker builder prune` で消える（消えても初回と同じ image 対象のインストールになるだけ）。
 # root で動くツールの XDG キャッシュ・設定も cache mount に置き、agent のホームに残さない。
 # 設定を残すと go の telemetry などが root 所有の ~/.config を作り、sandbox-post-create.sh が
@@ -118,11 +118,8 @@ RUN --mount=type=secret,id=github_token \
     if [ -s /run/secrets/github_token ]; then \
       export GITHUB_TOKEN="$(cat /run/secrets/github_token)"; \
     fi; \
-    rsync -a /mise/data-cache/ /mise/data/; \
-    mise install -C /mise aqua:cli/cli; \
-    mise reshim -C /mise; \
+    export CONTAINER_IMAGE_CACHE_DIR=/mise/data-cache; \
     mise run -C /mise --skip-tools sandbox:tools:install-image; \
-    mise prune -C /mise --tools || echo "warn: mise prune failed" >&2; \
     rm -rf /mise/data/downloads; \
     mise reshim -C /mise; \
     rsync -a --delete /mise/data/ /mise/data-cache/; \

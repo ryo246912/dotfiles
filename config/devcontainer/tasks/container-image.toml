@@ -1,0 +1,62 @@
+["sandbox:tools:install-image"]
+description = "Install only the tools needed in the container image"
+dir = "/mise"
+hide = true
+run = '''
+set -euo pipefail
+image_tools=(
+    aqua:anthropics/claude-code
+    aqua:openai/codex
+    aqua:cli/cli
+    aqua:jqlang/jq
+    core:python
+    core:node
+    npm:t3
+    http:coderabbit
+)
+# Python は sandbox の認証設定と Python 製 hook が起動直後から使う。
+# version は元の mise.toml だけで管理する。
+# mise 自身の有効ツール一覧を使い、DISABLE_TOOLS の正規化も mise に任せる。
+# 一覧の先頭列だけを読む。jq / Python 自体を除外しても選定と削除を実行できる。
+configured=$(NO_COLOR=1 mise ls --current --no-header --no-truncate "${image_tools[@]}")
+keep=("${image_tools[@]#core:}")
+selected=()
+while read -r tool _; do
+    [ -n "$tool" ] || continue
+    case " ${keep[*]} " in
+        *" $tool "*) selected+=("$tool") ;;
+    esac
+done <<< "$configured"
+# ビルドでは選定対象の install dir だけを復元する。旧 cache の全ツールをコピーしない。
+if [ -n "${CONTAINER_IMAGE_CACHE_DIR:-}" ]; then
+    cache_filters=(--include=/installs/)
+    for tool in "${selected[@]}"; do
+        cache_key=${tool//:/-}
+        cache_key=${cache_key//\//-}
+        cache_filters+=("--include=/installs/$cache_key/***")
+    done
+    rsync -a "${cache_filters[@]}" --exclude='*' "$CONTAINER_IMAGE_CACHE_DIR/" /mise/data/
+fi
+# 空配列で mise install / prune を呼ぶと全ツールが対象になる。
+if [ -n "${selected[*]}" ]; then
+    mise install "${selected[@]}"
+fi
+
+# 既存の導入先に残る対象外もまとめて削除する。
+installed=$(MISE_DISABLE_TOOLS="" NO_COLOR=1 mise ls --installed --no-header --no-truncate)
+unwanted=()
+while read -r tool _; do
+    [ -n "$tool" ] || continue
+    case " ${selected[*]} " in
+        *" $tool "*) ;;
+        *) unwanted+=("$tool") ;;
+    esac
+done <<< "$installed"
+if [ -n "${unwanted[*]}" ]; then
+    MISE_DISABLE_TOOLS="" mise uninstall --yes --all "${unwanted[@]}"
+fi
+if [ -n "${selected[*]}" ]; then
+    mise prune --tools "${selected[@]}"
+fi
+'''
+shell = "bash -c"
