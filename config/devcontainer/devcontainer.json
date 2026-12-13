@@ -138,5 +138,5 @@
   ],
   "postCreateCommand": "bash /home/vscode/.config/devcontainer/scripts/post-create.sh",
   "postStartCommand": "bash /home/vscode/.config/devcontainer/scripts/post-start.sh",
-  "postAttachCommand": "CONTAINER_WORKSPACE=\"$PWD\" mise -C /mise run --skip-tools container:tools:install-async || echo \"warning: background tool installation could not start\" >&2"
+  "postAttachCommand": "CONTAINER_WORKSPACE=\"$PWD\" mise -C /mise run --skip-tools sandbox:tools:install-async || echo \"warning: background tool installation could not start\" >&2"
 }

@@ -1,4 +1,4 @@
-["container:tools:install-image"]
+["sandbox:tools:install-image"]
 description = "Install only the tools needed in the container image"
 dir = "/mise"
 hide = true
@@ -49,7 +49,7 @@ done <<< "$installed"
 '''
 shell = "bash -c"
 
-["container:tools:install-async"]
+["sandbox:tools:install-async"]
 description = "Start remaining container tool installation in the background"
 run = '''
 set -euo pipefail
@@ -58,13 +58,13 @@ mkdir -p "$state_dir"
 export CONTAINER_WORKSPACE="${CONTAINER_WORKSPACE:-$PWD}"
 # 標準入出力を切り離し、同じコンテナの再起動・再アタッチによる重複起動を防ぐ。
 nohup flock -n "$state_dir/install.lock" timeout -k 10 1800 \
-    mise -C /mise run --skip-tools container:tools:install \
+    mise -C /mise run --skip-tools sandbox:tools:install \
     </dev/null >>"$state_dir/install.log" 2>&1 &
 echo "Container tools: background installation requested (log: $state_dir/install.log)"
 '''
 shell = "bash -c"
 
-["container:tools:install"]
+["sandbox:tools:install"]
 description = "Install remaining container tools (retry after a failed background install)"
 dir = "/mise"
 run = '''

@@ -154,7 +154,7 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
 ## ツールの導入タイミングとビルドキャッシュ
 
 `config/devcontainer/mise.toml` の全ツール定義とバージョン管理は共通のままです。
-`tasks/container-tools.toml` の `container:tools:install-image` が、image に入れる対象を選びます。
+`tasks/container-tools.toml` の `sandbox:tools:install-image` が、image に入れる対象を選びます。
 
 - image に入れるのは Claude Code、gh、Codex、rtk、gh-stack、claude-code-japanese-guard、
   CodeRabbit、oxfmt、t3、basic-memory、crit、jq、taplo の13ツールです。
@@ -169,7 +169,7 @@ bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
   手動で再試行する場合は、workspace から次を実行します。
 
   ```bash
-  CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools container:tools:install-async
+  CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async
   ```
 
 image の導入は BuildKit の cache mount（id: `devcontainer-mise-data`）へ保存し、次回ビルドで
