@@ -414,6 +414,8 @@ if [ "${1:-}" = --agent-lessons-index ]; then
 fi
 
 setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools container:tools:install-async \
+    || log_warn "非同期ツール導入を開始できませんでした。再アタッチで再試行します"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons

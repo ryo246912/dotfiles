@@ -1,0 +1,100 @@
+["container:tools:install-image"]
+description = "Install only the tools needed in the container image"
+dir = "/mise"
+hide = true
+run = '''
+set -euo pipefail
+image_tools=(
+    aqua:anthropics/claude-code
+    aqua:cli/cli
+    aqua:openai/codex
+    aqua:rtk-ai/rtk
+    github:github/gh-stack
+    http:claude-code-japanese-guard
+    http:coderabbit
+    npm:oxfmt
+    npm:t3
+    pipx:basic-memory
+    github:tomasz-tomczyk/crit
+    aqua:jqlang/jq
+    aqua:tamasfe/taplo
+)
+# npm / pipx 版を起動直後から使うための依存。version は元の mise.toml だけで管理する。
+runtime_tools=(core:node aqua:astral-sh/uv core:python)
+mise install "${runtime_tools[@]}" "${image_tools[@]}"
+
+# 旧 image の cache に全ツールが残っていても、選定外を layer に持ち込まない。
+keep=$(printf '%s\n' "${runtime_tools[@]#core:}" "${image_tools[@]}" | jq -R . | jq -s .)
+remove=$(mise ls --installed --json | jq -r --argjson keep "$keep" \
+    'keys[] | select(. as $tool | $keep | index($tool) | not)')
+while IFS= read -r tool; do
+    [ -z "$tool" ] || mise uninstall --yes --all "$tool"
+done <<< "$remove"
+'''
+shell = "bash -c"
+
+["container:tools:install-async"]
+description = "Start remaining container tool installation in the background"
+run = '''
+set -euo pipefail
+state_dir="${MISE_STATE_DIR:-/mise/state}/container-tools"
+mkdir -p "$state_dir"
+export CONTAINER_WORKSPACE="${CONTAINER_WORKSPACE:-$PWD}"
+# 標準入出力を切り離し、同じコンテナの再起動・再アタッチによる重複起動を防ぐ。
+nohup flock -n "$state_dir/install.lock" timeout -k 10 1800 \
+    mise -C /mise run --skip-tools container:tools:install \
+    </dev/null >>"$state_dir/install.log" 2>&1 &
+echo "Container tools: background installation requested (log: $state_dir/install.log)"
+'''
+shell = "bash -c"
+
+["container:tools:install"]
+description = "Install remaining container tools (retry after a failed background install)"
+dir = "/mise"
+run = '''
+set -euo pipefail
+trap 'printf "Container tools: finished with status %s at %s\n" "$?" "$(date -Is)"' EXIT
+printf 'Container tools: started at %s\n' "$(date -Is)"
+mise install --yes --jobs=2
+mise reshim
+
+# image では gh-stack だけを登録し、後から入る extension はここで登録する。
+if [ ! -e "$HOME/.local/share/gh/extensions/gh-actions-lock" ]; then
+    ext_dir="$HOME/.local/share/gh-local-extensions/gh-actions-lock"
+    mkdir -p "$ext_dir"
+    ln -sfn /mise/data/shims/gh-actions-lock "$ext_dir/gh-actions-lock"
+    tmp_config=$(mktemp -d)
+    (cd "$ext_dir" && XDG_DATA_HOME="$HOME/.local/share" GH_CONFIG_DIR="$tmp_config" gh extension install .)
+    rm -rf "$tmp_config"
+fi
+
+# Lefthook 自体も非同期導入するため、任意の hook 設定は導入完了後に行う。
+if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ]; then
+    cd "${CONTAINER_WORKSPACE:?CONTAINER_WORKSPACE is required}"
+    workspace_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+    workspace_branch=""
+    if [ -n "$workspace_root" ]; then
+        workspace_branch=$(git -C "$workspace_root" branch --show-current)
+    fi
+    repo_roots=()
+    if [[ "$workspace_branch" == multi-worktree-* ]]; then
+        for child_git in "$PWD"/*/.git; do
+            [ -e "$child_git" ] || continue
+            child_root=$(dirname "$child_git")
+            git -C "$child_root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || continue
+            repo_roots+=("$child_root")
+        done
+    elif [ -n "$workspace_root" ]; then
+        repo_roots+=("$workspace_root")
+    fi
+    hook_status=0
+    for repo_root in "${repo_roots[@]}"; do
+        if ! bash "$HOME/.config/devcontainer/scripts/install-local-lefthook.sh" "$repo_root"; then
+            echo "Container tools: hook setup failed in $repo_root; retry by restarting or reattaching" >&2
+            hook_status=1
+        fi
+    done
+    exit "$hook_status"
+fi
+'''
+shell = "bash -c"

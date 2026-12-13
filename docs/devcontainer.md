@@ -151,20 +151,33 @@ bind mountのtargetにはLinuxの仕様上ディレクトリが必要です。�
 bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
 ```
 
-## イメージのリビルド高速化（mise ツールのキャッシュ）
+## ツールの導入タイミングとビルドキャッシュ
 
-`config/devcontainer/mise.toml` を変更すると `mise install` の layer は必ず再実行されますが、
-全ツールをゼロから入れ直さないよう `Dockerfile` で次の工夫をしています。
+`config/devcontainer/mise.toml` の全ツール定義とバージョン管理は共通のままです。
+`tasks/container-tools.toml` の `container:tools:install-image` が、image に入れる対象を選びます。
 
-- インストール済みツール（`/mise/data`）を BuildKit の cache mount（id: `devcontainer-mise-data`）に
-  保存し、次回ビルド時に rsync で復元してから `mise install` します。バージョンが変わったツールだけが
-  ダウンロード/ビルドされます。
-- install 先は常に `/mise/data` のままなので、shim や shebang の絶対パスは壊れません。
-- 復元した古いバージョンは `mise prune --tools` で削除を試みます（失敗時は警告のみでビルドを続行するため、残る場合があります）。
-- go（`GOMODCACHE` / `GOCACHE`）と bun のキャッシュも cache mount（id: `devcontainer-mise-cache`）に置いて再利用します。
-- `tasks/` の COPY は install の後に置き、tasks の変更で install layer が無効化されないようにしています。
+- image に入れるのは Claude Code、gh、Codex、rtk、gh-stack、claude-code-japanese-guard、
+  CodeRabbit、oxfmt、t3、basic-memory、crit、jq、taplo の13ツールです。
+- npm / pipx 版を起動直後から使うため、依存する Node.js・uv・Python も含めます。
+  これらのバージョンも元の `mise.toml` を使います。
+- 残りは `postStartCommand` / `postAttachCommand` が非同期で `mise install` します。
+  起動・アタッチは導入完了を待ちません。Copilot、lint ツール、Go、Bun、pnpm などは完了後から使えます。
+  `INSTALL_LOCAL_LEFTHOOK=1` の hook 設定も導入完了後に行います。
+- 同じコンテナでは `flock` により同時導入を防ぎます。処理は30分で打ち切り、失敗・中断した場合も
+  次回の起動・アタッチで再試行します。ログは `/mise/state/container-tools/install.log` です。
+  手動で再試行する場合は、workspace から次を実行します。
 
-cache mount は `docker builder prune` で削除されます（削除されても初回と同じフルインストールになるだけです）。
+  ```bash
+  CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools container:tools:install-async
+  ```
+
+image の導入は BuildKit の cache mount（id: `devcontainer-mise-data`）へ保存し、次回ビルドで
+rsync により復元します。選定外の古いツールは復元後に削除するため、全ツール入りの旧キャッシュからも
+image 対象だけに切り替わります。古いバージョンは `mise prune --tools` で削除を試みます。
+install 先は常に `/mise/data` のままなので、shim や shebang の絶対パスは変わりません。
+選定 task だけを install 前に COPY し、他の tasks の変更では install layer を無効にしません。
+
+cache mount は `docker builder prune` で削除されます（次回は image 対象をゼロから導入します）。
 
 ## このディレクトリの共有範囲（devcontainer / sandbox）
 

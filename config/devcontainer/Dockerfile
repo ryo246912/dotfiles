@@ -50,10 +50,12 @@ RUN install -d -o vscode -g vscode \
     /home/vscode/.config \
     /home/vscode/.config/gh
 COPY --chown=vscode:vscode mise.toml /mise/config.toml
+# image の選定 task だけ先に渡し、他の tasks の変更では install layer を無効にしない。
+COPY --chown=vscode:vscode tasks/container-tools.toml /mise/tasks/container-tools.toml
 
 USER vscode
 
-# mise.toml が変わるとこの RUN は必ず再実行されるが、全ツールを毎回ゼロから入れ直すと遅いため、
+# mise.toml が変わるとこの RUN は必ず再実行されるが、image 対象を毎回ゼロから入れ直すと遅いため、
 # インストール済みツール(/mise/data)を BuildKit の cache mount(/mise/data-cache)に保存しておき、
 # 次回ビルド時に復元してから `mise install` する。これにより差分（バージョンが変わったツール）だけが
 # ダウンロード/ビルドされる。
@@ -62,7 +64,7 @@ USER vscode
 # - 復元した古いバージョンは `mise prune` で消し、イメージには mise.toml のバージョンだけを残す。
 # - sharing=locked で multi-worktree の同時ビルドによる cache 破損を防ぐ。
 # - go / bun のダウンロード・ビルドキャッシュも cache mount(/mise/cache) 配下に置いて再利用する。
-# cache mount は `docker builder prune` で消える（消えても初回と同じフルインストールになるだけ）。
+# cache mount は `docker builder prune` で消える（消えても初回と同じ image 対象のインストールになるだけ）。
 #
 # gh を最初に入れるのは bootstrap のため（gh 未インストール時は `gh auth token` が使えないので
 # GITHUB_TOKEN を secret から渡す）。
@@ -83,7 +85,7 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
     rsync -a /mise/data-cache/ /mise/data/; \
     /usr/local/bin/mise install -C /mise aqua:cli/cli; \
     /usr/local/bin/mise reshim -C /mise; \
-    /usr/local/bin/mise install -C /mise; \
+    /usr/local/bin/mise run -C /mise --skip-tools container:tools:install-image; \
     /usr/local/bin/mise prune -C /mise --tools || echo "warn: mise prune failed" >&2; \
     rm -rf /mise/data/downloads; \
     /usr/local/bin/mise reshim -C /mise; \
@@ -93,7 +95,7 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
 # mise 管理のバイナリをローカル gh extension として登録する。
 RUN set -eu; \
     tmp_config="$(mktemp -d)"; \
-    for extension in gh-stack gh-actions-lock; do \
+    for extension in gh-stack; do \
       ext_dir="$HOME/.local/share/gh-local-extensions/$extension"; \
       mkdir -p "$ext_dir"; \
       ln -sfn "/mise/data/shims/$extension" "$ext_dir/$extension"; \

@@ -1328,8 +1328,10 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `mise install` で devcontainer と同じツール群を入れる（BuildKit の cache mount で差分ビルド、
-   `GH_TOKEN` は build secret で渡してレート制限を避ける）
+3. `container:tools:install-image` で devcontainer と同じ13ツールと依存 runtime を入れる
+   （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
+   BuildKit の cache mount で差分ビルドし、`GH_TOKEN` は build secret で渡してレート制限を避ける。
+   残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を **devcontainer と同じ
    `~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
    こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` が
@@ -1340,10 +1342,9 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    load 後はホスト側の image を消します（agent の数だけ数 GB ずつ増えるため。mise の
    インストール済みツールは cache mount に残るので、次回のビルドも差分だけで済みます）
 
-**agent CLI（claude / codex / copilot）も mise で入れます**（バージョンは
-`config/devcontainer/mise.toml`）。base image には対応する agent しか入っていないため、
-どの template からでも claude / codex / copilot を同じバージョンで使えるようにしています。PATH は
-mise の shim が base image の `~/.local/bin` より前にあるので、シェルから呼ぶ agent は mise 側になります。
+**Claude Code / Codex は image に、Copilot は非同期で導入します**。バージョンはすべて
+`config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
+mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
 
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
