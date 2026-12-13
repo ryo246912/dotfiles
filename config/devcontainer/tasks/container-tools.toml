@@ -72,7 +72,7 @@ set -euo pipefail
 trap 'printf "Container tools: finished with status %s at %s\n" "$?" "$(date -Is)"' EXIT
 printf 'Container tools: started at %s\n' "$(date -Is)"
 install_status=0
-mise install --yes --jobs=2 || install_status=$?
+mise install --yes || install_status=$?
 mise reshim || install_status=$?
 
 # image では gh-stack だけを登録し、後から入る extension はここで登録する。
