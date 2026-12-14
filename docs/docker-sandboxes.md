@@ -1328,8 +1328,11 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `mise install` で devcontainer と同じツール群を入れる（BuildKit の cache mount で差分ビルド、
-   `GH_TOKEN` は build secret で渡してレート制限を避ける）
+3. `sandbox:tools:install-image` で devcontainer と同じ8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit） を入れる
+   （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
+   BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
+   未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
+   残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を **devcontainer と同じ
    `~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
    こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` が
@@ -1340,11 +1343,20 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    load 後はホスト側の image を消します（agent の数だけ数 GB ずつ増えるため。mise の
    インストール済みツールは cache mount に残るので、次回のビルドも差分だけで済みます）
 
-**agent CLI（claude / codex / copilot）も mise で入れます**（バージョンは
-`config/devcontainer/mise.toml`）。base image には対応する agent しか入っていないため、
-どの template からでも claude / codex / copilot を同じバージョンで使えるようにしています。PATH は
-mise の shim が base image の `~/.local/bin` より前にあるので、シェルから呼ぶ agent は mise 側になります。
+**Claude Code / Codex は image に、Copilot は非同期で導入します**。バージョンはすべて
+`config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
+mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
+この除外は image 内に保持され、起動後の非同期導入でも適用されます。
+
+非同期導入の前に `/mise/cache` の書き込めない項目を確認し、既存 image に残る root 所有の
+キャッシュを `sudo -n chown` で実行ユーザーへ戻します。修復に失敗した場合はログに残し、
+導入を中断します。新しい image では cache mount 外の初期化後にも所有権を戻します。
+
+Mergiraf の取得先 `codeberg.org` は共通 kit で許可しています。既存 sandbox で
+`Approval required for codeberg.org:443` が出る場合は、ホストで
+`sbx policy allow network codeberg.org` を実行してから、sandbox 内で
+`mise -C /mise run --skip-tools sandbox:tools:install-async` を実行すると再試行できます。
 
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
 `--template` か `SBX_AGENT_TEMPLATE`（全 agent に同じ template が効くので FLAVOR に注意）、
@@ -1454,8 +1466,8 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
-> `gh actions-lock` とともに **mise 管理のバイナリを template（image）のビルド時にローカル extension として登録しています**
-> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install .`）。
+> `gh actions-lock` とともに **非同期導入後にローカル extension として登録します**
+> （`sandbox:tools:install` の `gh extension install .`）。導入が終わるまでは使えません。
 > gh 2.102 以降、`stack` は「公式 extension を入れてください」と表示して exit 1 するだけの
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
@@ -1463,7 +1475,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
 >   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。devcontainer で
->   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても image のものが見えます。
+>   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても導入後のものが見えます。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 
@@ -1528,14 +1540,14 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### remoteEnv / ポート
 
-| devcontainer                                                                                   | sandbox                                                                 |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `AI_AGENT` / `TERM`                                                                            | ✅ `kits/common/common.yaml` の `args.*.env`                            |
-| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                      | ✅ `--env` で渡す                                                       |
-| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK`      | ✅ `--env` で渡す                                                       |
-| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER` / `PLANNOTATOR_UPDATE_CHECK` | ✅ `--env` で渡す                                                       |
-| `GH_TOKEN`（build secret + remoteEnv）                                                         | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替           |
-| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）                    | ✅ `host` 省略で自動採番し、再アタッチ時は必要に応じて `--publish 7842` |
+| devcontainer                                                                                                    | sandbox                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `AI_AGENT` / `TERM`                                                                                             | ✅ `kits/common/common.yaml` の `args.*.env`                            |
+| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                                       | ✅ `--env` で渡す                                                       |
+| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK`                       | ✅ `--env` で渡す                                                       |
+| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER` / `PLANNOTATOR_UPDATE_CHECK` / `NO_ANON_PING` | ✅ `--env` で渡す                                                       |
+| `GH_TOKEN`（build secret + remoteEnv）                                                                          | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替           |
+| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）                                     | ✅ `host` 省略で自動採番し、再アタッチ時は必要に応じて `--publish 7842` |
 
 ### postCreateCommand（`post-create.sh`）
 
@@ -1916,7 +1928,8 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
-`sandbox:coderabbit-login` でブラウザーログインします。失敗しても sandbox の作成はエラーにしません。
+`sandbox:coderabbit-login` でブラウザーログインします。CLI は image に同期導入します。
+失敗しても sandbox の作成はエラーにしません。
 API key / fnox profile は使わず、認証情報は CLI が各 sandbox 内に保存します。
 Claude の `--claude-account` は検証済みの専用 token を scoped secret に登録し、
 subscription kit を overlay に追加します。アカウントの検証・組織 ID の取得処理は維持しています。
@@ -2168,8 +2181,9 @@ input/output error
 private / work3 とも同じブラウザーログインを使います。API key、fnox の profile、
 独自の認証ファイルは不要です。`sbx-agent` は新規作成した sandbox の初期化後に、
 対象名を指定して `mise run sandbox:coderabbit-login` を自動実行します（`--setup-only` も対象）。
+CLI は image に同期導入するため、非同期導入の完了を待つ必要はありません。
 ログインに失敗しても警告を表示して続行し、sandbox の作成はエラーにしません。
-既存 sandbox への再接続時には自動実行しません。手動で再実行すれば、再作成せずにログインできます。
+既存 sandbox への再接続時には自動実行しません。手動で再実行できます。
 
 CodeRabbit の callback は sandbox の localhost で待ち受けます。
 ホストのブラウザーから届くように、sbx の SSH 転送で同じポート番号をつなぎます。
