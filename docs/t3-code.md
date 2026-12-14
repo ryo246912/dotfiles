@@ -1014,7 +1014,7 @@ mise bootstrap dotfiles apply
 
 ## Threebot
 
-[Threebot](https://github.com/n1stal/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
+[Threebot](https://github.com/swk-tools/threebot) は、T3 Code の長寿命スレッドを「話しかけられる Bot」にするアプリ。
 Bot は T3 スレッドとして、メモリは Threebot のデータ（Markdown）として保存される。Bot のスレッドは T3 Code からいつでも開ける。
 AI の契約は T3 Code が使っているものをそのまま使う。
 
@@ -1045,16 +1045,42 @@ Bot の頭脳（エージェント）は T3 サーバーが動かすので、こ
 
 ### 導入
 
-Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` で満たしているため、追加導入は不要。
-`threebot` コマンド本体は、公式の手順で別途導入しておく。macOS / Linux は公式インストーラー（`install.sh`）だけで、`curl -fsSL https://raw.githubusercontent.com/n1stal/threebot/main/install.sh | sh` を実行する。
-[リリース](https://github.com/n1stal/threebot/releases)の macOS / Linux 向け asset は `threebot-<version>.tar.gz`（`server/` と `install.sh`）だけで、実行できるバイナリは含まれない。`.exe` / zip は Windows 向けのみ。
-Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew search threebot` で確認）ため、`mise bootstrap packages` の `brew:` / `brew-cask:` も使えない。
+Node.js 22.18 以上が必要。`config/mise/config.toml` の `core:node` と `github:swk-tools/threebot` で本体の導入を管理する。macOS / Linux が対象。配布元は [swk-tools/threebot](https://github.com/swk-tools/threebot)（旧 `n1stal/threebot`）。Renovate が通常の GitHub release として固定バージョンを追跡する。
+
+設定を通常の dotfiles 手順で配置した後、ホームから以下を実行する。
+
+```bash
+cd ~
+mise install core:node github:swk-tools/threebot
+mise exec -- threebot --version
+mise exec -- threebot --help
+```
+
+リリースの `threebot-<version>.tar.gz` は実行バイナリではなく、ビルド済み Web UI と `server/` のソース・lockfile を含む。mise が展開し、ツール単位の `postinstall` で `npm ci --omit=dev` を実行して `bin/threebot` を CLI へリンクする。`depends` は導入順を指定するだけなので、上のコマンドでは Node も明示して先に導入する。インストール時に `threebot up` やサービス登録は行わず、追加の mise task も作らない。
+
+公式インストーラーで導入済みの場合は `type -a threebot` を確認する。`~/.local/bin/threebot` の旧ランチャーが優先されていたら、内容が公式インストーラー生成のものか確認して別名に退避し、新しいターミナルで `command -v threebot` が mise の導入先を指すことを確かめる。`~/.threebot` の Bot・設定・認証情報は削除しない。既存のサービスは古い実行パスを保持するので、下の「mise 管理版の更新」と同様に再登録する。
+
+mise 管理版は `threebot update`、Settings → Updates からの自己更新を使わず、固定バージョンを更新する。既存の `t3bot:update` task は公式インストーラー版の `~/.local/bin/threebot` を直接実行するため、このランチャーを残している場合だけ使える。mise 管理版には使わない。
+
+#### mise 管理版の更新
+
+Renovate などで `config/mise/config.toml` の版を更新して配置し、ホームで `mise install core:node github:swk-tools/threebot` を実行する。作業中の Bot が終わってから、登録済みの sbx ごとに次を実行する（`oauth` は対象名に置き換える）。
+
+```bash
+mise run t3bot:service -- stop --sbx oauth
+mise run t3bot:up -- --sbx oauth
+```
+
+`up` は既存のデータを使い、新しい CLI の実行パスでサービスを再登録する。単なる `restart` では保存された旧パスが変わらない。sbx を使わず公式の単一サービスで動かす場合は `threebot service uninstall` の後に `threebot up` で再登録する。旧版のサービスを再登録し終わるまで `mise prune` で古い実行ファイルを消さない。
+
+今回の Linux 環境では隔離ディレクトリで mise の実導入、依存導入、`threebot --help`・`--version`（0.1.55）を確認した。macOS 実機、T3 への接続、サービスの実再登録は未検証。
+
 導入後の操作は、`config/mise/tasks/t3.toml` の mise タスクから行う。
 
 | タスク                               | 中身                                                                                                                                                                                                                                         |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mise run t3bot:up -- <引数>`        | sbx ごとの Threebot の初回設定とサービスの起動。`--sbx <アカウント>` か fzf で sbx を選ぶ。`--tailscale` も渡せる                                                                                                                            |
-| `mise run t3bot:update`              | `threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                                                         |
+| `mise run t3bot:update`              | 公式インストーラー版専用の `~/.local/bin/threebot update`。新しいリリースへ更新し、登録済みの sbx ごとの Threebot を再起動する（`--check` では再起動しない）                                                                                 |
 | `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
 | `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
@@ -1070,7 +1096,7 @@ Homebrew の formula / cask には Threebot が無い（2026-11 時点、`brew s
 5. スマホは **Settings → Remote access** から Tailscale（自分の端末だけの `ts.net` リンク）か Cloudflare（パスワード設定後に公開リンク）を選ぶ。
    Tailscale はコマンドでも設定できる（下の「スマホから開く（Tailscale）」）。
 
-更新は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
+mise 管理版の更新は上の「mise 管理版の更新」を参照する。公式インストーラー版は `mise run t3bot:update`（Settings → Updates からも可）。その他のコマンドは `threebot help` で確認する。
 
 ### スマホから開く（Tailscale）
 
@@ -1160,10 +1186,10 @@ Renovate が base を force-push・rebase したら、Bot は追従ブランチ�
 Bot は作業の中で学んだことを自分のメモリに書き、`memory/` 以下の Markdown として残す。Memory タブで読み書きできる。
 定期実行したい仕事は Routine（T3 の scheduled task）にする。お金や本人確認のように自分で決めるべきことは、Bot が止まって聞いてくれる。
 Bot 同士の連携や Vault（ログイン情報）、Projects ボード（beta、既定はオフ）は、必要になってから
-[公式の README](https://github.com/n1stal/threebot#whats-in-it) を見て設定する。
+[公式の README](https://github.com/swk-tools/threebot#whats-in-it) を見て設定する。
 
 Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはない。外へ公開する場合は上記の Remote access か、
-[self-hosting](https://github.com/n1stal/threebot/blob/main/docs/self-hosting.md) の手順に従う。
+[self-hosting](https://github.com/swk-tools/threebot/blob/main/docs/self-hosting.md) の手順に従う。
 
 ### この構成での注意
 
@@ -1281,20 +1307,18 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-ソースの取得だけを `config-mac/mise/config.mac.toml` の `http:t3-fleet` で管理する。dotfiles の通常の配置を `~/dotfiles` checkout から済ませた後、Mac のホームで以下を実行する。
+`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Beta) アプリがある場合に upstream の `build.sh` を実行する。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code (Beta) アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
+
+`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
 ```bash
 cd ~
 mise install http:t3-fleet
-cd "$(mise where http:t3-fleet)"
 ```
 
-取得したソースを確認してからビルドする。既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら、実行前に `export T3_APP="/absolute/path/to/T3 Code (Beta).app"` を設定する。
+既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` と指定する。
 
-```bash
-cd "$(mise where http:t3-fleet)"
-./build.sh
-```
+ビルドに失敗した場合は、署名や互換性などの原因を解消してから `mise install --force http:t3-fleet` で再試行する。古い mise では `postinstall` の失敗後もインストール済み状態が残ることがあり、通常の `mise install` ではビルドが再実行されない。別のアプリ位置を使う場合は、再試行にも `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` を指定する。
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
@@ -1324,19 +1348,27 @@ cd "$(mise where http:t3-fleet)"
 
 ### 更新と復旧
 
-Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。mise の取得ディレクトリ内で `git pull` は行わない。
+Fleet のソースは commit 固定。更新するときは upstream の変更を確認して、リポジトリの `config-mac/mise/config.mac.toml` の `http:t3-fleet.version` を対象の commit SHA に書き換える。設定を通常の dotfiles 手順で配置した後、Mac のホームで次を実行する。別のアプリ位置を使う場合は、初回と同じ `T3_APP` を以下の `mise install` にも指定する。mise の取得ディレクトリ内で `git pull` は行わない。
 
 ```bash
 cd ~
 mise install http:t3-fleet
+```
+
+**T3 アプリ更新後も再ビルドが必要**。同じ Fleet の版が既に導入済みなら通常の `mise install` では `postinstall` が再実行されないため、ホームから次を実行する。
+
+```bash
+cd ~
 cd "$(mise where http:t3-fleet)"
 ./build.sh
 ```
 
-**T3 アプリ更新後も再ビルドが必要**。上と同じビルド手順を実行する。ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
+別のアプリ位置を使う場合は、上の `./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Beta).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
+
+ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 
 不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
 
-今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
+今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
 
 仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/README.md)、[build.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/install-updater.sh)。
