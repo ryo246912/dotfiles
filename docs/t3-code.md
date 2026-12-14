@@ -59,6 +59,11 @@ T3 Code アプリ
 
 - **sandbox の中で worktree を切るのか**: 新しいワークツリーを選んだ場合は、T3 サーバーが sandbox 内で作成する。
   subscription の初期値は worktree、OAuth の初期値は現在のチェックアウト。
+  worktree は sandbox のストレージの `t3/worktrees` に作られ、T3 サーバーはここを mise の信頼済みパスに加えて起動する。
+  コピーした `mise.local.toml` も trust prompt なしで読まれる。稼働中のサーバーへは
+  `mise run t3:cli -- --sbx <account> restart-server`（例: `--sbx work3`）で反映する。
+  リポジトリ別の環境は、対象リポジトリで `mise run t3:cli -- --repo --sbx <account> restart-server` を実行する。
+  sandbox の作り直しは不要。
 - **セッションごとに sandbox が増えるのか**: 同じ T3 環境で始めたセッションは 1 つの sandbox を共有する。
   同じアカウントでも、リポジトリ別の環境を追加した場合は専用の sandbox ができる。
 - **スマホでは何が見えるのか**: スマホから接続したサーバー（接続先の sandbox）の thread とその履歴。
@@ -359,7 +364,8 @@ launchctl setenv T3CODE_TELEMETRY_ENABLED false
 launchctl setenv T3CODE_OTEL_SDK_DISABLED true
 ```
 
-稼働済みの sandbox では、作業を終えてから `mise run t3:cli -- --sbx <sandbox-name> restart-server` で設定を反映する。
+稼働済みの sandbox では、作業を終えてから `mise run t3:cli -- --sbx <account> restart-server`（例: `--sbx work3`）で設定を反映する。
+リポジトリ別の環境は、対象リポジトリで `mise run t3:cli -- --repo --sbx <account> restart-server` を実行する。
 
 スマホから接続した場合も、操作イベントを `ingest.t3.codes` に送るのは接続先の T3 サーバー。
 PC の hosts で遮断している場合は、sandbox 内からの通信にも効いているかを確認する。
