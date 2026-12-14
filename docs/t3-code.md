@@ -60,7 +60,8 @@ T3 Code アプリ
 - **sandbox の中で worktree を切るのか**: 新しいワークツリーを選んだ場合は、T3 サーバーが sandbox 内で作成する。
   subscription の初期値は worktree、OAuth の初期値は現在のチェックアウト。
   worktree は sandbox のストレージの `t3/worktrees` に作られ、T3 サーバーはここを mise の信頼済みパスに加えて起動する。
-  コピーした `mise.local.toml` も trust prompt なしで読まれる。稼働中のサーバーへは `restart-server` で反映する（sandbox の作り直しは不要）。
+  コピーした `mise.local.toml` も trust prompt なしで読まれる。稼働中のサーバーへは
+  `mise run t3:cli -- --sbx <sandbox-name> restart-server` で反映する（sandbox の作り直しは不要）。
 - **セッションごとに sandbox が増えるのか**: 同じ T3 環境で始めたセッションは 1 つの sandbox を共有する。
   同じアカウントでも、リポジトリ別の環境を追加した場合は専用の sandbox ができる。
 - **スマホでは何が見えるのか**: スマホから接続したサーバー（接続先の sandbox）の thread とその履歴。
