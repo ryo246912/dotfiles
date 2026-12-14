@@ -109,6 +109,8 @@ capabilities:
           # mise のバージョン解決・インストール
           - "mise-versions.jdx.dev"
           - "mise.run"
+          # mise の aqua:codeberg.org/mergiraf/mergiraf の取得元
+          - "codeberg.org"
           # GitHub のリリース・メタデータ取得
           - "api.github.com"
           # Homebrew のパッケージ定義・ボトル情報

@@ -25,6 +25,11 @@ globs:
 - 処理は極力 mise tasks（`mise.toml` の `[tasks]` や `tasks/*.toml`）として定義する
 - mise tasks にすると煩雑になる、または推奨しない事象がある場合だけ、スクリプトファイル（`scripts/` など）を作る。そのファイルの冒頭に、なぜ mise tasks にしなかったのかをコメントで書く
 
+## 検証
+
+- このリポジトリではテストファイルを追加しない。
+- 変更に応じて lint・構文チェック・実際の動作確認で検証する。
+
 ## Homebrew 系パッケージの導入設定
 
 - brew / brew-cask の導入設定を追加・変更する際は、まず mise bootstrap の `[bootstrap.packages]` で管理できるか検討する。対象の Mac で `mise bootstrap packages apply brew:<formula>` または `mise bootstrap packages apply brew-cask:<cask>` による導入を確認し、利用可能ならこの方式を優先する
