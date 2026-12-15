@@ -21,6 +21,7 @@ Mac に GUI ログインした状態で実行する。認証のキャンセル�
 
 ```sh
 bash scripts/macos-sudo-session.sh bash -e -c '
+  export MISE_ENV="${MISE_ENV:-mac}"
   mise install
   mise run --skip-tools bootstrap:mac
 '
