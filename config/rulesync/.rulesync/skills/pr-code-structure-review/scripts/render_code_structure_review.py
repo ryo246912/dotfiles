@@ -154,7 +154,7 @@ def mask_secrets(url: str) -> str | None:
     return masked if found else None
 
 
-def url_spans(text: str):
+def url_spans(text: str, *, plain_text: bool = False):
     """文中の URL ごとに (開始, 終了, リンクの HTML) を返す。"""
     pos = 0
     while m := URL_START.search(text, pos):
@@ -167,9 +167,11 @@ def url_spans(text: str):
         pos = end + (label is not None)
         masked = mask_secrets(url)
         if masked is None:
-            yield m.start(), pos, f'<a href="{esc(url)}">{esc(label or url)}</a>'
+            output = (label or url) if plain_text else f'<a href="{esc(url)}">{esc(label or url)}</a>'
+            yield m.start(), pos, output
         else:  # HTML は共有されるので、秘密を含む URL はリンクにも文字にも残さない
-            yield m.start(), pos, esc(f"{label} ({masked})" if label else masked)
+            output = f"{label} ({masked})" if label else masked
+            yield m.start(), pos, output if plain_text else esc(output)
 
 
 def link_urls(text: str) -> str:
@@ -178,6 +180,15 @@ def link_urls(text: str) -> str:
         out += [esc(text[pos:start]), anchor]
         pos = end
     return "".join(out + [esc(text[pos:])])
+
+
+def sanitize_url_text(text: str) -> str:
+    """共有レポートのURL秘匿規則を、HTML化せず説明文にも適用する。"""
+    out, pos = [], 0
+    for start, end, value in url_spans(text, plain_text=True):
+        out += [text[pos:start], value]
+        pos = end
+    return "".join(out + [text[pos:]])
 
 
 def safe_url(url: str | None) -> str | None:

@@ -48,7 +48,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
 )
 
-from render_code_structure_review import link_urls
+from render_code_structure_review import link_urls, sanitize_url_text
 
 esc = html.escape
 
@@ -400,8 +400,11 @@ def render_picture(spec: dict, index: int) -> str:
     caption = (
         f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
     )
-    description = spec.get("description") or spec.get("lead") or spec["title"]
-    steps = "".join(f'<p class="caption">{esc(step)}</p>' for step in spec.get("steps", []))
+    description = sanitize_url_text(spec.get("description") or spec.get("lead") or spec["title"])
+    steps_spec = spec.get("steps", [])
+    if not isinstance(steps_spec, list) or not all(isinstance(step, str) for step in steps_spec):
+        raise ValueError("steps は文字列の配列にする")
+    steps = "".join(f'<p class="caption">{link_urls(step)}</p>' for step in steps_spec)
     legend = ""
     if kind == "flow" and any(e.get("operation") for e in spec.get("edges", [])):
         legend = '<p class="caption">凡例: 実線 → 書き込み（処理からテーブルへ） / 点線 → 読み取り（テーブルから処理へ）</p>'
