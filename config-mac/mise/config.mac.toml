@@ -23,6 +23,8 @@ format = "raw"
 os = ["macos"]
 postinstall = '''
 if ( : </dev/tty ) 2>/dev/null; then
+  # 長い一括導入で認証が切れた場合は、配置直前に再認証する。
+  sudo -v </dev/tty >/dev/tty 2>&1 || exit $?
   sudo -n /usr/sbin/installer -pkg "$MISE_TOOL_INSTALL_PATH/mozkey.pkg" -target / </dev/tty
   exit $?
 fi
@@ -65,17 +67,9 @@ fi
 "brew:tree"         = "latest" # 2.3.2
 "brew:ugrep"        = "latest" # 7.8.3
 
-# casks（下記一覧には含まれない例外あり: brew-cask 経由だと `mise bootstrap packages apply`
-# が中断/ハングするため `mise run bootstrap:mac-packages`
-# （config-mac/mise/tasks/bootstrap-mac.toml）側で real brew から個別導入している。理由:
-# - google-japanese-ime: Rosetta が前提
-# - firefox/inkscape: cask 定義が mise 未対応の command_wrapper artifact
-# - docker-desktop: cask 定義が auto_updates を使っており mise の brew-cask シムが未対応
-# - opencode-bar: 独自 tap（opgginc/tap）が Homebrew API メタデータ未公開
-# - google-drive/tailscale-app: pkg インストーラが sudo を要求し post-apply hook（非対話）を
-#   止めてしまう。keycastr/termius/thunderbird は auto_updates を使っており mise の
-#   brew-cask シムが未対応。zoom は private ホストでしか使わない。
-#   いずれも private ホスト限定で bootstrap-mac.toml 側から導入する）
+# 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
+# command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
+# 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
 "brew-cask:arc"               = "latest" # 1.158.1,84367
 "brew-cask:battery"           = "latest" # 1.4.0
 "brew-cask:bitwarden"         = "latest" # 2026.7.0
@@ -111,6 +105,143 @@ fi
 [bootstrap.brew.taps]
 "kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
 "ryan-helou/tap"      = "https://github.com/ryan-helou/homebrew-tap.git"
+
+# 標準の packages で扱えない既存の導入処理も mise bootstrap から実行する。
+[bootstrap.hooks.pre-packages]
+description = "Homebrew と sudo 認証を準備する"
+run = '''
+# スクリプトは fd 3 から読み、標準入力は認証・同意用の端末に残す。
+/bin/bash /dev/fd/3 3<<'MAC_BOOTSTRAP'
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
+# hook の出力捕捉を避け、認証や EULA の入力を同じ端末へ接続する。
+if ( : </dev/tty ) 2>/dev/null; then
+  exec </dev/tty >/dev/tty 2>&1
+  sudo -v
+fi
+# インストーラは shell rc に PATH 追記の案内を出すだけで、このプロセスの PATH は変えない
+export PATH="/opt/homebrew/bin:$PATH"
+
+if ! command -v brew &>/dev/null; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+else
+  echo "Homebrew is already installed"
+fi
+MAC_BOOTSTRAP
+'''
+
+[bootstrap.hooks.post-packages]
+description = "特殊な cask を実 Homebrew から導入する"
+run = '''
+# スクリプトは fd 3 から読み、標準入力は認証・同意用の端末に残す。
+/bin/bash /dev/fd/3 3<<'MAC_BOOTSTRAP'
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
+# hook の出力捕捉を避け、認証や EULA の入力を同じ端末へ接続する。
+if ( : </dev/tty ) 2>/dev/null; then
+  exec </dev/tty >/dev/tty 2>&1
+fi
+export PATH="/opt/homebrew/bin:$PATH"
+
+# google-japanese-ime: Rosetta が前提で brew-cask では表現できない。
+# rosetta のインストール失敗（既に導入済み等）で後続のパッケージ導入を止めないよう || true にする
+if ! brew list --cask google-japanese-ime &>/dev/null; then
+  sudo softwareupdate --install-rosetta || true
+  brew install --cask google-japanese-ime
+else
+  echo "google-japanese-ime is already installed"
+fi
+
+# firefox/inkscape: cask 定義が mise 未対応の command_wrapper artifact を使っており、
+# brew-cask 経由だと `mise bootstrap packages apply` が ERROR で中断する
+if ! brew list --cask firefox &>/dev/null; then
+  brew install --cask firefox
+else
+  echo "firefox is already installed"
+fi
+
+if ! brew list --cask inkscape &>/dev/null; then
+  brew install --cask inkscape
+else
+  echo "inkscape is already installed"
+fi
+
+# docker-desktop: cask 定義が `auto_updates` を使っており、mise の brew-cask シムが
+# postflight 実行時に「cask uses auto_updates, which mise's cask shim does not support」で
+# 失敗し `mise bootstrap packages apply` が中断する
+if ! brew list --cask docker-desktop &>/dev/null; then
+  brew install --cask docker-desktop
+else
+  echo "docker-desktop is already installed"
+fi
+
+# private ホスト限定パッケージ。google-drive/tailscale-app は pkg インストーラが sudo を
+# 要求するため post-apply hook（非対話実行）に含めるとパスワード入力を待って止まってしまう。
+# keycastr/termius/thunderbird は auto_updates を使っており mise の brew-cask シムが未対応。
+# zoom はユーザーの用途が private ホストのみのため、こちらに寄せている。
+# omnidisksweeper はインストール時に EULA 同意プロンプトが出て
+# `mise bootstrap packages apply` が止まるため、対話実行のこちらに寄せている
+case "${HOST_ENV:-}" in
+*private*)
+  for cask in google-drive tailscale-app keycastr termius thunderbird zoom omnidisksweeper; do
+    if ! brew list --cask "$cask" &>/dev/null; then
+      brew install --cask "$cask"
+    else
+      echo "$cask is already installed"
+    fi
+  done
+  ;;
+*)
+  echo "google-drive/tailscale-app/keycastr/termius/thunderbird/zoom/omnidisksweeper are private-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
+  ;;
+esac
+
+# figma: cask 定義が auto_updates を使っており mise の brew-cask シムが未対応。
+# work ホスト限定のため config.work2.toml の [bootstrap.packages] には置かず、この hook に寄せている
+case "${HOST_ENV:-}" in
+*work*)
+  if ! brew list --cask figma &>/dev/null; then
+    brew install --cask figma
+  else
+    echo "figma is already installed"
+  fi
+  ;;
+*)
+  echo "figma is work-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
+  ;;
+esac
+
+# opencode-bar: 独自 tap（opgginc/tap）が Homebrew API メタデータ（api/cask/opencode-bar.json）
+# を公開しておらず、brew-cask 経由だと `mise bootstrap packages apply` が 404 で中断する
+if ! brew list --cask opencode-bar &>/dev/null; then
+  brew install --cask opgginc/tap/opencode-bar
+else
+  echo "opencode-bar is already installed"
+fi
+MAC_BOOTSTRAP
+'''
+
+[bootstrap.hooks.post-defaults]
+description = "アプリのログイン項目を設定する"
+run = '''
+# スクリプトは fd 3 から読み、標準入力は認証・同意用の端末に残す。
+/bin/bash /dev/fd/3 3<<'MAC_BOOTSTRAP'
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
+# hook の出力捕捉を避け、認証や EULA の入力を同じ端末へ接続する。
+if ( : </dev/tty ) 2>/dev/null; then
+  exec </dev/tty >/dev/tty 2>&1
+fi
+
+# ログイン項目: mise の [bootstrap.macos.launchd.agents] は実行ファイル起動用で
+# .app バンドルの Login Item 相当にはならないため osascript で設定する
+for app in Docker Raycast; do
+  if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q "$app"; then
+    osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"/Applications/${app}.app\", hidden:false}"
+  fi
+done
+MAC_BOOTSTRAP
+'''
 
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。

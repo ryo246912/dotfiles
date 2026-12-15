@@ -34,13 +34,14 @@
 - `[bootstrap.packages]` の `brew:`/`brew-cask:`（`config.mac.toml` の大半）は **実 Homebrew が
   一切不要**。mise 自体さえ入っていれば `mise bootstrap
   packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
-- 実 Homebrew が要るのは、Rosetta 前提・postflight・sudo が要る pkg インストーラ・
-  API メタデータ未確認のサードパーティ tap・mise 未対応の cask artifact 種別を使う例外パッケージ:
+- 実 Homebrew を使う既存の例外パッケージは `config.mac.toml` の bootstrap hook で導入する。
+  `pre-packages` が Homebrew 本体と sudo 認証を準備し、`post-packages` が例外 cask を導入する。
+  ログイン項目は `post-defaults` で設定するため、`bootstrap:mac` task の別実行は不要。
   ```sh
-  mise run bootstrap:mac-brew      # 実 Homebrew 本体（このタスクでのみ導入）
-  mise run bootstrap:mac-packages  # 例外パッケージ（bootstrap:mac-brew に依存）
-  mise run bootstrap:mac           # まとめて実行
+  mise bootstrap
   ```
+  `mise bootstrap packages apply` はこれらの hook を実行しない。既存の例外を標準の
+  `[bootstrap.packages]` へ移す際は、対象 Mac の mise で導入を確認する。
 
 ### コマンド
 
@@ -139,7 +140,7 @@ value = 10
 ```
 
 これらも `mise bootstrap macos defaults apply` で適用する。
-`bootstrap:mac-defaults` タスクはログイン項目を設定し、メニューバーの余白は変更しない。
+`config.mac.toml` の `post-defaults` hook はログイン項目を設定し、メニューバーの余白は変更しない。
 反映されない場合はログアウトして再ログインする。
 
 **制約**（このリポジトリで実際に踏んだもの）:
@@ -351,18 +352,18 @@ brew list --cask --versions
   その cask の定義が mise の brew-cask バックエンド未対応の artifact 種別（`app`/`pkg`/
   `binary` 等の主要な型以外）を使っている場合の**エラー**。これは他の cask の警告と違い
   `mise bootstrap packages apply` 全体を中断させる。該当パッケージは
-  `[bootstrap.packages]` から外し、`mise run bootstrap:mac-packages`
-  （`config-mac/mise/tasks/bootstrap-mac.toml`）側で `brew install --cask <name>` する
+  `[bootstrap.packages]` から外し、`[bootstrap.hooks.post-packages]`
+  （`config-mac/mise/config.mac.toml`）で `brew install --cask <name>` する
   例外パッケージとして扱う（本リポジトリでは firefox / inkscape がこれに該当する。
   zoom は cask artifact 種別の問題ではなく private ホスト限定で使うための例外。
-  詳細は `config-mac/mise/tasks/bootstrap-mac.toml` のコメント参照）。
+  詳細は `config-mac/mise/config.mac.toml` のコメント参照）。
 - `ERROR brew-cask:<name>: failed to run postflight`
   （``Error: cask uses `auto_updates`, which mise's cask shim does not support``） →
   cask が自前の自動更新機能（`auto_updates true`）を宣言している場合、mise の cask シム
   （postflight を実行する portable-ruby スクリプト）がそれを未対応としてエラーになる。
   これも `mise bootstrap packages apply` 全体を中断させる**エラー**。上記の
   unsupported artifact type と同様に `[bootstrap.packages]` から外し
-  `mise run bootstrap:mac-packages` 側の例外パッケージとして扱う
+  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う
   （本リポジトリでは docker-desktop / keycastr / termius / thunderbird がこれに該当する。
   後者3つは private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
 - パスワードプロンプトで**止まって見える**（エラーは出ない） →
@@ -371,20 +372,20 @@ brew list --cask --versions
   途中で気づかれにくいパスワードプロンプトが挟まりハングしているように
   見える。エラーではないのでパスワードを入力すれば進むが、post-apply hook を無言のまま
   完走させたい場合は該当パッケージを `[bootstrap.packages]` から外し
-  `mise run bootstrap:mac-packages` 側の例外パッケージとして扱う（ユーザーが明示的に
-  対話実行するタスクなので sudo プロンプトが出ても想定内になる。本リポジトリでは
+  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う（hook は `/dev/tty` に接続して
+  実行し、開始時の認証を再利用する。本リポジトリでは
   google-drive / tailscale-app がこれに該当する。いずれも private ホスト限定のため
   `HOST_ENV` で判定して work ホストではスキップする）。
 - EULA 同意プロンプトで**止まって見える**（エラーは出ない） →
   cask のインストーラが利用許諾（EULA）への同意を求めるページャー表示を挟む場合、
   上記のパスワードプロンプトと同様に非対話実行の post-apply hook で気づかれにくく止まる。
-  該当パッケージは `[bootstrap.packages]` から外し `mise run bootstrap:mac-packages`
+  該当パッケージは `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]`
   側の例外パッケージとして扱う（本リポジトリでは omnidisksweeper がこれに該当する。
   private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
 - `ERROR brew-cask: app artifact '<Name>.app' was not found` →
   ダウンロード/展開した中に期待する `.app` が見つからない場合の**エラー**（根本原因未確認）。
   これも `mise bootstrap packages apply` 全体を中断させる。他の unsupported artifact type
-  と同様に `[bootstrap.packages]` から外し `mise run bootstrap:mac-packages` 側の例外
+  と同様に `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]` 側の例外
   パッケージとして扱う（本リポジトリでは raycast がこれに該当する。実 brew では問題なく
   インストールできることを確認済み）。
 - `ERROR failed to fetch Homebrew cask '<tap>/<name>' directly. ... HTTP status client
@@ -408,8 +409,8 @@ API メタデータ（`api/...json`）が 404 だが、`mise bootstrap packages 
 `opencode-bar`（`opgginc/tap`）も `api/cask/opencode-bar.json` は 404 だが、こちらは
 tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-bar.json` の取得失敗で
 止まり、tap 内の `Casks/*.rb` の直接読み込みにフォールバックしなかったため
-`bootstrap:mac-packages` 側に残した（API 404 だけが理由ではない。mise 更新時に再検証する）。
-`bootstrap:mac-packages` 側では `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
+`post-packages` hook 側に残した（API 404 だけが理由ではない。mise 更新時に再検証する）。
+`post-packages` hook 側では `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
 インストールしている（Homebrew の tap trust: `brew tap` 後の短縮名インストールは
 未信頼 tap で失敗しうるが、完全修飾名はその項目単体を暗黙に信任するため安全）。
 **`mise bootstrap packages apply` の失敗はそのまま `mise bootstrap` 全体を止める**ため、

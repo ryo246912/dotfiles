@@ -88,7 +88,8 @@
     [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
     ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
-    1. `[bootstrap.packages]` の導入（brew/brew-cask）
+    1. `pre-packages` で Homebrew と sudo 認証を準備し、`[bootstrap.packages]` の導入後に
+       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入
@@ -458,13 +459,6 @@
 
   ```sh
   MISE_ENV=mac mise bootstrap macos defaults apply
-  ```
-
-- [ ] mac 個別セットアップ（開始時に sudo 認証し、有効な認証は同じ対話端末で再利用する。
-      Rosetta の同意などは別途必要。task 開始前の自動導入を避けるため `--skip-tools` を付ける）
-
-  ```sh
-  mise run --skip-tools bootstrap:mac
   ```
 
 - [ ] karabiner-elements

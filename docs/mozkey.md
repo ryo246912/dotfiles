@@ -15,8 +15,11 @@ dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期
 `sudo -v` で認証する。通常の `mise install` だけで、PKG の取得・検証から配置まで進む。
 認証が有効な間は入力を求めず、有効期限が切れた場合だけ再認証する。
 `sudo` の入力と認証画面の出力は `/dev/tty` へ接続し、mise の出力捕捉に依存させない。
+Mozkey の配置直前にも認証を検証する。長いダウンロード中に期限が切れた場合は、そこで再認証する。
+この preinstall は mac 設定を読む全プロジェクトの `mise install` に適用され、Mozkey 以外の導入にも働く。
 
-`bootstrap:mac-brew`・`bootstrap:mac-packages` も開始時に `sudo -v` を実行する。
+`mise bootstrap` では `pre-packages` hook が Homebrew 本体と sudo 認証を準備し、
+`post-packages` が特殊な cask を実 Homebrew から導入する。
 同じ対話端末の sudo キャッシュを共有するため、`mise install` と続けて実行しても、
 認証が有効なら入力は不要。brew 自体は通常ユーザーで実行する。
 セッション維持用の常駐処理・専用ラッパー・`NOPASSWD` 設定・パスワード保存は使わない。
@@ -24,10 +27,11 @@ dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期
 ```sh
 export MISE_ENV="${MISE_ENV:-mac}"
 mise install
-mise run --skip-tools bootstrap:mac
+mise bootstrap
 ```
 
-`--skip-tools` は、インストール済みのツールでセットアップ task を実行するために指定する。
+`bootstrap:mac` の別実行は不要。ログイン項目も `post-defaults` hook で設定する。
+`mise install` はツール導入のみで、brew 系や macOS 設定には `mise bootstrap` を使う。
 標準の端末単位の sudo キャッシュを前提とする。独自の sudo ポリシーでは認証回数が異なる。
 Rosetta の同意やアプリ独自の確認は、sudo 認証とは別途必要になる。
 
