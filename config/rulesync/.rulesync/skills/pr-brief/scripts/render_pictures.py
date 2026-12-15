@@ -306,7 +306,16 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             w, h = node_size(nodes[node_id])
             pos[node_id] = (x + (col_w[c] - w) / 2, y, w, h)
             y += h + GAP_Y
-        x += col_w[c] + lane_room.get(c, 0) + GAP_X * 1.6
+        adjacent_labels = [
+            edge_label(e.get("label"), status_of(e))
+            for e in edges
+            if rank[e["from"]] == c and rank[e["to"]] == c + 1
+        ]
+        gap = max(
+            [GAP_X * 1.6]
+            + [text_width(label, SMALL) + 26 for label in adjacent_labels if label]
+        )
+        x += col_w[c] + lane_room.get(c, 0) + gap
     width = x - GAP_X * 1.6 + 10
     bottom = max(y + h for _, y, _, h in pos.values())
     col_right = {c: max(pos[n][0] + pos[n][2] for n in ids) for c, ids in columns.items()}
