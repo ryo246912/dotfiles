@@ -15,8 +15,6 @@ run = '''
 #!/bin/bash
 set -euo pipefail
 [ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
-# 有効な sudo 認証は再利用し、期限切れのときだけ入力を求める。
-sudo -v
 # インストーラは shell rc に PATH 追記の案内を出すだけで、このプロセスの PATH は変えない
 export PATH="/opt/homebrew/bin:$PATH"
 
@@ -37,8 +35,6 @@ run = '''
 #!/bin/bash
 set -euo pipefail
 [ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
-# 有効な sudo 認証は再利用し、期限切れのときだけ入力を求める。
-sudo -v
 export PATH="/opt/homebrew/bin:$PATH"
 
 # google-japanese-ime: Rosetta が前提で brew-cask では表現できない。
