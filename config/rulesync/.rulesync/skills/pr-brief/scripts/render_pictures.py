@@ -87,6 +87,13 @@ def status_of(item: dict) -> str:
     return status
 
 
+def edge_label(label: str | None, status: str) -> str | None:
+    if status == "same":
+        return label
+    state = {"changed": "変更", "added": "追加", "removed": "削除"}[status]
+    return f"{label}（{state}）" if label else state
+
+
 class Canvas:
     def __init__(self, marker_id: str) -> None:
         self.marker_id = marker_id
@@ -135,9 +142,7 @@ class Canvas:
         if operation not in (None, "read", "write"):
             raise ValueError(f"edge の operation は read / write のどれか: {operation}")
         cls = f"edge {status}" + (f" {operation}" if operation else "")
-        if status != "same":
-            state = {"changed": "変更", "added": "追加", "removed": "削除"}[status]
-            label = f"{label}（{state}）" if label else state
+        label = edge_label(label, status)
         self.parts.append(
             f'<path class="{cls}" d="{path}" marker-end="url(#{self.marker_id}-{status})" />'
         )
@@ -169,7 +174,8 @@ def chain(canvas: Canvas, nodes: list[dict], x: float, y: float, row_h: float) -
         top = y + (row_h - h) / 2
         if previous is not None:
             status = node.get(
-                "edge", status_of(node) if status_of(node) in ("added", "removed") else "same"
+                "edge",
+                status_of(node) if status_of(node) in ("added", "removed") else "same",
             )
             mid = y + row_h / 2
             canvas.edge(f"M{previous + 4:.0f},{mid:.0f} H{x - 4:.0f}", status)
@@ -267,7 +273,12 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
         ]
         if same:
             labels = max(
-                (text_width(e["label"], SMALL) + 10 for e in same if e.get("label")), default=0
+                (
+                    text_width(label, SMALL) + 10
+                    for e in same
+                    if (label := edge_label(e.get("label"), status_of(e)))
+                ),
+                default=0,
             )
             lane_room[c] = 18 + 14 * (len(same) - 1) + 4 + labels
     col_h = {
@@ -340,7 +351,8 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             lane = col_right[c] + 18 + 14 * (lanes[c] - 1)
             sy, ey = ay + ah / 2, by + bh / 2
             path = f"M{ax + aw + 2:.0f},{sy:.0f} C{lane:.0f},{sy:.0f} {lane:.0f},{ey:.0f} {bx + bw + 4:.0f},{ey:.0f}"
-            label_w = text_width(edge["label"], SMALL) + 10 if edge.get("label") else 0
+            label = edge_label(edge.get("label"), status)
+            label_w = text_width(label, SMALL) + 10 if label else 0
             at = (lane + 4 + label_w / 2, (sy + ey) / 2)  # ラベルは通り道の右に出す
             width = max(width, lane + label_w + 20)
         else:  # 左の列へ戻る: すべての箱の下を回る。下に箱がある箱からは、列の間の隙間を通って下りる
