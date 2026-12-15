@@ -7,7 +7,7 @@
 
 ## 導入・更新
 
-dotfiles の配置は worktree から行わず、`~/dotfiles` で通常の配置手順に従う。
+dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
 初回導入や更新には管理者権限が必要。自動更新がパスワード入力待ちで止まらないよう、
 `postinstall` は `sudo -n` を使う。認証がない場合は導入を失敗として返す。
 その場合は Mac の端末で認証し、対象バージョンを再導入する。
@@ -17,6 +17,7 @@ sudo -v
 mise --cd "$HOME" install --force github:koyasi777/mozkey
 ```
 
+sudo が失敗しても取得済み PKG が mise に残り、通常の `mise install` では再試行されない場合がある。
 `--force` は PKG の導入を含む `postinstall` を再実行するために付ける。
 更新前にはユーザー辞書・学習データ・重要な設定をバックアップする。
 既存の Mozkey は通常は削除せず上書き更新する。インストーラーが既存の版や receipt を検査し、
