@@ -11,10 +11,11 @@ dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期
 初回導入や更新には管理者権限が必要。自動更新がパスワード入力待ちで止まらないよう、
 `postinstall` は `sudo -n` を使う。認証がない場合は導入を失敗として返す。
 その場合は Mac の端末で認証し、対象バージョンを再導入する。
+初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
 
 ```sh
 sudo -v
-mise --cd "$HOME" install --force github:koyasi777/mozkey
+MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --force github:koyasi777/mozkey
 ```
 
 sudo が失敗しても取得済み PKG が mise に残り、通常の `mise install` では再試行されない場合がある。
