@@ -236,6 +236,7 @@ if [ -n "${SBX_CLAUDE_ACCOUNT:-}" ]; then
 		e0076032-6106-4cfc-bc96-3d6979b65bab) org_label="account1" ;;
 		8f7aef31-aba6-4818-ae21-0c05f2a275c7) org_label="account2" ;;
 		b66e7858-51ce-459c-b706-aea172801fe7) org_label="work3" ;;
+		d3aefd3d-db8f-4ee4-a0a8-30cb1b84d57b) org_label="work3-2" ;;
 		*) org_label="不明" ;;
 		esac
 		account="$account org: $org_label"
