@@ -20,15 +20,16 @@ from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from urllib.request import urlopen
 
-ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "oauth": None}
+ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "work3-2": ".claude-work3-2", "oauth": None}
 ACCOUNT_PORTS = {
     "oauth": range(3800, 3810),
     "account1": range(3810, 3820),
     "account2": range(3820, 3830),
     "work3": range(3830, 3840),
+    "work3-2": range(3840, 3850),
 }
 # Match the account prefixes in the CCManager presets.
-REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "oauth": "oauth"}
+REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "work3-2": "w32", "oauth": "oauth"}
 # Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
 # Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
 THREEBOT_PORT_BASE = 3600
