@@ -79,12 +79,11 @@
     プロセス起動時に読み込んだ config しか見ないため、同一プロセス内で
     dotfiles 配置 → packages フェーズの順に反映されることはない）:
     ```sh
-    sudo -v
-    MISE_RAW=1 MISE_ENV=mac mise bootstrap dotfiles apply --yes
+    MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
-  - Mozkey の公式 PKG 配置には管理者認証が必要。初回は同じ端末で `sudo -v` を行い、
-    `MISE_RAW=1` で子の導入コマンドへ端末を引き継ぐ。認証切れなどで失敗したら
+  - Mozkey の公式 PKG 配置では macOS の認証ダイアログが開く。Mac に GUI ログインした状態で実行する。
+    認証のキャンセルや配置エラーで失敗したら
     [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
     ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
