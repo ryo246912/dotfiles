@@ -4,18 +4,27 @@
 `config-mac/mise/config.mac.toml` の `github:koyasi777/mozkey` で、macOS Universal の公式 PKG を取得する。
 `postinstall` が macOS の `installer` を呼び、`/Library/Input Methods/Mozc.app` などへ配置する。
 ビルドや専用 mise task は不要。バージョン更新は既存の Renovate mise manager が追跡する。
+PKG は公開 SHA-256 を `checksum` に固定する。更新 PR では、新バージョンの公式リリースにある
+macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` も更新する。
+チェックサムが一致しなければ PKG の導入前に失敗する。
 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
 初回導入や更新には管理者権限が必要。自動更新がパスワード入力待ちで止まらないよう、
 `postinstall` は `sudo -n` を使う。認証がない場合は導入を失敗として返す。
-その場合は Mac の端末で認証し、対象バージョンを再導入する。
+その場合は Mac の同じ端末で認証し、`--raw` で端末を引き継いで対象バージョンを再導入する。
+通常の出力捕捉下では、先に `sudo -v` を実行しても子プロセスで認証キャッシュを利用できない場合がある。
+`--raw` は導入コマンドの標準入出力を端末へ直接接続するために指定する。
 初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
+
+Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/bootstrap-tools-install.sh` も中断させる。
+その実行では後続の `apm:sync` / `rulesync:sync` が実行されない。下記の復旧後、
+中断した dotfiles apply または bootstrap を [Mac の初期設定](setup.md#初期設定) の手順で再実行する。
 
 ```sh
 sudo -v
-MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --force github:koyasi777/mozkey
+MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --raw --force github:koyasi777/mozkey
 ```
 
 sudo が失敗しても取得済み PKG が mise に残り、通常の `mise install` では再試行されない場合がある。
