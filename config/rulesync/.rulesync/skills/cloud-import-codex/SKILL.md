@@ -4,6 +4,9 @@ description: Codex Cloud のタスクの会話本文を取得し、新しいロ�
 targets:
   - claudecode
   - codexcli
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 claudecode:
   argument-hint: "<タスク URL または取得済み会話 JSON> <CODEX_HOME> <cwd>"
 ---

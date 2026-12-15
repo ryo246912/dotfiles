@@ -4,6 +4,9 @@ description: claude.ai の会話エクスポートを Claude Code のローカ�
 targets:
   - claudecode
   - codexcli
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 claudecode:
   argument-hint: "<conversations.json> <config_dir> <cwd> [--uuid UUID | --all]"
 ---
