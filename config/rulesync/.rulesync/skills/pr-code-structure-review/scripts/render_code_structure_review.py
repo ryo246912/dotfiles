@@ -112,8 +112,9 @@ URL_LAST = re.compile(r"[A-Za-z0-9\-_~/#=&%)]")  # 文末の句読点や閉じ�
 
 
 def unicode_url_char(ch: str) -> bool:
-    """Unicode の文字・結合文字・数字・記号を許可し、句読点・括弧・制御文字は境界にする。"""
-    return ord(ch) > 127 and unicodedata.category(ch)[0] in "LMNS"
+    """IRI 内の文字・記号・句読点を許可し、引用符・括弧・制御文字は境界にする。"""
+    category = unicodedata.category(ch)
+    return ord(ch) > 127 and (category[0] in "LMNS" or category in ("Pc", "Pd", "Po"))
 
 
 def url_end(text: str, pos: int, markdown: bool) -> int | None:
@@ -129,7 +130,10 @@ def url_end(text: str, pos: int, markdown: bool) -> int | None:
             ch.isspace() if markdown else not (URL_CHAR.match(ch) or unicode_url_char(ch))
         ):
             break
-        if depth == 0 and (URL_LAST.match(ch) or unicode_url_char(ch)):
+        if depth == 0 and (
+            URL_LAST.match(ch)
+            or (unicode_url_char(ch) and not unicodedata.category(ch).startswith("P"))
+        ):
             end = i + 1
     return None if markdown else end
 
