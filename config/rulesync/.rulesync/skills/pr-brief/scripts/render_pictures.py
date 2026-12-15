@@ -32,6 +32,10 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 
 - status は same（既定）/ changed（変わる）/ added（増える）/ removed（なくなる）。edge にも付けられる
 - node の label は改行（\\n）で折り返せる。sub は小さな補足（クラス名など）。kind: "actor" は枠なしで icon と label を出す
+- description は図の関係・流れの説明（SVG の desc）。省略時は lead、なければ title を使う
+- flow の edge.operation は write（実線・処理からテーブルへ）/ read（点線・テーブルから処理へ）。省略時は通常の流れ（実線）
+  読み書きの図では全 edge に operation を指定する。status は色とラベルで示し、線種には使わない
+- steps は図の下に出す説明の文字列配列。処理に番号を振ったら同じ番号付きで 1 行ずつ書く
 - caption（任意）は絵の下に出す。推測で描いた部分があれば、ここに「推測」と書く
 - wide（任意）で横幅いっぱいに出す。before_after と、4 列以上の flow は既定で wide
 """
@@ -124,10 +128,16 @@ class Canvas:
         status: str = "same",
         label: str | None = None,
         at: tuple[float, float] | None = None,
+        operation: str | None = None,
     ) -> None:
         if status not in STATUSES:
             raise ValueError(f"edge の status は {' / '.join(STATUSES)} のどれか: {status}")
-        cls = "edge" if status == "same" else f"edge {status}"
+        if operation not in (None, "read", "write"):
+            raise ValueError(f"edge の operation は read / write のどれか: {operation}")
+        cls = f"edge {status}" + (f" {operation}" if operation else "")
+        if status != "same":
+            state = {"changed": "変更", "added": "追加", "removed": "削除"}[status]
+            label = f"{label}（{state}）" if label else state
         self.parts.append(
             f'<path class="{cls}" d="{path}" marker-end="url(#{self.marker_id}-{status})" />'
         )
@@ -138,14 +148,15 @@ class Canvas:
             )
             self.text(at[0], at[1] + 1, label, "small", "middle")
 
-    def svg(self, width: float, height: float, label: str) -> str:
+    def svg(self, width: float, height: float, label: str, description: str) -> str:
         markers = "".join(
             f'<marker id="{self.marker_id}-{status}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" '
             f'markerHeight="8" orient="auto-start-reverse"><path class="arrowhead {status}" d="M0,0 L10,5 L0,10 z" /></marker>'
             for status in STATUSES
         )
         return (
-            f'<svg class="dg" viewBox="0 0 {width:.0f} {height:.0f}" role="img" aria-label="{esc(label)}">'
+            f'<svg class="dg" viewBox="0 0 {width:.0f} {height:.0f}" role="img" aria-labelledby="{self.marker_id}-title" aria-describedby="{self.marker_id}-desc">'
+            f'<title id="{self.marker_id}-title">{esc(label)}</title><desc id="{self.marker_id}-desc">{esc(description)}</desc>'
             f"<defs>{markers}</defs>{''.join(self.parts)}</svg>"
         )
 
@@ -228,6 +239,9 @@ def layers(spec: dict, canvas: Canvas) -> tuple[float, float]:
 
 
 def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
+    edges = spec.get("edges", [])
+    if any(e.get("operation") for e in edges) and any(not e.get("operation") for e in edges):
+        raise ValueError("読み書きの flow は全 edge に operation を指定する")
     nodes = {node["id"]: node for node in spec["nodes"]}
     order = {node_id: i for i, node_id in enumerate(nodes)}
     for edge in spec.get("edges", []):
@@ -349,7 +363,7 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             path = f"{start} {end}"
             at = ((start_x + end_x) / 2, low - 6)
             height = max(height, low + 20)
-        canvas.edge(path, status, edge.get("label"), at)
+        canvas.edge(path, status, edge.get("label"), at, edge.get("operation"))
     for node_id, (nx, ny, nw, nh) in pos.items():
         canvas.node(nodes[node_id], nx, ny, nw, nh)
     return width, height, len(columns)
@@ -374,7 +388,12 @@ def render_picture(spec: dict, index: int) -> str:
     caption = (
         f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
     )
+    description = spec.get("description") or spec.get("lead") or spec["title"]
+    steps = "".join(f'<p class="caption">{esc(step)}</p>' for step in spec.get("steps", []))
+    legend = ""
+    if kind == "flow" and any(e.get("operation") for e in spec.get("edges", [])):
+        legend = '<p class="caption">凡例: 実線 → 書き込み（処理からテーブルへ） / 点線 → 読み取り（テーブルから処理へ）</p>'
     return (
         f'<figure class="picture{wide}"><h3>{esc(spec["title"])}</h3>{lead}'
-        f"{canvas.svg(width, height, spec['title'])}{caption}</figure>"
+        f"{canvas.svg(width, height, spec['title'], description)}{legend}{steps}{caption}</figure>"
     )
