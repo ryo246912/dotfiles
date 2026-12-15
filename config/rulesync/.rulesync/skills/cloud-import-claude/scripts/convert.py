@@ -31,7 +31,9 @@ def publish(temporary, path):
         os.link(temporary, path)
         return
     except OSError as error:
-        if error.errno not in (errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV):
+        if error.errno not in (
+            errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV
+        ):
             raise
     # 排他コピーでは途中の内容が見えるため、OS の上書き禁止 rename で公開する。
     libc = ctypes.CDLL(None, use_errno=True)
