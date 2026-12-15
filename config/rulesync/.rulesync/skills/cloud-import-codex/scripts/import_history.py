@@ -8,12 +8,17 @@ import os
 import queue
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 
 def import_history(data, cwd, codex_home):
+    if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
+        raise ValueError("messages must be an array")
     items = []
     for message in data["messages"]:
+        if not isinstance(message, dict):
+            raise ValueError("each message must be an object")
         role, text = message["role"], message["content"]
         if role not in ("user", "assistant") or not isinstance(text, str):
             raise ValueError("messages must contain user/assistant roles and string content")
@@ -48,8 +53,9 @@ def import_history(data, cwd, codex_home):
             "id": request_id, "method": method, "params": params,
         }, ensure_ascii=False) + "\n")
         process.stdin.flush()
+        deadline = time.monotonic() + 30
         while True:
-            line = responses.get(timeout=30)
+            line = responses.get(timeout=max(0, deadline - time.monotonic()))
             if line is None:
                 raise RuntimeError("app-server exited before replying")
             response = json.loads(line)
