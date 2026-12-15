@@ -62,6 +62,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
@@ -110,6 +111,11 @@ URL_CHAR = re.compile(r"[A-Za-z0-9\-._~:/?#@!$&+,;=%]")
 URL_LAST = re.compile(r"[A-Za-z0-9\-_~/#=&%)]")  # 文末の句読点や閉じていない括弧は URL に含めない
 
 
+def unicode_url_char(ch: str) -> bool:
+    """Unicode の文字・結合文字・数字・記号を許可し、句読点・括弧・制御文字は境界にする。"""
+    return ord(ch) > 127 and unicodedata.category(ch)[0] in "LMNS"
+
+
 def url_end(text: str, pos: int, markdown: bool) -> int | None:
     """括弧の対応を取りながら URL の終わりを探す。markdown ではリンクを閉じる ) の位置を返す。"""
     depth, end = 0, None
@@ -119,9 +125,11 @@ def url_end(text: str, pos: int, markdown: bool) -> int | None:
             return i if markdown else end
         if ch in "()":
             depth += 1 if ch == "(" else -1
-        elif ch.isspace() if markdown else not URL_CHAR.match(ch):
+        elif (
+            ch.isspace() if markdown else not (URL_CHAR.match(ch) or unicode_url_char(ch))
+        ):
             break
-        if depth == 0 and URL_LAST.match(ch):
+        if depth == 0 and (URL_LAST.match(ch) or unicode_url_char(ch)):
             end = i + 1
     return None if markdown else end
 
