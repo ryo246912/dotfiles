@@ -576,7 +576,7 @@ extra_workspaces = []
 `config/ccmanager/config.json` の `commandPresets` に、通常 preset と 1:1 対応する
 sandbox preset を用意しています。claude は account ごとに別 sandbox になります
 （env は作成時に固定されるため、`--name-prefix` で branch 名の前に account の識別子
-（`a1` / `a2` / `w3`）を入れて名前を分けています）。
+（`a1` / `a2` / `w3` / `w32`）を入れて名前を分けています）。
 
 | preset id      | 起動内容                                                                                      |
 | -------------- | --------------------------------------------------------------------------------------------- |
@@ -665,7 +665,6 @@ mise run sandbox:claude-token
 mise run sandbox:claude-token account1
 mise run sandbox:claude-token account2
 mise run sandbox:claude-token work3
-mise run sandbox:claude-token work3-2
 ```
 
 | アカウント | 使用する設定         | 自動保存先                                            |
@@ -673,7 +672,9 @@ mise run sandbox:claude-token work3-2
 | account1   | `~/.claude`          | `~/.local/state/sbx-agent-credentials/account1.token` |
 | account2   | `~/.claude-account2` | `~/.local/state/sbx-agent-credentials/account2.token` |
 | work3      | `~/.claude-work3`    | `~/.local/state/sbx-agent-credentials/work3.token`    |
-| work3-2    | `~/.claude-work3-2`  | `~/.local/state/sbx-agent-credentials/work3-2.token`  |
+
+`work3-2` は `sandbox-claude-token.py` が未対応のため、この手順で token を保存できません。
+そのため `sbx-work3-2` preset と `t3:setup` の `work3-2` は、token 対応を追加するまで起動できません。
 
 成功時だけ token を権限 600 で保存します。失敗・中断・出力から一意に抽出できない場合は
 既存ファイルを置き換えません。CLI の token 出力は端末にも表示されますが、ログファイルは作りません。
@@ -747,7 +748,7 @@ mise run sandbox:claude-token work3
 
 ラッパーは起動時に `SBX_CLAUDE_ACCOUNT` を渡します。statusline はこの環境で古いメールを
 表示せず、初回の推論応答から取得した組織 ID を登録済みの対応表で名前に変換し、`account1 org: account1` のように表示します。
-先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です（work3-2 は組織 ID の登録前なので `org: 不明` と表示します）。
+先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です。work3-2 は組織 ID を未登録のため `org: 不明` と表示します。
 例えば account1 の preset で account2 の組織が観測された場合は `account1 org: account2` となります。
 未登録の組織 ID は `org: 不明` と表示し、preset 名から認証先を推測しません。
 組織 ID が取れない場合は `account1 [sbx: 組織ID未取得]` と表示します。通常のホスト起動は従来の
@@ -875,7 +876,7 @@ ccmc
 ccmanager の preset 一覧で `Claude account1 (Docker Sandbox)` などの sandbox preset を選ぶと、
 `sbx-agent` が次を自動でやってから agent にアタッチします。
 
-1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` が prefix。既にあれば再利用）
+1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` / `w32` が prefix。既にあれば再利用）
 2. 環境定義と kit を読み、sandbox ごとの secret と network policy を用意する
 3. ツールチェイン入り template を環境ファイルへ指定して `sbx env create`
    - ホストの git / aws / nvim 設定（read-only）・agent-lessons と agent 設定ディレクトリをマウント

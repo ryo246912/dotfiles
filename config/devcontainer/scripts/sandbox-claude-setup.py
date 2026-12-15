@@ -14,7 +14,6 @@ ACCOUNTS = {
     "account1": (".claude", "a1"),
     "account2": (".claude-account2", "a2"),
     "work3": (".claude-work3", "w3"),
-    "work3-2": (".claude-work3-2", "w32"),
 }
 
 
@@ -85,7 +84,7 @@ def binding():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
+    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 (default: all)")
     parser.add_argument("--workspace", default=os.environ.get("MISE_ORIGINAL_CWD", os.getcwd()))
     args = parser.parse_args()
     accounts = list(dict.fromkeys(args.accounts or ACCOUNTS))

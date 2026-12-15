@@ -35,6 +35,10 @@ devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontai
 # work3 のアカウントで Claude Code を起動
 devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
   -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3 claude --dangerously-skip-permissions
+
+# work3-2 のアカウントで Claude Code を起動
+devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
+  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3-2 claude --dangerously-skip-permissions
 ```
 
 multi-worktree の task root では `--config` を省略します（task root に生成された
