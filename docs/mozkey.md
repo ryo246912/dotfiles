@@ -11,11 +11,11 @@ macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
-初回導入や更新には管理者権限が必要。自動更新がパスワード入力待ちで止まらないよう、
-`postinstall` は `sudo -n` を使う。認証がない場合は導入を失敗として返す。
-その場合は Mac の同じ端末で認証し、`--raw` で端末を引き継いで対象バージョンを再導入する。
-通常の出力捕捉下では、先に `sudo -v` を実行しても子プロセスで認証キャッシュを利用できない場合がある。
-`--raw` は導入コマンドの標準入出力を端末へ直接接続するために指定する。
+初回導入や更新には管理者権限が必要。`postinstall` は標準入力が端末なら通常の `sudo` を使い、
+その場でパスワードを入力できるようにする。端末がない自動更新では `sudo -n` を使い、入力待ちを防ぐ。
+認証が必要で導入に失敗した場合は、`--raw` で端末を引き継いで再実行する。
+以前の設定は常に `sudo -n` を指定していたため、`--raw` だけを追加してもパスワードを入力できなかった。
+事前の `sudo -v` に依存せず、インストーラーを呼ぶプロセスから認証する。
 初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
 
 Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/bootstrap-tools-install.sh` も中断させる。
@@ -23,7 +23,6 @@ Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/
 中断した dotfiles apply または bootstrap を [Mac の初期設定](setup.md#初期設定) の手順で再実行する。
 
 ```sh
-sudo -v
 MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --raw --force github:koyasi777/mozkey
 ```
 
