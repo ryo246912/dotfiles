@@ -118,7 +118,7 @@ mise run t3:setup
 ```
 
 `account1`・`account2`・`work3`・`work3-2`・`oauth` の選択メニューが出る。`oauth` 以外は既存の Claude サブスク用
-アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。T3 Connect のログインは別途設定する。`work3-2` は `sandbox:claude-token` が未対応のため、対応を追加するまでセットアップできない。
+アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。T3 Connect のログインは別途設定する。
 `fzf` で Tab / Shift-Tab を使って複数選択し、Enter で確定する。
 Ctrl-A で全選択、Ctrl-D で選択解除、Esc で設定を変更せず中止できる。
 `fzf` が未導入なら `mise install aqua:junegunn/fzf` で導入する。

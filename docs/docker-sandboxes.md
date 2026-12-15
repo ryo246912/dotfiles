@@ -665,6 +665,7 @@ mise run sandbox:claude-token
 mise run sandbox:claude-token account1
 mise run sandbox:claude-token account2
 mise run sandbox:claude-token work3
+mise run sandbox:claude-token work3-2
 ```
 
 | アカウント | 使用する設定         | 自動保存先                                            |
@@ -672,9 +673,7 @@ mise run sandbox:claude-token work3
 | account1   | `~/.claude`          | `~/.local/state/sbx-agent-credentials/account1.token` |
 | account2   | `~/.claude-account2` | `~/.local/state/sbx-agent-credentials/account2.token` |
 | work3      | `~/.claude-work3`    | `~/.local/state/sbx-agent-credentials/work3.token`    |
-
-`work3-2` は `sandbox-claude-token.py` が未対応のため、この手順で token を保存できません。
-そのため `sbx-work3-2` preset と `t3:setup` の `work3-2` は、token 対応を追加するまで起動できません。
+| work3-2    | `~/.claude-work3-2`  | `~/.local/state/sbx-agent-credentials/work3-2.token`  |
 
 成功時だけ token を権限 600 で保存します。失敗・中断・出力から一意に抽出できない場合は
 既存ファイルを置き換えません。CLI の token 出力は端末にも表示されますが、ログファイルは作りません。
