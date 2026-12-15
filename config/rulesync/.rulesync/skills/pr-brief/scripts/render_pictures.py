@@ -400,7 +400,8 @@ def render_picture(spec: dict, index: int) -> str:
     caption = (
         f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
     )
-    description = sanitize_url_text(spec.get("description") or spec.get("lead") or spec["title"])
+    title = sanitize_url_text(spec["title"])
+    description = sanitize_url_text(spec.get("description") or spec.get("lead") or title)
     steps_spec = spec.get("steps", [])
     if not isinstance(steps_spec, list) or not all(isinstance(step, str) for step in steps_spec):
         raise ValueError("steps は文字列の配列にする")
@@ -409,6 +410,6 @@ def render_picture(spec: dict, index: int) -> str:
     if kind == "flow" and any(e.get("operation") for e in spec.get("edges", [])):
         legend = '<p class="caption">凡例: 実線 → 書き込み（処理からテーブルへ） / 点線 → 読み取り（テーブルから処理へ）</p>'
     return (
-        f'<figure class="picture{wide}"><h3>{esc(spec["title"])}</h3>{lead}'
-        f"{canvas.svg(width, height, spec['title'], description)}{legend}{steps}{caption}</figure>"
+        f'<figure class="picture{wide}"><h3>{esc(title)}</h3>{lead}'
+        f"{canvas.svg(width, height, title, description)}{legend}{steps}{caption}</figure>"
     )
