@@ -11,15 +11,34 @@ macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
-初回導入や更新には管理者権限が必要。`postinstall` は AppleScript の
+初回導入や更新には管理者権限が必要。単独の `mise install` は AppleScript の
 `do shell script … with administrator privileges` で macOS の標準認証ダイアログを開く。
-通常の `mise install` だけで、PKG の取得・検証から管理者権限での配置まで進む。
+通常の `mise install` だけで、PKG の取得・検証から配置まで進む。
 認証が求められたらダイアログで入力する。パスワードを設定ファイルへ保存する必要はない。
+Mac に GUI ログインした状態で実行する。認証のキャンセルや配置失敗は mise にエラーとして返す。
 
-`sudo` の端末入力は mise の出力捕捉と相性があるため使わず、認証を macOS に任せる。
-`--raw`・事前の `sudo -v`・`NOPASSWD` 設定・別の導入タスクは不要。
-Mac に GUI ログインした状態で実行する。SSH のみの環境や CI での無人導入は対象外。
-認証のキャンセルやインストーラーの失敗は mise にエラーとして返す。
+複数ツールをまとめるときは、`~/dotfiles` で次のように実行する。
+
+```sh
+bash scripts/macos-sudo-session.sh bash -e -c '
+  mise install
+  mise run --skip-tools bootstrap:mac
+'
+```
+
+開始時に `sudo -v` で一度認証し、30 秒ごとに入力なしで認証期限を更新する。
+brew は通常ユーザーで動き、PKG の配置など必要な操作だけ管理者権限を使う。
+Mozkey もこの間は `sudo -n` で同じ認証を使い、追加のダイアログを開かない。
+その経路で認証や配置が失敗した場合は、別方式で再試行せず失敗を返す。
+終了・失敗・割り込み時は更新プロセスとその待機プロセスを回収する。
+既存の sudo 認証キャッシュを消す操作は行わず、以後は sudo の通常の期限に従う。
+
+`bootstrap:mac`・`bootstrap:mac-brew`・`bootstrap:mac-packages` も同じラッパーを使う。
+`--skip-tools` は task 開始前の自動導入で認証画面が開くのを避けるために指定する。
+ラッパー内の子プロセスには `MISE_RAW=1` を渡し、同じ端末の sudo 認証を共有する。
+標準の端末単位の sudo キャッシュを前提とする。認証の都度入力を必須にする独自の sudo ポリシーや、
+SSH のみの GUI 認証・CI の無人導入は対象外。Rosetta の同意やアプリ独自の確認は別途必要になる。
+`NOPASSWD` の設定やパスワードの保存は行わない。
 初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
 
 Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/bootstrap-tools-install.sh` も中断させる。
@@ -52,7 +71,8 @@ mise のダウンロード検証は macOS の署名・公証を代替しない�
 ## 検証範囲と根拠
 
 Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SHA-256 との一致・保存先を確認済み。
-認証処理の更新では、一時ディレクトリでシェル構文・PKG パスの引数渡し・失敗伝播を確認した。
+認証処理の更新では、一時ディレクトリで開始時の認証回数・認証維持・入れ子での再認証防止・
+終了時のプロセス回収・PKG パスの引数渡し・失敗伝播を確認した。
 macOS の AppleScript 実行・認証ダイアログ・管理者権限による配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)
