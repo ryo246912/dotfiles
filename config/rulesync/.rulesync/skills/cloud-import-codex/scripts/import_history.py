@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import queue
+import signal
 import subprocess
 import threading
 import time
@@ -37,7 +38,7 @@ def import_history(items, cwd, codex_home):
     process = subprocess.Popen(
         ["codex", "app-server"], cwd=cwd, env=env,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, encoding="utf-8",
+        text=True, encoding="utf-8", start_new_session=True,
     )
     responses = queue.Queue()
 
@@ -114,17 +115,33 @@ def import_history(items, cwd, codex_home):
             print(f"incomplete thread={thread_id}; do not treat it as a completed import")
         raise
     finally:
-        # タイムアウトした writer が pipe のロックを持っていても、先に子を停止する。
-        if process.poll() is None:
-            process.terminate()
+        # pipe を継承した子孫も停止し、writer/reader のロック待ちを解放する。
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
         try:
             process.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
-        process.stdin.close()
+            pass  # 猶予後は、直接の子だけでなく残った子孫も強制終了する。
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=5)
+
+        def close_pipes():
+            for pipe in (process.stdin, process.stdout):
+                try:
+                    pipe.close()
+                except OSError:
+                    pass
+
+        # 別 session に逃げた子孫が pipe を保持していても終了処理を止めない。
+        closer = threading.Thread(target=close_pipes, daemon=True)
+        closer.start()
+        closer.join(timeout=1)
         reader.join(timeout=1)
-        process.stdout.close()
 
 
 def main():

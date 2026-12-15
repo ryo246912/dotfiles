@@ -71,6 +71,8 @@ python3 config/rulesync/.rulesync/skills/cloud-import-claude/scripts/convert.py 
 
 cwd の英数字以外は、それぞれ `-` に置き換える。
 エンコードが200文字を超える cwd は、保存先の不一致を避けるため変換前に拒否する。短い取り込み専用ディレクトリを選ぶ。
+公開時は hardlink を使い、非対応のファイルシステムでは macOS/Linux の上書き禁止 atomic rename を使う。両方使えない場合は途中ファイルを公開せず失敗として報告する。
+非 BMP 文字（絵文字など）を含む cwd も、Claude Code との保存先の不一致を避けるため変換前に拒否する。
 例: `/Users/ryo./Documents/obsidian` → `-Users-ryo--Documents-obsidian`。
 会話名は一覧用のタイトルに使い、ファイルの更新時刻は元の会話の `updated_at` に合わせる。
 

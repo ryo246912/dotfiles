@@ -72,6 +72,7 @@ API が使えない場合は CLI のバージョンと失敗を報告し、保�
 スクリプトが返したローカルの ID を `local_thread_id` に代入する。`codex_home` には出力された `CODEX_HOME` の絶対パスを使い、ディレクトリを移動した後も同じ保存先を参照する。
 
 ```sh
+local_thread_id="<スクリプトが返したローカルの ID>"
 cd "$import_cwd"
 CODEX_HOME="$codex_home" codex resume "$local_thread_id"
 ```

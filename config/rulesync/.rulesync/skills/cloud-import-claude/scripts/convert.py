@@ -3,6 +3,8 @@
 """claude.ai の conversations.json を Claude Code のローカルセッションに変換する。"""
 
 import argparse
+import ctypes
+import errno
 import json
 import os
 import re
@@ -22,6 +24,32 @@ def text_of(message):
         for block in (message.get("content") or [])
         if block.get("type") == "text" and block.get("text")
     ).strip()
+
+
+def publish(temporary, path):
+    try:
+        os.link(temporary, path)
+        return
+    except OSError as error:
+        if error.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV):
+            raise
+    # 排他コピーでは途中の内容が見えるため、OS の上書き禁止 rename で公開する。
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == "darwin":
+        rename = libc.renamex_np
+        rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        arguments = (os.fsencode(temporary), os.fsencode(path), 4)  # RENAME_EXCL
+    elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        rename = libc.renameat2
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                           ctypes.c_char_p, ctypes.c_uint]
+        arguments = (-100, os.fsencode(temporary), -100, os.fsencode(path), 1)
+    else:
+        raise OSError(errno.ENOTSUP, "atomic no-replace publish is unsupported")
+    rename.restype = ctypes.c_int
+    if rename(*arguments) != 0:
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code))
 
 
 def convert(conversation, project, cwd):
@@ -80,7 +108,7 @@ def convert(conversation, project, cwd):
             output.close()
             os.utime(temporary, (timestamp, timestamp))
             try:
-                os.link(temporary, path)
+                publish(temporary, path)
             except FileExistsError:
                 return 0
         finally:
@@ -103,6 +131,8 @@ def main():
     config_dir = args.config_dir.expanduser().absolute()
     if config_dir.exists() and not config_dir.is_dir():
         parser.error("config_dir must be a directory")
+    if any(ord(character) > 0xFFFF for character in str(cwd)):
+        parser.error("cwd contains non-BMP characters; choose a BMP-only import directory")
     slug = re.sub(r"[^A-Za-z0-9]", "-", str(cwd))
     if len(slug) > 200:
         parser.error("cwd encoding exceeds 200 characters; choose a shorter import directory")
