@@ -18,18 +18,20 @@ Mozkey を導入・更新しない実行や、他ツールだけの導入では�
 `sudo` の入力と標準エラー出力は `/dev/tty` へ接続し、mise の出力捕捉に依存させない。
 一括導入が長時間かかっても、配置時に認証するため、開始時の認証の有効期限には依存しない。
 
-`bootstrap:mac-brew`・`bootstrap:mac-packages` は、未導入のパッケージなど管理者権限が
-必要な処理でだけ認証する。導入済みなら認証しない。
+`mise bootstrap` では `pre-packages` hook が Homebrew 本体を準備し、
+`post-packages` が特殊な cask を実 Homebrew から導入する。
+管理者権限が必要な処理でだけ認証し、導入済みなら認証しない。
 同じ対話端末の有効な sudo キャッシュを再利用し、brew 自体は通常ユーザーで実行する。
 セッション維持用の常駐処理・専用ラッパー・`NOPASSWD` 設定・パスワード保存は使わない。
 
 ```sh
 export MISE_ENV="${MISE_ENV:-mac}"
 mise install
-mise run --skip-tools bootstrap:mac
+mise bootstrap
 ```
 
-`--skip-tools` は、インストール済みのツールでセットアップ task を実行するために指定する。
+`bootstrap:mac` の別実行は不要。ログイン項目も `post-defaults` hook で設定する。
+`mise install` はツール導入のみで、brew 系や macOS 設定には `mise bootstrap` を使う。
 標準の端末単位の sudo キャッシュを前提とする。独自の sudo ポリシーでは認証回数が異なる。
 Rosetta の同意やアプリ独自の確認は、sudo 認証とは別途必要になる。
 
@@ -90,7 +92,7 @@ Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SH
 認証処理の更新では、Linux の一時ディレクトリで mise と認証スタブを組み合わせ、
 hook のシェル構文・認証キャッシュの再利用・
 期限切れ時の配置直前の再認証・PKG パスの引数渡し・失敗伝播を確認した。
-導入済みの bootstrap task と他ツールだけの導入が sudo を呼ばないこともスタブで確認した。
+導入済みの bootstrap hook と他ツールだけの導入が sudo を呼ばないこともスタブで確認した。
 macOS の sudo 認証共有・有効時間変更・AppleScript 実行・実配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)
