@@ -96,14 +96,14 @@ jobs:
 
 - `cicd-sensor-report`: HTML の実行トレース。検知したルール ID、該当プロセスと親子関係、ファイルアクセス・通信を確認し、意図した build/test の操作かを調べる。
 - `cicd-sensor-attestation`: runtime-trace の `predicate.json`。既定で生成されるが、**署名済み attestation ではない**。署名は downstream job などで別途行う。
-- `cicd-sensor-debug`: `enable-debug: true` を一時的に設定すると追加される。Runtime Event Log、journal、raw `result-log.json` などが含まれ、ルールの一致や agent 障害の調査に使う。
+- `cicd-sensor-debug`: `enable-debug: true` を一時的に設定すると追加される。Runtime Event Log、journal、raw `cicd-sensor-result-log.json` などが含まれ、ルールの一致や agent 障害の調査に使う。
 
-CLI で raw `result-log.json` からレポートを再生成する例（ダウンロードした debug bundle 内の実際のパスを指定）:
+CLI で raw `cicd-sensor-result-log.json` からレポートを再生成する例（ダウンロードした debug bundle 内の実際のパスを指定）:
 
 ```sh
-cicd-sensorctl report html --output-file /tmp/cicd-sensor-report.html < result-log.json
-cicd-sensorctl report stepsummary < result-log.json
-cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < result-log.json
+cicd-sensorctl report html --output-file /tmp/cicd-sensor-report.html < cicd-sensor-result-log.json
+cicd-sensorctl report stepsummary < cicd-sensor-result-log.json
+cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < cicd-sensor-result-log.json
 ```
 
 まず agent の起動失敗・データ欠落がないかを確認してから検知を評価する。アラートが無いことだけで安全とは判断しない。誤検知はルール条件や RuleModifier で絞り込み、baseline 全体の無効化を最初の対処にしない。監視内容を確認できたら、対象リポジトリの運用方針に従って `monitor_mode` の解除を検討する。
