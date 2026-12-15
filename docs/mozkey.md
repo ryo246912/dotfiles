@@ -11,11 +11,15 @@ macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
-初回導入や更新には管理者権限が必要。`postinstall` は標準入力が端末なら通常の `sudo` を使い、
-その場でパスワードを入力できるようにする。端末がない自動更新では `sudo -n` を使い、入力待ちを防ぐ。
-認証が必要で導入に失敗した場合は、`--raw` で端末を引き継いで再実行する。
-以前の設定は常に `sudo -n` を指定していたため、`--raw` だけを追加してもパスワードを入力できなかった。
-事前の `sudo -v` に依存せず、インストーラーを呼ぶプロセスから認証する。
+初回導入や更新には管理者権限が必要。`postinstall` は AppleScript の
+`do shell script … with administrator privileges` で macOS の標準認証ダイアログを開く。
+通常の `mise install` だけで、PKG の取得・検証から管理者権限での配置まで進む。
+認証が求められたらダイアログで入力する。パスワードを設定ファイルへ保存する必要はない。
+
+`sudo` の端末入力は mise の出力捕捉と相性があるため使わず、認証を macOS に任せる。
+`--raw`・事前の `sudo -v`・`NOPASSWD` 設定・別の導入タスクは不要。
+Mac に GUI ログインした状態で実行する。SSH のみの環境や CI での無人導入は対象外。
+認証のキャンセルやインストーラーの失敗は mise にエラーとして返す。
 初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
 
 Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/bootstrap-tools-install.sh` も中断させる。
@@ -23,10 +27,10 @@ Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/
 中断した dotfiles apply または bootstrap を [Mac の初期設定](setup.md#初期設定) の手順で再実行する。
 
 ```sh
-MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --raw --force github:koyasi777/mozkey
+MISE_ENV="${MISE_ENV:-mac}" mise --cd "$HOME" install --force github:koyasi777/mozkey
 ```
 
-sudo が失敗しても取得済み PKG が mise に残り、通常の `mise install` では再試行されない場合がある。
+認証や配置が失敗しても取得済み PKG が mise に残り、通常の `mise install` では再試行されない場合がある。
 `--force` は PKG の導入を含む `postinstall` を再実行するために付ける。
 更新前にはユーザー辞書・学習データ・重要な設定をバックアップする。
 既存の Mozkey は通常は削除せず上書き更新する。インストーラーが既存の版や receipt を検査し、
@@ -48,12 +52,12 @@ mise のダウンロード検証は macOS の署名・公証を代替しない�
 ## 検証範囲と根拠
 
 Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SHA-256 との一致・保存先を確認済み。
-macOS 限定の指定を検証用コピーで外し、sudo をスタブに差し替えて `postinstall` の引数と失敗伝播も確認した。
-本番設定では Linux からの明示的な導入が拒否されることを確認済み。
-macOS での管理者権限による配置・入力ソース登録・実際の日本語入力は未検証。
+認証処理の更新では、一時ディレクトリでシェル構文・PKG パスの引数渡し・失敗伝播を確認した。
+macOS の AppleScript 実行・認証ダイアログ・管理者権限による配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)
 - [v1.4.0 の配布物・署名状況・チェックサム](https://github.com/koyasi777/mozkey/releases/tag/v1.4.0)
 - [導入前の既存環境検査](https://github.com/koyasi777/mozkey/blob/main/src/mac/preflight_mozkey_release.sh)
 - [mise github backend](https://mise.jdx.dev/dev-tools/backends/github.html)
 - [mise の tool postinstall](https://mise.jdx.dev/dev-tools/tool-options.html#tool-postinstall-commands)
+- [AppleScript の管理者権限での実行](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/reference/ASLR_cmds.html)
