@@ -7,7 +7,7 @@
 # claude/ にファイルを足したときは dotfiles apply 後に再実行するだけでよい。
 #
 # Usage:
-#   claude-share-config [<name>...]   # 例: claude-share-config account2 work3
+#   claude-share-config [<name>...]   # 例: claude-share-config account2 work3 work3-2
 #   claude-share-config --list-entries
 #
 #   <name> を省略すると DEFAULT_ACCOUNTS と、既に存在する ~/.claude-* ディレクトリが対象になる。
@@ -24,7 +24,7 @@ set -euo pipefail
 EXTRA_SHARED_ENTRIES=(projects agents skills plugins)
 
 # 引数なしで作成するアカウント
-DEFAULT_ACCOUNTS=(account2 work3)
+DEFAULT_ACCOUNTS=(account2 work3 work3-2)
 
 CLAUDE_DIR="${HOME}/.claude"
 
