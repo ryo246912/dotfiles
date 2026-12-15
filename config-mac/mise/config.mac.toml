@@ -14,7 +14,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
 "http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'if [ -d "${T3_APP:-/Applications/T3 Code (Beta).app}" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Beta), then run mise install --force http:t3-fleet"; fi' }
 
-# セットアップ中は共有した sudo 認証を使い、単独の mise install では macOS の認証画面を使う。
+# preinstall で認証し、PKG 配置は同じ端末の sudo キャッシュを使う。
 [tools."github:koyasi777/mozkey"]
 asset_pattern = "Mozkey_v{{ version }}_macos_universal.pkg"
 bin = "mozkey.pkg"
@@ -22,8 +22,8 @@ checksum = "sha256:5f7fdee92a6aa2a5f9c9ce18fb93a90c734e0e1a3d94ed9b37484dfa97623
 format = "raw"
 os = ["macos"]
 postinstall = '''
-if [ "${DOTFILES_SUDO_SESSION:-}" = 1 ]; then
-  sudo -n /usr/sbin/installer -pkg "$MISE_TOOL_INSTALL_PATH/mozkey.pkg" -target /
+if ( : </dev/tty ) 2>/dev/null; then
+  sudo -n /usr/sbin/installer -pkg "$MISE_TOOL_INSTALL_PATH/mozkey.pkg" -target / </dev/tty
   exit $?
 fi
 /usr/bin/osascript -e 'on run argv' \
@@ -31,6 +31,14 @@ fi
   -e 'end run' "$MISE_TOOL_INSTALL_PATH/mozkey.pkg"
 '''
 version = "1.4.0"
+
+# 出力捕捉の有無にかかわらず同じ端末で認証する。キャッシュが有効なら入力は不要。
+[hooks]
+preinstall = '''
+if ( : </dev/tty ) 2>/dev/null; then
+  sudo -v </dev/tty >/dev/tty 2>&1
+fi
+'''
 
 [bootstrap.packages]
 # silicon は mac 専用（config.mac.toml の brew:silicon, native arm64。harfbuzz 等の依存も

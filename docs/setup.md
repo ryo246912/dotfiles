@@ -79,11 +79,11 @@
     プロセス起動時に読み込んだ config しか見ないため、同一プロセス内で
     dotfiles 配置 → packages フェーズの順に反映されることはない）:
     ```sh
-    MISE_ENV=mac bash scripts/macos-sudo-session.sh mise bootstrap dotfiles apply --yes
+    MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
-  - ラッパーの開始時に一度 sudo 認証し、実行中だけ期限を維持する。Mac の同じ対話端末で実行する。
-    Mozkey の配置もこの認証を使う。単独の `mise install` では macOS の認証ダイアログが開く。
+  - ツール導入前の hook で sudo 認証する。有効な認証は同じ対話端末で再利用する。
+    有効時間を30分へ延ばす方法は [Mozkey の手順](mozkey.md#認証の有効時間を30分にする) を参照。
     認証のキャンセルや配置エラーで失敗したら
     [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
     ログアウト・再ログインと入力ソースの有効化も同ページに従う。
@@ -95,7 +95,7 @@
     5. `[bootstrap.hooks.post-tools]`: APM の user-scope dependencies・rulesync generate を差分があるときだけ実行
 
     ```sh
-    MISE_ENV=mac bash scripts/macos-sudo-session.sh mise bootstrap
+    MISE_ENV=mac mise bootstrap
     ```
 
   - 失敗時は同じ2コマンドを再実行する（各フェーズは収束的なので再実行して安全）
@@ -460,7 +460,7 @@
   MISE_ENV=mac mise bootstrap macos defaults apply
   ```
 
-- [ ] mac 個別セットアップ（開始時に一度 sudo 認証し、終了まで認証期限を維持する。
+- [ ] mac 個別セットアップ（開始時に sudo 認証し、有効な認証は同じ対話端末で再利用する。
       Rosetta の同意などは別途必要。task 開始前の自動導入を避けるため `--skip-tools` を付ける）
 
   ```sh

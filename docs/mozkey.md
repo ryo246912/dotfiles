@@ -11,35 +11,48 @@ macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
-初回導入や更新には管理者権限が必要。単独の `mise install` は AppleScript の
-`do shell script … with administrator privileges` で macOS の標準認証ダイアログを開く。
-通常の `mise install` だけで、PKG の取得・検証から配置まで進む。
-認証が求められたらダイアログで入力する。パスワードを設定ファイルへ保存する必要はない。
-Mac に GUI ログインした状態で実行する。認証のキャンセルや配置失敗は mise にエラーとして返す。
+初回導入や更新には管理者権限が必要。`config.mac.toml` の `[hooks].preinstall` が
+`sudo -v` で認証する。通常の `mise install` だけで、PKG の取得・検証から配置まで進む。
+認証が有効な間は入力を求めず、有効期限が切れた場合だけ再認証する。
+`sudo` の入力と認証画面の出力は `/dev/tty` へ接続し、mise の出力捕捉に依存させない。
 
-複数ツールをまとめるときは、`~/dotfiles` で次のように実行する。
+`bootstrap:mac-brew`・`bootstrap:mac-packages` も開始時に `sudo -v` を実行する。
+同じ対話端末の sudo キャッシュを共有するため、`mise install` と続けて実行しても、
+認証が有効なら入力は不要。brew 自体は通常ユーザーで実行する。
+セッション維持用の常駐処理・専用ラッパー・`NOPASSWD` 設定・パスワード保存は使わない。
 
 ```sh
-bash scripts/macos-sudo-session.sh bash -e -c '
-  export MISE_ENV="${MISE_ENV:-mac}"
-  mise install
-  mise run --skip-tools bootstrap:mac
-'
+export MISE_ENV="${MISE_ENV:-mac}"
+mise install
+mise run --skip-tools bootstrap:mac
 ```
 
-開始時に `sudo -v` で一度認証し、30 秒ごとに入力なしで認証期限を更新する。
-brew は通常ユーザーで動き、PKG の配置など必要な操作だけ管理者権限を使う。
-Mozkey もこの間は `sudo -n` で同じ認証を使い、追加のダイアログを開かない。
-その経路で認証や配置が失敗した場合は、別方式で再試行せず失敗を返す。
-終了・失敗・割り込み時は更新プロセスとその待機プロセスを回収する。
-既存の sudo 認証キャッシュを消す操作は行わず、以後は sudo の通常の期限に従う。
+`--skip-tools` は、インストール済みのツールでセットアップ task を実行するために指定する。
+標準の端末単位の sudo キャッシュを前提とする。独自の sudo ポリシーでは認証回数が異なる。
+Rosetta の同意やアプリ独自の確認は、sudo 認証とは別途必要になる。
 
-`bootstrap:mac`・`bootstrap:mac-brew`・`bootstrap:mac-packages` も同じラッパーを使う。
-`--skip-tools` は task 開始前の自動導入で認証画面が開くのを避けるために指定する。
-ラッパー内の子プロセスには `MISE_RAW=1` を渡し、同じ端末の sudo 認証を共有する。
-標準の端末単位の sudo キャッシュを前提とする。認証の都度入力を必須にする独自の sudo ポリシーや、
-SSH のみの GUI 認証・CI の無人導入は対象外。Rosetta の同意やアプリ独自の確認は別途必要になる。
-`NOPASSWD` の設定やパスワードの保存は行わない。
+### 認証の有効時間を30分にする
+
+有効時間は mise ではなく sudo が管理する。Mac で `id -un` の結果を確認し、
+`sudo visudo` で末尾に次の行を追加する。`YOUR_USERNAME` は実際のユーザー名へ置き換える。
+この設定変更には一度管理者認証が必要で、リポジトリから自動適用はしない。
+
+```sudoers
+Defaults:YOUR_USERNAME timestamp_timeout=30
+```
+
+設定の構文は `sudo visudo -c` で確認する。以後、このユーザーの認証は30分間再利用できる。
+`sudo -v` や sudo コマンドの実行で認証時刻が更新される。何も実行せず30分経過した場合や、
+`sudo -k` で認証を破棄した場合は次回入力が必要になる。
+この設定は Mozkey 専用ではなく、そのユーザーの他の sudo コマンドにも適用される。
+元に戻す場合は `sudo visudo` で追加行を削除する。
+
+### 端末がない場合と再試行
+
+対話端末がない場合は `preinstall` で認証を求めない。
+Mozkey の配置だけは macOS の標準認証ダイアログを使うため、GUI ログインした Mac が必要。
+端末がある場合の認証や配置失敗は、GUI で再試行せず mise にエラーとして返す。
+SSH のみの GUI 認証・CI での無人導入は対象外。
 初回セットアップで `MISE_ENV` が未設定なら `mac` を指定し、設定済みならその値を保持する。
 
 Mozkey の導入失敗は、`post-dotfiles` / `pre-tools` から呼ぶ `scripts/bootstrap-tools-install.sh` も中断させる。
@@ -72,9 +85,9 @@ mise のダウンロード検証は macOS の署名・公証を代替しない�
 ## 検証範囲と根拠
 
 Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SHA-256 との一致・保存先を確認済み。
-認証処理の更新では、一時ディレクトリで開始時の認証回数・認証維持・入れ子での再認証防止・
-終了時のプロセス回収・PKG パスの引数渡し・失敗伝播を確認した。
-macOS の AppleScript 実行・認証ダイアログ・管理者権限による配置・実際の日本語入力は未検証。
+認証処理の更新では、一時ディレクトリで hook のシェル構文・認証キャッシュの再利用・
+PKG パスの引数渡し・失敗伝播を確認した。
+macOS の sudo 認証共有・有効時間変更・AppleScript 実行・実配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)
 - [v1.4.0 の配布物・署名状況・チェックサム](https://github.com/koyasi777/mozkey/releases/tag/v1.4.0)
@@ -82,3 +95,4 @@ macOS の AppleScript 実行・認証ダイアログ・管理者権限による�
 - [mise github backend](https://mise.jdx.dev/dev-tools/backends/github.html)
 - [mise の tool postinstall](https://mise.jdx.dev/dev-tools/tool-options.html#tool-postinstall-commands)
 - [AppleScript の管理者権限での実行](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/reference/ASLR_cmds.html)
+- [sudo の認証キャッシュ設定](https://github.com/sudo-project/sudo/blob/main/docs/sudoers.man.in)
