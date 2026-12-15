@@ -10,7 +10,7 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 
 出力: `<work>/brief.json`（書式は `<skill>/scripts/render_brief.py` の冒頭）。
 
-本文・表・絵は [レポートの共通の書き方](../../ticket-catchup-review/references/report-writing.md) の A〜C に従う。絵の箱の `label` は短くする規則があるので、物理名は `sub` に置く。`flow` の絵で処理とテーブルの関係を描くときは、処理の箱の `label` に ①② を付け、`background.current` などの本文で同じ番号を使う。追加の依頼で資料を直すときは `brief.json` の該当項目に入れ、`tldr` も直してから HTML を作り直す。`glossary` はこの skill の構成なので、A の用語集を作らない規則の例外として残す。
+本文・表・絵は [レポートの共通の書き方](../../ticket-catchup-review/references/report-writing.md) の A〜C に従う。絵の箱の `label` は短くする規則があるので、物理名は `sub` に `[物理名]` の形で置く。`flow` の絵で処理とテーブルの関係を描くときは、処理の箱の `label` に ①② を付け、`background.current` などの本文で同じ番号を使う。追加の依頼で資料を直すときは `brief.json` の該当項目に入れ、`tldr` も直してから HTML を作り直す。`glossary` はこの skill の構成なので、A の用語集を作らない規則の例外として残す。
 
 段階2ではコードからの説明と確認計画を作り、実行済みとは書かない。通常のPR・stackは段階3でbehaviorを実行し、実結果を取り込む。良し悪しの指摘はしない（気づいた懸念は「重点的に見る箇所」に事実として書く）。
 
