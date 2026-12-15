@@ -20,15 +20,16 @@ from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from urllib.request import urlopen
 
-ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "oauth": None}
+ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "work3-2": ".claude-work3-2", "oauth": None}
 ACCOUNT_PORTS = {
     "oauth": range(3800, 3810),
     "account1": range(3810, 3820),
     "account2": range(3820, 3830),
     "work3": range(3830, 3840),
+    "work3-2": range(3840, 3850),
 }
 # Match the account prefixes in the CCManager presets.
-REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "oauth": "oauth"}
+REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "work3-2": "w32", "oauth": "oauth"}
 # Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
 # Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
 THREEBOT_PORT_BASE = 3600
@@ -264,6 +265,8 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3"):
     return ["sbx", "exec", *terminal, "-u", "agent", profile["name"], "bash", "--noprofile", "--norc", "-c",
             '[ ! -r /etc/sandbox-persistent.sh ] || . /etc/sandbox-persistent.sh; '
             'cd "$1" || exit 1; export T3CODE_HOME="$2" MISE_PREFER_OFFLINE=false MISE_OFFLINE=false; '
+            # Not via sbx-agent's create-time env: existing sandboxes would need --new to pick it up.
+            'export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:+$MISE_TRUSTED_CONFIG_PATHS:}$2/worktrees"; '
             'export T3CODE_TELEMETRY_ENABLED=false T3CODE_OTEL_SDK_DISABLED=true; '
             'export TUNNEL_TRANSPORT_PROTOCOL=quic;'
             'if ! compgen -G "${MISE_CACHE_DIR:-/mise/cache}/aqua-registry/sources/*.yaml" >/dev/null; then '
