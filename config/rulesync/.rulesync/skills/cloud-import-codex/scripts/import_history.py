@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 
-def import_history(data, cwd, codex_home):
+def message_items(data):
     if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
         raise ValueError("messages must be an array")
     items = []
@@ -28,6 +28,10 @@ def import_history(data, cwd, codex_home):
             }]})
     if not items:
         raise ValueError("no nonempty messages")
+    return items
+
+
+def import_history(items, cwd, codex_home):
     codex_home.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "CODEX_HOME": str(codex_home)}
     process = subprocess.Popen(
@@ -38,22 +42,42 @@ def import_history(data, cwd, codex_home):
     responses = queue.Queue()
 
     def read_responses():
-        for line in process.stdout:
-            responses.put(line)
-        responses.put(None)
+        try:
+            for line in process.stdout:
+                responses.put(line)
+        except (OSError, UnicodeError):
+            pass  # RPC 側が終了通知を受けて、本文を含まないエラーを報告する。
+        finally:
+            responses.put(None)
 
     reader = threading.Thread(target=read_responses, daemon=True)
     reader.start()
     request_id = 0
 
+    def send(payload, deadline):
+        completed = queue.Queue()
+
+        def write_request():
+            try:
+                process.stdin.write(payload)
+                process.stdin.flush()
+                completed.put(None)
+            except (OSError, ValueError):
+                completed.put("app-server input closed before sending")
+
+        writer = threading.Thread(target=write_request, daemon=True)
+        writer.start()
+        error = completed.get(timeout=max(0, deadline - time.monotonic()))
+        if error:
+            raise RuntimeError(error)
+
     def rpc(method, params):
         nonlocal request_id
         request_id += 1
-        process.stdin.write(json.dumps({
-            "id": request_id, "method": method, "params": params,
-        }, ensure_ascii=False) + "\n")
-        process.stdin.flush()
         deadline = time.monotonic() + 30
+        send(json.dumps({
+            "id": request_id, "method": method, "params": params,
+        }, ensure_ascii=False) + "\n", deadline)
         while True:
             line = responses.get(timeout=max(0, deadline - time.monotonic()))
             if line is None:
@@ -71,8 +95,7 @@ def import_history(data, cwd, codex_home):
         rpc("initialize", {"clientInfo": {
             "name": "cloud-import-codex", "version": "1.0.0",
         }})
-        process.stdin.write('{"method":"initialized"}\n')
-        process.stdin.flush()
+        send('{"method":"initialized"}\n', time.monotonic() + 30)
         result = rpc("thread/start", {
             "cwd": str(cwd), "approvalPolicy": "never", "sandbox": "read-only",
             "ephemeral": False,
@@ -82,21 +105,24 @@ def import_history(data, cwd, codex_home):
         print(f"imported={len(items)} thread={thread_id}")
         print(f"CODEX_HOME={codex_home}")
         print("Resume from the import cwd using: codex resume " + thread_id)
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        if thread_id:
+            print(f"incomplete thread={thread_id}; do not treat it as a completed import")
+        raise RuntimeError("invalid app-server response") from error
     except Exception:
         if thread_id:
             print(f"incomplete thread={thread_id}; do not treat it as a completed import")
         raise
     finally:
-        process.stdin.close()
+        # タイムアウトした writer が pipe のロックを持っていても、先に子を停止する。
+        if process.poll() is None:
+            process.terminate()
         try:
             process.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            process.kill()
+            process.wait(timeout=5)
+        process.stdin.close()
         reader.join(timeout=1)
         process.stdout.close()
 
@@ -116,11 +142,15 @@ def main():
     try:
         with args.source.expanduser().open(encoding="utf-8") as source:
             data = json.load(source)
-        import_history(data, cwd, codex_home)
+        items = message_items(data)
     except (ValueError, KeyError, TypeError):
         parser.error("invalid conversation JSON; expected messages with role and content")
+    except OSError as error:
+        parser.error(f"file operation failed: {error.strerror}")
+    try:
+        import_history(items, cwd, codex_home)
     except queue.Empty:
-        parser.error("app-server did not reply within 30 seconds")
+        parser.error("app-server send/reply timed out after 30 seconds")
     except RuntimeError as error:
         parser.error(str(error))
     except OSError as error:

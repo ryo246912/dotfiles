@@ -45,7 +45,13 @@ Cloud タスクの会話本文を、新しいローカルスレッドの文脈�
 
 Codex CLI と Python 3 を使う。`SKILL_DIR` はこの `SKILL.md` のあるディレクトリの絶対パスに置き換える。
 
+各パスは実際の絶対パスに置き換える。`import_cwd` は事前に作成した取り込み専用ディレクトリを指定する。
+
 ```sh
+SKILL_DIR="/absolute/path/to/cloud-import-codex"
+history_json="/absolute/path/to/history.json"
+codex_home="/absolute/path/to/codex-home"
+import_cwd="/absolute/path/to/import-directory"
 python3 "$SKILL_DIR/scripts/import_history.py" "$history_json" "$codex_home" "$import_cwd"
 ```
 
@@ -56,11 +62,11 @@ API が使えない場合は CLI のバージョンと失敗を報告し、保�
 
 - 実行のたびに別のローカルスレッドを作る。元タスク ID をローカルの ID として流用せず、既存セッションを上書きしない。
 - 失敗後の再実行でも空または不完全なスレッドが残る場合がある。表示された ID を報告し、自動で削除しない。
-- 取り込み先には、その `CODEX_HOME` の既存設定が適用される。取り込みのために権限や hook を書き換えない。
+- 取り込み先の `CODEX_HOME` の設定を読み込むが、新しいスレッドには `approvalPolicy: never` と `sandbox: read-only` を指定する。設定ファイルや hook は書き換えない。再開時も必要な権限を確認する。
 
 ## 再開を確認する
 
-スクリプトが返したローカルの ID を使う。
+スクリプトが返したローカルの ID を `local_thread_id` に代入する。`codex_home` には出力された `CODEX_HOME` の絶対パスを使い、ディレクトリを移動した後も同じ保存先を参照する。
 
 ```sh
 cd "$import_cwd"

@@ -6,6 +6,8 @@ import argparse
 import json
 import os
 import re
+import sys
+import tempfile
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -68,14 +70,21 @@ def convert(conversation, project, cwd):
         conversation["updated_at"].replace("Z", "+00:00")
     ).timestamp()
     project.mkdir(parents=True, exist_ok=True)
-    try:
-        # 存在確認後に別プロセスが作成しても、既存セッションを上書きしない。
-        with path.open("x", encoding="utf-8") as output:
+    # 完成したファイルだけを公開し、同時作成された既存セッションも上書きしない。
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=project,
+                                     prefix=".import-", delete=False) as output:
+        temporary = Path(output.name)
+        try:
             for line in lines:
                 output.write(json.dumps(line, ensure_ascii=False) + "\n")
-    except FileExistsError:
-        return 0
-    os.utime(path, (timestamp, timestamp))
+            output.close()
+            os.utime(temporary, (timestamp, timestamp))
+            try:
+                os.link(temporary, path)
+            except FileExistsError:
+                return 0
+        finally:
+            temporary.unlink(missing_ok=True)
     return count
 
 
@@ -94,31 +103,49 @@ def main():
     config_dir = args.config_dir.expanduser().absolute()
     if config_dir.exists() and not config_dir.is_dir():
         parser.error("config_dir must be a directory")
-    project = config_dir / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(cwd))
+    slug = re.sub(r"[^A-Za-z0-9]", "-", str(cwd))
+    if len(slug) > 200:
+        parser.error("cwd encoding exceeds 200 characters; choose a shorter import directory")
+    project = config_dir / "projects" / slug
+    if args.uuid is not None:
+        try:
+            uuid.UUID(args.uuid)
+        except ValueError:
+            parser.error("--uuid must be a nonempty valid UUID")
     try:
         with args.source.expanduser().open(encoding="utf-8") as source:
             data = json.load(source)
         if not isinstance(data, list):
             parser.error("source must contain a conversation array")
-        if args.uuid:
-            uuid.UUID(args.uuid)
+        if args.uuid is not None:
             data = [c for c in data if c["uuid"] == args.uuid]
             if not data:
                 parser.error("requested UUID was not found")
-        done = skipped = 0
-        for conversation in data:
-            count = convert(conversation, project, str(cwd))
-            if count:
-                done += 1
-            else:
-                skipped += 1
     except (ValueError, KeyError, TypeError, AttributeError):
-        # JSON の例外には会話本文が含まれ得るため、そのまま表示しない。
-        parser.error("invalid export data; expected conversations with UUIDs and text blocks")
+        parser.error("invalid export data; expected a conversation array with UUIDs")
     except OSError as error:
         parser.error(f"file operation failed: {error.strerror}")
-    print(f"converted={done} skipped={skipped} dir={project}")
+    done = skipped = failed = 0
+    for index, conversation in enumerate(data, 1):
+        try:
+            count = convert(conversation, project, str(cwd))
+        except (ValueError, KeyError, TypeError, AttributeError, OSError):
+            # 本文や不正な識別子は表示せず、検証済み UUID と位置だけで失敗元を示す。
+            sid = conversation.get("uuid") if isinstance(conversation, dict) else None
+            try:
+                sid = str(uuid.UUID(sid))
+            except (ValueError, TypeError, AttributeError):
+                sid = "invalid-uuid"
+            print(f"conversation={index} uuid={sid}: conversion failed", file=sys.stderr)
+            failed += 1
+            continue
+        if count:
+            done += 1
+        else:
+            skipped += 1
+    print(f"converted={done} skipped={skipped} failed={failed} dir={project}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
