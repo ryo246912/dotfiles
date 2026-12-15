@@ -583,6 +583,7 @@ sandbox preset を用意しています。claude は account ごとに別 sandbo
 | `sbx`          | `sbx-agent claude --claude-account account1 --name-prefix a1`（`~/.claude`）                  |
 | `sbx-account2` | `sbx-agent claude --config-dir ~/.claude-account2 --claude-account account2 --name-prefix a2` |
 | `sbx-work3`    | `sbx-agent claude --config-dir ~/.claude-work3 --claude-account work3 --name-prefix w3`       |
+| `sbx-work3-2`  | `sbx-agent claude --config-dir ~/.claude-work3-2 --claude-account work3-2 --name-prefix w32`  |
 | `sbx-codex`    | `sbx-agent codex -- resume --yolo`                                                            |
 | `sbx-copilot`  | `sbx-agent copilot -- --resume --yolo`                                                        |
 
@@ -664,6 +665,7 @@ mise run sandbox:claude-token
 mise run sandbox:claude-token account1
 mise run sandbox:claude-token account2
 mise run sandbox:claude-token work3
+mise run sandbox:claude-token work3-2
 ```
 
 | アカウント | 使用する設定         | 自動保存先                                            |
@@ -671,6 +673,7 @@ mise run sandbox:claude-token work3
 | account1   | `~/.claude`          | `~/.local/state/sbx-agent-credentials/account1.token` |
 | account2   | `~/.claude-account2` | `~/.local/state/sbx-agent-credentials/account2.token` |
 | work3      | `~/.claude-work3`    | `~/.local/state/sbx-agent-credentials/work3.token`    |
+| work3-2    | `~/.claude-work3-2`  | `~/.local/state/sbx-agent-credentials/work3-2.token`  |
 
 成功時だけ token を権限 600 で保存します。失敗・中断・出力から一意に抽出できない場合は
 既存ファイルを置き換えません。CLI の token 出力は端末にも表示されますが、ログファイルは作りません。
@@ -744,7 +747,7 @@ mise run sandbox:claude-token work3
 
 ラッパーは起動時に `SBX_CLAUDE_ACCOUNT` を渡します。statusline はこの環境で古いメールを
 表示せず、初回の推論応答から取得した組織 ID を登録済みの対応表で名前に変換し、`account1 org: account1` のように表示します。
-先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です。
+先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です（work3-2 は組織 ID の登録前なので `org: 不明` と表示します）。
 例えば account1 の preset で account2 の組織が観測された場合は `account1 org: account2` となります。
 未登録の組織 ID は `org: 不明` と表示し、preset 名から認証先を推測しません。
 組織 ID が取れない場合は `account1 [sbx: 組織ID未取得]` と表示します。通常のホスト起動は従来の
@@ -1530,7 +1533,7 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 | 通知用 SSH 鍵                             | ✅ `:ro`（sandbox 内で 600 にコピーして使う）                                                                                                 |
 | `~/.claude.json`                          | ✅ `:ro` で渡し、post-create でコピー                                                                                                         |
 | `~/.claude` / `~/.codex` / `~/.copilot`   | ✅ agent ごとに rw で渡す                                                                                                                     |
-| `~/.claude-account2` / `~/.claude-work3`  | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
+| `~/.claude-account2` / `~/.claude-work3` / `~/.claude-work3-2` | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
 | workspace をホストと同じ絶対パスに mount  | ✅ sbx の標準動作                                                                                                                             |
 | common git dir（実体リポジトリの `.git`） | ✅ 追加 workspace として自動で渡す                                                                                                            |
 | `~/.config/devcontainer`（設定ツリー）    | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
@@ -2256,6 +2259,7 @@ sandbox の `/home/agent/.claude/projects` へ読み書き可能でマウント�
 | 既定・account1・OAuth | `~/.claude/projects`          |
 | account2              | `~/.claude-account2/projects` |
 | work3                 | `~/.claude-work3/projects`    |
+| work3-2               | `~/.claude-work3-2/projects`  |
 
 その他のアカウント ID は `--config-dir` を指定してください。
 OAuth は従来どおり `--config-dir` と併用できず、`~/.claude/projects` を使います。

@@ -175,7 +175,7 @@ fi
 
 # ログイン中のアカウントを先頭にバッジで表示する（例: [account2] foo@example.com）。
 # ラベルは config dir 名から決める: ~/.claude → account1、~/.claude-<name> → <name>。
-# バッジの色はアカウントごとに固定（account1 青・account2 紫・work3 黄・その他 灰）。
+# バッジの色はアカウントごとに固定（account1 青・account2 紫・work3 黄・work3-2 水色・その他 灰）。
 # メールアドレスは Claude Code の global config（CLAUDE_CONFIG_DIR 指定時は <dir>/.claude.json、
 # 未指定時は ~/.claude.json）の oauthAccount.emailAddress。API キー利用などで無い場合はラベルのみ。
 config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
@@ -201,6 +201,7 @@ case "$account_label" in
 account1) account_color='\033[1;97;44m' ;;
 account2) account_color='\033[1;97;45m' ;;
 work3) account_color='\033[1;30;43m' ;;
+work3-2) account_color='\033[1;30;46m' ;;
 *) account_color='\033[1;97;100m' ;;
 esac
 if [ -n "$CLAUDE_CONFIG_DIR" ]; then
