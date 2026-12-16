@@ -82,7 +82,8 @@
     MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
-  - Mozkey の配置直前に sudo 認証する。有効な認証は同じ対話端末で再利用する。
+  - Mac 設定の preinstall は、Mozkey 以外も含むツール導入の開始時に sudo 認証する。
+    Mozkey の配置直前にも sudo が期限を確認し、期限切れなら再認証する。有効な認証は同じ対話端末で再利用する。
     有効時間を30分へ延ばす方法は [Mozkey の手順](mozkey.md#認証の有効時間を30分にする) を参照。
     認証のキャンセルや配置エラーで失敗したら
     [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
