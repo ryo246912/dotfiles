@@ -23,7 +23,7 @@ T3 の MCP ツール `t3_thread_list` が使えない（T3 Code の外で動い�
 
 ## スレッドを集める
 
-1. `t3_thread_list` を `includeSubagents: true`, `limit: 50` で呼ぶ。`nextCursor` が null でなければ、その値を `cursor` に渡して次のページを呼ぶ。
+1. `t3_thread_list` を `includeSubagents: true`, `limit: 20` で呼ぶ。`limit: 50` では 1 ページが 6 万文字を超え、Claude Code が結果をファイルに退避するため。`nextCursor` が null でなければ、その値を `cursor` に渡して次のページを呼ぶ。
 2. 結果の `currentThreadId` を親とし、ページごとに次のスレッドだけを残す。ページの全件を溜めずに、残したスレッドだけを持ち越す。
    - 子: `parentThreadId` が親と一致する
    - 孫（`-a` のときだけ）: `parentThreadId` が、残した子・孫のいずれかと一致する。子より先のページに出てくることがあるため、`parentThreadId` が親以外のスレッドは全件を見終わるまで候補として持ち、最後に親から辿れるものだけを残す
