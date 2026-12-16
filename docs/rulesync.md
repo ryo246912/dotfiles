@@ -231,7 +231,7 @@ mise --cd "$HOME" run rulesync:generate
 ### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
 
 rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
-`mise run rulesync:generate` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
 `~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
 グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
 
