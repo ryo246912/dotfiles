@@ -446,13 +446,17 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 ```
 
 このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
-子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
-`-a` / `--all` を付けると、子が起動したサブエージェントのスレッド（孫）も含める。
+`/delegate` や `delegate_task` で作った子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
+merged の PR も PR 列に出る。既定は直近 7 日に作った子で、`-d <日数>d`・`--since`・`--until` で範囲を変えられる。
+Agent ツールなどが自動で作ったサブエージェントのスレッドは、`-a` / `--all` を付けたときだけ含める。
+T3 の一覧には親で絞る引数がないため、範囲の下限より古いスレッドまで来るか、子の無いページが続いたら走査を打ち切る。
 `delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
 
 ```text
-/delegate-list
-/delegate-list -a
+/delegate-list                                   # 直近 7 日
+/delegate-list -d 30d                            # 直近 30 日
+/delegate-list --since 2026-12-10 --until 2026-12-15
+/delegate-list -a                                # 自動のサブエージェントも含める
 ```
 
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。

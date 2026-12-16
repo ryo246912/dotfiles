@@ -927,7 +927,7 @@ T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文
 /delegate pr-reviewer-all-review -ns 123 124    # stack の 123・124 をまとめて 1 つの子スレッドでレビュー
 /delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
 /delegate 〇〇の分岐を削除してコミットして      # 自由文の依頼を 1 つの子スレッドに任せる
-/delegate-list                                  # 任せた子スレッドを日付・依頼・状態・PR の表で一覧表示
+/delegate-list                                  # 直近 7 日に任せた子スレッドを日付・依頼・状態・PR の表で一覧表示
 ```
 
 ## understand-mode
