@@ -135,12 +135,12 @@ def url_end(text: str, pos: int, markdown: bool) -> int | None:
 
 def bare_url_end(url: str) -> int:
     """候補からリンク・表示範囲を選ぶ。句読点の先に URL 構文があれば走査を切らない。"""
-    # ASCII 終端だけでは token=秘密値 が本文へ漏れる。日本語の読点・句点だけを
+    # ASCII 終端だけでは token=秘密値 が本文へ漏れる。日本語の文末句読点を
     # 本文の区切りとして扱い、後方に ASCII URL 文字がある場合は候補内に残す。
     last_ascii = max((i for i, ch in enumerate(url) if URL_CHAR.match(ch)), default=-1)
     end = len(url)
     for i, ch in enumerate(url):
-        if ch in "、。" and i > last_ascii:
+        if ch in "、。！？・" and i > last_ascii:
             end = i
             break
     # Unicode の閉じ括弧・引用符は対応する開きがある場合にはパスの一部。
@@ -152,6 +152,8 @@ def bare_url_end(url: str) -> int:
         if category in ("Ps", "Pi"):
             opens["Pe" if category == "Ps" else "Pf"] += 1
         paired = category in opens and opens[category] > 0
+        if category in opens and not paired:
+            return last
         if paired:
             opens[category] -= 1
         if URL_LAST.match(ch) or (ord(ch) > 127 and not category.startswith("P")) or paired:
