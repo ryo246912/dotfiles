@@ -445,6 +445,16 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 /delegate -w docker sandbox のイメージに pnpm を入れて
 ```
 
+このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
+子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
+`-a` / `--all` を付けると、子が起動したサブエージェントのスレッド（孫）も含める。
+`delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
+
+```text
+/delegate-list
+/delegate-list -a
+```
+
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
 
 ```text
