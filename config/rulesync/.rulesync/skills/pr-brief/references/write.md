@@ -106,7 +106,8 @@ pr-brief skill の段階 2。段階 1 が集めた `<作業ディレクトリ>`�
 - **ラベルは短く**: 箱の `label` は 12 文字前後まで（長ければ `\n` で 2 行に）、矢印の `label` は 6 文字前後まで。
   説明が要るなら `lead` や `caption` に書く（ラベルは折り返されないので、長いと絵が横に広がって文字が小さくなる）
 - **箱の名前は知らない人にも分かる言葉**（画面名・機能名・役割）。クラス名・ファイル名は `sub` に回す
-- 図の文字列で URL を文章と続けるときは、`[資料](https://example.test/日本語・資料)` のような Markdown リンクにする。裸の URL は前後を空白または改行で区切る。Unicode を含む URL と直後の日本語本文は機械的に区別できないため、`https://example.test/specを参照` のように連結しない
+- 図の `title`・`lead`・`description`・`steps`・`caption` で URL を文章と続けるときは、`[資料](https://example.test/日本語・資料)` のような Markdown リンクにする。裸の URL は前後を空白または改行で区切る。Unicode を含む URL と直後の日本語本文は機械的に区別できないため、`https://example.test/specを参照` のように連結しない。裸の URL の `、`・`。` は、その後に ASCII の URL 文字が続かない場合に本文の区切りとして扱われる。URL 自体にこの境界が必要なら Markdown リンクか percent-encode で明示する
+- 箱・矢印の `label` や `sub` には URL や Markdown を入れず、短い名前だけを書く。URL は `caption` など上記の対応フィールドへ移す。`title`・`description` は Markdown を文字列に変換し、秘密 URL を伏せる。クリックできるリンクにはしない
 - 各図の `description` に図の関係・流れを説明する。SVG の `<title>` は `title`、`<desc>` は `description` から生成される
 - 処理とテーブルの `flow` では、書き込みを処理からテーブルへの `operation: "write"`、読み取りをテーブルから処理への `operation: "read"` として全矢印に指定する。実線／点線の凡例は自動で出る。変更状態は線種と分けて色とラベルで表示される
 - 処理 A → 処理 B → テーブルのように処理間の流れも必要なら、処理間だけの `flow`（全矢印で `operation` を省略）と、処理・テーブル間の読み書きだけの `flow`（全矢印に `read` / `write` を指定）に分ける。同じ処理には同じ番号を使い、`steps` で対応を説明する。処理間の矢印に `read` / `write` を付けず、1 枚の図に指定あり・なしを混在させない
