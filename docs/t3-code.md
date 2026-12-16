@@ -805,8 +805,10 @@ T3 Code の外で `claude` / `codex` を直接使っていた会話は、取り�
 
 ドキュメントにも、スレッド全体を書き出すコマンドは無いと書かれている。代替手段は次のとおり。
 
-- **Linked environments（beta）**: 両方のマシンの Settings → Labs で有効にしてリンクすると、
-  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする
+- **Linked environments**: 0.1.16 から常に有効で、Labs のトグルは無い。両方のマシンをリンクすると、
+  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする。
+  無効にしたいときは管理ポリシーの `limits.linkedEnvironments: false` を使う。
+  相手が 0.1.15 以前だと従来どおり Labs での有効化が要るので、先に両方を 0.1.16 以上へ上げる
 - **新しいスレッドで引き継ぐ**: 移したい先で新しいスレッドを作り、要点のまとめを貼る。
   プロバイダー切替時にも使われる portable handoff は履歴の一部しか渡さず、
   上限は既定 16k トークン（`T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` で変更可）。
@@ -835,7 +837,7 @@ T3 Connect は、ルーターのポート開放なしでホストと他の端末
 - 解除は、アカウントメニューの T3 Connect → Deregister、または CLI ホストで
   `t3 connect unlink` / `t3 connect logout`
 - 「ペアリング URL とコードはパスワードと同じに扱い、ログやスクリーンショットに貼らない」という注意がある
-- T3 Connect 自体に beta / experimental の表示は無い（beta なのは Linked environments）
+- T3 Connect 自体に beta / experimental の表示は無い（Linked environments も 0.1.16 で正式機能になった）
 
 ### リレーの構造と通信内容の見え方
 
