@@ -209,6 +209,8 @@ def url_spans(text: str, *, plain_text: bool = False):
         url = text[start:end]
         pos = end + (label is not None)
         masked = mask_secrets(url)
+        if label is not None:
+            label = sanitize_url_text(label)
         if masked is None:
             output = (
                 (label or url) if plain_text else f'<a href="{esc(url)}">{esc(label or url)}</a>'
