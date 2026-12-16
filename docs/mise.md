@@ -140,7 +140,8 @@ value = 10
 ```
 
 これらも `mise bootstrap macos defaults apply` で適用する。
-`config.mac.toml` の `post-defaults` hook はログイン項目を設定し、メニューバーの余白は変更しない。
+ログイン項目は `mise bootstrap` の実行時だけ `config.mac.toml` の `post-defaults` hook が設定する。
+`macos defaults apply` 単体では hook は実行されない。対象アプリが `/Applications` に無ければ登録しない。
 反映されない場合はログアウトして再ログインする。
 
 **制約**（このリポジトリで実際に踏んだもの）:
@@ -386,8 +387,8 @@ brew list --cask --versions
   ダウンロード/展開した中に期待する `.app` が見つからない場合の**エラー**（根本原因未確認）。
   これも `mise bootstrap packages apply` 全体を中断させる。他の unsupported artifact type
   と同様に `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]` 側の例外
-  パッケージとして扱う（本リポジトリでは raycast がこれに該当する。実 brew では問題なく
-  インストールできることを確認済み）。
+  パッケージとして扱う（本リポジトリでは以前 raycast がこれに該当した。実 brew では問題なく
+  インストールできることを確認済み。現在の raycast は導入対象外）。
 - `ERROR failed to fetch Homebrew cask '<tap>/<name>' directly. ... HTTP status client
   error (404 Not Found)` → サードパーティ tap が Homebrew API メタデータ
   （`api/cask/<token>.json`）を公開していない場合のエラー。詳細は次項
