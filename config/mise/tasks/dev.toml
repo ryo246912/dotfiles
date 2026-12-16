@@ -136,7 +136,8 @@ else
 fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
-  (cd "$global_dir" && rulesync generate)
+  # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を使うため、account2/work3 のシェルからでも ~/.claude へ生成する
+  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR rulesync generate)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
 fi
