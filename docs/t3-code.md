@@ -489,6 +489,22 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
 
+このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
+`/delegate` や `delegate_task` で作った子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
+merged の PR も PR 列に出る。既定は直近 7 日に作った子で、`-d <日数>d`・`--since`・`--until` で範囲を変えられる。
+範囲は子の作成日時（`createdAt`）で判定し、更新日時が範囲内でも作成が範囲外の子は出さない。
+日時は実行環境によらず日本時間（JST）で扱い、引数の日付・表の日付列・範囲の表示はすべて JST になる。
+Agent ツールなどが自動で作ったサブエージェントのスレッドは、`-a` / `--all` を付けたときだけ含める。通常の fork は含めず、表示するサブエージェントにも同じ作成日時の範囲を適用する。親の子スレッドが期間外でも、関係を確認できた期間内のサブエージェントは表示する。
+T3 の一覧には親で絞る引数がないため、範囲の下限より古いスレッドまで来るか、子の無いページが続いたら走査を打ち切る。打ち切り時は未確認の範囲と親が未取得のサブエージェント候補があることを示し、会話内に保持したカーソルと取得済み情報から「続けて」で再開する。会話の状態が失われていれば再開できないと伝える。取得した全ページを再比較し、更新を検出したら先頭から 1 回再走査する。更新が続く場合は取りこぼしの可能性を明記し、一致した場合も取得時点の一覧として扱う。
+`delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
+
+```text
+/delegate-list                                   # 直近 7 日
+/delegate-list -d 30d                            # 直近 30 日
+/delegate-list --since 2026-12-10 --until 2026-12-15   # 12-10 0:00〜12-15 24:00（JST）に作った子
+/delegate-list -a                                # 自動のサブエージェントも含める
+```
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。
