@@ -615,7 +615,7 @@
     ssh -i ~/.ssh/xx.pem -p <port> -L <local_port>:<target_host>:<target_port> <user>@<bastion_host>
     ```
 
-- [ ] claude（account2 / work3 用の追加アカウント）
+- [ ] claude（account2 / work3 / work3-2 用の追加アカウント）
   - `~/.claude`の設定を各アカウントへ共有する
 
     ```sh
@@ -630,6 +630,10 @@
 
     ```sh
     CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
+    ```
+
+    ```sh
+    CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
     ```
 
   - アカウント（例: `~/.claude-work4`）を追加するとき

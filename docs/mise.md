@@ -261,7 +261,7 @@ mise brew が自前の `ca-certificates` / `openssl@3` を導入して `cert.pem
 
 ```sh
 mise bootstrap packages apply --yes
-mise install --jobs=2
+mise install
 ```
 
 #### 注意点（共有 prefix ゆえの制約）
