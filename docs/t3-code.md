@@ -445,22 +445,6 @@ Codex では `$delegate` で呼ぶ。Codex は依頼内容から skill を自動
 /delegate -w docker sandbox のイメージに pnpm を入れて
 ```
 
-このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
-`/delegate` や `delegate_task` で作った子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
-merged の PR も PR 列に出る。既定は直近 7 日に作った子で、`-d <日数>d`・`--since`・`--until` で範囲を変えられる。
-範囲は子の作成日時（`createdAt`）で判定し、更新日時が範囲内でも作成が範囲外の子は出さない。
-日時は実行環境によらず日本時間（JST）で扱い、引数の日付・表の日付列・範囲の表示はすべて JST になる。
-Agent ツールなどが自動で作ったサブエージェントのスレッドは、`-a` / `--all` を付けたときだけ含める。
-T3 の一覧には親で絞る引数がないため、範囲の下限より古いスレッドまで来るか、子の無いページが続いたら走査を打ち切る。
-`delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
-
-```text
-/delegate-list                                   # 直近 7 日
-/delegate-list -d 30d                            # 直近 30 日
-/delegate-list --since 2026-12-10 --until 2026-12-15   # 12-10 0:00〜12-15 24:00（JST）に作った子
-/delegate-list -a                                # 自動のサブエージェントも含める
-```
-
 skill を使わずに、チャットで頼んでもよい。たとえば次のように頼む。
 
 ```text
@@ -504,6 +488,22 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
+
+このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
+`/delegate` や `delegate_task` で作った子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
+merged の PR も PR 列に出る。既定は直近 7 日に作った子で、`-d <日数>d`・`--since`・`--until` で範囲を変えられる。
+範囲は子の作成日時（`createdAt`）で判定し、更新日時が範囲内でも作成が範囲外の子は出さない。
+日時は実行環境によらず日本時間（JST）で扱い、引数の日付・表の日付列・範囲の表示はすべて JST になる。
+Agent ツールなどが自動で作ったサブエージェントのスレッドは、`-a` / `--all` を付けたときだけ含める。通常の fork は含めず、表示するサブエージェントにも同じ作成日時の範囲を適用する。
+T3 の一覧には親で絞る引数がないため、範囲の下限より古いスレッドまで来るか、子の無いページが続いたら走査を打ち切る。打ち切り時は未確認の範囲と親が未取得のサブエージェント候補があることを示し、「続けて」で保存したカーソルから再開する。取得中の更新を検出したら 1 回再走査し、更新が続く場合は取りこぼしの可能性を明記する。
+`delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
+
+```text
+/delegate-list                                   # 直近 7 日
+/delegate-list -d 30d                            # 直近 30 日
+/delegate-list --since 2026-12-10 --until 2026-12-15   # 12-10 0:00〜12-15 24:00（JST）に作った子
+/delegate-list -a                                # 自動のサブエージェントも含める
+```
 
 ### アーカイブ・スレッド削除時の worktree
 
