@@ -751,13 +751,14 @@ sandbox を停止・再起動した後に接続できなくなった場合は、
 
 ## 別ホストのセッションを引き継ぐ
 
-T3 Code に、別ホストで動いているスレッドを手元のホストへ移し替える機能はない。
-スレッドは元のホストで動かしたまま、別の端末から接続して続きを操作する。
+元のホストへ接続して続きを操作する方法と、リンクした別ホストへスレッドを移して続ける方法がある。
 以下は T3 Code 公式リポジトリ（`pingdotgg/t3code`）の `docs/user/`
 に基づく。接続方法は `remote-access.md`、会話の取り込みは `welcome-page.md`、
 データの退避は `thread-migration.md` を参照している。
-「スレッドを別のサーバーへ移す方法はない」の Linked environments と portable handoff は、
-公式ドキュメントの `portable-handoffs.md` などを参照した情報で、このリポジトリの作業では原文を再確認していない。
+Linked environments とスレッド移動は [v0.1.16 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/remote-access.md#link-another-environment)、
+管理ポリシーは [同版の managed-policy.md](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/managed-policy.md#other-capabilities)、
+portable handoff は [同版の portable-handoffs.md](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/portable-handoffs.md) の原文を再確認した。
+実機でのリンク作成・スレッド移動は未確認。
 バージョンにより項目名が異なる可能性がある。
 
 ### 1. 元のホストへ接続して続ける（基本）
@@ -801,14 +802,26 @@ T3 Code の外で `claude` / `codex` を直接使っていた会話は、取り�
 取り込んだスレッドが、元のプロバイダーのセッションを再開するのか、
 会話ログから新しく始めるのかは、ドキュメントに記載が無く未確認。
 
-### 3. スレッドを別のサーバーへ移す方法はない
+### 3. リンクした別ホストへスレッドを移す
 
-ドキュメントにも、スレッド全体を書き出すコマンドは無いと書かれている。代替手段は次のとおり。
+Linked environments でリンクしたマシンへ、待機中のスレッドを移して続けられる。
 
-- **Linked environments**: 0.1.16 から常に有効で、Labs のトグルは無い。両方のマシンをリンクすると、
-  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする。
+- **Linked environments**: 0.1.16 から常に有効で、Labs のトグルは無い。
+  Settings → Environments → Linked environments → Link でリンクし、必要なアクセス権を選ぶ。
+  リンクは一方向で、双方向にするには Also link … back を選ぶ。
+  エージェントの権限はリンクのアクセス権と自身のスレッドの権限を超えない。
+  Full access 未満では、自分が開始したスレッドだけを変更でき、プロジェクトの setup script は実行しない。
+  相手のスレッドを読み取り専用で追え、操作するときは Connect to interact で直接ペアリングする。
   無効にしたいときは管理ポリシーの `limits.linkedEnvironments: false` を使う。
   相手が 0.1.15 以前だと従来どおり Labs での有効化が要るので、先に両方を 0.1.16 以上へ上げる
+- **Continue on another machine**: 待機中のスレッドのメニューかコマンドパレットから選び、移動先を指定する。
+  会話・未 push のコミット・未コミット変更・新規ファイルを、同じリポジトリの新しい worktree へ移し、元のコピーは読み取り専用になる。
+  長い会話は直近のメッセージを中心に引き継ぐ。`.env` などの ignored ファイルは移らず、50 MB を超える移動は先に push が必要。
+  Full access 未満のリンクでも移動できるが、移動先ではリンクの権限が上限となり、他のスレッドの変更や移動先のリンクの利用はできない。
+  移動先にも直接接続しているアプリから移動するか、移動先で Make it a normal thread を選ぶと、この制限を解除できる
+
+移動のほか、要約での引き継ぎやデータの退避もできる。
+
 - **新しいスレッドで引き継ぐ**: 移したい先で新しいスレッドを作り、要点のまとめを貼る。
   プロバイダー切替時にも使われる portable handoff は履歴の一部しか渡さず、
   上限は既定 16k トークン（`T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` で変更可）。
