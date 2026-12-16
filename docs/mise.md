@@ -36,7 +36,7 @@
   packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
 - 実 Homebrew を使う既存の例外パッケージは `config.mac.toml` の bootstrap hook で導入する。
   `pre-packages` が Homebrew 本体を準備し、`post-packages` が例外 cask を導入する。
-  ログイン項目は `post-defaults` で設定するため、`bootstrap:mac` task の別実行は不要。
+  ログイン項目は `post-defaults` hook で設定する。
   ```sh
   mise bootstrap
   ```

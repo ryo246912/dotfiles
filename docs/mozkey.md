@@ -32,7 +32,7 @@ mise install
 mise bootstrap
 ```
 
-`bootstrap:mac` の別実行は不要。ログイン項目も `post-defaults` hook で設定する。
+ログイン項目は `post-defaults` hook で設定する。
 `mise install` はツール導入のみで、brew 系や macOS 設定には `mise bootstrap` を使う。
 標準の端末単位の sudo キャッシュを前提とする。独自の sudo ポリシーでは認証回数が異なる。
 Rosetta の同意やアプリ独自の確認は、sudo 認証とは別途必要になる。
@@ -92,10 +92,11 @@ mise のダウンロード検証は macOS の署名・公証を代替しない�
 ## 検証範囲と根拠
 
 Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SHA-256 との一致・保存先を確認済み。
-認証処理の更新では、Linux の一時ディレクトリで mise と認証スタブを組み合わせ、
+認証処理の更新では、Linux の一時ディレクトリで hook を認証スタブと組み合わせて直接実行し、
 hook のシェル構文・認証キャッシュの再利用・
 期限切れ時の配置直前の再認証・PKG パスの引数渡し・失敗伝播を確認した。
-導入済みの bootstrap hook は sudo を呼ばず、他ツールだけの導入では preinstall が認証することもスタブで確認した。
+導入済みの bootstrap hook が sudo を呼ばないこともスタブで確認した。
+他ツールだけの導入で preinstall が認証することは、mise 本体を含む一時環境の実行がタイムアウトしたため未確認。
 macOS の sudo 認証共有・有効時間変更・AppleScript 実行・実配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)
