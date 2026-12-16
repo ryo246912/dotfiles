@@ -809,6 +809,8 @@ Linked environments でリンクしたマシンへ、待機中のスレッドを
 - **Linked environments**: 0.1.16 から常に有効で、Labs のトグルは無い。
   Settings → Environments → Linked environments → Link でリンクし、必要なアクセス権を選ぶ。
   リンクは一方向で、双方向にするには Also link … back を選ぶ。
+  リンクは連鎖せず、A → B と B → C があっても A から C へはアクセスできない。
+  30 日間使わないリンクは失効する。失効したら再リンクし、不要なリンクは Settings → Sharing & access または Forget で解除する。
   エージェントの権限はリンクのアクセス権と自身のスレッドの権限を超えない。
   Full access 未満では、自分が開始したスレッドだけを変更でき、プロジェクトの setup script は実行しない。
   相手のスレッドを読み取り専用で追え、操作するときは Connect to interact で直接ペアリングする。
