@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# git の identity / 署名設定は、他の補助的な処理（生成物の分離・Lefthook）より先に行う。
+# git の identity / 署名設定は、他の補助的な処理（生成物の分離など）より先に行う。
 # このスクリプトは set -e のため、後段のどれかが失敗すると以降の処理が実行されず、
 # ~/.gitconfig が作られないまま commit 時に "Author identity unknown" になってしまう。
 
@@ -125,38 +125,7 @@ fi
 # git の identity 設定は上で済んでいるため、ここで止まっても commit はできる。
 bash /home/vscode/.config/devcontainer/scripts/mount-container-only-dirs.sh "${PWD}"
 
-# devcontainer専用のLefthook設定を各リポジトリへ配置し、hookをインストールする。
-# multi-worktreeではworkspace(task root)自体がccmanager用のsynthetic git repositoryで、
-# 実際のリポジトリは直下に並ぶ（例: task-root/repo-a, task-root/repo-b）。
-# task rootのブランチ名でmulti-worktreeを判定し、その場合だけ直下のリポジトリを対象にする。
-# 通常のリポジトリは直下にsubmoduleがあってもworkspace自体を対象にする。
-lefthook_repo_roots=()
-workspace_root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-workspace_branch=""
-if [ -n "$workspace_root" ]; then
-	workspace_branch="$(git -C "$workspace_root" branch --show-current 2>/dev/null || true)"
-fi
-if [[ "$workspace_branch" == multi-worktree-* ]]; then
-	for child_git in "${PWD}"/*/.git; do
-		[ -e "$child_git" ] || continue
-		child_root="$(dirname "$child_git")"
-		git -C "$child_root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || continue
-		lefthook_repo_roots+=("$child_root")
-	done
-elif [ -n "$workspace_root" ]; then
-	lefthook_repo_roots+=("$workspace_root")
-fi
-# 既定では lefthook-local.yml のコピーと hook のインストールを行わない。
-# 有効にする場合はホストで INSTALL_LOCAL_LEFTHOOK=1 を設定する（devcontainer.json の remoteEnv で渡る）。
-if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = "1" ]; then
-	for repo_root in "${lefthook_repo_roots[@]}"; do
-		if ! bash "${HOME}/.config/devcontainer/scripts/install-local-lefthook.sh" "$repo_root"; then
-			echo "⚠️ ${repo_root} への Lefthook のインストールに失敗しましたが、残りの作成処理を続行します" >&2
-		fi
-	done
-else
-	echo "ℹ️ INSTALL_LOCAL_LEFTHOOK が 1 ではないため lefthook-local.yml の配置をスキップしました"
-fi
+# 任意の Lefthook 設定は、post-start の非同期ツール導入が完了してから行う。
 
 # .claude.json のコピー（既存の処理）
 claude_config_host=~/.config/claude-config-host.json
