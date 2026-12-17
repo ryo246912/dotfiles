@@ -78,7 +78,7 @@ def view(repo, refs):
     return pulls
 
 
-def poll(repo, login, pulls, seen, pending, interval, stacks):
+def poll(repo, login, pulls, seen, pending, interval, stacks, source):
     events = {}
     now = time.time()
     for pr in pulls:
@@ -92,8 +92,10 @@ def poll(repo, login, pulls, seen, pending, interval, stacks):
         event = events.setdefault(key, {
             'stack': stack['number'] if stack else None,
             'stack_prs': [p['number'] for p in stack['pull_requests']] if stack else [pr['number']],
+            'source': source,
             'prs': []})
-        event['prs'].append({'number': pr['number'], 'title': pr['title'], 'url': pr['url']})
+        event['prs'].append({'number': pr['number'], 'title': pr['title'], 'url': pr['url'],
+                             'author': (pr.get('author') or {}).get('login')})
     result = []
     for event in events.values():
         numbers = sorted(p['number'] for p in event['prs'])
@@ -174,7 +176,8 @@ def main():
             try:
                 name = repo['nameWithOwner']
                 pulls = view(name, args.prs) if args.prs else search(name, args.query, warned)
-                events = poll(name, login, pulls, seen, pending, args.interval, stacks)
+                events = poll(name, login, pulls, seen, pending, args.interval, stacks,
+                              'external' if args.prs else 'github')
                 if events and args.watch and time.time() >= until:
                     events = []
                 if events or args.prs:
