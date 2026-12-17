@@ -31,7 +31,7 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 共通:
 
 - status は same（既定）/ changed（変わる）/ added（増える）/ removed（なくなる）。edge にも付けられる
-- node の label は改行（\\n）で折り返せる。sub は小さな補足（クラス名など）。kind: "actor" は枠なしで icon と label を出す
+- node の label は改行（\\n）で折り返せる。sub は小さな等幅の物理名（クラス名など）。kind: "actor" は枠なしで icon と label を出す
 - description は図の関係・流れの説明（SVG の desc）。省略時は lead、なければ title を使う
 - flow の edge.operation は write（実線・処理からテーブルへ）/ read（点線・テーブルから処理へ）。省略時は通常の流れ（実線）
   読み書きの図では全 edge に operation を指定する。status は色とラベルで示し、線種には使わない
@@ -122,7 +122,9 @@ class Canvas:
         for i, line in enumerate(lines):
             self.text(x + w / 2, top + i * LINE, line, "", "middle")
         if node.get("sub"):
-            self.text(x + w / 2, top + len(lines) * LINE - 2, node["sub"], "small", "middle")
+            self.text(
+                x + w / 2, top + len(lines) * LINE - 2, node["sub"], "small physical-name", "middle"
+            )
         if node.get("badge") is not None:
             self.parts.append(
                 f'<circle class="badge" cx="{x + w - 4:.0f}" cy="{y + 4:.0f}" r="12" />'
@@ -312,8 +314,7 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             if rank[e["from"]] == c and rank[e["to"]] == c + 1
         ]
         gap = max(
-            [GAP_X * 1.6]
-            + [text_width(label, SMALL) + 26 for label in adjacent_labels if label]
+            [GAP_X * 1.6] + [text_width(label, SMALL) + 26 for label in adjacent_labels if label]
         )
         x += col_w[c] + lane_room.get(c, 0) + gap
     width = x - GAP_X * 1.6 + 10
