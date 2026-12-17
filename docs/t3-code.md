@@ -249,8 +249,8 @@ skill が示すリンク一覧からホストを選ぶ。接続先の `environme
 ホストのエージェントは sandbox の制限なしで動くため、リンクのアクセス範囲は approval-required にして、ホストでのコマンドを確認してから許可するとよい。
 
 ```text
-/host ~/dotfiles で PR #2077 のブランチを checkout して mise bootstrap dotfiles apply して
-/host --wait ~/dotfiles で mise bootstrap dotfiles diff を実行して結果を教えて   # 完了を待って結果を要約
+/host ~/Programming/<repo> で PR のブランチを checkout して動作確認して
+/host --wait ~/Programming/<repo> で git status --short を実行して結果を教えて   # 完了を待って結果を要約
 /host -w README のリンク切れを直して PR を作って                                 # ホストの新しい worktree で作業
 ```
 

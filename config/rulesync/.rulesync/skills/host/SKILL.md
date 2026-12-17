@@ -6,6 +6,9 @@ targets:
   - codexcli
 claudecode:
   argument-hint: "[-w|--worktree] [--wait] <ホストでやってほしいこと>"
+codexcli:
+  policy:
+    allow_implicit_invocation: false
 ---
 
 # host — ホストの T3 に作業を依頼する
@@ -19,8 +22,8 @@ claudecode:
 例:
 
 ```text
-/host ~/dotfiles で PR #2077 のブランチを checkout して mise bootstrap dotfiles apply して
-/host --wait ~/dotfiles で mise bootstrap dotfiles diff を実行して結果を教えて
+/host ~/Programming/<repo> で PR のブランチを checkout して動作確認して
+/host --wait ~/Programming/<repo> で git status --short を実行して結果を教えて
 /host -w README のリンク切れを直して PR を作って
 ```
 
@@ -38,17 +41,17 @@ Claude Code では `/host`、Codex では `$host` で呼ぶ。`-h` / `--help` �
 - ホストへのリンクが無い、または期限切れ。次の手順をホストで行うよう案内する（詳細は dotfiles の `docs/t3-code.md` の「ホストで直接 T3 を動かす」と「sandbox 同士でリンクする」）
   1. `mise run t3:cli -- --sbx host tailscale` で Address と Token を出す
   2. `mise run sandbox:network-allow` でこの sandbox から Address への通信を許可する
-  3. `mise run t3:cli` の `link` でこの sandbox からホストへリンクする
+  3. `mise run t3:cli` の `link` でこの sandbox からホストへリンクする。認証情報の喪失・失効なら、既存リンクを Linked environments で解除してからリンクし直す
 
 ## 依頼する
 
-1. `t3_environment_links` を呼び、全リンクの `label`・`environmentId`・`status` を示して、どれがホストの T3 かユーザーに選んでもらう。この会話で接続先の `environmentId` が明示済みなら、一覧に存在することを確認して使い、存在しなければ一覧から選び直してもらう。ラベルやリンクが 1 件だけであることから自動選択しない。`programming-host-t3` は profile 名であり、リンクのラベルとは限らない。ホストのサービスは `T3CODE_ENVIRONMENT_LABEL` を設定しておらず、通常はマシン名になる。同じマシンの別 T3 サーバーも同じラベルになり得るため、ラベルだけでは識別しない。リンクが無ければ上の接続手順を案内する。選んだリンクの `status` が `reachable` でなければ、`lastError` を示して終了する。
-2. `t3_project_list` に 1 の `environmentId` を渡し、依頼先のプロジェクトを選ぶ。依頼文にパスやリポジトリ名があればそれに、なければこのスレッドのリポジトリに合わせる（ワークスペースのパスの末尾、または remote のリポジトリ名で照合する）。一致しない・複数に一致する場合は、候補を示して聞く。ホストに無ければ、ホストの T3 で Add project するよう案内して終了する。
+1. `t3_environment_links` を呼び、全リンクの `label`・`environmentId`・`status` を示して、どれがホストの T3 かユーザーに選んでもらう。この会話で接続先の `environmentId` が明示済みなら、一覧に存在することを確認して使い、存在しなければ一覧から選び直してもらう。ラベルやリンクが 1 件だけであることから自動選択しない。`programming-host-t3` は profile 名であり、リンクのラベルとは限らない。ホストのサービスは `T3CODE_ENVIRONMENT_LABEL` を設定しておらず、通常はマシン名になる。同じマシンの別 T3 サーバーも同じラベルになり得るため、ラベルだけでは識別しない。リンクが無ければ上の接続手順を案内する。選んだリンクの `status` が `reachable` でなければ、`lastError` を示して終了する。`reachable` でも `lastError` が認証情報の喪失・失効・認証失敗を示す場合（例: `lost its credential. Link it again.`）は、リンクが使えると判断せず、上の再リンク手順を案内して終了する。
+2. `t3_project_list` に 1 の `environmentId` を渡す。返された `nextCursor` を次の `cursor` に渡し、同じ `environmentId` で `nextCursor` が null になるまで全ページを取得してから依頼先のプロジェクトを選ぶ。途中で取得に失敗した場合は、不在と判断せず取得失敗を示して終了する。依頼文にパスやリポジトリ名があればそれに、なければこのスレッドのリポジトリに合わせる（ワークスペースのパスの末尾、または remote のリポジトリ名で照合する）。一致しない・複数に一致する場合は、候補を示して聞く。ホストに無ければ、ホストの T3 で Add project するよう案内して終了する。
 3. 依頼元で `t3_thread_list` を呼び、結果の `currentThreadId` をこのスレッドの ID とする。その ID を `t3_thread_read` に渡し、`thread.title` を依頼元のタイトルとする。`currentThreadId` が null、タイトルを取得できない、または手順 1 の結果の最上位の `environmentId` が無ければ、依頼元を特定できない旨を示して終了する。ID・タイトルを推測しない。
 4. `t3_thread_launch` を 1 回呼ぶ。
    - `environmentId`・`projectId`: 1・2 で選んだもの
    - `title`: 依頼文を 30 文字程度に縮めた名前
-   - `workspaceStrategy`: `-w` があれば `{ type: "worktree", baseRef: "origin/<既定ブランチ>", startFromOrigin: true }`、なければ `{ type: "root" }`
+   - `workspaceStrategy`: `-w` があれば `{ type: "worktree", startFromOrigin: true }`、なければ `{ type: "root" }`。ホストの API が `baseRef` 省略時に既定ブランチを解決する仕様なら、省略してその解決に任せる。v0.1.14 のように `baseRef` が必須の版では、ホストのプロジェクトの既定 remote と既定ブランチを確認して `<remote>/<branch>` を指定する。remote が無ければローカルの既定ブランチを指定する。`origin` や `main` を固定・推測しない。ホストの情報を確認できなければユーザーに聞き、値が確定するまで launch しない
    - `delegatedFrom`: このスレッドの `environmentId`（`t3_environment_links` の結果の最上位の値）・手順 3 の `threadId`・タイトル
    - `runtimeMode`・`modelSelection` は渡さない（リンクの権限とホストの既定に任せる）
    - `message`: 次のテンプレートを埋めた文。依頼文は `<<<` と `>>>` の間にそのまま入れ、言い換えや追加の指示をしない。秘密情報は書かない
