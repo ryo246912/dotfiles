@@ -65,6 +65,9 @@ def check_tasks(tasks):
     errors = []
 
     def targets(owner, pattern, *, exclude_self=False):
+        if not isinstance(pattern, str):
+            errors.append(f"task-dependency: {owner}: タスク参照は文字列で指定してください")
+            return []
         if "{" in pattern or "}" in pattern:
             errors.append(
                 f"task-dependency: {owner}: {pattern}: brace alternation は検査未対応です。"
@@ -98,7 +101,14 @@ def check_tasks(tasks):
         for step in run if isinstance(run, list) else []:
             if not isinstance(step, dict):
                 continue
-            references = ([step["task"]] if "task" in step else []) + step.get("tasks", [])
+            references = [step["task"]] if "task" in step else []
+            multiple = step.get("tasks", [])
+            if isinstance(multiple, list):
+                references.extend(multiple)
+            else:
+                errors.append(
+                    f"task-dependency: {name}: run の tasks は文字列の配列で指定してください"
+                )
             invocation = []
             for task in references:
                 invocation.extend(targets(name, task))
