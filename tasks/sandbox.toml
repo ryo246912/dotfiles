@@ -13,15 +13,9 @@ main() {
 # sbx が使う Docker daemon はホストの daemon と image store を共有しないため、
 # ローカルビルドした image は tar 経由で `sbx template load` する必要がある。
 
-# ビルドコンテキストは「配置先（~/.config/devcontainer）」ではなく dotfiles リポジトリ側を使う。
-# 配置先は mise の [dotfiles] が symlink-each で配置するため中身が symlink であり、
-# BuildKit はコンテキスト外を指す symlink を辿らないため COPY が "not found" で失敗する。
-#
-# リポジトリの場所は MISE_PROJECT_ROOT（このリポジトリ内で実行した場合）→ DOTFILES_DIR →
-# ~/.config/git/gitignore の symlink から逆算 → 既定の ~/dotfiles の順で解決する。
-# 別のプロジェクトから実行しても、dotfiles が適用済みなら動くようにしている。
-# mise.toml と .git があるだけでは、同じ構成の別プロジェクトを誤認する。
-# ここで欲しいのは「このビルドに必要なファイルを持つツリー」なので、それ自体を目印にする。
+# 配置先は symlink-each のため BuildKit がリンク先を読めない。repo を build context にする。
+# 解決順: MISE_PROJECT_ROOT → DOTFILES_DIR → gitignore の symlink → ~/dotfiles。
+# 同名設定を持つ別 repo を避けるため、ビルドに必要なファイルの存在で検証する。
 looks_like_dotfiles() {
   [ -f "$1/mise.toml" ] && [ -e "$1/.git" ] && [ -f "$1/config/devcontainer/Dockerfile.sandbox" ]
 }
@@ -252,17 +246,9 @@ for allow_file in "$MISE_PROJECT_ROOT"/config/sbx/allow-domains.*.txt; do
 done
 
 echo "==> ホストの agent skills を共有 store へ取り込む"
-# --force で skill ごとの Overwrite 確認（[y/N]）を飛ばす。プロンプトは sbx 自身の行入力で
-# 1 文字では受け付けられないため、付けないと skill の数だけ y + Enter を打つことになる。
-#
-# ホスト側（~/.claude/skills 等）が正で、共有 store はそこから作る派生物なので、
-# 上書きして揃えるのが期待する動作になる。sandbox は store を既定で read-only で
-# マウントする（sbx-agent の --skills 既定が readonly）ため、store 側だけにある編集が
-# 失われる心配も実質ない。
-#
-# 1 つずつ確認したい場合は --force 無しで手で流す:
-#   sbx skills import              # skill ごとに確認する
-#   sbx skills import --dry-run    # 何が入れ替わるか見るだけ
+# ホストの skills を正として共有 store を更新し、skill ごとの y + Enter を --force で省く。
+# sbx-agent の既定は store を read-only で mount するため、store 固有の編集は想定しない。
+# 個別確認は `sbx skills import`、差分だけなら `sbx skills import --dry-run` を手動実行する。
 sbx skills import --force || echo "warn: skills の取り込みに失敗しました" >&2
 
 echo "==> Claude account / binding / workspace sandbox を準備"

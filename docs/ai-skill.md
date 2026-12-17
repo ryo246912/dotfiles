@@ -161,23 +161,38 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
+- [`i-have-adhd`](#i-have-adhd)
 - `tsuzuri` / `yomiyasu`
 
 ### インストール
 
-設定を反映してから APM を実行します。
+1. 外部 skill は `apm/apm.yml`、自作 skill は `config/rulesync/.rulesync/skills/` を編集します。
+2. `~/dotfiles` の checkout から設定を反映します。worktree から apply しないでください。
 
-```bash
-mise bootstrap dotfiles apply
-mise --cd "$HOME" run apm:install
+   ```bash
+   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles apply
+   mise --cd "$HOME" run apm:install
+   ```
+
+3. エージェントを新しいセッションで起動します。
+
+Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
+自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
+依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## `i-have-adhd`
+
+Claude Code・Codex は SessionStart hook で自動的に有効になります。
+回答を「次の操作が先に分かる・複数の手順は番号で追える・余談を抑える」形に整えます。
+
+そのセッションで解除するには `stop adhd mode` または `normal mode` と伝えます。
+次の SessionStart では再び有効になります。手動で有効に戻す場合や Cursor では、明示的に呼び出します。
+
+```text
+/i-have-adhd docs/apm.md の説明をシンプルにして    # Claude Code
+$i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
 ```
-
-`mise run apm:install` は user scope で skill をインストールします。Claude Code では
-`~/.claude/skills/`、Codex・GitHub Copilot・Cursor では共通の `~/.agents/skills/` に配置されます。
-インストール後は、エージェントを新しいセッションで起動してください。
-
-再現性のため、依存先は `apm/apm.yml` の ref または `apm/apm.lock.yaml` の `resolved_commit` で固定しています。
-更新方法は [APM の pin と Renovate による更新](apm.md#pin-と-renovate-による更新)を参照してください。
 
 ## `tsuzuri` / `yomiyasu`
 

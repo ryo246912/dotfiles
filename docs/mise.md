@@ -418,254 +418,49 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 未確認の tap を安易に `[bootstrap.packages]` に入れると、bootstrap 全体を壊すリスクが
 ある。追加する場合は先に `mise bootstrap packages apply --dry-run` で個別に検証してから。
 
-# chezmoi ↔ mise dotfiles 比較検討
-
-[jdx (mise 作者) のブログ記事「Dotfiles that save themselves」(2026-09-07 公開)](https://jdx.dev/posts/2026-09-07-dotfiles-that-save-themselves/)
-がきっかけで、本リポジトリの dotfiles 管理を chezmoi から mise の `[dotfiles]`
-（`mise bootstrap dotfiles`）に寄せられないかを検討した記録。
-
-## mise dotfiles 機能の概要（今回分かった範囲）
-
-mise には `[dotfiles]` セクションと `mise bootstrap dotfiles` サブコマンド群があり、
-`mise bootstrap` の実行フェーズの1つ（`plugins → packages → files → services → firewall
-→ compose → repos → **dotfiles** → mise-shell-activate → macos defaults → …` の9番目）
-として統合されている。
-
-- **配置モード**: `symlink`（デフォルト。ディレクトリ丸ごとも可）/ `symlink-each`
-  （ディレクトリ内の各ファイルを個別 symlink、対象ディレクトリの他ファイルは触らない）/
-  `copy`（コピーして上書き）/ `template`（`template = "tera"` でテンプレートエンジンを
-  通してレンダリング）の4種類。
-- **設定はファイル名エンコーディングではなく TOML の宣言的キー**: chezmoi の
-  `dot_`/`private_`/`executable_` のようなファイル名プレフィックス方式ではなく、
-  `"~/.zshrc" = { source = "...", mode = "..." }` のようにターゲットパス（絶対パスまたは
-  `~/` 始まり）をキーにした宣言で書く。
-- **variants（ホスト別出し分け）**: `os` / `arch` / `profile` セレクタで同じターゲット
-  パスに異なる内容を割り当てられる（chezmoi の `.tmpl` 内 `{{ if eq .chezmoi.os "darwin" }}`
-  に相当する分岐を、テンプレートの中ではなく設定の外側で表現するイメージ）。
-- **テンプレートエンジンは Tera**（chezmoi の Go template とは別物。書き直しが必要）。
-  `os()` / `arch()` / `os_family()` で OS 判定、`env.HOME` / `get_env(name=..,
-  default=..)` で環境変数、`exec(command)`（`cache_key`/`cache_duration` でキャッシュ可）
-  でシェルアウト、`path is file` / `is dir` / `is exists` でパス存在判定ができる。
-  `status`/`diff`/`apply` はテンプレート出力（`exec()` 呼び出し含む）を評価して差分検知する。
-  `--dry-run` は何も実行しない代わりに `exec()` を評価せず `(if changed)` 扱いになる。
-- **「target → source」の逆方向同期（ブログの "save themselves" の核心と推測される機能）**:
-  `mise bootstrap dotfiles track ~/.zshrc` で「デプロイ先を直接編集する」運用を開始でき、
-  `mise bootstrap dotfiles add --changed` で変更されたファイルをまとめて soruce に取り込める。
-  `history` サブコマンドでチェックポイント（変更履歴）を辿れ、`[history.encryption].recipients`
-  で履歴の暗号化もできる模様。chezmoi の「source を編集して apply で配る」片方向モデルとは
-  逆に、「配置済みファイルを直接触ってもよく、mise が変更を検知して source 側に吸い上げる」
-  運用を前提にしている点が最大の思想的な違い。
-- **暗号化**: dotfiles エントリに `encrypt = true` を付けると、source に保存する前に暗号化
-  される（`[history.encryption].recipients` で受信者を指定、age ベースと推測）。ただし
-  chezmoi のような「パスワードマネージャー CLI を呼ぶ組み込みテンプレート関数
-  （`bitwarden`/`bitwardenFields`/`onepassword`/`pass`/`keyring` 等）」に相当するものは
-  ドキュメント上見つからず、`exec()` で自前にラップする必要がありそう。
-- **フック**: `mise bootstrap` 全体に `pre-dotfiles`/`post-dotfiles` フェーズフックがあり
-  （`[bootstrap.hooks.pre-dotfiles]` 等）、`mise bootstrap dotfiles apply` の前後に任意の
-  シェルコマンドを挟める。chezmoi の `run_once_`/`run_onchange_` のような「ファイル単位の
-  マーカー管理された一度きり/変更時実行スクリプト」という単位ではなく、dotfiles フェーズ
-  全体を挟む前後フックという粒度になる。
-- **Windows**: Developer Mode 有効時は本物のファイルシンボリックリンクを作成し、権限が
-  無い場合は copy にフォールバックする。`symlink-each` は常にコピー、ディレクトリの
-  symlink はジャンクションを使う、との記載がある。
-- **既知の制約として書かれている点**: root 権限なしでは root 所有ファイル（`/etc/hosts` 等）
-  は管理不可、厳密な JSON/XML の「ブロック編集」は非対応、symlink エントリの衝突解決には
-  `--force` が必須、グローバル設定でのトラッキングのみサポート、など。
-- 旧 `mise dotfiles` コマンドは deprecated で 2028.2.0 で削除予定。現行は
-  `mise bootstrap dotfiles <subcommand>` を使う。
-
-## 全体比較表
-
-| 観点                        | chezmoi                                                                                                                                  | mise `[dotfiles]`                                                                                                           |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| データモデル                | source dir が唯一の真実。`apply` で片方向にデプロイ                                                                                      | source（`dotfiles.root`）＋ 独自の履歴/チェックポイントストア。`track`/`add --changed` で配置先→source の逆流も可           |
-| ファイル属性の宣言方法      | ファイル名プレフィックス（`dot_`/`private_`/`executable_`/`exact_`等）                                                                   | TOML キー＋`mode`。パーミッション/実行属性の明示的な宣言は未確認（ドキュメントに記載なし）                                  |
-| テンプレートエンジン        | Go template（`text/template` 拡張）。`.tmpl` サフィックスで判定                                                                          | Tera（Jinja2 系）。`template = "tera"` で明示指定。**別言語なので既存 `.tmpl` は書き直し**                                  |
-| OS/ホスト分岐               | テンプレート内 `{{ if eq .chezmoi.os "darwin" }}` 等 + `.chezmoiignore` の条件付き glob                                                  | `os()`/`arch()`/`os_family()` 関数 + エントリ単位の `variants`（`os`/`arch`/`profile`）セレクタ                             |
-| ディレクトリ丸ごと除外      | `.chezmoiignore` に glob パターンで一括記述可能                                                                                          | エントリ単位の設定になる想定（glob 一括除外の仕組みは未確認）                                                               |
-| フック                      | `run_once_*`/`run_onchange_*`（コンテンツハッシュで再実行判定）+ `hooks.apply.pre/post`（任意の複雑な bash）                             | `[bootstrap.hooks.pre-dotfiles]`/`post-dotfiles`（dotfiles フェーズ全体を挟む粒度）                                         |
-| 差分プレビュー              | `chezmoi diff`                                                                                                                           | `mise bootstrap dotfiles diff`                                                                                              |
-| 適用の安全性                | `apply` で決定的に収束。衝突時は対話 or `--force`                                                                                        | `status`/`diff`/`apply` の3段階。デフォルトは衝突拒否、`--force-dotfiles`（`apply` では `--force`）で上書き                 |
-| 逆方向同期（配置先→source） | 無し（source を直接編集するのが正）。ただし `chezmoi edit` で source を開いて即座に反映は可能                                            | あり（`track`/`add --changed`/`history`）。ブログの主眼と推測される新機能                                                   |
-| バージョン履歴              | git（source dir 自体が git repo）                                                                                                        | git（source dir）に加え、mise 独自の checkpoint/history ストアが並走する模様                                                |
-| 暗号化・秘密情報            | 組み込みテンプレート関数でパスワードマネージャー多数連携（bitwarden/1Password/pass/keyring等） + 外部ツール（本リポジトリは `fnox`）併用 | エントリに `encrypt = true` + `[history.encryption].recipients`（age 系）。パスワードマネージャー連携の組み込み関数は未確認 |
-| 外部ファイル取得            | `.chezmoiexternal.toml`（URL/アーカイブから取得・展開）                                                                                  | 相当機能は未確認                                                                                                            |
-| CI 再現性・実績             | 10年以上の実績                                                                                                                           | dotfiles 機能自体がここ最近の新機能。実績・エコシステム記事は少数（今回参照できたブログ2本のみ）                            |
-| ネイティブ Windows 対応     | Go 製、Windows ネイティブで動作。symlink 権限問題は同様に発生                                                                            | Rust 製、Windows ネイティブで動作。Developer Mode 時のみ real symlink、それ以外は copy フォールバック                       |
-| bootstrap 全体との統合      | chezmoi 単体はパッケージ管理等を持たず、本リポジトリでは mise の `[bootstrap.packages]` 等と併用（post-apply hook で連携）               | `[dotfiles]` は `mise bootstrap` の1フェーズとして最初から統合済み（`[tools]`/`[bootstrap.packages]` と同じ設定ファイル内） |
-| 学習コスト                  | 独自の命名規則・テンプレート関数を新規に覚える必要                                                                                       | 本リポジトリは既に mise 濃度が高い（`[bootstrap.*]` を多用）ため、設定ファイルの置き場所という意味では親和性が高い          |
-
-## 本リポジトリの chezmoi 利用機能の棚卸しと mise 代替可否
-
-実際にこのリポジトリが使っている chezmoi の機能を1つずつ洗い出し、mise `[dotfiles]` で
-代替できそうかを評価する。
-
-| 機能                                                                  | 本リポジトリでの実例                                                                                                                                         | mise `[dotfiles]` で代替できるか                                                                                                                                                                                                                                                                                                                                |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dot_`/`private_`/`executable_`/`exact_` 命名規則                     | `local/bin/executable_*`（実行属性）、`config/rio/private_config.toml.tmpl`（0600相当）、`exact_dot_rulesync`（ディレクトリを厳密同期）                      | ⚠️ ドキュメント上パーミッション/実行属性の宣言方法が確認できず。`exact`（管理外ファイルを削除して厳密一致させる）挙動も未確認。要検証                                                                                                                                                                                                                           |
-| `.tmpl`（Go template）による OS 分岐・シェルアウト                    | `dot_zshenv.tmpl`（`{{ if (lookPath "brew") }}`、`{{ output "mise" "activate" "zsh" "--shims" }}`）、`config.tmpl`（git/ghostty/alacritty 等）、計11ファイル | ⚠️ Tera で同等のことは可能（`os()`、`exec()`）だが **Go template → Tera の全面書き換えが必須**。`lookPath` は `exec("command -v brew")` 相当で代替、`output` は `exec()` で代替                                                                                                                                                                                 |
-| `.chezmoiignore` の OS 条件付き glob 除外（`**/*mac*`/`**/*win*` 等） | ファイル種別・プラットフォームごとの一括除外                                                                                                                 | ⚠️ variants（`os` セレクタ）はエントリ単位。glob で一括除外する仕組みは未確認。エントリ数が多いこのリポジトリでは冗長になる可能性                                                                                                                                                                                                                               |
-| `run_once_install-mise_mac.sh` / `run_once_setup.sh`                  | 初回のみ実行するセットアップスクリプト                                                                                                                       | ⚠️ `pre-dotfiles`/`post-dotfiles` フックは毎回走る前提。「初回だけ」を表現するには自前でマーカーファイル判定を書く必要があり、chezmoi の組み込み挙動より一段複雑になる                                                                                                                                                                                          |
-| `run_onchange_*.sh.tmpl`（内容ハッシュをコメントに埋め込み変更検知）  | `run_onchange_mac.sh.tmpl`/`run_onchange_windows.sh.tmpl`/`run_onchange_copy.sh.tmpl`                                                                        | ✅/⚠️ `copy` モードの dotfiles エントリ自体が「内容が変わったときだけ書き込む」収束的な動きをするため、**単純なファイルコピーの用途はむしろ mise 側がシンプルになりうる**。ただし「WSL→Windows ネイティブパスへコピー」のような複雑な条件分岐ロジックは自前の hook スクリプトとして残る                                                                         |
-| `hooks.apply.post` の複雑なオーケストレーション                       | PATH 設定、mise 自己更新、`bootstrap packages status/apply` の HOST_ENV 分岐、gh auth フロー、APM/rulesync のハッシュマーカー制御（約140行の bash）          | ✅ `[bootstrap.hooks.post-dotfiles]`（または `[bootstrap.hooks.final]`）に同等の bash をほぼそのまま移植可能。任意コマンドを実行できる点は chezmoi の hook と本質的に同じ                                                                                                                                                                                       |
-| WSL 上で Windows ネイティブアプリの設定を `$APPDATA` 配下へ複写       | `run_onchange_windows.sh.tmpl`（AutoHotkey/Alacritty/Rio/VSCode/Claude Desktop 設定を `/mnt/c/...` へ複写）                                                  | ⚠️ mise の `os()` は WSL 上でも `"linux"` を返すと推測され、chezmoi 同様「OS 判定だけでは WSL 特有の複写要件を表現できない」制約は変わらない。dotfiles エントリのターゲットに `/mnt/c/...` の絶対パスを直接指定すればモード自体は動きそうだが、"変更があったときだけ" の判定や WSL 検出ロジックは結局 hook 側に自前で残ることになり、根本的な簡素化にはならない |
-| `[bitwarden] unlock = "auto"`、editor/pager/scriptEnv 設定            | chezmoi CLI 自体の UX 設定（`chezmoi edit` の挙動、delta pager 等）                                                                                          | ❌ mise dotfiles は別 UX（`track`/`apply`/`history`）のため直接の対応物なし。実質的に不要になる（またはワークフローが変わる）                                                                                                                                                                                                                                   |
-| secret 解決（実体は fnox が担っている）                               | `config/fnox/config*.toml` + `bitwarden-sm`/`bitwarden` provider                                                                                             | ✅ ここは chezmoi 固有の機能ではなく fnox 側の責務なので、mise 化しても **無関係でそのまま使い続けられる**                                                                                                                                                                                                                                                      |
-
-凡例: ✅ 代替可能・影響小　⚠️ 代替は可能そうだが書き直しコスト/未検証点あり　❌ 直接の対応物なし
-
-## マルチプラットフォーム対応の詳細評価
-
-ユーザーからの関心が高いポイントなので個別に整理する。本リポジトリが実際に扱っている
-プラットフォームは **macOS / Linux（WSL2 Ubuntu）/ Windows ネイティブアプリ（WSL 越しに
-`$APPDATA` 等へ配置）** の3系統。
-
-1. **OS 判定そのもの**: chezmoi の `.chezmoi.os`（`darwin`/`linux`/`windows`）と mise の
-   `os()`（`macos`/`linux`/`windows`）は機能的にほぼ等価。WSL 上では両方とも `linux` 判定
-   になる（chezmoi にも WSL 専用の判定変数は無く、本リポジトリは `dot_zshenv.tmpl` 内で
-   `scutil`/`hostname` から `HOST_ENV`（例: `mac`/`linux,work2`）を自前解決して
-   `MISE_ENV` に流用している）。ここは**優劣なし**。
-2. **ホスト別の出し分け**: chezmoi はテンプレート内の任意の Go template 条件分岐＋
-   `.chezmoi.toml.tmpl` の `[data]`（本リポジトリでは未使用）で自由度が高い。mise の
-   `variants`（`os`/`arch`/`profile`）はセレクタベースで宣言的だが、**任意の bash 条件式
-   ほどの柔軟性は無さそう**（`HOST_ENV=mac,work2` のような複合ホスト識別子をキーにした
-   出し分けは `profile` セレクタで表現できる可能性はあるが、ドキュメント上の実例が薄く未検証）。
-3. **Windows ネイティブ symlink**: mise は Developer Mode 時のみ real symlink、それ以外は
-   copy にフォールバックする点が明記されている。chezmoi も Windows では管理者権限や
-   Developer Mode が絡む点は同様の制約を抱えており、**この軸でも優劣は大きくない**。
-4. **WSL → Windows ホスト側ファイルシステムへの配置**（本リポジトリ最大の複雑ポイント）:
-   `run_onchange_windows.sh.tmpl` は「Linux 上で走るが、宛先は `/mnt/c/Users/.../AppData`
-   という Windows 側パス」という chezmoi の OS 判定の枠組みの外側にある要件を、素の bash
-   ループで実装している。mise の `os()`/`variants` も同様に「実行環境の OS」までしか
-   判定できないため、**この要件は mise 化してもテンプレート/variants だけでは解決せず、
-   結局 hook 内の自前スクリプトとして残る**。dotfiles エントリのターゲットパスとして
-   `/mnt/c/...` の絶対パスを直接指定すれば `copy` モードの適用自体は動きそうだが、
-   「タイムスタンプ比較で更新分だけ複写」という現行ロジックの一部は dotfiles エントリの
-   標準機能（変更検知して書き込む）に置き換えられる可能性がある一方、複数ソース→複数
-   宛先のマッピング配列のような構造は素直に TOML 化しづらく、結果的に hook 側の bash が
-   大きく残る。
-5. **結論**: マルチプラットフォーム対応の**基礎体力（OS 判定・Windows symlink 制約）は
-   ほぼ同等**。ただし本リポジトリの実際の難所は「WSL から Windows ネイティブアプリへの
-   配置」という**どちらのツールの標準機能でもカバーしきれない領域**であり、mise に
-   移行してもこの部分の複雑さ・自前ロジックはほぼそのまま残る。「mise なら
-   マルチプラットフォーム対応がシンプルになる」という期待は、少なくとも本リポジトリの
-   要件に関しては**過大評価**になりそう。
+# chezmoi から mise dotfiles への移行
 
 ## 結論と実際の移行結果
 
-上記の検討時点（2026-09-08 時点、mise 2026.9.2）では「今すぐの全面移行は時期尚早」と
-一旦結論づけていたが、その後実機（実際の mise 2026.9.2 バイナリ）で `[dotfiles]` の
-symlink/copy/template 各モード・variants・hooks を検証したところ、当初懸念していた
-ギャップの多くが解消できることを確認できたため、方針を変更して**全面移行を実施した**。
+2026-09-08（mise 2026.9.2）に、dotfiles の配置を chezmoi から mise の `[dotfiles]` へ移行しました。
+契機は [mise 作者の記事](https://jdx.dev/posts/2026-09-07-dotfiles-that-save-themselves/)です。
+現在の設定と操作は[次章](#mise-dotfiles-基本的な使い方)を参照してください。
 
-実機検証で判明した主な訂正点:
+移行で変わった点:
 
-- **パーミッション/実行属性**: chezmoi の `executable_`/`private_` プレフィックスに相当する
-  TOML キーは無いが、`copy`/`template` モードは **source ファイル自身が Git 上で持つ
-  パーミッションビット（実行属性・0600 など）をそのまま target にコピーする**。つまり
-  `git update-index --chmod=+x` や `chmod 600` を source ファイルに対して行うだけで済み、
-  特別な宣言は不要（むしろ chezmoi の命名規則より単純）。
-- **`.chezmoiignore` 相当の一括除外**: `[dotfiles]` は完全な明示的許可リスト方式なので、
-  そもそも「除外」という概念が要らない。配りたいファイルだけを列挙すればよい。
-  OS 限定のファイル（chezmoi で `{{ else }}` 分岐により除外されていたもの）は、当初は
-  mise のネイティブな `mise.<ENV>.toml` オーバーレイ機構（`MISE_ENV` に応じて自動マージ
-  される、`config.mac.toml`/`config.linux.toml` と同じ仕組み）で `mise.mac.toml`/
-  `mise.linux.toml` に振り分けている。現在は mise 自体の tool/config pin
-  （`config-mac/mise`）、vicinae（`config-mac/`）、autohotkey
-  （`config-linux/`）と、`~/.config` 共通 symlink-each の OS 別 exclude（旧 `.chezmoiignore` の
-  darwin/else 分岐相当）がこの振り分けの対象。
-- **Go template → Tera の書き換え**: 実際にやってみると `{{ if eq .chezmoi.os "darwin" }}`
-  → `{% if os() == "macos" %}` のような機械的な置換がほとんどで、11 ファイルの書き換えは
-  数十分で完了した（`exec()` が `set -e` 相当で動くため、失敗しうるシェルコマンドは
-  `|| true` で必ずガードする点だけが実質的なハマりどころだった）。
-- **WSL→Windows ネイティブアプリへの配置**: これは想定通り `[dotfiles]` の対象外
-  （`$HOME` 配下の宣言的配置という設計の範囲外）のままだったため、`mise run
-  bootstrap:dotfiles:sync-mac`/`bootstrap:dotfiles:sync-windows`（`tasks/bootstrap.toml`）
-  という**対話式タスク**として持ち越した。元の chezmoi `run_onchange_*.sh.tmpl` が持っていた
-  y/n/d の対話プロンプトはそのまま踏襲している。
+| 対象                   | 現在の扱い                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 配置元                 | `~/dotfiles` を clone し、checkout のルートで `mise bootstrap` を実行                                                     |
+| 配置定義               | `mise.toml`・OS 別の `mise.<ENV>.toml` の `[dotfiles]`。`config/`・`local/` などをそのまま配布                            |
+| 実行属性・権限         | `copy`・`template` は source の権限を引き継ぐ。source 側で `chmod` や `git update-index --chmod=+x` を使う                |
+| 除外・OS 分岐          | 明示したファイルだけを配布。ディレクトリ配布の `exclude` と OS 別設定で振り分ける                                         |
+| テンプレート           | Go template から Tera へ変更。`exec()` は失敗すると停止するため、失敗を許容するコマンドだけ `\|\| true` で保護            |
+| Windows アプリへの配置 | `$HOME` 外は `[dotfiles]` の対象外。`bootstrap:dotfiles:sync-mac`・`bootstrap:dotfiles:sync-windows` の対話式タスクで処理 |
+| `~/.zshenv`            | `[dotfiles]` で直接配置。専用のリンク作成スクリプトは不要                                                                 |
 
-移行後のアーキテクチャ:
+bootstrap と Git hook の制約:
 
-- dotfiles リポジトリ（`~/dotfiles`）を clone し、その中で `mise bootstrap` を実行する
-  運用に変更（旧: `chezmoi init --apply <repo>`）。
-- 全 dotfiles は repo 直下の `mise.toml`（共通）・`mise.mac.toml`（`MISE_ENV` 別。
-  当時は `mise.linux.toml` もあったが、後の track mode 移行で不要になり削除した）の
-  `[dotfiles]` に列挙し、`config/`・`local/` 等のプレーンなディレクトリ構成
-  （`dot_`/`private_`/`executable_`/`exact_` の命名規則は廃止）から `$HOME` へ配布する。
-- 旧 `.chezmoi.toml.tmpl` の `hooks.apply.post`（約140行の bash）は、mise 自体が
-  `[bootstrap.packages]`/`[tools]` フェーズをネイティブに処理するようになった分だけ
-  大幅に縮小し、`[bootstrap.hooks.pre-tools]`（gh 認証・GITHUB_TOKEN 付き mise install）・
-  `[bootstrap.hooks.post-dotfiles]`/`[bootstrap.hooks.post-tools]`（APM/rulesync の
-  ハッシュマーカー制御）の3フックに整理した。
-  mise 自体の self-update は `mise bootstrap` の外（`lefthook.yml` の `post-merge`）に切り出したため、
-  bootstrap hook 側には残していない。
-  - hook は `mise bootstrap` の実行時にしか発火しない（公式ドキュメント
-    "Hooks run only during explicit `mise bootstrap` invocations." の通り）。
-    `mise install` を単体で実行しても `pre-tools`/`post-tools` は一切走らない
-    ——これは仕様通りで、gh 認証等が必要な場合は必ず `mise bootstrap` から
-    実行する必要がある。
-  - `pre-tools` は GITHUB_TOKEN 付きで `mise install` を明示的に呼ぶため、
-    その直後に native の tools フェーズ（`mise install installs missing [tools]`）が
-    もう一度走り、1 bootstrap あたり `mise install` は実質2回実行される。
-    hook は子シェルプロセスであり、hook 内で export した環境変数は親プロセス
-    （native フェーズ）へ伝播しないため、GITHUB_TOKEN を確実に渡すにはこの
-    二重実行が唯一の手段（詳細は `mise.toml` の `pre-tools` コメント参照）。
-    2回目は全ツール導入済みの冪等チェックのみで即座に完了するため、
-    実処理としての無駄（再ダウンロード等）は発生しない。
-  - git pull 後の `post-merge` にある `dotfiles-apply` job は
-    `MISE_HISTORY_ENABLED=0 mise bootstrap dotfiles apply --yes` を実行する。
-    `dotfiles apply` はhistoryが有効だと、操作前後にtrack対象（当時の構成では
-    `~/.config`全体）のprotective checkpointを作る。ファイル数の多い実環境では、
-    実際のcopyが1ディレクトリだけでもこのwalkとGit snapshotに約80秒かかっていた。
-    post-mergeはGit管理されたsourceからの自動再適用であり、常駐history-watchが編集を
-    別途保存するため、この自動経路ではoperation checkpointを無効化する。
-    同じ理由で、手動applyのtask（`bootstrap:dotfiles:apply`・
-    `bootstrap:dotfiles:apply-interactive`）も`MISE_HISTORY_ENABLED=0`で実行する。
-    historyが有効なapplyはoperation lockを取りに行くが、history-watchが`~/.config`の
-    保存・定期スキャンでlockを握っていると、mise固定の30秒待った後に
-    `another history operation is running`で失敗することが頻発したため。
-    `mise bootstrap dotfiles save`、history-watch、full bootstrap、
-    素の`mise bootstrap dotfiles apply`ではhistoryを維持する。
-    `post-dotfiles` hookは無効化していないため、APM/rulesync同期も従来どおり実行される。
-  - `dotfiles apply` の `post-dotfiles` hook と `mise bootstrap` の `pre-tools` hook は、どちらも
-    `scripts/bootstrap-tools-install.sh` で gh 導入・認証と `GITHUB_TOKEN` 付きの `mise install` を
-    global scope（`mise --cd "$HOME" install`）、repo 直下の順に行う
-    （`mise run bootstrap:tools:install` でも単体で実行できる）。`post-merge` の `dotfiles-apply` job は
-    この install も行うので、pull で上がった `[tools]` のバージョンがそのまま入る（`AI_AGENT` 設定時は job ごと skip）。
-    導入済みなら数秒で終わる。以前 post-merge の install を止めたときに遅かったのは、global の
-    lockfile が無くて毎回 version を network 越しに解決していたためと考えられる（今は hook が lockfile を用意する）。
-    `post-checkout` は branch 切り替えや worktree 作成のたびに install しないよう、
-    `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを止める。
-    mise に組み込まれた aube（npm backend）は aube CLI と違い開けるファイル数の上限（`RLIMIT_NOFILE`）を
-    引き上げないため、macOS の既定値 256 のままだと `Too many open files (os error 24)` で失敗する。スクリプト内で
-    `ulimit -Sn 10240`（soft limit だけ）に引き上げてから実行する（手動で `mise install` する場合も同じく引き上げが必要）。
-  - **ハマりどころ**: `apm:sync`/`rulesync:sync` は
-    `config/mise/tasks/dev.toml`（deploy先: `~/.config/mise/tasks/dev.toml`、
-    global scope）で定義したタスクだが、`post-tools` hook はこのリポジトリの
-    checkout ルート（project config root）で実行される。mise の
-    `[task_config].includes` は config root ごとのスコープで、project 側が
-    自分の `includes = ["tasks/*.toml"]` を宣言していると global 側の
-    includes は継承されない（`cascade = true` を付けても descendant 側の
-    同名フィールドで上書きされる。tasks/task-configuration.html#task_config.cascade
-    参照）ため、素の `mise run apm:sync` はこの hook から呼ぶと
-    `no task apm:sync found` になる（実機確認済み）。`mise --cd "$HOME"
-    run apm:sync` のように呼び出し時の config root を global 側に切り替える
-    ことで解決する。nested な `mise run apm:install`/`mise run rulesync:generate`
-    呼び出し（タスク本体の中から呼ぶ分）はタスクの実行コンテキストを引き継ぐため
-    改めて `--cd` し直す必要はない（実機確認済み）。
-- `run_once_setup.sh`（`~/.zshenv` シンボリックリンク作成）は不要になった。
-  `~/.zshenv` 自体を `[dotfiles]` の1エントリとして直接配置している。
+1. **設定の配置と bootstrap は別プロセスで実行する。** 新しく配置した global config を同じプロセスでは読み直さないため、
+   [セットアップ](setup.md)のとおり先に `mise bootstrap dotfiles apply` を実行する。
+2. **hook は `mise bootstrap` の明示実行時だけ動く。** `mise install` 単体では gh 認証などを行わない。
+   `pre-tools` と `post-dotfiles` は `scripts/bootstrap-tools-install.sh` で gh 認証後に global・repo の順でツールを導入する。
+   単独実行は `mise run bootstrap:tools:install`。
+3. **`pre-tools` の install と native tools フェーズの install は重複する。** 子シェルで設定した `GITHUB_TOKEN` を
+   親に戻せないため。2回目は導入済みツールの確認だけになる。macOS ではスクリプトが `ulimit -Sn 10240` に引き上げ、
+   npm backend の `Too many open files` を防ぐ。手動 install 時も必要に応じて引き上げる。
+4. **自動・手動 apply タスクは operation checkpoint を無効化する。** `MISE_HISTORY_ENABLED=0` により、
+   大量ファイルの走査と history-watch の lock 待ちを避ける。`save`・history-watch・full bootstrap・素の `dotfiles apply` は
+   history を維持する。APM/rulesync の `post-dotfiles` 同期は実行する。
+5. **global task は `mise --cd "$HOME" run ...` で呼ぶ。** project 側の `task_config.includes` は global の includes を継承しない。
+   `post-dotfiles`・`post-tools` の APM/rulesync 同期もこの形で呼ぶ。タスク内からの呼び出しは実行コンテキストを引き継ぐ。
 
-**残っている follow-up（今回は意図的にスコープ外にした）**:
+`post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
+`post-checkout` は `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを省きます。
+mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
-- `config/zabrze/chezmoi.toml`（chezmoi コマンドの abbreviation 集）、
-  `github:ryo246912/lazychezmoi`（chezmoi 用の lazygit 風 TUI。lazygit の
-  custom command・tmux/zsh のツール選択ランチャー・nvim の `chezmoi_git_panel` から
-  呼ばれている）は、chezmoi の CLI 自体（`chezmoi diff`/`chezmoi edit`/`chezmoi merge`
-  等）を前提にした独自のワークフローツール群で、mise 側に直接の代替が無い。
-  今回は `aqua:twpayne/chezmoi` を `[tools]` から外さず、これらは動作可能な状態のまま
-  残した。「lazychezmoi 的な体験を mise 版として作るか」「素のリポジトリ checkout に対する
-  汎用 git TUI で妥協するか」は別途判断が必要。
+chezmoi 用 abbreviation（`config/zabrze/chezmoi.toml`）と `lazychezmoi` は残しています。
+lazygit・tmux/zsh・nvim から使う既存の操作に mise の直接の代替がないため、`aqua:twpayne/chezmoi` も維持します。
+mise 版の lazychezmoi 相当を作るか、汎用 git TUI で代替するかは未決定です。
 
 # mise dotfiles 基本的な使い方
 
