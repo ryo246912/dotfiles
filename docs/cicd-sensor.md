@@ -1,6 +1,6 @@
 # cicd-sensor
 
-**CI の結果を見る:** GitHub Actions の `lint` run を開き、job summary と `cicd-sensor-report.html` artifact を確認する。
+**CI の結果を見る:** GitHub Actions の `lint` run を開き、job summary と `cicd-sensor-report` artifact を確認する。
 
 cicd-sensor は、CI ジョブのプロセス・ファイルアクセス・通信を監視する eBPF センサー。ローカルの `cicd-sensorctl` は、ルール検証と取得済みログのレポート生成に使う。
 
@@ -16,7 +16,7 @@ cicd-sensor は、CI ジョブのプロセス・ファイルアクセス・通�
 ## 結果を確認する
 
 1. Actions の `lint` run を開き、センサーの起動失敗・データ欠落がないか確認する。
-2. job summary と `cicd-sensor-report.html` の HTML で、検知ルール ID とプロセスの親子関係を確認する。
+2. job summary と `cicd-sensor-report` artifact 内の `cicd-sensor-report.html` で、検知ルール ID とプロセスの親子関係を確認する。
 3. 意図した操作かをファイルアクセス・通信先と照合する。誤検知は条件や RuleModifier で絞る。
 
 `cicd-sensor-attestation` の `predicate.json` は実行記録で、署名済み attestation ではない。署名する場合は downstream job を別途用意する。アラートが無いことだけで安全とは判断しない。
