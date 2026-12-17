@@ -927,7 +927,32 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 - Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
 
 この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
-リンクの `<address>` に `tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使えるかは未検証。
+リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
+別マシンの sandbox へのリンクは、この Address で応答することを実機で確認した。
+
+#### sandbox 同士でリンクする
+
+同じホストの sandbox 同士でも、別マシンと同じ手順でリンクする。
+`http://172.17.0.3:3773` のような sandbox 内部の http アドレスは、リンクの認証情報が暗号化されずに流れるため T3 に拒否される。
+
+1. 移動先の sandbox の Address と Token を発行する。
+
+   ```bash
+   mise run t3:cli -- --sbx <移動先の sandbox> tailscale
+   ```
+
+2. 移動元の sandbox から Address への通信を許可する。sandbox は fzf で選び、Address は `https://` 付きのまま貼ってよい。
+
+   ```bash
+   mise run sandbox:network-allow
+   ```
+
+3. 移動元の sandbox でリンクする。`mise run t3:cli` で **link** を選び、移動元の sandbox を選んで、1 の Address と Token を入力する。
+4. 逆向きにも移す場合は、移動元と移動先を入れ替えて 1〜3 を行う。リンクは一方向で、sandbox ごとに作る。
+
+MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
+ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
 
