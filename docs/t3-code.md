@@ -107,7 +107,13 @@ template は T3 追加後に再ビルドする。セットアップでは選択�
 T3 アプリは [公式ダウンロード](https://t3.codes/download) から導入する。
 macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 [nightly 用 Cask](https://formulae.brew.sh/cask/t3-code@nightly) を使い、`mise bootstrap packages apply brew-cask:t3-code@nightly` で導入する。アプリ名は **T3 Code (Nightly)**。
-更新を取り込んで配置した後、ホストと既存 sandbox で `mise install` を実行し、サーバーを再起動する。template も再ビルドし、今後作る sandbox に反映する。アプリとサーバーの互換性エラーが出る場合は、両方を対応する nightly へ更新する。
+更新を取り込んで配置した後、ホストでは `mise install npm:t3` を実行する。
+sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
+使用中の agent を指定して `mise run sandbox:build-template claude` を実行する（`codex`・`copilot` なら引数を置き換える）。
+既存 sandbox へ反映する場合は、実行中の作業を終え、sandbox 内だけにある必要なデータを退避してから、
+「[設定済み sandbox を削除する](#設定済み-sandbox-を削除する)」の reset・setup 手順で対象 sandbox を再作成する。
+setup は同名の既存 sandbox を再利用するため、再ビルド後の setup だけでは更新されない。
+アプリとサーバーの互換性エラーが出る場合は、両方を対応する nightly へ更新する。
 
 ## 最初にアカウントを選ぶ
 
@@ -1331,11 +1337,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 ### 前提と導入
 
-- 署名済みの **T3 Code (Beta)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は T3 **0.1.16**。それ以外のバージョンは互換性を保証できない。
+- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.16**。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Beta) アプリがある場合に upstream の `build.sh` を実行する。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code (Beta) アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
+`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 
 `mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
@@ -1344,9 +1350,9 @@ cd ~
 mise install http:t3-fleet
 ```
 
-既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` と指定する。
+この設定の既定のアプリ位置は `/Applications/T3 Code (Nightly).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install --force http:t3-fleet` と指定する。
 
-ビルドに失敗した場合は、署名や互換性などの原因を解消してから `mise install --force http:t3-fleet` で再試行する。古い mise では `postinstall` の失敗後もインストール済み状態が残ることがあり、通常の `mise install` ではビルドが再実行されない。別のアプリ位置を使う場合は、再試行にも `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` を指定する。
+ビルドに失敗した場合は、署名や互換性などの原因を解消してから `mise install --force http:t3-fleet` で再試行する。古い mise では `postinstall` の失敗後もインストール済み状態が残ることがあり、通常の `mise install` ではビルドが再実行されない。別のアプリ位置を使う場合は、再試行にも `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install --force http:t3-fleet` を指定する。
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
@@ -1388,10 +1394,10 @@ mise install http:t3-fleet
 ```bash
 cd ~
 cd "$(mise where http:t3-fleet)"
-./build.sh
+T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh
 ```
 
-別のアプリ位置を使う場合は、上の `./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Beta).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
+別のアプリ位置を使う場合は、上の `T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Nightly).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
 
 ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 
