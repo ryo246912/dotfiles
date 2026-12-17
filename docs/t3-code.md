@@ -225,6 +225,8 @@ T3 の `oauth` プロファイルでは起動時に Claude in Chrome を有効�
 MCP 側の OAuth はそれぞれの MCP 登録で管理する。T3 に接続したら、新規スレッドのツール一覧でも確認する。
 トークンが切れたら、ホストで `mise run sandbox:mcp-auth`（名前を省略すると fzf で選ぶ）を実行して認可をやり直す。
 gateway に登録した MCP は Sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できない。
+再認可後もツールが失敗するときは、Sandbox 内の `/mcp` から mcp-gateway を再接続するか、`mise run sandbox:mcp-load` で読み直す。
+`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote 経由の datadog など）は対象外。
 
 `sandbox:mcp-load` は選んだ MCP で割り当てを置き換える。引き続き使う MCP も Tab で選ぶ。
 引数を省略すると Sandbox も fzf で選べる。手動で登録した名前が
