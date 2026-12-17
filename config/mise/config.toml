@@ -170,6 +170,19 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 # PyPI の同名パッケージとは別のため、公式 GitHub リポジトリのタグを使う。
 "pipx:git+https://github.com/Panniantong/Agent-Reach.git" = { version = "v1.6.1", package_name = "agent-reach" }
 
+# Linux は agent/manager 同梱、macOS は ctl 専用 archive。PATH にはローカル操作用 ctl だけを出す。
+[tools."github:cicd-sensor/cicd-sensor"]
+filter_bins    = "cicd-sensorctl"
+os             = ["linux", "macos"]
+rename_exe     = { "cicd-sensorctl-*" = "cicd-sensorctl" }
+version        = "0.0.49"
+version_prefix = "releases/v"
+# cross-platform lock 時も実行ホストの OS/arch を参照しないよう、asset 名を明示する。
+platforms.linux-arm64.asset_pattern = "cicd-sensor_*_linux_arm64.tar.gz"
+platforms.linux-x64.asset_pattern   = "cicd-sensor_*_linux_amd64.tar.gz"
+platforms.macos-arm64.asset_pattern = "cicd-sensorctl_*_darwin_arm64.tar.gz"
+platforms.macos-x64.asset_pattern   = "cicd-sensorctl_*_darwin_amd64.tar.gz"
+
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
 aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
