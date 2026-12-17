@@ -517,14 +517,20 @@ main() {
       return 0
       ;;
   esac
-  for cmd in sbx fzf; do
-    command -v "$cmd" >/dev/null 2>&1 || { echo "error: $cmd が必要です（mise install）" >&2; exit 127; }
-  done
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+  if [ "$#" -eq 0 ]; then
+    command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
+  fi
 
   # stdio で登録したサーバ（mcp-remote など）は sbx の OAuth の対象外。
   # sbx mcp ls --json の形をホストで確かめられていないため、sandbox:mcp-add が記録した定義で見分ける
   state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sbx-mcp"
   is_stdio() { grep -qF -- "'--command'" "$state_dir/$1" 2>/dev/null; }
+
+  # 失敗の原因（sbx login 前、sandboxd 停止など）が見えるよう、sbx の stderr はそのまま出す
+  servers=$(sbx mcp ls -q) || { echo "error: sbx mcp ls に失敗しました（上のエラーを確認してください）" >&2; exit 1; }
+  # 手で sbx mcp rm しても sandbox:mcp-add の記録は残るため、登録済みかは記録ではなく sbx に聞く
+  is_registered() { printf '%s\n' "$servers" | grep -qxF -- "$1"; }
 
   if [ "$#" -gt 0 ]; then
     # sbx mcp auth のオプション（--all など）を名前として渡すと、別の処理が走るのに再認証できたと表示してしまう
@@ -535,8 +541,6 @@ main() {
     done
     names=$(printf '%s\n' "$@")
   else
-    # 失敗の原因（sbx login 前、sandboxd 停止など）が見えるよう、sbx の stderr はそのまま出す
-    servers=$(sbx mcp ls -q) || { echo "error: sbx mcp ls に失敗しました（上のエラーを確認してください）" >&2; exit 1; }
     [ -n "$servers" ] \
       || { echo "error: 登録済みの MCP サーバがありません（mise run sandbox:mcp-add）" >&2; exit 1; }
     # fzf の終了コード（Esc = 130）を見るため、cut とはパイプでつながない
@@ -553,6 +557,7 @@ main() {
           --header="再認証する MCP を選択（Tab で複数選択。Esc で中止）" \
           --preview="sbx mcp auth status {1}" --preview-window=down,40%,wrap) || rc=$?
     [ "$rc" -ne 130 ] || exit 0
+    [ "$rc" -ne 1 ] || { echo "error: 一致する MCP サーバがありません" >&2; exit 1; }
     [ "$rc" -eq 0 ] || { echo "error: fzf が失敗しました（終了コード ${rc}）" >&2; exit "$rc"; }
     names=$(printf '%s\n' "$selected" | cut -f1)
   fi
@@ -562,6 +567,11 @@ main() {
   # 一覧はヒアドキュメント（fd 3）から読み、stdin は sbx mcp auth の認可で使えるよう端末のまま残す
   while IFS= read -r name <&3; do
     [ -n "$name" ] || continue
+    if ! is_registered "$name"; then
+      failed="${failed}${failed:+, }$name"
+      echo "warn: $name は sbx mcp に登録されていません（sbx mcp ls で確認してください）" >&2
+      continue
+    fi
     if is_stdio "$name"; then
       stdio="${stdio}${stdio:+, }$name"
       echo "ℹ️ $name は stdio で登録しているため、sbx mcp auth では再認証できません"
