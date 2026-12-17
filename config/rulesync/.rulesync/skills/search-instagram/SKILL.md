@@ -5,7 +5,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<検索キーワード or ユーザー名 or URL>"
+  argument-hint: "<検索キーワード or ユーザー名 or プロフィール URL> [--limit N]"
 ---
 
 # Instagram の検索と投稿の取得
@@ -20,6 +20,8 @@ claudecode:
 
 ## 検索・取得
 
+呼び出し時の `--limit N` は `search` / `posts` の件数に適用する。`profile` には渡さない。
+
 ```bash
 agent-reach instagram search '京都 カフェ' --limit 5
 agent-reach instagram profile 'username'
@@ -33,7 +35,7 @@ agent-reach instagram posts 'username' --limit 6
 
 ## 結果と失敗
 
-- JSON の `ok` を確認する。`ok: true` の `items` から `title`、`url`、`author`、`published_at`、`text` と必要な `raw` を読む。`backend: public-web` の結果は公開ウェブ経由と明示し、Instagram 内の検索結果と区別する。
+- JSON の `ok` を確認する。`ok: true` の `items` から `title`、`url`、`author`、`published_at`、`text` と必要な `raw` を読む。
 - `ok: false` は空の検索結果ではない。`error.code` と `error.hint` を確認する。`NEED_SETUP` / `NEED_LOGIN` なら不足する設定を伝え、取得済みの結果を残す。認証情報をチャットへ要求・表示しない。
 - `RATE_LIMITED` / `PLATFORM_BLOCKED` / `BUSY` では今回の取得を止める。別アカウント・バックエンドで回避しない。`TIMEOUT` / `UPSTREAM_BROKEN` は `agent-reach doctor --text` で状況を確認し、連続再試行や自動更新はしない。
 

@@ -5,7 +5,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<検索キーワード or 動画 URL or 動画 ID>"
+  argument-hint: "<検索キーワード or 動画 URL or 動画 ID> [--limit N] [--lang 言語,言語]"
 ---
 
 # YouTube の検索と字幕の取得
@@ -19,6 +19,8 @@ claudecode:
 - YouTube は既定のチャネルで、検索・動画情報・字幕に API キーは不要。通常の検索では依存の追加・更新やログイン設定を自動で行わない。
 
 ## 検索・取得
+
+呼び出し時の `--limit N` は `search` の件数、`--lang` は `subtitle` の優先言語（カンマ区切り）に適用する。他のアクションには渡さない。
 
 ```bash
 agent-reach youtube search 'mise tutorial' --limit 5

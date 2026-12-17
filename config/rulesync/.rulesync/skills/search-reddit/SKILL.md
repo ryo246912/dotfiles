@@ -5,7 +5,7 @@ targets:
   - claudecode
   - codexcli
 claudecode:
-  argument-hint: "<検索キーワード or 投稿 URL or r/subreddit>"
+  argument-hint: "<検索キーワード or 投稿 URL or 投稿 ID or r/subreddit> [--limit N] [--backend public-web|opencli]"
 ---
 
 # Reddit の検索と投稿の取得
@@ -19,6 +19,8 @@ claudecode:
 - 通常の検索では依存の追加・更新やログイン設定を自動で行わない。ユーザーがセットアップも依頼した場合は `agent-reach add reddit`、必要なら `agent-reach login reddit` を使い、ログインは本人に行ってもらう。
 
 ## 検索・取得
+
+呼び出し時の `--limit N` は `search` / `subreddit` の件数に適用する。`--backend` が指定されたら `search` / `read` に渡す。`public-web` は公開ウェブのみ、`opencli` は設定済みのサイト内取得を選ぶ。`subreddit` は公開ウェブに対応しないため `--backend public-web` を使えないと伝える。
 
 ```bash
 agent-reach reddit search 'mise version manager' --limit 5
