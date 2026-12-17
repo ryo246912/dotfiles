@@ -30,7 +30,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | タスク                      | 用途                                                                                                                                                                                     | 使うタイミング                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `sandbox:sbx-settings`      | おすすめのホスト設定を反映してデーモン再起動                                                                                                                                             | 初回・設定を揃えるとき                     |
-| `sandbox:setup`             | ホスト初期設定 + kit binding（`--yes` で Claude token の登録と sandbox の作成/再作成も行う）                                                                                             | 初回（`--yes`）                            |
+| `sandbox:setup`             | ホスト初期設定 + kit binding（`--yes` で Claude token の登録と sandbox の作成/再作成も行う）。lefthook の `post-checkout` / `post-merge` から `--yes` なしで自動実行                     | 初回（`--yes`）・自動                      |
 | `sandbox:claude-setup`      | binding の追加（`--yes` で Claude token 登録と workspace の sandbox の作成/再作成も行う）                                                                                                | Claude 設定だけ再実行するとき              |
 | `sandbox:claude-token`      | 指定アカウントの setup-token を y/n 確認付きで生成・保存（`--yes` で確認を省略）                                                                                                         | token 登録・更新のみ                       |
 | `sandbox:claude-auth-check` | 初回取得した組織 ID の確認（保存済みなら再取得しない。`--refresh` で明示的に再取得）                                                                                                     | 認証先を確認するとき                       |
@@ -631,7 +631,8 @@ mise run sandbox:setup --yes
 ```
 
 `--yes` を付けない場合は確認を出さず、1 の setup-token と 4・5 の sandbox 作成/再作成をすべてスキップします
-（ホスト準備と 3 の binding だけを行う）。
+（ホスト準備と 3 の binding だけを行う）。lefthook の `post-checkout` / `post-merge` は、dotfiles の apply に続けて
+この `--yes` なしの `sandbox:setup` を実行します（macOS 以外、sbx 未導入、`AI_AGENT` 設定時は skip）。
 
 skills・SSH 鍵などのホスト準備に続けて、以下を順に処理します。
 
