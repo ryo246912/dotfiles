@@ -317,7 +317,8 @@ Token は 10 分で切れ、1 回しか使えないため保存しない。リ�
 両方のマシンで Settings → Labs → Linked environments をオンにしておく。
 許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
 `link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
-ただし、この許可だけで MagicDNS の名前に届くかは実機で未確認。
+別マシンの sandbox へ MagicDNS の HTTPS Address で応答することは実機で確認した（後段の「sandbox 同士でリンクする」を参照）。
+この確認は個別の接続構成での結果であり、任意の sandbox で許可追加だけで名前解決・接続できることを保証するものではない。
 リンク後にスレッドを移す手順と制約は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照。
 
 ## 普段の操作
@@ -790,9 +791,10 @@ mise run t3:cli -- --sbx work3 tailscale
   その後、`mise run t3:cli -- --sbx work3 auth pairing create --ttl 10m --label phone --base-url https://<MagicDNS名>:<ポート>` で
   token を発行する。
 - このコマンドは、旧実装（アカウントごとの固定ポート 443 / 8443 / 10000）を、共有環境・専用環境のどちらでも
-  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。このリポジトリの作業環境には Mac・Tailscale・sbx が無い。
-  実機では、コマンドの呼び出しと、Tailscale 停止中の失敗までしか確認できていない（その結果を受けて、
-  停止中の判定と失敗理由の表示を追加した）。**`serve` の設定と token の発行は、実機では未検証**
+  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。
+  別マシンの sandbox 向けには MagicDNS の HTTPS Address の応答を実機で確認した（後段参照）。
+  一方、ここで説明するスマホ向けの一連の操作については、コマンドの呼び出しと Tailscale 停止中の失敗を実機で確認した範囲に留まる。
+  **スマホ接続用の `serve` 設定と pairing token 発行の一連の操作は、実機では未検証**
   （Tailscale と sbx を模したスタブでの動作確認のみ）。
 
 接続後は、通常はアプリの環境選択だけで使える。Token の再発行が要るのは、期限切れ、端末の追加、
