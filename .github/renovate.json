@@ -137,6 +137,14 @@
       "groupName": "plannotator"
     },
     {
+      "description": "agent-reach の mise と custom regex manager による更新を同じ PR にまとめる",
+      "matchDepNames": [
+        "pipx:git+https://github.com/panniantong/agent-reach.git",
+        "panniantong/agent-reach"
+      ],
+      "groupName": "agent-reach"
+    },
+    {
       "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pipx:desloppify）を同じPRで更新する",
       "matchPackageNames": ["desloppify", "peteromallet/desloppify"],
       "groupName": "desloppify"
