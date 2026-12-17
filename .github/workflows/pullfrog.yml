@@ -27,7 +27,7 @@ concurrency:
 jobs:
   pullfrog:
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: &permissions
       id-token: write
       contents: read
@@ -106,7 +106,7 @@ jobs:
     needs: pullfrog
     if: needs.pullfrog.outputs.agent-outcome == 'failure'
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: *permissions
     steps:
       - *checkout

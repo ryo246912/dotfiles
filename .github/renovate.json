@@ -49,6 +49,14 @@
   },
   "packageRules": [
     {
+      "description": "固定した GitHub-hosted runner の OS 世代を更新する。kernel とツール互換性を確認して手動でマージする",
+      "matchManagers": ["github-actions"],
+      "matchDatasources": ["github-runners"],
+      "enabled": true,
+      "groupName": "GitHub-hosted runners",
+      "automerge": false
+    },
+    {
       "matchPackageNames": [
         "/(^|\\/)flyctl$/",
         "/(^|\\/)stripe-cli$/",
