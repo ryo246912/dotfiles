@@ -16,7 +16,7 @@ cicd-sensor は、CI ジョブのプロセス・ファイルアクセス・通�
 ## 結果を確認する
 
 1. Actions の対象 workflow の run を開き、センサーの起動失敗・データ欠落がないか確認する。
-2. job summary と HTML で、検知ルール ID とプロセスの親子関係を確認する。Pullfrog の retry は下の手順で debug ログから HTML を生成する。
+2. job summary と report の HTML ファイル `cicd-sensor-report.html` で、検知ルール ID とプロセスの親子関係を確認する。Pullfrog の retry は下の手順で debug ログから HTML を生成する。
 3. 意図した操作かをファイルアクセス・通信先と照合する。誤検知は条件や RuleModifier で絞る。
 
 `cicd-sensor-attestation` の `predicate.json` は実行記録で、署名済み attestation ではない。署名する場合は downstream job を別途用意する。アラートが無いことだけで安全とは判断しない。
@@ -34,7 +34,7 @@ gh run list --workflow lint.yaml --limit 5
 gh run download <RUN_ID> --name cicd-sensor-attestation --dir /tmp/cicd-sensor-attestation
 ```
 
-上は ZIP 形式の attestation を取得する例。Action v0.0.41 の HTML artifact は非圧縮で、現在の `gh run download` では ZIP 展開エラーになるため Actions 画面から開く。debug を有効にした run は、`--name cicd-sensor-debug` を指定して別ディレクトリへ取得する。raw ログは下の CLI 例で読み直せる。
+上は ZIP 形式の attestation を取得する例。Action 内の HTML artifact 名は `cicd-sensor-report`、ファイル名は `cicd-sensor-report.html`。v0.0.41 は HTML を非圧縮でアップロードし、実行結果の Artifacts に `cicd-sensor-report.html` と表示される場合がある。現在の `gh run download` はこの非圧縮 artifact で ZIP 展開エラーになるため、HTML は Actions 画面から開く。debug を有効にした run は、`--name cicd-sensor-debug` を指定して別ディレクトリへ取得する。raw ログは下の CLI 例で読み直せる。
 
 ### アラートが出たら
 
@@ -107,12 +107,12 @@ cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < cic
 
 すべての workflow で、checkout 前にセンサーを起動する。Pullfrog の通常実行と retry は同じ run に属するため、保存する artifact の種類を分けて名前の衝突を避けている。
 
-| workflow / job      | 保存する artifact                                    | 確認する内容                                             |
-| ------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| lint                | `cicd-sensor-report.html`、`cicd-sensor-attestation` | lint ツール・依存取得・通信                              |
-| deploy-atuin        | `cicd-sensor-report.html`、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信       |
-| Pullfrog / pullfrog | `cicd-sensor-report.html`、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                    |
-| Pullfrog / retry    | `cicd-sensor-debug`                                  | 再試行した agent の raw ログ・Runtime Event Log・journal |
+| workflow / job      | 保存する artifact                      | 確認する内容                                             |
+| ------------------- | -------------------------------------- | -------------------------------------------------------- |
+| lint                | HTML report、`cicd-sensor-attestation` | lint ツール・依存取得・通信                              |
+| deploy-atuin        | HTML report、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信       |
+| Pullfrog / pullfrog | HTML report、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                    |
+| Pullfrog / retry    | `cicd-sensor-debug`                    | 再試行した agent の raw ログ・Runtime Event Log・journal |
 
 retry の HTML と attestation は自動アップロードせず、debug artifact の `cicd-sensor-result-log.json` から「取得済みログからレポートを作る」の手順で再生成する。job summary と agent の健全性確認・停止処理は、retry でも実行される。
 
