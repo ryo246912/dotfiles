@@ -161,6 +161,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
+- [`i-have-adhd`](#i-have-adhd)
 - `tsuzuri` / `yomiyasu`
 
 ### インストール
