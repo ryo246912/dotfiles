@@ -439,7 +439,7 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 | `~/.zshenv`            | `[dotfiles]` で直接配置。専用のリンク作成スクリプトは不要                                                                 |
 
 `mise run lint:contracts` は設定間のバージョン整合とタスクの重複起動を検査します。
-依存指定の brace alternation（例: `lint:{js,ts}`）は mise では使えますが、この検査では明示的にエラーにします。`depends = ["lint:js", "lint:ts"]` のように個別に列挙してください。
+`depends` および `run` 内のタスク参照の brace alternation（例: `lint:{js,ts}`）は mise では使えますが、この検査では明示的にエラーにします。`depends = ["lint:js", "lint:ts"]` や `run = [{ tasks = ["lint:js", "lint:ts"] }]` のように個別に列挙してください。
 
 bootstrap と Git hook の制約:
 

@@ -64,23 +64,32 @@ def check_tasks(tasks):
     """Detect a task being scheduled twice through depends or run-task entries."""
     errors = []
 
+    def targets(owner, pattern, *, exclude_self=False):
+        if "{" in pattern or "}" in pattern:
+            errors.append(
+                f"task-dependency: {owner}: {pattern}: brace alternation は検査未対応です。"
+                "タスク名を個別に列挙してください"
+            )
+            return []
+        # mise gives exact names priority over wildcard expansion.
+        candidates = (
+            [pattern]
+            if pattern in tasks
+            else sorted(task for task in tasks if task_matches(task, pattern))
+        )
+        matches = [task for task in candidates if not exclude_self or task != owner]
+        if not matches:
+            errors.append(f"task-dependency: {owner}: {pattern} の対象がありません")
+        return matches
+
     def dependencies(name):
         result = []
         for item in tasks[name].get("depends", []):
             if not isinstance(item, str):
                 errors.append(f"task-dependency: {name}: 配列形式の依存は検査未対応です")
                 continue
-            # mise は glob に一致した自分自身を依存から除くので、同じ扱いにする。
-            if "{" in item or "}" in item:
-                errors.append(
-                    f"task-dependency: {name}: {item}: brace alternation は検査未対応です。"
-                    "depends に個別に列挙してください"
-                )
-                continue
-            matches = sorted(task for task in tasks if task != name and task_matches(task, item))
-            if not matches:
-                errors.append(f"task-dependency: {name}: {item} の対象がありません")
-            result.extend(matches)
+            # mise excludes self-matches only from depends, not run entries.
+            result.extend(targets(name, item, exclude_self=True))
         return result
 
     def run_tasks(name):
@@ -92,10 +101,7 @@ def check_tasks(tasks):
             references = ([step["task"]] if "task" in step else []) + step.get("tasks", [])
             invocation = []
             for task in references:
-                if task in tasks:
-                    invocation.append(task)
-                else:
-                    errors.append(f"task-dependency: {name}: {task} が未定義です")
+                invocation.extend(targets(name, task))
             if invocation:
                 result.append(tuple(invocation))
         return result
