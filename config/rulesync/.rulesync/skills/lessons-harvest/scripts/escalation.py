@@ -1,4 +1,4 @@
-"""仕組み化のチェックリスト（agent-lessons の `escalation/<scope_key>.md`）を読み書きし、印を付けた教訓を ruled にする。
+"""仕組み化のチェックリスト（agent-lessons の `escalation/<scope_key>.md`）を読み書きし、チェックを付けた教訓を ruled にする。
 
     python3 escalation.py --apply   # [x] を付けた項目の教訓を ruled にし、項目を「済み」へ移す
 
@@ -305,7 +305,7 @@ def relink(moves: dict[str, str | None], titles: dict[str, str]) -> None:
     """
     loaded = {f: load(f) for f in files()}
     new_todo: dict[Path, list[dict]] = {f: [] for f in loaded}
-    # 統合元と統合先が両方載っているときは、印か仕組みを書いた項目を残す（先に走査した側で上書きして失わないため）
+    # 統合元と統合先が両方載っているときは、チェックか仕組みを書いた項目を残す（先に走査した側で上書きして失わないため）
     chosen: dict[str, tuple[Path, dict]] = {}
     for f, items in loaded.items():
         for it in items[TODO]:
@@ -332,7 +332,7 @@ def relink(moves: dict[str, str | None], titles: dict[str, str]) -> None:
     changed = [f for f in new_todo if new_todo[f] != loaded.get(f, {TODO: []})[TODO]]
     for f in changed:
         items = loaded.get(f, {TODO: [], DONE: []})
-        # 同じパスの項目は採用した内容に置き換える。移動元の項目を外す前に、採用した印と仕組みを保存しておくため
+        # 同じパスの項目は採用した内容に置き換える。移動元の項目を外す前に、採用したチェックと仕組みを保存しておくため
         adopted = {it["path"]: it for it in new_todo[f]}
         kept = [adopted.pop(it["path"], it) for it in items[TODO]]
         save(f, {**items, TODO: [*kept, *adopted.values()]})
@@ -348,7 +348,7 @@ def mechanism(it: dict) -> str:
 
 
 def apply() -> dict:
-    """印を付けた「未対応」の項目の教訓を ruled にし、`## Mechanism` に入れた仕組みを書いて「済み」へ移す。"""
+    """チェックを付けた「未対応」の項目の教訓を ruled にし、`## Mechanism` に入れた仕組みを書いて「済み」へ移す。"""
     today = str(dt.date.today())
     ruled, errors = [], []
     for f in files():
@@ -428,7 +428,7 @@ def main() -> int:
     # lessons:sync から毎回呼ばれるので、移行前の端末では止めずに飛ばす（週次の段階 0 が移行してから sync し直す）
     if not L.check_schema(strict=False):
         print(
-            "warning: 古い形式の教訓があるため escalation/ の印を処理しなかった（migrate.py の後に再実行する）",
+            "warning: 古い形式の教訓があるため escalation/ のチェックを処理しなかった（migrate.py の後に再実行する）",
             file=sys.stderr,
         )
         return 0

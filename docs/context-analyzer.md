@@ -30,18 +30,16 @@ context-tracker --help
 
 ### hookは設定しない
 
-context-analyzerは、Claude Codeのhook（`context-tracker-hook`）でeventを記録する機能を持っていますが、このdotfilesでは**hookを設定していません**。
+この dotfiles では hook を使いません。session log だけで tool 別 token 量・dead weight・health score・
+tool error・subagent を分析でき、比較時に違ったのは hook event の件数だけでした。
 
-token量の分析はsession log（`~/.claude/projects/`）だけでできるためです。同じsessionで、hookの記録がある場合と無い場合を比べたところ、tool別のtoken量、dead weight、health score、tool error、subagentの結果はすべて同じでした。違ったのは、受け取ったhook eventの件数の表示だけです。
+hook は注意表示（context 60% 超・cost $10 超・同じ file を3回以上 Read など）やイベント記録に使いますが、
+呼び出しごとに約0.4秒の Python 起動時間がかかります。
+`context-tracker up` は `~/.claude/settings.json` を直接書き換えるため使わず、`context-tracker up --no-hooks` で起動します。
 
-hookでしか得られないのは次のもので、token分析には使いません。
-
-- 入力を送るたびの注意（nudge）。contextがwindowの60%を超えた、costが$10を超えた、同じfileを3回以上Readした、といった場合にstderrへ出す
-- tool失敗の回数、compactionの前後、subagentの開始・終了、CLAUDE.mdの読み込みの記録
-
-一方で、hookはtool呼び出しと入力の送信のたびに約0.4秒（Pythonの起動時間）かかります。また`context-tracker up`（hookの自動設定とdashboardの起動）は`~/.claude/settings.json`を直接書き換えるため、このrepoの管理と衝突します。hookを入れずにdashboardを起動する`context-tracker up --no-hooks`は使えます。
-
-hookを使いたくなった場合は、`context-tracker up`ではなく、rulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks`）に`if command -v context-tracker-hook >/dev/null 2>&1; then context-tracker-hook; fi`を登録して`mise run rulesync:generate`します（[`rulesync.md`](rulesync.md)）。pinしているrulesync 8.21.0で変換できるのは`postToolUse`、`preCompact`、`sessionStart`、`sessionEnd`、`subagentStop`と、`UserPromptSubmit`になる`beforeSubmitPrompt`です。`PostToolUseFailure`、`PostCompact`、`SubagentStart`、`InstructionsLoaded`は変換できません（小文字のkeyのまま出力され、Claude Codeに無視されます）。
+hook を追加する場合は [rulesync のソース](rulesync.md)へ登録します。rulesync 8.21.0 での確認記録では、
+`postToolUse`・`preCompact`・`sessionStart`・`sessionEnd`・`subagentStop`・`beforeSubmitPrompt` は変換できました。
+`PostToolUseFailure`・`PostCompact`・`SubagentStart`・`InstructionsLoaded` は未対応だったため、導入前に使用版で再確認してください。
 
 ### 記録される場所
 
@@ -138,8 +136,7 @@ context-analyzerは、この3つをsessionごとに分けて見せます。
 
 ### 他のツールとの組み合わせ
 
-- 全体の傾向（どのproject・どの作業種別が高いか）はcodeburnやAgentsViewで見て、気になるsessionをcontext-analyzerで掘り下げます。
-- codeburnの`context <session>`（web版のContextタブ）でも、sessionのcontextの内訳を見られます。context-analyzerは、それに加えてturnごとの推移、dead weight、cacheの読み直しを見られます。
+冒頭の表で全体分析用ツールを選び、原因の session をこの dashboard で調べます。改善後は同じ作業を短い新規 session で試します。
 
 ## MCP server（使わない）
 
