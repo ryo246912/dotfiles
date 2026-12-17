@@ -235,7 +235,7 @@ sandbox との違い:
 
 - データは `${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/programming-host-t3/t3/` に分ける。
   デスクトップアプリの Local environment は `~/.t3` とポート 3773 を使うため、同じデータを共有させない。
-- ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3679）の範囲と重ならない。
+- ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
   `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
 - Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
@@ -1392,7 +1392,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   | サービス           | macOS は `local.t3-sandbox.threebot.<sandbox 名>`（launchd）、Linux は同名の systemd unit   |
   | 接続先（`T3_URL`） | その sbx の公開ポート（`http://127.0.0.1:<公開ポート>`）                                    |
 
-  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`。ポートは `3600–3679` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
+  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`、`work3-2`（`3849`）は `3698`（tailnet 用は `3699`）。ポートは `3600–3699` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
   上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
   `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
   `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。

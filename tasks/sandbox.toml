@@ -530,9 +530,10 @@ main() {
   esac
   default_port=""
   case "$target" in
-    https://*) target=${target#https://}; target=${target%%/*}; default_port=443 ;;
+    https://*) target=${target#https://}; default_port=443 ;;
     *://*) echo "error: 対応するのは https:// だけです: $target" >&2; exit 2 ;;
   esac
+  target=${target%%/*}
   case "$target" in
     "" | *[[:space:]]* | *@*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
   esac

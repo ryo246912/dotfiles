@@ -125,6 +125,9 @@ def choose_accounts(repository, multiple=True, configured_only=False, allowed=TA
         location = f"~/{directory}" if directory else "host (no sbx)" if account == HOST else "sbx OAuth"
         rows.append(f"{account:<{account_width}}  {location:<{directory_width}}  {port_label:<9}  {configured}")
     if not rows:
+        if HOST not in allowed and repository == SHARED_PROFILE and profile_path(HOST, repository).is_file():
+            raise ValueError("この操作は sandbox 用です。host のログインはホストで claude / codex login を実行してください。"
+                             "sandbox の操作には mise run t3:setup で sandbox を設定してください")
         raise ValueError("設定済みのアカウントがありません。先に mise run t3:setup を実行してください")
     options = ["fzf", "--multi" if multiple else "--no-multi", "--layout=reverse", "--prompt=sbx> "]
     if multiple:
@@ -1004,6 +1007,8 @@ def recreate_registered(name):
             raise ValueError(f"{name}: T3 profile が重複しています")
         path, profile = matches[0]
         account = profile["account"]
+        if account == HOST:
+            raise ValueError(f"{name}: host は sandbox ではないため再作成できません。T3 の再起動には t3:cli の restart-server を使ってください")
         workspace = Path(profile["workspace"])
         repository = SHARED_PROFILE if name == profile_key(account, SHARED_PROFILE) else workspace
         if path != profile_path(account, repository):
@@ -1073,6 +1078,7 @@ def main():
     cli.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     cli.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はホストの T3）。省略時は fzf で選択")
     cli.add_argument("arguments", nargs=argparse.REMAINDER, help="操作または T3 CLI の引数")
+    sub.add_parser("list-threebot-profiles", help="Threebot を使える登録済み sandbox の名前を表示")
     threebot = sub.add_parser("threebot", help="sandbox ごとの Threebot を操作")
     threebot_sub = threebot.add_subparsers(dest="operation", required=True)
     threebot_up_parser = threebot_sub.add_parser("up", help="設定を書き、サービスを登録して起動")
@@ -1097,6 +1103,10 @@ def main():
         sys.exit(0 if recreate_registered(args.name) else 3)
     if args.action == "reset":
         reset(args.repo)
+        return
+    if args.action == "list-threebot-profiles":
+        for profile in registered_profiles():
+            print(profile["name"])
         return
     if args.action == "threebot":
         if args.operation == "up":
