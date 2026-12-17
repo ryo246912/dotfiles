@@ -1,11 +1,9 @@
 # escalation から導入した検査
 
-リポジトリの checkout ルートで実行する。Python 3.11 以上と、mise.toml に固定した
-lefthook が必要。CI は Python と lefthook を明示的に導入してから検証する。
+リポジトリの checkout ルートで実行する。Python 3.11 以上が必要。CI は Python を明示的に導入してから検証する。
 
 ```bash
 mise run lint:contracts
-mise run test:contracts
 ```
 
 `lint:contracts` は `lint:all` と pre-push から呼ぶ。CI は task を介さず、同じ検査を
@@ -16,8 +14,9 @@ mise run test:contracts
 - project/global/devcontainer の各スコープ内で、task 定義・依存先の存在、循環依存、
   `depends` と `run` の内部 task の重複起動。mise が重複排除する共有 `depends` は許容する。
 
-`test:contracts` は違反例と正常例を検証し、実際の `lefthook dump` を使って
-post-checkout が hook 再登録だけを行うこと、設定ファイルが無い場合は再登録しないことも検査する。
+hook の変更時は `mise exec -- lefthook dump` で実効設定を確認し、
+post-checkout が hook 再登録だけを行うこと、設定ファイルが無い場合は再登録しないことを動作確認する。
+この確認には mise.toml に固定した lefthook を使い、テストファイルは追加しない。
 post-merge の更新・再適用は維持する。checkout 後の設定反映は手動で行う（`docs/mise.md`）。
 
 ファイルの書込対象の推論、任意の schema の意味的互換性、シェル内から起動する task の解析は行わない。

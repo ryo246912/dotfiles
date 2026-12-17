@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the repository's version and formatter scheduling contracts (Python 3.11+)."""
 
-# Graph traversal and fixture-based regressions are clearer here than in inline mise tasks.
+# Graph traversal and cross-file contract checks are clearer here than in inline mise tasks.
 
 import fnmatch
 import json

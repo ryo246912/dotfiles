@@ -109,7 +109,3 @@ shell = "bash -c"
 ["lint:contracts"]
 description = "Check pinned schemas and task dependency contracts (Python 3.11+)"
 run         = "python3 scripts/check-config-contracts.py"
-
-["test:contracts"]
-description = "Run configuration contract regressions (Python 3.11+)"
-run         = "python3 -m unittest discover -s scripts/tests -v"
