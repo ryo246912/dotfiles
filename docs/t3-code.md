@@ -722,7 +722,7 @@ T3 Connect の登録は不要で、T3 Connect の接続枠（標準で 3 環境�
 前提（初回のみ）:
 
 - Mac とスマホに Tailscale を導入し、同じ tailnet にログインする。
-  Mac への導入は private ホストで `mise run bootstrap:mac-packages` が行う（`tailscale-app`）。
+  Mac への導入は private ホストで `mise bootstrap` の `post-packages` hook が行う（`tailscale-app`）。
   `mise bootstrap packages apply brew-cask:tailscale-app` は、pkg インストーラの sudo 要求で
   実機では中断したため使わない。
 - 管理画面（https://login.tailscale.com/admin/dns）で MagicDNS と HTTPS Certificates を有効にする。
