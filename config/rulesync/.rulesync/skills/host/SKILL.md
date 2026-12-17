@@ -42,13 +42,14 @@ Claude Code では `/host`、Codex では `$host` で呼ぶ。`-h` / `--help` �
 
 ## 依頼する
 
-1. `t3_environment_links` を呼び、`label` が `programming-host-t3` のリンクを選ぶ。無ければ `label` に `host` を含むリンクを候補にし、1 つに決まらなければ候補を示して聞く。`status` が `reachable` でなければ、`lastError` を示して終了する。
+1. `t3_environment_links` を呼び、全リンクの `label`・`environmentId`・`status` を示して、どれがホストの T3 かユーザーに選んでもらう。この会話で接続先の `environmentId` が明示済みなら、一覧に存在することを確認して使い、存在しなければ一覧から選び直してもらう。ラベルやリンクが 1 件だけであることから自動選択しない。`programming-host-t3` は profile 名であり、リンクのラベルとは限らない。ホストのサービスは `T3CODE_ENVIRONMENT_LABEL` を設定しておらず、通常はマシン名になる。同じマシンの別 T3 サーバーも同じラベルになり得るため、ラベルだけでは識別しない。リンクが無ければ上の接続手順を案内する。選んだリンクの `status` が `reachable` でなければ、`lastError` を示して終了する。
 2. `t3_project_list` に 1 の `environmentId` を渡し、依頼先のプロジェクトを選ぶ。依頼文にパスやリポジトリ名があればそれに、なければこのスレッドのリポジトリに合わせる（ワークスペースのパスの末尾、または remote のリポジトリ名で照合する）。一致しない・複数に一致する場合は、候補を示して聞く。ホストに無ければ、ホストの T3 で Add project するよう案内して終了する。
-3. `t3_thread_launch` を 1 回呼ぶ。
+3. 依頼元で `t3_thread_list` を呼び、結果の `currentThreadId` をこのスレッドの ID とする。その ID を `t3_thread_read` に渡し、`thread.title` を依頼元のタイトルとする。`currentThreadId` が null、タイトルを取得できない、または手順 1 の結果の最上位の `environmentId` が無ければ、依頼元を特定できない旨を示して終了する。ID・タイトルを推測しない。
+4. `t3_thread_launch` を 1 回呼ぶ。
    - `environmentId`・`projectId`: 1・2 で選んだもの
    - `title`: 依頼文を 30 文字程度に縮めた名前
    - `workspaceStrategy`: `-w` があれば `{ type: "worktree", baseRef: "origin/<既定ブランチ>", startFromOrigin: true }`、なければ `{ type: "root" }`
-   - `delegatedFrom`: このスレッドの `environmentId`（`t3_environment_links` の結果の最上位の値）・`threadId`・タイトル
+   - `delegatedFrom`: このスレッドの `environmentId`（`t3_environment_links` の結果の最上位の値）・手順 3 の `threadId`・タイトル
    - `runtimeMode`・`modelSelection` は渡さない（リンクの権限とホストの既定に任せる）
    - `message`: 次のテンプレートを埋めた文。依頼文は `<<<` と `>>>` の間にそのまま入れ、言い換えや追加の指示をしない。秘密情報は書かない
 

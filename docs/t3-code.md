@@ -243,6 +243,9 @@ sandbox との違い:
 
 sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
 `host` skill を使う。sandbox ではできない PR ブランチの checkout や `mise bootstrap dotfiles apply` を、ホストのスレッドで行わせる。
+リンクのラベルは通常マシン名で、profile 名の `programming-host-t3` とは限らない。同じマシンの別 T3 サーバーも同名になり得る。
+skill が示すリンク一覧からホストを選ぶ。接続先の `environmentId` をこの会話で明示済みなら、そのリンクを使う。
+サービスのラベル設定を変えたり、既存リンクを作り直したりする必要はない。
 ホストのエージェントは sandbox の制限なしで動くため、リンクのアクセス範囲は approval-required にして、ホストでのコマンドを確認してから許可するとよい。
 
 ```text
