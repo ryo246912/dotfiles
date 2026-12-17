@@ -35,7 +35,7 @@ PR の URL・番号（複数可）、チケットの URL・識別子、Slack の
 ## 書き方の規則
 
 - 構成と各節の書き方: [キャッチアップレポートの構成](references/structure.md)
-- 追加の説明の入れ方、日本語名と物理名の対、処理の番号: [レポートの共通の書き方](references/report-writing.md)
+- 追加の説明の入れ方、名称と物理名の対（名称 `物理名`）、処理の番号: [レポートの共通の書き方](references/report-writing.md)
 - 書く前の確認項目と読み手役のレビュー: [書く前の確認と、読み手役のレビュー](references/checklist.md)
 
 ## 進め方
