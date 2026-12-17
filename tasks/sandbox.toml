@@ -506,7 +506,8 @@ set -eu
 # 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:mcp-auth [name...]
-  # sandbox の /mcp には mcp-gateway しか出ず、そこからは再認証できないため、ホストで sbx mcp auth する。
+  # gateway に登録した MCP は sandbox の /mcp では mcp-gateway 1 つにまとまり、サーバごとに再認証できないため、
+  # ホストで sbx mcp auth する。
   # sbx mcp auth は認可済みでもやり直すので、登録し直さない（sbx mcp rm すると登録ごと認可が消える）。
   # name を省略すると fzf で複数選択する（Tab で選択）。プレビュー欄に sbx mcp auth status を出す。
   case "${1:-}" in
@@ -521,14 +522,21 @@ main() {
   done
 
   # stdio で登録したサーバ（mcp-remote など）は sbx の OAuth の対象外。
-  # 種類は sbx mcp ls -q から分からないため、sandbox:mcp-add が記録した定義で見分ける
+  # sbx mcp ls --json の形をホストで確かめられていないため、sandbox:mcp-add が記録した定義で見分ける
   state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sbx-mcp"
   is_stdio() { grep -qF -- "'--command'" "$state_dir/$1" 2>/dev/null; }
 
   if [ "$#" -gt 0 ]; then
+    # sbx mcp auth のオプション（--all など）を名前として渡すと、別の処理が走るのに再認証できたと表示してしまう
+    for name in "$@"; do
+      case "$name" in
+        -*) echo "error: $name は MCP サーバ名ではありません（使い方: mise run sandbox:mcp-auth [name...]）" >&2; exit 2 ;;
+      esac
+    done
     names=$(printf '%s\n' "$@")
   else
-    servers=$(sbx mcp ls -q 2>/dev/null) || { echo "error: sbx mcp ls に失敗しました" >&2; exit 1; }
+    # 失敗の原因（sbx login 前、sandboxd 停止など）が見えるよう、sbx の stderr はそのまま出す
+    servers=$(sbx mcp ls -q) || { echo "error: sbx mcp ls に失敗しました（上のエラーを確認してください）" >&2; exit 1; }
     [ -n "$servers" ] \
       || { echo "error: 登録済みの MCP サーバがありません（mise run sandbox:mcp-add）" >&2; exit 1; }
     # fzf の終了コード（Esc = 130）を見るため、cut とはパイプでつながない
@@ -564,7 +572,7 @@ main() {
       echo "✅ $name を再認証しました"
     else
       failed="${failed}${failed:+, }$name"
-      echo "warn: $name の再認証に失敗しました" >&2
+      echo "warn: $name の再認証に失敗しました（OAuth を使わないサーバや、sandbox:mcp-add を通さずに登録した stdio のサーバは対象外です）" >&2
     fi
   done 3<<NAMES
 $names
@@ -572,8 +580,9 @@ NAMES
 
   if [ -n "$stdio" ]; then
     echo
-    echo "ℹ️ stdio のサーバ（${stdio}）の OAuth は、サーバ側（mcp-remote なら ~/.mcp-auth のトークン）で管理しています。"
-    echo "   認可が通らないときは該当するトークンを確かめて手で消し、mise run sandbox:mcp-load で読み直すと、起動時にホストのブラウザで認可します。"
+    echo "ℹ️ stdio のサーバ（${stdio}）は sbx mcp auth の対象外です。mcp-remote 経由で OAuth を使うもの（datadog など）は、"
+    echo "   トークンをホストの ~/.mcp-auth に保存しています。認可が通らないときは該当するトークンを確かめて手で消し、"
+    echo "   mise run sandbox:mcp-load で読み直すと、起動時にホストのブラウザで認可します。"
   fi
   echo
   echo "sandbox で MCP のツールが失敗し続けるときは、sandbox 内の /mcp から mcp-gateway を再接続するか、mise run sandbox:mcp-load で読み直してください。"

@@ -1674,8 +1674,8 @@ dependencies:
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
 ```
 
-トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（sandbox の `/mcp` には mcp-gateway しか出ず、そこからは再認証できません）。
-名前を省略すると fzf で選べます。stdio で登録したサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
+トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（gateway に登録した MCP は sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できません）。
+名前を省略すると fzf で選べます。`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
 
 `sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 
