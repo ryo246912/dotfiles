@@ -26,6 +26,8 @@ capabilities:
         allow:
           # Host bridge for notifications / plannotator / host-tmux.
           - "localhost:22"
+          # android-debug skill がホストの adb サーバーへ繋ぐ。
+          - "localhost:5037"
           # テンプレートの副エージェントでも OAuth ログインと更新ができるようにする。
           - "auth.openai.com"
           - "chatgpt.com"
@@ -107,6 +109,8 @@ capabilities:
           # mise のバージョン解決・インストール
           - "mise-versions.jdx.dev"
           - "mise.run"
+          # mise の aqua:codeberg.org/mergiraf/mergiraf の取得元
+          - "codeberg.org"
           # GitHub のリリース・メタデータ取得
           - "api.github.com"
           # Homebrew のパッケージ定義・ボトル情報
