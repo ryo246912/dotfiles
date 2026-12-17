@@ -502,9 +502,16 @@ main() {
     command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
     sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
     [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
-    sandbox=$(printf '%s\n' "$sandboxes" \
-      | fzf --header-lines=1 --prompt="sandbox> " --header="通信を許可する sandbox を選択" \
-      | awk '{ print $1 }') || exit 130
+    rc=0
+    selected=$(printf '%s\n' "$sandboxes" \
+      | fzf --header-lines=1 --prompt="sandbox> " --header="通信を許可する sandbox を選択") || rc=$?
+    if [ "$rc" -eq 130 ]; then
+      exit 130
+    elif [ "$rc" -ne 0 ]; then
+      echo "error: fzf が失敗しました（終了コード ${rc}）。policy は変更していません" >&2
+      exit "$rc"
+    fi
+    sandbox=$(printf '%s\n' "$selected" | awk '{ print $1 }')
     [ -n "$sandbox" ] || exit 130
   else
     sbx ls 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -Fxq -- "$sandbox" \
@@ -517,12 +524,15 @@ main() {
     IFS= read -r target || exit 130
   fi
 
+  # query/fragment・空白は、無視するパス内に含まれる場合も拒否する。
+  case "$target" in
+    *[[:space:]]* | *\?* | *\#*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
   default_port=""
   case "$target" in
-    https://*) target=${target#https://}; default_port=443 ;;
+    https://*) target=${target#https://}; target=${target%%/*}; default_port=443 ;;
     *://*) echo "error: 対応するのは https:// だけです: $target" >&2; exit 2 ;;
   esac
-  target=${target%%/*}
   case "$target" in
     "" | *[[:space:]]* | *@*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
   esac
@@ -532,11 +542,15 @@ main() {
     [ -n "$default_port" ] || { echo "error: ポートを指定してください（<host>:<port>）: $target" >&2; exit 2; }
     port=$default_port
   fi
-  [ -n "$host" ] || { echo "error: ホスト名がありません: $target" >&2; exit 2; }
+  # DNS 名・IPv4 のみ扱う。IPv6・policy の区切り文字・ワイルドカードは許可しない。
+  case "$host" in
+    "" | *[!a-zA-Z0-9.-]* | .* | *. | *..* | -* | *- | *.-* | *-.*)
+      echo "error: ホスト名の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
   case "$port" in
     "" | *[!0-9]*) echo "error: ポートは数字で指定してください: $target" >&2; exit 2 ;;
   esac
-  { [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
+  { [ "${#port}" -le 5 ] && [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
     || { echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2; }
 
   sbx policy allow network --sandbox "$sandbox" "$host:$port"
