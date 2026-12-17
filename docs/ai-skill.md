@@ -194,19 +194,6 @@ Claude Code・Codex は SessionStart hook で自動的に有効になります�
 $i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
 ```
 
-APM は `ayghri/i-have-adhd/skills/i-have-adhd` だけを配布します。
-SessionStart は `config/rulesync/.rulesync/hooks.json` で設定し、配置済みの `SKILL.md` から
-frontmatter を除いた本文を読み込みます。skill が未導入なら何もせず終了します。
-Claude Code は `CLAUDE_CONFIG_DIR`（未指定なら `~/.claude`）、Codex は `~/.agents` の skill を参照します。
-upstream の opt-in フラグや plugin hook は使いません。
-
-自動有効化を止めるには、上記ソースの Claude Code・Codex の `sessionStart` から
-`i-have-adhd/SKILL.md` を読む hook だけを削除します。`~/dotfiles` で配置後、
-`mise --cd "$HOME" run rulesync:generate` を実行し、新しいセッションを起動してください。
-
-Claude の `skillOverrides: user-invocable-only` と Codex の `policy.allow_implicit_invocation: false` は維持します。
-これらは skill の暗黙呼び出しを制御する設定で、SessionStart による本文の読み込みとは独立しています。
-
 ## `tsuzuri` / `yomiyasu`
 
 [tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。

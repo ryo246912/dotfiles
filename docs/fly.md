@@ -19,7 +19,7 @@ Fly.io の 1 GB を明確に超えたい場合、現実的な順序は次のと�
 
 移行前は、AtuinとAgentsViewをそれぞれ256 MBのFlyコンテナで動かし、HTTP requestがないとFly Machineを停止する設定だった。両アプリは一つのPostgreSQL databaseを共有し、AgentsViewを`agentsview` schemaとread／push／owner roleで分離していた。アプリとDBを分けてよいという要件を踏まえ、AgentsViewのapp／DBを分離する構成を採用した。
 
-現在はAgentsView appがCloud Run、DBがCockroachDB Cloudへ移行済みで、Atuin app／DBはFly.ioに残っている。旧Fly AgentsView appとschema／roleは削除済みのため、以下の比較は移行時の選定根拠と代替案として読む。完了状況は[AgentsView](agentsview.md)の冒頭を参照する。
+現在はAgentsView appがCloud Run、DBがCockroachDB Cloudへ移行済みで、Atuin app／DBはFly.ioに残っている。旧Fly AgentsView appとschema／roleは削除済みのため、以下の比較は移行時の選定根拠と代替案として読む。運用手順は[AgentsView](agentsview.md)を参照する。
 
 ### 推奨順
 
@@ -104,7 +104,7 @@ Google Cloud Run
 
 - appもFly.ioに残し、現在のcontainer command `server start`を維持する。
 - `ATUIN_HOST=0.0.0.0`、`ATUIN_PORT=8888`、`ATUIN_OPEN_REGISTRATION=false`を変更しない。
-- database URLは現在の`psgl.flycast`を使い、Atuin専用database／roleへ接続する。AgentsView schemaは移行・検証後にFly側から削除済みで、その分の容量をAtuinが使える（状況は[AgentsView](agentsview.md)の冒頭を参照）。
+- database URLは現在の`psgl.flycast`を使い、Atuin専用database／roleへ接続する。AgentsView schemaは移行・検証後にFly側から削除済みで、その分の容量をAtuinが使える。
 - `auto_stop_machines="stop"`と`min_machines_running=0`を維持し、app computeがFly allowance内か毎月確認する。
 
 #### AgentsView

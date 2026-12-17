@@ -4,23 +4,7 @@
 
 token使用量・costなどの分析方法（画面の見方、CLI、API）は末尾の「[分析: token使用量・costの見方](#分析-token使用量costの見方)」を参照。
 
-> [!IMPORTANT]
-> Fly.ioからの移行は完了している。Fly上のAgentsView app（`ryo-agentsview`）と`agentsview` schema／roleは削除済みで、rollback先は存在しない。Atuinは引き続きFly.io（`psgl`／`ryo-shellhistory`）を使う。GCP/CockroachDBの基盤管理（Terraform）は`ryo246912/infra`リポジトリへ移行済みで、このリポジトリにはCloud Run manifestとtaskだけが残る。
-
-## 実装済みファイル
-
-| ファイル                                  | 目的                                                                                                                   |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `config/agentsview/Dockerfile`            | upstream AgentsView imageをArtifact RegistryへmirrorするCloud Build context。`FROM`のtagがdeployするAgentsView version |
-| `config/agentsview/cloudrun-service.yaml` | clrndが所有するCloud Run Service manifest（Knative形式）。image、resource、scaling、環境変数、Secret Manager参照       |
-| `config/agentsview/clrnd.yml`             | clrnd設定。region、service名、manifest pathだけを持ち、project IDはcommitしない                                        |
-| `config/agentsview/scripts/cloudrun.sh`   | Cloud Run系taskの実体。設定解決、image URIの組み立て、secret versionのpin、Cloud Build、clrnd実行                      |
-| `config/agentsview/compose.yaml`          | local検証用CockroachDBのDocker Compose定義                                                                             |
-| `config/agentsview/prepare-dump-auth`     | dump／psql用に一時`.pgpass`を作り、passwordをprocess引数へ出さないためのhelper                                         |
-| `config/mise/tasks/agentsview.toml`       | `agentsview:*` task。secret登録、build／deploy／diff／status／rollback、local CockroachDBへのpush                      |
-| `config/mise/config.toml`                 | clrnd、gcloud、postgresql-binariesなどのversion pin                                                                    |
-
-各ファイルを変更したあとの適用手順は[運用: インフラ設定を変更したあとの適用手順](#運用-インフラ設定を変更したあとの適用手順)にある。GCP/CockroachDBの基盤（Terraform）は`ryo246912/infra`リポジトリを参照。
+設定変更後の適用手順は[運用: インフラ設定を変更したあとの適用手順](#運用-インフラ設定を変更したあとの適用手順)にある。GCP/CockroachDBの基盤（Terraform）は`ryo246912/infra`リポジトリを参照。
 
 ## Cloud Run／CockroachDBへの移行手順
 
@@ -669,31 +653,6 @@ ARGS> []--projects resume
 - **secret versionはnumericへpinする。** Cloud Runはsecret参照をinstance起動時に解決するため、`latest`のままだと同じrevisionのinstance同士が別の値を読み、rollbackしても当時の値を再現できない。mise taskはmanifestをrenderするmode（`verify`／`render`／`diff`／`deploy`）でだけ最新のENABLED versionをSecret Managerから引き、その番号をrevisionへ焼き込む。古いversionを意図的に使う場合は`AGENTSVIEW_PG_URL_SECRET_VERSION`／`AGENTSVIEW_CONFIG_SECRET_VERSION`を明示する。**新しいsecret versionを反映するのは`deploy`であり、`refresh`ではない**（`refresh`はliveの定義をそのまま再適用するため、pinされた古い番号を持ち回る）。
 - **image tagはcommitで固定する。** `gcloud builds submit --tag`は同じtagを上書きするため、`agentsview:0.38.1`のような可変tagのままだと、同じURIが時期によって別のartifactを指し、CIが検証したimageと手元deployのimageがずれ得る。taskは`<upstream version>-<commit>`をtagにし、CIでは`GITHUB_SHA`を使う。digestを直接指定する場合は`AGENTSVIEW_IMAGE`で上書きする。
 - **v0系のthird-party tool。** version pinを必ず維持し、bumpするときは`verify`→`diff`→`deploy`→`rollback`をrehearsalしてから上げる。
-
-#### 2.0.2 clrnd manifestの各設定
-
-`config/agentsview/cloudrun-service.yaml`の主な設定。
-
-| manifestの位置                                                          | 値                                                                         | 意味                                                                                             |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `metadata.name`                                                         | `ryo-agentsview`                                                           | service名。`clrnd.yml`の`service`とinfraリポジトリのTerraformに一致させる                        |
-| `metadata.annotations."run.googleapis.com/ingress"`                     | `all`                                                                      | 外部からの到達を許可する                                                                         |
-| `spec.template.metadata.annotations."autoscaling.knative.dev/minScale"` | `0`                                                                        | idle時は0まで縮む                                                                                |
-| 同`maxScale`                                                            | `1`                                                                        | 無料枠を超える暴走を防ぐ                                                                         |
-| 同`run.googleapis.com/cpu-throttling`                                   | `true`                                                                     | idle時のCPU割り当てを絞る                                                                        |
-| 同`run.googleapis.com/startup-cpu-boost`                                | `true`                                                                     | 起動時にCPUを増やす                                                                              |
-| `spec.template.spec.serviceAccountName`                                 | `{{ must_env "GCP_RUNTIME_SERVICE_ACCOUNT" }}`                             | Terraform outputのruntime service account。deploy権限は持たない                                  |
-| `spec.template.spec.containerConcurrency`                               | `20`                                                                       | 1 instanceあたりの同時request数                                                                  |
-| `spec.template.spec.timeoutSeconds`                                     | `120`                                                                      | requestのtimeout                                                                                 |
-| `containers[].image`                                                    | `{{ must_env "AGENTSVIEW_IMAGE" }}`                                        | 既定値は`<upstream version>-<commit>`（例`0.38.1-e310d8af1f32`）                                 |
-| `containers[].ports`                                                    | `http1` / `8080`                                                           | container port                                                                                   |
-| `containers[].resources.limits`                                         | `cpu: "1"` / `memory: 512Mi`                                               | CPU／memoryの上限                                                                                |
-| `containers[].env`                                                      | `PG_SERVE`／`AGENTSVIEW_DISABLE_UPDATE_CHECK`／`AGENTSVIEW_PG_SCHEMA`      | 非secretの環境変数                                                                               |
-| `containers[].env[].valueFrom.secretKeyRef`                             | `agentsview-pg-url` / `{{ must_env "AGENTSVIEW_PG_URL_SECRET_VERSION" }}`  | read-only CockroachDB URL                                                                        |
-| `volumes[].secret`                                                      | `agentsview-config-toml`（version pin付き）→ `/etc/agentsview/config.toml` | config.tomlとしてmountするSecret                                                                 |
-| `spec.traffic`                                                          | `latestRevision: true` / 100%                                              | 最新revisionへ100%。`clrnd rollback`はここをrevision名へpinし、`clrnd traffic --to-latest`で戻す |
-
-manifestはGo templateとして必ずrenderされるため、上記2箇所以外に`{`を2つ並べた表記を書かない。書く必要がある場合はclrnd READMEのescape記法を使う。
 
 #### 2.1 初回provisioningの流れ
 
