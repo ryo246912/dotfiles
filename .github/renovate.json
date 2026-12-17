@@ -5,7 +5,12 @@
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
   "mise": {
-    "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml", "config-mac/mise/**/*.toml"]
+    "managerFilePatterns": [
+      "mise*.toml",
+      "config/mise/**/*.toml",
+      "config-mac/mise/**/*.toml",
+      "config/devcontainer/mise.toml"
+    ]
   },
   "devcontainer": {
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
@@ -149,6 +154,22 @@
       "matchManagers": ["apm"],
       "matchPackageNames": ["DietrichGebert/ponytail"],
       "groupName": "ponytail/skills"
+    },
+    {
+      "description": "T3 CLI はホストと sandbox を同じ PR で nightly タグのバージョンへ更新する",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["t3"],
+      "followTag": "nightly",
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
+    },
+    {
+      "description": "T3 Code アプリの nightly 用 Cask のバージョン注記を更新する",
+      "matchDatasources": ["custom.brew-cask"],
+      "matchPackageNames": ["t3-code@nightly"],
+      "ignoreUnstable": false,
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
     }
   ],
   "customManagers": [
