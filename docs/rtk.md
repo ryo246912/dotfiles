@@ -153,24 +153,24 @@ exclude_commands = ["git diff"]
 管理済みリンクであることを確認したら、RTKだけを再配置します。Linuxでは次を実行します。
 
 ```bash
-cd ~/dotfiles
-mise bootstrap dotfiles diff "~/.config/rtk/config.toml"
-mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
-readlink "$HOME/.config/rtk/config.toml"
-test -f "$HOME/.config/rtk/config.toml"
+cd ~/dotfiles &&
+mise bootstrap dotfiles diff "~/.config/rtk/config.toml" &&
+mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" &&
+readlink "$HOME/.config/rtk/config.toml" &&
+test -f "$HOME/.config/rtk/config.toml" &&
 rtk config
 ```
 
-macOSでは両方のリンクを更新・確認します。
+macOSでは両方のリンクを更新・確認します。既存の`MISE_ENV`を保持し、未設定または空の場合だけ`mac`を使います。環境値には`mac`を含めてください。
 
 ```bash
-cd ~/dotfiles
-MISE_ENV=mac mise bootstrap dotfiles diff "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
-MISE_ENV=mac mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
-readlink "$HOME/.config/rtk/config.toml"
-readlink "$HOME/Library/Application Support/rtk/config.toml"
-test -f "$HOME/.config/rtk/config.toml"
-test -f "$HOME/Library/Application Support/rtk/config.toml"
+cd ~/dotfiles &&
+MISE_ENV="${MISE_ENV:-mac}" mise bootstrap dotfiles diff "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml" &&
+MISE_ENV="${MISE_ENV:-mac}" mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml" &&
+readlink "$HOME/.config/rtk/config.toml" &&
+readlink "$HOME/Library/Application Support/rtk/config.toml" &&
+test -f "$HOME/.config/rtk/config.toml" &&
+test -f "$HOME/Library/Application Support/rtk/config.toml" &&
 rtk config
 ```
 
@@ -197,15 +197,15 @@ rtk config
 5. 差分を確認してから、RTKのtargetだけを指定してリンクへ置き換えます。Linuxでは次を実行します。
 
    ```bash
-   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles diff &&
    mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
    ```
 
-   macOSでは`mise.mac.toml`を確実に読み込むため`MISE_ENV=mac`を指定し、両方のtargetを一度に適用します。
+   macOSでは既存の`MISE_ENV`に`mac`が含まれることを確認し、未設定または空の場合だけ`mac`を使って両方のtargetを一度に適用します。
 
    ```bash
-   MISE_ENV=mac mise bootstrap dotfiles diff
-   MISE_ENV=mac mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
+   MISE_ENV="${MISE_ENV:-mac}" mise bootstrap dotfiles diff &&
+   MISE_ENV="${MISE_ENV:-mac}" mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
    ```
 
 targetは宣言したキーと完全一致で指定します。`"~/.config"`だけではRTKのentryは対象になりません。移行後は通常の`mise bootstrap dotfiles apply`で更新でき、`--force`は不要です。
