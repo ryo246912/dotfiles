@@ -122,7 +122,7 @@ def choose_accounts(repository, multiple=True, configured_only=False, allowed=TA
             continue
         configured = "設定済み" if path.is_file() else "未設定"
         port_label = f"port {load_profile(account, repository)['port']}" if path.is_file() else ""
-        location = f"~/{directory}" if directory else "ホストで直接" if account == HOST else "sbx OAuth"
+        location = f"~/{directory}" if directory else "host (no sbx)" if account == HOST else "sbx OAuth"
         rows.append(f"{account:<{account_width}}  {location:<{directory_width}}  {port_label:<9}  {configured}")
     if not rows:
         raise ValueError("設定済みのアカウントがありません。先に mise run t3:setup を実行してください")
