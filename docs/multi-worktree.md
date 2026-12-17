@@ -264,11 +264,6 @@ multi-worktree recreate feat/add-auth
 multi-worktree recreate feat/add-auth --group=work
 ```
 
-**補足:**
-
-- `recreate` は既存 repo worktree directory を上書きしません
-- `devcontainer.json` と `.claude/settings.local.json` は generated file として扱い、`recreate` のたびに current config で更新されます
-
 ### `list`
 
 作成済みのタスク一覧を表示します。
@@ -537,7 +532,7 @@ multi-worktree create feat/add-auth
 multi-worktree recreate feat/add-auth
 ```
 
-`recreate` は既存の repo worktree directory は保持したまま、`devcontainer.json` と `.claude/settings.local.json` を current config で上書き再生成します。`.git/` は欠けているときだけ補修されます。
+既存 worktree は保持されます。生成設定の上書き範囲は「`recreate`」の動作を参照してください。
 
 ### Docker Sandboxes CLI が見つからない
 

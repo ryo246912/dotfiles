@@ -1,13 +1,7 @@
-# clrnd（https://github.com/masasuzu/clrnd）がdeployするCloud Run service定義。
-#
-# このfileはclrndが所有する。image、resource、scaling、環境変数、Secret Manager
-# 参照がその範囲である。周辺のresource（runtime service account、Secret Manager
-# のcontainerとIAM、Artifact Registry、allUsers invoker binding）はTerraformが
-# 所有する。同じresourceを2つのtoolが持たないようにしている。
-#
-# このfileはparseされる前にGo templateとしてrenderされる。展開されるのは下の
-# template呼び出しだけで、それ以外の場所にある波括弧2つはactionの開始と解釈される
-# ためescapeが必要である（clrndのREADMEを参照）。
+# clrnd（https://github.com/masasuzu/clrnd）が Service 本体を管理する。
+# 周辺の IAM・Secret container・Artifact Registry は Terraform が管理し、所有を重複させない。
+# parse 前に Go template として render されるため、action 以外の連続した波括弧は escape が必要。
+# 書式は clrnd README を参照。
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:

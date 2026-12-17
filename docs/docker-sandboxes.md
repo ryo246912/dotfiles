@@ -201,19 +201,9 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 | ホスト FS 経由   | virtiofs の bind mount                                         | virtiofs passthrough（ホスト側キャッシュが既定 ON）                                  |
 | docker daemon    | 1 つ（docker-in-docker を足すとコンテナ内にもう 1 つ）         | **sandbox ごとに 1 つ**                                                              |
 
-効いてくるのは主に次の 3 点です。
-
-1. **メモリの既定が「ホストの 50%」で、それが sandbox ごとに付く。**
-   Docker Desktop の Memory limit も既定はホストの 50% ですが、そちらは VM 1 つ分です。
-   sbx は 2 つ起動すれば 50% の上限が 2 つ並びます（上限なので常時その量を使うわけでは
-   ありませんが、設計上の天井が違います）。
-2. **CPU の既定が「全部」。** `cpus: 0`（= `--cpus` 未指定）はホストの全 CPU を割り当てます。
-   並列で起動すると素直にオーバーサブスクライブします。実際これが問題になった形跡があり、
-   Linux arm64 では「複数の sandbox を同時起動すると `VM did not connect within 15s` で
-   失敗する」ため既定が 16 CPU に制限されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
-3. **image layer が sandbox 間で共有されない。** devcontainer なら同じ base image を
-   N 個のコンテナが共有しますが、sandbox はそれぞれが自分の image store を持ちます。
-   このリポジトリの template はツールチェイン一式で数 GB あるため、ここが一番効きます。
+表のメモリ値は使用量ではなく上限です。複数 sandbox を起動する場合は `--memory`・`--cpus` を明示し、
+実使用量を下の手順で測ってください。Linux arm64 の 16 CPU 制限は、並列起動時の
+`VM did not connect within 15s` 対策として導入されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
 
 ### 数値の出所
 
@@ -231,23 +221,8 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 
 ### 分かっていないこと
 
-- **Docker は sandbox 1 つあたりの実測オーバーヘッドを公開していません。**
-  探した範囲では見つからず、出てくるのは個人ブログの観測値だけでした
-  （例: 36 GB のホストで既定 17.8 GB が割り当てられた、という観測）。数値として引くには弱いので、
-  必要なら下の手順で自分の環境を測るのが確実です。
-- **割り当てたメモリが常時 RSS として居座るのかは未計測。** sbx の VMM（`libsailor.so`）には
-  `virtio_balloon` と `BalloonStats` のシンボルがあるので、ballooning で返す仕組みはあり、
-  `--memory` は「上限」であって予約ではない可能性が高いと見ています（シンボルの存在のみ確認。
-  実際に返しているかは未測定）。
-- **root 20 GB / docker 10 GB が sparse かどうかも未計測。** 配布物に `mkfs.ext4` が含まれており
-  通常は sparse になるため「上限」と読めますが、確認はしていません。
-- 参考値として、別実装の microVM では **VMM 自体のメモリオーバーヘッドは小さい**ことが
-  仕様として保証されています（Firecracker は 1 vCPU / 128 MiB 構成で VMM スレッドが
-  **5 MiB 以下**、`/sbin/init` 到達まで **125 ms 以下**。
-  [SPECIFICATION.md](https://github.com/firecracker-microvm/firecracker/blob/main/SPECIFICATION.md)）。
-  sbx の VMM は Firecracker ではなく Docker 独自（`containerd-shim-nerdbox` + `libsailor.so`）なので
-  **そのまま当てはめられません**が、「重いのは VMM プロセスではなく guest kernel と
-  guest 側のページキャッシュ」という見方の裏付けにはなります。
+sandbox ごとの実測オーバーヘッド、未使用メモリがホストへ返るか、ディスクが sparse かは未計測です。
+別実装の microVM の測定値は sbx に当てはめられません。設定上限から消費量を推測せず、次の手順で確認します。
 
 ### 自分の環境で測る
 
