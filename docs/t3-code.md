@@ -417,9 +417,9 @@ sandbox の T3 サーバーは別の userdata を使うため対象外。
   書き戻さずに `apply` するとアプリでの変更が消える。`apply` の前に `mise bootstrap dotfiles diff` で差分を確かめる。
   lefthook の `post-merge`（`git pull`）も自動で `apply` するため、
   この git 操作の前にも `add` で書き戻す（`AI_AGENT` を設定した環境では自動の `apply` は skip される）。
-  `config/mise/config.toml` で track しているため、手動の `apply` は上書き直前の内容を history に残し、
+  `config/mise/config.toml` で track しているため、history が有効な素の `mise bootstrap dotfiles apply` は上書き直前の内容を history に残し、
   消えたときは `mise bootstrap dotfiles rollback ~/.t3/userdata/themes/compact-sidebar.json` で戻せる。
-  自動の `apply` は `MISE_HISTORY_ENABLED=0` で checkpoint を作らないので、戻せるのは常駐の history-watch が
+  自動の `apply` と手動タスク `mise run bootstrap:dotfiles:apply` は `MISE_HISTORY_ENABLED=0` で checkpoint を作らないので、戻せるのは常駐の history-watch が
   アプリでの変更を保存していた場合だけになる。
 
 すでにアプリで `keybindings.json` を作った端末では、初回の `apply` が既存ファイルとの競合で止まる。

@@ -456,7 +456,12 @@ bootstrap と Git hook の制約:
 
 `post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
 `post-checkout` は lefthook の再登録だけを行い、mise の更新・dotfiles の再適用・ツール導入は実行しません。
-ブランチ変更後は `mise bootstrap dotfiles diff` を確認し、`mise run bootstrap:dotfiles:apply` で反映します。
+ブランチ変更後の反映は `~/dotfiles` の checkout で行います。worktree から apply すると、配置先の symlink が worktree を指すため、実行しません。
+アプリでテーマを編集した場合は、先に `mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json` でソースへ書き戻します。
+その後、`mise bootstrap dotfiles diff` を確認し、`mise run bootstrap:dotfiles:apply` で反映します。
+未登録ホストなど `MISE_ENV` が未設定の場合は、diff と apply の両方に `MISE_ENV=linux`（macOS は `MISE_ENV=mac`）を付けます。
+例: `MISE_ENV=linux mise bootstrap dotfiles diff` → `MISE_ENV=linux mise run bootstrap:dotfiles:apply`。
+この手動 apply タスクも `MISE_HISTORY_ENABLED=0` で checkpoint を作りません。上書き前の編集を履歴から戻せるのは、常駐の history-watch が保存済みの場合だけです。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
 chezmoi 用 abbreviation（`config/zabrze/chezmoi.toml`）と `lazychezmoi` は残しています。

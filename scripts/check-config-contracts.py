@@ -35,6 +35,33 @@ def check_versions(root):
     return errors
 
 
+def task_matches(name, pattern):
+    """Match colon-separated groups; only a whole ** group crosses separators.
+
+    See https://mise.jdx.dev/tasks/running-tasks.html#wildcards.
+    """
+    groups, patterns = name.split(":"), pattern.split(":")
+
+    @cache
+    def match(group, part):
+        if part == len(patterns):
+            return group == len(groups)
+        if patterns[part] == "**":
+            # A trailing :** still requires the separator and a following group.
+            if part == len(patterns) - 1:
+                return group < len(groups)
+            return match(group, part + 1) or (
+                group < len(groups) and match(group + 1, part)
+            )
+        return (
+            group < len(groups)
+            and fnmatch.fnmatchcase(groups[group], patterns[part])
+            and match(group + 1, part + 1)
+        )
+
+    return match(0, 0)
+
+
 def check_tasks(tasks):
     """Detect a task being scheduled twice through depends or run-task entries."""
     errors = []
@@ -46,7 +73,9 @@ def check_tasks(tasks):
                 errors.append(f"task-dependency: {name}: 配列形式の依存は検査未対応です")
                 continue
             # mise は glob に一致した自分自身を依存から除くので、同じ扱いにする。
-            matches = sorted(match for match in fnmatch.filter(tasks, item) if match != name)
+            matches = sorted(
+                task for task in tasks if task != name and task_matches(task, item)
+            )
             if not matches:
                 errors.append(f"task-dependency: {name}: {item} の対象がありません")
             result.extend(matches)
@@ -56,15 +85,21 @@ def check_tasks(tasks):
         result = []
         run = tasks[name].get("run", [])
         for step in run if isinstance(run, list) else []:
-            if isinstance(step, dict) and "task" in step:
-                if step["task"] in tasks:
-                    result.append(step["task"])
+            if not isinstance(step, dict):
+                continue
+            references = ([step["task"]] if "task" in step else []) + step.get("tasks", [])
+            invocation = []
+            for task in references:
+                if task in tasks:
+                    invocation.append(task)
                 else:
-                    errors.append(f"task-dependency: {name}: {step['task']} が未定義です")
+                    errors.append(f"task-dependency: {name}: {task} が未定義です")
+            if invocation:
+                result.append(tuple(invocation))
         return result
 
-    def dependency_closure(name):
-        found, pending = set(), [name]
+    def dependency_closure(names):
+        found, pending = set(), list(names)
         while pending:
             current = pending.pop()
             if current not in found:
@@ -73,13 +108,13 @@ def check_tasks(tasks):
         return found
 
     @cache
-    def executions(name):
+    def executions(*names):
         # depends は同じ invocation 内で共有し、各 run は新しい invocation を起動する。
-        scope = dependency_closure(name)
+        scope = dependency_closure(names)
         counts = Counter(scope)
         for owner in scope:
             for step in run_tasks(owner):
-                counts.update(executions(step))
+                counts.update(executions(*step))
         return counts
 
     done = set()
@@ -90,7 +125,8 @@ def check_tasks(tasks):
             return
         if name in done:
             return
-        for child in (*dependencies(name), *run_tasks(name)):
+        children = dependencies(name) + [task for step in run_tasks(name) for task in step]
+        for child in children:
             visit(child, (*ancestors, name))
         done.add(name)
 
