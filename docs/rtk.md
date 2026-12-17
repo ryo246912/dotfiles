@@ -142,6 +142,42 @@ exclude_commands = ["git diff"]
 
 環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。設定変更後は既存コンテナへ再接続し、新しいターミナルでClaude Codeを起動してください。`remoteEnv`は接続ツールとその子プロセスに渡されるため、コンテナの再作成は不要です（[Dev Container仕様](https://containers.dev/implementors/json_reference/#general-devcontainerjson-properties)）。現在の設定は`rtk config`で確認できます。
 
+### 管理済みリンクの更新・復旧
+
+管理元を`rtk/config.toml`から`config/rtk/config.toml`へ移したため、旧版を適用済みの環境では再applyが必要です。`AI_AGENT`の設定などでLefthookの自動applyが省略された場合や、applyが中断された場合、checkoutを更新しただけでは旧パスへのリンクが切れたままになります。
+
+次の操作はworktreeではなく`~/dotfiles`で、適用したい版をcheckoutし、`git status --short`が空の状態で行います。applyの前提条件とhookの副作用は、下の「既存の設定fileからの移行（初回のみ）」の手順4を参照してください。
+
+まず`readlink "$HOME/.config/rtk/config.toml"`で、リンク先がこのcheckoutの旧`rtk/config.toml`であることを確認します。macOSでは`readlink "$HOME/Library/Application Support/rtk/config.toml"`でも確認します。リンク切れでも`readlink`は参照先を表示できます。実ファイルや別のcheckoutへのリンクがある場合は、強制適用する前に下の移行手順で独自設定を取り込んでください。
+
+管理済みリンクであることを確認したら、RTKだけを再配置します。Linuxでは次を実行します。
+
+```bash
+cd ~/dotfiles
+mise bootstrap dotfiles diff "~/.config/rtk/config.toml"
+mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
+readlink "$HOME/.config/rtk/config.toml"
+test -f "$HOME/.config/rtk/config.toml"
+rtk config
+```
+
+macOSでは両方のリンクを更新・確認します。
+
+```bash
+cd ~/dotfiles
+MISE_ENV=mac mise bootstrap dotfiles diff "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
+MISE_ENV=mac mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
+readlink "$HOME/.config/rtk/config.toml"
+readlink "$HOME/Library/Application Support/rtk/config.toml"
+test -f "$HOME/.config/rtk/config.toml"
+test -f "$HOME/Library/Application Support/rtk/config.toml"
+rtk config
+```
+
+両OSともリンク先が`~/dotfiles/config/rtk/config.toml`となり、`test -f`が終了コード0になることを確認します。`rtk config`の`Config:`が上のOS別の配置先を示し、`suppress_hook_warning = true`であることも確認してください。hookが失敗した場合はエラーを解消し、リンクの配置結果とAPM/rulesyncの同期結果をそれぞれ確認します。
+
+旧版へ戻す場合も、`~/dotfiles`で戻したい版をcheckoutしてから、上と同じOS別のdiff・apply・確認を行います。その場合のリンク先は`~/dotfiles/rtk/config.toml`です。checkoutだけで戻すと、新パスへのリンクが切れたままになるため、旧版の定義で再applyしてください。
+
 ### 既存の設定fileからの移行（初回のみ）
 
 以前に`rtk config --create`や手動で設定fileを作った環境では、通常のapplyは既存の実ファイルと衝突して停止します。次の操作はworktreeではなく`~/dotfiles`で行ってください。
