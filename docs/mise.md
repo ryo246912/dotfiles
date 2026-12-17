@@ -438,6 +438,9 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 | Windows アプリへの配置 | `$HOME` 外は `[dotfiles]` の対象外。`bootstrap:dotfiles:sync-mac`・`bootstrap:dotfiles:sync-windows` の対話式タスクで処理 |
 | `~/.zshenv`            | `[dotfiles]` で直接配置。専用のリンク作成スクリプトは不要                                                                 |
 
+`mise run lint:contracts` は設定間のバージョン整合とタスクの重複起動を検査します。
+依存指定の brace alternation（例: `lint:{js,ts}`）は mise では使えますが、この検査では明示的にエラーにします。`depends = ["lint:js", "lint:ts"]` のように個別に列挙してください。
+
 bootstrap と Git hook の制約:
 
 1. **設定の配置と bootstrap は別プロセスで実行する。** 新しく配置した global config を同じプロセスでは読み直さないため、
@@ -461,7 +464,7 @@ bootstrap と Git hook の制約:
 その後、`mise bootstrap dotfiles diff` を確認し、`mise run bootstrap:dotfiles:apply` で反映します。
 未登録ホストなど `MISE_ENV` が未設定の場合は、diff と apply の両方に `MISE_ENV=linux`（macOS は `MISE_ENV=mac`）を付けます。
 例: `MISE_ENV=linux mise bootstrap dotfiles diff` → `MISE_ENV=linux mise run bootstrap:dotfiles:apply`。
-この手動 apply タスクも `MISE_HISTORY_ENABLED=0` で checkpoint を作りません。上書き前の編集を履歴から戻せるのは、常駐の history-watch が保存済みの場合だけです。
+この手動 apply タスクも `MISE_HISTORY_ENABLED=0` で checkpoint を作りません。上書き前の編集を履歴から戻せるのは、常駐の history-watch または手動の `mise bootstrap dotfiles save` で保存済みの場合です。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
 chezmoi 用 abbreviation（`config/zabrze/chezmoi.toml`）と `lazychezmoi` は残しています。

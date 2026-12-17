@@ -50,9 +50,7 @@ def task_matches(name, pattern):
             # A trailing :** still requires the separator and a following group.
             if part == len(patterns) - 1:
                 return group < len(groups)
-            return match(group, part + 1) or (
-                group < len(groups) and match(group + 1, part)
-            )
+            return match(group, part + 1) or (group < len(groups) and match(group + 1, part))
         return (
             group < len(groups)
             and fnmatch.fnmatchcase(groups[group], patterns[part])
@@ -73,9 +71,13 @@ def check_tasks(tasks):
                 errors.append(f"task-dependency: {name}: 配列形式の依存は検査未対応です")
                 continue
             # mise は glob に一致した自分自身を依存から除くので、同じ扱いにする。
-            matches = sorted(
-                task for task in tasks if task != name and task_matches(task, item)
-            )
+            if "{" in item or "}" in item:
+                errors.append(
+                    f"task-dependency: {name}: {item}: brace alternation は検査未対応です。"
+                    "depends に個別に列挙してください"
+                )
+                continue
+            matches = sorted(task for task in tasks if task != name and task_matches(task, item))
             if not matches:
                 errors.append(f"task-dependency: {name}: {item} の対象がありません")
             result.extend(matches)
