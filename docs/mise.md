@@ -460,6 +460,7 @@ mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-me
 
 chezmoi 用 abbreviation（`config/zabrze/chezmoi.toml`）と `lazychezmoi` は残しています。
 lazygit・tmux/zsh・nvim から使う既存の操作に mise の直接の代替がないため、`aqua:twpayne/chezmoi` も維持します。
+mise 版の lazychezmoi 相当を作るか、汎用 git TUI で代替するかは未決定です。
 
 # mise dotfiles 基本的な使い方
 

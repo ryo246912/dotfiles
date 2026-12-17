@@ -19,7 +19,7 @@ mise run gh:skill-install-all github/awesome-copilot git-commit --pin v2.0.0
 
 ## gh skill と APM の使い分け
 
-`gh skill search`・`gh skill preview` で探して試し、継続使用するものを APM の manifest と lockfile で管理します。
+`gh skill search`・`gh skill preview` で探して内容を確認し、`mise run gh:skill-install-all` で試します。継続使用するものを APM の manifest と lockfile で管理します。
 
 ### 昇格フロー
 
