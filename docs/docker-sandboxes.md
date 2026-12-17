@@ -38,6 +38,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
 | `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
+| `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
 | `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
@@ -1672,6 +1673,9 @@ dependencies:
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
 ```
+
+トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（sandbox の `/mcp` には mcp-gateway しか出ず、そこからは再認証できません）。
+名前を省略すると fzf で選べます。stdio で登録したサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
 
 `sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 

@@ -223,6 +223,8 @@ T3 の `oauth` プロファイルでは起動時に Claude in Chrome を有効�
 ホストで `sbx settings set claude.chrome true` を設定し、Chrome 拡張には Claude の `/login` と同じアカウントでログインする。
 起動済みの T3 サーバーには **restart-server → oauth** で反映し、新規 Claude スレッドで確認する。
 MCP 側の OAuth はそれぞれの MCP 登録で管理する。T3 に接続したら、新規スレッドのツール一覧でも確認する。
+トークンが切れたら、ホストで `mise run sandbox:mcp-auth`（名前を省略すると fzf で選ぶ）を実行して認可をやり直す。
+Sandbox の `/mcp` には mcp-gateway しか出ないため、そこからは再認証できない。
 
 `sandbox:mcp-load` は選んだ MCP で割り当てを置き換える。引き続き使う MCP も Tab で選ぶ。
 引数を省略すると Sandbox も fzf で選べる。手動で登録した名前が

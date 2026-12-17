@@ -497,6 +497,92 @@ main() {
 main "$@"
 '''
 
+["sandbox:mcp-auth"]
+description = "Re-run OAuth for registered MCP servers on the host (pick with fzf when no name is given)"
+run = '''
+set -eu
+
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
+# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
+main() {
+  # 使い方: mise run sandbox:mcp-auth [name...]
+  # sandbox の /mcp には mcp-gateway しか出ず、そこからは再認証できないため、ホストで sbx mcp auth する。
+  # sbx mcp auth は認可済みでもやり直すので、登録し直さない（sbx mcp rm すると登録ごと認可が消える）。
+  # name を省略すると fzf で複数選択する（Tab で選択）。プレビュー欄に sbx mcp auth status を出す。
+  case "${1:-}" in
+    -h | --help)
+      echo "使い方: mise run sandbox:mcp-auth [name...]"
+      echo "  name を省略すると、登録済みの MCP から fzf で選ぶ（Tab で複数選択）"
+      return 0
+      ;;
+  esac
+  for cmd in sbx fzf; do
+    command -v "$cmd" >/dev/null 2>&1 || { echo "error: $cmd が必要です（mise install）" >&2; exit 127; }
+  done
+
+  # stdio で登録したサーバ（mcp-remote など）は sbx の OAuth の対象外。
+  # 種類は sbx mcp ls -q から分からないため、sandbox:mcp-add が記録した定義で見分ける
+  state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sbx-mcp"
+  is_stdio() { grep -qF -- "'--command'" "$state_dir/$1" 2>/dev/null; }
+
+  if [ "$#" -gt 0 ]; then
+    names=$(printf '%s\n' "$@")
+  else
+    servers=$(sbx mcp ls -q 2>/dev/null) || { echo "error: sbx mcp ls に失敗しました" >&2; exit 1; }
+    [ -n "$servers" ] \
+      || { echo "error: 登録済みの MCP サーバがありません（mise run sandbox:mcp-add）" >&2; exit 1; }
+    # fzf の終了コード（Esc = 130）を見るため、cut とはパイプでつながない
+    rc=0
+    selected=$(printf '%s\n' "$servers" \
+      | while IFS= read -r name; do
+          if is_stdio "$name"; then
+            printf '%s\t%s\n' "$name" "(stdio: sbx mcp auth の対象外)"
+          else
+            printf '%s\n' "$name"
+          fi
+        done \
+      | fzf --multi --prompt="mcp> " --delimiter="$(printf '\t')" \
+          --header="再認証する MCP を選択（Tab で複数選択。Esc で中止）" \
+          --preview="sbx mcp auth status {1}" --preview-window=down,40%,wrap) || rc=$?
+    [ "$rc" -ne 130 ] || exit 0
+    [ "$rc" -eq 0 ] || { echo "error: fzf が失敗しました（終了コード ${rc}）" >&2; exit "$rc"; }
+    names=$(printf '%s\n' "$selected" | cut -f1)
+  fi
+
+  failed=""
+  stdio=""
+  # 一覧はヒアドキュメント（fd 3）から読み、stdin は sbx mcp auth の認可で使えるよう端末のまま残す
+  while IFS= read -r name <&3; do
+    [ -n "$name" ] || continue
+    if is_stdio "$name"; then
+      stdio="${stdio}${stdio:+, }$name"
+      echo "ℹ️ $name は stdio で登録しているため、sbx mcp auth では再認証できません"
+      continue
+    fi
+    echo "==> $name を再認証"
+    if sbx mcp auth "$name"; then
+      echo "✅ $name を再認証しました"
+    else
+      failed="${failed}${failed:+, }$name"
+      echo "warn: $name の再認証に失敗しました" >&2
+    fi
+  done 3<<NAMES
+$names
+NAMES
+
+  if [ -n "$stdio" ]; then
+    echo
+    echo "ℹ️ stdio のサーバ（${stdio}）の OAuth は、サーバ側（mcp-remote なら ~/.mcp-auth のトークン）で管理しています。"
+    echo "   認可が通らないときは該当するトークンを確かめて手で消し、mise run sandbox:mcp-load で読み直すと、起動時にホストのブラウザで認可します。"
+  fi
+  echo
+  echo "sandbox で MCP のツールが失敗し続けるときは、sandbox 内の /mcp から mcp-gateway を再接続するか、mise run sandbox:mcp-load で読み直してください。"
+  [ -z "$failed" ] || { echo "error: 再認証できなかった MCP サーバ: ${failed}" >&2; exit 1; }
+}
+
+main "$@"
+'''
+
 ["sandbox:recreate"]
 description = "Recreate sandboxes (selected with fzf) with the sbx-agent arguments they were created with"
 run = '''
