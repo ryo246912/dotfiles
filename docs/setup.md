@@ -30,6 +30,9 @@
   cd ~/dotfiles
   ```
 
+  - Apple Silicon では jitpass も導入される。vault の初期化と credential の migration は
+    [`jitpass (jit)`](./jit.md) を参照する
+
 - [ ] ホストのロール（`HOST_ENV`）を決める
   - `HOST_ENV`（例: `mac,work2`）はログインシェル起動時に `config/zsh/host-env.map` からホスト ID で引かれ、
     次の変数が導出される
