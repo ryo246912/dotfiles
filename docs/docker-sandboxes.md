@@ -17,7 +17,7 @@ microVM の中で動かすための Docker 製ツールです。CLI は `sbx`。
 >
 > ```bash
 > mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-> mise run sandbox:setup           # skills / SSH 鍵 / Claude 認証
+> mise run sandbox:setup --yes     # skills / SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成も行う）
 > mise run sandbox:build-template  # devcontainer と同じツール群入りの template をビルド
 > mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホストの sbx mcp へ登録
 > ```
@@ -30,9 +30,9 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | タスク                      | 用途                                                                                                                                                                                     | 使うタイミング                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `sandbox:sbx-settings`      | おすすめのホスト設定を反映してデーモン再起動                                                                                                                                             | 初回・設定を揃えるとき                     |
-| `sandbox:setup`             | ホスト初期設定 + Claude token / kit binding / 確認付き sandbox 準備                                                                                                                      | 初回だけ                                   |
-| `sandbox:claude-setup`      | Claude token 登録 → binding の追加 → workspace の sandbox を確認付きで作成/再作成                                                                                                        | Claude 設定だけ再実行するとき              |
-| `sandbox:claude-token`      | 指定アカウントの setup-token を y/n 確認付きで生成・保存                                                                                                                                 | token 登録・更新のみ                       |
+| `sandbox:setup`             | ホスト初期設定 + kit binding（`--yes` で Claude token の登録と sandbox の作成/再作成も行う）                                                                                             | 初回（`--yes`）                            |
+| `sandbox:claude-setup`      | binding の追加（`--yes` で Claude token 登録と workspace の sandbox の作成/再作成も行う）                                                                                                | Claude 設定だけ再実行するとき              |
+| `sandbox:claude-token`      | 指定アカウントの setup-token を y/n 確認付きで生成・保存（`--yes` で確認を省略）                                                                                                         | token 登録・更新のみ                       |
 | `sandbox:claude-auth-check` | 初回取得した組織 ID の確認（保存済みなら再取得しない。`--refresh` で明示的に再取得）                                                                                                     | 認証先を確認するとき                       |
 | `sandbox:secret-rm`         | 指定した sbx secret を削除（`--sandbox` で対象限定）                                                                                                                                     | 不要な secret を削除するとき               |
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
@@ -624,24 +624,26 @@ API キーの登録インターフェースを使いますが、登録するの�
 
 #### 1. sandbox:setup でまとめて設定する
 
-ホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
+`--yes` を付けてホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
 
 ```bash
-mise run sandbox:setup
+mise run sandbox:setup --yes
 ```
+
+`--yes` を付けない場合は確認を出さず、1 の setup-token と 4・5 の sandbox 作成/再作成をすべてスキップします
+（ホスト準備と 3 の binding だけを行う）。
 
 skills・SSH 鍵などのホスト準備に続けて、以下を順に処理します。
 
-1. account1 → account2 → work3 の `claude setup-token` を実行し、token を保存する。
-   実行直前にアカウントごとに y/n を確認し、`n` または Enter はスキップする。
+1. account1 → account2 → work3 → work3-2 の `claude setup-token` を確認なしで実行し、token を保存する。
    ブラウザでのログイン・アカウント選択は手動。
 2. 共通の anthropic 認証は保持する。Sandbox 固有の setup-token を使うため、OAuth 用の共通認証と併用できる。
 3. `~/.config/sbx/credentials.yaml` に `anthropic` / `apiKey` / `api.anthropic.com` の binding を追加する。
    既存の service・認証方式・domain を保持し、変更前に `.bak`（重複時は連番）へバックアップする。
    この設定により、通常は ccmanager 起動時の kit 承認が不要になる。
-4. 対象 workspace とコマンドを表示し、account ごとに sandbox 作成/再作成の y/n を確認する。
-   **既存 sandbox がある場合は削除するため、sandbox 内だけの必要なデータを保存し、関連セッションを終了してから `y` を選ぶ。**
-   token 未登録の account はスキップする。Claude template がなければ、ビルドの y/n を確認する。
+4. 対象 workspace とコマンドを表示し、account ごとに sandbox を確認なしで作成/再作成する。
+   **既存 sandbox がある場合は削除するため、sandbox 内だけの必要なデータを保存し、関連セッションを終了してから `--yes` で実行する。**
+   token 未登録の account はスキップする。Claude template がなければ、確認なしでビルドする。
 5. `sbx-agent --setup-only --new` で作成・初期化と初回の組織 ID 取得まで行う。
    Claude の TUI は開かず、次の account の確認へ進む。終了後は ccmanager の preset から起動する。
 
@@ -649,9 +651,9 @@ sandbox の準備は表示された workspace だけが対象です。他の rep
 Claude の設定だけ再実行する場合や、workspace を明示する場合は次を使います。
 
 ```bash
-mise run sandbox:claude-setup
-mise run sandbox:claude-setup --workspace /path/to/project
-mise run sandbox:claude-setup account1 --workspace /path/to/project
+mise run sandbox:claude-setup --yes
+mise run sandbox:claude-setup --yes --workspace /path/to/project
+mise run sandbox:claude-setup --yes account1 --workspace /path/to/project
 ```
 
 #### 2. token 登録だけをやり直す
@@ -804,7 +806,7 @@ kit・binding・token・sbx バージョンを確認してください。
 mise install                     # sbx を導入
 sbx login                        # Docker ID でサインイン
 mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-mise run sandbox:setup           # skills / 通知用 SSH 鍵 / Claude 認証
+mise run sandbox:setup --yes     # skills / 通知用 SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成も行う）
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519  # コミット署名用の鍵を ssh-agent / Keychain へ
 gh auth refresh -h github.com -s admin:ssh_signing_key  # signing key 登録用の scope を追加
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "sbx signing ($(hostname -s))"  # GitHub に Signing key として登録

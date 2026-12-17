@@ -223,20 +223,33 @@ sbx daemon restart
 '''
 
 ["sandbox:setup"]
-description = "One-time host-side setup for Docker Sandboxes (SSH, skills, Claude accounts)"
+description = "Host-side setup for Docker Sandboxes (SSH, skills, Claude binding; --yes also runs setup-token and sandbox recreation)"
 run = '''
 set -eu
 
-command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結するため、本体を main にする。
+main() {
+  # 使い方: mise run sandbox:setup [--yes]
+  # lefthook の post-checkout / post-merge からも呼ぶため、既定では対話せずに setup-token と
+  # sandbox の作成/再作成をスキップする。
+  yes_arg=""
+  for arg in "$@"; do
+    case "$arg" in
+      -y | --yes) yes_arg=--yes ;;
+      *) echo "error: 不明な引数: $arg（usage: mise run sandbox:setup [--yes]）" >&2; exit 2 ;;
+    esac
+  done
 
-# devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
-# 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
-initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
-# ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
-# マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。
-[ -f "$initialize" ] || {
-  echo "error: $initialize が見つかりません（mise bootstrap dotfiles apply を実行してください）" >&2
-  exit 1
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+
+  # devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
+  # 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
+  initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
+  # ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
+  # マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。
+  [ -f "$initialize" ] || {
+    echo "error: $initialize が見つかりません（mise bootstrap dotfiles apply を実行してください）" >&2
+    exit 1
 }
 echo "==> マウント元と SSH 鍵を準備"
 bash "$initialize" || { echo "error: initialize.sh が失敗しました" >&2; exit 1; }
@@ -266,11 +279,13 @@ echo "==> ホストの agent skills を共有 store へ取り込む"
 sbx skills import --force || echo "warn: skills の取り込みに失敗しました" >&2
 
 echo "==> Claude account / binding / workspace sandbox を準備"
-mise -C "$MISE_PROJECT_ROOT" run sandbox:claude-setup --workspace "${MISE_ORIGINAL_CWD:-$PWD}"
+mise -C "$MISE_PROJECT_ROOT" run sandbox:claude-setup --workspace "${MISE_ORIGINAL_CWD:-$PWD}" $yes_arg
 
 echo "==> 現在の設定"
 sbx secret ls || true
 sbx policy ls || true
+}
+main "$@"
 '''
 
 ["sandbox:mcp-add"]
@@ -884,11 +899,11 @@ main "$@"
 '''
 
 ["sandbox:claude-setup"]
-description = "Configure Claude tokens, credential binding and confirmed workspace sandbox recreation"
+description = "Configure the Claude credential binding (--yes also runs setup-token and workspace sandbox recreation)"
 run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
 
 ["sandbox:claude-token"]
-description = "Generate and save Claude setup-tokens with per-account y/n confirmation"
+description = "Generate and save Claude setup-tokens with per-account y/n confirmation (--yes skips it)"
 run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-token.py"'
 
 ["sandbox:secret-rm"]
