@@ -41,7 +41,7 @@ globs:
 
 ## 人が読むレポートの書き方
 
-- HTML・Markdown のレポートや解説を書くときは、skill の利用有無を問わず `ticket-catchup-review` skill の `references/report-writing.md` に従う（追加の説明は該当する節に入れる、日本語名と物理名を対にする、処理の図に ①② を付けて本文と番号をそろえる）。Claude Code では `~/.claude/skills/ticket-catchup-review/references/report-writing.md`、Codex CLI では `~/.agents/skills/ticket-catchup-review/references/report-writing.md` にある。skill が配布されない Copilot / Copilot CLI では対象外とする
+- HTML・Markdown のレポートや解説を書くときは、skill の利用有無を問わず `ticket-catchup-review` skill の `references/report-writing.md` に従う（追加の説明は該当する節に入れる、名称と物理名を対にする、処理の図に ①② を付けて本文と番号をそろえる）。Claude Code では `~/.claude/skills/ticket-catchup-review/references/report-writing.md`、Codex CLI では `~/.agents/skills/ticket-catchup-review/references/report-writing.md` にある。skill が配布されない Copilot / Copilot CLI では対象外とする
 - 使っている skill に書き方の指示があれば、それを優先する
 
 ## 同種ファイルへの修正適用
