@@ -241,6 +241,16 @@ sandbox との違い:
 - Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
 - `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
+sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
+`host` skill を使う。sandbox ではできない PR ブランチの checkout や `mise bootstrap dotfiles apply` を、ホストのスレッドで行わせる。
+ホストのエージェントは sandbox の制限なしで動くため、リンクのアクセス範囲は approval-required にして、ホストでのコマンドを確認してから許可するとよい。
+
+```text
+/host ~/dotfiles で PR #2077 のブランチを checkout して mise bootstrap dotfiles apply して
+/host --wait ~/dotfiles で mise bootstrap dotfiles diff を実行して結果を教えて   # 完了を待って結果を要約
+/host -w README のリンク切れを直して PR を作って                                 # ホストの新しい worktree で作業
+```
+
 ## OAuth 用の Sandbox と MCP
 
 ホストで、使いたい remote MCP を専用の名前で登録し、ブラウザで目的のアカウントを選んで認可する。
