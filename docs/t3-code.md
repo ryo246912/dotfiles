@@ -223,6 +223,10 @@ T3 の `oauth` プロファイルでは起動時に Claude in Chrome を有効�
 ホストで `sbx settings set claude.chrome true` を設定し、Chrome 拡張には Claude の `/login` と同じアカウントでログインする。
 起動済みの T3 サーバーには **restart-server → oauth** で反映し、新規 Claude スレッドで確認する。
 MCP 側の OAuth はそれぞれの MCP 登録で管理する。T3 に接続したら、新規スレッドのツール一覧でも確認する。
+トークンが切れたら、ホストで `mise run sandbox:mcp-auth`（名前を省略すると fzf で選ぶ）を実行して認可をやり直す。
+gateway に登録した MCP は Sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できない。
+再認可後もツールが失敗するときは、Sandbox 内の `/mcp` から mcp-gateway を再接続するか、`mise run sandbox:mcp-load` で読み直す。
+`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote 経由の datadog など）は対象外。
 
 `sandbox:mcp-load` は選んだ MCP で割り当てを置き換える。引き続き使う MCP も Tab で選ぶ。
 引数を省略すると Sandbox も fzf で選べる。手動で登録した名前が
@@ -718,7 +722,7 @@ T3 Connect の登録は不要で、T3 Connect の接続枠（標準で 3 環境�
 前提（初回のみ）:
 
 - Mac とスマホに Tailscale を導入し、同じ tailnet にログインする。
-  Mac への導入は private ホストで `mise run bootstrap:mac-packages` が行う（`tailscale-app`）。
+  Mac への導入は private ホストで `mise bootstrap` の `post-packages` hook が行う（`tailscale-app`）。
   `mise bootstrap packages apply brew-cask:tailscale-app` は、pkg インストーラの sudo 要求で
   実機では中断したため使わない。
 - 管理画面（https://login.tailscale.com/admin/dns）で MagicDNS と HTTPS Certificates を有効にする。
