@@ -110,6 +110,7 @@ macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 既存アプリの更新では、作業を保存して Nightly アプリを終了し、Mac のホームで `mise bootstrap packages upgrade brew-cask:t3-code@nightly` を実行する。
 `apply` は導入済みの `latest` Cask を更新しない。更新後はアプリの About と `/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' '/Applications/T3 Code (Nightly).app/Contents/Info.plist'` で版を確認する。
 更新を取り込んで配置した後、ホストでは `mise install npm:t3` と `mise exec npm:t3 -- t3 --version` を実行し、固定した nightly の版になったことを確認する。
+`t3 --version` も初回は実行ファイルを取得する。この Linux 検証環境では取得が応答待ちになり、版確認が完了しなかった。応答がない場合は Ctrl-C で中断して取得先への接続を調べ、CLI の版確認は未完了として扱う（アプリの About はアプリ自身の版だけを示す）。
 sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
 T3 の sandbox は、T3 内で Codex・Copilot を使う場合も `sbx-agent claude` で作るため、`mise run sandbox:build-template claude` で `sbx-agent:claude` を更新する。
 再作成前に、ホスト側の `${XDG_STATE_HOME:-$HOME/.local/state}/sbx-agent/<sandbox-name>.sh` をエディターで開き、作成時の環境変数を確認する。
@@ -117,11 +118,11 @@ T3 専用の再作成処理はこの記録を再生せず、profile と現在の
 `SBX_AGENT_MOUNTS`・`SBX_AGENT_TEMPLATE`・`SBX_AGENT_STATIC_MCP`・`SBX_AGENT_SIGNING_KEY` は、記録の値を同じシェルへ `export` で復元し、元が未設定なら `unset` する。
 例えば追加 mount は `export SBX_AGENT_MOUNTS='/absolute/path/to/extra,/absolute/path/to/other'` の形で元の値を設定する。記録全体を直接実行するとサービス連携を通らないため、値の確認にだけ使う。
 記録がなければ元の指定を確認してから進め、現在の値で同じ構成になるとは扱わない。
-`SBX_AGENT_TEMPLATE` で独自 template を指定していた場合は、その同じ参照を新しい mise 設定から再ビルド・`sbx template load` し、`sbx template ls` で更新先を確認する。既定の `sbx-agent:claude` だけの再ビルドでは独自 template は更新されない。
+`SBX_AGENT_TEMPLATE` で独自 template を指定していた場合、`sandbox:build-template` タスクは既定名しか扱わず、その独自 template は更新できない。独自 template の管理元の手順で、新しい mise 設定を含む image を build → save → `sbx template load <tar>` して同じ参照を更新し、`sbx template ls` で確認する。管理元の更新方法が不明な場合は再作成を進めず、既定名のビルドだけで更新できたとは扱わない。
 既存 sandbox へ反映する場合は、実行中の作業を終え、sandbox 内だけにある必要なデータを退避してから、
 「[既存 sandbox を更新・再作成する](docker-sandboxes.md#既存-sandbox-を更新再作成する)」の `mise run sandbox:recreate <sandbox-name>` で対象 sandbox を再作成する。
 この手順は T3 の profile に保存された workspace・storage・公開ポート・サービス設定を保持する。profile 外の環境変数は上記の復元が必要になる。
-再作成後は `mise run t3:cli -- --sbx work3 version`（`work3` は対象アカウントに置き換える。専用環境では対象リポジトリで `--repo` も指定）で固定した nightly の版になったことを確認する。旧版なら、再作成が選んだ template を確認し、目的の版になるまで更新完了としない。
+再作成後は `mise run t3:cli -- --sbx work3 -- --version`（`work3` は対象アカウントに置き換える。専用環境では対象リポジトリで `--repo` も指定）で固定した nightly の版になったことを確認する。旧版なら、再作成が選んだ template を確認し、目的の版になるまで更新完了としない。
 setup は同名の既存 sandbox を再利用するため、再ビルド後の setup だけでは更新されない。
 アプリとサーバーの互換性エラーが出る場合は、両方を対応する nightly へ更新する。
 
