@@ -65,7 +65,7 @@ frontmatter の `permalink` も新しい相対パスから `.md` を除いた値
 ## 2. inbox に書く
 
 ファイル名は ASCII の `<YYYY-MM-DD>-<category>-<evidence の sha1>.md` にして、ファイルを直接書く。
-`basic-memory tool write-note` は使わない。ファイル名と permalink をタイトルから作るため、日本語のタイトルだと
+`basic-memory tool write` は使わない。ファイル名と permalink をタイトルから作るため、日本語のタイトルだと
 ローマ字混じりの壊れた permalink になる。frontmatter の `permalink` は必ず自分で書く。無いと Basic Memory が索引のたびに
 足し、YAML 全体を書き直して clone の作業ツリーを汚す（permalink があれば書き直さない）。
 
