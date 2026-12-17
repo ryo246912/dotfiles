@@ -183,21 +183,29 @@ Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~
 
 ## `i-have-adhd`
 
+Claude Code・Codex は SessionStart hook で自動的に有効になります。
 回答を「次の操作が先に分かる・複数の手順は番号で追える・余談を抑える」形に整えます。
+
+そのセッションで解除するには `stop adhd mode` または `normal mode` と伝えます。
+次の SessionStart では再び有効になります。手動で有効に戻す場合や Cursor では、明示的に呼び出します。
 
 ```text
 /i-have-adhd docs/apm.md の説明をシンプルにして    # Claude Code
 $i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
 ```
 
-呼び出した後はセッション中ずっと有効です。解除するには `stop adhd mode` または `normal mode` と伝えます。
+APM は `ayghri/i-have-adhd/skills/i-have-adhd` だけを配布します。
+SessionStart は `config/rulesync/.rulesync/hooks.json` で設定し、配置済みの `SKILL.md` から
+frontmatter を除いた本文を読み込みます。skill が未導入なら何もせず終了します。
+Claude Code は `CLAUDE_CONFIG_DIR`（未指定なら `~/.claude`）、Codex は `~/.agents` の skill を参照します。
+upstream の opt-in フラグや plugin hook は使いません。
 
-APM は `ayghri/i-have-adhd/skills/i-have-adhd` だけを配布し、常時有効化する
-SessionStart hook（`hooks/always-on.mjs`）は取り込みません。repo root を依存にすると、
-APM が skill_bundle と判定した場合も plugin hook を追加するためです。
-Claude Code の `skillOverrides` は `user-invocable-only` にし、明示的に呼び出します。
-Codex は upstream の `agents/openai.yaml` を変更せず配布します。
-このファイルの `policy.allow_implicit_invocation: false` により、Codex でも暗黙には呼び出されません。
+自動有効化を止めるには、上記ソースの Claude Code・Codex の `sessionStart` から
+`i-have-adhd/SKILL.md` を読む hook だけを削除します。`~/dotfiles` で配置後、
+`mise --cd "$HOME" run rulesync:generate` を実行し、新しいセッションを起動してください。
+
+Claude の `skillOverrides: user-invocable-only` と Codex の `policy.allow_implicit_invocation: false` は維持します。
+これらは skill の暗黙呼び出しを制御する設定で、SessionStart による本文の読み込みとは独立しています。
 
 ## `tsuzuri` / `yomiyasu`
 
