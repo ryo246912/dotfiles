@@ -134,8 +134,9 @@ setup は同名の既存 sandbox を再利用するため、再ビルド後の s
 mise run t3:setup
 ```
 
-`account1`・`account2`・`work3`・`work3-2`・`oauth` の選択メニューが出る。`oauth` 以外は既存の Claude サブスク用
-アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。T3 Connect のログインは別途設定する。
+`account1`・`account2`・`work3`・`work3-2`・`oauth`・`host` の選択メニューが出る。`oauth` と `host` 以外は既存の Claude サブスク用
+アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。`host` は sandbox を使わずホストで T3 を動かす
+（「ホストで直接 T3 を動かす」を参照）。T3 Connect のログインは別途設定する。
 `fzf` で Tab / Shift-Tab を使って複数選択し、Enter で確定する。
 Ctrl-A で全選択、Ctrl-D で選択解除、Esc で設定を変更せず中止できる。
 `fzf` が未導入なら `mise install aqua:junegunn/fzf` で導入する。
@@ -216,6 +217,29 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 
 以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
+
+### ホストで直接 T3 を動かす
+
+sandbox を使わず、ホストの Claude Code / Codex で T3 を動かす環境も同じタスクで作れる。
+
+```bash
+mise run t3:setup -- --sbx host
+mise run t3:cli -- --sbx host pair
+```
+
+1. setup は `t3 serve --host 127.0.0.1 --port 3790 ~/Programming` を自動起動（macOS は LaunchAgent、Linux は systemd user service）に登録する。
+2. `pair` で表示された Address（`http://127.0.0.1:3790`）と Token を、PC の T3 Code アプリの Add environment に入力する。
+3. スマホや別のマシンから使う場合は `tailscale` または `connect` を選ぶ。sandbox と同じく `link` / `links` / `sessions` / `server-status` / `restart-server` も使える。
+
+sandbox との違い:
+
+- データは `~/.local/share/t3-sandbox/programming-host-t3/t3/` に分ける。
+  デスクトップアプリの Local environment は `~/.t3` とポート 3773 を使うため、同じデータを共有させない。
+- ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3679）の範囲と重ならない。
+- エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
+  `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
 ## OAuth 用の Sandbox と MCP
 
@@ -951,6 +975,9 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 
 3. 移動元の sandbox でリンクする。`mise run t3:cli` で **link** を選び、移動元の sandbox を選んで、1 の Address と Token を入力する。
 4. 逆向きにも移す場合は、移動元と移動先を入れ替えて 1〜3 を行う。リンクは一方向で、sandbox ごとに作る。
+
+ホストの T3（`--sbx host`）とリンクする場合も同じ手順で、`<移動先>` に `host` を指定できる。
+ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
 sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
