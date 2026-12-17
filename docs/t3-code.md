@@ -233,7 +233,7 @@ mise run t3:cli -- --sbx host pair
 
 sandbox との違い:
 
-- データは `~/.local/share/t3-sandbox/programming-host-t3/t3/` に分ける。
+- データは `${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/programming-host-t3/t3/` に分ける。
   デスクトップアプリの Local environment は `~/.t3` とポート 3773 を使うため、同じデータを共有させない。
 - ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3679）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
