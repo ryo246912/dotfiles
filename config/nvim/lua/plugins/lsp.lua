@@ -114,7 +114,7 @@ return {
           },
           -- root_dir がサブディレクトリ（requirements.txt 等）に決まっても親の .venv を見つけるため
           before_init = function(_, config)
-            local venv = vim.fs.find(".venv", { upward = true, path = config.root_dir, type = "directory" })[1]
+            local venv = vim.fs.find(".venv", { upward = true, path = config.root_dir, type = "directory", follow = true })[1]
             if venv then
               config.settings.python = config.settings.python or {}
               config.settings.python.pythonPath = venv .. "/bin/python"

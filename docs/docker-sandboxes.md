@@ -38,6 +38,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
 | `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
+| `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
 | `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
@@ -576,13 +577,14 @@ extra_workspaces = []
 `config/ccmanager/config.json` の `commandPresets` に、通常 preset と 1:1 対応する
 sandbox preset を用意しています。claude は account ごとに別 sandbox になります
 （env は作成時に固定されるため、`--name-prefix` で branch 名の前に account の識別子
-（`a1` / `a2` / `w3`）を入れて名前を分けています）。
+（`a1` / `a2` / `w3` / `w32`）を入れて名前を分けています）。
 
 | preset id      | 起動内容                                                                                      |
 | -------------- | --------------------------------------------------------------------------------------------- |
 | `sbx`          | `sbx-agent claude --claude-account account1 --name-prefix a1`（`~/.claude`）                  |
 | `sbx-account2` | `sbx-agent claude --config-dir ~/.claude-account2 --claude-account account2 --name-prefix a2` |
 | `sbx-work3`    | `sbx-agent claude --config-dir ~/.claude-work3 --claude-account work3 --name-prefix w3`       |
+| `sbx-work3-2`  | `sbx-agent claude --config-dir ~/.claude-work3-2 --claude-account work3-2 --name-prefix w32`  |
 | `sbx-codex`    | `sbx-agent codex -- resume --yolo`                                                            |
 | `sbx-copilot`  | `sbx-agent copilot -- --resume --yolo`                                                        |
 
@@ -664,6 +666,7 @@ mise run sandbox:claude-token
 mise run sandbox:claude-token account1
 mise run sandbox:claude-token account2
 mise run sandbox:claude-token work3
+mise run sandbox:claude-token work3-2
 ```
 
 | アカウント | 使用する設定         | 自動保存先                                            |
@@ -671,6 +674,7 @@ mise run sandbox:claude-token work3
 | account1   | `~/.claude`          | `~/.local/state/sbx-agent-credentials/account1.token` |
 | account2   | `~/.claude-account2` | `~/.local/state/sbx-agent-credentials/account2.token` |
 | work3      | `~/.claude-work3`    | `~/.local/state/sbx-agent-credentials/work3.token`    |
+| work3-2    | `~/.claude-work3-2`  | `~/.local/state/sbx-agent-credentials/work3-2.token`  |
 
 成功時だけ token を権限 600 で保存します。失敗・中断・出力から一意に抽出できない場合は
 既存ファイルを置き換えません。CLI の token 出力は端末にも表示されますが、ログファイルは作りません。
@@ -744,7 +748,7 @@ mise run sandbox:claude-token work3
 
 ラッパーは起動時に `SBX_CLAUDE_ACCOUNT` を渡します。statusline はこの環境で古いメールを
 表示せず、初回の推論応答から取得した組織 ID を登録済みの対応表で名前に変換し、`account1 org: account1` のように表示します。
-先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です。
+先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 / work3-2 です。
 例えば account1 の preset で account2 の組織が観測された場合は `account1 org: account2` となります。
 未登録の組織 ID は `org: 不明` と表示し、preset 名から認証先を推測しません。
 組織 ID が取れない場合は `account1 [sbx: 組織ID未取得]` と表示します。通常のホスト起動は従来の
@@ -872,7 +876,7 @@ ccmc
 ccmanager の preset 一覧で `Claude account1 (Docker Sandbox)` などの sandbox preset を選ぶと、
 `sbx-agent` が次を自動でやってから agent にアタッチします。
 
-1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` が prefix。既にあれば再利用）
+1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` / `w32` が prefix。既にあれば再利用）
 2. 環境定義と kit を読み、sandbox ごとの secret と network policy を用意する
 3. ツールチェイン入り template を環境ファイルへ指定して `sbx env create`
    - ホストの git / aws / nvim 設定（read-only）・agent-lessons と agent 設定ディレクトリをマウント
@@ -1328,8 +1332,11 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `mise install` で devcontainer と同じツール群を入れる（BuildKit の cache mount で差分ビルド、
-   `GH_TOKEN` は build secret で渡してレート制限を避ける）
+3. `sandbox:tools:install-image` で devcontainer と同じ8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit） を入れる
+   （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
+   BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
+   未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
+   残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を **devcontainer と同じ
    `~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
    こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` が
@@ -1340,11 +1347,20 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    load 後はホスト側の image を消します（agent の数だけ数 GB ずつ増えるため。mise の
    インストール済みツールは cache mount に残るので、次回のビルドも差分だけで済みます）
 
-**agent CLI（claude / codex / copilot）も mise で入れます**（バージョンは
-`config/devcontainer/mise.toml`）。base image には対応する agent しか入っていないため、
-どの template からでも claude / codex / copilot を同じバージョンで使えるようにしています。PATH は
-mise の shim が base image の `~/.local/bin` より前にあるので、シェルから呼ぶ agent は mise 側になります。
+**Claude Code / Codex は image に、Copilot は非同期で導入します**。バージョンはすべて
+`config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
+mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
+この除外は image 内に保持され、起動後の非同期導入でも適用されます。
+
+非同期導入の前に `/mise/cache` の書き込めない項目を確認し、既存 image に残る root 所有の
+キャッシュを `sudo -n chown` で実行ユーザーへ戻します。修復に失敗した場合はログに残し、
+導入を中断します。新しい image では cache mount 外の初期化後にも所有権を戻します。
+
+Mergiraf の取得先 `codeberg.org` は共通 kit で許可しています。既存 sandbox で
+`Approval required for codeberg.org:443` が出る場合は、ホストで
+`sbx policy allow network codeberg.org` を実行してから、sandbox 内で
+`mise -C /mise run --skip-tools sandbox:tools:install-async` を実行すると再試行できます。
 
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
 `--template` か `SBX_AGENT_TEMPLATE`（全 agent に同じ template が効くので FLAVOR に注意）、
@@ -1454,8 +1470,8 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
-> `gh actions-lock` とともに **mise 管理のバイナリを template（image）のビルド時にローカル extension として登録しています**
-> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install .`）。
+> `gh actions-lock` とともに **非同期導入後にローカル extension として登録します**
+> （`sandbox:tools:install` の `gh extension install .`）。導入が終わるまでは使えません。
 > gh 2.102 以降、`stack` は「公式 extension を入れてください」と表示して exit 1 するだけの
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
@@ -1463,7 +1479,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
 >   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。devcontainer で
->   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても image のものが見えます。
+>   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても導入後のものが見えます。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 
@@ -1506,25 +1522,25 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### mounts
 
-| devcontainer の mount                     | sandbox                                                                                                                                       |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `~/.config/git/config`                    | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`include.path` で取り込む                                                                  |
-| `~/.config/git/gitignore`                 | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.excludesfile` に設定                                                                 |
-| `~/.config/git/attributes`                | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.attributesfile` に設定                                                               |
-| `~/.config/gh`                            | ⚠️ **マウントしない**（`hosts.yml` にトークンが平文で入りうるため）。`sbxenv.yaml` の `secrets.github`（`gh auth token`）でプロキシが注入する |
-| `~/.aws/config`                           | ✅ `:ro`                                                                                                                                      |
-| `~/.agents`                               | ✅ `:ro`                                                                                                                                      |
-| `~/.ssh/known_hosts`                      | ✅ `:ro`                                                                                                                                      |
-| 通知用 SSH 鍵                             | ✅ `:ro`（sandbox 内で 600 にコピーして使う）                                                                                                 |
-| `~/.claude.json`                          | ✅ `:ro` で渡し、post-create でコピー                                                                                                         |
-| `~/.claude` / `~/.codex` / `~/.copilot`   | ✅ agent ごとに rw で渡す                                                                                                                     |
-| `~/.claude-account2` / `~/.claude-work3`  | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
-| workspace をホストと同じ絶対パスに mount  | ✅ sbx の標準動作                                                                                                                             |
-| common git dir（実体リポジトリの `.git`） | ✅ 追加 workspace として自動で渡す                                                                                                            |
-| `~/.config/devcontainer`（設定ツリー）    | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
-| `~/.config/mise`                          | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
-| `~/.coderabbit`                           | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
-| `~/.claude/settings.json` だけ read-only  | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
+| devcontainer の mount                                          | sandbox                                                                                                                                       |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `~/.config/git/config`                                         | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`include.path` で取り込む                                                                  |
+| `~/.config/git/gitignore`                                      | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.excludesfile` に設定                                                                 |
+| `~/.config/git/attributes`                                     | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.attributesfile` に設定                                                               |
+| `~/.config/gh`                                                 | ⚠️ **マウントしない**（`hosts.yml` にトークンが平文で入りうるため）。`sbxenv.yaml` の `secrets.github`（`gh auth token`）でプロキシが注入する |
+| `~/.aws/config`                                                | ✅ `:ro`                                                                                                                                      |
+| `~/.agents`                                                    | ✅ `:ro`                                                                                                                                      |
+| `~/.ssh/known_hosts`                                           | ✅ `:ro`                                                                                                                                      |
+| 通知用 SSH 鍵                                                  | ✅ `:ro`（sandbox 内で 600 にコピーして使う）                                                                                                 |
+| `~/.claude.json`                                               | ✅ `:ro` で渡し、post-create でコピー                                                                                                         |
+| `~/.claude` / `~/.codex` / `~/.copilot`                        | ✅ agent ごとに rw で渡す                                                                                                                     |
+| `~/.claude-account2` / `~/.claude-work3` / `~/.claude-work3-2` | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
+| workspace をホストと同じ絶対パスに mount                       | ✅ sbx の標準動作                                                                                                                             |
+| common git dir（実体リポジトリの `.git`）                      | ✅ 追加 workspace として自動で渡す                                                                                                            |
+| `~/.config/devcontainer`（設定ツリー）                         | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
+| `~/.config/mise`                                               | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
+| `~/.coderabbit`                                                | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
+| `~/.claude/settings.json` だけ read-only                       | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
 
 ### remoteEnv / ポート
 
@@ -1657,6 +1673,10 @@ dependencies:
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
 ```
+
+トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（gateway に登録した MCP は sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できません）。
+名前を省略すると fzf で選べます。`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
+OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-add` を通さずに登録した stdio のサーバを選ぶと、失敗として表示します。
 
 `sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 
@@ -1916,7 +1936,8 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
-`sandbox:coderabbit-login` でブラウザーログインします。失敗しても sandbox の作成はエラーにしません。
+`sandbox:coderabbit-login` でブラウザーログインします。CLI は image に同期導入します。
+失敗しても sandbox の作成はエラーにしません。
 API key / fnox profile は使わず、認証情報は CLI が各 sandbox 内に保存します。
 Claude の `--claude-account` は検証済みの専用 token を scoped secret に登録し、
 subscription kit を overlay に追加します。アカウントの検証・組織 ID の取得処理は維持しています。
@@ -2168,8 +2189,9 @@ input/output error
 private / work3 とも同じブラウザーログインを使います。API key、fnox の profile、
 独自の認証ファイルは不要です。`sbx-agent` は新規作成した sandbox の初期化後に、
 対象名を指定して `mise run sandbox:coderabbit-login` を自動実行します（`--setup-only` も対象）。
+CLI は image に同期導入するため、非同期導入の完了を待つ必要はありません。
 ログインに失敗しても警告を表示して続行し、sandbox の作成はエラーにしません。
-既存 sandbox への再接続時には自動実行しません。手動で再実行すれば、再作成せずにログインできます。
+既存 sandbox への再接続時には自動実行しません。手動で再実行できます。
 
 CodeRabbit の callback は sandbox の localhost で待ち受けます。
 ホストのブラウザーから届くように、sbx の SSH 転送で同じポート番号をつなぎます。
@@ -2242,6 +2264,7 @@ sandbox の `/home/agent/.claude/projects` へ読み書き可能でマウント�
 | 既定・account1・OAuth | `~/.claude/projects`          |
 | account2              | `~/.claude-account2/projects` |
 | work3                 | `~/.claude-work3/projects`    |
+| work3-2               | `~/.claude-work3-2/projects`  |
 
 その他のアカウント ID は `--config-dir` を指定してください。
 OAuth は従来どおり `--config-dir` と併用できず、`~/.claude/projects` を使います。
