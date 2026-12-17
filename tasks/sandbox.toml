@@ -550,8 +550,10 @@ main() {
   esac
   case "$port" in
     "" | *[!0-9]*) echo "error: ポートは数字で指定してください: $target" >&2; exit 2 ;;
+    # Not the shell length expansion: mise renders run scripts with Tera, which reads its brace-hash as a comment tag.
+    ??????*) echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2 ;;
   esac
-  { [ "${#port}" -le 5 ] && [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
+  { [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
     || { echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2; }
 
   sbx policy allow network --sandbox "$sandbox" "$host:$port"
