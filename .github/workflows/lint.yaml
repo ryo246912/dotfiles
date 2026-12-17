@@ -63,6 +63,11 @@ jobs:
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
+      - name: allowed root directories
+        id: lint-root-dirs
+        background: true
+        run: mise run lint:root-dirs
+
       - name: rulesync generated files
         id: lint-rulesync
         background: true
