@@ -438,6 +438,9 @@ tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-ba
 | Windows アプリへの配置 | `$HOME` 外は `[dotfiles]` の対象外。`bootstrap:dotfiles:sync-mac`・`bootstrap:dotfiles:sync-windows` の対話式タスクで処理 |
 | `~/.zshenv`            | `[dotfiles]` で直接配置。専用のリンク作成スクリプトは不要                                                                 |
 
+`mise run lint:contracts` は設定間のバージョン整合とタスクの重複起動を検査します。
+`depends` および `run` 内のタスク参照の brace alternation（例: `lint:{js,ts}`）は mise では使えますが、この検査では明示的にエラーにします。`depends = ["lint:js", "lint:ts"]` や `run = [{ tasks = ["lint:js", "lint:ts"] }]` のように個別に列挙してください。
+
 bootstrap と Git hook の制約:
 
 1. **設定の配置と bootstrap は別プロセスで実行する。** 新しく配置した global config を同じプロセスでは読み直さないため、
@@ -455,7 +458,13 @@ bootstrap と Git hook の制約:
    `post-dotfiles`・`post-tools` の APM/rulesync 同期もこの形で呼ぶ。タスク内からの呼び出しは実行コンテキストを引き継ぐ。
 
 `post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
-`post-checkout` は `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを省きます。
+`post-checkout` は lefthook の再登録だけを行い、mise の更新・dotfiles の再適用・ツール導入は実行しません。
+ブランチ変更後の反映は `~/dotfiles` の checkout で行います。worktree から apply すると、配置先の symlink が worktree を指すため、実行しません。
+アプリでテーマを編集した場合は、先に `mise bootstrap dotfiles add ~/.t3/userdata/themes/compact-sidebar.json` でソースへ書き戻します。
+その後、`mise bootstrap dotfiles diff` を確認し、`mise run bootstrap:dotfiles:apply` で反映します。
+未登録ホストなど `MISE_ENV` が未設定の場合は、diff と apply の両方に `MISE_ENV=linux`（macOS は `MISE_ENV=mac`）を付けます。
+例: `MISE_ENV=linux mise bootstrap dotfiles diff` → `MISE_ENV=linux mise run bootstrap:dotfiles:apply`。
+この手動 apply タスクも `MISE_HISTORY_ENABLED=0` で checkpoint を作りません。上書き前の編集を履歴から戻せるのは、常駐の history-watch または手動の `mise bootstrap dotfiles save` で保存済みの場合です。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
 chezmoi 用 abbreviation（`config/zabrze/chezmoi.toml`）と `lazychezmoi` は残しています。
@@ -479,7 +488,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
 | ----------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `soft` 以上             | 何も出さない                                             | 何もしない                                                                                                           |
-| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
+| `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`）が `soft` まで self-update する                                     |
 | `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
 
 - `soft` は推奨バージョン。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`

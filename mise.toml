@@ -53,7 +53,7 @@ lefthook install
 #
 # 1) post-dotfiles: gh 認証・tool install 後に APM/rulesync を同期する。
 # Renovate で更新した版も必要なので、導入済みでも install を実行する。
-# post-checkout は DOTFILES_SKIP_TOOLS_INSTALL=1 で install だけを省略する。
+# DOTFILES_SKIP_TOOLS_INSTALL=1 を付けた apply では install を省略する。
 # --cd "$HOME" は global task の解決、MISE_LOCKED=1 は network 解決の抑止用。
 # MISE_LOG_LEVEL=error は未登録 tool の警告を隠す（task 自身の stderr は残る）。
 # post-merge の MISE_HISTORY_ENABLED=0 は checkpoint だけを止め、この hook は実行する。
