@@ -1,7 +1,7 @@
 # Bitwarden: Password Manager と Secrets Manager の違い
 
 Bitwarden には **Password Manager** と **Secrets Manager** という 2 つの製品があり、
-混同しやすい。結論から言うと **同じアカウント配下だが「別々の製品・別々の保管庫」で、
+**同じアカウント配下でも別々の保管庫で、
 両者を自動同期する機能は今のところ無い**。
 
 fnox の provider 使い分け（`docs/fnox.md`）と合わせて読むこと。
@@ -14,17 +14,6 @@ fnox の provider 使い分け（`docs/fnox.md`）と合わせて読むこと。
 | 使う主体   | 人間（マスターパスワード / SSO でログイン）             | アプリ・CI・スクリプト（**machine account**）                                       | —                                                                         |
 | 認証       | `BW_SESSION`（`bw unlock` で発行、**期限切れあり**）    | `BWS_ACCESS_TOKEN`（machine account のトークン、**期限切れしにくい / 無期限も可**） | machine account に「この project を read/write 可」と権限を割り当てる単位 |
 | 有効化条件 | 個人 vault でも使える                                   | **Organization が必要**（無料枠あり）                                               | SM 内でのみ存在                                                           |
-
-ざっくり言うと:
-
-- **Password Manager** = 普段使っている「パスワード金庫」。
-- **Secrets Manager** = DevOps 向けの別金庫。中身は「ただの文字列 key=value」。
-- **Project** = Secrets Manager の中で secret をフォルダのようにまとめ、「どの machine account が
-  どこまで触れるか」を決めるスコープ。machine account は **project 単位**でアクセス権をもらう。
-
-`secret` と `password` は Bitwarden 的にも別物として説明されている
-（[違いの解説](https://bitwarden.com/blog/whats-the-difference-between-secrets-and-passwords/) /
-[SM 概要](https://bitwarden.com/help/secrets-manager-overview/)）。
 
 ## 2. PM に保存済みの内容を SM / project に連携できる？
 

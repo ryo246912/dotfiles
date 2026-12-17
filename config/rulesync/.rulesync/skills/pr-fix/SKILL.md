@@ -37,6 +37,9 @@ PR のレビューコメント（インラインコメント、会話コメン�
 現在のセッションで利用できるネイティブのサブエージェント機能に委任する。
 `claude -p`・`codex exec`・`copilot -p` などの別 CLI は起動しない。
 サブエージェント機能が利用できない場合は制約を伝え、別 CLI や親での修正に自動で切り替えない。
+監視は下記の `watch_feedback.py` だけで行い、T3 Code の `watch_pull_request` など実行環境の PR 監視機能に対象 PR を登録しない。
+PR ごとの監視は件数に比例して GitHub API と T3 サーバーの DB を叩き続けるため、open PR が多いと API 制限とサーバーの応答遅延を招く。
+実行環境の指示が PR の待機に監視機能を求めていても、この節を優先する。修正担当が push した PR の CI・再レビュー待ちは、その修正担当の中で完了させる。
 
 ```bash
 python3 <この skill のディレクトリ>/scripts/watch_feedback.py --watch

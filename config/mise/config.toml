@@ -59,7 +59,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:mikefarah/yq"                                         = "4.54.3"
 "aqua:mvdan/sh"                                             = "3.15.0"
 "aqua:nektos/act"                                           = "0.2.99"
-"aqua:neovim/neovim"                                        = "0.12.6"
+"aqua:neovim/neovim"                                        = "0.13.0"
 "aqua:noborus/ov"                                           = "0.55.0"
 "aqua:openai/codex"                                         = "0.160.1"
 "aqua:pnpm/pnpm"                                            = "11.29.0"
@@ -123,47 +123,49 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:shazow/wifitui"                                     = "0.13.0"
 "github:skanehira/ghost"                                    = "0.3.1"
 "github:superfly/flyctl"                                    = "0.4.29"
-"github:theseus-rs/postgresql-binaries"                     = { version = "19.0.0", bin_path = "bin", strip_components = 1 }
-"github:tomasz-tomczyk/crit"                                = "0.24.0"
-"github:trasta298/keifu"                                    = "0.3.0"
-"go:codeberg.org/gpanders/ijq"                              = "1.4.2"
-"go:github.com/air-verse/air"                               = "1.67.5"
-"go:github.com/atotto/clipboard/cmd/gocopy"                 = "0.1.4"
-"go:github.com/atotto/clipboard/cmd/gopaste"                = "0.1.4"
-"go:github.com/go-delve/delve/cmd/dlv"                      = "1.27.2"
-"go:github.com/x-motemen/gore/cmd/gore"                     = "0.7.0"
-"http:claude-code-japanese-guard"                           = { version = "4434ef4b65f87959a3d0fb0dd8ed584bcfe3cc1c", url = "https://github.com/minorun365/claude-code-japanese-guard/archive/{{ version }}.tar.gz", strip_components = 1 } # renovate: branch=main
-"http:coderabbit"                                           = { version = "0.9.2", url = "https://cli.coderabbit.ai/releases/{{ version }}/coderabbit-{{ os(macos='darwin') }}-{{ arch() }}.zip" }
-"http:tmux-continuum"                                       = { version = "3.1.0", url = "https://github.com/tmux-plugins/tmux-continuum/archive/refs/tags/v{{ version }}.tar.gz", strip_components = 1 }
-"http:tmux-cpu"                                             = { version = "bcb110d754ab2417de824c464730c412a3eb2769", url = "https://github.com/tmux-plugins/tmux-cpu/archive/{{ version }}.tar.gz", strip_components = 1 }                 # renovate: branch=master
-"http:tmux-fingers"                                         = { version = "2.7.1", url = "https://github.com/Morantron/tmux-fingers/archive/refs/tags/{{ version }}.tar.gz", strip_components = 1 }
-"http:tmux-fzf"                                             = { version = "4cbbbbde54e1b63712d77483b83075fd712d3bb5", url = "https://github.com/sainnhe/tmux-fzf/archive/{{ version }}.tar.gz", strip_components = 1 }                      # renovate: branch=master
-"http:tmux-resurrect"                                       = { version = "d05fd6696716bd2434c25155374dc36d21347db4", url = "https://github.com/ryo246912/tmux-resurrect/archive/{{ version }}.tar.gz", strip_components = 1 }              # renovate: branch=master
-"http:tmux-yank"                                            = { version = "2.3.0", url = "https://github.com/tmux-plugins/tmux-yank/archive/refs/tags/v{{ version }}.tar.gz", strip_components = 1 }
-"npm:@devcontainers/cli"                                    = "0.92.0"
-"npm:@kitlangton/ghui"                                      = "0.9.1"
-"npm:agentlytics"                                           = "0.2.13"
-"npm:ccmanager"                                             = "4.4.4"
-"npm:chrome-capture"                                        = { version = "0.1.3", allow_low_downloads = true }                                                                                                                             # npm の署名と provenance を確認済み。aube のパッケージ評価（初回公開日、週次ダウンロード数、類似名）の例外。
-"npm:codeburn"                                              = "0.9.25"
-"npm:concurrently"                                          = "10.1.0"
-"npm:cspell"                                                = "10.3.3"
-"npm:czg"                                                   = "1.14.1"
-"npm:editprompt"                                            = "2.1.0"
-"npm:hunkdiff"                                              = "0.25.0"
-"npm:macos-notify-mcp"                                      = "0.0.8"
-"npm:open-cli"                                              = "9.0.0"
-"npm:oxfmt"                                                 = "0.80.0"
-"npm:oxlint"                                                = "1.97.0"
-"npm:pulls.review"                                          = "0.3.6"
-"npm:renovate"                                              = { version = "45.6.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
-"npm:t3"                                                    = "0.1.15"
-"npm:ulid"                                                  = "3.0.2"
-"pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
-"pipx:context-tracker"                                      = "1.0.0"
-"pipx:desloppify"                                           = { version = "1.0", extras = "full" }
-"pipx:grip"                                                 = "4.6.2"
-"pipx:tftui"                                                = "0.14.1"
+# Threebot はソース配布。postinstall は依存導入と CLI 公開だけを行い、設定・サービス起動はしない。
+"github:swk-tools/threebot"                  = { version = "0.1.55", os = ["macos", "linux"], asset_pattern = "threebot-*.tar.gz", strip_components = 1, bin_path = "bin", depends = ["core:node"], postinstall = 'cd "$MISE_TOOL_INSTALL_PATH/server" && npm ci --omit=dev --no-audit --no-fund --loglevel=error && mkdir -p ../bin && ln -sf ../server/cli.mjs ../bin/threebot && chmod +x cli.mjs' }
+"github:theseus-rs/postgresql-binaries"      = { version = "19.0.0", bin_path = "bin", strip_components = 1 }
+"github:tomasz-tomczyk/crit"                 = "0.24.0"
+"github:trasta298/keifu"                     = "0.3.0"
+"go:codeberg.org/gpanders/ijq"               = "1.4.2"
+"go:github.com/air-verse/air"                = "1.67.5"
+"go:github.com/atotto/clipboard/cmd/gocopy"  = "0.1.4"
+"go:github.com/atotto/clipboard/cmd/gopaste" = "0.1.4"
+"go:github.com/go-delve/delve/cmd/dlv"       = "1.27.2"
+"go:github.com/x-motemen/gore/cmd/gore"      = "0.7.0"
+"http:claude-code-japanese-guard"            = { version = "4434ef4b65f87959a3d0fb0dd8ed584bcfe3cc1c", url = "https://github.com/minorun365/claude-code-japanese-guard/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                            # renovate: branch=main
+"http:coderabbit"                            = { version = "0.9.2", url = "https://cli.coderabbit.ai/releases/{{ version }}/coderabbit-{{ os(macos='darwin') }}-{{ arch() }}.zip" }
+"http:tmux-continuum"                        = { version = "3.1.0", url = "https://github.com/tmux-plugins/tmux-continuum/archive/refs/tags/v{{ version }}.tar.gz", strip_components = 1 }
+"http:tmux-cpu"                              = { version = "bcb110d754ab2417de824c464730c412a3eb2769", url = "https://github.com/tmux-plugins/tmux-cpu/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                                            # renovate: branch=master
+"http:tmux-fingers"                          = { version = "2.7.1", url = "https://github.com/Morantron/tmux-fingers/archive/refs/tags/{{ version }}.tar.gz", strip_components = 1 }
+"http:tmux-fzf"                              = { version = "4cbbbbde54e1b63712d77483b83075fd712d3bb5", url = "https://github.com/sainnhe/tmux-fzf/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                                                 # renovate: branch=master
+"http:tmux-resurrect"                        = { version = "d05fd6696716bd2434c25155374dc36d21347db4", url = "https://github.com/ryo246912/tmux-resurrect/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                                         # renovate: branch=master
+"http:tmux-yank"                             = { version = "2.3.0", url = "https://github.com/tmux-plugins/tmux-yank/archive/refs/tags/v{{ version }}.tar.gz", strip_components = 1 }
+"npm:@devcontainers/cli"                     = "0.92.0"
+"npm:@kitlangton/ghui"                       = "0.9.1"
+"npm:agentlytics"                            = "0.2.13"
+"npm:ccmanager"                              = "4.4.4"
+"npm:chrome-capture"                         = { version = "0.1.3", allow_low_downloads = true }                                                                                                                                                                                                                                                                                                        # npm の署名と provenance を確認済み。aube のパッケージ評価（初回公開日、週次ダウンロード数、類似名）の例外。
+"npm:codeburn"                               = "0.9.25"
+"npm:concurrently"                           = "10.1.0"
+"npm:cspell"                                 = "10.3.3"
+"npm:czg"                                    = "1.14.1"
+"npm:editprompt"                             = "2.1.0"
+"npm:hunkdiff"                               = "0.25.0"
+"npm:macos-notify-mcp"                       = "0.0.8"
+"npm:open-cli"                               = "9.0.0"
+"npm:oxfmt"                                  = "0.80.0"
+"npm:oxlint"                                 = "1.97.0"
+"npm:pulls.review"                           = "0.3.6"
+"npm:renovate"                               = { version = "45.6.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+"npm:t3"                                     = "0.1.17-nightly.20261217.6373"
+"npm:ulid"                                   = "3.0.2"
+"pipx:basic-memory"                          = { version = "0.24.1", uvx_args = "--prerelease=allow" }
+"pipx:context-tracker"                       = "1.0.0"
+"pipx:desloppify"                            = { version = "1.0", extras = "full" }
+"pipx:grip"                                  = "4.6.2"
+"pipx:tftui"                                 = "0.14.1"
 
 # PyPI の同名パッケージとは別のため、公式 GitHub リポジトリのタグを使う。
 "pipx:git+https://github.com/Panniantong/Agent-Reach.git" = { version = "v1.6.1", package_name = "agent-reach" }
@@ -219,41 +221,15 @@ host   = "current"
 key    = "NSStatusItemSpacing"
 value  = 10
 
-# track mode は project config ではなく global config からのみ有効になる実機仕様のため、
-# ここ（deploy先: ~/.config/mise/config.toml）で宣言する。
-# ~/.config 自体の track は ~/.config 全体（repo 管理外のアプリの状態・キャッシュ等も含む）を
-# walk して数十秒 history の lock を握り、`mise bootstrap packages use` 等が
-# "another history operation is running" で失敗する原因になっていたため、ここでは
-# 宣言しない。代わりに dotfiles が配っているディレクトリ・ファイルだけを include する
-# track entry を ~/.config/mise/conf.d/history-track.toml（templates/mise/
-# history-track.toml.tera から apply 時に生成。config/ にディレクトリを足しても
-# 手で書き換える必要は無い）で宣言している。同じキー "~/.config" をここにも書くと
-# どちらか一方で上書きされるため、ここには書かないこと。
-# 内容の配置は mise.toml 側の "~/.config" symlink-each エントリ（config/ の各ファイルへ
-# リンクを張る。OS 別の除外は mise.mac.toml / mise.linux.toml）が行い、変更履歴は
-# `mise bootstrap dotfiles save`（または [bootstrap.services.mise-history] による
-# 自動保存）が checkpoint として記録する（mise history は symlink をリンクとして記録し
-# リンク先の内容は記録しないため、symlink-each で配置したファイルの内容の変更履歴は
-# repo の Git で追う）。
+# track は global config だけで有効なので、ここで宣言する。
+# ~/.config 全体の走査は history lock を長時間握るため、配布対象だけを include する
+# conf.d/history-track.toml を templates/mise/history-track.toml.tera から生成する。
+# 同じ "~/.config" をここにも書くと上書きされるため宣言しない。
 #
-# "~/.config" 配下の単一ファイル管理エントリ（mise.toml の [dotfiles] 参照）は
-# copy/template mode のまま維持しつつ、ここで同じ target に track を追加宣言している（mise の
-# 「ownership」パターン。dotfiles.html#ownership 参照。実機で「同じ target を
-# copy/template と track の両方でカバーしても衝突しない」こと、「copyで丸ごと管理する
-# ディレクトリの中の、個別ファイルだけをtrackする」構成も問題なく動作することを
-# 確認済み）。copy/template 側が source へ収束させる主挙動は変わらないが、apply で
-# ライブ編集が上書きされる直前に history checkpoint が自動記録されるため、
-# `mise bootstrap dotfiles rollback <path>` で復元できるようになる（実機確認済み）。
-# "~/.apm"/"~/.claude"/"~/.codex" 配下の個別ファイルも track しているが、mise.toml 側は
-# symlink-each のためリンクとして記録される（内容の履歴は repo の Git で追う）。
-#
-# "~/.apm"・"~/.claude"・"~/.codex" は、ディレクトリ全体としてはここに含めていない。
-# "~/.local" も同様（単一ファイルも含めて一切 track していない）。これらのディレクトリ
-# 配下には、git 管理外のランタイム状態（セッションログ・キャッシュ・認証情報等）も
-# 混在する。track はディレクトリ配下を丸ごと history（ローカル git）へ記録するため、
-# 巻き込むと機密情報が history に残る・origin 同期時に流出しうる・大量ファイルで
-# checkpoint が重くなるおそれがある。narrow に保つため、個別ファイルで列挙できる
-# ものだけを対象にしている。
+# copy/template の単一ファイルは apply 前の checkpoint で保護し、`mise bootstrap dotfiles rollback <path>` で復旧する。
+# symlink-each はリンクだけが history に残り、内容の履歴は repo の Git で追う。
+# ~/.apm・~/.claude・~/.codex は下記の個別ファイルだけを対象とし、ディレクトリ全体は track しない。
+# ~/.local は個別ファイルも対象外。ログ・キャッシュ・認証情報の記録や origin 同期への混入を防ぐ。
 [dotfiles]
 "~/.apm/apm.lock.yaml"                       = { mode = "track" }
 "~/.apm/apm.yml"                             = { mode = "track" }
