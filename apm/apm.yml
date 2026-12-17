@@ -84,6 +84,8 @@ dependencies:
     # Marek Kirejczyk の2スキルを個別に配布する（tag なし）。
     - marekkirejczyk/skills/skills/explain-with-slides
     - marekkirejczyk/skills/skills/refactor-tests
+    # skill だけを配布し、常時有効化する SessionStart hook は取り込まない。
+    - ayghri/i-have-adhd/skills/i-have-adhd#v0.4.1
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。

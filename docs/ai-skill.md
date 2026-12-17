@@ -179,6 +179,24 @@ mise --cd "$HOME" run apm:install
 再現性のため、依存先は `apm/apm.yml` の ref または `apm/apm.lock.yaml` の `resolved_commit` で固定しています。
 更新方法は [APM の pin と Renovate による更新](apm.md#pin-と-renovate-による更新)を参照してください。
 
+## `i-have-adhd`
+
+回答を「次の操作が先に分かる・複数の手順は番号で追える・余談を抑える」形に整えます。
+
+```text
+/i-have-adhd docs/apm.md の説明をシンプルにして    # Claude Code
+$i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
+```
+
+呼び出した後はセッション中ずっと有効です。解除するには `stop adhd mode` または `normal mode` と伝えます。
+
+APM は `ayghri/i-have-adhd/skills/i-have-adhd` だけを配布し、常時有効化する
+SessionStart hook（`hooks/always-on.mjs`）は取り込みません。repo root を依存にすると、
+APM が skill_bundle と判定した場合も plugin hook を追加するためです。
+Claude Code の `skillOverrides` は `user-invocable-only` にし、明示的に呼び出します。
+Codex は upstream の `agents/openai.yaml` を変更せず配布します。
+このファイルの `policy.allow_implicit_invocation: false` により、Codex でも暗黙には呼び出されません。
+
 ## `tsuzuri` / `yomiyasu`
 
 [tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。
