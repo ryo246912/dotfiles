@@ -14,8 +14,10 @@ mise run lint:contracts
 - project/global/devcontainer の各スコープ内で、task 定義・依存先の存在、循環依存、
   `depends` と `run` の内部 task の重複起動。mise が重複排除する共有 `depends` は許容する。
 
-hook の変更時は `mise exec -- lefthook dump` で実効設定を確認し、
-post-checkout が hook 再登録だけを行うこと、設定ファイルが無い場合は再登録しないことを動作確認する。
+hook の変更時は `mise exec -- lefthook dump` で実効設定を確認し、post-checkout の job が hook 再登録だけであることを確認する。
+`dump` は job を実行しない。設定ファイル不在の分岐は別途、一時ディレクトリで
+`LEFTHOOK_CONFIG` を存在しないパスに設定し、`lefthook-install` の `run` を実行して確認する。
+終了コードが0で、`lefthook install` が呼ばれず hook が生成されないことを確認する。
 この確認には mise.toml に固定した lefthook を使い、テストファイルは追加しない。
 post-merge の更新・再適用は維持する。checkout 後の設定反映は手動で行う（`docs/mise.md`）。
 
