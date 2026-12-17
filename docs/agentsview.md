@@ -1052,8 +1052,6 @@ markerを持たないdumpのうち、`SET`や`setval`のような非INSERT state
 
 markerより後にSQLがあるdump、markerが2つあるdumpはerrorにする。dumpを連結した場合に、どこまでが完全なdumpなのか分からないままrowを取り込んでしまうためである。markerの後のcommentと空行は許す。
 
-dump周りのregressionは`mise run test:agentsview`で走る（`config/agentsview/tests/`）。取り込みの経路はfilter1つなので、statement分割・切り詰めの検出・marker・旧形式の受け入れを入力と期待のtableで押さえてある（`batch-insert-dump_test.py`）。remote URIをURLと`.pgpass`へ分ける側も、passwordがURLへ残らないこと・`sslrootcert`のpathを別fileへ出すこと・`system`を渡さないことを同じ形で確かめる（`prepare-dump-auth_test.py`）。
-
 `ON CONFLICT DO NOTHING`が付いていないINSERT（旧形式のbackupにありうる）は、filterが付け直してから流す。VALUESの閉じ括弧で終わるstatementにだけ付けるので、既にconflict句があるものは触らない。既存句の判定は改行やcommentを跨いで行う（`ON\nCONFLICT`や`ON /* c */ CONFLICT`もSQLとしては正しい）。付ける位置は最後の閉じ括弧の直後で、末尾のcommentはそのまま後ろに残す（末尾へ付けると句と`;`が行commentの中に入る）。形が読めずに付けられなかった場合は、件数を警告に出す（そのdumpは再実行でduplicate keyになりうる）。
 
 生成dumpのINSERTは末尾が必ず`ON CONFLICT DO NOTHING;`なので、その形は末尾だけを見て素通しする。この判定を入れないと、statement全体をmaskした文字列をさらに2度大文字化して走査することになる（PostgreSQL 16で32MiBの値を1行流したとき、1.54秒から0.30秒に下がった）。peakのmemoryは変わらない。そちらを決めているのは、literal／commentをmaskした並びをstatementと同じ長さで持つparserの作り（1 statement分で、dumpの大きさには比例しない）である。
@@ -1272,9 +1270,9 @@ AgentsViewでtoken使用量・cost・作業傾向を分析するときの「ど�
 
 ### まず「どのデータを見ているか」を決める
 
-同じ数字でも、見る入口によって集計対象の端末が変わる。最初にここを間違えると「PCごとの合計と合わない」状態になる。
+同じ数字でも、見る場所によって集計対象の端末が変わる。最初にここを間違えると「PCごとの合計と合わない」状態になる。
 
-| 入口                                                       | 集計対象                                                       | 向いている用途                                    |
+| 見る場所                                                   | 集計対象                                                       | 向いている用途                                    |
 | ---------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------- |
 | Cloud Run上のWeb UI（`$AGENTSVIEW_CLOUD_RUN_URL`）         | CockroachDB Cloudへpush済みの**全端末**                        | 普段の分析。端末をまたいだ合計・比較              |
 | `mise run agentsview:serve:cockroach`（local CockroachDB） | local CockroachDBへmergeした端末（dumpを取り込んだ分）＋このPC | Cloud Runを使わずに全端末をまとめて見る           |
@@ -1288,7 +1286,7 @@ AgentsViewでtoken使用量・cost・作業傾向を分析するときの「ど�
 
 ### 画面の歩き方（Web UI）
 
-ヘッダーから4つの画面に入れる。目的別に入口が違う。
+ヘッダーから4つの画面に入れる。目的別に使う画面が違う。
 
 | 知りたいこと                                     | 画面                       | URL                    |
 | ------------------------------------------------ | -------------------------- | ---------------------- |

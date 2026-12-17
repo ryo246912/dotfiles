@@ -82,8 +82,15 @@
     MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
+  - Mac 設定の preinstall は、Mozkey 以外も含むツール導入の開始時に sudo 認証する。
+    Mozkey の配置直前にも sudo が期限を確認し、期限切れなら再認証する。有効な認証は同じ対話端末で再利用する。
+    有効時間を30分へ延ばす方法は [Mozkey の手順](mozkey.md#認証の有効時間を30分にする) を参照。
+    認証のキャンセルや配置エラーで失敗したら
+    [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
+    ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
-    1. `[bootstrap.packages]` の導入（brew/brew-cask）
+    1. `pre-packages` で Homebrew を準備し、`[bootstrap.packages]` の導入後に
+       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入
@@ -455,13 +462,6 @@
   MISE_ENV=mac mise bootstrap macos defaults apply
   ```
 
-- [ ] mac 個別セットアップ（sudo のパスワード入力・Rosetta の同意を求められるので対話端末で実行する。
-      `bootstrap:mac-brew`/`bootstrap:mac-packages` は `raw = true` で TTY を受け取る）
-
-  ```sh
-  mise run bootstrap:mac
-  ```
-
 - [ ] karabiner-elements
   - [ ] 「Default profile」というProfileがあることを確認（Karabiner-Elements の初回起動時に自動で作られる既定名。無ければ作成 or リネーム）
   - [ ] `karabiner.ts`を実行
@@ -615,7 +615,7 @@
     ssh -i ~/.ssh/xx.pem -p <port> -L <local_port>:<target_host>:<target_port> <user>@<bastion_host>
     ```
 
-- [ ] claude（account2 / work3 用の追加アカウント）
+- [ ] claude（account2 / work3 / work3-2 用の追加アカウント）
   - `~/.claude`の設定を各アカウントへ共有する
 
     ```sh
@@ -630,6 +630,10 @@
 
     ```sh
     CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
+    ```
+
+    ```sh
+    CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
     ```
 
   - アカウント（例: `~/.claude-work4`）を追加するとき
@@ -762,7 +766,6 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
 - [ ] その他ユーティリティ
   ```powershell
   scoop install bitwarden
-  scoop install alacritty
   scoop install autohotkey
   scoop install powertoys
   ```

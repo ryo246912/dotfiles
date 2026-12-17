@@ -34,13 +34,14 @@
 - `[bootstrap.packages]` の `brew:`/`brew-cask:`（`config.mac.toml` の大半）は **実 Homebrew が
   一切不要**。mise 自体さえ入っていれば `mise bootstrap
   packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
-- 実 Homebrew が要るのは、Rosetta 前提・postflight・sudo が要る pkg インストーラ・
-  API メタデータ未確認のサードパーティ tap・mise 未対応の cask artifact 種別を使う例外パッケージ:
+- 実 Homebrew を使う既存の例外パッケージは `config.mac.toml` の bootstrap hook で導入する。
+  `pre-packages` が Homebrew 本体を準備し、`post-packages` が例外 cask を導入する。
+  ログイン項目は `post-defaults` hook で設定する。
   ```sh
-  mise run bootstrap:mac-brew      # 実 Homebrew 本体（このタスクでのみ導入）
-  mise run bootstrap:mac-packages  # 例外パッケージ（bootstrap:mac-brew に依存）
-  mise run bootstrap:mac           # まとめて実行
+  mise bootstrap
   ```
+  `mise bootstrap packages apply` はこれらの hook を実行しない。既存の例外を標準の
+  `[bootstrap.packages]` へ移す際は、対象 Mac の mise で導入を確認する。
 
 ### コマンド
 
@@ -139,7 +140,8 @@ value = 10
 ```
 
 これらも `mise bootstrap macos defaults apply` で適用する。
-`bootstrap:mac-defaults` タスクはログイン項目を設定し、メニューバーの余白は変更しない。
+ログイン項目は `mise bootstrap` の実行時だけ `config.mac.toml` の `post-defaults` hook が設定する。
+`macos defaults apply` 単体では hook は実行されない。対象アプリが `/Applications` に無ければ登録しない。
 反映されない場合はログアウトして再ログインする。
 
 **制約**（このリポジトリで実際に踏んだもの）:
@@ -261,10 +263,10 @@ mise brew が自前の `ca-certificates` / `openssl@3` を導入して `cert.pem
 
 ```sh
 mise bootstrap packages apply --yes
-mise install --jobs=2
+mise install
 ```
 
-#### 注意点（共有 prefix の宿命）
+#### 注意点（共有 prefix ゆえの制約）
 
 mise brew も real brew も同じ `/opt/homebrew` prefix を使うため、Phase 2 でブロッカーを抜けても、
 その後 real brew 側で `brew upgrade` / `brew doctor` / `brew cleanup` を走らせると、mise が張った
@@ -351,18 +353,18 @@ brew list --cask --versions
   その cask の定義が mise の brew-cask バックエンド未対応の artifact 種別（`app`/`pkg`/
   `binary` 等の主要な型以外）を使っている場合の**エラー**。これは他の cask の警告と違い
   `mise bootstrap packages apply` 全体を中断させる。該当パッケージは
-  `[bootstrap.packages]` から外し、`mise run bootstrap:mac-packages`
-  （`config-mac/mise/tasks/bootstrap-mac.toml`）側で `brew install --cask <name>` する
+  `[bootstrap.packages]` から外し、`[bootstrap.hooks.post-packages]`
+  （`config-mac/mise/config.mac.toml`）で `brew install --cask <name>` する
   例外パッケージとして扱う（本リポジトリでは firefox / inkscape がこれに該当する。
   zoom は cask artifact 種別の問題ではなく private ホスト限定で使うための例外。
-  詳細は `config-mac/mise/tasks/bootstrap-mac.toml` のコメント参照）。
+  詳細は `config-mac/mise/config.mac.toml` のコメント参照）。
 - `ERROR brew-cask:<name>: failed to run postflight`
   （``Error: cask uses `auto_updates`, which mise's cask shim does not support``） →
   cask が自前の自動更新機能（`auto_updates true`）を宣言している場合、mise の cask シム
   （postflight を実行する portable-ruby スクリプト）がそれを未対応としてエラーになる。
   これも `mise bootstrap packages apply` 全体を中断させる**エラー**。上記の
   unsupported artifact type と同様に `[bootstrap.packages]` から外し
-  `mise run bootstrap:mac-packages` 側の例外パッケージとして扱う
+  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う
   （本リポジトリでは docker-desktop / keycastr / termius / thunderbird がこれに該当する。
   後者3つは private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
 - パスワードプロンプトで**止まって見える**（エラーは出ない） →
@@ -371,22 +373,22 @@ brew list --cask --versions
   途中で気づかれにくいパスワードプロンプトが挟まりハングしているように
   見える。エラーではないのでパスワードを入力すれば進むが、post-apply hook を無言のまま
   完走させたい場合は該当パッケージを `[bootstrap.packages]` から外し
-  `mise run bootstrap:mac-packages` 側の例外パッケージとして扱う（ユーザーが明示的に
-  対話実行するタスクなので sudo プロンプトが出ても想定内になる。本リポジトリでは
+  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う（hook は `/dev/tty` に接続して
+  実行し、必要な処理で認証する。本リポジトリでは
   google-drive / tailscale-app がこれに該当する。いずれも private ホスト限定のため
   `HOST_ENV` で判定して work ホストではスキップする）。
 - EULA 同意プロンプトで**止まって見える**（エラーは出ない） →
   cask のインストーラが利用許諾（EULA）への同意を求めるページャー表示を挟む場合、
   上記のパスワードプロンプトと同様に非対話実行の post-apply hook で気づかれにくく止まる。
-  該当パッケージは `[bootstrap.packages]` から外し `mise run bootstrap:mac-packages`
+  該当パッケージは `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]`
   側の例外パッケージとして扱う（本リポジトリでは omnidisksweeper がこれに該当する。
   private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
 - `ERROR brew-cask: app artifact '<Name>.app' was not found` →
   ダウンロード/展開した中に期待する `.app` が見つからない場合の**エラー**（根本原因未確認）。
   これも `mise bootstrap packages apply` 全体を中断させる。他の unsupported artifact type
-  と同様に `[bootstrap.packages]` から外し `mise run bootstrap:mac-packages` 側の例外
-  パッケージとして扱う（本リポジトリでは raycast がこれに該当する。実 brew では問題なく
-  インストールできることを確認済み）。
+  と同様に `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]` 側の例外
+  パッケージとして扱う（本リポジトリでは以前 raycast がこれに該当した。実 brew では問題なく
+  インストールできることを確認済み。現在の raycast は導入対象外）。
 - `ERROR failed to fetch Homebrew cask '<tap>/<name>' directly. ... HTTP status client
   error (404 Not Found)` → サードパーティ tap が Homebrew API メタデータ
   （`api/cask/<token>.json`）を公開していない場合のエラー。詳細は次項
@@ -408,8 +410,8 @@ API メタデータ（`api/...json`）が 404 だが、`mise bootstrap packages 
 `opencode-bar`（`opgginc/tap`）も `api/cask/opencode-bar.json` は 404 だが、こちらは
 tap を宣言しても `mise bootstrap packages apply` が `api/cask/opencode-bar.json` の取得失敗で
 止まり、tap 内の `Casks/*.rb` の直接読み込みにフォールバックしなかったため
-`bootstrap:mac-packages` 側に残した（API 404 だけが理由ではない。mise 更新時に再検証する）。
-`bootstrap:mac-packages` 側では `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
+`post-packages` hook 側に残した（API 404 だけが理由ではない。mise 更新時に再検証する）。
+`post-packages` hook 側では `brew tap` を先に打たず `brew install owner/tap/<name>` の完全修飾名で
 インストールしている（Homebrew の tap trust: `brew tap` 後の短縮名インストールは
 未信頼 tap で失敗しうるが、完全修飾名はその項目単体を暗黙に信任するため安全）。
 **`mise bootstrap packages apply` の失敗はそのまま `mise bootstrap` 全体を止める**ため、
@@ -488,7 +490,7 @@ mise には `[dotfiles]` セクションと `mise bootstrap dotfiles` サブコ�
 | バージョン履歴              | git（source dir 自体が git repo）                                                                                                        | git（source dir）に加え、mise 独自の checkpoint/history ストアが並走する模様                                                |
 | 暗号化・秘密情報            | 組み込みテンプレート関数でパスワードマネージャー多数連携（bitwarden/1Password/pass/keyring等） + 外部ツール（本リポジトリは `fnox`）併用 | エントリに `encrypt = true` + `[history.encryption].recipients`（age 系）。パスワードマネージャー連携の組み込み関数は未確認 |
 | 外部ファイル取得            | `.chezmoiexternal.toml`（URL/アーカイブから取得・展開）                                                                                  | 相当機能は未確認                                                                                                            |
-| CI 再現性・実績             | 10年以上の実績、本リポジトリで GitHub Actions 上の apply 検証が既に確立済み                                                              | dotfiles 機能自体がここ最近の新機能。実績・エコシステム記事は少数（今回参照できたブログ2本のみ）                            |
+| CI 再現性・実績             | 10年以上の実績                                                                                                                           | dotfiles 機能自体がここ最近の新機能。実績・エコシステム記事は少数（今回参照できたブログ2本のみ）                            |
 | ネイティブ Windows 対応     | Go 製、Windows ネイティブで動作。symlink 権限問題は同様に発生                                                                            | Rust 製、Windows ネイティブで動作。Developer Mode 時のみ real symlink、それ以外は copy フォールバック                       |
 | bootstrap 全体との統合      | chezmoi 単体はパッケージ管理等を持たず、本リポジトリでは mise の `[bootstrap.packages]` 等と併用（post-apply hook で連携）               | `[dotfiles]` は `mise bootstrap` の1フェーズとして最初から統合済み（`[tools]`/`[bootstrap.packages]` と同じ設定ファイル内） |
 | 学習コスト                  | 独自の命名規則・テンプレート関数を新規に覚える必要                                                                                       | 本リポジトリは既に mise 濃度が高い（`[bootstrap.*]` を多用）ため、設定ファイルの置き場所という意味では親和性が高い          |
@@ -508,7 +510,6 @@ mise には `[dotfiles]` セクションと `mise bootstrap dotfiles` サブコ�
 | `hooks.apply.post` の複雑なオーケストレーション                       | PATH 設定、mise 自己更新、`bootstrap packages status/apply` の HOST_ENV 分岐、gh auth フロー、APM/rulesync のハッシュマーカー制御（約140行の bash）          | ✅ `[bootstrap.hooks.post-dotfiles]`（または `[bootstrap.hooks.final]`）に同等の bash をほぼそのまま移植可能。任意コマンドを実行できる点は chezmoi の hook と本質的に同じ                                                                                                                                                                                       |
 | WSL 上で Windows ネイティブアプリの設定を `$APPDATA` 配下へ複写       | `run_onchange_windows.sh.tmpl`（AutoHotkey/Alacritty/Rio/VSCode/Claude Desktop 設定を `/mnt/c/...` へ複写）                                                  | ⚠️ mise の `os()` は WSL 上でも `"linux"` を返すと推測され、chezmoi 同様「OS 判定だけでは WSL 特有の複写要件を表現できない」制約は変わらない。dotfiles エントリのターゲットに `/mnt/c/...` の絶対パスを直接指定すればモード自体は動きそうだが、"変更があったときだけ" の判定や WSL 検出ロジックは結局 hook 側に自前で残ることになり、根本的な簡素化にはならない |
 | `[bitwarden] unlock = "auto"`、editor/pager/scriptEnv 設定            | chezmoi CLI 自体の UX 設定（`chezmoi edit` の挙動、delta pager 等）                                                                                          | ❌ mise dotfiles は別 UX（`track`/`apply`/`history`）のため直接の対応物なし。実質的に不要になる（またはワークフローが変わる）                                                                                                                                                                                                                                   |
-| GitHub Actions での `chezmoi apply` の CI 検証（test-linux/test-mac） | `.chezmoiignore` に一時追記して bitwarden 依存の `.czrc` を除外しつつ apply を検証                                                                           | ⚠️ `mise bootstrap dotfiles apply --dry-run`/`status` で同種の CI 検証は組めそうだが、実績のある chezmoi 版ワークフローを丸ごと作り直すコストが発生                                                                                                                                                                                                             |
 | secret 解決（実体は fnox が担っている）                               | `config/fnox/config*.toml` + `bitwarden-sm`/`bitwarden` provider                                                                                             | ✅ ここは chezmoi 固有の機能ではなく fnox 側の責務なので、mise 化しても **無関係でそのまま使い続けられる**                                                                                                                                                                                                                                                      |
 
 凡例: ✅ 代替可能・影響小　⚠️ 代替は可能そうだが書き直しコスト/未検証点あり　❌ 直接の対応物なし
@@ -672,7 +673,7 @@ symlink/copy/template 各モード・variants・hooks を検証したところ�
 バイナリで動作確認済み。旧 `mise dotfiles`（サブコマンドなし版）は deprecated
 （2028.2.0 で削除予定）なので、必ず `mise bootstrap dotfiles` を使うこと。
 
-## mise 自体の必要版（`min_version`）
+## mise 自体の必要バージョン（`min_version`）
 
 `mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
 
@@ -686,16 +687,16 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `hard` 以上 `soft` 未満 | `mise version X is recommended` の WARN を出して続行する | lefthook の `ensure-mise-version`（`post-merge`/`post-checkout`）が `soft` まで self-update する                     |
 | `hard` 未満             | `mise version X is required` のエラーで止まる            | lefthook は `mise exec` 経由で起動するため hook ごと失敗する。手動で self-update する（[setup.md](./setup.md) 参照） |
 
-- `soft` は推奨版。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
-  が新しく入れる mise もこの版になる。
-- `hard` はその設定ファイルを読める最古の版に留め、設定で新しい機能を使うときだけ手で上げる。
+- `soft` は推奨バージョン。Renovate が jdx/mise のリリースに合わせて上げる。`scripts/ai-session-setup.sh`
+  が新しく入れる mise もこのバージョンになる。
+- `hard` はその設定ファイルを読める最古のバージョンに留め、設定で新しい機能を使うときだけ手で上げる。
   mise は未知のキーを黙って無視するため、古い mise で読めても機能が効いているとは限らない。
-  上げるときは使う機能の導入版を mise の CHANGELOG で確かめる。
-  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古の版。2026.9.15 は
+  上げるときは使う機能が入ったバージョンを mise の CHANGELOG で確かめる。
+  - `mise.toml`: 2026.9.16（`mise.lock` の `lockfile_version = 3` を読める最古のバージョン。2026.9.15 は
     `unsupported lockfile version 3` で lockfile を読めない）。
   - `config/mise/config.toml`: 2026.9.12（この値は global config 群すべてに効く。`config.mac.toml` の
     独自 tap の cask は、2026.9.10 の tap formula/cask 評価の修正と 2026.9.12 の third-party cask の
-    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古い版で入っている）。
+    `staged_path` 対応を前提にする。current-host の macOS defaults（2026.9.5）など、ほかの機能はこれより古いバージョンで入っている）。
 - Renovate の regex は `min_version = { soft = "..."` の形にだけ一致し、`hard` は一致範囲に入らない。
   `hard` を先に書くと一致せず、`soft` も更新されなくなるので、必ず `soft` を先に書く（regex を `hard` まで
   広げないのは、`soft` と `hard` が同じ値のとき一致範囲内の `hard` も置換されるため）。
@@ -774,7 +775,7 @@ root に固定する書き方は mise 2026.9.15 以降でしか効かないた�
   運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
   各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
 - **絶対に配りたくないファイル**（旧 chezmoi の `.chezmoiignore` で丸ごと除外していた
-  もの。例: `vscode`/`dbeaver`/`sidebery`/`rclone`/`karabiner-ts`/`raycast`/
+  もの。例: `vscode`/`dbeaver`/`rclone`/`karabiner-ts`/`raycast`/
   `rectangle`/`vimium`）は `unmanaged/` に置く（`[dotfiles]` が配布しない、という
   用途を名前で表している）。`raycast`/`rectangle` はアプリ自体の Import 機能で
   手動反映する想定（`.rayconfig` はバイナリで diff できないため。docs/raycast.md
@@ -878,7 +879,7 @@ apply で配る」chezmoi と同じ片方向モデルだが、mise にはこれ�
 直接編集し、その変更を自動で記録する**運用（`mode = "track"`）もある。ブログ記事の
 "self-saving" の核心はこちら。本リポジトリでは `~/.config` のうち `config/`・`config-mac/`・
 `config-linux/` 直下に存在する名前と同名のもの（apm/claude/codex/local は主に tool 管理で
-history の恩恵が薄いため対象外）に採用した。名前だけで選ぶため、`agentsview/tests` や
+history の恩恵が薄いため対象外）に採用した。名前だけで選ぶため、`hunk/extensions` や
 他 OS 専用のディレクトリのように symlink-each の exclude・OS 別 overlay で配っていないものも、
 `~/.config` 側に実在すれば track される。
 
@@ -1030,8 +1031,8 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 つまり private リポジトリが前提の推奨構成であり、それ自体は追加の暗号化を必須と
 していない。ただし「過去の checkpoint も丸ごと送られる」ため、一時的にせよ
 secretを書いてcommitしてしまった履歴がある場合、後で消しても history 経由で
-残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、alacritty/ghostty/
-git/mise/rio の各 config、`~/.zshenv`、`apm.yml`/
+残り続ける点に注意（本リポジトリの track 対象 — `~/.config`、ghostty/
+git/mise の各 config、`~/.zshenv`、`apm.yml`/
 `apm.lock.yaml`、`claude/settings.json`、`codex/config.toml`/`hooks.json` —
 はいずれもsecretを直接書く想定のファイルではないため、通常はこの懸念に当たらない）。
 `dotfiles-history` リポジトリ自体を**private** のまま運用し、他人に共同管理者

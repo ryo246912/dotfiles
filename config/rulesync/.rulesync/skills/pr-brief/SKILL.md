@@ -92,7 +92,7 @@ python3 <この skill のディレクトリ>/scripts/get_stack.py --pr <PR 番�
   `<変更内容タイトル>` は段階 2 で決める `brief.json` の `title` を使う。stack・チケットも同じ命名にする。
   ファイル名に使えない文字（`/`・`\`・`:`・`*`・`?`・`"`・`'`・`` ` ``・`$`・`<`・`>`・`|`・制御文字）は `-` に置き換え、
   前後の空白と末尾の `.` を除く。ファイル名全体（接頭辞・区切り・拡張子を含む）が UTF-8 で 255 バイト以内になるよう、タイトルの末尾を文字単位で切り詰める。空になった場合は `変更内容` とする。作業ディレクトリ名は変えない。
-- メインは `behavior_mode`（`execute` / `reuse` / `skip`）と省略理由 `behavior_skip_reason` を `target.json` に追記する。単体では対象が PR・stack で `-be` / `--behavior` がある場合だけ execute とする。「説明だけ」「動作確認不要」、チケット、監視では skip とする。all-review が同じリポジトリ・対象範囲・SHA の観測を渡した場合は reuse とする。渡された未実施理由は skip の理由として残す。PR 本文からモードを決めない。
+- メインは `behavior_mode`（`execute` / `reuse` / `skip`）と省略理由 `behavior_skip_reason` を `target.json` に追記する。単体では対象が PR・stack で `-be` / `--behavior` がある場合だけ execute とする。「説明だけ」「動作確認不要」、チケット、監視では skip とする。all-review が同じリポジトリ・対象範囲の観測を渡した場合は、SHA が厳密に一致しなくても reuse とする。渡された未実施理由は skip の理由として残す。PR 本文からモードを決めない。
 - メインは `code_structure_review`（`--no-code-structure-review` なら false、それ以外は true）を `target.json` に追記する。false でも、作業ディレクトリを
   再利用するときに前回の `code-structure-review/` が残らないよう、段階 1 で消す（`references/collect.md` の 3.）
 - `warnings` があれば、段階 2 への依頼に「未確認事項に書く」として添える

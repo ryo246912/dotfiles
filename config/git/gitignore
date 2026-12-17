@@ -29,7 +29,6 @@ config
 description
 FETCH_HEAD
 gitdir
-gitui
 HEAD
 index
 index.lock

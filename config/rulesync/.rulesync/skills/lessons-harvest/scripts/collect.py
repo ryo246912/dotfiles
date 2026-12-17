@@ -226,7 +226,7 @@ def classify(me: str, pr_author: str, reviewer: str, team: bool) -> str | None:
 
 
 def rejected(thread: dict, pr_author: str) -> bool:
-    """PR の作者がスレッドで却下した指摘。採用されたかは判定しない（返信・resolve・Addressed in などの印が無いまま
+    """PR の作者がスレッドで却下した指摘。採用されたかは判定しない（返信・resolve・Addressed in などの形跡が無いまま
     直された指摘も拾うため。誤った指摘や好みの違いは段階 1 のモデルが外す）。
     """
     replies = thread["comments"]["nodes"][1:]

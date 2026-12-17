@@ -49,7 +49,7 @@ WSL2/Linux には `osxkeychain` 相当の OS keychain 連携が標準に無い�
    `config/zsh/lazy/wsl.zsh` の `GPG_TTY` export で既に設定済みなので追加対応は不要。
 
 GitHub 自体は `config.tmpl` の `pushInsteadOf` で SSH 運用に寄せているため、この
-`credential.helper` が実際に効くのは GitHub 以外の HTTPS git host（社内 GitLab 等）を使うとき。
+`credential.helper` が実際に使われるのは GitHub 以外の HTTPS git host（社内 GitLab 等）を使うとき。
 
 ### 動作確認
 
