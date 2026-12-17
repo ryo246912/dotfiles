@@ -111,7 +111,8 @@ macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
 使用中の agent を指定して `mise run sandbox:build-template claude` を実行する（`codex`・`copilot` なら引数を置き換える）。
 既存 sandbox へ反映する場合は、実行中の作業を終え、sandbox 内だけにある必要なデータを退避してから、
-「[設定済み sandbox を削除する](#設定済み-sandbox-を削除する)」の reset・setup 手順で対象 sandbox を再作成する。
+「[既存 sandbox を更新・再作成する](docker-sandboxes.md#既存-sandbox-を更新再作成する)」の `mise run sandbox:recreate <sandbox-name>` で対象 sandbox を再作成する。
+この手順は T3 の profile・作成時の指定・公開ポート・サービス設定を保持する。
 setup は同名の既存 sandbox を再利用するため、再ビルド後の setup だけでは更新されない。
 アプリとサーバーの互換性エラーが出る場合は、両方を対応する nightly へ更新する。
 
