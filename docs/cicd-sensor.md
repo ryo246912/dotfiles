@@ -1,34 +1,51 @@
 # cicd-sensor
 
-cicd-sensor は CI/CD ジョブのプロセス実行・ファイルアクセス・通信を Linux の eBPF で監視するツール。プレリリース段階で、agent、Manager、ローカル操作用の `cicd-sensorctl` から構成される。
+**CI の結果を見る:** GitHub Actions の `lint` run を開き、job summary と `cicd-sensor-report` artifact を確認する。
 
-この dotfiles は **`cicd-sensorctl` だけを PATH に追加**する。ルール検証・バンドル作成・取得済みデータのレポート生成ができ、sudo、Manager、サービス登録は不要。CI の監視を始めるには、対象リポジトリで下記の Action を別途有効にする。
+cicd-sensor は、CI ジョブのプロセス・ファイルアクセス・通信を監視する eBPF センサー。ローカルの `cicd-sensorctl` は、ルール検証と取得済みログのレポート生成に使う。
 
-確認した版: sensor / ctl **0.0.49**、Action **v0.0.41**（2026-12-13）。
+## このリポジトリで有効な設定
 
-## 導入・更新
+- **監視対象:** `.github/workflows/lint.yaml` の lint ジョブ。Action を checkout 前に起動する。
+- **実行環境:** `ubuntu-24.04` の VM。`ubuntu-slim` は eBPF 非対応のため使わない。導入と終了処理を含め、timeout は 5 分。
+- **検知だけで開始:** `.cicd-sensor/config.yaml` の `monitor_mode: true` で、停止ルールも検知として扱う。baseline は有効。agent 起動エラーなどはジョブ失敗になり得る。
+- **保存先:** GitHub Actions artifacts。Manager・外部 SaaS の登録や追加 Secret は不要。
 
-通常の dotfiles セットアップ後は、mise が CLI を管理する。設定元は `config/mise/config.toml` の `[tools."github:cicd-sensor/cicd-sensor"]`。
+本番デプロイと Pullfrog は今回の監視対象に含めていない。ローカル CLI を入れただけでは、Mac や他の CI ジョブの監視は始まらない。
+
+## 結果を確認する
+
+1. Actions の `lint` run を開き、センサーの起動失敗・データ欠落がないか確認する。
+2. job summary と `cicd-sensor-report` の HTML で、検知ルール ID とプロセスの親子関係を確認する。
+3. 意図した操作かをファイルアクセス・通信先と照合する。誤検知は条件や RuleModifier で絞る。
+
+`cicd-sensor-attestation` の `predicate.json` は実行記録で、署名済み attestation ではない。署名する場合は downstream job を別途用意する。アラートが無いことだけで安全とは判断しない。
+
+詳細なイベントが必要なときだけ Action に `enable-debug: true` を追加する。`cicd-sensor-debug` artifact に Runtime Event Log、journal、`cicd-sensor-result-log.json` などが入る。収集内容と artifact の閲覧権限・保存期間を確認し、調査後は debug を戻す。
+
+## ローカル CLI はいつ使う？
+
+**CI に push せずルールのミスを見つけたいとき**と、**取得したログを手元で読み直したいとき**に使う。初期化・認証・sudo は不要で、実行時に Go や eBPF 対応 kernel も不要。
+
+### 導入・更新
+
+通常の dotfiles セットアップで導入する。個別に反映するときは `~/dotfiles` の checkout で実行する。worktree から apply しない。
 
 ```sh
-# ~/dotfiles の checkout で実行する（worktree から apply しない）
 cd ~/dotfiles
 mise bootstrap dotfiles diff
 mise bootstrap dotfiles apply
 mise --cd "$HOME" install github:cicd-sensor/cicd-sensor
 mise --cd "$HOME" exec github:cicd-sensor/cicd-sensor -- cicd-sensorctl --version
-cicd-sensorctl --help
 ```
 
-macOS / Linux の amd64 / arm64 向け公式 release archive を取得する。macOS は ctl 専用 archive、Linux は agent・Manager も同梱の archive だが、`filter_bins` により ctl だけを PATH に公開する。agent の起動・systemd 登録は行わない。実行時に Go や eBPF 対応 kernel は不要。
+設定元は `config/mise/config.toml`。macOS / Linux の amd64 / arm64 向け archive を取得し、`cicd-sensorctl` だけを PATH に公開する。Linux archive に同梱の agent・Manager は起動しない。
 
-mise の GitHub backend は `version_prefix = "releases/v"` で `rules/v*` タグを除外する。Renovate は既存の mise manager が `version_prefix` を `extractVersion` に反映し、`releases/v0.0.49` の数値部分を追跡する。更新時は `version` を更新し、install、`--version`、ルール検証を再実行する。Action の版と agent の版は別管理なので、以下の例を採用したリポジトリでは Action の SHA・対応 agent 版も確認する。
+Renovate の既存 mise manager が `version_prefix = "releases/v"` を読み、sensor release を追跡する（`rules/v*` は除外）。Action の SHA は GitHub Actions manager が別に追跡する。更新後は `--version` と次のルール検証を実行する。
 
-出典: [release と配布ファイル](https://github.com/cicd-sensor/cicd-sensor/releases/tag/releases/v0.0.49)、[配布 manifest](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/.github/workflows/releases-sensor.yaml)、[mise GitHub backend](https://mise.jdx.dev/dev-tools/backends/github.html)。
+### ルールを検証する
 
-## 初回設定とルール検証
-
-CLI 単体には初期化や認証は不要。対象リポジトリで、まずルールをローカル検証する。次の例は `curl` の実行を検知するだけで、プロセスを停止しない。
+独自ルールが必要になったら、対象リポジトリに次を作る。この dotfiles は baseline だけで監視を始めるため、作成は任意。
 
 ```sh
 mkdir -p .cicd-sensor/rules
@@ -44,61 +61,20 @@ YAML
 cicd-sensorctl rule validate .cicd-sensor/rules/
 ```
 
-正常なら終了コード 0。不正な YAML、CEL 条件、重複 ID などはエラーとして表示され、非 0 で終了する。検証はルールの構文などを確認するもので、実際にイベントへ一致するかは CI で確かめる。
+成功は終了コード 0。不正な YAML・CEL 条件・重複 ID は非 0。構文検証なので、実際にイベントへ一致するかは CI で確認する。
 
-Manager へ渡す場合など、複数ファイルを一つにまとめるには次を使う。単独ファイル内で `rule_sets` と `rule_modifiers` を混在させず、それぞれ別ファイルで作成してから bundle する。
+Manager 用などに一つのファイルへまとめる場合:
 
 ```sh
 cicd-sensorctl rule bundle --input-dir .cicd-sensor/rules --output-file /tmp/cicd-sensor-rules.yaml
 cicd-sensorctl rule validate /tmp/cicd-sensor-rules.yaml
 ```
 
-出典: [Rule development](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/rule-development.md)。
+`rule_sets` と `rule_modifiers` は別ファイルで作成してから bundle する。
 
-## GitHub Actions で監視を始める
+### 取得済みログからレポートを作る
 
-以下は対象リポジトリに追加する例で、この dotfiles の CI には有効化していない。GitHub-hosted Ubuntu VM runner を使い、Action を **checkout より前の最初の step** に置く。Action は Contents API で対象 revision の `.cicd-sensor/` を読み込むので、事前に設定をコミットする。
-
-初回は `.cicd-sensor/config.yaml` を次の内容にする。baseline を有効にしたまま `terminate` を `detect` として扱い、誤検知による停止を避けて観測する。
-
-```yaml
-monitor_mode: true
-disable_baseline_rules: false
-```
-
-対象 workflow の job に組み込む最小例:
-
-```yaml
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Start runtime monitoring
-        uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
-      # ここに既存の checkout と build/test steps を続ける
-      - name: Example workload
-        run: curl --version
-```
-
-この例では Manager URL・token・追加の Secret は不要。`contents: read` は project-local 設定の取得用で、`id-token: write` は不要。Action が runner 上で sudo による agent 導入・サービス起動を行う。GitHub のコード・release 配布、Actions の artifact API へアクセスできる環境が必要。
-
-監視 agent は Linux 専用。amd64 は kernel 5.15 以上、arm64 は 6.1 以上に加え、BTF（`/sys/kernel/btf/vmlinux`）と必要な fentry attach を備えた kernel が必要。macOS / Windows runner、`ubuntu-slim`、一般の権限なしコンテナではこの導入例を使わない。ローカル CLI の対応 OS と agent の要件は異なる。
-
-出典: [GitHub-hosted runner](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/github-hosted.md)、[Action v0.0.41 manifest](https://github.com/cicd-sensor/cicd-sensor-action/blob/v0.0.41/action.yml)、[Action README](https://github.com/cicd-sensor/cicd-sensor-action/blob/v0.0.41/README.md)。
-
-## 結果を読む
-
-ジョブ終了時の Action の post step がレポートを作成する。Actions の run を開き、job summary と Artifacts を確認する。
-
-- `cicd-sensor-report`: HTML の実行トレース。検知したルール ID、該当プロセスと親子関係、ファイルアクセス・通信を確認し、意図した build/test の操作かを調べる。
-- `cicd-sensor-attestation`: runtime-trace の `predicate.json`。既定で生成されるが、**署名済み attestation ではない**。署名は downstream job などで別途行う。
-- `cicd-sensor-debug`: `enable-debug: true` を一時的に設定すると追加される。Runtime Event Log、journal、raw `cicd-sensor-result-log.json` などが含まれ、ルールの一致や agent 障害の調査に使う。
-
-CLI で raw `cicd-sensor-result-log.json` からレポートを再生成する例（ダウンロードした debug bundle 内の実際のパスを指定）:
+debug artifact を展開したディレクトリで実行する。
 
 ```sh
 cicd-sensorctl report html --output-file /tmp/cicd-sensor-report.html < cicd-sensor-result-log.json
@@ -106,18 +82,29 @@ cicd-sensorctl report stepsummary < cicd-sensor-result-log.json
 cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < cicd-sensor-result-log.json
 ```
 
-まず agent の起動失敗・データ欠落がないかを確認してから検知を評価する。アラートが無いことだけで安全とは判断しない。誤検知はルール条件や RuleModifier で絞り込み、baseline 全体の無効化を最初の対処にしない。監視内容を確認できたら、対象リポジトリの運用方針に従って `monitor_mode` の解除を検討する。
+## 別の CI ジョブへ追加する
 
-Action が開始した agent は post step で停止する。ジョブの強制キャンセルや VM 消失では最終ログ・artifact が残らない場合がある。既存の socket を通じて再利用した agent は停止しない。
+1. Linux VM runner と `contents: read` を使う。
+2. このリポジトリの `.cicd-sensor/config.yaml` を対象リポジトリにもコミットする。
+3. checkout より前の最初の step に、次を追加する。
 
-レポートや debug bundle は実行内容・パス・通信先などを含むため、artifact の閲覧権限と保存期間を対象リポジトリで確認する。この例の保存先は GitHub Actions artifacts。Manager を指定しない限り、プロジェクト運営者の SaaS や第三者 Manager へログを送る設定はない。
+```yaml
+- name: Monitor CI runtime
+  uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+```
 
-出典: [Action の出力と終了処理](https://github.com/cicd-sensor/cicd-sensor-action/blob/v0.0.41/README.md)、[ctl のコマンド実装](https://github.com/cicd-sensor/cicd-sensor/tree/releases/v0.0.49/cmd/cicd-sensorctl)、[Baseline Rules](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/baseline-rules.md)。
+Action は Contents API から対象 revision の設定を読む。runner 上で sudo による agent 導入・サービス起動を行い、post step で停止する。既存 socket から再利用した agent は停止しない。GitHub の API・release 配布・artifact API への通信が必要。強制キャンセルや VM 消失では最終ログが残らない場合がある。
 
-## self-hosted / GitLab / Manager
+agent は amd64 で kernel 5.15 以上、arm64 で 6.1 以上に加え、BTF と必要な fentry attach を要求する。macOS / Windows runner、`ubuntu-slim`、一般の権限なしコンテナには導入しない。
 
-self-hosted runner や GitLab Docker executor では、runner host への特権 agent・Docker proxy の導入と Manager の運用設計が必要。Kubernetes 対応は preview。これは dotfiles のローカル CLI 導入とは別作業になる。
+self-hosted / GitLab は runner host の特権 agent・Docker proxy と Manager の設計が別途必要。Manager を指定するとリポジトリの設定・ルールは使われず、Manager 側から取得する。token は Secret に保存する。OIDC を使う場合だけ `id-token: write` と Manager 側の許可設定が必要。
 
-Manager を指定すると、config とルールは Manager 側から取得され、リポジトリの `.cicd-sensor/` は使われない。保存先・認証・権限を先に決め、token は Secret で渡す。OIDC を使う場合だけ `id-token: write` と対応 Manager 側の許可設定が必要。`cicd-sensorctl token generate` の出力は秘密値なので Git に保存しない。
+## 公式資料
 
-詳細: [公式 User Guide の導入経路](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/overview.md)、[machine runner 導入](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/self-hosted-install.md)、[Manager](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/manager.md)。
+確認した版: ctl / sensor **0.0.49**、Action **v0.0.41**。プレリリース段階のため、更新時は対応版と入力の変更を確認する。
+
+- [release・配布ファイル](https://github.com/cicd-sensor/cicd-sensor/releases/tag/releases/v0.0.49) / [mise GitHub backend](https://mise.jdx.dev/dev-tools/backends/github.html)
+- [GitHub-hosted runner・kernel 要件](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/github-hosted.md) / [Action manifest・権限](https://github.com/cicd-sensor/cicd-sensor-action/blob/v0.0.41/action.yml)
+- [Action の出力・終了処理](https://github.com/cicd-sensor/cicd-sensor-action/blob/v0.0.41/README.md) / [Baseline Rules](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/baseline-rules.md)
+- [ルール検証・bundle](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/rule-development.md) / [ctl のコマンド実装](https://github.com/cicd-sensor/cicd-sensor/tree/releases/v0.0.49/cmd/cicd-sensorctl)
+- [self-hosted・GitLab の導入経路](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/overview.md) / [Manager](https://github.com/cicd-sensor/cicd-sensor/blob/releases/v0.0.49/docs/user-guide/manager.md)
