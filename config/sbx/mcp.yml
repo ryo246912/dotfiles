@@ -15,6 +15,7 @@
 dependencies:
   mcp:
     # ホストの公式 CLI を起動する。sandbox に macOS 用バイナリは入れない。
+    # ホストのログイン済みプロファイルを操作できるため、信頼できる agent/task の sandbox にだけ読み込む。
     - name: yab-browser
       registry: false
       transport: stdio

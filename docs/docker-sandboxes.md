@@ -466,6 +466,7 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
+   Obsidian vault の変更・削除はホストへ反映されるため、信頼できる agent/task に限って共有する。不要なら `sbx-agent <agent> --no-config` で自動 mount を無効にする。既存 sandbox は必要なデータを保存して `--new --no-config` で再作成する（明示した `--mount` / `SBX_AGENT_MOUNTS` は残る）。
    これにより sandbox 内でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。設定共有は次回の `sbx-agent` アタッチ時に初期化するため、既存 sandbox もツールが導入済みなら再ビルド・再作成は不要。週次収集の pull / ブランチ作成 / commit / push もできる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
@@ -1407,6 +1408,7 @@ CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio
 `yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
 sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
 ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+信頼できる agent/task だけで使い、不要な sandbox では Yab を読み込まないでください。
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
 このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
