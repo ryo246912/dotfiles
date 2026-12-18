@@ -1,6 +1,6 @@
 # hard は global config 群（config.mac.toml の独自 tap の cask など）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise ではどのディレクトリでも mise がエラーになり、自動更新も動かなくなるため。
-min_version = { soft = "2026.9.12", hard = "2026.9.12" }
+min_version = { soft = "2026.12.8", hard = "2026.9.12" }
 
 [env]
 # https://evermeet.cx/ffmpeg/
@@ -200,6 +200,10 @@ trusted_config_paths = [
     "~/dotfiles",
     "~/.local/share/worktrees",
 ]
+# 未指定だと Windows・Intel Mac・musl 向けまで lock 時の provenance 検証でダウンロードする。
+# linux-arm64 は Apple Silicon 上の devcontainer / sbx 用。
+# mise 2026.12.7 以前は他プロジェクトの mise.lock からも記載外の platform を消すため、mise.toml とこのファイルの min_version.soft を 2026.12.8 以上に保つ。
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 
 [task_config]
 includes = ["tasks/*.toml"]
