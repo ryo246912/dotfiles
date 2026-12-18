@@ -108,7 +108,9 @@ def main():
     repo = Path(os.environ["SBX_DOTFILES_ROOT"]).resolve()
     scripts = repo / "local/bin"
     if args.yes:
-        subprocess.run(["mise", "-C", str(repo), "run", "sandbox:claude-token", *accounts], check=True)
+        subprocess.run(
+            ["mise", "-C", str(repo), "run", "sandbox:claude-token", *accounts], check=True
+        )
     else:
         for account in accounts:
             print(account + ": setup-token をスキップしました（y/n で確認するには --yes）")
