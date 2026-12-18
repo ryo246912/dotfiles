@@ -124,10 +124,15 @@ return {
       -- neo-tree の never_show は watcher の通知を止められるが、ツリーからも消えるため使わない
       local fs_watch = require("neo-tree.sources.filesystem.lib.fs_watch")
       local watch_folder = fs_watch.watch_folder
-      local unwatched_dirs = { "/node_modules/", "/.claude/worktrees/", "/.cache/", "/.git/" }
+      -- .git を含めると neo-tree の git watcher の通知まで捨て、nvim の外での git add やコミットが反映されなくなる
+      local unwatched_dirs = { "/node_modules/", "/.claude/worktrees/", "/.cache/" }
 
+      -- 絶対パスのまま判定すると、除外ディレクトリの中の worktree で nvim を開いたときに全通知を捨ててしまう
       local function is_unwatched(path)
-        path = path .. "/"
+        local cwd = vim.uv.cwd()
+        if cwd and vim.startswith(path, cwd .. "/") then
+          path = path:sub(#cwd + 1)
+        end
         for _, dir in ipairs(unwatched_dirs) do
           if path:find(dir, 1, true) then
             return true
@@ -138,7 +143,8 @@ return {
 
       fs_watch.watch_folder = function(path, callback)
         return watch_folder(path, function(err, fname)
-          if not err and is_unwatched(fname and (path .. "/" .. fname) or path) then
+          -- fname の後ろに / を足さないのは、除外ディレクトリ自体の作成・削除はツリーに反映させたいため
+          if not err and is_unwatched(fname and (path .. "/" .. fname) or (path .. "/")) then
             return
           end
           callback(err, fname)
@@ -153,13 +159,18 @@ return {
 
         event_handlers = {
           {
-            -- ignored の取得方法は設定項目に無く、git status の引数を書き換える以外に止められない。
-            -- --ignored=traditional は gitignore された node_modules や worktree まで走査し、1 回に数分かかる
+            -- ignored の取得方法は設定項目に無く、git status の引数を書き換える以外に変えられない。
+            -- --ignored=traditional は gitignore された node_modules や worktree の中まで走査し、1 回に数分かかる。
+            -- --ignored=no は 2 回目以降の取得で ignored の灰色表示が消えるため、中に入らない matching にする。
+            -- matching は --untracked-files=no と併用できないが、その組み合わせでは traditional も走査しない
             event = "before_git_status",
             handler = function(args)
+              if vim.tbl_contains(args.status_args, "--untracked-files=no") then
+                return
+              end
               for i, arg in ipairs(args.status_args) do
-                if vim.startswith(arg, "--ignored=") then
-                  args.status_args[i] = "--ignored=no"
+                if arg == "--ignored=traditional" then
+                  args.status_args[i] = "--ignored=matching"
                 end
               end
             end,
