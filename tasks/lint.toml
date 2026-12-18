@@ -3,7 +3,7 @@
 # shellの検査をhookで強制するのはAI用devcontainerだけとする。
 depends = [
     "lint:rulesync",
-    "lint:root-dirs",
+    "lint:ls",
     "lint:action",
     "lint:toml",
     "lint:yaml",
@@ -15,30 +15,9 @@ depends = [
 ]
 description = "Run all linters"
 
-["lint:root-dirs"]
-description = "Git 管理対象のルートディレクトリを許可リストで検査する"
-shell       = "bash -c"
-# index を検査し、新しく git add したファイルも含める。未追跡の作業用ディレクトリは対象外。
-run = '''
-set -euo pipefail
-cd "$MISE_PROJECT_ROOT"
-git ls-files --stage -z | while IFS= read -r -d '' entry; do
-    mode="${entry%% *}"
-    path="${entry#*$'\t'}"
-    case "$mode:$path" in
-        160000:*|*/*)
-            root_dir="${path%%/*}"
-            case "$root_dir" in
-                .agents|.cicd-sensor|.claude|.codex|.github|.mise|.rulesync|.vscode|apm|aws|claude|codex|config|config-linux|config-mac|docs|local|scripts|t3|tasks|templates|unmanaged) ;;
-                *)
-                    printf '許可されていないルートディレクトリ: %s\n既存の分類へ移すか、追加理由を PR に記載して tasks/lint.toml の lint:root-dirs を更新してください。\n' "$root_dir" >&2
-                    exit 1
-                    ;;
-            esac
-            ;;
-    esac
-done
-'''
+["lint:ls"]
+description = "ls-lint でディレクトリ配置を検査する"
+run         = "ls-lint"
 
 ["lint:action"]
 depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
