@@ -18,7 +18,6 @@ ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".cl
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
-    parser.add_argument("-y", "--yes", action="store_true", help="skip the per-account y/n prompt")
     args = parser.parse_args()
     accounts = args.accounts or list(ACCOUNTS)
     if any(a not in ACCOUNTS for a in accounts):
@@ -32,13 +31,9 @@ def main():
     for account in dict.fromkeys(accounts):
         config = home / ACCOUNTS[account]
         dest = home / ".local/state/sbx-agent-credentials" / f"{account}.token"
-        prompt = f"{account} ({config}): setup-token を実行して保存しますか？ [y/n] "
-        if args.yes:
-            print(prompt + "y")
-            answer = "y"
-        while not args.yes:
+        while True:
             answer = (
-                input(prompt)
+                input(f"{account} ({config}): setup-token を実行して保存しますか？ [y/n] ")
                 .strip()
                 .lower()
             )

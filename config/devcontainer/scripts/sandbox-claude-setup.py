@@ -18,10 +18,7 @@ ACCOUNTS = {
 }
 
 
-def confirm(message, assume_yes):
-    if assume_yes:
-        print(message + " [y/n] y")
-        return True
+def confirm(message):
     while True:
         answer = input(message + " [y/n] ").strip().lower()
         if answer in ("y", "yes"):
@@ -94,7 +91,7 @@ def main():
         "-y",
         "--yes",
         action="store_true",
-        help="setup-token and sandbox recreation run only with this flag",
+        help="ask y/n for setup-token and sandbox recreation (skipped without this flag)",
     )
     args = parser.parse_args()
     accounts = list(dict.fromkeys(args.accounts or ACCOUNTS))
@@ -111,17 +108,15 @@ def main():
     repo = Path(os.environ["SBX_DOTFILES_ROOT"]).resolve()
     scripts = repo / "local/bin"
     if args.yes:
-        subprocess.run(
-            ["mise", "-C", str(repo), "run", "sandbox:claude-token", "--yes", *accounts], check=True
-        )
+        subprocess.run(["mise", "-C", str(repo), "run", "sandbox:claude-token", *accounts], check=True)
     else:
         for account in accounts:
-            print(account + ": setup-token をスキップしました（実行するには --yes）")
+            print(account + ": setup-token をスキップしました（y/n で確認するには --yes）")
     # Scoped setup-tokens take precedence over global secrets. Keep the global
     # OAuth login available to the dedicated Chrome sandbox.
     binding()
     if not args.yes:
-        print("==> sandbox の作成/再作成をスキップしました（実行するには --yes）")
+        print("==> sandbox の作成/再作成をスキップしました（y/n で確認するには --yes）")
         return
     print("==> sandbox を準備する workspace:", workspace)
     print(
@@ -149,8 +144,7 @@ def main():
         ]
         print(shlex.join(command))
         if confirm(
-            account + ": この workspace の sandbox を作成/再作成しますか？（既存があれば削除）",
-            args.yes,
+            account + ": この workspace の sandbox を作成/再作成しますか？（既存があれば削除）"
         ):
             if not os.environ.get("SBX_AGENT_TEMPLATE"):
                 templates = subprocess.run(
@@ -158,8 +152,7 @@ def main():
                 )
                 if "sbx-agent:claude" not in templates.stdout:
                     if not confirm(
-                        "Claude template がありません。sandbox:build-template claude でビルドしますか？",
-                        args.yes,
+                        "Claude template がありません。sandbox:build-template claude でビルドしますか？"
                     ):
                         print("template を用意してから sandbox:claude-setup を再実行してください")
                         continue

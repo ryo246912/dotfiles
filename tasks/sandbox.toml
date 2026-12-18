@@ -223,7 +223,7 @@ sbx daemon restart
 '''
 
 ["sandbox:setup"]
-description = "Host-side setup for Docker Sandboxes (SSH, skills, Claude binding; --yes also runs setup-token and sandbox recreation)"
+description = "Host-side setup for Docker Sandboxes (SSH, skills, Claude binding; --yes also asks y/n for setup-token and sandbox recreation)"
 run = '''
 set -eu
 
@@ -899,11 +899,11 @@ main "$@"
 '''
 
 ["sandbox:claude-setup"]
-description = "Configure the Claude credential binding (--yes also runs setup-token and workspace sandbox recreation)"
+description = "Configure the Claude credential binding (--yes also asks y/n for setup-token and workspace sandbox recreation)"
 run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
 
 ["sandbox:claude-token"]
-description = "Generate and save Claude setup-tokens with per-account y/n confirmation (--yes skips it)"
+description = "Generate and save Claude setup-tokens with per-account y/n confirmation"
 run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-token.py"'
 
 ["sandbox:secret-rm"]
