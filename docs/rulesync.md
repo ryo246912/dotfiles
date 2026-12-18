@@ -217,6 +217,13 @@ mise --cd "$HOME" run rulesync:generate
   呼び出した → プロジェクト単位なら `cd ~/dotfiles`（`DOTFILES_DIR`）、グローバルなら
   `cd ~/.config/rulesync` してから実行する
 
+### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
+
+rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
+`~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
+グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
+
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`
 
 `rulesync.jsonc` に古い `baseDirs` フィールドが残っている場合に出る警告です。このリポジトリの
