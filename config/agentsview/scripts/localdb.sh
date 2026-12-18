@@ -405,7 +405,7 @@ push_local() {
 	# AGENTSVIEW_PG_URLがremote向けにexportされていてもlocalへ向け直す。
 	# --no-vectorsはremote pushと同じ理由（CockroachDBにpgvectorが無い）で常に付ける。
 	AGENTSVIEW_PG_SCHEMA="$schema" AGENTSVIEW_PG_URL="$host_url" \
-		agentsview pg push --no-vectors "$@"
+		agentsview replica pg push --no-vectors "$@"
 }
 
 # pidが$2秒以内に終了すれば0を返す。
@@ -428,7 +428,7 @@ wait_exit() {
 # 後者はbashへSIGTERMを送り、cleanup_serveにwatcherとpg serveを片付けさせる。
 stop_stale_serve() {
 	# 先頭の実行file名まで含めて照合し、文字列を含むだけのshellなどに当てない。
-	pids="$(pgrep -f '^([^ ]*/)?agentsview pg push --watch' || true)"
+	pids="$(pgrep -f '^([^ ]*/)?agentsview (replica )?pg push --watch' || true)"
 	for pid in $pids; do
 		ppid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
 		[ -n "$ppid" ] || continue
@@ -438,9 +438,9 @@ stop_stale_serve() {
 			if [ "$grandparent" = 1 ] && ps -o args= -p "$ppid" 2>/dev/null | grep -q 'localdb\.sh serve'; then
 				target="$ppid"
 			else
-				echo "agentsview pg push --watch（pid ${pid}）の終了を待っています..." >&2
+				echo "agentsview replica pg push --watch（pid ${pid}）の終了を待っています..." >&2
 				wait_exit "$pid" 15 && continue
-				echo "agentsview pg push --watch が既に動いています（pid ${pid}, parent ${ppid}）。" >&2
+				echo "agentsview replica pg push --watch が既に動いています（pid ${pid}, parent ${ppid}）。" >&2
 				echo "別のagentsview:serve:cockroachを止めるか、不要なら kill ${ppid} してから再実行してください" >&2
 				exit 1
 			fi
@@ -537,10 +537,10 @@ serve)
 	export AGENTSVIEW_PG_SCHEMA="$schema"
 	export AGENTSVIEW_PG_URL="$host_url"
 
-	agentsview pg push --watch --no-vectors &
+	agentsview replica pg push --watch --no-vectors &
 	watch_pid=$!
 
-	agentsview pg serve "$@" &
+	agentsview replica pg serve "$@" &
 	serve_pid=$!
 
 	cleanup_serve() {
@@ -571,7 +571,7 @@ serve)
 		if ! kill -0 "$watch_pid" 2>/dev/null; then
 			watch_status=0
 			wait "$watch_pid" || watch_status=$?
-			echo "agentsview pg push --watch exited with status ${watch_status}; stopping serve" >&2
+			echo "agentsview replica pg push --watch exited with status ${watch_status}; stopping serve" >&2
 			kill "$serve_pid" 2>/dev/null || true
 			wait "$serve_pid" 2>/dev/null || true
 			exit "$watch_status"
