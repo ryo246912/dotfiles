@@ -72,6 +72,55 @@ return {
         end)
       end
 
+      -- neo-tree の debounce は 1 秒間隔で、前回の git status の終了を待たない。止める設定項目も無いため、
+      -- job の起動を包み、同じ worktree の git status は実行中の 1 本と最後に頼まれた 1 本だけにする
+      local neotree_utils = require("neo-tree.utils")
+      local start_job = neotree_utils.job
+      local running_status = {}
+      local pending_status = {}
+
+      local function git_status_root(cmd)
+        local root
+        for i, arg in ipairs(cmd) do
+          if arg == "-C" then
+            root = cmd[i + 1]
+          elseif arg == "status" then
+            return root
+          end
+        end
+      end
+
+      local function start_git_status(root, cmd, opts, on_exit)
+        running_status[root] = true
+        local handle, err = start_job(cmd, opts, function(...)
+          running_status[root] = nil
+          local pending = pending_status[root]
+          pending_status[root] = nil
+          if pending then
+            start_git_status(root, unpack(pending))
+          end
+          if on_exit then
+            on_exit(...)
+          end
+        end)
+        if not handle then
+          running_status[root] = nil
+        end
+        return handle, err
+      end
+
+      neotree_utils.job = function(cmd, opts, on_exit)
+        local root = git_status_root(cmd)
+        if not root then
+          return start_job(cmd, opts, on_exit)
+        end
+        if running_status[root] then
+          pending_status[root] = { cmd, opts, on_exit }
+          return nil, "git status is already running"
+        end
+        return start_git_status(root, cmd, opts, on_exit)
+      end
+
       require("neo-tree").setup({
         close_if_last_window = false,
         popup_border_style = "rounded",
