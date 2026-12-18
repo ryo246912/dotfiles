@@ -1297,6 +1297,23 @@ Privacy & storage で収集を usage only にしたり tool result を除外し�
 
 出典: [v0.51.0](https://github.com/kenn-io/agentsview/releases/tag/v0.51.0)
 
+### v0.52 の T3 Code・branch 絞り込み
+
+T3 Code の thread link か thread ID を Go to session（または `/sessions/` の URL）に貼ると、その thread で動いた session を開けます。
+T3 が delegate した子 thread の session は、起動元 session の子として表示されます。thread からの検索は T3 Code を動かした PC の local archive だけで使えます。
+
+```sh
+# branch・model で絞る（--branch は --project と併用必須。Cloud Run の 0.39.0 では使えない）
+agentsview session list --project <project> --branch <branch>
+agentsview session list --model <model>
+agentsview report activity --preset week --project <project> --branch <branch>
+```
+
+`replica pg push` は中断しても保存済みの進捗から再開し、切れた接続を再試行します。既存の `agentsview:cockroach:push:remote` と `serve:cockroach` の watcher はそのまま恩恵を受けるので、設定は変えません。
+検索の内蔵 model は Nomic から Granite 30M に替わりましたが、この運用は `--no-vectors` で push し vector を使わないため影響しません。
+
+出典: [v0.52.0](https://github.com/kenn-io/agentsview/releases/tag/v0.52.0)
+
 ### API で全端末の数字を取る
 
 Cloud Run上のAPIはWeb UIと同じく全端末分を返す。bearer tokenはfnox経由で渡し、shellやhistoryへ出さない。headerは`printf`（shell組み込み）からstdin経由で`curl -H @-`へ渡し、process一覧（`ps`）にtokenが出ないようにする（`-H @-`はcurl 7.55.0以降が必要。macOS同梱のcurlならCatalina以降）。
