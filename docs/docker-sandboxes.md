@@ -38,6 +38,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
 | `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
+| `sandbox:network-allow`     | fzf で選んだ sandbox から `<host>:<port>` への通信を許可する（`sbx policy allow network --sandbox`。`https://` は取り除き、ポートが無ければ 443）                                        | 別マシンの T3 とリンクするときなど         |
 | `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
@@ -389,7 +390,7 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 追加許可は、gitignore 済みの `config/sbx/allow-domains.<name>.txt`
 （1行1パターン、`#` 以降はコメント）に書き、`mise run sandbox:setup` で全 sandbox 共通の policy に反映します。
 雛形は `allow-domains.work3.txt.example` です。
-一時的な許可は `sbx policy allow network <host>`、未許可通信の確認は
+一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
 ## 基本操作

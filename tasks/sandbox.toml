@@ -483,6 +483,86 @@ main() {
 main "$@"
 '''
 
+["sandbox:network-allow"]
+description = "Allow a sandbox (selected with fzf) to reach <host>:<port> (https:// is stripped)"
+run = '''
+set -eu
+
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
+# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
+main() {
+  # 使い方: mise run sandbox:network-allow [sandbox-name] [<host>:<port> | https://<host>[:<port>]]
+  # sandbox を省略すると fzf で選び、宛先を省略すると入力を求める。
+  # https:// で始まる場合は取り除き、ポートが無ければ 443 とする。パス（/ 以降）は無視する。
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+
+  sandbox="${1:-}"
+  target="${2:-}"
+  if [ -z "$sandbox" ]; then
+    command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
+    sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
+    [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
+    rc=0
+    selected=$(printf '%s\n' "$sandboxes" \
+      | fzf --header-lines=1 --prompt="sandbox> " --header="通信を許可する sandbox を選択") || rc=$?
+    if [ "$rc" -eq 130 ]; then
+      exit 130
+    elif [ "$rc" -ne 0 ]; then
+      echo "error: fzf が失敗しました（終了コード ${rc}）。policy は変更していません" >&2
+      exit "$rc"
+    fi
+    sandbox=$(printf '%s\n' "$selected" | awk '{ print $1 }')
+    [ -n "$sandbox" ] || exit 130
+  else
+    sbx ls 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -Fxq -- "$sandbox" \
+      || { echo "error: sandbox $sandbox がありません（sbx ls）" >&2; exit 1; }
+  fi
+
+  if [ -z "$target" ]; then
+    [ -t 0 ] || { echo "error: 宛先を引数で指定してください（例: host.tailnet.ts.net:3813）" >&2; exit 2; }
+    printf '許可する宛先（<host>:<port> または https://<host>:<port>）: ' >&2
+    IFS= read -r target || exit 130
+  fi
+
+  # query/fragment・空白は、無視するパス内に含まれる場合も拒否する。
+  case "$target" in
+    *[[:space:]]* | *\?* | *\#*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  default_port=""
+  case "$target" in
+    https://*) target=${target#https://}; default_port=443 ;;
+    *://*) echo "error: 対応するのは https:// だけです: $target" >&2; exit 2 ;;
+  esac
+  target=${target%%/*}
+  case "$target" in
+    "" | *[[:space:]]* | *@*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  host=${target%:*}
+  port=${target##*:}
+  if [ "$host" = "$target" ]; then
+    [ -n "$default_port" ] || { echo "error: ポートを指定してください（<host>:<port>）: $target" >&2; exit 2; }
+    port=$default_port
+  fi
+  # DNS 名・IPv4 のみ扱う。IPv6・policy の区切り文字・ワイルドカードは許可しない。
+  case "$host" in
+    "" | *[!a-zA-Z0-9.-]* | .* | *. | *..* | -* | *- | *.-* | *-.*)
+      echo "error: ホスト名の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  case "$port" in
+    "" | *[!0-9]*) echo "error: ポートは数字で指定してください: $target" >&2; exit 2 ;;
+    # Not the shell length expansion: mise renders run scripts with Tera, which reads its brace-hash as a comment tag.
+    ??????*) echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2 ;;
+  esac
+  { [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
+    || { echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2; }
+
+  sbx policy allow network --sandbox "$sandbox" "$host:$port"
+  echo "✅ $sandbox から $host:$port への通信を許可しました"
+}
+
+main "$@"
+'''
+
 ["sandbox:mcp-auth"]
 description = "Re-run OAuth for registered MCP servers on the host (pick with fzf when no name is given)"
 run = '''

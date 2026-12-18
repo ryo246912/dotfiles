@@ -92,6 +92,7 @@
     "find-skills": "user-invocable-only",
     "grill-me": "name-only",
     "grilling": "name-only",
+    "host": "user-invocable-only",
     "html": "name-only",
     "html-bizdev": "name-only",
     "html-diagram": "name-only",
