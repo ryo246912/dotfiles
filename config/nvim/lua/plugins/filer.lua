@@ -139,8 +139,12 @@ return {
       vim.api.nvim_create_autocmd({ "DirChanged", "TabNew", "TabClosed" }, { callback = update_tab_cwds })
 
       -- 絶対パスのまま判定すると、除外ディレクトリの中の worktree で開いたときに全通知を捨ててしまう。
-      -- cwd の外は linked worktree の git dir などなので捨てない
+      -- cwd の外はツリーのルートを移したときなどで、どこを除外名と見なすか決められないため捨てない
       local function is_unwatched(path)
+        -- git watcher の通知を callback で見分ける手段は無く、git dir は除外名の下にもあり得るため、パスで通す
+        if path:find("/.git/", 1, true) then
+          return false
+        end
         local root
         for _, cwd in ipairs(tab_cwds) do
           if vim.startswith(path, cwd .. "/") and (not root or #cwd > #root) then
