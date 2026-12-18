@@ -20,7 +20,11 @@ mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは各sessionを、読み込んだconfig dir（既定は`~/.claude`だけ）でsession開始時点にloginしていたaccountへ振り分け、そのconfig dirで最初にaccountを観測する前に始まったsessionは`unattributed`にします。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです（0.9.28はpackageの実装で確認）。
+読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは、読み込んだconfig dir（既定は`~/.claude`だけ）でloginしていたaccountへcostを振り分け、そのconfig dirで最初にaccountを観測する前の分は`unattributed`にします。0.9.29からはsession単位ではなく、各callをその時点のaccountへ振り分けます（合計は変わりません）。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです（0.9.28はpackageの実装で確認）。
+
+0.9.29で追加された`codeburn claude-accounts add <folder>`は、`quota`とusage集計で読むconfig dirを増やします。config dirの重複判定はpathの文字列だけで、`projects`のsymlink先までは見ないため、`~/.claude-account2`／`~/.claude-work3`を足すと同じsessionを重ねて読むおそれがあります（未検証）。このdotfilesでは足さず、既定の`~/.claude`だけを読ませます。
+
+0.9.29へ上げた後の初回起動では、session履歴を全部読み直してcodeburnのcacheを作り直すため、終わるまで何も表示されません（大きい履歴で80秒ほど）。価格表の更新と集計方法の修正で、過去日の数字が変わることがあります。
 
 価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
@@ -127,7 +131,7 @@ codeburn optimize --project dotfiles
 設定や使い方ごとにfinding（例: Bash出力の上限が大きすぎる、同じfileの繰り返し編集が多いなど）を出し、推定削減token・cost、具体的な修正内容を示します。末尾の**Top reworked files**は、何度も編集し直されたfileです。
 
 > [!WARNING]
-> `codeburn optimize --apply`は`~/.zshrc`、`CLAUDE.md`、Claude Codeの設定などを直接書き換えます。このdotfilesでは`~/.claude/settings.json`や`~/.config`配下がrepoへのsymlinkで、shell設定もrepoで管理しているため、`--apply`は使いません。findingの内容を見て、repo側（`claude/settings.json`、`templates/zsh/`、`rulesync`の元ファイルなど）を手で直してcommitします。どうしても試す場合は`--apply --dry-run`で変更内容だけを確認し、適用したものは`codeburn act`で確認・取り消せます。同じ理由で、Claude Codeへhookを入れる`codeburn guard`も使いません。
+> `codeburn optimize --apply`は`~/.zshrc`、`CLAUDE.md`、Claude Codeの設定などを直接書き換えます。このdotfilesでは`~/.claude/settings.json`や`~/.config`配下がrepoへのsymlinkで、shell設定もrepoで管理しているため、`--apply`は使いません。findingの内容を見て、repo側（`claude/settings.json`、`templates/zsh/`、`rulesync`の元ファイルなど）を手で直してcommitします。どうしても試す場合は`--apply --dry-run`で変更内容だけを確認し、適用したものは`codeburn act`で確認・取り消せます。同じ理由で、Claude Codeへhookを入れる`codeburn guard`も使いません。0.9.29の`codeburn act set-retention`／`clear-retention`もClaude Codeの`settings.json`の`cleanupPeriodDays`を書き換えるので使いません。transcriptの保持期間は`claude/settings.json`の`cleanupPeriodDays`で管理しています。
 
 ### `context`: contextを何が埋めているか
 
@@ -156,7 +160,7 @@ codeburn models -p 30days --by-task
 # 期間Aと期間Bの比較（設定変更の前後比較など）
 codeburn compare-periods --from-a 2026-09-01 --to-a 2026-09-15 --from-b 2026-09-16 --to-b 2026-09-30
 
-# spendがmainにmergeされたcommitにつながったか（experimental）
+# spendがmainにmergeされたcommitにつながったか（experimental）。0.9.29からJSONの各sessionに根拠の強さ（`evidence`）と未merge理由（`state`: `unmerged`／`no-commit`）、判定できない理由（`reason`）が付く
 codeburn yield -p 30days
 
 # 生のtoken値とcodeburnのcost計算の照合（数字が怪しいとき）
