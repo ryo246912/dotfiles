@@ -127,12 +127,30 @@ return {
       -- .git を含めると neo-tree の git watcher の通知まで捨て、nvim の外での git add やコミットが反映されなくなる
       local unwatched_dirs = { "/node_modules/", "/.claude/worktrees/", "/.cache/" }
 
-      -- 絶対パスのまま判定すると、除外ディレクトリの中の worktree で nvim を開いたときに全通知を捨ててしまう
-      local function is_unwatched(path)
-        local cwd = vim.uv.cwd()
-        if cwd and vim.startswith(path, cwd .. "/") then
-          path = path:sub(#cwd + 1)
+      -- watcher の callback は libuv から呼ばれ vim.fn.getcwd() を使えないため、ツリーのルートになるタブの cwd を先に集める
+      local tab_cwds = {}
+      local function update_tab_cwds()
+        tab_cwds = {}
+        for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+          table.insert(tab_cwds, vim.fn.getcwd(-1, vim.api.nvim_tabpage_get_number(tab)))
         end
+      end
+      update_tab_cwds()
+      vim.api.nvim_create_autocmd({ "DirChanged", "TabNew", "TabClosed" }, { callback = update_tab_cwds })
+
+      -- 絶対パスのまま判定すると、除外ディレクトリの中の worktree で開いたときに全通知を捨ててしまう。
+      -- cwd の外は linked worktree の git dir などなので捨てない
+      local function is_unwatched(path)
+        local root
+        for _, cwd in ipairs(tab_cwds) do
+          if vim.startswith(path, cwd .. "/") and (not root or #cwd > #root) then
+            root = cwd
+          end
+        end
+        if not root then
+          return false
+        end
+        path = path:sub(#root + 1)
         for _, dir in ipairs(unwatched_dirs) do
           if path:find(dir, 1, true) then
             return true
