@@ -11,6 +11,15 @@ devcontainer の initialize でも同じコマンドを実行するので、一�
 claude-share-config
 ```
 
+Claude Code 2.1.347 から、`CLAUDE_CONFIG_DIR` を指定すると `~/.claude` の `CLAUDE.md` と `rules/`（rulesync が生成する共通ルール）を読まなくなりました。
+`claude-share-config` は追加アカウントの `CLAUDE.md` と `rules` も `../.claude/` への symlink で共有するので、更新後に一度再実行してください。
+
+- 公式の案内は各アカウントの `CLAUDE.md` に `@~/.claude/CLAUDE.md` を書く方法ですが、sbx では `~` が sandbox のホームになり解決できないため、相対 symlink にしています。
+- アカウントに独自の `CLAUDE.md` が既にあるときは上書きせず警告を出すので、その `CLAUDE.md` に `@~/.claude/CLAUDE.md` を追記します。
+- 共有した `CLAUDE.md` は rulesync の生成物です。追加アカウントの `/memory` で編集すると `~/.claude/CLAUDE.md` が変わり、次の `rulesync:generate` で上書きされます。
+
+参考: [Claude Code changelog 2.1.347](https://github.com/anthropics/claude-code/releases/tag/v2.1.347)
+
 ```bash
 # account2 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-account2 claude --dangerously-skip-permissions
