@@ -44,11 +44,11 @@ crit plan.md    # 特定ファイルをレビュー
 crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
 ```
 
-起動すると（コンテナ内は固定の）`http://0.0.0.0:7842` で待ち受けます。`appPort` によりホストへ
-publish されますが、host port は **`127.0.0.1::7842` として Docker に自動採番させている**ため、
-devcontainer を複数同時に起動してもポート衝突は起きません。実際に割り当てられた host port は
-`~/.crit-host-port` に記録されるので、ホストのブラウザではその番号で `http://localhost:<port>` を
-開いてレビュー・コメントします。コメントを送るとエージェントへフィードバックされ、修正ループが回ります。
+1. 上のコマンドで crit を起動します。
+2. `~/.crit-host-port` に記録された番号で、ホストのブラウザから `http://localhost:<port>` を開きます。
+3. コメントを送り、エージェントの修正を確認します。
+
+コンテナ内の待受は `0.0.0.0:7842`、ホスト側の公開ポートは Docker が自動採番します。
 
 crit は認証機能を持たないため、非 loopback の `CRIT_HOST` を指定すると、明示的な許可がない限り起動を
 拒否します。この構成では `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1` を設定して確認を省略していますが、
@@ -62,14 +62,9 @@ Docker がコンテナのポートをホストの `127.0.0.1` にだけ publish 
 
 ## ポートの自動採番と記録
 
-以前は host port を `7842` に固定していたため、devcontainer を同時に2つ以上起動すると
-`Bind for 127.0.0.1:7842 failed: port is already allocated` で衝突していた。これを避けるため、
-`appPort` の host 側は指定せず(`127.0.0.1::7842`)、Docker に自動採番させている
-（`postCreateCommand` / `postStartCommand` が実行される**前**に Docker がポートを確定するため、
-コンテナ内のスクリプトから host port 自体を選ぶことはできない）。
-
-自動採番なので、実際に割り当てられた host port はコンテナの外（ホスト側）からしか分からない。
-そこで `post-start.sh` が起動のたびに次を行う。
+複数 devcontainer の衝突を避けるため、`appPort` は `127.0.0.1::7842` として自動採番します。
+ポートは `postCreateCommand`・`postStartCommand` より前に確定するため、コンテナ内から選べません。
+`post-start.sh` は起動ごとに次を行います。
 
 1. コンテナの `$HOSTNAME`（Docker のデフォルトで short container ID と一致）を使い、
    `mac-host` へ SSH して `docker port "$HOSTNAME" 7842/tcp` を実行し、割り当てられた host port を取得

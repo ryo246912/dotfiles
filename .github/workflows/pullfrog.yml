@@ -27,13 +27,15 @@ concurrency:
 jobs:
   pullfrog:
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions: &permissions
       id-token: write
       contents: read
     outputs:
       agent-outcome: ${{ steps.agent.outcome }}
     steps:
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
       - &checkout
         name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,9 +108,16 @@ jobs:
     needs: pullfrog
     if: needs.pullfrog.outputs.agent-outcome == 'failure'
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions: *permissions
     steps:
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+        # 通常実行の HTML/attestation と名前が重ならないよう、retry は raw log を保存する。
+        with:
+          enable-html-report: false
+          enable-attestation-artifact: false
+          enable-debug: true
       - *checkout
       - name: Run agent
         uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98

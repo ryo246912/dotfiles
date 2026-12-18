@@ -13,15 +13,9 @@ main() {
 # sbx が使う Docker daemon はホストの daemon と image store を共有しないため、
 # ローカルビルドした image は tar 経由で `sbx template load` する必要がある。
 
-# ビルドコンテキストは「配置先（~/.config/devcontainer）」ではなく dotfiles リポジトリ側を使う。
-# 配置先は mise の [dotfiles] が symlink-each で配置するため中身が symlink であり、
-# BuildKit はコンテキスト外を指す symlink を辿らないため COPY が "not found" で失敗する。
-#
-# リポジトリの場所は MISE_PROJECT_ROOT（このリポジトリ内で実行した場合）→ DOTFILES_DIR →
-# ~/.config/git/gitignore の symlink から逆算 → 既定の ~/dotfiles の順で解決する。
-# 別のプロジェクトから実行しても、dotfiles が適用済みなら動くようにしている。
-# mise.toml と .git があるだけでは、同じ構成の別プロジェクトを誤認する。
-# ここで欲しいのは「このビルドに必要なファイルを持つツリー」なので、それ自体を目印にする。
+# 配置先は symlink-each のため BuildKit がリンク先を読めない。repo を build context にする。
+# 解決順: MISE_PROJECT_ROOT → DOTFILES_DIR → gitignore の symlink → ~/dotfiles。
+# 同名設定を持つ別 repo を避けるため、ビルドに必要なファイルの存在で検証する。
 looks_like_dotfiles() {
   [ -f "$1/mise.toml" ] && [ -e "$1/.git" ] && [ -f "$1/config/devcontainer/Dockerfile.sandbox" ]
 }
@@ -252,17 +246,9 @@ for allow_file in "$MISE_PROJECT_ROOT"/config/sbx/allow-domains.*.txt; do
 done
 
 echo "==> ホストの agent skills を共有 store へ取り込む"
-# --force で skill ごとの Overwrite 確認（[y/N]）を飛ばす。プロンプトは sbx 自身の行入力で
-# 1 文字では受け付けられないため、付けないと skill の数だけ y + Enter を打つことになる。
-#
-# ホスト側（~/.claude/skills 等）が正で、共有 store はそこから作る派生物なので、
-# 上書きして揃えるのが期待する動作になる。sandbox は store を既定で read-only で
-# マウントする（sbx-agent の --skills 既定が readonly）ため、store 側だけにある編集が
-# 失われる心配も実質ない。
-#
-# 1 つずつ確認したい場合は --force 無しで手で流す:
-#   sbx skills import              # skill ごとに確認する
-#   sbx skills import --dry-run    # 何が入れ替わるか見るだけ
+# ホストの skills を正として共有 store を更新し、skill ごとの y + Enter を --force で省く。
+# sbx-agent の既定は store を read-only で mount するため、store 固有の編集は想定しない。
+# 個別確認は `sbx skills import`、差分だけなら `sbx skills import --dry-run` を手動実行する。
 sbx skills import --force || echo "warn: skills の取り込みに失敗しました" >&2
 
 echo "==> Claude account / binding / workspace sandbox を準備"
@@ -492,6 +478,186 @@ main() {
     fi
   done
   [ -z "$failed" ] || { echo "error: 読み込めなかった MCP サーバ: ${failed}" >&2; exit 1; }
+}
+
+main "$@"
+'''
+
+["sandbox:network-allow"]
+description = "Allow a sandbox (selected with fzf) to reach <host>:<port> (https:// is stripped)"
+run = '''
+set -eu
+
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
+# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
+main() {
+  # 使い方: mise run sandbox:network-allow [sandbox-name] [<host>:<port> | https://<host>[:<port>]]
+  # sandbox を省略すると fzf で選び、宛先を省略すると入力を求める。
+  # https:// で始まる場合は取り除き、ポートが無ければ 443 とする。パス（/ 以降）は無視する。
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+
+  sandbox="${1:-}"
+  target="${2:-}"
+  if [ -z "$sandbox" ]; then
+    command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
+    sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
+    [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
+    rc=0
+    selected=$(printf '%s\n' "$sandboxes" \
+      | fzf --header-lines=1 --prompt="sandbox> " --header="通信を許可する sandbox を選択") || rc=$?
+    if [ "$rc" -eq 130 ]; then
+      exit 130
+    elif [ "$rc" -ne 0 ]; then
+      echo "error: fzf が失敗しました（終了コード ${rc}）。policy は変更していません" >&2
+      exit "$rc"
+    fi
+    sandbox=$(printf '%s\n' "$selected" | awk '{ print $1 }')
+    [ -n "$sandbox" ] || exit 130
+  else
+    sbx ls 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -Fxq -- "$sandbox" \
+      || { echo "error: sandbox $sandbox がありません（sbx ls）" >&2; exit 1; }
+  fi
+
+  if [ -z "$target" ]; then
+    [ -t 0 ] || { echo "error: 宛先を引数で指定してください（例: host.tailnet.ts.net:3813）" >&2; exit 2; }
+    printf '許可する宛先（<host>:<port> または https://<host>:<port>）: ' >&2
+    IFS= read -r target || exit 130
+  fi
+
+  # query/fragment・空白は、無視するパス内に含まれる場合も拒否する。
+  case "$target" in
+    *[[:space:]]* | *\?* | *\#*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  default_port=""
+  case "$target" in
+    https://*) target=${target#https://}; default_port=443 ;;
+    *://*) echo "error: 対応するのは https:// だけです: $target" >&2; exit 2 ;;
+  esac
+  target=${target%%/*}
+  case "$target" in
+    "" | *[[:space:]]* | *@*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  host=${target%:*}
+  port=${target##*:}
+  if [ "$host" = "$target" ]; then
+    [ -n "$default_port" ] || { echo "error: ポートを指定してください（<host>:<port>）: $target" >&2; exit 2; }
+    port=$default_port
+  fi
+  # DNS 名・IPv4 のみ扱う。IPv6・policy の区切り文字・ワイルドカードは許可しない。
+  case "$host" in
+    "" | *[!a-zA-Z0-9.-]* | .* | *. | *..* | -* | *- | *.-* | *-.*)
+      echo "error: ホスト名の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  case "$port" in
+    "" | *[!0-9]*) echo "error: ポートは数字で指定してください: $target" >&2; exit 2 ;;
+    # Not the shell length expansion: mise renders run scripts with Tera, which reads its brace-hash as a comment tag.
+    ??????*) echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2 ;;
+  esac
+  { [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
+    || { echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2; }
+
+  sbx policy allow network --sandbox "$sandbox" "$host:$port"
+  echo "✅ $sandbox から $host:$port への通信を許可しました"
+}
+
+main "$@"
+'''
+
+["sandbox:mcp-auth"]
+description = "Re-run OAuth for registered MCP servers on the host (pick with fzf when no name is given)"
+run = '''
+set -eu
+
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
+# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
+main() {
+  # 使い方: mise run sandbox:mcp-auth [name...]
+  # gateway に登録した MCP は sandbox の /mcp では mcp-gateway 1 つにまとまり、サーバごとに再認証できないため、
+  # ホストで sbx mcp auth する。
+  # sbx mcp auth は認可済みでもやり直すので、登録し直さない（sbx mcp rm すると登録ごと認可が消える）。
+  # name を省略すると fzf で複数選択する（Tab で選択）。プレビュー欄に sbx mcp auth status を出す。
+  case "${1:-}" in
+    -h | --help)
+      echo "使い方: mise run sandbox:mcp-auth [name...]"
+      echo "  name を省略すると、登録済みの MCP から fzf で選ぶ（Tab で複数選択）"
+      return 0
+      ;;
+  esac
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+  if [ "$#" -eq 0 ]; then
+    command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
+  fi
+
+  # stdio で登録したサーバ（mcp-remote など）は sbx の OAuth の対象外。
+  # sbx mcp ls --json の形をホストで確かめられていないため、sandbox:mcp-add が記録した定義で見分ける
+  state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sbx-mcp"
+  is_stdio() { grep -qF -- "'--command'" "$state_dir/$1" 2>/dev/null; }
+
+  # 失敗の原因（sbx login 前、sandboxd 停止など）が見えるよう、sbx の stderr はそのまま出す
+  servers=$(sbx mcp ls -q) || { echo "error: sbx mcp ls に失敗しました（上のエラーを確認してください）" >&2; exit 1; }
+  # 手で sbx mcp rm しても sandbox:mcp-add の記録は残るため、登録済みかは記録ではなく sbx に聞く
+  is_registered() { printf '%s\n' "$servers" | grep -qxF -- "$1"; }
+
+  if [ "$#" -gt 0 ]; then
+    names=$(printf '%s\n' "$@")
+  else
+    [ -n "$servers" ] \
+      || { echo "error: 登録済みの MCP サーバがありません（mise run sandbox:mcp-add）" >&2; exit 1; }
+    # fzf の終了コード（Esc = 130）を見るため、cut とはパイプでつながない
+    rc=0
+    selected=$(printf '%s\n' "$servers" \
+      | while IFS= read -r name; do
+          if is_stdio "$name"; then
+            printf '%s\t%s\n' "$name" "(stdio: sbx mcp auth の対象外)"
+          else
+            printf '%s\n' "$name"
+          fi
+        done \
+      | fzf --multi --prompt="mcp> " --delimiter="$(printf '\t')" \
+          --header="再認証する MCP を選択（Tab で複数選択。Esc で中止）" \
+          --preview="sbx mcp auth status -- {1}" --preview-window=down,40%,wrap) || rc=$?
+    [ "$rc" -ne 130 ] || exit 0
+    [ "$rc" -ne 1 ] || { echo "error: 一致する MCP サーバがありません" >&2; exit 1; }
+    [ "$rc" -eq 0 ] || { echo "error: fzf が失敗しました（終了コード ${rc}）" >&2; exit "$rc"; }
+    names=$(printf '%s\n' "$selected" | cut -f1)
+  fi
+
+  failed=""
+  stdio=""
+  # 一覧はヒアドキュメント（fd 3）から読み、stdin は sbx mcp auth の認可で使えるよう端末のまま残す
+  while IFS= read -r name <&3; do
+    [ -n "$name" ] || continue
+    if ! is_registered "$name"; then
+      failed="${failed}${failed:+, }$name"
+      echo "warn: $name は sbx mcp に登録されていません（sbx mcp ls で確認してください）" >&2
+      continue
+    fi
+    if is_stdio "$name"; then
+      stdio="${stdio}${stdio:+, }$name"
+      echo "ℹ️ $name は stdio で登録しているため、sbx mcp auth では再認証できません"
+      continue
+    fi
+    echo "==> $name を再認証"
+    # -- を付けないと、status や rm という名前のサーバ、--all などの値が sbx mcp auth のサブコマンド・オプションとして扱われる
+    if sbx mcp auth -- "$name"; then
+      echo "✅ $name を再認証しました"
+    else
+      failed="${failed}${failed:+, }$name"
+      echo "warn: $name の再認証に失敗しました（OAuth を使わないサーバや、sandbox:mcp-add を通さずに登録した stdio のサーバは対象外です）" >&2
+    fi
+  done 3<<NAMES
+$names
+NAMES
+
+  if [ -n "$stdio" ]; then
+    echo
+    echo "ℹ️ stdio のサーバ（${stdio}）は sbx mcp auth の対象外です。mcp-remote 経由で OAuth を使うもの（datadog など）は、"
+    echo "   トークンをホストの ~/.mcp-auth に保存しています。認可が通らないときは該当するトークンを確かめて手で消し、"
+    echo "   mise run sandbox:mcp-load で読み直すと、起動時にホストのブラウザで認可します。"
+  fi
+  echo
+  echo "sandbox で MCP のツールが失敗し続けるときは、sandbox 内の /mcp から mcp-gateway を再接続するか、mise run sandbox:mcp-load で読み直してください。"
+  [ -z "$failed" ] || { echo "error: 再認証できなかった MCP サーバ: ${failed}" >&2; exit 1; }
 }
 
 main "$@"

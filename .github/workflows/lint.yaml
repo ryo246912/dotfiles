@@ -16,12 +16,16 @@ concurrency:
 jobs:
   lint:
     if: ${{ ! endsWith(github.actor, '[bot]')}}
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
-    timeout-minutes: 1
+    timeout-minutes: 5
     steps:
+      # eBPF は VM runner が必要。checkout 前に登録し、全 lint とその後処理を監視する。
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -55,9 +59,14 @@ jobs:
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/jactionlint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:suzuki-shunsuke/pinact aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/jactionlint aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:suzuki-shunsuke/pinact aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
+
+      - name: ls-lint (directory layout)
+        id: lint-ls
+        background: true
+        run: mise run lint:ls
 
       - name: rulesync generated files
         id: lint-rulesync
