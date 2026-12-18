@@ -632,7 +632,7 @@ mise run sandbox:setup --yes
 
 `--yes` を付けない場合は確認を出さず、1 の setup-token と 4・5 の sandbox 作成/再作成をすべてスキップします
 （ホスト準備と 3 の binding だけを行う）。lefthook の `post-checkout` / `post-merge` は、dotfiles の apply に続けて
-この `--yes` なしの `sandbox:setup` を実行します（macOS 以外、sbx 未導入、`AI_AGENT` 設定時は skip）。
+この `--yes` なしの `sandbox:setup` を実行します（macOS 以外、sbx を実行できない環境、`AI_AGENT` 設定時は skip）。
 
 skills・SSH 鍵などのホスト準備に続けて、以下を順に処理します。
 
