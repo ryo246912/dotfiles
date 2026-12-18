@@ -78,6 +78,21 @@ return {
         enable_git_status = true,
         enable_diagnostics = false,
 
+        event_handlers = {
+          {
+            -- ignored の取得方法は設定項目に無く、git status の引数を書き換える以外に止められない。
+            -- --ignored=traditional は gitignore された node_modules や worktree まで走査し、1 回に数分かかる
+            event = "before_git_status",
+            handler = function(args)
+              for i, arg in ipairs(args.status_args) do
+                if vim.startswith(arg, "--ignored=") then
+                  args.status_args[i] = "--ignored=no"
+                end
+              end
+            end,
+          },
+        },
+
         default_component_configs = {
           indent = {
             indent_size = 2,
