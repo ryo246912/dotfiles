@@ -272,26 +272,26 @@ url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/
 provenance = "github-attestations"
 
 [[tools."github:dyoshikawa/rulesync"]]
-version = "43.20.0"
+version = "50.0.0"
 backend = "github:dyoshikawa/rulesync"
-specifiers = ["v43.20.0"]
+specifiers = ["v50.0.0"]
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-arm64"]
-checksum = "sha256:f717a3cbb1f4ae1f4e55888b0f7f2f53ebf1140f031387fdbab2995833345b52"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-linux-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045694"
+checksum = "sha256:b242241e9c5617eb58b78be57c79240ad8d6e5381169e7614b1b0a81984d44df"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v50.0.0/rulesync-linux-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/885577516"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-x64"]
-checksum = "sha256:1f1782991f626e604d4f024664afe55ffa7c020c5f3d9351e17eea800a8a03e5"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-linux-x64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045717"
+checksum = "sha256:ea0bd92757173489f674383f10f3eb02299410a63d793c6ac3392b3ed9128860"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v50.0.0/rulesync-linux-x64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/885577518"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.macos-arm64"]
-checksum = "sha256:fef23f6198867c58292a00d97466119f5281101f9280828aaa7e72f9bbb7411e"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-darwin-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045714"
+checksum = "sha256:f9eafdb83693b0c9b984bc2af9be47f457b2dd32738319eae34ab549fa546eac"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v50.0.0/rulesync-darwin-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/885577519"
 provenance = "github-attestations"
 
 [[tools."github:superfly/flyctl"]]
