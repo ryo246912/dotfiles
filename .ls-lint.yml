@@ -6,4 +6,5 @@ ls:
       .dir: regex:.*
 ignore:
   - .git
+  - .venv
   - plan
