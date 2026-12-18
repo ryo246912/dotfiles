@@ -121,6 +121,30 @@ return {
         return start_git_status(root, cmd, opts, on_exit)
       end
 
+      -- neo-tree の never_show は watcher の通知を止められるが、ツリーからも消えるため使わない
+      local fs_watch = require("neo-tree.sources.filesystem.lib.fs_watch")
+      local watch_folder = fs_watch.watch_folder
+      local unwatched_dirs = { "/node_modules/", "/.claude/worktrees/", "/.cache/", "/.git/" }
+
+      local function is_unwatched(path)
+        path = path .. "/"
+        for _, dir in ipairs(unwatched_dirs) do
+          if path:find(dir, 1, true) then
+            return true
+          end
+        end
+        return false
+      end
+
+      fs_watch.watch_folder = function(path, callback)
+        return watch_folder(path, function(err, fname)
+          if not err and is_unwatched(fname and (path .. "/" .. fname) or path) then
+            return
+          end
+          callback(err, fname)
+        end)
+      end
+
       require("neo-tree").setup({
         close_if_last_window = false,
         popup_border_style = "rounded",
