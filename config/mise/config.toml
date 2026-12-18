@@ -202,6 +202,7 @@ trusted_config_paths = [
 ]
 # 未指定だと Windows・Intel Mac・musl 向けまで lock 時の provenance 検証でダウンロードする。
 # linux-arm64 は Apple Silicon 上の devcontainer / sbx 用。
+# mise 2026.12.7 以前は他プロジェクトの mise.lock からも記載外の platform を消すため、mise.toml とこのファイルの min_version.soft を 2026.12.8 以上に保つ。
 lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 
 [task_config]
