@@ -52,10 +52,10 @@ zsh-defer -c '(( ${+FAST_HIGHLIGHT_STYLES} )) && FAST_HIGHLIGHT_STYLES[comment]=
 '''
 
 [plugins.zsh-auto-notify]
-github   = "MichaelAquilina/zsh-auto-notify"
-tag      = "0.11.1"
+github = "MichaelAquilina/zsh-auto-notify"
+tag = "0.11.1"
 profiles = ["macos"]
-apply    = ["defer"]
+apply = ["defer"]
 hooks.post = '''
 zsh-defer -c 'export AUTO_NOTIFY_THRESHOLD=20; AUTO_NOTIFY_IGNORE+=("ccmanager" "claude" "czg" "mise bootstrap dotfiles apply" "git branch" "git log" "git show" "git rebase" "lazygit" "gh pr create" "gh pr diff" "gh pr edit" "yazi")'
 '''
