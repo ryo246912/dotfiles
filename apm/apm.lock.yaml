@@ -1,6 +1,6 @@
 lockfile_version: '1'
 generated_at: '2026-12-17T16:21:54.302528+00:00'
-apm_version: 0.33.0
+apm_version: 0.42.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
   name: i-have-adhd
