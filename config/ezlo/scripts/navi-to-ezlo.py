@@ -335,7 +335,9 @@ def names_of(text: str) -> list[str]:
     return list(dict.fromkeys(t.val for t in tokenize(text) if t.kind == "ph"))
 
 
-def static_candidates(var: Variable | None) -> list[str] | None:
+def static_candidates(
+    var: Variable | None, *, validate: bool = True
+) -> list[str] | None:
     """`echo -e "a\\nb"` だけで作った候補は、実行せずに文字列として読む。"""
     if var is None:
         return None
@@ -343,7 +345,7 @@ def static_candidates(var: Variable | None) -> list[str] | None:
     if not match or re.search(r"[$`]", match.group(2)):
         return None
     # シェルの引用解除と echo -e の二段階で読む escape は、再現できる改行だけ扱う。
-    if re.search(r"\\(?!n)", match.group(2)):
+    if validate and re.search(r"\\(?!n)", match.group(2)):
         raise ValueError("静的候補では \\n 以外の escape を再現できません")
     return match.group(2).replace("\\n", "\n").split("\n")
 
@@ -521,7 +523,7 @@ def expand_fragments(
     static = {
         t.val: c
         for t in toks
-        if t.kind == "ph" and (c := static_candidates(defined.get(t.val))) is not None
+        if t.kind == "ph" and (c := static_candidates(defined.get(t.val), validate=False)) is not None
     }
     inline = {
         t.val
@@ -546,6 +548,8 @@ def expand_fragments(
     results = []
     choices = []
     for name in fragments:
+        # 本文に展開しない候補は元の generator が解釈するため、escape を制限しない。
+        static_candidates(defined[name])
         opts = defined[name].opts
         # 生成時に任意の shell map を実行しない。列抽出も同じ結果を保証できる範囲だけ扱う。
         if (
