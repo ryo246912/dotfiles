@@ -1,0 +1,12 @@
+["yab:check"]
+description = "Check the SSH bridge and direct browser access to host Yab"
+run = '''
+set -euo pipefail
+yab="$HOME/.config/devcontainer/scripts/yab"
+echo 'Checking host Yab status through mac-host SSH...'
+"$yab" status --json
+echo 'Checking browser access with a temporary blank agent tab...'
+"$yab" exec 'const tab = open("about:blank"); try { return tab.snapshot(); } finally { tab.close(); }' --json --timeout 30
+echo 'Yab browser access OK. If MCP tools are missing, register yab-browser in your agent environment (see docs/docker-sandboxes.md).'
+'''
+shell = "bash -c"

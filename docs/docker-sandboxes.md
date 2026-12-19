@@ -1409,6 +1409,31 @@ sbx からは次の 2 経路を使えます。
   作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
 
 CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
+T3 Code のエージェントには、sbx の gateway とは別に **T3 の環境の MCP 設定**が必要です。
+T3 の `t3_mcp_server_update` で、sandbox 環境に次を登録します。
+`command` は sandbox 内の `$HOME` を実際の絶対パスに置き換えてください（通常は `/home/agent`）。
+ホストの `/Applications/...` は Linux の sandbox から直接実行できません。
+
+```json
+{
+  "name": "yab-browser",
+  "server": {
+    "enabled": true,
+    "command": "/home/agent/.config/devcontainer/scripts/yab",
+    "args": ["mcp"]
+  }
+}
+```
+
+登録後は新しいエージェントセッションでツール一覧を確認します。MCP がまだ見えないセッションでも
+`yab exec` は利用できます。T3 の設定ファイルを直接編集する必要はありません。
+
+接続を切り分けるには sandbox 内で `mise run yab:check` を実行します。
+SSH 経由の status 取得と、一時的な空のエージェントタブの作成・snapshot・close を順に確認します。
+失敗時は CLI の終了コードを返します。成功しても MCP ツールが見えない場合は、
+`t3_mcp_servers_read` で対象環境への登録を確認してください。CLI の疎通成功だけでは
+T3 の MCP 登録・セッションへの読み込みまでは確認できません。
+
 `yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
 sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
 ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
