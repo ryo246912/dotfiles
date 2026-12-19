@@ -102,7 +102,7 @@ fi
 
 # fzf
 if command -v fzf >/dev/null 2>&1; then
-    export FZF_DEFAULT_COMMAND='find $PWD -type d -path "$PWD/.*" -prune -o -not -name ".*" -type f -name "*" -print'
+    export FZF_DEFAULT_COMMAND='find "$PWD" -type d \( -path "$PWD/.*" -o -path "*/.claude/worktrees" \) -prune -o -not -name ".*" -type f -name "*" -print'
     if [ "$(uname)" = "Darwin" ]; then
         export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
     else
