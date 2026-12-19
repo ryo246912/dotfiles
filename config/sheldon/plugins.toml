@@ -34,7 +34,11 @@ tag    = "v0.7.1"
 apply  = ["defer"]
 # 補完候補のハイライト色。遅延ロード時は自動起動が次プロンプトまで遅れるため明示的に起動する。
 hooks.post = '''
-zsh-defer -c 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=100"; (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start'
+if (( $+functions[zsh-defer] )); then
+    zsh-defer -c 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=100"; (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start'
+else
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=100"; (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start
+fi
 '''
 
 [plugins.zsh-autopair]
@@ -48,7 +52,11 @@ tag    = "v1.56"
 apply  = ["defer"]
 # コメントの配色。FAST_HIGHLIGHT_STYLES はプラグインロード時に生成されるため存在確認する。
 hooks.post = '''
-zsh-defer -c '(( ${+FAST_HIGHLIGHT_STYLES} )) && FAST_HIGHLIGHT_STYLES[comment]=white'
+if (( $+functions[zsh-defer] )); then
+    zsh-defer -c '(( ${+FAST_HIGHLIGHT_STYLES} )) && FAST_HIGHLIGHT_STYLES[comment]=white'
+else
+    (( ${+FAST_HIGHLIGHT_STYLES} )) && FAST_HIGHLIGHT_STYLES[comment]=white
+fi
 '''
 
 [plugins.zsh-auto-notify]
@@ -57,7 +65,11 @@ tag = "0.11.1"
 profiles = ["macos"]
 apply = ["defer"]
 hooks.post = '''
-zsh-defer -c 'export AUTO_NOTIFY_THRESHOLD=20; AUTO_NOTIFY_IGNORE+=("ccmanager" "claude" "czg" "mise bootstrap dotfiles apply" "git branch" "git log" "git show" "git rebase" "lazygit" "gh pr create" "gh pr diff" "gh pr edit" "yazi")'
+if (( $+functions[zsh-defer] )); then
+    zsh-defer -c 'export AUTO_NOTIFY_THRESHOLD=20; AUTO_NOTIFY_IGNORE+=("ccmanager" "claude" "czg" "mise bootstrap dotfiles apply" "git branch" "git log" "git show" "git rebase" "lazygit" "gh pr create" "gh pr diff" "gh pr edit" "yazi")'
+else
+    export AUTO_NOTIFY_THRESHOLD=20; AUTO_NOTIFY_IGNORE+=("ccmanager" "claude" "czg" "mise bootstrap dotfiles apply" "git branch" "git log" "git show" "git rebase" "lazygit" "gh pr create" "gh pr diff" "gh pr edit" "yazi")
+fi
 '''
 
 [plugins.ni-zsh]

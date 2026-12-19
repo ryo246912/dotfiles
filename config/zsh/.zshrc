@@ -45,11 +45,22 @@ fi
 if command -v sheldon >/dev/null 2>&1; then
   # `sheldon source` の出力をキャッシュして起動を高速化する
   # 設定や lock が更新されたら再生成する（sheldon lock --update にも追従する）。
-  _sheldon_conf="${XDG_CONFIG_HOME}/sheldon/plugins.toml"
-  # profile ごとにロードするプラグインが異なるためキャッシュも profile 別に分ける
-  # （例: macOS は plugins.macos.zsh、profile 無しは plugins.zsh）
-  _sheldon_cache="${XDG_CACHE_HOME}/sheldon/plugins${SHELDON_PROFILE:+.${SHELDON_PROFILE}}.zsh"
-  _sheldon_lock="${SHELDON_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/sheldon}/plugins${SHELDON_PROFILE:+.${SHELDON_PROFILE}}.lock"
+  # Sheldon 0.8.5 の resolve_paths と同じ優先順位。空文字も「指定済み」と扱う。
+  _sheldon_conf_dir="${XDG_CONFIG_HOME-$HOME/.config}"
+  _sheldon_conf_dir="${_sheldon_conf_dir:+${_sheldon_conf_dir}/}sheldon"
+  _sheldon_conf_dir="${SHELDON_CONFIG_DIR-$_sheldon_conf_dir}"
+  _sheldon_conf="${SHELDON_CONFIG_FILE-${_sheldon_conf_dir:+${_sheldon_conf_dir}/}plugins.toml}"
+  if (( ! ${+SHELDON_CONFIG_DIR} && ${+SHELDON_CONFIG_FILE} )); then
+    _sheldon_conf_dir="${_sheldon_conf:h}"
+  fi
+  _sheldon_data="${XDG_DATA_HOME-$HOME/.local/share}"
+  _sheldon_data="${_sheldon_data:+${_sheldon_data}/}sheldon"
+  _sheldon_data="${SHELDON_DATA_DIR-$_sheldon_data}"
+  _sheldon_lock="${_sheldon_data:+${_sheldon_data}/}plugins${SHELDON_PROFILE:+.${SHELDON_PROFILE}}.lock"
+  # 相対パスは起動ディレクトリも含めて識別する。区切りは NUL にして特殊文字を保つ。
+  # config・data・profile の切り替えで別の生成結果を再利用しない。
+  _sheldon_key=$(printf '%s\0' "${_sheldon_conf:a}" "${_sheldon_conf_dir:a}" "${_sheldon_data:a}" "${SHELDON_PROFILE-}" | command shasum -a 256)
+  _sheldon_cache="${XDG_CACHE_HOME}/sheldon/plugins.${_sheldon_key%% *}.zsh"
   if [[ ! -r "$_sheldon_cache" || "$_sheldon_conf" -nt "$_sheldon_cache" || "$_sheldon_lock" -nt "$_sheldon_cache" ]]; then
     # 並行起動でも他のシェルの一時ファイルを上書きしない。
     if command mkdir -p "${_sheldon_cache:h}" && _sheldon_tmp=$(command mktemp "${_sheldon_cache}.XXXXXX"); then
@@ -62,7 +73,7 @@ if command -v sheldon >/dev/null 2>&1; then
     fi
   fi
   [[ -r "$_sheldon_cache" ]] && source "$_sheldon_cache"
-  unset _sheldon_conf _sheldon_cache _sheldon_lock _sheldon_tmp
+  unset _sheldon_conf _sheldon_conf_dir _sheldon_data _sheldon_key _sheldon_cache _sheldon_lock _sheldon_tmp
 fi
 
 # lazy.zshを遅延読み込み（zinit の null プラグイン + atinit 相当）。
