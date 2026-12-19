@@ -7,6 +7,10 @@
         {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
+        },
+        {
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
         }
       ],
       "preToolUse": [
@@ -37,7 +41,7 @@
           "timeout": 15
         },
         {
-          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 15
         }
       ],
@@ -55,15 +59,20 @@
         },
         {
           "matcher": "Write|Edit|MultiEdit",
-          "command": "jq -j '(.tool_input.file_path | select(endswith(\".ts\") or endswith(\".tsx\"))) + \"\\u0000\"' | xargs -0 -r -- tsgo --noEmit --"
+          "command": "if command -v tsgo >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".ts\") or endswith(\".tsx\"))) + \"\\u0000\"' | xargs -0 -r -- tsgo --noEmit --; fi"
         },
         {
           "matcher": "Write|Edit|MultiEdit",
-          "command": "jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --"
+          "command": "if command -v taplo >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --; fi"
         },
         {
           "matcher": "Write|Edit|MultiEdit",
-          "command": "jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --"
+          "command": "if command -v shfmt >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --; fi"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
         }
       ]
     }
@@ -74,6 +83,10 @@
         {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
+        },
+        {
+          "command": "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
         }
       ],
       "stop": [

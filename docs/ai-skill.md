@@ -161,23 +161,38 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
+- [`i-have-adhd`](#i-have-adhd)
 - `tsuzuri` / `yomiyasu`
 
 ### インストール
 
-設定を反映してから APM を実行します。
+1. 外部 skill は `apm/apm.yml`、自作 skill は `config/rulesync/.rulesync/skills/` を編集します。
+2. `~/dotfiles` の checkout から設定を反映します。worktree から apply しないでください。
 
-```bash
-mise bootstrap dotfiles apply
-mise --cd "$HOME" run apm:install
+   ```bash
+   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles apply
+   mise --cd "$HOME" run apm:install
+   ```
+
+3. エージェントを新しいセッションで起動します。
+
+Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
+自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
+依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## `i-have-adhd`
+
+Claude Code・Codex は SessionStart hook で自動的に有効になります。
+回答を「次の操作が先に分かる・複数の手順は番号で追える・余談を抑える」形に整えます。
+
+そのセッションで解除するには `stop adhd mode` または `normal mode` と伝えます。
+次の SessionStart では再び有効になります。手動で有効に戻す場合や Cursor では、明示的に呼び出します。
+
+```text
+/i-have-adhd docs/apm.md の説明をシンプルにして    # Claude Code
+$i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
 ```
-
-`mise run apm:install` は user scope で skill をインストールします。Claude Code では
-`~/.claude/skills/`、Codex・GitHub Copilot・Cursor では共通の `~/.agents/skills/` に配置されます。
-インストール後は、エージェントを新しいセッションで起動してください。
-
-再現性のため、依存先は `apm/apm.yml` の ref または `apm/apm.lock.yaml` の `resolved_commit` で固定しています。
-更新方法は [APM の pin と Renovate による更新](apm.md#pin-と-renovate-による更新)を参照してください。
 
 ## `tsuzuri` / `yomiyasu`
 
@@ -250,6 +265,8 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
   devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
+  あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
+  （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
@@ -271,7 +288,7 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 | `$html-plan`       | plan、roadmap、rollout、実装手順                            |
 | `$html-diagram`    | architecture、sequence、process、state、hierarchyのdiagram  |
 
-`$html`は汎用の入り口です。作るものがwireframeやprototypeと明確な場合は、
+`$html`は汎用のskillです。作るものがwireframeやprototypeと明確な場合は、
 対応するspecialist skillを直接指定します。`$design-artifact`は他のskillと組み合わせて
 visual directionを調整する場合に使えます。
 
@@ -915,6 +932,8 @@ desloppify status --json   # 状態を JSON で出力
 /pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
 /pr-reviewer-all-review stack 7                 # stack 7 の PR 全体の差分をまとめてレビューし、指摘を各 PR へ投稿
 /pr-reviewer-all-review 123 -ns                 # 123 が stack に入っていても 123 だけをレビュー
+/ticket-catchup-review 123 124 <Slack リンク>  # PR と経緯に追いつくための HTML を plan/ に作る
+/ticket-all-review <チケット URL>               # 要望の統合レビュー。既存の振る舞いが前提ならキャッチアップも作る
 ```
 
 T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文の依頼を子スレッドに任せると、1 つのスレッドから複数の作業を回せる
@@ -925,6 +944,8 @@ T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文
 /delegate pr-reviewer-all-review -ns 123 124    # stack の 123・124 をまとめて 1 つの子スレッドでレビュー
 /delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
 /delegate 〇〇の分岐を削除してコミットして      # 自由文の依頼を 1 つの子スレッドに任せる
+/delegate-list                                  # 直近 7 日に任せた子スレッドを日付・依頼・状態・PR の表で一覧表示
+/host ~/dotfiles で mise bootstrap dotfiles apply して   # sandbox からホストの T3 に作業を依頼
 ```
 
 ## understand-mode
