@@ -1,0 +1,6 @@
+# mise 2026.12.0 から、MISE_ENV に linux を含まない Linux（devcontainer・sbx・HOST_ENV 反映前のホスト）で
+# mise.linux.toml について「2027.6.0 から自動で読み込む」警告が毎回出る。既定になる挙動を先に有効にする。
+# Linux では MISE_ENV が無くても mise.linux.toml を読み、macOS は platform 名が macos なので
+# mise.mac.toml（MISE_ENV=mac で読む）には影響しない。global の config.linux.toml も読み込む。
+# 詳細は docs/mise.md の「OS 限定のファイル」を参照。
+auto_env = true

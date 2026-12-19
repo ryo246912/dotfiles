@@ -27,10 +27,10 @@ shell = "bash -c"
 description = "[dotfiles] を適用する"
 run         = "MISE_HISTORY_ENABLED=0 mise bootstrap dotfiles apply"
 
-# GITHUB_TOKEN 付きの mise install（GitHub API の rate limit 回避）。dotfiles apply の
+# gh を導入・認証してから mise install する（token は github.credential_command で gh から取る）。dotfiles apply の
 # post-dotfiles hook・mise bootstrap の pre-tools hook と同じスクリプトで、gh の導入・ログインも行う。
 ["bootstrap:tools:install"]
-description = "GITHUB_TOKEN 付きで mise install する"
+description = "gh を導入・認証して mise install する"
 run         = "bash scripts/bootstrap-tools-install.sh"
 
 ["bootstrap:dotfiles:apply-interactive"]
