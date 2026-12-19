@@ -264,7 +264,7 @@ Apple Silicon / Windows 11 のみ対応のため）。
 
 ```bash
 # config-mac/mise/config.mac.toml の [tools] に以下が入っている
-#   "github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
+#   "github:docker/sbx-releases" = { version = "0.56.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 mise install
 sbx version
 ```
@@ -1949,6 +1949,41 @@ fnox の実行ファイル・設定・provider の依存先も書き込み可能
 host command / credential の保護を含みます。詳細は
 [0.50.0](https://github.com/docker/sbx-releases/releases/tag/v0.50.0) と
 [0.50.1](https://github.com/docker/sbx-releases/releases/tag/v0.50.1) を参照してください。
+
+### sbx 0.56.0 への更新
+
+`sbx kit add` は非推奨です。このリポジトリは `sbxenv.yaml` と runtime overlay の
+`kits` を `sbx env create` に渡すため、変更は不要です。kit の追加・変更は環境定義を
+更新し、元の `sbx-agent <agent名> ...` の起動引数に `--new` を付けて再作成します。
+作成時の呼び出し記録がある場合は `mise run sandbox:recreate <sandbox名>` も使えます。
+再作成は既存 sandbox を削除します。先に作業を終了し、sandbox 内だけのファイル、
+未 push のコミット、必要な会話ログと作業ファイルを sandbox の外へ退避してください。
+必要な認証情報の保存先と再設定手段も確認し、自動復元の対象外で退避が必要なものは
+安全な保存先へ退避してから再作成してください。
+
+kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
+同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
+回収されません。標準のローカル kit は block volume を宣言していませんが、独自 kit を
+使っている場合はホストで `sbx volume ls` を確認してください。不要になった volume は
+対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
+削除したデータは復元できないため、不要と判断したものだけを対象にしてください。
+詳細は [volume rm の公式 CLI リファレンス](https://docs.docker.com/reference/cli/sbx/volume/rm/)を参照してください。
+
+sandbox のタイムゾーンはホストのタイムゾーン名を使うようになり、夏時間の切り替えにも
+追従します。既存 sandbox の非 TTY の `sbx exec` に反映するには再作成が必要です。
+これはスリープ後の時計ずれとは別で、時計ずれには従来どおり stop / run を使います。
+
+`WORKSPACE_DIR`・`SANDBOX_NAME`・`SANDBOX_ID`・`IS_SANDBOX` は sbx が設定し、
+kit や `--env` の同名の値は無視されます。kit からは `${{ kit.env.NAME }}` で参照できます。
+現在の runtime overlay はこれらを上書きしていないため、ラッパーの変更は不要です。
+
+`sbx mcp add --sandbox-identity-headers` を明示すると、MCP gateway が
+`X-SBX-Sandbox-ID` / `X-SBX-Sandbox-Name` を送信します。受信サーバが識別に使う場合だけ
+`mcp*.yml` の `sbx_options` に追加します。標準の MCP 定義には追加しません。
+新しい `secret.allowPlaintextHTTP` は平文 HTTP への credential 注入を許可する設定です。
+このリポジトリでは有効にせず、既定の HTTPS 限定を維持します。
+
+詳細は [0.56.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.56.0)を参照してください。
 
 ### kits（v3）
 
