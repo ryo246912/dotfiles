@@ -265,6 +265,12 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
     for node_id in nodes:
         columns.setdefault(rank[node_id], []).append(node_id)
     col_w = {c: max(node_size(nodes[n])[0] for n in ids) for c, ids in columns.items()}
+    # 自己ループの状態語付きラベルも列幅に含め、左右の余白を確保する。
+    for edge in edges:
+        if edge["from"] == edge["to"]:
+            label = edge_label(edge.get("label"), status_of(edge))
+            c = rank[edge["from"]]
+            col_w[c] = max(col_w[c], text_width(label, SMALL) + 10 if label else 0)
     # 同じ列で戻る矢印は列の右に通り道を作るので、その幅（通り道 + ラベル）を、次の列を置く前に空けておく
     lane_room: dict[int, float] = {}
     for c in columns:

@@ -203,8 +203,11 @@ def url_spans(text: str, *, plain_text: bool = False):
         if label is None:
             display_end = bare_url_end(candidate)
             # 境界判定で秘密の query/fragment を本文に取り残さないための安全弁。
-            # 完全な候補に秘密があり、表示範囲に無ければ候補全体を秘匿する。
-            if mask_secrets(candidate) is None or mask_secrets(candidate[:display_end]) is not None:
+            # 切り離す本文側にも秘密があれば、表示範囲に秘密があっても候補全体を秘匿する。
+            suffix_secret = mask_secrets("https://example.invalid/" + candidate[display_end:])
+            if mask_secrets(candidate) is None or (
+                mask_secrets(candidate[:display_end]) is not None and suffix_secret is None
+            ):
                 end = start + display_end
         url = text[start:end]
         pos = end + (label is not None)
