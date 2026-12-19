@@ -1,10 +1,13 @@
 # rulesync
 
-[rulesync](https://github.com/dyoshikawa/rulesync) は、ルール・スキル・フック・MCP設定を単一のソースから
-Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設定ファイルへ変換して配布する CLI ツールです。
+ルール・自作 skill・hook を変えるときは、下表のソースを編集します。生成物を直接編集すると、次の生成で上書きされます。
 
-このリポジトリには **2つの独立した rulesync 設定** があります。混同すると `generate` が失敗するので、
-役割の違いを区別してください。
+1. リポジトリ内のソースを編集します。
+2. `~/dotfiles` の checkout で `mise bootstrap dotfiles diff` を確認し、`mise bootstrap dotfiles apply` を実行します。
+3. `mise --cd "$HOME" run rulesync:generate` で両スコープを生成し、各 CLI を再起動します。
+
+worktree では apply・グローバル生成を実行しないでください。配置を伴わない検証には `mise run lint:rulesync` を使います。
+[rulesync](https://github.com/dyoshikawa/rulesync) は、共通のソースからエージェントごとの設定を生成する CLI です。
 
 ## 2つのスコープ
 
@@ -16,7 +19,7 @@ Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設
 - プロジェクト単位の設定が生成するのは、あなたが今読んでいる **`CLAUDE.md` と `AGENTS.md`**です。
   ソースは `.rulesync/rules/CLAUDE.md` で、ここを編集して `rulesync generate` すると `CLAUDE.md` / `AGENTS.md` に反映されます。
   `CLAUDE.md` / `AGENTS.md` を直接編集しても次の `generate` で上書きされるので注意してください。
-- グローバル設定は chezmoi で `~/.config/rulesync/` 配下に配布されます。
+- グローバル設定は mise の `[dotfiles]` で `~/.config/rulesync/` 配下に配布されます。
   - `config/rulesync/rulesync.jsonc` → `~/.config/rulesync/rulesync.jsonc`
   - `config/rulesync/.rulesync/` → `~/.config/rulesync/.rulesync/`
     （mise の `[dotfiles]` は copy モードのため、リポジトリ管理外のファイルが
@@ -65,33 +68,19 @@ CI でも毎回実行するため、ソース・設定・生成物の更新漏�
 | グローバル配布用の rulesync 設定   | `config/rulesync/rulesync.jsonc`                                                | する     | `[dotfiles]` で `~/.config/rulesync/rulesync.jsonc` へ配布する入力だから                                                          |
 | グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, `.../skills/*/SKILL.md`            | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
 | グローバル生成物                   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` 配下へ生成されるファイル | しない   | `rulesync generate` で実ホームへ再生成される出力だから                                                                            |
+| hooks の所有記録                   | 各 hooks ファイルと同じディレクトリの `.rulesync-hooks-lock.json`               | しない   | 配布先で生成・更新される管理用の記録だから                                                                                        |
 
 ### 初回 clone と `rulesync init` の関係
 
-Rulesync では、`rulesync init` が作る `rulesync.jsonc` と `.rulesync/` が **初期化済みかどうかの実体**です。
-追加のローカル DB や hidden state を作って「初期化済み」と記録する仕組みではありません。そのため、初回
-`git clone` 直後でも、git 管理された `rulesync.jsonc` と `.rulesync/rules/CLAUDE.md` が存在していれば、
-その clone は rulesync 的にはすでに初期化済みです。
+このリポジトリでは `rulesync init` は不要です。Git 管理された `rulesync.jsonc` と `.rulesync/` があれば初期化済みで、初期化の判定に別の DB や状態ファイルは使いません。
+hooks の生成時には各 hooks ファイルと同じディレクトリに `.rulesync-hooks-lock.json` が作られます。この所有記録は Git 管理しません。用途は後述の [hooks と permissions](#hooks-と-permissionsグローバル) を参照してください。
+`rulesync generate` は `.rulesync/rules/CLAUDE.md` を読み、別パスの `CLAUDE.md`・`AGENTS.md` へ出力します。
 
-この状態で `mise run rulesync:generate` を実行しても、`.rulesync/rules/CLAUDE.md` は **入力 source**、
-リポジトリ直下の `CLAUDE.md` は **生成 output** なので、パスが異なりバッティングしません。output の
-`CLAUDE.md` と `AGENTS.md` は Git 管理し、再生成による差分を lint で検知します。
+`rulesync init` は新規プロジェクト用です。別リポジトリの手書きルールを移行する場合は、`rulesync import` を使うか、
+`.rulesync/rules/` へ手で移してから生成します。その場合の生成物は `.gitignore` に入れます。
 
-### 既存ファイルと `rulesync init` のバッティングについて
-
-`rulesync init` は、新規プロジェクトに `rulesync.jsonc` と `.rulesync/` の雛形を作るためのコマンドです。
-このリポジトリにはすでに `rulesync.jsonc` と `.rulesync/rules/CLAUDE.md` があるため、
-**リポジトリ直下で `rulesync init` を再実行する必要はありません**。既存の `.rulesync/rules/CLAUDE.md` と
-init が作ろうとする雛形がぶつかる場合は、init ではなく既存の source を編集してください。
-
-もし別リポジトリで、すでに手書きの `CLAUDE.md` や他ツール用 rule ファイルがある状態から rulesync へ移行するなら、
-`rulesync init` で上書き方向に進めるのではなく、既存 output を `.rulesync/` 側へ取り込む `rulesync import` 系の
-ワークフローを使うか、手で `.rulesync/rules/` に移してから生成 output を `.gitignore` に入れてください。
-
-グローバル側も同様に、source は `config/rulesync/.rulesync/` 配下で git 管理し、
-chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側の `~/.config/rulesync/.rulesync/` で
-直接 `rulesync init` して作ったファイルは、ソースではないため git 管理しません。必要な内容だけ
-`config/rulesync/.rulesync/` へ移してください。
+グローバルのソースは `config/rulesync/.rulesync/` です。配置先の `~/.config/rulesync/.rulesync/` で作ったファイルは
+Git 管理されないため、必要な内容をリポジトリ側へ移してください。
 
 ## hooks と permissions（グローバル）
 
@@ -161,11 +150,11 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                                                |
-| ------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | plannotator、rtk、japanese-guard、yomiyasu、CodeRabbit レビュー、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | plannotator（`Stop`）、CodeRabbit レビュー等                                                        |
-| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                 |
+| ブロック           | 生成先                                | 内容                                                                                                                             |
+| ------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、yomiyasu、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、CodeRabbit レビュー等                                                        |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                              |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は

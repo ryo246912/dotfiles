@@ -64,3 +64,7 @@ record_host_port() {
 
 record_host_port crit 7842 ~/.crit-host-port
 record_host_port tsuzuri 8770 ~/.tsuzuri-host-port
+
+# task 実行前の全ツール自動導入を避け、workspace の tool 定義は install 対象にしない。
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async ||
+	echo "⚠️ 非同期ツール導入を開始できませんでした。再起動または再アタッチで再試行します" >&2

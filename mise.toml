@@ -1,6 +1,6 @@
 # hard はこの設定（mise.lock の lockfile_version 3）を読める最古のバージョンに留め、Renovate では soft だけを上げる。
 # hard を上げると、未満の mise では lefthook（mise exec 経由）ごと失敗し post-merge の自動更新まで届かないため。
-min_version = { soft = "2026.9.16", hard = "2026.9.16" }
+min_version = { soft = "2026.12.8", hard = "2026.9.16" }
 
 [settings]
 # 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
@@ -16,7 +16,8 @@ includes = ["tasks/*.toml"]
 "aqua:awslabs/git-secrets"       = "1.3.0"
 "aqua:azu/dockerfile-pin"        = "1.7.0"
 "aqua:evilmartians/lefthook"     = "2.2.1"
-"aqua:jdx/jactionlint"           = "2.7.0"
+"aqua:jdx/jactionlint"           = "2.7.2"
+"aqua:loeffel-io/ls-lint"        = "2.3.2"
 "aqua:mvdan/sh"                  = "3.15.0"
 "aqua:secretlint/secretlint"     = "14.1.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
@@ -27,7 +28,7 @@ includes = ["tasks/*.toml"]
 "github:dyoshikawa/rulesync"     = "v43.20.0"
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.80.0"
-"npm:oxlint"                     = "1.96.0"
+"npm:oxlint"                     = "1.98.0"
 
 [hooks]
 postinstall = """
@@ -47,32 +48,16 @@ cd "$root" || exit 0
 lefthook install
 '''
 
-# `mise bootstrap` は必ずこのリポジトリの checkout ルートで実行すること
-# （hook 内は相対パス・$(pwd) 前提。$MISE_PROJECT_ROOT はフックの中では未設定）。
+# checkout のルートで実行する（hook は相対パス・$(pwd) を使い、MISE_PROJECT_ROOT は未設定）。
+# 新しく配置した global config は同一プロセスで読み直されないため、
+# `mise bootstrap dotfiles apply` → `mise bootstrap` の2段階で実行する（docs/setup.md）。
 #
-# 同様の理由で、[bootstrap.packages] は dotfiles フェーズで初めて
-# `~/.config/mise/config.mac.toml` 等として配置されるが、packages フェーズは
-# `mise bootstrap` プロセス起動時に一度だけ読み込んだ config を使うため、
-# 同一プロセス内で dotfiles → packages の順に反映されることはない（実機で確認済み）。
-# そのため `mise bootstrap dotfiles apply` を独立した先行コマンドとして実行し、
-# 生成された global config を新しいプロセスの `mise bootstrap` に読ませる
-# 2段階の運用にしている（docs/setup.md 参照）。
-#
-# 1) post-dotfiles: dotfiles適用後にAPM/rulesyncを同期する。post-mergeでは
-#    MISE_HISTORY_ENABLED=0でprotective checkpointだけを無効化するが、hook自体は実行する。
-#    global scopeのtaskを参照するため、必ず`--cd "$HOME"`を付ける。
-#    MISE_LOCKED=1はglobal tool tableのnetwork解決を防ぐ速度対策。lockfile未登録の
-#    無関係なtool警告だけをMISE_LOG_LEVEL=errorで隠す（task自身のstderrは隠れない）。
-#
-#    同期の前に pre-tools hook と同じ scripts/bootstrap-tools-install.sh（gh 導入・認証 →
-#    GITHUB_TOKEN 付き mise install）でツールを入れる。apm/rulesync が導入済みでも、Renovate で
-#    上げたバージョンが未導入のままだと同期でツールを解決できないため、毎回 install する。
-#    導入済みなら install は数秒で終わる（lockfile 作成直後の初回だけ数分かかる）ので、
-#    未導入時だけに絞らない。hook 内の `mise` は別プロセスなので、この apply で配置したばかりの
-#    ~/.config/mise 配下の global config を読める（mise.toml 冒頭のコメントと違い、同一プロセスの
-#    制約を受けない）。post-checkout の自動 apply（lefthook.yml）は branch 切り替えや worktree 作成の
-#    たびに install しないよう DOTFILES_SKIP_TOOLS_INSTALL=1 で抑止する。
-#    MISE_LOCKED=1 は lockfile 未登録の tool があると install が失敗するので、install の後で付ける。
+# 1) post-dotfiles: gh 認証・tool install 後に APM/rulesync を同期する。
+# Renovate で更新した版も必要なので、導入済みでも install を実行する。
+# post-checkout は DOTFILES_SKIP_TOOLS_INSTALL=1 で install だけを省略する。
+# --cd "$HOME" は global task の解決、MISE_LOCKED=1 は network 解決の抑止用。
+# MISE_LOG_LEVEL=error は未登録 tool の警告を隠す（task 自身の stderr は残る）。
+# post-merge の MISE_HISTORY_ENABLED=0 は checkpoint だけを止め、この hook は実行する。
 [bootstrap.hooks.post-dotfiles]
 run = """
 set -e
@@ -88,29 +73,10 @@ if mise which rulesync >/dev/null 2>&1; then
 fi
 """
 
-# 2) pre-tools: [tools] フェーズ（native の step 15. `mise install` 相当）の前に
-#    gh を導入・認証し、GITHUB_TOKEN 付きで明示的に mise install する
-#    （scripts/bootstrap-tools-install.sh。hook は repo 直下で実行される）。
-#
-#    - なぜ `mise install` 単体では pre-tools が動かないのか:
-#      hook は "Hooks run only during explicit `mise bootstrap` invocations."
-#      （bootstrap.html#hooks）と明記されており、`mise install` 単体・`mise bootstrap
-#      packages` は dotfiles/hooks を一切経由しない別コマンド。これは仕様通りで
-#      バグではない。gh 認証や GITHUB_TOKEN 付き install が必要な場合は必ず
-#      `mise bootstrap` 経由で実行すること（docs/setup.md 参照）。
-#    - なぜ native の tools フェーズに素通しできないのか（`mise install` を2回
-#      呼んでいる理由）: hook は "Hooks run in the current process environment"
-#      （bootstrap.html#hooks）だが、これは hook 自身が親プロセスの env を引き継ぐ
-#      という意味であり、hook 内で export した変数が親（native の tools フェーズ）
-#      へ逆伝播するわけではない（hook は子シェルプロセスであり、POSIX の
-#      プロセスモデル上、子から親の環境変数は書き換えられない）。そのため
-#      GITHUB_TOKEN を必要な install に確実に渡すには、この hook 内で明示的に
-#      `GITHUB_TOKEN=... mise install` を呼ぶ以外の方法が無い。
-#      結果として native の step 15（`mise install installs missing [tools]`、
-#      bootstrap.html 参照）がこの直後にもう一度走り、`mise install` は
-#      1 bootstrap あたり実質2回実行されるが、その時点では全ツール導入済みなので
-#      2回目は差分ゼロの冪等チェックのみで即座に完了する（ダウンロード等の
-#      実処理は発生しない）。これは意図した挙動であり、削減する手段は無い。
+# 2) pre-tools: scripts/bootstrap-tools-install.sh で gh 認証後にツールを導入する。
+# bootstrap hook は `mise install` 単体では動かない。
+# hook の export は親へ戻らないため、GITHUB_TOKEN を使う install は子プロセス内で行う。
+# 続く native tools フェーズでも install が走るが、2回目は導入済みの確認だけになる。
 [bootstrap.hooks.pre-tools]
 run = "bash scripts/bootstrap-tools-install.sh"
 
@@ -125,72 +91,29 @@ mise --cd "$HOME" run rulesync:sync
 
 """
 
-# "~/.config" は track mode（config/mise/config.toml 側で宣言。track は global
-# config からしか有効にならない実機仕様のため）と symlink-each mode（下記）の両方で
-# 宣言している。symlink-each は config/ 配下の各ファイルへのシンボリックリンクを
-# ~/.config 側に1ファイルずつ張る（実体は ~/dotfiles/config/ 側）ため、~/.config 側で
-# 編集しても repo の作業ツリーが直接変わり、双方向に同期される。config/ に無い
-# ~/.config 配下のファイル（アプリが生成するもの等）には触らず、config/ から削除・exclude
-# したファイルのリンクは次の apply で外れる。既存の実ファイルをリンクへ置き換えるには
-# `mise bootstrap dotfiles apply --force` が必要（初回移行時や、アプリが保存時に
-# リンクを実ファイルで置き換えた場合）。exclude は旧 .chezmoiignore の共通除外に対応する。
-# ~/.config/mise もこのエントリでリンクする（mise は global config を symlink を解決した
-# パスでも global と判定・自動 trust し、`mise use -g` 等の書き込みも symlink を保ったまま
-# リンク先を更新する。mise v2026.9.12 の config/mod.rs・config_file/mod.rs・file.rs で確認）。
-# パターンは先頭 "/" を付けない（"/" 始まりで source root に固定する書き方は mise 2026.9.15
-# 以降の機能で、それ以前は何にもマッチしない）。"/" を含むパターンは source root 基準、
-# 含まないパターン（"*win*" 等）はツリー中の任意のパス要素にマッチする。
-# OS 別の除外（旧 .chezmoiignore の darwin/else 分岐）は mise.mac.toml / mise.linux.toml で
-# 同じキーを再宣言して上書きする（同一キーは merge ではなく上書きになるため、
-# exclude を変更する際は3ファイルとも揃えること）。
+# symlink-each は source の各ファイルを配置し、管理外のファイルには触れない。
+# source から削除・exclude したリンクは次回 apply で外れる。既存ファイルの変更は repo に反映され、
+# 新規ファイルの配置には再 apply が必要。編集は必ず repo 側で行う（AGENTS.md）。
+# ~/.config/mise のリンクも global config として扱われ、`mise use -g` はリンク先を更新する。
 #
-# "~/.apm"・"~/.claude"・"~/.codex" も同じ理由で symlink-each にしている（アプリが
-# これらのファイルをその場で書き換えた内容は repo の作業ツリーへ直接入る。apm_modules・
-# session log 等の source に無いファイルには触らない）。ただし一時ファイル + rename で
-# 保存するアプリは symlink を実ファイルに置き換えてしまう。apm の lockfile がこれに
-# 該当するため、apm:sync-lock（config/mise/tasks/dev.toml）が repo へのコピーと
-# symlink の張り直しを行う。
+# exclude の "/" を含むパターンは source root 基準、含まないパターンは任意のパス要素に一致する。
+# 先頭 "/" は旧 mise で一致しないため使わない。OS 別設定は同じキーを上書きするので、
+# exclude の変更時は mise.toml・mise.mac.toml・mise.linux.toml を揃える。
 #
-# "~/.aws" も symlink-each にしている。aws/ には雛形（config.example）だけを置き、
-# 実際の ~/.aws/config・credentials（アカウント ID や認証情報を含む）は source に無いため触らない。
+# 一時ファイル + rename で保存するアプリは symlink を実ファイルに置き換える。
+# APM lockfile は apm:sync-lock が repo へのコピーと symlink 復旧を行う。
+# ~/.aws は雛形だけを配り、source にない config・credentials には触れない。
 #
-# 以下のエントリは常に git 側の内容へ収束させたい copy/template。このうち "~/.config" 配下の
-# 単一ファイルエントリ（ghostty/git）と
-# "~/.zshenv" は、
-# config/mise/config.toml 側で同じ target に track も追加宣言している（mise の
-# 「ownership」パターン。dotfiles.html#ownership 参照。「copyで丸ごと管理する
-# ディレクトリの中の、個別ファイルだけをtrackする」構成も実機で問題なく動作することを
-# 確認済み）。ライブ編集は依然として次の apply で上書きされるが、上書き直前に
-# history checkpoint が自動で記録されるため、`mise bootstrap dotfiles rollback <path>`
-# で復元できるようになる（実機確認済み）。"~/.apm"・"~/.claude"・"~/.codex" 配下の
-# 個別ファイル（apm.yml、apm.lock.yaml、claude/settings.json、codex/config.toml、
-# codex/hooks.json）にも track を宣言しているが、symlink-each のため history には
-# リンクとして記録され、内容の変更履歴は repo の Git で追う。これらのディレクトリは
-# ディレクトリ全体としては track の対象外にしている（apm_modules・session log・
-# 認証情報等の git 管理外のランタイム状態も混在するため）。"~/.local" も同様の理由で
-# ディレクトリ全体・個別ファイルのいずれも track していない（config/mise/config.toml
-# のコメント参照）。
+# history は config/mise/config.toml と生成する conf.d/history-track.toml で対象を絞って設定する。
+# copy/template の単一ファイルは上書き前の checkpoint から `mise bootstrap dotfiles rollback <path>` で復旧できる。
+# symlink はリンクとして記録されるため、内容の履歴は repo の Git で追う。
+# ~/.apm・~/.claude・~/.codex の全体と ~/.local は、ログ・認証情報を history に混ぜないため track しない。
 #
-# "~/.local" は ~/.config と同じく symlink-each にしている。local/bin のスクリプトを
-# ~/.local/bin 側で直接編集しても repo の作業ツリーへ反映されるようにするため
-# （copy だと apply するまで反映されず、逆方向の編集も失われる）。
-# symlink-each なので ~/.local/share・state 等の管理外のものはそのまま残る。
-#
-# copy からの移行（既存環境では1回だけ必要）: ~/.local/bin には copy 時代の実ファイルが
-# 残っているため、通常の apply は conflict で止まる。force で置き換える:
-#   mise bootstrap dotfiles apply --force --yes "~/.local"
-# target 引数（この "~/.local"）を付けると force の影響をこのエントリだけに閉じられる
-# ため、他エントリのライブ編集を巻き込まない。target は前方一致ではなく「宣言した
-# キーそのもの（または解決後の絶対パス）」と完全一致で照合され、symlink-each の
-# 各ファイルへの展開は照合より後に行われるので、ここでは "~/.local" と書く
-# （mise の src/system/files.rs: matches_target / src/cli/dotfiles/mod.rs:
-# select_requests で確認）。
-# force の前に ~/.local 側だけにある編集が無いか確認すること:
+# copy からの移行時は配置先だけの編集を repo に取り込み、対象を限定してリンクへ置き換える:
 #   diff -ru "$PWD/local" "$HOME/.local" | grep -v '^Only in .*/\.local[/:]'
-# `mise bootstrap` を1コマンドで流す場合は、同じ役割のフラグ名が --force-dotfiles に
-# なる（`apply` サブコマンドは -f/--force、トップレベルの `mise bootstrap` は
-# --force-dotfiles。mise の CLI reference で確認）。移行が済めば実ファイルは残らない
-# ので、以降の apply に force は不要。
+#   mise bootstrap dotfiles apply --force --yes "~/.local"
+# target は宣言したキーまたは解決後の絶対パスとの完全一致で指定する（前方一致ではない）。
+# full bootstrap のフラグ名は --force-dotfiles。移行後の通常 apply に force は不要。
 [dotfiles]
 "~/.apm"                                     = { source = "apm", mode = "symlink-each" }
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
@@ -200,7 +123,7 @@ mise --cd "$HOME" run rulesync:sync
 "~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
 "~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
 "~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
-"~/.config/rtk/config.toml"                  = { source = "rtk/config.toml", mode = "symlink" }
+"~/.config/rtk/config.toml"                  = { source = "config/rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
@@ -215,8 +138,9 @@ mise --cd "$HOME" run rulesync:sync
 # のファイルにだけ適用するため、ファイル単位の symlink だと実体パス（~/dotfiles/config/...）が
 # 対象外になり `Cannot find package 'react'` で読み込みに失敗する（hunk v0.23.0 の
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
+# rtk/config.toml は個別エントリで配るため、重複配置を避けて除外する。
 [dotfiles."~/.config"]
-exclude = ["ezlo/scripts", "ezlo/tests", "hunk/extensions"]
+exclude = ["ezlo/scripts", "ezlo/tests", "hunk/extensions", "rtk/config.toml"]
 mode    = "symlink-each"
 source  = "config"
 
