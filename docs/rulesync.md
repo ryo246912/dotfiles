@@ -182,8 +182,9 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 
 ## skill のコンテキストへの載せ方
 
-自作 skill（`skills リポジトリの skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
+公開の自作 skill（`skills` リポジトリの `skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
+非公開 skill の正本は `skills-private` の `private/`・`work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
 
 ## 生成コマンド
 
@@ -237,7 +238,7 @@ ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを�
 ### 自作 skill の同期と削除
 
 自作 skill は [スキルリポジトリの管理](skill-repositories.md)に従い、`mise run skills:sync` で配置します。
-ソースの変更・削除をリリースして lockfile を更新すると、この同期処理が所有している変更のないファイルだけを更新・削除します。
+ソースの変更・削除をリリースして lockfile を更新し、`mise run skills:sync` を実行すると、この同期処理が所有している変更のないファイルだけを更新・削除します。
 配置先の手編集や同名の別ファイルがあれば、変更前にエラーで止まります。APM のスキルや追加した個人設定は削除しません。
 `rulesync generate --delete` は使いません。
 

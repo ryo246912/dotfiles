@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -143,8 +144,9 @@ def deploy(cache, files, destination, state):
         current = digest(target) if target.exists() else None
         desired = files.get(name)
         if current == desired:
-            continue
-        if current is not None and current != previous.get(name) and current not in legacy.get(name, []):
+            if desired is None or stat.S_IMODE(target.stat().st_mode) == (cache / name).stat().st_mode & 0o700:
+                continue
+        elif current is not None and current != previous.get(name) and current not in legacy.get(name, []):
             raise ValueError(f"Locally modified or unowned skill file: {target}")
         changes.append((name, target))
     backups = []
@@ -187,6 +189,42 @@ def deploy(cache, files, destination, state):
     print(f"Skills synchronized: {len(files)} files; {len(changes)} changed")
 
 
+def update_locks(stage, groups):
+    # Parse all results before writing, then prepare replacements and rollback
+    # copies on the same filesystem as the tracked locks.
+    updates = {}
+    for group in groups:
+        generated = stage / group / "rulesync.lock"
+        updates[group] = json.loads(generated.read_text()) if generated.exists() else None
+    with tempfile.TemporaryDirectory(dir=SOURCES, prefix=".skills-locks-") as temp:
+        pending = Path(temp)
+        originals = {}
+        for group, data in updates.items():
+            target = SOURCES / group / "rulesync.lock"
+            originals[group] = target.exists()
+            if target.exists():
+                shutil.copy2(target, pending / (group + ".backup"))
+            if data is not None:
+                write_json(pending / group, data)
+        changed = []
+        try:
+            for group, data in updates.items():
+                target = SOURCES / group / "rulesync.lock"
+                if data is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    os.replace(pending / group, target)
+                changed.append(group)
+        except BaseException:
+            for group in reversed(changed):
+                target = SOURCES / group / "rulesync.lock"
+                if originals[group]:
+                    os.replace(pending / (group + ".backup"), target)
+                else:
+                    target.unlink(missing_ok=True)
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["sync", "update"])
@@ -205,14 +243,7 @@ def main():
             with tempfile.TemporaryDirectory(dir=args.data_dir) as temp:
                 stage = Path(temp)
                 generate(stage, groups, update=True)
-                # Resolve every group before replacing any tracked lockfile.
-                for group in groups:
-                    generated_lock = stage / group / "rulesync.lock"
-                    destination_lock = SOURCES / group / "rulesync.lock"
-                    if generated_lock.exists():
-                        write_json(destination_lock, json.loads(generated_lock.read_text()))
-                    else:
-                        destination_lock.unlink(missing_ok=True)
+                update_locks(stage, groups)
             print("Selected skill lockfiles updated; review the diff before sync")
             return
         key = hashlib.sha256(Path(__file__).read_bytes())

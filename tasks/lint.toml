@@ -3,7 +3,6 @@
 # shellの検査をhookで強制するのはAI用devcontainerだけとする。
 depends = [
     "lint:rulesync",
-    "lint:skills",
     "lint:ls",
     "lint:action",
     "lint:toml",
@@ -17,6 +16,7 @@ depends = [
 description = "Run all linters"
 
 ["lint:skills"]
+# Network integration check: invoked explicitly by CI, outside local lint:all.
 description = "Verify frozen public skill installation in an isolated destination"
 run = '''
 set -euo pipefail

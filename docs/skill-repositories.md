@@ -70,3 +70,7 @@ GitHub の read 権限に加え、サービス側のプラン・管理権限・w
 
 - [Claude の plugin 登録](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
 - [Codex の marketplace import](https://learn.chatgpt.com/docs/enterprise/plugin-management)
+
+## 検証
+
+`mise run lint:skills` はネットワークを使い、固定版を一時ディレクトリへ取得・生成して配置を確認します。CI で個別に実行し、ローカルの `lint:all` には含めません。

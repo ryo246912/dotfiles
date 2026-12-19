@@ -239,7 +239,7 @@ Viewedのチェックはreview fileに保存されるため、critを再起動�
 通常は選んだ指摘を**未submit（PENDING）のdraft review**として投稿し、GitHubの画面からsubmitできます。
 公開指示に `submit` を使うと（`submit` 単独や開始時の `--submit` も含む）、投稿する No が決まり次第、追加の文面確認を挟まず公開します。既定の種別はCommentです。
 
-この流れは`pr-crit` skill（`skills リポジトリの skills/pr-crit/SKILL.md`、rulesyncでglobal配布）にまとめています。
+この流れは`pr-crit` skill（[skills リポジトリの skills/pr-crit/SKILL.md](https://github.com/ryo246912/skills/blob/v1.1.2/skills/pr-crit/SKILL.md)、rulesyncでglobal配布）にまとめています。
 agentに`/pr-crit 123`（Codexでは`$pr-crit 123`）のように頼むと、以下を順に進めます。指摘の区分（must / should / imo /
 nit / Q）、本PRとの関係（◯ / △ / ☓）、投稿コメントやsubmit本文の書式は、critを使わない`pr-reviewer-all-review` skillと共通です。
 

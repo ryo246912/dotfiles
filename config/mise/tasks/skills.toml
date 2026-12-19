@@ -7,6 +7,10 @@ case "$source_dir" in
   "~") source_dir="$HOME" ;;
   "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
 esac
+if [ ! -f "$source_dir/mise.toml" ] || [ ! -f "$source_dir/tasks/skills.toml" ] || [ ! -f "$source_dir/scripts/sync-skills.py" ]; then
+  echo "error: DOTFILES_DIR must point to the dotfiles checkout: $source_dir" >&2
+  exit 1
+fi
 mise --cd "$source_dir" run skills:sync
 '''
 shell = "bash -c"
@@ -20,6 +24,10 @@ case "$source_dir" in
   "~") source_dir="$HOME" ;;
   "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
 esac
+if [ ! -f "$source_dir/mise.toml" ] || [ ! -f "$source_dir/tasks/skills.toml" ] || [ ! -f "$source_dir/scripts/sync-skills.py" ]; then
+  echo "error: DOTFILES_DIR must point to the dotfiles checkout: $source_dir" >&2
+  exit 1
+fi
 mise --cd "$source_dir" run skills:update
 '''
 shell = "bash -c"

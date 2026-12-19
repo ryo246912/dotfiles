@@ -166,7 +166,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ### インストール
 
-1. 外部 skill は `apm/apm.yml`、自作 skill は [skills / skills-private](skill-repositories.md) の正本を編集し、dotfiles の取得設定・lockfile を更新します。
+1. 外部 skill は `apm/apm.yml`、自作 skill は [skills / skills-private](skill-repositories.md) の正本を編集し、dotfiles の取得設定を変更し、dotfiles ルートで `mise run skills:update` を実行して lockfile を更新します。
 2. `~/dotfiles` の checkout から設定を反映します。worktree から apply しないでください。
 
    ```bash
