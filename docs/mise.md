@@ -473,7 +473,7 @@ mise 版の lazychezmoi 相当を作るか、汎用 git TUI で代替するか�
 `mise.toml` と `config/mise/config.toml` の `min_version` は `{ soft, hard }` の表形式で書く。
 
 ```toml
-min_version = { soft = "2026.10.5", hard = "2026.10.5" }
+min_version = { soft = "2026.12.8", hard = "2026.10.5" }
 ```
 
 | 手元の mise             | mise の挙動                                              | dotfiles 側の動き                                                                                                    |
