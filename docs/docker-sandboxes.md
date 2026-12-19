@@ -17,7 +17,7 @@ microVM の中で動かすための Docker 製ツールです。CLI は `sbx`。
 >
 > ```bash
 > mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-> mise run sandbox:setup           # skills / SSH 鍵 / Claude 認証
+> mise run sandbox:setup --yes     # skills / SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成を y/n で確認する）
 > mise run sandbox:build-template  # devcontainer と同じツール群入りの template をビルド
 > mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホストの sbx mcp へ登録
 > ```
@@ -30,14 +30,16 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | タスク                      | 用途                                                                                                                                                                                     | 使うタイミング                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `sandbox:sbx-settings`      | おすすめのホスト設定を反映してデーモン再起動                                                                                                                                             | 初回・設定を揃えるとき                     |
-| `sandbox:setup`             | ホスト初期設定 + Claude token / kit binding / 確認付き sandbox 準備                                                                                                                      | 初回だけ                                   |
-| `sandbox:claude-setup`      | Claude token 登録 → binding の追加 → workspace の sandbox を確認付きで作成/再作成                                                                                                        | Claude 設定だけ再実行するとき              |
+| `sandbox:setup`             | ホスト初期設定 + kit binding（`--yes` で Claude token の登録と sandbox の作成/再作成を y/n で確認する）。lefthook の `post-checkout` / `post-merge` から `--yes` なしで自動実行          | 初回（`--yes`）・自動                      |
+| `sandbox:claude-setup`      | binding の追加（`--yes` で Claude token 登録と workspace の sandbox の作成/再作成を y/n で確認する）                                                                                     | Claude 設定だけ再実行するとき              |
 | `sandbox:claude-token`      | 指定アカウントの setup-token を y/n 確認付きで生成・保存                                                                                                                                 | token 登録・更新のみ                       |
 | `sandbox:claude-auth-check` | 初回取得した組織 ID の確認（保存済みなら再取得しない。`--refresh` で明示的に再取得）                                                                                                     | 認証先を確認するとき                       |
 | `sandbox:secret-rm`         | 指定した sbx secret を削除（`--sandbox` で対象限定）                                                                                                                                     | 不要な secret を削除するとき               |
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
 | `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
+| `sandbox:network-allow`     | fzf で選んだ sandbox から `<host>:<port>` への通信を許可する（`sbx policy allow network --sandbox`。`https://` は取り除き、ポートが無ければ 443）                                        | 別マシンの T3 とリンクするときなど         |
+| `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
 | `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
@@ -200,19 +202,9 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 | ホスト FS 経由   | virtiofs の bind mount                                         | virtiofs passthrough（ホスト側キャッシュが既定 ON）                                  |
 | docker daemon    | 1 つ（docker-in-docker を足すとコンテナ内にもう 1 つ）         | **sandbox ごとに 1 つ**                                                              |
 
-効いてくるのは主に次の 3 点です。
-
-1. **メモリの既定が「ホストの 50%」で、それが sandbox ごとに付く。**
-   Docker Desktop の Memory limit も既定はホストの 50% ですが、そちらは VM 1 つ分です。
-   sbx は 2 つ起動すれば 50% の上限が 2 つ並びます（上限なので常時その量を使うわけでは
-   ありませんが、設計上の天井が違います）。
-2. **CPU の既定が「全部」。** `cpus: 0`（= `--cpus` 未指定）はホストの全 CPU を割り当てます。
-   並列で起動すると素直にオーバーサブスクライブします。実際これが問題になった形跡があり、
-   Linux arm64 では「複数の sandbox を同時起動すると `VM did not connect within 15s` で
-   失敗する」ため既定が 16 CPU に制限されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
-3. **image layer が sandbox 間で共有されない。** devcontainer なら同じ base image を
-   N 個のコンテナが共有しますが、sandbox はそれぞれが自分の image store を持ちます。
-   このリポジトリの template はツールチェイン一式で数 GB あるため、ここが一番効きます。
+表のメモリ値は使用量ではなく上限です。複数 sandbox を起動する場合は `--memory`・`--cpus` を明示し、
+実使用量を下の手順で測ってください。Linux arm64 の 16 CPU 制限は、並列起動時の
+`VM did not connect within 15s` 対策として導入されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
 
 ### 数値の出所
 
@@ -230,23 +222,8 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 
 ### 分かっていないこと
 
-- **Docker は sandbox 1 つあたりの実測オーバーヘッドを公開していません。**
-  探した範囲では見つからず、出てくるのは個人ブログの観測値だけでした
-  （例: 36 GB のホストで既定 17.8 GB が割り当てられた、という観測）。数値として引くには弱いので、
-  必要なら下の手順で自分の環境を測るのが確実です。
-- **割り当てたメモリが常時 RSS として居座るのかは未計測。** sbx の VMM（`libsailor.so`）には
-  `virtio_balloon` と `BalloonStats` のシンボルがあるので、ballooning で返す仕組みはあり、
-  `--memory` は「上限」であって予約ではない可能性が高いと見ています（シンボルの存在のみ確認。
-  実際に返しているかは未測定）。
-- **root 20 GB / docker 10 GB が sparse かどうかも未計測。** 配布物に `mkfs.ext4` が含まれており
-  通常は sparse になるため「上限」と読めますが、確認はしていません。
-- 参考値として、別実装の microVM では **VMM 自体のメモリオーバーヘッドは小さい**ことが
-  仕様として保証されています（Firecracker は 1 vCPU / 128 MiB 構成で VMM スレッドが
-  **5 MiB 以下**、`/sbin/init` 到達まで **125 ms 以下**。
-  [SPECIFICATION.md](https://github.com/firecracker-microvm/firecracker/blob/main/SPECIFICATION.md)）。
-  sbx の VMM は Firecracker ではなく Docker 独自（`containerd-shim-nerdbox` + `libsailor.so`）なので
-  **そのまま当てはめられません**が、「重いのは VMM プロセスではなく guest kernel と
-  guest 側のページキャッシュ」という見方の裏付けにはなります。
+sandbox ごとの実測オーバーヘッド、未使用メモリがホストへ返るか、ディスクが sparse かは未計測です。
+別実装の microVM の測定値は sbx に当てはめられません。設定上限から消費量を推測せず、次の手順で確認します。
 
 ### 自分の環境で測る
 
@@ -413,7 +390,7 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 追加許可は、gitignore 済みの `config/sbx/allow-domains.<name>.txt`
 （1行1パターン、`#` 以降はコメント）に書き、`mise run sandbox:setup` で全 sandbox 共通の policy に反映します。
 雛形は `allow-domains.work3.txt.example` です。
-一時的な許可は `sbx policy allow network <host>`、未許可通信の確認は
+一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
 ## 基本操作
@@ -623,15 +600,19 @@ API キーの登録インターフェースを使いますが、登録するの�
 
 #### 1. sandbox:setup でまとめて設定する
 
-ホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
+`--yes` を付けてホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
 
 ```bash
-mise run sandbox:setup
+mise run sandbox:setup --yes
 ```
+
+`--yes` を付けない場合は確認を出さず、1 の setup-token と 4・5 の sandbox 作成/再作成をすべてスキップします
+（ホスト準備と 3 の binding だけを行う）。lefthook の `post-checkout` / `post-merge` は、dotfiles の apply に続けて
+この `--yes` なしの `sandbox:setup` を実行します（macOS 以外、sbx を実行できない環境、`AI_AGENT` 設定時は skip）。
 
 skills・SSH 鍵などのホスト準備に続けて、以下を順に処理します。
 
-1. account1 → account2 → work3 の `claude setup-token` を実行し、token を保存する。
+1. account1 → account2 → work3 → work3-2 の `claude setup-token` を実行し、token を保存する。
    実行直前にアカウントごとに y/n を確認し、`n` または Enter はスキップする。
    ブラウザでのログイン・アカウント選択は手動。
 2. 共通の anthropic 認証は保持する。Sandbox 固有の setup-token を使うため、OAuth 用の共通認証と併用できる。
@@ -648,9 +629,9 @@ sandbox の準備は表示された workspace だけが対象です。他の rep
 Claude の設定だけ再実行する場合や、workspace を明示する場合は次を使います。
 
 ```bash
-mise run sandbox:claude-setup
-mise run sandbox:claude-setup --workspace /path/to/project
-mise run sandbox:claude-setup account1 --workspace /path/to/project
+mise run sandbox:claude-setup --yes
+mise run sandbox:claude-setup --yes --workspace /path/to/project
+mise run sandbox:claude-setup --yes account1 --workspace /path/to/project
 ```
 
 #### 2. token 登録だけをやり直す
@@ -803,7 +784,7 @@ kit・binding・token・sbx バージョンを確認してください。
 mise install                     # sbx を導入
 sbx login                        # Docker ID でサインイン
 mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-mise run sandbox:setup           # skills / 通知用 SSH 鍵 / Claude 認証
+mise run sandbox:setup --yes     # skills / 通知用 SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成を y/n で確認する）
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519  # コミット署名用の鍵を ssh-agent / Keychain へ
 gh auth refresh -h github.com -s admin:ssh_signing_key  # signing key 登録用の scope を追加
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "sbx signing ($(hostname -s))"  # GitHub に Signing key として登録
@@ -851,7 +832,7 @@ sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側デ�
 > 実行されます。sandbox の外に影響し得る経路なので、変更は `git diff codex/` で確認してください。
 
 secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言しています。
-`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証をまとめて準備するタスクです。
+`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude の binding をまとめて準備するタスクです（`--yes` で setup-token と sandbox の作成/再作成を y/n で確認する）。
 
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
@@ -1672,6 +1653,10 @@ dependencies:
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
 ```
+
+トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（gateway に登録した MCP は sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できません）。
+名前を省略すると fzf で選べます。`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
+OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-add` を通さずに登録した stdio のサーバを選ぶと、失敗として表示します。
 
 `sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 

@@ -82,8 +82,16 @@
     MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
+  - 管理者認証は、Mozkey の導入・更新など権限が必要な処理でのみ行う。
+    Mozkey はインストーラーの実行前に `sudo -v` で認証を準備する。
+    同じ対話端末では他ツールの sudo も有効な認証を再利用するため、期限内のパスワード入力は1回でよい。
+    有効時間を30分へ延ばす方法は [Mozkey の手順](mozkey.md#認証の有効時間を30分にする) を参照。
+    認証のキャンセルや配置エラーで失敗したら
+    [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
+    ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
-    1. `[bootstrap.packages]` の導入（brew/brew-cask）
+    1. `pre-packages` で Homebrew を準備し、`[bootstrap.packages]` の導入後に
+       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入
@@ -453,13 +461,6 @@
 
   ```sh
   MISE_ENV=mac mise bootstrap macos defaults apply
-  ```
-
-- [ ] mac 個別セットアップ（sudo のパスワード入力・Rosetta の同意を求められるので対話端末で実行する。
-      `bootstrap:mac-brew`/`bootstrap:mac-packages` は `raw = true` で TTY を受け取る）
-
-  ```sh
-  mise run bootstrap:mac
   ```
 
 - [ ] karabiner-elements

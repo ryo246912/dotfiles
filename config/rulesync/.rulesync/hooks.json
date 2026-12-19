@@ -7,6 +7,10 @@
         {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
+        },
+        {
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
         }
       ],
       "preToolUse": [
@@ -74,6 +78,10 @@
         {
           "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
           "timeout": 40
+        },
+        {
+          "command": "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
         }
       ],
       "stop": [
