@@ -148,6 +148,7 @@
     "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
     "ticket-all-review": "name-only",
+    "ticket-catchup-review": "name-only",
     "ticket-spec-review": "name-only",
     "ticket-uiux-review": "name-only",
     "tmux": "name-only",
