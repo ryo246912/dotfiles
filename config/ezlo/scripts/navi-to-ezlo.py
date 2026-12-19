@@ -548,7 +548,7 @@ def expand_fragments(
     results = []
     choices = []
     for name in fragments:
-        # 本文に展開しない候補は元の generator が解釈するため、escape を制限しない。
+        # 本文へ展開する候補は元の generator を使わず静的に読むため、escape を検証する。
         static_candidates(defined[name])
         opts = defined[name].opts
         # 生成時に任意の shell map を実行しない。列抽出も同じ結果を保証できる範囲だけ扱う。
