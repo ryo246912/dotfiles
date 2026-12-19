@@ -257,7 +257,8 @@ skill が示すリンク一覧からホストを選ぶ。接続先の `environme
 ## OAuth 用の Sandbox と MCP
 
 ホストの Yab を使う場合は、[sbx から Yab を使う](docker-sandboxes.md#sbx-から-yab-を使う) の
-T3 環境への `yab-browser` 登録を行う。既存の SSH ラッパーで `yab exec` / `yab mcp` を実行できる。
+T3 環境への `yab-browser` 登録を行う。ホストの Yab とログイン済みブラウザプロファイルを操作できるため、
+信頼できる agent/task が使う T3 環境だけに登録する。既存の SSH ラッパーで `yab exec` / `yab mcp` を実行できる。
 `mise run yab:check` で接続とブラウザ操作を確認できる。sbx gateway への割り当てと T3 環境の登録は別なので、
 CLI が動いても T3 の MCP ツール一覧に自動で現れるわけではない。
 

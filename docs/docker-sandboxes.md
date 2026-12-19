@@ -1410,12 +1410,17 @@ sbx からは次の 2 経路を使えます。
 
 CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
 T3 Code のエージェントには、sbx の gateway とは別に **T3 の環境の MCP 設定**が必要です。
+この MCP はホストの Yab とログイン済みブラウザプロファイルを操作できます。
+**信頼できる agent/task が使う sandbox 環境だけに登録してください。**
 T3 の `t3_mcp_server_update` で、sandbox 環境に次を登録します。
+`environmentId` は対象 sandbox の環境 ID に置き換えてください。
+現在のツール仕様では省略すると呼び出し元の環境が対象になりますが、登録先を明確にするため例では指定しています。
 `command` は sandbox 内の `$HOME` を実際の絶対パスに置き換えてください（通常は `/home/agent`）。
 ホストの `/Applications/...` は Linux の sandbox から直接実行できません。
 
 ```json
 {
+  "environmentId": "<対象 sandbox の environmentId>",
   "name": "yab-browser",
   "server": {
     "enabled": true,

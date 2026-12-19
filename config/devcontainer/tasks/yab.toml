@@ -7,6 +7,7 @@ echo 'Checking host Yab status through mac-host SSH...'
 "$yab" status --json
 echo 'Checking browser access with a temporary blank agent tab...'
 "$yab" exec 'const tab = open("about:blank"); try { return tab.snapshot(); } finally { tab.close(); }' --json --timeout 30
-echo 'Yab browser access OK. If MCP tools are missing, register yab-browser in your agent environment (see docs/docker-sandboxes.md).'
+echo 'Yab browser access OK.'
+echo "yab-browser can control the host's logged-in browser profile. Register it only in environments used by trusted agents/tasks (see docs/docker-sandboxes.md)."
 '''
 shell = "bash -c"
