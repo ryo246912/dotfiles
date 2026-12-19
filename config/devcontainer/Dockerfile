@@ -50,22 +50,22 @@ RUN install -d -o vscode -g vscode \
     /home/vscode/.config \
     /home/vscode/.config/gh
 COPY --chown=vscode:vscode mise.toml /mise/config.toml
+# コンテナ用の sandbox task を先に渡す（ホスト用 tasks/sandbox.toml とは別）。
+COPY --chown=vscode:vscode tasks/sandbox.toml /mise/tasks/sandbox.toml
 
 USER vscode
 
-# mise.toml が変わるとこの RUN は必ず再実行されるが、全ツールを毎回ゼロから入れ直すと遅いため、
+# mise.toml が変わるとこの RUN は必ず再実行されるが、image 対象を毎回ゼロから入れ直すと遅いため、
 # インストール済みツール(/mise/data)を BuildKit の cache mount(/mise/data-cache)に保存しておき、
-# 次回ビルド時に復元してから `mise install` する。これにより差分（バージョンが変わったツール）だけが
+# 次回ビルド時に対象ツールの install dir だけ復元してから `mise install` する。これにより差分（バージョンが変わったツール）だけが
 # ダウンロード/ビルドされる。
 # - install 先のパスは常に /mise/data のまま（shim や shebang の絶対パスが壊れないよう、
 #   cache mount を直接 MISE_DATA_DIR にはせず rsync で出し入れする）。
 # - 復元した古いバージョンは `mise prune` で消し、イメージには mise.toml のバージョンだけを残す。
 # - sharing=locked で multi-worktree の同時ビルドによる cache 破損を防ぐ。
 # - go / bun のダウンロード・ビルドキャッシュも cache mount(/mise/cache) 配下に置いて再利用する。
-# cache mount は `docker builder prune` で消える（消えても初回と同じフルインストールになるだけ）。
+# cache mount は `docker builder prune` で消える（消えても初回と同じ image 対象のインストールになるだけ）。
 #
-# gh を最初に入れるのは bootstrap のため（gh 未インストール時は `gh auth token` が使えないので
-# GITHUB_TOKEN を secret から渡す）。
 # /run/secrets/github_token は、この RUN の --mount=type=secret,id=github_token によって
 # BuildKit が作るファイル。devcontainer.json の build.options (--secret id=github_token,env=GH_TOKEN)
 # でホストの GH_TOKEN の値がこの secret として渡され、BuildKit がこの RUN ステップの実行中だけ
@@ -80,29 +80,12 @@ RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
       GOCACHE=/mise/cache/go-build \
       GOFLAGS=-modcacherw \
       BUN_INSTALL_CACHE_DIR=/mise/cache/bun; \
-    rsync -a /mise/data-cache/ /mise/data/; \
-    /usr/local/bin/mise install -C /mise aqua:cli/cli; \
-    /usr/local/bin/mise reshim -C /mise; \
-    /usr/local/bin/mise install -C /mise; \
-    /usr/local/bin/mise prune -C /mise --tools || echo "warn: mise prune failed" >&2; \
+    export CONTAINER_IMAGE_CACHE_DIR=/mise/data-cache; \
+    /usr/local/bin/mise run -C /mise --skip-tools sandbox:tools:install-image; \
     rm -rf /mise/data/downloads; \
     /usr/local/bin/mise reshim -C /mise; \
     rsync -a --delete /mise/data/ /mise/data-cache/; \
     /usr/local/bin/mise trust /mise/config.toml
-
-# gh stack（github/gh-stack）は gh の公式 extension として入れる。gh 2.102 以降の `stack` は
-# 「extension を入れてください」と出すだけの組み込みコマンドで、extension があればそちらが
-# 優先される。mise には gh extension の backend が無いので、ここで `gh extension install` する。
-# 入り先は ~/.local/share/gh/extensions で、read-only mount される ~/.config/gh とは別なので
-# 実行時もそのまま見える。GH_CONFIG_DIR は使い捨てにして image に設定を残さない。
-# renovate: datasource=github-releases depName=github/gh-stack
-ARG GH_STACK_VERSION=v0.2.0
-RUN --mount=type=secret,id=github_token,uid=1000,gid=1000,mode=0400 \
-    set -eu; \
-    gh_config="$(mktemp -d)"; \
-    GH_TOKEN="$(cat /run/secrets/github_token)" GH_CONFIG_DIR="$gh_config" \
-      /mise/data/shims/gh extension install github/gh-stack --pin "$GH_STACK_VERSION"; \
-    rm -rf "$gh_config"
 
 # tasks の変更で上の重い install layer が無効化されないよう、install の後に COPY する。
 COPY --chown=vscode:vscode tasks /mise/tasks

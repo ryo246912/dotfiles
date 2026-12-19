@@ -1,10 +1,10 @@
 {
   "$schema": "https://oxc.rs/schemas/formatter/schema.json",
   "ignorePatterns": [
+    ".claude/worktrees/**",
     "apm/apm.lock.yaml",
     ".mise/locks/**",
     "config/mise/.mise/locks/**",
-    "unmanaged/sidebery/**",
     "config/obsidian/**",
     "config/navi/**",
     "unmanaged/rectangle/**",

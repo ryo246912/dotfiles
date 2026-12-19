@@ -2,6 +2,85 @@
 
 スキルの管理方法と使い方をまとめます。エージェントの起動・セッション・ブラウザ接続は [AI エージェント](ai.md) を参照してください。
 
+## 自作スキルの管理
+
+| 対象          | 正本                                                                                       | 公開範囲            |
+| ------------- | ------------------------------------------------------------------------------------------ | ------------------- |
+| 汎用スキル    | [skills](https://github.com/ryo246912/skills) の `skills/<name>/SKILL.md`                  | public              |
+| 個人用スキル  | [skills-private](https://github.com/ryo246912/skills-private) の `private/<name>/SKILL.md` | private             |
+| 業務用スキル  | 同じリポジトリの `work3/<name>/SKILL.md`                                                   | private             |
+| dotfiles 専用 | `.rulesync/skills/`                                                                        | dotfiles の公開範囲 |
+
+`private/` と `work3/` は用途別の分類です。同じリポジトリの閲覧者は両方を読めます。閲覧権限を分ける必要があればリポジトリも分けます。
+添付スクリプトや資料もスキルと同じディレクトリに置き、配置済みの `~/.claude/skills`・`~/.agents/skills` を正本として編集しません。
+APM は引き続きサードパーティのスキルと tsumiki の commands を管理します。rules、hooks、permissions は dotfiles に残します。
+
+### インストール
+
+通常 checkout の `~/dotfiles` で実行します。bootstrap の `rulesync:sync` からも実行されます。
+
+```bash
+mise run skills:sync
+```
+
+`mise.toml` の `[bootstrap.repos]` に両リポジトリのURLとリリースタグを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。親ディレクトリの `~/Programming/private` は既存の `~/Programming/work3` の隣です。このホスト側の配置と、後述のスキルリポジトリ内のグループは別です。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
+
+1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` の全checkout（追加の `agent-lessons` を含む）を指定タグで用意します。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
+2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
+
+公開側はリポジトリ直下、非公開側では用途別の `private/` と `work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
+
+通常入力なのでツール固有frontmatterを保持します。指定タグの更新時にソースと設定をレビューしてください。独自のキャッシュ、lockfile、所有ファイル台帳は持ちません。
+
+`delete: false` により、配置先へ追加した `config.md` や教訓ファイルを保持します。配布元に存在する同名ファイルは上書きされるため、`SKILL.md` などの変更はソースリポジトリで行います。ソースから削除したスキルは配置先に残るため、個人設定を確認して手動で削除します。個人ファイルはcheckoutではなく配置先で編集します。checkout内のignore済みファイルもRulesyncの入力になり得るため、置かないでください。
+
+### 個人設定を選んで編集する
+
+ホストで `mise run skills:config` を実行し、個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では Tab で複数選択でき、なければ番号をカンマか空白で区切って複数指定します。選んだファイルは一覧の順に、1 つずつ続けて開きます。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能です。
+
+```bash
+mise run skills:config
+mise run skills:config -- --list
+mise run skills:config -- --editor 'code --wait'
+```
+
+ClaudeとCodexの同じ相対パスのファイルは1件にまとめて表示します。Claude側（なければCodex側）を開き、編集後の内容をもう一方へ同じ内容でコピーします。両者の内容が異なる場合は警告を出し、編集結果で上書きします。`--list` は候補の相対パス・環境名・パス・作成元をJSON表示し、内容は出力しません。
+
+Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+
+個人設定はホストの各配置先で編集します。sbxではホストのスキル共有を利用する前提です。このタスクはホストの編集だけを担当し、sandboxへの接続・コピー・同期は行いません。
+
+### 更新
+
+1. 正本を編集し、スキルリポジトリで `mise run generate` を実行する。
+2. ソースと生成物をcommit・pushし、`v1.2.3` 形式の新しいタグを作成する。公開済みタグは付け替えない。
+3. RenovateがGitHubのタグを検出し、dotfiles の `mise.toml` の `ref` を更新するPRを作成する。
+4. Renovateの更新PRが自動マージされたら、`mise run skills:sync` を実行する。
+
+Renovateは `.github/renovate.json` のcustom manager（`github-tags`）で3リポジトリのタグを追跡します。これら3リポジトリはリリース待機期間を0日に設定し、タグ更新を自動マージ対象にしています。非公開リポジトリのタグを取得するには、Renovate側にもread権限が必要です。認証情報は公開設定へ記載しません。ブランチの新しいコミットだけでは更新されません。`skills:update` や独自lockfileの更新操作は不要です。公開dotfilesにはリポジトリURLとタグが載りますが、非公開スキル本文・個別のスキル名は含めません。
+
+### Claude.ai / Codex Cloud
+
+各スキルリポジトリの `.claude-plugin/marketplace.json` を GitHub から登録できます。ZIP を通常の配布手段にはしません。
+
+| サービス        | 登録方法                                                          | 選ぶ plugin                   |
+| --------------- | ----------------------------------------------------------------- | ----------------------------- |
+| Claude.ai       | Plugins → Add marketplace → Add from repository                   | `<group>-claude` で終わるもの |
+| Codex / ChatGPT | 管理者の Plugins → Import marketplace で GitHub repo とタグを指定 | `<group>-codex` で終わるもの  |
+
+非公開側は `private` と `work3` が別 plugin です。空のグループは公開一覧に出ず、スキル追加後の生成で掲載されます。
+GitHub の read 権限に加え、サービス側のプラン・管理権限・workspace の利用対象設定が必要です。Claude の組織用 GitHub 同期は private / internal リポジトリが対象で、public の個人用登録とは異なります。
+クラウドの同期は dotfiles の指定タグ と独立しています。各サービスの同期対象・版・アクセス設定を確認してください。同じグループの両 plugin を同じサービスへ入れると重複します。
+
+ローカルの USB、Mac、T3、Agent-Reach、MCP 接続は登録だけでは追加されません。各スキルの前提条件を確認し、対象環境で実行できるものを有効にします。サービスの UI での登録と実行確認は利用するアカウントで行います。
+
+- [Claude の plugin 登録](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
+- [Codex の marketplace import](https://learn.chatgpt.com/docs/enterprise/plugin-management)
+
+### 検証
+
+`mise run lint:skills` はネットワークを使い、公開スキルの固定版を一時ディレクトリへ取得・生成して配置を確認します。非公開グループは対象外です。CI で個別に実行し、ローカルの `lint:all` には含めません。
+
 ## skill のコンテキスト管理
 
 skill の本体は APM（[`docs/apm.md`](apm.md)）と rulesync（[`docs/rulesync.md`](rulesync.md)）で global
@@ -46,6 +125,46 @@ local（`.claude/settings.local.json`）のどこにでも書けます。plugin 
 
 APM で入れた upstream の skill はフロントマターを書き換えても更新で消えるため、3 は自作の skill（rulesync）でだけ使います。
 
+### rulesync で agent ごとのフロントマターを書く
+
+rulesync の skill（全プロジェクト用は `skills リポジトリの skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
+（rulesync 43.16.0 で生成して確認）。
+
+```yaml
+---
+name: pr-fix
+description: ...
+targets:
+  - claudecode
+  - codexcli
+claudecode:
+  argument-hint: "[PR番号またはURL] [--watch | -w]"
+codexcli:
+  policy:
+    allow_implicit_invocation: false
+---
+```
+
+| セクション   | 渡せるフィールド                                                                                                                                                                                               | 出力先                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `claudecode` | `argument-hint`・`arguments`・`when_to_use`・`allowed-tools`・`disallowed-tools`・`model`・`effort`・`context`・`agent`・`background`・`shell`・`paths`・`hooks`・`disable-model-invocation`・`user-invocable` | `~/.claude/skills/<name>/SKILL.md` のフロントマター |
+| `codexcli`   | `short-description`（`metadata` へ）、`policy.allow_implicit_invocation`・`interface`（`agents/openai.yaml` へ）                                                                                               | `~/.agents/skills/<name>/`                          |
+
+このリポジトリでの使い方:
+
+- 引数を受け取る skill には `claudecode.argument-hint` を書き、`/` の補完に使い方を出す。値は本文の使い方と
+  同じ引数・オプション（短い名前と長い名前の両方）にし、省略できる引数は `[]` で囲む。`-h` / `--help` は対応する
+  skill の本文だけに書き、補完の欄を短く保つ。Codex には対応するフィールドが無い
+- Claude Code で自動で呼ばせるかは、フロントマターの `disable-model-invocation` ではなく `skillOverrides` で決める
+  （1 つの設定ファイルで一覧できるようにするため）。`user-invocable-only` にした skill は、Codex でも
+  `codexcli.policy.allow_implicit_invocation: false` にして `$名前` の明示呼び出しだけにそろえる
+- `effort` と `model` は呼び出し元のセッションの設定を上書きするため書かない。`allowed-tools` も書かず、
+  許可確認はセッションの permission mode に任せる（`config/rulesync/.rulesync/permissions.jsonc` にまとめているのは
+  主に共通の deny で、skill ごとの許可の代わりにはならない）
+- グローバルの rulesync では Copilot に skill を生成しない（`config/rulesync/rulesync.jsonc` の `targets`）ため、
+  `copilot` セクションは書かない
+
 そのほか、セッション単位で全部止めるなら `--disable-slash-commands`（skill とコマンドを全部無効）や `--bare`
 （skill・plugin・MCP・CLAUDE.md の自動読み込みを止める）があります。
 
@@ -53,7 +172,7 @@ APM で入れた upstream の skill はフロントマターを書き換えて�
 
 | 層                         | 置き場所                                                                                | 役割                                                           |
 | -------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 本体                       | `apm/apm.yml`・`config/rulesync/.rulesync/skills/` → `~/.claude/skills`                 | skill をインストールする。どのプロジェクトでも使える状態にする |
+| 本体                       | `apm/apm.yml`・`skills リポジトリの skills/` → `~/.claude/skills`                       | skill をインストールする。どのプロジェクトでも使える状態にする |
 | 既定の見せ方               | `claude/settings.json`（`~/.claude/settings.json`）の `skillOverrides`                  | 普段の一覧を軽くしておく                                       |
 | プロジェクトごとの切り替え | 各リポジトリの `.claude/settings.local.json`（commit しない）か `.claude/settings.json` | そのプロジェクトで使う skill を `"on"` に上げる                |
 
@@ -107,9 +226,9 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 外部skillは `apm/apm.yml`、自作skillはrulesyncで管理します。このページでは次のskillの使い方を説明します。
 
 - Plannotator / Effective HTML skills
+- [`explain-with-slides`](#explain-with-slides)
 - `understand`
 - `crit` / `crit-cli`
-- `terminal-browser`
 - Tsumiki skills
 - Ponytailの6 skill
 - `ctx-agent-history-search`
@@ -118,24 +237,75 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `find-skills`
 - `last30days`
 - `modern-web-guidance`
+- [`impeccable`](#impeccableimpeccable)
 - `prompt-master`
 - `desloppify`
+- [`i-have-adhd`](#i-have-adhd)
+- `tsuzuri` / `yomiyasu`
 
 ### インストール
 
-設定を反映してから APM を実行します。
+1. 外部 skill は `apm/apm.yml`、自作 skill は [skills / skills-private](#自作スキルの管理) の正本を編集し、dotfiles の `mise.toml` にある `[bootstrap.repos]` のリリースタグをRenovateの更新PRで更新します。
+2. `~/dotfiles` の checkout から設定を反映します。worktree から apply しないでください。
 
-```bash
-mise bootstrap dotfiles apply
-mise --cd "$HOME" run apm:install
+   ```bash
+   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles apply
+   mise --cd "$HOME" run apm:install
+   mise --cd "$HOME" run skills:sync
+   ```
+
+3. エージェントを新しいセッションで起動します。
+
+Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
+自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
+依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## `i-have-adhd`
+
+Claude Code・Codex は SessionStart hook で自動的に有効になります。
+回答を「次の操作が先に分かる・複数の手順は番号で追える・余談を抑える」形に整えます。
+
+そのセッションで解除するには `stop adhd mode` または `normal mode` と伝えます。
+次の SessionStart では再び有効になります。手動で有効に戻す場合や Cursor では、明示的に呼び出します。
+
+```text
+/i-have-adhd docs/apm.md の説明をシンプルにして    # Claude Code
+$i-have-adhd docs/apm.md の説明をシンプルにして     # Codex
 ```
 
-`mise run apm:install` は user scope で skill をインストールします。Claude Code では
-`~/.claude/skills/`、Codex・GitHub Copilot・Cursor では共通の `~/.agents/skills/` に配置されます。
-インストール後は、エージェントを新しいセッションで起動してください。
+## `tsuzuri` / `yomiyasu`
 
-再現性のため、依存先は `apm/apm.yml` の ref または `apm/apm.lock.yaml` の `resolved_commit` で固定しています。
-更新方法は [APM の pin と Renovate による更新](apm.md#pin-と-renovate-による更新)を参照してください。
+[tsuzuri](https://github.com/MaryCache/tsuzuri) は、日本語の文章を要件定義・設計・執筆・推敲の順で作成し、文ごとの執筆意図や修正履歴を閲覧できるスキルです。依存する日本語推敲スキル [yomiyasu](https://github.com/nanaism/yomiyasu) も APM で配布します。
+
+上記のインストールを行った後、Claude Code で「tsuzuri で README を書いて」などと依頼します。
+
+書き上がった文章のレビューには `pr-tsuzuri` skill を使います。
+`/pr-tsuzuri <PR番号またはURL>` で PR の本文を、`/pr-tsuzuri <PR番号またはURL> <ファイルパス>...` で PR の head にあるファイルを、
+`/pr-tsuzuri <ファイルパス>...` で手元のファイルを、tsuzuri の「人の文を読む」手順で一文ずつ読みます。
+Codex では `/pr-tsuzuri` の代わりに `$pr-tsuzuri` で起動します。
+文ごとに推定した執筆意図と指摘を `${XDG_DATA_HOME:-~/.local/share}/pr-tsuzuri/` 配下の記録に残します。
+ファイルを指定したときは、反映する案を選んでもらってから、直した文だけを元のファイルに反映します。
+PR のファイルは、手元の checkout が PR の head のときだけ直します。PR の本文は直しません。
+レビュー後は閲覧アプリを起動します。閲覧アプリだけを開くときは `/pr-tsuzuri serve [<文書の名前>.tsuzuri]` を使います。
+skill はアプリをセッションから切り離して起動し、ブラウザで開く URL（既定は `http://localhost:8770/`）を出します。
+初回起動時と、lockfile の commit が更新されて取得済みのものと一致しなくなったときに、APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
+Python は既存の mise 管理のものを使用します。
+
+devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
+host port は自動で割り当てます。割り当てられた port は `~/.tsuzuri-host-port` に記録され
+（devcontainer は `post-start.sh`、sbx は `sbx-agent` と `sandbox-post-create.sh`）、skill はその port の URL を出します。
+閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
+Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
+公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
+既存の devcontainer は作り直すと port が公開されます。sbx は `mise run sandbox:build-template` で template を作り直してから
+`mise run sandbox:recreate` で作り直すと、port の公開と記録の両方が入ります。作り直すと sandbox 内だけのデータは消えるので、
+事前に退避します。作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
+sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
+
+閲覧アプリでコメントを付け、Claude Code に「tsuzuri のコメントを読んで直して」と依頼できます。
+
+要件・執筆意図・コメントなどは文章の隣の `*.tsuzuri/` に保存されるため、共有やバックアップ時には内容を確認してください。
 
 ## `last30days`
 
@@ -148,11 +318,35 @@ Claude Code では `/last30days X を使えるよう設定して`、Codex では
 選択した情報源によっては、セットアップ時にブラウザのログイン情報の利用を求められたり、
 Homebrew で `yt-dlp` を導入したりします。入力した API キーは通常 `~/.config/last30days/.env` に保存されます。
 
+## `explain-with-slides`
+
+リポジトリの仕組みや PR の変更を、図・コード抜粋・実行結果を使ったスライドで説明します。
+対象が CLI の場合は、実際に実行したコマンドの出力を載せられます。
+
+対象の checkout でエージェントを起動し、説明したい範囲、読み手、言語を伝えます。
+
+```text
+# Claude Code
+/explain-with-slides APM で外部スキルを配布する仕組みを、日本語で dotfiles の新規利用者向けに説明して
+
+# Codex
+$explain-with-slides APM で外部スキルを配布する仕組みを、日本語で dotfiles の新規利用者向けに説明して
+
+# Codex で PR の変更を説明する
+$explain-with-slides pr 123 日本語でレビュー担当者向けに、変更点と確認方法を説明して
+```
+
+短い発表なら「5分・6枚程度」のように指定できます。Codex ではブラウザで開ける単一の `deck.html` が生成されます。
+左右の矢印キーで移動し、`N` キーで発表者ノートを表示できます。
+
 ## Plannotator / Effective HTML
 
 ### 導入構成
 
 - Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
+  devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
+  あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
+  （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
   APMでuser scopeへ配布します。
 - APMのskillはClaude Codeでは`/<skill-name>`、Codexでは`$<skill-name>`として呼び出せるため、
@@ -174,7 +368,7 @@ Homebrew で `yt-dlp` を導入したりします。入力した API キーは�
 | `$html-plan`       | plan、roadmap、rollout、実装手順                            |
 | `$html-diagram`    | architecture、sequence、process、state、hierarchyのdiagram  |
 
-`$html`は汎用の入り口です。作るものがwireframeやprototypeと明確な場合は、
+`$html`は汎用のskillです。作るものがwireframeやprototypeと明確な場合は、
 対応するspecialist skillを直接指定します。`$design-artifact`は他のskillと組み合わせて
 visual directionを調整する場合に使えます。
 
@@ -301,25 +495,6 @@ $crit を使って、現在のgit diffをreviewできるようにしてくださ
 
 devcontainerでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
 修正し、再reviewできます。CLIの構成、PR commentのpull / push、tool比較は[`docs/crit.md`](crit.md)を参照してください。
-
-## `terminal-browser`
-
-### 用途
-
-terminal pane内に実browserを表示し、エージェントが同じtabに対してsnapshot、click、入力、JavaScript評価を行うskillです。
-Web applicationの動作確認、生成したHTMLの可視化、browser上でしか確認できない状態の調査に使用します。
-
-### 使い方
-
-browserで確認したいURLと操作内容を自然言語で伝えます。明示的に指定する場合は、Claude Codeでは
-`/terminal-browser`、Codexでは`$terminal-browser`を使用します。
-
-```text
-$terminal-browser を使って http://localhost:3000 を開き、login formを操作してerrorがないか確認してください。
-```
-
-skillは必要に応じてterminalを分割し、`terminal-browser action`で開いているtabを操作します。認証情報や個人情報を
-入力させる場合は、実行する操作と送信先を事前に確認してください。
 
 ## Tsumiki skills
 
@@ -705,6 +880,20 @@ npx skills find testing --owner vercel-labs
 dotfilesで継続管理する場合は、提案された`npx skills add`を直接実行するのではなく、upstreamを確認して
 `apm/apm.yml`へcommit SHAまたはrelease tagでpinし、APMでインストールしてください。
 
+## Impeccable（`impeccable`）
+
+[Impeccable の公式スキル](https://github.com/pbakaus/impeccable/tree/main/plugin/skills/impeccable) は、Web 画面やコンポーネントの設計・評価・改善に使います。dotfiles では APM が公式リポジトリのスキルを Claude Code・Codex 向けに配布します。
+
+| サブコマンド      | 用途                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
+| `critique <対象>` | 画面を確認し、視覚階層、余白、強調の強さなど UI/UX の改善点を出す      |
+| `audit <対象>`    | アクセシビリティ、パフォーマンス、レスポンシブ表示を技術面から確認する |
+| `shape <対象>`    | 実装前に、目的と利用場面を踏まえて画面や操作を設計する                 |
+
+Claude Code では `/impeccable critique 設定画面`、Codex では `$impeccable critique 設定画面` のように呼び出します。対象にルート、画面名、コンポーネントのパスなどを添えると、確認範囲が明確になります。
+
+`pr-uiux-review` は見た目や情報配置に変更がある場合に `critique` の評価手順を使い、観察結果をレビューにまとめます。
+
 ## `modern-web-guidance`
 
 Modern Web Guidance は、Web UI を実装するときに、ブラウザ標準の API や CSS の実装パターンを調べるスキルです。
@@ -811,6 +1000,9 @@ desloppify status --json   # 状態を JSON で出力
 ```text
 /pr-brief 123                          # 解説資料
 /pr-brief 123 -be                      # 解説資料と動作確認
+/pr-brief 123 --no-code-structure-review            # コード解説の章を省く
+/pr-code-structure-review 123          # 読み解きにくいコードの書き方の理由を解説
+/pr-code-structure-review src/a.ts:13-38 # 範囲を指定して解説
 /pr-behavior-review 123                       # 動作確認だけ
 /pr-reviewer-all-review 123                     # レビューと条件が揃えば動作確認
 /pr-reviewer-all-review 123 -br                 # 解説資料も作る
@@ -818,6 +1010,22 @@ desloppify status --json   # 状態を JSON で出力
 /pr-reviewer-all-review 123 -br -c              # 解説資料と crit
 /pr-reviewer-all-review 123 -br -c -nb          # 実環境の操作を省略
 /pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
+/pr-reviewer-all-review stack 7                 # stack 7 の PR 全体の差分をまとめてレビューし、指摘を各 PR へ投稿
+/pr-reviewer-all-review 123 -ns                 # 123 が stack に入っていても 123 だけをレビュー
+/ticket-catchup-review 123 124 <Slack リンク>  # PR と経緯に追いつくための HTML を plan/ に作る
+/ticket-all-review <チケット URL>               # 要望の統合レビュー。既存の振る舞いが前提ならキャッチアップも作る
+```
+
+T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文の依頼を子スレッドに任せると、1 つのスレッドから複数の作業を回せる
+（[T3 Code の delegate_task の節](t3-code.md#1-つのスレッドから-pr-ごとに子スレッドへ任せるdelegate_task)）。
+
+```text
+/delegate pr-reviewer-all-review 123 124        # PR ごとの worktree の子スレッドでレビュー
+/delegate pr-reviewer-all-review -ns 123 124    # stack の 123・124 をまとめて 1 つの子スレッドでレビュー
+/delegate pr-author-all-review 125              # 自分の PR の対応を子スレッドに任せる
+/delegate 〇〇の分岐を削除してコミットして      # 自由文の依頼を 1 つの子スレッドに任せる
+/delegate-list                                  # 直近 7 日に任せた子スレッドを日付・依頼・状態・PR の表で一覧表示
+/host ~/dotfiles で mise bootstrap dotfiles apply して   # sandbox からホストの T3 に作業を依頼
 ```
 
 ## understand-mode

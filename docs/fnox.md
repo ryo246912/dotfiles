@@ -13,27 +13,13 @@
 | `sops`    | YAML/JSON/ENV/INI の**値だけ**を暗号化するエディタ | 部分暗号化したファイルを git に置く       | k8s manifest や設定ファイルの構造を保ったまま秘匿したい場合 |
 | `fnox`    | secret の**注入・参照の統一レイヤー**              | 複数 provider（暗号化 or リモート）を横断 | provider を切り替えても呼び出し側は変えない                 |
 
-- `age` は暗号化の実装そのもの（`age -e -r <recipient>` でファイルを暗号化するだけ）。fnox はこれを
-  「providers.age」として内部で使っており、単体の `age` コマンドを直接運用する場面はほぼありません。
-- `dotenvx` は `.env` というファイル形式を保ったまま暗号化する発想です。既存の dotenv ワークフロー
-  （`.env` を読むツールが多い）との親和性は高い一方、secret の出どころは「暗号化 `.env` を git に
-  コミットする」の1系統に固定されます。リモート secret ストア（Bitwarden / AWS SM など）と併用したい
-  場合は別立てで統合が要ります。
-- [`sops`](https://github.com/getsops/sops) は YAML/JSON/ENV/INI/BINARY を対象に、**キーはそのまま・
-  値だけ暗号化**するのが特徴です。ファイル全体を暗号化する `age` と違い、`git diff` でどのキーが
-  変わったかが読めます。鍵バックエンドは age/PGP/AWS KMS/GCP KMS/Azure Key Vault などを選べ、
-  `sops exec-env` / `sops exec-file` で復号した値をプロセスに注入することもできます。ただし secret の
-  出どころは「暗号化ファイルを git に置く」の1系統で、fnox のようにリモート secret ストア（Bitwarden
-  や AWS SM の「参照キーだけ git に置く」方式）は持ちません。Kubernetes manifest や Terraform tfvars
-  のように**構造を保ったまま**秘匿したいファイルに向いていて、単純な `KEY=VALUE` の env secret には
-  `age`/dotenvx や fnox の方がシンプルです。
-- `fnox` の強みは **provider を差し替えても `fnox.toml` の構造と `fnox exec` / `fnox activate` という
-  呼び出し方が変わらない**ことです。ローカル開発では `age` 暗号化、ステージングでは Bitwarden Secrets
-  Manager、本番では AWS Secrets Manager、といった使い分けを1つの設定ファイル形式（`[profiles.<name>]`）
-  で表現できます。ローテーションも「fnox は常に最新版を取得する」ため、ciphertext を選んだとき以外は
-  git 側の更新が不要です。`sops` と役割が重なるのは「git に暗号化して置く」ケースだけで、fnox は
-  それに加えてリモート参照も同じ形式で扱える点が異なります。`dotenvx` は「`.env` という形式に強くこだわりがある」場合の、
-  `sops` は「YAML/JSON の構造を保ったまま秘匿したい」場合の選択肢として残ります
+この dotfiles は `fnox` でローカル暗号化とリモート secret の参照を統一します。
+provider を変えても `fnox exec`・`fnox activate` と `[profiles.<name>]` の呼び出し方は共通です。
+リモート値のローテーションでは Git の更新は不要ですが、暗号化して保存した値は更新が必要です。
+
+形式を維持したい場合は `.env` 用の dotenvx、構造化ファイル用の [sops](https://github.com/getsops/sops)を使います。
+sops はキーを残して値を暗号化し、age・PGP・各クラウドの KMS に対応します。
+`exec-env`・`exec-file` で復号値を渡せますが、Bitwarden や AWS SM のリモート参照は別途必要です。
 
 ## provider の使い分け
 
@@ -75,9 +61,9 @@ Bitwarden は 2 系統あります（Password Manager と Secrets Manager の違
   ホストだけ `FNOX_PROFILE=work` を export する（`MISE_ENV` を `HOST_ENV` から導出しているのと
   同じ仕組み）。
 
-## fnox 1.45.0 への更新
+## fnox の更新
 
-グローバル設定の `import` は [1.35.2 の修正](https://github.com/jdx/fnox/pull/818)で対応済みです。1.45.0 では profile の定義を
+グローバル設定の `import` は [1.35.2 の修正](https://github.com/jdx/fnox/pull/818)で対応済みです。profile の定義を
 上記ファイルへ分離しても、通常の `fnox get --profile ...` で読み込めます。
 `--config` の追加指定は不要です。
 
@@ -85,16 +71,28 @@ Bitwarden は 2 系統あります（Password Manager と Secrets Manager の違
 mise bootstrap dotfiles apply
 mise install github:jdx/fnox
 exec zsh
+fnox check --strict
 ```
 
 既存の age 暗号文、鍵ファイル、Bitwarden Secrets Manager の provider / access token は
-そのまま利用でき、今回の更新のための再暗号化・再登録は不要です。
+そのまま利用でき、更新のための再暗号化・再登録は不要です。
 fnox daemon を有効にしている場合は、更新前に `fnox daemon stop` で停止してください。
 更新後に必要に応じて自動起動されます。
 
+`fnox check --strict`（1.50.0 で追加）は warning も error として扱い、設定を解決できない provider があると
+exit 1 になります。値を解決するのは `if_missing = "error"` の secret だけで、`--all` を付けると
+`warn` / `ignore` の secret も解決します。このリポジトリの secret は `if_missing` を指定しておらず既定の `warn` なので、
+`--all` を付けなければ Bitwarden Secrets Manager の token が無い環境でも設定の確認に使えます。
+`--all` や `if_missing = "error"` で `bws` の secret を解決する場合は、`BWS_ACCESS_TOKEN` を復号できる必要があります。
+
+1.50.0 から、provider 自身の設定値（例: `endpoint = { secret = "..." }`）を解決できないと、
+secret 側の `if_missing = "ignore"` / `"warn"` に関係なく `exec` / `export` / `get` が失敗します。
+このリポジトリの provider（`age` / `bitwarden` / `bitwarden-sm`）は設定値を直接書いているので影響しません。
+provider の設定値を secret から読む構成を足すときは、その secret を必ず設定するか `default` を付けてください。
+
 `fnox exec` の出力マスクは `--redact` / `redact_exec = true` / `FNOX_EXEC_REDACT=1` で
 明示的に有効化する機能です。既定では既存の出力を変えません。
-新しい MCP / proxy 機能も、今回の sbx の設定に追加する必要はありません。
+MCP / proxy / `fnox push` は、このリポジトリの設定では使っていません。
 
 ## CodeRabbit
 
@@ -138,16 +136,19 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    ```sh
    age-keygen -o ~/.config/fnox/age.txt
    ```
-   出力される `age1...` から始まる公開鍵を `config/fnox/config.toml` の
-   `[providers.age].recipients` に追加してコメントを外す。`recipients` は暗号化に使う公開鍵の
-   **リスト**です（後述の複数 PC 対応のため、複数指定できる）。復号には別途秘密鍵の場所を fnox に
-   伝える必要があるため、同じ `[providers.age]` に `key_file` も設定する（`FNOX_AGE_KEY_FILE`
-   環境変数で渡す方法もあるが、恒常的に使うならここに書く方が漏れない）:
+   出力される `age1...` から始まる公開鍵を、`config/fnox/config.toml` の
+   `[providers.age.recipients]` に PC 名をキーにして追加する。`recipients` は暗号化に使う公開鍵の
+   **一覧**です（後述の複数 PC 対応のため、複数指定できる）。キー名はどの PC の鍵かを示すラベルに
+   すぎず、暗号化には全員分が使われる。配列形式（`recipients = ["age1..."]`）も使えるが、どの鍵が
+   どの PC かをコメントに頼らず読めるよう、fnox 1.47.0 で入った名前付きテーブル形式にしている。
+   復号には別途秘密鍵の場所を fnox に伝える必要があるため、同じ `[providers.age]` に `key_file` も
+   設定する（`FNOX_AGE_KEY_FILE` 環境変数で渡す方法もあるが、恒常的に使うならここに書く方が漏れない）:
    ```toml
    [providers.age]
-   type = "age"
-   recipients = ["age1..."]
    key_file = "~/.config/fnox/age.txt"
+   type = "age"
+   [providers.age.recipients]
+   mac-private = "age1..."
    ```
 2. Bitwarden の Web Vault → **Secrets Manager** → **Machine accounts** で新規 machine account を
    作成し、そこから access token を発行する（有効期限は要件に応じて設定。無期限も可）。
@@ -183,8 +184,9 @@ age の秘密鍵は PC ごとに別々に生成するのが基本です（同じ
    ```sh
    age-keygen -o ~/.config/fnox/age.txt
    ```
-2. 出力された公開鍵を、`config/fnox/config.toml` の `[providers.age].recipients` に追記する
-   （1台目の公開鍵は消さず、リストに2つ目を足すだけ）。この編集自体は git を扱える側（1台目や
+2. 出力された公開鍵を、`config/fnox/config.toml` の `[providers.age.recipients]` に PC 名をキーに
+   して追記する（1台目の公開鍵は消さず、2つ目のエントリを足すだけ）。キー名は後から変えても
+   `fnox reencrypt` は不要。この編集自体は git を扱える側（1台目や
    別の作業環境）で行って構いません。
 3. 1台目（今まで使っていた秘密鍵で既存 ciphertext を復号できる側）で、追加した recipient に
    向けて既存の ciphertext を再暗号化する:
@@ -243,7 +245,7 @@ age の秘密鍵は PC ごとに別々に生成するのが基本です（同じ
   [providers.bws]
   type = "bitwarden-sm"
   project_id = "xxx"
-  
+
   [secrets]
   DATABASE_URL = { provider = "bws", value = "DATABASE_URL" }
   ```

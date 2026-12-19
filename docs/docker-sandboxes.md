@@ -17,7 +17,7 @@ microVM の中で動かすための Docker 製ツールです。CLI は `sbx`。
 >
 > ```bash
 > mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-> mise run sandbox:setup           # skills / SSH 鍵 / Claude 認証
+> mise run sandbox:setup --yes     # skills / SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成を y/n で確認する）
 > mise run sandbox:build-template  # devcontainer と同じツール群入りの template をビルド
 > mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホストの sbx mcp へ登録
 > ```
@@ -30,18 +30,59 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | タスク                      | 用途                                                                                                                                                                                     | 使うタイミング                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `sandbox:sbx-settings`      | おすすめのホスト設定を反映してデーモン再起動                                                                                                                                             | 初回・設定を揃えるとき                     |
-| `sandbox:setup`             | ホスト初期設定 + Claude token / kit binding / 確認付き sandbox 準備                                                                                                                      | 初回だけ                                   |
-| `sandbox:claude-setup`      | Claude token 登録 → binding の追加 → workspace の sandbox を確認付きで作成/再作成                                                                                                        | Claude 設定だけ再実行するとき              |
+| `sandbox:setup`             | ホスト初期設定 + kit binding（`--yes` で Claude token の登録と sandbox の作成/再作成を y/n で確認する）。lefthook の `post-checkout` / `post-merge` から `--yes` なしで自動実行          | 初回（`--yes`）・自動                      |
+| `sandbox:claude-setup`      | binding の追加（`--yes` で Claude token 登録と workspace の sandbox の作成/再作成を y/n で確認する）                                                                                     | Claude 設定だけ再実行するとき              |
 | `sandbox:claude-token`      | 指定アカウントの setup-token を y/n 確認付きで生成・保存                                                                                                                                 | token 登録・更新のみ                       |
 | `sandbox:claude-auth-check` | 初回取得した組織 ID の確認（保存済みなら再取得しない。`--refresh` で明示的に再取得）                                                                                                     | 認証先を確認するとき                       |
 | `sandbox:secret-rm`         | 指定した sbx secret を削除（`--sandbox` で対象限定）                                                                                                                                     | 不要な secret を削除するとき               |
 | `sandbox:build-template`    | devcontainer と同じツールチェイン入りの template を、fzf で選んだ agent ごとにビルドして sbx へ読み込む（`sbx-agent:<agent>`。claude を選択済み）                                        | 初回・ツール構成を変えたとき               |
 | `sandbox:mcp-add`           | `config/sbx/mcp*.yml` の MCP をホストの gateway へ登録する（`sbx mcp add`。定義の変更も反映）                                                                                            | 初回・yml を変えたとき                     |
 | `sandbox:mcp-load`          | 読み込み済み MCP を全て外してから、fzf で複数選択した登録済み MCP だけを起動中の sandbox へ読み込む（何も選ばなければ全て外すだけ）                                                      | 必要になったとき                           |
+| `sandbox:network-allow`     | fzf で選んだ sandbox から `<host>:<port>` への通信を許可する（`sbx policy allow network --sandbox`。`https://` は取り除き、ポートが無ければ 443）                                        | 別マシンの T3 とリンクするときなど         |
+| `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
 | `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
 | `sandbox:prune`             | ディスクを回収する。既定は dry-run で `--yes` で実行（`--template` / `--build-cache` / `--all` で対象を広げる）                                                                          | 容量が足りないとき                         |
+
+## 既存 sandbox を更新・再作成する
+
+ホスト側のスクリプトや bind mount 済みのファイルだけの変更なら、再アタッチで反映できる場合があります。
+template 内のツール・初期化スクリプト、kit、作成時の mount 構成を更新する場合は、既存 sandbox を削除して再作成します。
+単に停止・再開するだけでは新しい template は反映されません。
+
+### 通常の sandbox
+
+```bash
+mise run sandbox:build-template claude # template の変更がある場合
+mise run sandbox:recreate             # fzf で複数選択
+mise run sandbox:recreate <sandbox-name> # 名前を指定する場合
+```
+
+再作成は保存済みの起動引数に `--new --setup-only` を追加して実行します。
+通常の sandbox で作成時の記録がない場合、タスクは警告してスキップします。
+元の起動コマンドを確認し、手動で `--new` を付けて一度作り直してください。
+実行前に作業を終了し、sandbox 内だけにあるファイル、未 push のコミット、必要な認証情報の再設定手段を確認してください。
+ホストに bind mount した workspace や永続化済みの会話ログは残りますが、sandbox 内だけのファイル、
+追加インストールしたツール、内部 Docker データ、実行中のセッションは引き継がれません。
+
+### T3 の sandbox
+
+T3 の登録済み profile は自動検出されるため、通常の sandbox と同じコマンドを使います。
+
+```bash
+mise run sandbox:build-template claude # template の変更がある場合
+mise run sandbox:recreate
+```
+
+T3 の profile、workspace、storage、公開ポートを保持し、稼働中の自動起動サービスを停止してから
+再作成・ネットワーク設定・ポート復旧を行い、成功時にサービスを再開します。
+停止中・未登録のサービスは勝手に起動しません。失敗時は通常の再作成処理にフォールバックせず、
+profile を保持します。原因を解消して再実行し、必要なら `t3:cli` の `restart-server` で復旧してください。
+旧形式の profile は対象外です。sandbox 内だけのデータは事前に退避してください。
+profile 登録も削除したい場合は `t3:reset` と `t3:setup`（専用環境ではそれぞれ `-- --repo`）を使います。
+単なる T3 の再起動なら `mise run t3:cli` の `restart-server` を使い、削除は不要です。
+詳細は [T3 Code の運用手順](t3-code.md) を参照してください。
 
 ## devcontainer に対する利点
 
@@ -161,19 +202,9 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 | ホスト FS 経由   | virtiofs の bind mount                                         | virtiofs passthrough（ホスト側キャッシュが既定 ON）                                  |
 | docker daemon    | 1 つ（docker-in-docker を足すとコンテナ内にもう 1 つ）         | **sandbox ごとに 1 つ**                                                              |
 
-効いてくるのは主に次の 3 点です。
-
-1. **メモリの既定が「ホストの 50%」で、それが sandbox ごとに付く。**
-   Docker Desktop の Memory limit も既定はホストの 50% ですが、そちらは VM 1 つ分です。
-   sbx は 2 つ起動すれば 50% の上限が 2 つ並びます（上限なので常時その量を使うわけでは
-   ありませんが、設計上の天井が違います）。
-2. **CPU の既定が「全部」。** `cpus: 0`（= `--cpus` 未指定）はホストの全 CPU を割り当てます。
-   並列で起動すると素直にオーバーサブスクライブします。実際これが問題になった形跡があり、
-   Linux arm64 では「複数の sandbox を同時起動すると `VM did not connect within 15s` で
-   失敗する」ため既定が 16 CPU に制限されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
-3. **image layer が sandbox 間で共有されない。** devcontainer なら同じ base image を
-   N 個のコンテナが共有しますが、sandbox はそれぞれが自分の image store を持ちます。
-   このリポジトリの template はツールチェイン一式で数 GB あるため、ここが一番効きます。
+表のメモリ値は使用量ではなく上限です。複数 sandbox を起動する場合は `--memory`・`--cpus` を明示し、
+実使用量を下の手順で測ってください。Linux arm64 の 16 CPU 制限は、並列起動時の
+`VM did not connect within 15s` 対策として導入されています（[Release notes](https://docs.docker.com/ai/sandboxes/release-notes/)）。
 
 ### 数値の出所
 
@@ -191,23 +222,8 @@ devcontainer の方が有利**です。後述の「[リソース使用量](#リ�
 
 ### 分かっていないこと
 
-- **Docker は sandbox 1 つあたりの実測オーバーヘッドを公開していません。**
-  探した範囲では見つからず、出てくるのは個人ブログの観測値だけでした
-  （例: 36 GB のホストで既定 17.8 GB が割り当てられた、という観測）。数値として引くには弱いので、
-  必要なら下の手順で自分の環境を測るのが確実です。
-- **割り当てたメモリが常時 RSS として居座るのかは未計測。** sbx の VMM（`libsailor.so`）には
-  `virtio_balloon` と `BalloonStats` のシンボルがあるので、ballooning で返す仕組みはあり、
-  `--memory` は「上限」であって予約ではない可能性が高いと見ています（シンボルの存在のみ確認。
-  実際に返しているかは未測定）。
-- **root 20 GB / docker 10 GB が sparse かどうかも未計測。** 配布物に `mkfs.ext4` が含まれており
-  通常は sparse になるため「上限」と読めますが、確認はしていません。
-- 参考値として、別実装の microVM では **VMM 自体のメモリオーバーヘッドは小さい**ことが
-  仕様として保証されています（Firecracker は 1 vCPU / 128 MiB 構成で VMM スレッドが
-  **5 MiB 以下**、`/sbin/init` 到達まで **125 ms 以下**。
-  [SPECIFICATION.md](https://github.com/firecracker-microvm/firecracker/blob/main/SPECIFICATION.md)）。
-  sbx の VMM は Firecracker ではなく Docker 独自（`containerd-shim-nerdbox` + `libsailor.so`）なので
-  **そのまま当てはめられません**が、「重いのは VMM プロセスではなく guest kernel と
-  guest 側のページキャッシュ」という見方の裏付けにはなります。
+sandbox ごとの実測オーバーヘッド、未使用メモリがホストへ返るか、ディスクが sparse かは未計測です。
+別実装の microVM の測定値は sbx に当てはめられません。設定上限から消費量を推測せず、次の手順で確認します。
 
 ### 自分の環境で測る
 
@@ -248,7 +264,7 @@ Apple Silicon / Windows 11 のみ対応のため）。
 
 ```bash
 # config-mac/mise/config.mac.toml の [tools] に以下が入っている
-#   "github:docker/sbx-releases" = { version = "0.55.0-rc4", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
+#   "github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 mise install
 sbx version
 ```
@@ -257,13 +273,13 @@ aqua registry には `sbx` が未登録のため、github backend で
 [docker/sbx-releases](https://github.com/docker/sbx-releases) のリリース資産を直接取得しています。
 バージョンは renovate が追従します。
 
-### 0.55.0-rc4 への更新
+### 0.55.0 への更新
 
 dotfiles を反映後、ホストで以下を実行してください。
 
 ```bash
 mise install github:docker/sbx-releases
-sbx --version  # 0.55.0-rc4
+sbx --version  # 0.55.0
 sbx daemon restart
 sbx settings set claude.chrome true
 ```
@@ -374,7 +390,7 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 追加許可は、gitignore 済みの `config/sbx/allow-domains.<name>.txt`
 （1行1パターン、`#` 以降はコメント）に書き、`mise run sandbox:setup` で全 sandbox 共通の policy に反映します。
 雛形は `allow-domains.work3.txt.example` です。
-一時的な許可は `sbx policy allow network <host>`、未許可通信の確認は
+一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
 ## 基本操作
@@ -450,8 +466,9 @@ sbx-agent --help
 2. 同名の sandbox が無ければ `sbx env create` で作成する。このとき
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
-   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
-   これにより sandbox 内でも `lessons:sync` と週次収集の pull / ブランチ作成 / commit / push ができる。
+   `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
+   これにより sandbox 内でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。設定共有は次回の `sbx-agent` アタッチ時に初期化するため、既存 sandbox もツールが導入済みなら再ビルド・再作成は不要。週次収集の pull / ブランチ作成 / commit / push もできる。
+   再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
    `.git/hooks` や `.git/config`（`core.hooksPath` / `core.fsmonitor` / `core.sshCommand` など）の変更は、
    後続のホスト側 Git 操作（SessionStart の pull や `lessons:sync`）でコード実行につながる。
@@ -536,13 +553,14 @@ extra_workspaces = []
 `config/ccmanager/config.json` の `commandPresets` に、通常 preset と 1:1 対応する
 sandbox preset を用意しています。claude は account ごとに別 sandbox になります
 （env は作成時に固定されるため、`--name-prefix` で branch 名の前に account の識別子
-（`a1` / `a2` / `w3`）を入れて名前を分けています）。
+（`a1` / `a2` / `w3` / `w32`）を入れて名前を分けています）。
 
 | preset id      | 起動内容                                                                                      |
 | -------------- | --------------------------------------------------------------------------------------------- |
 | `sbx`          | `sbx-agent claude --claude-account account1 --name-prefix a1`（`~/.claude`）                  |
 | `sbx-account2` | `sbx-agent claude --config-dir ~/.claude-account2 --claude-account account2 --name-prefix a2` |
 | `sbx-work3`    | `sbx-agent claude --config-dir ~/.claude-work3 --claude-account work3 --name-prefix w3`       |
+| `sbx-work3-2`  | `sbx-agent claude --config-dir ~/.claude-work3-2 --claude-account work3-2 --name-prefix w32`  |
 | `sbx-codex`    | `sbx-agent codex -- resume --yolo`                                                            |
 | `sbx-copilot`  | `sbx-agent copilot -- --resume --yolo`                                                        |
 
@@ -582,15 +600,19 @@ API キーの登録インターフェースを使いますが、登録するの�
 
 #### 1. sandbox:setup でまとめて設定する
 
-ホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
+`--yes` を付けてホストの対話端末で実行します（Python 3、Claude CLI、yq が必要です）。
 
 ```bash
-mise run sandbox:setup
+mise run sandbox:setup --yes
 ```
+
+`--yes` を付けない場合は確認を出さず、1 の setup-token と 4・5 の sandbox 作成/再作成をすべてスキップします
+（ホスト準備と 3 の binding だけを行う）。lefthook の `post-checkout` / `post-merge` は、dotfiles の apply に続けて
+この `--yes` なしの `sandbox:setup` を実行します（macOS 以外、sbx を実行できない環境、`AI_AGENT` 設定時は skip）。
 
 skills・SSH 鍵などのホスト準備に続けて、以下を順に処理します。
 
-1. account1 → account2 → work3 の `claude setup-token` を実行し、token を保存する。
+1. account1 → account2 → work3 → work3-2 の `claude setup-token` を実行し、token を保存する。
    実行直前にアカウントごとに y/n を確認し、`n` または Enter はスキップする。
    ブラウザでのログイン・アカウント選択は手動。
 2. 共通の anthropic 認証は保持する。Sandbox 固有の setup-token を使うため、OAuth 用の共通認証と併用できる。
@@ -607,9 +629,9 @@ sandbox の準備は表示された workspace だけが対象です。他の rep
 Claude の設定だけ再実行する場合や、workspace を明示する場合は次を使います。
 
 ```bash
-mise run sandbox:claude-setup
-mise run sandbox:claude-setup --workspace /path/to/project
-mise run sandbox:claude-setup account1 --workspace /path/to/project
+mise run sandbox:claude-setup --yes
+mise run sandbox:claude-setup --yes --workspace /path/to/project
+mise run sandbox:claude-setup --yes account1 --workspace /path/to/project
 ```
 
 #### 2. token 登録だけをやり直す
@@ -624,6 +646,7 @@ mise run sandbox:claude-token
 mise run sandbox:claude-token account1
 mise run sandbox:claude-token account2
 mise run sandbox:claude-token work3
+mise run sandbox:claude-token work3-2
 ```
 
 | アカウント | 使用する設定         | 自動保存先                                            |
@@ -631,6 +654,7 @@ mise run sandbox:claude-token work3
 | account1   | `~/.claude`          | `~/.local/state/sbx-agent-credentials/account1.token` |
 | account2   | `~/.claude-account2` | `~/.local/state/sbx-agent-credentials/account2.token` |
 | work3      | `~/.claude-work3`    | `~/.local/state/sbx-agent-credentials/work3.token`    |
+| work3-2    | `~/.claude-work3-2`  | `~/.local/state/sbx-agent-credentials/work3-2.token`  |
 
 成功時だけ token を権限 600 で保存します。失敗・中断・出力から一意に抽出できない場合は
 既存ファイルを置き換えません。CLI の token 出力は端末にも表示されますが、ログファイルは作りません。
@@ -704,7 +728,7 @@ mise run sandbox:claude-token work3
 
 ラッパーは起動時に `SBX_CLAUDE_ACCOUNT` を渡します。statusline はこの環境で古いメールを
 表示せず、初回の推論応答から取得した組織 ID を登録済みの対応表で名前に変換し、`account1 org: account1` のように表示します。
-先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 です。
+先頭は選択した preset、`org:` の後ろは取得した組織 ID に対応する account1 / account2 / work3 / work3-2 です。
 例えば account1 の preset で account2 の組織が観測された場合は `account1 org: account2` となります。
 未登録の組織 ID は `org: 不明` と表示し、preset 名から認証先を推測しません。
 組織 ID が取れない場合は `account1 [sbx: 組織ID未取得]` と表示します。通常のホスト起動は従来の
@@ -760,7 +784,7 @@ kit・binding・token・sbx バージョンを確認してください。
 mise install                     # sbx を導入
 sbx login                        # Docker ID でサインイン
 mise run sandbox:sbx-settings    # 初回の sbx ホスト設定（setup とは独立）
-mise run sandbox:setup           # skills / 通知用 SSH 鍵 / Claude 認証
+mise run sandbox:setup --yes     # skills / 通知用 SSH 鍵 / Claude 認証（--yes で setup-token と sandbox 作成を y/n で確認する）
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519  # コミット署名用の鍵を ssh-agent / Keychain へ
 gh auth refresh -h github.com -s admin:ssh_signing_key  # signing key 登録用の scope を追加
 gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "sbx signing ($(hostname -s))"  # GitHub に Signing key として登録
@@ -777,6 +801,12 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 > 揃えるのが期待する動作になります。1 つずつ確認したいときは `--force` 無しで、
 > 何が入れ替わるか見るだけなら `sbx skills import --dry-run` を手で流してください。
 
+Codex のユーザー共通 skills は、ホストの `~/.agents/skills` を read-only で渡し、
+sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側ディレクトリは上書きしない。
+既存 sandbox に変更を反映するには `mise run sandbox:build-template codex` で template を再ビルドし、
+`sandbox:recreate` または `sbx-agent codex --new` で作り直してから、新しい Codex セッションを開始する。
+初期化スクリプトは template に含まれるため、再アタッチだけでは更新されない。新規作成時の `--no-config` はホスト設定の自動 mount を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` と既存 sandbox の mount は変わらない。共有を解除するには必要なデータを保存し、対象を明示的な mount からも外して `--new --no-config` で再作成する。
+
 > [!IMPORTANT]
 > sbx は共有 store（`--skills=off` 以外）を sandbox 内の `/home/agent/.claude/skills` にマウントしますが、
 > `sbx-agent claude` は `CLAUDE_CONFIG_DIR` をホストの設定ディレクトリ（既定 `~/.claude`）に
@@ -784,7 +814,7 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 > `--config-dir ~/.claude-account2` のように skills 等を `../.claude/skills` への symlink で
 > 共有しているディレクトリを使う場合、`sbx-agent` はリンク先（`~/.claude/skills` など）も
 > 同じパスへマウントします（対象は `claude-share-config --list-entries` が返す共有 entry のみ）。基本は**書き込み可**ですが、
-> リンクを辿った先が dotfiles リポジトリ内のものは read-only です。`settings.json` はファイルへの symlink で、
+> リンクを辿った先が dotfiles リポジトリ内のものは既定で read-only です。`settings.json` はファイルへの symlink で、
 > sbx はこれを直接マウントできない（`workspace path exists but is not a directory` で作成に失敗する）ため、
 > 代わりにリンク先のあるディレクトリ（`~/.claude`）を **read-only** で足して、symlink の連鎖ごと解決させます。
 > そのため account2 / work3 の sandbox からはメインの `~/.claude`（会話履歴など）も読めます。
@@ -802,7 +832,7 @@ mise run sandbox:mcp-add             # config/sbx/mcp*.yml の MCP をホスト�
 > 実行されます。sandbox の外に影響し得る経路なので、変更は `git diff codex/` で確認してください。
 
 secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言しています。
-`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude 認証を準備する入り口です。
+`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude の binding をまとめて準備するタスクです（`--yes` で setup-token と sandbox の作成/再作成を y/n で確認する）。
 
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
@@ -826,7 +856,7 @@ ccmc
 ccmanager の preset 一覧で `Claude account1 (Docker Sandbox)` などの sandbox preset を選ぶと、
 `sbx-agent` が次を自動でやってから agent にアタッチします。
 
-1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` が prefix。既にあれば再利用）
+1. sandbox 名を `<repo>-[<prefix>-]<branch>-<agent>` から決める（claude の preset は `a1` / `a2` / `w3` / `w32` が prefix。既にあれば再利用）
 2. 環境定義と kit を読み、sandbox ごとの secret と network policy を用意する
 3. ツールチェイン入り template を環境ファイルへ指定して `sbx env create`
    - ホストの git / aws / nvim 設定（read-only）・agent-lessons と agent 設定ディレクトリをマウント
@@ -1000,7 +1030,12 @@ mise の `[dotfiles]` は `~/.config` / `~/.claude` / `~/.codex` を **`symlink-
 sbx はホストと同じ絶対パスにマウントするため、`~/.config/nvim` だけを渡すと
 sandbox 内では symlink のリンク先（リポジトリのパス）が存在せず、**全部リンク切れ**になります。
 
-そこで `sbx-agent` は **dotfiles リポジトリ自体も read-only で追加 workspace に渡します**。
+そこで `sbx-agent` は 既定で **dotfiles リポジトリ自体も read-only で追加 workspace に渡します**。
+
+`--writable-dotfiles` は検出した dotfiles checkout を読み書き可能でマウントします。T3 の共有 SBX で使います。
+この指定では、ホストが参照する設定・スクリプトや、次回の sandbox 作成で使う標準の `sbxenv.yaml` と kit のコピー元も編集できます。
+標準設定の snapshot は今回の作成で参照するファイルをホスト側の state に置きます。
+共有範囲には Git の設定とフックも含まれ、その変更により後続のホスト側 Git 操作でコードが実行されることがあります。ホストでのコード実行を許容できる信頼済みエージェントで使ってください。
 パスがホストと同じなので、これだけで `~/.config` 配下の symlink がそのまま解決します。
 
 リポジトリの場所は次の順で解決します。
@@ -1277,8 +1312,11 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
-3. `mise install` で devcontainer と同じツール群を入れる（BuildKit の cache mount で差分ビルド、
-   `GH_TOKEN` は build secret で渡してレート制限を避ける）
+3. `sandbox:tools:install-image` で devcontainer と同じ8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit） を入れる
+   （対象一覧とログは [devcontainer のツール導入](./devcontainer.md#ツールの導入タイミングとビルドキャッシュ) 参照）。
+   BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
+   未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
+   残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を **devcontainer と同じ
    `~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
    こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` が
@@ -1289,11 +1327,20 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    load 後はホスト側の image を消します（agent の数だけ数 GB ずつ増えるため。mise の
    インストール済みツールは cache mount に残るので、次回のビルドも差分だけで済みます）
 
-**agent CLI（claude / codex / copilot）も mise で入れます**（バージョンは
-`config/devcontainer/mise.toml`）。base image には対応する agent しか入っていないため、
-どの template からでも claude / codex / copilot を同じバージョンで使えるようにしています。PATH は
-mise の shim が base image の `~/.local/bin` より前にあるので、シェルから呼ぶ agent は mise 側になります。
+**Claude Code / Codex は image に、Copilot は非同期で導入します**。バージョンはすべて
+`config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
+mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
+この除外は image 内に保持され、起動後の非同期導入でも適用されます。
+
+非同期導入の前に `/mise/cache` の書き込めない項目を確認し、既存 image に残る root 所有の
+キャッシュを `sudo -n chown` で実行ユーザーへ戻します。修復に失敗した場合はログに残し、
+導入を中断します。新しい image では cache mount 外の初期化後にも所有権を戻します。
+
+Mergiraf の取得先 `codeberg.org` は共通 kit で許可しています。既存 sandbox で
+`Approval required for codeberg.org:443` が出る場合は、ホストで
+`sbx policy allow network codeberg.org` を実行してから、sandbox 内で
+`mise -C /mise run --skip-tools sandbox:tools:install-async` を実行すると再試行できます。
 
 `sbx-agent` は **agent に合わせて `sbx-agent:<agent>` を template として渡します**。別名を使う場合は
 `--template` か `SBX_AGENT_TEMPLATE`（全 agent に同じ template が効くので FLAVOR に注意）、
@@ -1306,7 +1353,21 @@ template を渡すときは **`--pull missing` を付けます**。`sbx create` 
 `never` ではなく `missing` なのは、`SBX_AGENT_TEMPLATE` にレジストリ上の参照を指定した場合に
 取得できなくなるのを避けるためです（ローカルに有れば引きません）。
 
-`mise.toml` や `tasks/` / `lint/` / `scripts/` を変えたら **template を再ビルド**してください。
+`Dockerfile.sandbox` や `config/devcontainer/mise.toml` のツール・mise 設定を変えたら **template を再ビルドし、sandbox を作り直す**必要があります。
+
+通常の `sbx-agent` は、マウント済みのホスト dotfiles を使い、`~/.config/devcontainer` を
+`config/devcontainer` への symlink に切り替えます。image のコピーは `.config/devcontainer.image` に退避します。
+`scripts/`、`lint/`、`lefthook-local.yml` など既存ファイルの変更は、そのまま sandbox に届きます。
+`tasks/*.toml` と `config/mise/tasks/lessons.toml` も `/mise/tasks` からホストのソースを参照するため、
+タスク本体の編集に再ビルド・再作成は不要です。タスクファイルの追加・削除は次回のアタッチ時に反映します。
+`mise run lessons:sync` の本体も mise task に集約し、ホスト・sandbox で同じ定義を使います。
+
+共有するのは配置済み symlink が指すホストの dotfiles checkout です。PR の worktree を編集しただけでは
+ホストの checkout は変わりません。共有への初回切り替えはホストのソースを更新してから `sbx-agent` で再アタッチします。
+既存 sandbox にその checkout がマウントされていない場合は、ホストで
+`sbx mount <sandbox名> ~/dotfiles:ro` を実行してから再アタッチしてください（checkout が別の場所ならその絶対パスを使います）。
+設定共有を無効にして作成した sandbox（`--no-config` や dotfiles が見つからない場合）は、image 内のコピーを使います。
+これは sbx の実行時設定の共有で、ツールのインストール先 `/mise/data` や `/mise/config.toml` はホストと共有しません。
 
 ## ホスト連携（mac-host への SSH 経路）
 
@@ -1327,6 +1388,42 @@ devcontainer との違いは 2 点です。
 共通の手順です（[docs/devcontainer.md](./devcontainer.md) 参照）。`mise run sandbox:setup` が
 `initialize.sh` を流用して鍵を用意します。
 
+### sbx から Yab を使う
+
+ホストの Yab を操作するため、**sbx 内への公式 CLI のインストールは不要**です。
+ホストでは Yab の **Settings → Developers** で CLI をインストールし、
+**Let agents use Yab** を有効にしてください。ホストの `yab status --json` と
+`yab guide setup` で状態・設定方法を確認できます。Yab のエージェントへタスクを委譲する場合は、
+Yab 側の AI plan の接続も必要です。`exec` / MCP で直接操作する場合は別の AI run を起動しません。
+
+sbx からは次の 2 経路を使えます。
+
+- **CLI**: template の PATH 上の `yab` ラッパーが `mac-host` への SSH で
+  ホストの `~/.local/bin/yab` を実行します。上記の SSH 鍵・リモートログインと
+  `localhost:22` の許可が必要です。`--no-host-bridge` で作成した環境では利用できません。
+- **MCP**: `config/sbx/mcp.yml` の `yab-browser` はホストの
+  `/Applications/yab.app/Contents/MacOS/yab mcp` を stdio で起動します。
+  `mise run sandbox:mcp-add` で登録し、`mise run sandbox:mcp-load` で対象 sandbox に読み込みます。
+  このタスクは既存の MCP を全て unload して選択したものだけを load し直すため、
+  `yab-browser` と使い続ける MCP を全て選択してください。
+  作成時には `sbx-agent <agent> --static-mcp yab-browser` でも指定できます。CLI の SSH 経路とは独立しています。
+
+CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio も SSH 経由で通ります。
+`yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
+sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
+ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+サインイン・承認が必要な場合はホストの Yab で対応します。
+
+このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
+既存の sbx は、ホストの dotfiles checkout がマウント済みなら、ソース更新後に `sbx-agent` で再アタッチすると共有へ切り替わります。
+未マウントなら、先にホストで `sbx mount <sandbox名> ~/dotfiles:ro` を実行してください（別の checkout はその絶対パスを使います）。
+ツールチェイン導入済みの sandbox なら、ラッパーの追加・更新に template 再ビルドや sandbox 再作成は不要です。
+Yab はホストのローカル socket を利用するので、socket の mount や Yab 用の TCP ポート公開・追加の network allow は不要です。
+調査時の Yab CLI は 0.51.0 です。Yab の setup が配置する `yab-browser` skill を共有 skills store 経由で
+sbx にも渡すには、ホストで `sbx skills import` を実行し、上記と同じ退避をしてから sandbox を再作成してください。
+`--skills=off` で作成した sandbox は共有 store を mount しません。`sandbox:recreate` は元の作成指定を再利用するため、
+元の起動指定を `--skills=readonly` などに変更して作成し直してください。
+
 ### 初期化の流れ
 
 `sbx-agent` が sandbox 作成後と再アタッチ時に
@@ -1337,7 +1434,8 @@ devcontainer との違いは 2 点です。
 | ----------------------------- | -------------------------------------------------------------------------------------------- |
 | `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
 | `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
-| `~/.crit-host-port` の記録    | ホスト側で `sbx ports` が調べた host port を `SBX_CRIT_HOST_PORT` で受け取って書き出す       |
+| `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
+| `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                      |
 | NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
 | `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                             |
 
@@ -1348,28 +1446,31 @@ devcontainer との違いは 2 点です。
 > plannotator など sandbox 内のローカルサーバーへの接続も同じ問題を踏みうるので、初期化スクリプトが
 > `/etc/sandbox-persistent.sh` にループバック系をまとめて足します（bash / zsh の両方が読む）。
 > `crit` ラッパーと `plannotator-browser` も実行時に同じ値を足すので、二重に効きます。
-> いずれも template に入っているため、既存の sandbox へは `mise run sandbox:build-template` →
-> `sbx-agent --new` で反映してください。
+> 通常はホスト共有のスクリプトを使うため、ホストのソース更新後に `sbx-agent` で再アタッチすれば反映されます。
 
 > [!NOTE]
 > `gh stack`（[github/gh-stack](https://github.com/github/gh-stack)）は、devcontainer と sandbox では
-> **gh の公式 extension として template（image）のビルド時に入れています**
-> （`Dockerfile` / `Dockerfile.sandbox` の `gh extension install github/gh-stack --pin ...`）。
+> `gh actions-lock` とともに **非同期導入後にローカル extension として登録します**
+> （`sandbox:tools:install` の `gh extension install .`）。導入が終わるまでは使えません。
 > gh 2.102 以降、`stack` は「公式 extension を入れてください」と表示して exit 1 するだけの
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
 >
-> - mise には gh extension を入れる backend が無いため、mise ではなく Dockerfile で入れています。
->   バージョンは `ARG GH_STACK_VERSION` で固定し、renovate が追従します。
+> - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
+>   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。devcontainer で
->   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても image のものが見えます。
+>   `~/.config/gh` を read-only mount していても、sandbox で mount していなくても導入後のものが見えます。
 > - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`、
 >   devcontainer は rebuild）です。
 
-crit（7842）と plannotator（19433）の **host port は固定せず sbx に採番させます**。
-devcontainer が `appPort: 127.0.0.1::7842` で自動採番していたのと同じ理由で、
-sandbox を複数同時に起動してもポートが衝突しません。割り当てられた port は
-`sbx ports <sandbox>` で確認できます。
+crit（7842）、plannotator（19433）、tsuzuri の閲覧アプリ（8770）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
+新規作成時は環境定義の `ports` で `host` を省略します。作成後と再アタッチ時は `sbx ports <sandbox>` を確認し、
+数字の host port がないものを `sbx ports <sandbox> --publish <sandbox-port>` で再公開します。
+crit の割り当てが反映されるまで短時間再試行し、crit と tsuzuri の取得できた数字を sandbox に渡します。
+取得できない場合はホストで `sbx ports <sandbox>` を確認してください。
+
+既存 sandbox の port 記録は、更新したホスト側の `sbx-agent` で再アタッチすると更新されます。
+`sandbox-post-create.sh` と `crit` ラッパーも通常はホストのソースを参照し、更新に template の再ビルドは不要です。
 
 ホスト連携が不要な場合は `sbx-agent claude --no-host-bridge` のように agent 名を指定して無効化できます。
 
@@ -1394,43 +1495,43 @@ sandbox を複数同時に起動してもポートが衝突しません。割り
 | mise + 各種ツール（lint 群 / 言語処理系 / crit / plannotator）   | ✅ `Dockerfile.sandbox` が同じ `mise.toml` で入れる                                                                                                   |
 | mise cache mount によるリビルド高速化                            | ✅ 同じ BuildKit cache mount 方式                                                                                                                     |
 | `crit` ラッパーを mise shim より前の PATH に置く                 | ✅ `ENV PATH=~/.config/devcontainer/scripts:/mise/data/shims:$PATH`                                                                                   |
-| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 同じパスへ COPY（tasks の config 参照がそのまま解決する）                                                                                          |
+| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 通常はホストのソースを参照（設定共有なしでは image の COPY）                                                                                       |
 | claude / codex / copilot の CLI                                  | ✅ mise で入れる（base image には claude しか無いため。バージョンは `config/devcontainer/mise.toml`）                                                 |
 | nvim（設定をホストと共有）                                       | ✅ `aqua:neovim/neovim` を同じ `mise.toml` に追加し、`~/.config/nvim` を `:ro` で渡して symlink（lockfile は `AI_AGENT=1` のとき state dir へ逃がす） |
 | 公開 workload の Linux + zsh を既定シェルに                      | ✅ `usermod --shell /usr/bin/zsh agent`。`/etc/zsh/zshenv` から `/etc/sandbox-persistent.sh` も読む                                                   |
 
 ### mounts
 
-| devcontainer の mount                     | sandbox                                                                                                                                       |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `~/.config/git/config`                    | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`include.path` で取り込む                                                                  |
-| `~/.config/git/gitignore`                 | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.excludesfile` に設定                                                                 |
-| `~/.config/git/attributes`                | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.attributesfile` に設定                                                               |
-| `~/.config/gh`                            | ⚠️ **マウントしない**（`hosts.yml` にトークンが平文で入りうるため）。`sbxenv.yaml` の `secrets.github`（`gh auth token`）でプロキシが注入する |
-| `~/.aws/config`                           | ✅ `:ro`                                                                                                                                      |
-| `~/.agents`                               | ✅ `:ro`                                                                                                                                      |
-| `~/.ssh/known_hosts`                      | ✅ `:ro`                                                                                                                                      |
-| 通知用 SSH 鍵                             | ✅ `:ro`（sandbox 内で 600 にコピーして使う）                                                                                                 |
-| `~/.claude.json`                          | ✅ `:ro` で渡し、post-create でコピー                                                                                                         |
-| `~/.claude` / `~/.codex` / `~/.copilot`   | ✅ agent ごとに rw で渡す                                                                                                                     |
-| `~/.claude-account2` / `~/.claude-work3`  | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
-| workspace をホストと同じ絶対パスに mount  | ✅ sbx の標準動作                                                                                                                             |
-| common git dir（実体リポジトリの `.git`） | ✅ 追加 workspace として自動で渡す                                                                                                            |
-| `~/.config/devcontainer`（設定ツリー）    | ✅ マウントではなく template に COPY（再ビルドで更新）                                                                                        |
-| `~/.config/mise`                          | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
-| `~/.coderabbit`                           | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
-| `~/.claude/settings.json` だけ read-only  | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
+| devcontainer の mount                                          | sandbox                                                                                                                                       |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `~/.config/git/config`                                         | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`include.path` で取り込む                                                                  |
+| `~/.config/git/gitignore`                                      | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.excludesfile` に設定                                                                 |
+| `~/.config/git/attributes`                                     | ✅ `~/.config/git:ro` のディレクトリ mount 経由で、`core.attributesfile` に設定                                                               |
+| `~/.config/gh`                                                 | ⚠️ **マウントしない**（`hosts.yml` にトークンが平文で入りうるため）。`sbxenv.yaml` の `secrets.github`（`gh auth token`）でプロキシが注入する |
+| `~/.aws/config`                                                | ✅ `:ro`                                                                                                                                      |
+| `~/.agents`                                                    | ✅ `:ro`                                                                                                                                      |
+| `~/.ssh/known_hosts`                                           | ✅ `:ro`                                                                                                                                      |
+| 通知用 SSH 鍵                                                  | ✅ `:ro`（sandbox 内で 600 にコピーして使う）                                                                                                 |
+| `~/.claude.json`                                               | ✅ `:ro` で渡し、post-create でコピー                                                                                                         |
+| `~/.claude` / `~/.codex` / `~/.copilot`                        | ✅ agent ごとに rw で渡す                                                                                                                     |
+| `~/.claude-account2` / `~/.claude-work3` / `~/.claude-work3-2` | ✅ `--config-dir` で切り替え（preset ごとに別 sandbox）                                                                                       |
+| workspace をホストと同じ絶対パスに mount                       | ✅ sbx の標準動作                                                                                                                             |
+| common git dir（実体リポジトリの `.git`）                      | ✅ 追加 workspace として自動で渡す                                                                                                            |
+| `~/.config/devcontainer`（設定ツリー）                         | ✅ マウント済みホスト dotfiles への symlink（image の COPY は初期値）                                                                         |
+| `~/.config/mise`                                               | ⚠️ 既定では渡していない（`extra_workspaces` で追加可）                                                                                        |
+| `~/.coderabbit`                                                | マウントしない。sandbox 内でブラウザーログインし、ホストの認証情報は共有しない                                                                |
+| `~/.claude/settings.json` だけ read-only                       | ❌ ディレクトリ全体を rw で渡している                                                                                                         |
 
 ### remoteEnv / ポート
 
-| devcontainer                                                                              | sandbox                                                       |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `AI_AGENT` / `TERM`                                                                       | ✅ `kits/common/common.yaml` の `args.*.env`                  |
-| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                 | ✅ `--env` で渡す                                             |
-| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK` | ✅ `--env` で渡す                                             |
-| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER`                         | ✅ `--env` で渡す                                             |
-| `GH_TOKEN`（build secret + remoteEnv）                                                    | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替 |
-| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）               | ✅ `--publish 7842` で採番させ、`sbx ports` で調べて渡す      |
+| devcontainer                                                                                                    | sandbox                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `AI_AGENT` / `TERM`                                                                                             | ✅ `kits/common/common.yaml` の `args.*.env`                            |
+| `HOST_USER` / `MISE_TRUSTED_CONFIG_PATHS`                                                                       | ✅ `--env` で渡す                                                       |
+| `CRIT_HOST` / `CRIT_PORT` / `CRIT_ALLOW_UNAUTHENTICATED_NETWORK` / `CRIT_NO_UPDATE_CHECK`                       | ✅ `--env` で渡す                                                       |
+| `PLANNOTATOR_REMOTE` / `PLANNOTATOR_PORT` / `PLANNOTATOR_BROWSER` / `PLANNOTATOR_UPDATE_CHECK` / `NO_ANON_PING` | ✅ `--env` で渡す                                                       |
+| `GH_TOKEN`（build secret + remoteEnv）                                                                          | ✅ `sbxenv.yaml` の `secrets.github`（`gh auth token`）で代替           |
+| `appPort: 127.0.0.1::7842`（host port 自動採番 + `~/.crit-host-port` 記録）                                     | ✅ `host` 省略で自動採番し、再アタッチ時は必要に応じて `--publish 7842` |
 
 ### postCreateCommand（`post-create.sh`）
 
@@ -1446,28 +1547,28 @@ sandbox を複数同時に起動してもポートが衝突しません。割り
 
 ### postStartCommand（`post-start.sh`）
 
-| devcontainer でやっていたこと    | sandbox                                                                 |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| `mise trust`                     | ✅ 不要。`MISE_TRUSTED_CONFIG_PATHS=/mise:<workspace>` で代替           |
-| `mac-host` への SSH config 生成  | ✅ `sandbox-post-create.sh` で生成                                      |
-| crit の host port 取得・記録     | ✅ ホスト側で `sbx ports` → `SBX_CRIT_HOST_PORT`                        |
-| crit の host port をホストへ通知 | ⚠️ 記録はするが mac-host への通知は省略（`sbx ports` で確認できるため） |
+| devcontainer でやっていたこと    | sandbox                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `mise trust`                     | ✅ 不要。`MISE_TRUSTED_CONFIG_PATHS=/mise:<workspace>` で代替                  |
+| `mac-host` への SSH config 生成  | ✅ `sandbox-post-create.sh` で生成                                             |
+| crit の host port 取得・記録     | ✅ 公開後に `sbx ports` を再確認し、数字の port を `SBX_CRIT_HOST_PORT` で渡す |
+| crit の host port をホストへ通知 | ⚠️ 記録はするが mac-host への通知は省略（`sbx ports` で確認できるため）        |
 
 ### コンテナ内でできていたこと
 
-| できていたこと                                       | sandbox                                                                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                   |
-| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                    |
-| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                      |
-| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                           |
-| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）           |
-| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                 |
-| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている      |
-| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている         |
-| `ai-rule-hook`（セッション終了時のルール提案）       | ✅ スクリプトが image に入り、`~/.claude` もマウントされている         |
-| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                   |
-| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)） |
+| できていたこと                                       | sandbox                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `docker compose` で DB 等を建てる                    | ✅ sandbox 専用 docker daemon で可能                                                      |
+| `mise run lint:*` / `fix:*`                          | ✅ template に mise + tasks + lint 設定が入っている                                       |
+| lefthook の pre-commit lint 一式                     | ❌ sbx では自動インストールしない                                                         |
+| 共有 skills（`~/.claude/skills`）                    | ✅ `sbx skills import` + `--skills=readonly`                                              |
+| ホスト macOS への通知（SSH → `macos-notify-cli`）    | ✅ `mac-host` 経由（`localhost:22` は `kits/common` が許可）                              |
+| `host-tmux`（ホスト tmux pane の参照）               | ✅ 同じスクリプトが PATH にあり、`mac-host` 経由で動く                                    |
+| `yab`（ホスト Yab の操作）                           | ✅ 同じ SSH ラッパーが PATH にあり、`mac-host` 経由で動く（[詳細](#sbx-から-yab-を使う)） |
+| crit のレビュー UI                                   | ✅ crit 本体 + ラッパー + ポート公開 + host port 記録が揃っている                         |
+| plannotator の SSH reverse tunnel                    | ✅ `PLANNOTATOR_*` と `ensure-plannotator-tunnel` が揃っている                            |
+| MCP（ホストで認証済みのものを使う）                  | ✅ `sbx mcp` + `--static-mcp`（[詳細](#mcp-の扱い)）                                      |
+| 生成物（`node_modules` / `.venv`）をホストに書かない | ❌ worktree に書かれる（[運用で分ける](#生成物node_modules-等の扱い)）                    |
 
 ### 残っている差分
 
@@ -1515,7 +1616,7 @@ sandbox は `~/.claude` や `~/.claude.json` をホストと共有するため�
 
 - 許可リストに `serverUrl` しか無いため、**stdio サーバ（`npx` / `uvx` で起動するもの）はすべて読み込まれません**。
   gateway は URL で登録されるので影響を受けません。
-- remote（HTTP / SSE）サーバは許可リストを通りますが、宛先は network policy で別途止まります。
+- remote（HTTP / SSE）サーバは許可リストで許可されますが、宛先は network policy で別途止まります。
 - managed settings なので `~/.claude/settings.json` などの共有設定では上書きできず、ホスト側の
   `~/.claude.json` も書き換えません（ホストでは今まで通り全サーバが使えます）。
 - この制限は Claude Code だけです。Codex などは自身の設定（`~/.codex/config.toml` など）に MCP サーバが
@@ -1552,6 +1653,10 @@ dependencies:
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
 ```
+
+トークンが切れたら `mise run sandbox:mcp-auth` で認可をやり直します（gateway に登録した MCP は sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できません）。
+名前を省略すると fzf で選べます。`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote の datadog など）は対象外で、案内だけ出します。
+OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-add` を通さずに登録した stdio のサーバを選ぶと、失敗として表示します。
 
 `sandbox:mcp-add` は `registry: false` のエントリを次のように `sbx mcp add` の引数へ変換します。
 
@@ -1616,7 +1721,7 @@ multi-worktree からは `[settings.sandbox].static_mcp` でも指定できま�
   `sbx-agent` も起動時に指定されたサーバを 1 つずつ `sbx mcp load ... --sandbox` しています。
   読み込んでいないサーバはツール一覧に出ないため、ツール定義のトークンも使いません。
 - sandbox 内の Claude Code は template の managed settings（[上記](#エージェント自身の-mcp-設定を止める)）で
-  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストを通るため、
+  自身の stdio MCP を起動しません。ただし共有の `~/.claude.json` にある remote（HTTP / SSE）サーバは許可リストで許可されるため、
   network policy で宛先が許可されていれば、gateway で `load` していなくてもツールが見えることがあります。
 
 一度 `load` したサーバのツールは、その sandbox の agent から見えるようになります
@@ -1707,7 +1812,6 @@ secrets:
     command: gh auth token
 ports:
   - sandbox: 7842
-    host: 7842
 sandboxOptions:
   memory: 8g
   skills: readonly
@@ -1796,9 +1900,9 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
 
-### 設定の正本
+### 設定の管理場所
 
-| 設定                                         | 正本・処理                                          |
+| 設定                                         | 管理場所・処理                                      |
 | -------------------------------------------- | --------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |
@@ -1812,7 +1916,8 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
-`sandbox:coderabbit-login` でブラウザーログインします。失敗しても sandbox の作成はエラーにしません。
+`sandbox:coderabbit-login` でブラウザーログインします。CLI は image に同期導入します。
+失敗しても sandbox の作成はエラーにしません。
 API key / fnox profile は使わず、認証情報は CLI が各 sandbox 内に保存します。
 Claude の `--claude-account` は検証済みの専用 token を scoped secret に登録し、
 subscription kit を overlay に追加します。アカウントの検証・組織 ID の取得処理は維持しています。
@@ -1834,9 +1939,10 @@ state まで共有している場合は、`XDG_STATE_HOME` を共有領域の外
 エラーには、該当するファイルまたは state のパスと mount を表示します。
 fnox の実行ファイル・設定・provider の依存先も書き込み可能な共有領域の外に配置します。
 
-初回は plan の承認が必要です。`sbx settings set env.rememberHostCommands true` で
-承認を記憶でき、今回の plan を非対話で承認する場合は `--env-force` を使います。
-`sandbox:sbx-settings` は承認の記憶を有効にします。`--env-force` は明示した場合だけ使います。
+`sbx-agent` は作成時に既定で `sbx env create --force` を使い、plan を非対話で承認します。
+ホスト権限で実行されるコマンドも承認されるため、信頼できる環境定義だけを使用してください。
+確認したい場合は `--env-confirm`、変更内容だけを見たい場合は `--env-plan` を使います。
+`sandbox:sbx-settings` は `env.rememberHostCommands` を有効にし、対話的に承認したホストコマンドを記憶します。`--force` による承認はその回限りです。
 `sbx env` は引き続き experimental です。
 
 0.50.1 は起動不具合の修正、0.50.0 は kit の host mount、永続 volume の保持、
@@ -1908,8 +2014,8 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
   信頼境界を分けたい場合は `--skills=off`。
 - 生成物（`node_modules` / `.venv` / `target`）は worktree に書かれる。worktree は sandbox、main の
   チェックアウトはホストと持ち主を分けて運用する（[詳細](#生成物node_modules-等の扱い)）。
-- `mise.toml` / `tasks/` / `lint/` / `scripts/` を変えたら `mise run sandbox:build-template` で
-  template を作り直す（マウントではなく image に COPY しているため）。
+- `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えたら、
+  `mise run sandbox:build-template` で template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
 
 ## トラブルシューティング
 
@@ -2063,8 +2169,9 @@ input/output error
 private / work3 とも同じブラウザーログインを使います。API key、fnox の profile、
 独自の認証ファイルは不要です。`sbx-agent` は新規作成した sandbox の初期化後に、
 対象名を指定して `mise run sandbox:coderabbit-login` を自動実行します（`--setup-only` も対象）。
+CLI は image に同期導入するため、非同期導入の完了を待つ必要はありません。
 ログインに失敗しても警告を表示して続行し、sandbox の作成はエラーにしません。
-既存 sandbox への再接続時には自動実行しません。手動で再実行すれば、再作成せずにログインできます。
+既存 sandbox への再接続時には自動実行しません。手動で再実行できます。
 
 CodeRabbit の callback は sandbox の localhost で待ち受けます。
 ホストのブラウザーから届くように、sbx の SSH 転送で同じポート番号をつなぎます。
@@ -2137,6 +2244,7 @@ sandbox の `/home/agent/.claude/projects` へ読み書き可能でマウント�
 | 既定・account1・OAuth | `~/.claude/projects`          |
 | account2              | `~/.claude-account2/projects` |
 | work3                 | `~/.claude-work3/projects`    |
+| work3-2               | `~/.claude-work3-2/projects`  |
 
 その他のアカウント ID は `--config-dir` を指定してください。
 OAuth は従来どおり `--config-dir` と併用できず、`~/.claude/projects` を使います。
@@ -2149,7 +2257,9 @@ OAuth / `--no-config` では `/home/agent/.claude/projects` への追加マウ�
 
 既存 sandbox は内部の会話ログと作業ファイルを退避してから、同じ起動引数に `--new` を付けて再作成します。
 `mise run sandbox:recreate <sandbox名>` は `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox名>.sh` に作成時の呼び出し記録がある場合だけ使えます。記録がない場合は警告してスキップされるため、元のコマンドを一度 `--new` 付きで実行してください。
-`--new` は既存 sandbox を削除します。退避前には実行しないでください。
+
+再作成時には、Claude テンプレート内の Codex のログインと、Codex テンプレート内の Claude のログインを、それぞれ同じ sandbox 名に引き継ぎます。対象は sandbox 内にファイルとして保存された認証です。退避ファイルはホスト側の `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/environments/<sandbox名>/` に権限 `600` で一時保存し、復元後に削除します。作成に失敗し sandbox が存在しなければ、同じ名前で再実行すると退避ファイルから復元します。退避ファイルと sandbox が両方残った場合は自動復元を中止します。両方の認証と sandbox 内の必要なデータを安全に保存してから、退避ファイルを元の場所に残したまま既存 sandbox を削除し、同じ名前で再実行すると退避ファイルから復元できます。既存 sandbox の認証を使う場合は退避ファイルを安全な場所に移してから再接続し、必要に応じて副エージェントにログインし直してください。移動するだけでは退避した認証は復元されません。
+`--new` は既存 sandbox を削除します。会話ログと作業ファイルを退避する前には実行しないでください。
 退避ログは既存ファイルと衝突しないことを確認して移します。
 再作成後は `/resume` または `claude --resume <セッションID>` で確認します。
 会話ログだけでは sandbox 内の worktree や未コミット変更は復元されません。

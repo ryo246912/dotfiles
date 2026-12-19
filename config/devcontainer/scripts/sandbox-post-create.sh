@@ -16,8 +16,40 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
+# image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
+setup_shared_runtime() {
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
+    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    if [ ! -L "$target" ] && [ -e "$target" ]; then
+        if ! mv -T "$target" "$target.image"; then
+            log_warn "image の設定を退避できないためホスト共有をスキップしました"
+            return 1
+        fi
+    fi
+    mkdir -p "$(dirname "$target")" || return 1
+    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+
+    # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
+    # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
+    mkdir -p "$tasks" || return 1
+    for file in "$tasks"/*.toml; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
+            rm "$file" || return 1
+        fi
+    done
+    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+        [ -f "$file" ] || continue
+        ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
+    done
+    log_ok "実行時の設定・scripts・mise tasks はホストの dotfiles を参照します"
+}
+
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
@@ -100,6 +132,57 @@ SH
 }
 
 # ---------------------------------------------------------------------------
+# lefthook-worktree-include
+# ---------------------------------------------------------------------------
+# sandbox 内の git worktree add でも .worktreeinclude のファイルをコピーする。
+# image に COPY せず、マウント済みの dotfiles の実体を
+# ~/.local/bin から参照させる（agent-lessons-context と同じ）。
+# LEFTHOOK_BIN は /etc/sandbox-persistent.sh に書く。agent の Bash ツール（BASH_ENV）・zsh
+# （/etc/zsh/zshenv）・t3-sandbox の起動シェルがここを読むため。image の ENV にしないのは、
+# symlink が無い sandbox で LEFTHOOK_BIN がリンク切れになり、全リポジトリの hook が止まるため。
+# 同じ理由で、存在チェックは書き込み時ではなく source のたびに行う。
+setup_lefthook_worktree_include() {
+    local host_wrapper="${SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE:-}"
+    local link="${HOME}/.local/bin/lefthook-worktree-include"
+    local file=/etc/sandbox-persistent.sh
+    local marker='# dotfiles: lefthook-worktree-include'
+
+    if [ -z "$host_wrapper" ] || [ ! -x "$host_wrapper" ]; then
+        log_skip "lefthook-worktree-include が渡されていないためスキップしました（SBX_HOST_LEFTHOOK_WORKTREE_INCLUDE=${host_wrapper:-未設定}）"
+    elif [ -L "$link" ] && [ "$(readlink "$link")" = "$host_wrapper" ]; then
+        log_skip "lefthook-worktree-include の symlink は既に存在します"
+    elif [ -e "$link" ] && [ ! -L "$link" ]; then
+        log_warn "既存の ${link} があるため lefthook-worktree-include の symlink を張りませんでした"
+    elif mkdir -p "$(dirname "$link")" && ln -sfn "$host_wrapper" "$link"; then
+        log_ok "lefthook-worktree-include を配置しました: ${link} -> ${host_wrapper}"
+    else
+        log_warn "lefthook-worktree-include の symlink に失敗しました"
+    fi
+
+    # symlink を張れなかった sandbox でも、source 時の存在チェックで LEFTHOOK_BIN は設定されない。
+    # -L も見るのは、上で張らなかった既存の通常ファイルを LEFTHOOK_BIN に使わないため
+    if [ -r "$file" ] && grep -qF "$marker" "$file"; then
+        log_skip "LEFTHOOK_BIN の設定は既に ${file} にあります"
+        return 0
+    fi
+    if ! sudo -n true 2>/dev/null; then
+        log_warn "パスワード無しの sudo が使えないため LEFTHOOK_BIN を設定できませんでした"
+        return 1
+    fi
+    if sudo tee -a "$file" >/dev/null <<'SH'; then
+# dotfiles: lefthook-worktree-include
+if [ -L "$HOME/.local/bin/lefthook-worktree-include" ] && [ -x "$HOME/.local/bin/lefthook-worktree-include" ]; then
+    export LEFTHOOK_BIN="${LEFTHOOK_BIN-$HOME/.local/bin/lefthook-worktree-include}"
+fi
+SH
+        log_ok "LEFTHOOK_BIN の設定を ${file} に追加しました"
+        return 0
+    fi
+    log_warn "LEFTHOOK_BIN の設定に失敗しました（${file}）"
+    return 1
+}
+
+# ---------------------------------------------------------------------------
 # crit
 # ---------------------------------------------------------------------------
 # devcontainer では post-start.sh が `docker port` で host port を調べていたが、sandbox では
@@ -117,12 +200,26 @@ EOF
         log_skip "~/.crit.config.json は既に存在します"
     fi
 
-    if [ -n "${SBX_CRIT_HOST_PORT:-}" ]; then
+    if [[ "${SBX_CRIT_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
         printf '%s\n' "$SBX_CRIT_HOST_PORT" >"${HOME}/.crit-host-port"
         log_ok "crit の host port (${SBX_CRIT_HOST_PORT}) を ~/.crit-host-port に記録しました"
     else
         rm -f "${HOME}/.crit-host-port"
-        log_skip "crit の host port が渡されていないため記録をスキップしました"
+        log_skip "crit の有効な host port がないため記録をスキップしました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# tsuzuri
+# ---------------------------------------------------------------------------
+# tsuzuri の閲覧アプリ（pr-tsuzuri skill）も crit と同じく、sbx-agent が調べた host port を記録する。
+setup_tsuzuri() {
+    if [[ "${SBX_TSUZURI_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
+        printf '%s\n' "$SBX_TSUZURI_HOST_PORT" >"${HOME}/.tsuzuri-host-port"
+        log_ok "tsuzuri の host port (${SBX_TSUZURI_HOST_PORT}) を ~/.tsuzuri-host-port に記録しました"
+    else
+        rm -f "${HOME}/.tsuzuri-host-port"
+        log_skip "tsuzuri の有効な host port がないため記録をスキップしました"
     fi
 }
 
@@ -180,6 +277,27 @@ setup_nvim() {
 }
 
 # ---------------------------------------------------------------------------
+# Codex のユーザー共通 skills
+# ---------------------------------------------------------------------------
+# ホストの .agents は同じ絶対パスに read-only でマウントされるが、sandbox の HOME は別。
+# Codex が読む sandbox 側の ~/.agents/skills からホストの skills を参照させる。
+setup_codex_skills() {
+    local source="${SBX_HOST_CODEX_SKILLS:-}"
+    local target="${HOME}/.agents/skills"
+    if [ -z "$source" ] || [ ! -d "$source" ]; then
+        log_skip "ホストの Codex skills が渡されていないためスキップしました"
+    elif [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+        log_skip "Codex skills の symlink は既に存在します"
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+        log_warn "既存の ${target} を維持します。ホストの skills を使うには配置を確認してください"
+    elif mkdir -p "$(dirname "$target")" && ln -s "$source" "$target"; then
+        log_ok "Codex skills を共有しました: ${target} -> ${source}（新しい Codex セッションで反映）"
+    else
+        log_warn "Codex skills の symlink に失敗しました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # agent-lessons
 # ---------------------------------------------------------------------------
 # ホストの ~/.local/share/agent-lessons は書き込み可でホストと同じ絶対パスにマウントされる。
@@ -193,6 +311,24 @@ setup_nvim() {
 setup_agent_lessons() {
     local host_lessons="${SBX_HOST_AGENT_LESSONS:-}"
     local target="${HOME}/.local/share/agent-lessons"
+
+    local source target_path
+    for source in "${SBX_HOST_AGENT_LESSONS_SYNC:-}" "${SBX_HOST_SECRETLINT_CONFIG:-}"; do
+        [ -f "$source" ] || continue
+        case "$source" in
+            */agent-lessons-sync) target_path="${HOME}/.local/bin/agent-lessons-sync" ;;
+            *) target_path="${HOME}/.config/secretlint/secretlintrc.json" ;;
+        esac
+        if [ -L "$target_path" ] && [ "$(readlink "$target_path")" = "$source" ]; then
+            log_skip "${target_path} は既に設定されています"
+        elif [ -e "$target_path" ] || [ -L "$target_path" ]; then
+            log_warn "既存の ${target_path} を維持します"
+        elif mkdir -p "$(dirname "$target_path")" && ln -sfn "$source" "$target_path"; then
+            log_ok "${target_path} -> ${source}"
+        else
+            log_warn "${target_path} の symlink に失敗しました"
+        fi
+    done
 
     if [ -z "$host_lessons" ] || [ ! -d "$host_lessons" ]; then
         log_skip "agent-lessons が渡されていないためスキップしました（SBX_HOST_AGENT_LESSONS=${host_lessons:-未設定}）"
@@ -225,7 +361,7 @@ setup_agent_lessons() {
     fi
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
+        log_skip "basic-memory / jq は非同期導入後に登録します"
         return 0
     fi
     # sbx exec の入出力を引き継がず、登録と索引作成を別プロセスで進める。
@@ -272,16 +408,26 @@ index_agent_lessons() {
 }
 
 # バックグラウンド worker は他の初期化処理を再実行しない。
+if [ "${1:-}" = --agent-lessons-setup ]; then
+    setup_agent_lessons
+    exit $?
+fi
 if [ "${1:-}" = --agent-lessons-index ]; then
     index_agent_lessons
     exit $?
 fi
 
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async \
+    || log_warn "非同期ツール導入を開始できませんでした。再アタッチで再試行します"
 setup_nvim
+setup_codex_skills
 setup_agent_lessons
+setup_lefthook_worktree_include
 setup_no_proxy
 setup_ssh_config
 setup_crit
+setup_tsuzuri
 setup_agent_configs
 
 # plannotator のホスト側トンネルは mac-host 経由。スクリプト自体は image に入っている。

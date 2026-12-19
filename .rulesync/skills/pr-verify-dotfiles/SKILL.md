@@ -4,6 +4,8 @@ description: dotfiles リポジトリの PR を番号か URL で受け取り、P
 targets:
   - claudecode
   - codexcli
+claudecode:
+  argument-hint: "<PR番号またはURL>"
 ---
 
 # dotfiles の PR 動作確認
@@ -71,7 +73,7 @@ git rev-parse HEAD   # headRefOid と一致することを確認する
 
 - 出力先は `plan/verify-pr-<PR番号>.html`。`plan/` は global gitignore で除外されているので、`git check-ignore` で除外されていることを確かめてから書き込む。除外されていなければ停止して伝える。
 - 同じ PR の HTML が既にあれば、今回の結果で上書きする（前回の結果は引き継がない）。
-- この `SKILL.md` と同じディレクトリの `report.html` を土台にする。構成は次の順にする。
+- この `SKILL.md` と同じディレクトリの `report.html` をベースにする。構成は次の順にする。
   1. 結論（成功・一部確認・失敗・未実施の件数と、未確認で残る重要事項）
   2. 実施条件（PR のリンクとタイトル、検証コミット、実行日時、実行環境、作業ディレクトリ、判定の意味）
   3. 結果一覧と各項目の詳細（タップで開く）
