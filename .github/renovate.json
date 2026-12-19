@@ -145,6 +145,11 @@
       "groupName": "plannotator"
     },
     {
+      "description": "MemPalace の mise CLI と sandbox MCP を同じPRで更新する",
+      "matchPackageNames": ["mempalace"],
+      "groupName": "mempalace"
+    },
+    {
       "description": "agent-reach の mise と custom regex manager による更新を同じ PR にまとめる",
       "matchDepNames": [
         "pipx:git+https://github.com/panniantong/agent-reach.git",
