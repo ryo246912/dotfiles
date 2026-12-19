@@ -12,6 +12,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 def choose(rows, prompt):
@@ -22,21 +23,21 @@ def choose(rows, prompt):
     if shutil.which("fzf"):
         # JSON encoding keeps filenames with control characters on one line.
         labels = [f"{i}\t{json.dumps(row, ensure_ascii=False)}" for i, row in enumerate(rows)]
-        result = subprocess.run(["fzf", "--no-multi", "--delimiter=\t", "--with-nth=2..",
+        result = subprocess.run(["fzf", "--multi", "--delimiter=\t", "--with-nth=2..",
                                  "--prompt=" + prompt + "> "], input="\n".join(labels),
                                 capture_output=True, text=True)
         if result.returncode in (1, 130):
             raise SystemExit(0)
         result.check_returncode()
-        return int(result.stdout.split("\t", 1)[0])
+        return [int(line.split("\t", 1)[0]) for line in result.stdout.splitlines()]
     for i, row in enumerate(rows, 1):
         print(f"{i}: {json.dumps(row, ensure_ascii=False)}")
-    value = input(prompt + "（番号、空欄で終了）: ").strip()
+    value = input(prompt + "（番号をカンマか空白で複数指定可、空欄で終了）: ").replace(",", " ").split()
     if not value:
         raise SystemExit(0)
-    if not value.isdecimal() or not 1 <= int(value) <= len(rows):
+    if not all(v.isdecimal() and 1 <= int(v) <= len(rows) for v in value):
         raise ValueError("一覧の番号を指定してください")
-    return int(value) - 1
+    return list(dict.fromkeys(int(v) - 1 for v in value))
 
 
 def personal(relative):
@@ -57,7 +58,8 @@ def template_target(path):
 
 def discover(home):
     roots = [("Claude", home / ".claude/skills"), ("Codex", home / ".agents/skills")]
-    rows = []
+    # Claude and Codex copies share one entry so a single edit updates both.
+    grouped = {}
     for label, root in roots:
         if not root.is_dir():
             continue
@@ -75,28 +77,58 @@ def discover(home):
                 target = template_target(file)
                 if target:
                     if not target.exists() and not target.is_symlink() and personal(target.relative_to(root)):
-                        rows.append({"environment": label, "path": str(target), "template": str(file)})
+                        grouped.setdefault(str(target.relative_to(root)), {})[label] = {
+                            "environment": label, "path": str(target), "template": str(file)}
                 elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative):
-                    rows.append({"environment": label, "path": str(file), "template": None})
-    return rows
+                    grouped.setdefault(str(relative), {})[label] = {
+                        "environment": label, "path": str(file), "template": None}
+    return [{"relative": rel, "copies": [copies[label] for label, _ in roots if label in copies]}
+            for rel, copies in sorted(grouped.items())]
+
+
+def write_copy(source, copy):
+    path = Path(copy["path"])
+    if path.is_symlink():
+        raise ValueError("ファイルのsymlinkは編集しません: " + str(path))
+    if not os.access(path.parent, os.W_OK) or (path.exists() and not os.access(path, os.W_OK)):
+        raise ValueError("配置先は書き込みできません。権限を確認してください: " + str(path))
+    data = source.read_bytes()
+    if path.exists():
+        if path.read_bytes() == data:
+            return
+        # Same-directory temp file + replace keeps a failed write from truncating the target.
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".skills-config-")
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+            shutil.copymode(path, temp)
+            os.replace(temp, path)
+        except BaseException:
+            os.unlink(temp)
+            raise
+        return
+    # Exclusive creation never overwrites a setting created since discovery.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
 
 
 def edit(row, editor):
-    path = Path(row["path"])
     command = shlex.split(editor)
     if not command or not shutil.which(command[0]):
         raise ValueError("VISUAL / EDITOR に利用できるエディタを指定してください")
-    if path.is_symlink():
-        raise ValueError("ファイルのsymlinkは編集しません: " + str(path))
-    if row["template"]:
-        # Exclusive creation never overwrites a setting created since discovery.
-        data = Path(row["template"]).read_bytes()
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(data)
-    if not os.access(path, os.W_OK) or not os.access(path.parent, os.W_OK):
-        raise ValueError("配置先は書き込みできません。権限を確認してください: " + str(path))
-    subprocess.run([*command, str(path)], check=True)
+    copies = row["copies"]
+    existing = [c for c in copies if not c["template"]]
+    # Claude is edited first; differing Codex content is overwritten with the result.
+    primary = existing[0] if existing else copies[0]
+    if primary["template"]:
+        write_copy(Path(primary["template"]), primary)
+    elif any(Path(c["path"]).read_bytes() != Path(primary["path"]).read_bytes() for c in existing[1:]):
+        print("警告: Claude と Codex で内容が異なります。編集後の内容で両方を揃えます", file=sys.stderr)
+    subprocess.run([*command, primary["path"]], check=True)
+    for copy in copies:
+        if copy is not primary:
+            write_copy(Path(primary["path"]), copy)
 
 
 def main():
@@ -109,12 +141,16 @@ def main():
     if args.list:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
-    index = choose([f"{r['environment']}  {r['path']}" + (" [exampleから作成]" if r["template"] else "")
-                    for r in rows], "個人設定")
-    # Refresh candidates and existence before editing a selection.
-    if rows[index] not in discover(home):
-        raise ValueError("候補が変更されました。タスクを再実行してください")
-    edit(rows[index], args.editor or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi")
+    labels = [f"{r['relative']}  [{'+'.join(c['environment'] for c in r['copies'])}]"
+              + (" [exampleから作成]" if any(c["template"] for c in r["copies"]) else "") for r in rows]
+    selected = [rows[i] for i in choose(labels, "個人設定")]
+    editor = args.editor or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
+    for row in selected:
+        # Refresh candidates and existence before each edit; earlier edits may have changed them.
+        if row not in discover(home):
+            raise ValueError("候補が変更されました。タスクを再実行してください")
+        print(f"編集: {row['relative']}", file=sys.stderr)
+        edit(row, editor)
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ mise run skills:sync
 
 ### 個人設定を選んで編集する
 
-ホストで `mise run skills:config` を実行し、個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では検索でき、なければ番号で選択します。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能で、既存ファイルは上書きしません。
+ホストで `mise run skills:config` を実行し、個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では Tab で複数選択でき、なければ番号をカンマか空白で区切って複数指定します。選んだファイルは一覧の順に、1 つずつ続けて開きます。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能です。
 
 ```bash
 mise run skills:config
@@ -44,7 +44,7 @@ mise run skills:config -- --list
 mise run skills:config -- --editor 'code --wait'
 ```
 
-ホストのClaude・Codexの個人ファイルをまとめて一覧に表示します。`--list` は候補の環境名・パス・作成元をJSON表示し、内容は出力しません。
+ClaudeとCodexの同じ相対パスのファイルは1件にまとめて表示します。Claude側（なければCodex側）を開き、編集後の内容をもう一方へ同じ内容でコピーします。両者の内容が異なる場合は警告を出し、編集結果で上書きします。`--list` は候補の相対パス・環境名・パス・作成元をJSON表示し、内容は出力しません。
 
 Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
 
