@@ -9,7 +9,10 @@
   },
   "sources": [
     {
-      "source": "ryo246912/skills@v1.1.2:skills",
+      "source": "https://github.com/ryo246912/skills.git",
+      "transport": "git",
+      "ref": "v1.1.2",
+      "path": "skills",
       "skills": [
         "*"
       ]

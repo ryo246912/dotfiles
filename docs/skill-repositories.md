@@ -49,6 +49,7 @@ manifest、lockfile、Rulesync の版、同期スクリプトが同じでキャ�
 4. 必要な非公開グループを選択した状態で `mise run skills:update` を実行する。
 5. manifest / lockfile の差分を確認して commit し、`mise run skills:sync` で配置する。
 
+公開側は Git transport で取得し、ファイルごとの GitHub API 呼び出しや認証を必要としません。
 通常の sync では依存を更新しません。更新操作も配置先には書き込みません。
 manifest / lockfile のリポジトリ名・スキル名・コミットは公開メタデータです。本文だけでなく名前も非公開にする場合は、この取得設定自体を非公開側へ移す設計が必要です。
 
