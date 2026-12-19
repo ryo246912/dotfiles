@@ -150,3 +150,7 @@ source  = "config"
 # project config ではなく global config からのみ有効になる実機仕様のため）。
 [bootstrap.services.mise-history]
 builtin = "history-watch"
+
+[bootstrap.repos]
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "23ae0003544313005f3fd3f7ebd10f4cbd811009" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "8c4db1408b0299b080834fa392033355df052108" }

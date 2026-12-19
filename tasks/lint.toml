@@ -16,16 +16,35 @@ depends = [
 description = "Run all linters"
 
 ["lint:skills"]
-# Network integration check: invoked explicitly by CI, outside local lint:all.
-description = "Verify frozen public skill installation in an isolated destination"
+# Network integration check: public sources only, no writes to the real HOME.
+description = "Verify pinned public checkout and Rulesync generation in isolation"
 run = '''
-set -euo pipefail
-workdir=$(mktemp -d)
-trap 'rm -rf "$workdir"' EXIT
-DOTFILES_PRIVATE_SKILL_GROUPS= python3 scripts/sync-skills.py sync \
-  --destination "$workdir/home" --data-dir "$workdir/data" --state-dir "$workdir/state"
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import tomllib
+
+root = Path(os.environ["MISE_PROJECT_ROOT"])
+repo = tomllib.loads((root / "mise.toml").read_text())["bootstrap"]["repos"]["~/Programming/private/skills"]
+rulesync = shutil.which("rulesync")
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    (work / "mise.toml").write_text('[bootstrap.repos]\n"./source" = { url = ' + json.dumps(repo["url"]) + ', ref = ' + json.dumps(repo["ref"]) + ' }\n')
+    (work / "global.toml").write_text("")
+    env = {**os.environ, "MISE_TRUSTED_CONFIG_PATHS": directory, "MISE_GLOBAL_CONFIG_FILE": str(work / "global.toml")}
+    subprocess.run(["mise", "--cd", directory, "bootstrap", "repos", "apply", "--yes"], env=env, check=True)
+    config = json.loads((root / "config/rulesync/skills.json").read_text())
+    config["inputRoots"] = [str(work / "source")]
+    (work / "rulesync.jsonc").write_text(json.dumps(config))
+    subprocess.run([rulesync, "generate", "--config", str(work / "rulesync.jsonc"), "--output-roots", str(work / "output")], cwd=work, check=True)
+    for harness in (".claude", ".agents"):
+        if not list((work / "output" / harness / "skills").glob("*/SKILL.md")):
+            raise SystemExit("No skills generated for " + harness)
 '''
-shell = "bash -c"
 
 ["lint:ls"]
 description = "ls-lint でディレクトリ配置を検査する"

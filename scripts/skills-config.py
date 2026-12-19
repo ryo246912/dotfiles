@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browse personal skill files without editing distributed skill sources.
 
-Ownership checks, template creation and interactive selection are kept in
+Personal-file filtering, template creation and interactive selection are kept in
 Python because embedding them in a mise shell task would obscure these checks.
 """
 import argparse
@@ -55,15 +55,10 @@ def template_target(path):
     return None
 
 
-def discover(home, state):
-    manifest = state / "owned-files.json"
-    owned = json.loads(manifest.read_text()) if manifest.exists() else {}
-    if not isinstance(owned, dict) or not all(isinstance(k, str) for k in owned):
-        raise ValueError("スキルの所有情報が不正です")
-    roots = [("Claude", Path(os.environ.get("CLAUDE_CONFIG_DIR", home / ".claude")) / "skills", ".claude"),
-             ("Codex", home / ".agents/skills", ".agents")]
+def discover(home):
+    roots = [("Claude", home / ".claude/skills"), ("Codex", home / ".agents/skills")]
     rows = []
-    for label, root, harness in roots:
+    for label, root in roots:
         if not root.is_dir():
             continue
         for directory, dirs, files in os.walk(root, followlinks=False):
@@ -77,17 +72,12 @@ def discover(home, state):
                     continue
                 if not (root / relative.parts[0] / "SKILL.md").is_file():
                     continue
-                key = f"{harness}/skills/{relative.as_posix()}"
-                managed_skill = f"{harness}/skills/{relative.parts[0]}/SKILL.md" in owned
                 target = template_target(file)
                 if target:
-                    target_key = f"{harness}/skills/{target.relative_to(root).as_posix()}"
-                    if (not target.exists() and not target.is_symlink() and target_key not in owned
-                            and (managed_skill or personal(target.relative_to(root)))):
+                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root)):
                         rows.append({"environment": label, "path": str(target), "template": str(file)})
-                elif name != "SKILL.md" and key not in owned and file.suffix not in {".pyc", ".example"}:
-                    if managed_skill or personal(relative):
-                        rows.append({"environment": label, "path": str(file), "template": None})
+                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative):
+                    rows.append({"environment": label, "path": str(file), "template": None})
     return rows
 
 
@@ -115,15 +105,14 @@ def main():
     parser.add_argument("--editor", help="エディタのコマンド（既定 VISUAL / EDITOR / vi）")
     args = parser.parse_args()
     home = Path.home()
-    state = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")) / "dotfiles-skills"
-    rows = discover(home, state)
+    rows = discover(home)
     if args.list:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
     index = choose([f"{r['environment']}  {r['path']}" + (" [exampleから作成]" if r["template"] else "")
                     for r in rows], "個人設定")
-    # Refresh ownership and existence before editing a selection.
-    if rows[index] not in discover(home, state):
+    # Refresh candidates and existence before editing a selection.
+    if rows[index] not in discover(home):
         raise ValueError("候補が変更されました。タスクを再実行してください")
     edit(rows[index], args.editor or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi")
 

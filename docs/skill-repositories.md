@@ -19,27 +19,16 @@ APM は引き続きサードパーティのスキルと tsumiki の commands を
 mise run skills:sync
 ```
 
-既定は公開スキルのみです。非公開グループを使う端末では、端末側の環境設定に次を設定します。
+`mise.toml` の `[bootstrap.repos]` に両リポジトリのURLと固定コミットSHAを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。`~/Programming/work3` と `private` が隣り合います。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
 
-```bash
-export DOTFILES_PRIVATE_SKILL_GROUPS=private,work3
-mise run skills:sync
-```
+1. `mise bootstrap repos apply --yes` で固定SHAのcheckoutを用意します。変更のあるcheckoutは強制上書きせず停止します。
+2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
-`private` のみ、`work3` のみも指定できます。未指定グループにはアクセスしません。非公開スキルの取得には GitHub の read 権限がある `GITHUB_TOKEN`、`GH_TOKEN` または `gh auth` が必要です。トークンを manifest や lockfile に書きません。
-初期状態の非公開グループは空です。設定ファイル内のコメントに取得元の例を用意しています。スキルを追加してリリースしたら `sources` にその取得元を追加して lockfile を生成します。空のグループには lockfile は生成されません。
+公開側はリポジトリ直下、非公開側は `.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
 
-同期処理は次の順序で動きます。
+通常入力なのでツール固有frontmatterを保持します。固定SHAの更新時にソースと設定をレビューしてください。独自のキャッシュ、lockfile、所有ファイル台帳は持ちません。
 
-1. `config/rulesync/skill-sources/<group>/rulesync.jsonc` と `rulesync.lock` を作業領域にコピーする。
-2. `rulesync install --frozen` で固定版を取得する。
-3. スキル名の重複を検出し、通常の Rulesync 入力へ組み立てて Claude / Codex 用に生成する。レビュー済みの自作ソースに限り、この処理で `argument-hint` や Codex の invocation policy を保持する。
-4. 配置先との衝突を全件確認してから配置し、所有ファイルと内容のハッシュを記録する。
-
-取得・生成物は `${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles-skills`、所有情報は `${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-skills` に置きます。どちらも本人のみアクセスできるディレクトリです。非公開本文を dotfiles の追跡ファイルへ書きません。
-manifest、lockfile、Rulesync の版、同期スクリプトが同じでキャッシュが健全なら再取得しません。配置先の欠落はキャッシュから復旧します。
-所有ファイルが手編集されていれば、配置を変更せずエラーで止まります。エラーに出たファイルの変更を正本へ反映するか退避してから再実行してください。追加した `config.md` などの非所有ファイルは保持します。
-グループを選択から外すと、そのグループで同期していた変更のないファイルだけを削除します。再取得用のローカルキャッシュは残ります。
+`delete: false` により、配置先へ追加した `config.md` や教訓ファイルを保持します。配布元に存在する同名ファイルは上書きされるため、`SKILL.md` などの変更はソースリポジトリで行います。ソースから削除したスキルは配置先に残るため、個人設定を確認して手動で削除します。個人ファイルはcheckoutではなく配置先で編集します。checkout内のignore済みファイルもRulesyncの入力になり得るため、置かないでください。
 
 ## 個人設定を選んで編集する
 
@@ -51,23 +40,20 @@ mise run skills:config -- --list
 mise run skills:config -- --editor 'code --wait'
 ```
 
-ホストのClaude・Codexの個人ファイルをまとめて一覧に表示します。`--list` は候補パスだけをJSON表示し、内容は出力しません。
+ホストのClaude・Codexの個人ファイルをまとめて一覧に表示します。`--list` は候補の環境名・パス・作成元をJSON表示し、内容は出力しません。
 
-Claudeは `CLAUDE_CONFIG_DIR/skills`（未設定時 `~/.claude/skills`）、Codexは `~/.agents/skills` が対象です。同期の所有情報にある配布ファイルは編集候補から除きます。所有情報のないスキルでは、`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` に限定します。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。`*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
 
 個人設定はホストの各配置先で編集します。sbxではホストのスキル共有を利用する前提です。このタスクはホストの編集だけを担当し、sandboxへの接続・コピー・同期は行いません。
 
 ## 更新
 
 1. 正本を編集し、スキルリポジトリで `mise run generate` を実行する。
-2. ソースと生成物を commit し、新しいタグを push する。
-3. dotfiles の対象 manifest のタグを変更する。個別に選ぶ場合は `skills: ["name", ...]` にする。
-4. 必要な非公開グループを選択した状態で `mise run skills:update` を実行する。
-5. manifest / lockfile の差分を確認して commit し、`mise run skills:sync` で配置する。
+2. ソースと生成物をcommit・pushする。
+3. dotfiles の `mise.toml` の対象リポジトリの `ref` を、そのコミットの完全なSHAへ変更する。
+4. 設定差分をレビュー・commitし、`mise run skills:sync` を実行する。
 
-公開側は Git transport で取得し、ファイルごとの GitHub API 呼び出しや認証を必要としません。
-通常の sync では依存を更新しません。更新操作も配置先には書き込みません。
-manifest / lockfile のリポジトリ名・スキル名・コミットは公開メタデータです。本文だけでなく名前も非公開にする場合は、この取得設定自体を非公開側へ移す設計が必要です。
+ブランチの新しいコミットを自動追従しません。`skills:update` や独自lockfileの更新操作は不要です。公開dotfilesにはリポジトリURLとSHAが載りますが、非公開スキル本文・個別のスキル名は含めません。
 
 ## Claude.ai / Codex Cloud
 
@@ -80,7 +66,7 @@ manifest / lockfile のリポジトリ名・スキル名・コミットは公開
 
 非公開側は `private` と `work3` が別 plugin です。空のグループは公開一覧に出ず、スキル追加後の生成で掲載されます。
 GitHub の read 権限に加え、サービス側のプラン・管理権限・workspace の利用対象設定が必要です。Claude の組織用 GitHub 同期は private / internal リポジトリが対象で、public の個人用登録とは異なります。
-クラウドの同期は dotfiles の lockfile と独立しています。各サービスの同期対象・版・アクセス設定を確認してください。同じグループの両 plugin を同じサービスへ入れると重複します。
+クラウドの同期は dotfiles の固定SHA と独立しています。各サービスの同期対象・版・アクセス設定を確認してください。同じグループの両 plugin を同じサービスへ入れると重複します。
 
 ローカルの USB、Mac、T3、Agent-Reach、MCP 接続は登録だけでは追加されません。各スキルの前提条件を確認し、対象環境で実行できるものを有効にします。サービスの UI での登録と実行確認は利用するアカウントで行います。
 
