@@ -16,6 +16,38 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
+# image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
+setup_shared_runtime() {
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
+    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    if [ ! -L "$target" ] && [ -e "$target" ]; then
+        if ! mv -T "$target" "$target.image"; then
+            log_warn "image の設定を退避できないためホスト共有をスキップしました"
+            return 1
+        fi
+    fi
+    mkdir -p "$(dirname "$target")" || return 1
+    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+
+    # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
+    # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
+    mkdir -p "$tasks" || return 1
+    for file in "$tasks"/*.toml; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
+            rm "$file" || return 1
+        fi
+    done
+    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+        [ -f "$file" ] || continue
+        ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
+    done
+    log_ok "実行時の設定・scripts・mise tasks はホストの dotfiles を参照します"
+}
+
 # ---------------------------------------------------------------------------
 # ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
@@ -329,7 +361,7 @@ setup_agent_lessons() {
     fi
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
+        log_skip "basic-memory / jq は非同期導入後に登録します"
         return 0
     fi
     # sbx exec の入出力を引き継がず、登録と索引作成を別プロセスで進める。
@@ -376,11 +408,18 @@ index_agent_lessons() {
 }
 
 # バックグラウンド worker は他の初期化処理を再実行しない。
+if [ "${1:-}" = --agent-lessons-setup ]; then
+    setup_agent_lessons
+    exit $?
+fi
 if [ "${1:-}" = --agent-lessons-index ]; then
     index_agent_lessons
     exit $?
 fi
 
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async \
+    || log_warn "非同期ツール導入を開始できませんでした。再アタッチで再試行します"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons

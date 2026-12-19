@@ -12,13 +12,17 @@ devcontainer はいずれもここに書かれた仕組みを共有します。
 > 付けたときのフォールバック経路です。移行の背景と sandbox 側の使い方は
 > [docs/docker-sandboxes.md](./docker-sandboxes.md) を参照してください。
 >
-> このページのツールチェイン（`mise.toml` / `tasks/` / `lint/`）とホスト連携スクリプト
-> （通知・crit・plannotator・host-tmux・lefthook）は **`Dockerfile.sandbox` 経由で sandbox 側にも
-> 移植済み**で、同じファイルを共有しています。これらは bind mount ではなく image へ COPY して
-> いるため、`mise.toml` / `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` のいずれかを
-> 変更したら `mise run sandbox:build-template` で sandbox 用 template を作り直してください。
+> sandbox は Linux 用ツールを `Dockerfile.sandbox` で導入し、`tasks/` / `lint/` / `scripts/` /
+> `lefthook-local.yml` は通常、ホストの dotfiles を参照します。既存ファイルの編集は即時に反映され、
+> 初回の共有切り替えとタスクファイルの追加・削除は `sbx-agent` の再アタッチ時に反映します。
+> `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えた場合は、
+> `mise run sandbox:build-template <agent>` で対象 agent の template を再ビルドしてください。
+> 引数なしの非対話実行では `claude` だけが対象です。再作成前には sandbox 内だけのファイル・未 push の
+> 変更やコミット・必要な認証情報を退避して作業を終了し、`mise run sandbox:recreate` を実行してください。
 > 項目ごとの再現状況と、まだ差分が残っている点（生成物ディレクトリの分離など）は
 > [devcontainer との機能対応表](./docker-sandboxes.md#devcontainer-との機能対応表) にまとめています。
+> `yab` は `mac-host` の SSH 接続でホストの Yab CLI を呼び出します。ホスト設定とパスの扱いは
+> [sbx から Yab を使う](./docker-sandboxes.md#sbx-から-yab-を使う) の CLI 経路と共通です。
 
 ## workspace と Git metadata の mount 範囲
 
@@ -147,20 +151,40 @@ bind mountのtargetにはLinuxの仕様上ディレクトリが必要です。�
 bash ~/.config/devcontainer/scripts/mount-container-only-dirs.sh "$PWD"
 ```
 
-## イメージのリビルド高速化（mise ツールのキャッシュ）
+## ツールの導入タイミングとビルドキャッシュ
 
-`config/devcontainer/mise.toml` を変更すると `mise install` の layer は必ず再実行されますが、
-全ツールをゼロから入れ直さないよう `Dockerfile` で次の工夫をしています。
+`config/devcontainer/mise.toml` の全ツール定義とバージョン管理は共通のままです。
+`config/devcontainer/tasks/sandbox.toml` の `sandbox:tools:install-image` が、image に入れる対象を選びます。
 
-- インストール済みツール（`/mise/data`）を BuildKit の cache mount（id: `devcontainer-mise-data`）に
-  保存し、次回ビルド時に rsync で復元してから `mise install` します。バージョンが変わったツールだけが
-  ダウンロード/ビルドされます。
-- install 先は常に `/mise/data` のままなので、shim や shebang の絶対パスは壊れません。
-- 復元した古いバージョンは `mise prune --tools` で削除を試みます（失敗時は警告のみでビルドを続行するため、残る場合があります）。
-- go（`GOMODCACHE` / `GOCACHE`）と bun のキャッシュも cache mount（id: `devcontainer-mise-cache`）に置いて再利用します。
-- `tasks/` の COPY は install の後に置き、tasks の変更で install layer が無効化されないようにしています。
+- image に入れる mise ツールは Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit の8つです。
+  gh は Git 認証、jq は hook、Python は sandbox の認証設定と Python 製 hook に使います。
+  Node.js は T3 の実行に必要です。バージョンは元の `mise.toml` を使います。
+- 残りは devcontainer の `postStartCommand` / `postAttachCommand`、sandbox の `sbx-agent` の
+  起動・再アタッチ時に非同期で `mise install` します。
+  起動・アタッチは導入完了を待ちません。uv、Basic Memory、gh extension、rtk、crit、lint ツールなどは導入後から使えます。
+  `INSTALL_LOCAL_LEFTHOOK=1` の hook 設定も導入完了後に行います。
+  Claude の編集後 hook は未導入の formatter / type check をスキップします。
+  Lefthook の検査は省略しません。ツール導入前や一部失敗時は検査に失敗することがあります。
+  sandbox の Basic Memory の登録・索引作成も
+  導入後に開始します。導入前のセッションでは教訓の注入をスキップするため、必要なら導入後にセッションを開始し直します。
+- 同じコンテナでは `flock` により同時導入を防ぎます。処理は30分で打ち切り、失敗・中断した場合も
+  次回の起動・アタッチで再試行します。ログは `/mise/state/container-tools/install.log` です。
+  手動で再試行する場合は、workspace から次を実行します。
 
-cache mount は `docker builder prune` で削除されます（削除されても初回と同じフルインストールになるだけです）。
+  ```bash
+  CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async
+  ```
+
+image の選定と起動後の導入 task は `config/devcontainer/tasks/sandbox.toml` に集約しています。
+ホスト用の `tasks/sandbox.toml` とは分けて管理します。
+この共通 task を変更すると導入 layer は再実行されます。
+image の導入は BuildKit の cache mount（id: `devcontainer-mise-data`）へ保存し、次回ビルドで
+rsync により選定対象の install dir だけ復元します。全ツール入りの旧キャッシュでも対象外はコピーしません。
+既存の導入先にある対象外はまとめて削除し、対象ツールの古いバージョンだけ `mise prune --tools` で削除します。
+install 先は常に `/mise/data` のままなので、shim や shebang の絶対パスは変わりません。
+選定 task だけを install 前に COPY し、他の tasks の変更では install layer を無効にしません。
+
+cache mount は `docker builder prune` で削除されます（次回は image 対象をゼロから導入します）。
 
 ## このディレクトリの共有範囲（devcontainer / sandbox）
 
@@ -558,7 +582,7 @@ ssh -F ~/.config/ssh/config mac-host \
 ## AIエージェント向けpre-commit
 
 devcontainerでは`AI_AGENT`を設定し、ホストで`INSTALL_LOCAL_LEFTHOOK=1`を設定している場合に限り、
-作成時にAIエージェント向けのLefthook pre-commit（`lefthook-local.yml`）を各リポジトリへ配置してインストールする
+非同期ツール導入後にAIエージェント向けのLefthook pre-commit（`lefthook-local.yml`）を各リポジトリへ配置してインストールする
 （既定では配置もインストールも行わない）。ジョブは`AI_AGENT`が空でない場合に実行するため、
 エージェント側が`claude-code_2-1-218_agent`のような識別子で値を上書きしても動作する。
 
