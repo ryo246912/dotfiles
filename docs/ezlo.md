@@ -81,7 +81,7 @@ navi と挙動が違う点:
 
 ## zsh の設定
 
-- `Tab` は fzf の補完（`completion.zsh`）が `zinit wait` で ezlo より後に読み込まれ、`fzf-completion` に結び直される。
+- `Tab` は `config/zsh/lazy/mise.zsh` が ezlo の初期化後に `source <(fzf --zsh)` で fzf の補完を読み込むと、`fzf-completion` に結び直される。
   fzf は結び直す前の割り当て（ezlo の `_ezlo_tab`）を覚えていて、`**` のトリガーが無いときはそちらに任せるため、
   通常の Tab は ezlo の dropdown のまま使える。fzf より先に ezlo を読み込んでいる前提なので、読み込み順を変えるときは確かめる。
 - `Esc` は vi モード（`bindkey -v`）で normal mode に入るキーでもある。ezlo は `Esc` を自分の cancel に割り当てるため、
