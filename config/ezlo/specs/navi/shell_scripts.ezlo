@@ -1,0 +1,28 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[shellscript] find : find path and exec command"
+  $ find . -maxdepth 1 | while read -r FILE; do echo "ファイル：$FILE"; done
+
+recipe "[shellscript] while ~ read"
+  $ echo "a:b:c" | while IFS=':' read -r a b c; do echo $a; echo $b; echo $c; done
+
+recipe "[shellscript] array [${array[@]}:array][${array[*]}:string][${#array[@]}:items]"
+  $ () {local array ; array=(0 1 2 3 4 5) && for i in "${array[@]}"; do echo "item:$i" ; done && for i in "${array[*]}"; do echo "string:$i" ; done && echo "item_no:${#array[@]}" }
+
+recipe "[shellscript] if"
+  $ if ${(Q)${(z)${:-<condition>}}} ; then ${(Q)${(z)${:-<true_command>}}} ; else ${(Q)${(z)${:-<false_command>}}} ;fi
+
+recipe "[shellscript] if : [a != b:not equal(int,str)][-n \"$var\":not zero][-z \"$var\":zero][-e path:exist file][1 -le 10,10 -ge 1:{less,greter} equal]"
+  $ [ ${(Q)${(z)${:-<condition>}}} ] && ${(Q)${(z)${:-<true_command>}}} || ${(Q)${(z)${:-<false_command>}}}
+
+recipe "[shellscript] for : [ex:for code in {000..255}; do print -nP -- \"%F{$code}$code %f\"; [ $((${code} % 16)) -eq 15 ] && echo; done]"
+  $ for i in {1..<num>}; do ${(Q)${(z)${:-<command>}}} ; done
+
+recipe "[shellscript] for : [ex:for i in \"${array[@]}\"; do echo \"[${i}]\" ; done]"
+  $ for i in "${<array>[@]}"; do ${(Q)${(z)${:-<command>}}} ; done
+
+recipe "[shellscript] while : [ex:while read -r LINE; do echo \"${LINE}\" ; done]"
+  $ while ${(Q)${(z)${:-<condition>}}}; do ${(Q)${(z)${:-<command>}}} ; done
+
+recipe "[shellscript] function : [ex:() { local file ; file=$(chezmoi list -p source-absolute -i files | fzf) ; [ -n \"$file\" ] && vim $file }]"
+  $ () { local <var> ; ${(Q)${(z)${:-<command1>}}} ; ${(Q)${(z)${:-<command2>}}} }

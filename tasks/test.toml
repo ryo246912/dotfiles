@@ -1,0 +1,3 @@
+["test:ezlo"]
+description = "Run the navi-to-ezlo conversion regression"
+run         = "python3 config/ezlo/tests/navi-to-ezlo_test.py"

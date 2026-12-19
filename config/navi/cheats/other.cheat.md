@@ -76,6 +76,9 @@ RENOVATE_TOKEN=$(gh auth token) LOG_LEVEL=debug renovate --dry-run --platform=lo
 # renovate: create renovate dependency dashboard
 RENOVATE_TOKEN=$(gh auth token) renovate --platform github ryo246912/dotfiles
 
+% vim
+; ezlo:skip
+
 # vim : move n rows
 :<n>
 
@@ -93,6 +96,8 @@ q/
 
 # vim : display leader key
 :echo mapleader
+
+% other
 
 # vscode : display installed extensions
 code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vscode/extensions.sh
@@ -129,6 +134,6 @@ $ merge-base: gh pr list --search "$(git rev-parse --short HEAD)" --limit 1 --js
 
 $ markdown_file: find . -type f -name "*.md"
 $ language: echo -e "ja\nen"
-$ input: echo -e '$(gopaste)\n'
+$ input: printf '%s\n' "$(gopaste)"
 $ version: echo -e "\nv2."
 $ location_or_help: echo -e "\n:help"

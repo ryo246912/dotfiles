@@ -1,0 +1,217 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type gh__pr_search(keyword = arg.keyword)
+  $ zsh -f -c '( echo -e "  user-review-requested:@me\n  reviewed-by:@me\n  involves:@me\n  ${keyword} in:title\n  ${keyword} in:title,body\n  ${keyword} in:comment\n  base:$(git symbolic-ref refs/remotes/origin/HEAD | cut -d'\''/'\'' -f4)\n  mentions:@me\n  $(gh api "/repos/$(git config remote.origin.url | sed -e '\''s/.*github.com.\(.*\).*/\1/'\'' -e '\''s/\.git//'\'')/contributors?per_page=100" | jq -r '\''(.[] | "involves:\(.login)"+"\n"+"author:\(.login)" )'\'')  "   | awk '\''{$1=$1; print}'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__pr_nos(pr_search = arg.pr_search)
+  $ zsh -f -c '( gh pr list --author "" --search "${pr_search}" --state all --limit 100   --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName   --jq '\''     ["no","title","author","state","draft","updatedAt","createdAt","branch"],     ( .[] |     [.number     , .title[0:50]     , .author.login     , .state     , (if .isDraft then "◯" else "☓" end )     , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))     , (.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))     , .headRefName])     | @tsv   '\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__commits_filter_by_file(__m___merges___first_parent = arg.__m___merges___first_parent, file_option = arg.file_option, ls_files = arg.ls_files)
+  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${=file_option}${=ls_files} ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh____m___merges___first_parent
+  $ zsh -f -c '( echo -e "\n -m --merges --first-parent" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v == "") { v = " "; d = "(empty)" } print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__file_option
+  $ zsh -f -c '( echo -e "-- \n-L 1,+10:\n-L :func:" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__ls_files
+  $ zsh -f -c '( git ls-files ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__commits_filter_by_word(__m___merges___first_parent = arg.__m___merges___first_parent, search_option = arg.search_option, regex = arg.regex)
+  $ zsh -f -c '( git log${=__m___merges___first_parent}   --pretty=format:"%h; (%cd)%d [%an] %s" --date=format:"%Y/%m/%d %H:%M:%S"   ${=search_option} "${regex}" ) | awk -F '\'';'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__search_option
+  $ zsh -f -c '( echo -e "--pickaxe-regex -S\n-G" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__base_branch
+  $ zsh -f -c '( echo -e "$(git config branch.$(git symbolic-ref --short HEAD).base-branch | sed '\''s/^origin\///'\'')\nmaster\nmain" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__pr_body
+  $ zsh -f -c '( find ~/private/note/work2/Pull-Request -type f -path "*.md" | sort ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__issue_body
+  $ zsh -f -c '( find ~/private/note/work2/Issue -type f -path "*.md" | sort ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__repository(repo_name = arg.repo_name)
+  $ zsh -f -c '( gh search repos --sort stars --match name ${=repo_name}   --json fullName,stargazersCount,pushedAt,description   --jq '\''    ["repo","stars","pushedAt","description"]     , ( .[] |     [.fullName     ,.stargazersCount     ,(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))     ,.description[0:50]     ]) | @tsv   '\''  | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__issue_search(keyword = arg.keyword)
+  $ zsh -f -c '( echo -e "  ${keyword} in:title\n  ${keyword} in:title,body\n  ${keyword} in:comment\n  is:open\n  is:closed  "   | awk '\''{$1=$1; print}'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__issue_nos(repository = arg.repository, issue_search = arg.issue_search)
+  $ zsh -f -c '( gh issue list --repo "${repository}" --search "${issue_search}" --state all --limit 100    --json number,title,state,createdAt    --jq '\''      ["no","title","state","createdAt"],      ( .[] |      [.number      , .title[0:200]      , .state      , (.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ])      | @tsv    '\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__project_no(owner = arg.owner)
+  $ zsh -f -c '( gh project list --owner ${=owner}   | column -ts $'\''\t'\'' ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $1; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type gh__repo_url(word = arg.word, _query = arg._query)
+  $ zsh -f -c '( gh search repos "${word}${_query}" --sort stars --limit 100   --json fullName,description,language,pushedAt,stargazersCount,url   --jq '\''["repo","language","pushedAt","star","url","description"], (.[] | [.fullName,(if .language != "" then .language else "-" end),(.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")),.stargazersCount,.url,.description]) | @tsv'\''   | column -ts $'\''\t'\'' ) | tail -n +2 | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $5; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[gh] pr list search[--search:1)commithash,2)'created:<2011-01-01',3)'word in:title''word in:title,body',4)'involves:USERNAME',5)'reviewed-by:USERNAME'][--author:USERNAME][-s:open|closed|merged|all][--limit:--state all --limit 100]"
+  $ gh pr list --author "" --assignee "" --search <pr_search> --state all --limit 100 --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName --jq ' ["no","title","author","state","draft","updatedAt","createdAt","branch"], ( .[] | [.number , .title[0:50] , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , (.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv ' | column -ts $'\t' | fzf --no-sort --header-lines=1 # <keyword>
+  arg <pr_search> gh__pr_search
+
+recipe "[gh] pr view search[-s:open|closed|merged|all][--search:1)commithash,2)'created:<2011-01-01',3)'word in:title''word in:title,body',4)'involves:USERNAME',5)'reviewed-by:USERNAME']"
+  $ for no in <pr_nos>; do gh pr view $no --comments -w; done # <pr_search> <keyword>
+  arg <pr_nos...> gh__pr_nos
+  arg <pr_search> gh__pr_search
+
+recipe "[gh] pr view search by file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func]"
+  $ for commit in <commits_filter_by_file>; do gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk '{print $1}'); done # <__m___merges___first_parent> <file_option> <ls_files>
+  arg <commits_filter_by_file...> gh__commits_filter_by_file
+  arg <__m___merges___first_parent> gh____m___merges___first_parent
+  arg <file_option> gh__file_option
+  arg <ls_files> gh__ls_files
+
+recipe "[gh] pr view search by word [--pickaxe-regex -S:filter by word(regex) count][-G:filter by regex change line]"
+  $ for commit in <commits_filter_by_word>; do gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk '{print $1}'); done # <__m___merges___first_parent> <search_option> <regex>
+  arg <commits_filter_by_word...> gh__commits_filter_by_word
+  arg <__m___merges___first_parent> gh____m___merges___first_parent
+  arg <search_option> gh__search_option
+
+recipe "[gh] pr create [--base:base-branch][--assignee \"@me\":assign me]"
+  $ gh pr create --base <base_branch> --assignee "@me" --body-file <pr_body>
+  arg <base_branch> gh__base_branch
+  arg <pr_body> gh__pr_body
+
+recipe "[gh] pr review"
+  $ gh pr review <pr_review_no>
+
+recipe "[gh] issues create[--assignee \"@me\":assign me]"
+  $ gh issue create --assignee "@me" --body-file <issue_body>
+  arg <issue_body> gh__issue_body
+
+recipe "[gh] issues list search [owner:repository owner(ex:pytorch)][repository:repository name(ex:pytorch/pytorch)]"
+  $ gh issue list --repo <repository> --search <issue_search> --state all --limit 100 # <repo_name> <keyword>
+  arg <repository> gh__repository
+  arg <issue_search> gh__issue_search
+
+recipe "[gh] issues view search [repository:repository name(ex:pytorch/pytorch)]"
+  $ for no in <issue_nos>; do gh issue view $no --repo <repository> --comments -w; done # <issue_search> <repo_name> <keyword>
+  arg <issue_nos...> gh__issue_nos
+  arg <repository> gh__repository
+  arg <issue_search> gh__issue_search
+
+recipe "[gh] list repository [owner:repository owner(ex:pytorch)][-L:max num]"
+  $ gh repo list <owner> -L 100
+
+recipe "[gh] display repository [owner:repository owner(ex:pytorch)]"
+  $ gh repo view <repository> -w # <repo_name>
+  arg <repository> gh__repository
+
+recipe "[gh] create repository [--private,--public]"
+  $ gh repo create <name> --private --push --source=.
+
+recipe "[gh] fork repository"
+  $ gh repo fork --clone --remote --default-branch-only <repository> # <repo_name>
+  arg <repository> gh__repository
+
+recipe "[gh] clone repository"
+  $ gh repo clone <repository> -- --filter=blob:none --sparse --depth 1 # <repo_name>
+  arg <repository> gh__repository
+
+recipe "[gh] project view [owner:repository owner(ex:pytorch)]"
+  $ gh project view --owner <owner> -w <project_no>
+  arg <project_no> gh__project_no
+
+recipe "[gh] project list [owner:repository owner(ex:pytorch)][-L:max num]"
+  $ gh project list --owner <owner> -L 100
+
+recipe "[gh] project item-list [owner:repository owner(ex:pytorch)][-L:max num]"
+  $ gh project item-list --owner <owner> --format json -L 100 <project_no> | jq -r '["repo","no","type","status","assignee","title","url"] , (.items[] | [.content.repository,.content.number, .content.type ,(if has("status") then .status else "-" end), .assignees[0], .title , .content.url]) | @tsv' | column -ts $'\t'
+  arg <project_no> gh__project_no
+
+recipe "[gh] display authentication state[auth scope ex:gist,read:org,read:project,repo]"
+  $ gh auth status
+
+recipe "[gh] add authentication [ex:gh auth refresh -s project]"
+  $ gh auth refresh -s <scope>
+
+recipe "[gh] view job log [--log-failed]"
+  $ gh run view --job <job_id>
+
+recipe "[gh] cache list"
+  $ gh cache list
+
+recipe "[gh] open repository in the web browser[--branch:][ex.gh browse --branch \"main\",gh browse --settings]"
+  $ gh browse
+
+recipe "[gh] open repository in the web browser[--branch:][ex.gh browse --branch \"main\",gh browse --settings] (--settings)"
+  $ gh browse --settings
+
+recipe "[gh] open repository in the web browser[--branch:][ex.gh browse --branch \"main\",gh browse --settings] (--branch '')"
+  $ gh browse --branch ''
+
+recipe "[gh] open repository in the web browser[--branch:][ex.gh browse --branch \"main\",gh browse --settings] (--commit '')"
+  $ gh browse --commit ''
+
+recipe "[gh] display user star"
+  $ gh api graphql -f username=<username> -f query=' query ($username: String!, $endCursor: String) { user(login: $username) { starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) { pageInfo { endCursor hasNextPage } nodes { name url description stargazerCount pushedAt languages(first:1) { nodes { name } } } } } }' | jq -r -s ' .[] | .data.user.starredRepositories.nodes[] | [ .name, (.languages.nodes[0]?.name // "-"), (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")), .stargazerCount, .url, .description ] | @tsv' | column -ts $'\t' | fzf --no-sort | awk '{print $5}' | xargs open-cli
+
+recipe "[gh] display user star (--paginate)"
+  $ gh api graphql --paginate -f username=<username> -f query=' query ($username: String!, $endCursor: String) { user(login: $username) { starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) { pageInfo { endCursor hasNextPage } nodes { name url description stargazerCount pushedAt languages(first:1) { nodes { name } } } } } }' | jq -r -s ' .[] | .data.user.starredRepositories.nodes[] | [ .name, (.languages.nodes[0]?.name // "-"), (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")), .stargazerCount, .url, .description ] | @tsv' | column -ts $'\t' | fzf --no-sort | awk '{print $5}' | xargs open-cli
+
+recipe "[gh] search repo [_query|stars:>=n|stars:<n]"
+  $ open-cli <repo_url> # <word> <_query>
+  arg <repo_url> gh__repo_url
+
+recipe "[gh-rest-api] list organization members [per_page:numbers]"
+  $ gh api "/orgs/"<org>"/members?per_page=100" | jq '.'
+
+recipe "[gh-rest-api] list contributors [per_page:numbers] [api:/repos/{owner}/{repo}/contributors]"
+  $ gh api "/repos/$(git config remote.origin.url | sed -e 's/.*github.com.\(.*\).*/\1/' -e 's/\.git//')/contributors?per_page=100" | jq '.'
+
+recipe "[gh-rest-api] search [q:query ex:q=windows+label:bug+language:python+state:open&sort=created&order=asc]"
+  $ gh api "/search/issues?q="<commithash>"+type:pr+repo:$(git config remote.origin.url | sed -e 's/.*github.com.\(.*\).*/\1/' -e 's/\.git//')" | jq -r '.items[] | [.number , .title , .user.login , (.created_at | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) ] | @tsv' | column -ts $'\t'
+
+recipe "[gh-rest-api] user star [per_page:numbers]"
+  $ gh api "/users/"<user>"/starred?per_page=100" | jq '.'

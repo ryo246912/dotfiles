@@ -1,0 +1,7 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[MySQL] login [-h:host][-u:user][-D:database][-p:password ex)-prootpass]"
+  $ mysql -h <host> -u <user> -D <database> -p<pass>
+
+recipe "[MySQL] show query log"
+  $ mysql -u<user> -p<pass> -e "SET GLOBAL general_log='ON'; SET GLOBAL general_log_file='/tmp/general_log.txt';" && tail -f /tmp/general_log.txt
