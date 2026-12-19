@@ -46,7 +46,7 @@ BLOCK_TAG = re.compile(
 TAG = re.compile(r"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
 # 引用（>）やリスト（-、1.）の中のコードブロックも本文と誤らないよう、行頭のこれらの記号を読み飛ばしてから fence を探す。
 MARKDOWN_FENCE = re.compile(
-    r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*[ \t]*(`{3,}|~{3,})(.*)"
+    r"((?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*)([ \t]*)(`{3,}|~{3,})(.*)"
 )
 
 CHECKLIST = """\
@@ -172,12 +172,18 @@ def markdown_code_spans(source: str) -> list[tuple[int, int]]:
     for line in source.splitlines(keepends=True):
         fence = MARKDOWN_FENCE.match(line)
         if fence:
-            marker, tail = fence.groups()
+            container, indent, marker, tail = fence.groups()
             if opening is None:
-                if marker[0] != "`" or "`" not in tail:
-                    opening = (offset, marker)
+                # 記号なしで 4 文字以上字下げした行は、インデントのコードブロックの中身なので fence にしない。
+                if (container or len(indent.expandtabs(4)) < 4) and (
+                    marker[0] != "`" or "`" not in tail
+                ):
+                    opening = (offset, marker, container.count(">"))
             elif (
-                marker[0] == opening[1][0]
+                # コードの中の「- ```」や「> ```」で閉じないよう、閉じる fence には開いたときと同じ引用の深さだけを認める。
+                not container.replace(">", "").strip()
+                and container.count(">") == opening[2]
+                and marker[0] == opening[1][0]
                 and len(marker) >= len(opening[1])
                 and not tail.strip()
             ):
