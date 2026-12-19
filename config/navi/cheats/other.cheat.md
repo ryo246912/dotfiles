@@ -99,21 +99,6 @@ code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vs
 
 # weather [version: v1=default output,v2=rich output] [location_or_help: ex)Tokyo]
 curl -s "<version>wttr.in/<location_or_help>"
-
-# sheldon : プラグインを更新(lock file 再生成)
-sheldon lock --update
-
-# sheldon : 設定ファイル(plugins.toml)を編集
-sheldon edit
-
-# sheldon : source スクリプトを出力
-sheldon source
-
-# sheldon : プラグインを追加 [ex:sheldon add bat --github sharkdp/bat]
-sheldon add <name> --github <plugin>
-
-# sheldon : プラグインを削除 [ex:sheldon remove bat]
-sheldon remove <name>
 ```
 ; act
 $ event: echo -e "push\npull_request\nissues"
