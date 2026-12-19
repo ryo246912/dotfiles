@@ -120,6 +120,7 @@ capabilities:
           # Trivy config の Checks と、DB の既定配布元・fallback。
           - "mirror.gcr.io"
           - "ghcr.io"
+          - "pkg-containers.githubusercontent.com"
           # infra の gcloud 導入・ADC / WIF 認証（認証情報は別途用意する）。
           - "dl.google.com"
           - "accounts.google.com"
