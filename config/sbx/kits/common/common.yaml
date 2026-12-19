@@ -114,6 +114,8 @@ capabilities:
           # GitHub のリリース・メタデータ取得
           - "api.github.com"
           # infra の mise / Terraform init -backend=false / pre-push。
+          # 用途と根拠（検証時点の記録）:
+          # https://github.com/ryo246912/dotfiles/blob/11a54c0ab5b9214bcc23915c207fa9a20793b5f0/docs/docker-sandboxes.md#infra-の-terraform-とネットワーク許可
           - "registry.terraform.io"
           - "releases.hashicorp.com"
           - "release-assets.githubusercontent.com"
