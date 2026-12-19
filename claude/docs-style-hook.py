@@ -35,10 +35,12 @@ MARKDOWN_SUFFIXES = (".md", ".markdown")
 HIDDEN_BLOCKS = re.compile(
     r"<(script|style|pre|code)\b[^>]*>.*?</\1\s*>|<!--.*?-->", re.IGNORECASE | re.DOTALL
 )
-# インライン要素まで改行にすると「<b>背景</b>実行」のような語が分かれて lint をすり抜けるので、空文字にする。
-INLINE_TAG = re.compile(
-    r"</?(?:a|abbr|b|cite|data|em|i|kbd|mark|q|ruby|rp|rt|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b"
-    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*>",
+# インライン要素まで改行にすると「<b>背景</b>実行」のような語が分かれて lint をすり抜けるので、改行にするのはブロック要素だけにする。
+# インライン要素は種類が多く漏れやすいので、列挙するのはブロック要素の側にする。
+BLOCK_TAG = re.compile(
+    r"</?(?:address|article|aside|blockquote|body|br|caption|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure"
+    r"|footer|form|h[1-6]|head|header|hr|html|li|main|nav|ol|p|section|summary|table|tbody|td|tfoot|th|thead|title"
+    r"|tr|ul)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>",
     re.IGNORECASE,
 )
 TAG = re.compile(r"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
@@ -101,7 +103,10 @@ def lint_terms(text: str, cwd: str | None, edited: str | None = None) -> list[st
     hits = [f for f in findings if f.get("rule") in RULES]
     if edited is not None:
         # Edit の断片だけを lint すると、pre や script の内側の断片を本文と誤るので、ファイル全体を lint して書いた行に絞る。
-        edited_lines = edited.splitlines()
+        # 空行や記号だけの行はどの指摘にも部分一致してしまうので、日本語を含む行だけで照合する。
+        edited_lines = [
+            line.strip() for line in edited.splitlines() if has_japanese(line)
+        ]
         hits = [
             f
             for f in hits
@@ -120,27 +125,38 @@ def lint_terms(text: str, cwd: str | None, edited: str | None = None) -> list[st
 
 
 def html_text(source: str) -> str:
-    text = TAG.sub("\n", INLINE_TAG.sub("", HIDDEN_BLOCKS.sub("\n", source)))
+    text = TAG.sub("", BLOCK_TAG.sub("\n", HIDDEN_BLOCKS.sub("\n", source)))
     return "\n".join(
         line.strip() for line in html.unescape(text).splitlines() if line.strip()
     )
 
 
-def written_text(tool_name: str, tool_input: dict) -> str:
+def written_fragments(tool_name: str, tool_input: dict) -> list[str]:
     if tool_name == "Write":
-        return tool_input.get("content") or ""
+        return [tool_input.get("content") or ""]
     if tool_name == "Edit":
-        return tool_input.get("new_string") or ""
+        return [tool_input.get("new_string") or ""]
     if tool_name == "MultiEdit":
-        return "\n".join(
-            e.get("new_string") or "" for e in tool_input.get("edits") or []
+        return [e.get("new_string") or "" for e in tool_input.get("edits") or []]
+    return []
+
+
+def outside_hidden_blocks(source: str, fragments: list[str]) -> list[str]:
+    # Edit の断片は script や pre の開始タグを含まないことが多いので、断片だけでは本文か判断できない。ファイル内の位置で判断する。
+    spans = [m.span() for m in HIDDEN_BLOCKS.finditer(source)]
+
+    def hidden(fragment: str) -> bool:
+        start = source.find(fragment)
+        return start >= 0 and any(
+            s <= start and start + len(fragment) <= e for s, e in spans
         )
-    return ""
+
+    return [f for f in fragments if f and not hidden(f)]
 
 
 def first_visit(session_id: str, path: str) -> bool:
     # 同じファイルへの 2 回目以降の Edit でチェックリストを出すと、直すたびに見直しを繰り返すので 1 回に限る。
-    key = hashlib.sha256(f"{session_id}\0{path}".encode()).hexdigest()
+    key = hashlib.sha256(f"{session_id}\0{os.path.realpath(path)}".encode()).hexdigest()
     state = Path(tempfile.gettempdir()) / "docs-style-hook"
     try:
         state.mkdir(mode=0o700, exist_ok=True)
@@ -176,12 +192,17 @@ def on_post_tool_use(payload: dict) -> str | None:
         to_text = str
     else:
         return None
-    written = to_text(written_text(payload.get("tool_name") or "", tool_input))
+    fragments = written_fragments(payload.get("tool_name") or "", tool_input)
     try:
-        text = to_text(Path(path).read_text(encoding="utf-8", errors="replace"))
+        source = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
-        text = written
-    if not has_japanese(text):
+        source = None
+    if source is not None and to_text is html_text:
+        fragments = outside_hidden_blocks(source, fragments)
+    written = to_text("\n".join(fragments))
+    text = written if source is None else to_text(source)
+    # script や pre の中だけを直したときは、読む本文が変わっていないので見直させない。
+    if not has_japanese(text) or not written.strip():
         return None
     sections = []
     if first_visit(payload.get("session_id") or "", path):
