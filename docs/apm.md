@@ -130,6 +130,9 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
   `lockfile_version: '4'` に上がり、native plugin への切り替えで `apm install -g --frozen` が失敗したため、
   `--update` なしで再生成した）。lockfile v4 は APM 0.36 以前では読めず、APM 0.39.2 が書き直した lockfile は
   0.37.0〜0.39.1 では読めないため、mise・`constraints.apm`・lockfile の version は必ず同じPRで揃えます。
+  APM は解決結果が変わらない限り既存の lockfile を書き直さないため、`apm:lock-local` を実行しても `apm_version`
+  は古いままです（0.41.0 → 0.42.0 では内容が変わらず、Renovate が書き換えた `apm_version` をそのまま使い、
+  `apm install --frozen` が成功することを確認した）。
   このタスクは一時ディレクトリで project scope の `apm install` を実行するだけで、`~/.apm` には触れないため、
   feature ブランチの worktree でも現在の checkout の `apm/apm.yml` から lockfile を作れます。
 - **project scope の生成物を commit しない**: `apm install` は `apm/` 配下に `.claude/`・`.agents/`・
