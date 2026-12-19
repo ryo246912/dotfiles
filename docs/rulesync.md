@@ -237,8 +237,8 @@ ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを�
 
 ### 自作 skill の同期と削除
 
-自作 skill は [スキルリポジトリの管理](skill-repositories.md)に従い、`mise run skills:sync` で配置します。
-更新は `mise.toml` の `[bootstrap.repos]` の固定コミットSHAを変更し、`mise run skills:sync` を実行します。独自のlockfileや所有ファイル台帳は使いません。
+自作 skill は [スキルリポジトリの管理](ai-skill.md#自作スキルの管理)に従い、`mise run skills:sync` で配置します。
+更新は `mise.toml` の `[bootstrap.repos]` のリリースタグを変更し、`mise run skills:sync` を実行します。独自のlockfileや所有ファイル台帳は使いません。
 配布元と同名のファイルは手編集があっても上書きされるため、`SKILL.md` などの変更は正本へ反映してください。`delete: false` により、追加した `config.md` などの個人設定や、生成対象外のAPMスキルは削除しません。ソースから削除したスキルも配置先に残るため、個人設定を確認・退避してから手動で削除します。
 `rulesync generate --delete` は使いません。
 

@@ -577,4 +577,4 @@ pr-lessons-review も同じヘルプを受け付けます。
 
 ## 追加の固定checkout
 
-`mise bootstrap repos apply` は `~/Programming/private/agent-lessons` にも固定コミットのcheckoutを用意します。参照用の独立したcheckoutで、`lessons:sync`・Basic Memory・sbxが使う `~/.local/share/agent-lessons` とは別です。既存の教訓同期と未コミットの変更はそのまま維持します。追加checkoutを更新するときは、dotfiles の `mise.toml` にある `[bootstrap.repos]` の `ref` を新しい完全なコミットSHAへ変更して再実行します。
+`mise bootstrap repos apply` は `~/Programming/private/agent-lessons` にも指定タグのcheckoutを用意します。参照用の独立したcheckoutで、`lessons:sync`・Basic Memory・sbxが使う `~/.local/share/agent-lessons` とは別です。既存の教訓同期と未コミットの変更はそのまま維持します。追加checkoutを更新するときは、dotfiles の `mise.toml` にある `[bootstrap.repos]` の `ref` を更新するRenovateのPRをレビュー・マージして再実行します。`v0.1.0` のようなsemverタグを追跡し、ブランチの更新だけでは追従しません。
