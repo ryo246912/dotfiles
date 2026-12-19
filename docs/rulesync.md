@@ -192,7 +192,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 mise --cd "$HOME" run rulesync:generate
 ```
 
-`skills:sync` で固定版の自作スキルを同期した後、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
+`rulesync:generate` は内部で `skills:sync` を呼び、固定版の自作スキルを同期してから、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
 
 1. **プロジェクト単位**: dotfiles リポジトリの checkout を `DOTFILES_DIR`（既定 `~/dotfiles`。
    別の場所に clone している場合は export で上書きする）として解決する。task 側は
@@ -238,8 +238,8 @@ ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを�
 ### 自作 skill の同期と削除
 
 自作 skill は [スキルリポジトリの管理](skill-repositories.md)に従い、`mise run skills:sync` で配置します。
-ソースの変更・削除をリリースして lockfile を更新し、`mise run skills:sync` を実行すると、この同期処理が所有している変更のないファイルだけを更新・削除します。
-配置先の手編集や同名の別ファイルがあれば、変更前にエラーで止まります。APM のスキルや追加した個人設定は削除しません。
+更新は `mise.toml` の `[bootstrap.repos]` の固定コミットSHAを変更し、`mise run skills:sync` を実行します。独自のlockfileや所有ファイル台帳は使いません。
+配布元と同名のファイルは手編集があっても上書きされるため、`SKILL.md` などの変更は正本へ反映してください。`delete: false` により、追加した `config.md` などの個人設定や、生成対象外のAPMスキルは削除しません。ソースから削除したスキルも配置先に残るため、個人設定を確認・退避してから手動で削除します。
 `rulesync generate --delete` は使いません。
 
 ### プロジェクト単位の `.codex/config.toml` について
