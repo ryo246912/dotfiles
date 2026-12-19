@@ -145,6 +145,26 @@ def written_fragments(tool_name: str, tool_input: dict) -> list[str]:
     return []
 
 
+def source_before_edit(source: str, response: dict) -> str | None:
+    original = response.get("originalFile")
+    if isinstance(original, str):
+        return original
+    # PostToolUse では削除済みなので、Edit が返す差分を逆適用して削除前の位置を調べる。
+    patches = response.get("structuredPatch") or []
+    if not patches:
+        return None
+    lines = source.splitlines()
+    for patch in reversed(patches):
+        start = max(0, patch["newStart"] - 1)
+        patch_lines = patch["lines"]
+        after = [line[1:] for line in patch_lines if line.startswith((" ", "+"))]
+        before = [line[1:] for line in patch_lines if line.startswith((" ", "-"))]
+        if lines[start : start + len(after)] != after:
+            return None
+        lines[start : start + len(after)] = before
+    return "\n".join(lines)
+
+
 def markdown_code_spans(source: str) -> list[tuple[int, int]]:
     spans = []
     opening = None
@@ -237,9 +257,24 @@ def on_post_tool_use(payload: dict) -> str | None:
         source = None
     if source is not None:
         visible = outside_hidden_blocks(source, fragments, markdown=to_text is str)
+        edits = (
+            tool_input.get("edits") or []
+            if payload.get("tool_name") == "MultiEdit"
+            else [tool_input]
+            if payload.get("tool_name") == "Edit"
+            else []
+        )
+        deleted = [e.get("old_string") or "" for e in edits if not e.get("new_string")]
+        if deleted:
+            before = source_before_edit(source, payload.get("tool_response") or {})
+            # 変更前の位置が分からないときは本文削除を見落とさないよう、見直しの対象にする。
+            deleted = (
+                outside_hidden_blocks(before, deleted, markdown=to_text is str)
+                if before is not None
+                else deleted
+            )
         # コードの中だけを直したときは、読む本文が変わっていないので見直させない。
-        # 削除だけの Edit は断片が空なので、ここでは止めずに見直しの対象にする。
-        if fragments and not visible:
+        if (fragments or edits) and not (visible or deleted):
             return None
         fragments = visible
     written = to_text("\n".join(fragments))
