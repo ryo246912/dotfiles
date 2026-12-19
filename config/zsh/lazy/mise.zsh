@@ -60,9 +60,9 @@ __generate_and_load_completion() {
 
 # atuin
 if command -v atuin >/dev/null 2>&1; then
-    # 18.13.0 以降は既定で ? が Atuin AI にbindされるため無効化する
-    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r --disable-ai)"
     export ATUIN_CONFIG_DIR="$HOME/.config/atuin"
+    # Ctrl-R・上矢印・Ctrl-T の割り当ては config.toml の bind_* で止めている
+    eval "$(atuin init zsh)"
     __generate_and_load_completion "atuin"
     # daemon は config.toml の daemon.autostart で必要時に自動起動される
 fi
