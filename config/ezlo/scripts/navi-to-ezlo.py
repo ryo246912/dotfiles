@@ -3,17 +3,21 @@
 # シェルの引用の走査と変数の依存解決が多く、mise tasks の shell に埋め込むと読めなくなるため Python のファイルにする。
 """Convert navi cheats into ezlo specs.
 
-usage: navi-to-ezlo.py <navi cheats dir> <output dir>
+usage: navi-to-ezlo.py [--check] <navi cheats dir> <output dir>
 
 cheat の `; ezlo:skip` は navi が読み飛ばす行で、次の `%` タグまでの snippet を ezlo に出さない。
 psql のプロンプトで打つ `\\l+`、SQL、JavaScript など、zsh で実行できないものに使う。
 """
 
+import argparse
+import ctypes
+import fcntl
 import itertools
 import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
@@ -67,24 +71,30 @@ class Tok:
 
 def parse_opts(text: str) -> Opts:
     opts = Opts()
-    rest = []
-    for part in shlex.split(text):
+    parts = iter(shlex.split(text))
+    for part in parts:
         if part == "--multi":
             opts.multi = True
         elif part in ("--expand", "--prevent-extra"):
-            pass
+            continue
         else:
-            rest.append(part)
-    for flag, value in zip(rest[::2], rest[1::2]):
-        if flag in ("--headers", "--header-lines"):
-            opts.headers = int(value)
-        elif flag == "--column":
-            opts.column = int(value)
-        elif flag == "--delimiter":
-            opts.delimiter = value
-        elif flag == "--map":
-            opts.map = value
-        # --fzf-overrides・--query・--preview などの fzf 向けの指定は ezlo に相当が無いため捨てる
+            # 値が --multi のような文字列でも、次の option として解釈しない。
+            value = next(parts, None)
+            if value is None:
+                raise ValueError(f"option の値がありません: {part}")
+            if part in ("--headers", "--header-lines"):
+                opts.headers = int(value)
+                if opts.headers < 0:
+                    raise ValueError("headers は 0 以上で指定してください")
+            elif part == "--column":
+                opts.column = int(value)
+                if opts.column < 1:
+                    raise ValueError("column は 1 以上で指定してください")
+            elif part == "--delimiter":
+                opts.delimiter = value
+            elif part == "--map":
+                opts.map = value
+            # --fzf-overrides・--query・--preview は ezlo に相当が無いため捨てる
     return opts
 
 
@@ -250,13 +260,16 @@ def flatten(lines: list[str]) -> str:
     out: list[str] = []
     fresh = False
     for tok in tokenize(text):
-        if tok.kind in ("nl", "cont"):
+        if tok.kind == "cont":
+            # シェルはバックスラッシュと改行だけを除去する。前後の空白は語の一部。
+            continue
+        if tok.kind == "nl":
             while out and out[-1] in (" ", "\t"):
                 out.pop()
             if fresh:
                 continue
             tail = "".join(out)
-            if tok.kind == "cont" or tok.ctx or CONTINUES_RE.search(tail):
+            if tok.ctx or CONTINUES_RE.search(tail):
                 out.append(" ")
             else:
                 out.append("; " if shell_block else " ")
@@ -329,7 +342,7 @@ def static_candidates(var: Variable | None) -> list[str] | None:
     match = re.fullmatch(r'echo -e (["\'])(.*)\1', var.command, re.DOTALL)
     if not match or re.search(r"[$`]", match.group(2)):
         return None
-    return list(dict.fromkeys(match.group(2).replace("\\n", "\n").split("\n")))
+    return match.group(2).replace("\\n", "\n").split("\n")
 
 
 def awk_delimiter(delimiter: str | None) -> str:
@@ -342,14 +355,30 @@ def awk_delimiter(delimiter: str | None) -> str:
         r"\d": "[0-9]",
         r"\w": "[A-Za-z0-9_]",
     }
-    # 二重バックスラッシュの途中から文字クラスへ置換すると区切りの意味が変わる。
-    # awk の -F 自体にも escape の解釈があるため、リテラルのバックスラッシュは未対応とする。
-    if "\\\\" in delimiter:
-        raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
-    result = re.sub(r"\\[sSdw]", lambda m: classes[m.group(0)], delimiter)
-    if re.search(r"\\[A-Za-z]", result):
-        raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
-    return result
+    result: list[str] = []
+    inside_class = False
+    i = 0
+    while i < len(delimiter):
+        char = delimiter[i]
+        if char == "\\":
+            escape = delimiter[i : i + 2]
+            # awk -F は文字列と ERE の二段階で escape を読む。記号は文字クラスにする。
+            # 既存の文字クラス内とリテラルのバックスラッシュは、安全に再現できないので拒否する。
+            if not inside_class and escape in classes:
+                result.append(classes[escape])
+            elif not inside_class and len(escape) == 2 and escape[1] in ".|()*+?^${}":
+                result.append("[" + escape[1] + "]")
+            else:
+                raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
+            i += 2
+            continue
+        if char == "[":
+            inside_class = True
+        elif char == "]":
+            inside_class = False
+        result.append(char)
+        i += 1
+    return "".join(result)
 
 
 def quote(text: str) -> str:
@@ -495,7 +524,19 @@ def expand_fragments(
     if not fragments:
         return [(text, [])]
     results = []
-    choices = [static_candidates(defined[n]) for n in fragments]
+    choices = []
+    for name in fragments:
+        opts = defined[name].opts
+        # 生成時に任意の shell map を実行しない。列抽出も同じ結果を保証できる範囲だけ扱う。
+        if (
+            opts.column is not None
+            or opts.delimiter is not None
+            or (opts.map and not ESCAPE_MAP_RE.fullmatch(opts.map.strip()))
+        ):
+            raise ValueError(
+                f"静的展開では column / delimiter / map を再現できません: {name}"
+            )
+        choices.append(list(dict.fromkeys(static[name][opts.headers :])))
     for combo in itertools.product(*choices):
         picked = dict(zip(fragments, combo))
         body = "".join(
@@ -580,23 +621,66 @@ def write_private(path: Path, text: str) -> None:
         f.write(text)
 
 
-def publish(output: Path, rendered: dict[str, str]) -> None:
-    """出力 directory を丸ごと入れ替え、書き込みの途中で失敗しても既存の spec を残す。"""
+def exchange(stage: Path, output: Path) -> None:
+    """既存 directory と検証済み directory を 1 回の操作で交換する。失敗時は両方を残す。"""
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == "darwin":
+        rename = libc.renamex_np
+        rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        args = (os.fsencode(stage), os.fsencode(output), 2)  # RENAME_SWAP
+    elif sys.platform.startswith("linux"):
+        rename = libc.renameat2
+        rename.argtypes = [
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_uint,
+        ]
+        args = (
+            -100,
+            os.fsencode(stage),
+            -100,
+            os.fsencode(output),
+            2,
+        )  # RENAME_EXCHANGE
+    else:
+        raise OSError("この OS では directory の atomic exchange に対応していません")
+    rename.restype = ctypes.c_int
+    if rename(*args) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(output))
+
+
+def publish(output: Path, rendered: dict[str, str], check: bool = False) -> None:
+    """Git・dotfiles の収集外で検証し、排他した上で directory を atomic に交換する。"""
+    if output.is_symlink() or (output.exists() and not output.is_dir()):
+        raise ValueError(f"出力先は通常の directory にしてください: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix=f".{output.name}.", dir=output.parent))
-    backup = stage.with_name(stage.name + ".old")
-    try:
-        for name, text in rendered.items():
-            write_private(stage / f"{name}.ezlo", text)
-        if output.exists():
-            output.rename(backup)
-        stage.rename(output)
-    except BaseException:
-        if backup.exists() and not output.exists():
-            backup.rename(output)
-        shutil.rmtree(stage, ignore_errors=True)
-        raise
-    shutil.rmtree(backup, ignore_errors=True)
+    # 同じ mount 内に置いて directory の交換を可能にする。同期先のこの作業領域は
+    # .gitignore と 3 つの mise*.toml の dotfiles exclude の両方で除外する。
+    work = output.parent / ".ezlo-sync"
+    work.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (work / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        # 強制終了後の残骸も収集対象にはならない。現在の出力は交換の前後とも完全な一式。
+        for stale in work.glob("stage.*"):
+            shutil.rmtree(stale)
+        stage = Path(tempfile.mkdtemp(prefix="stage.", dir=work))
+        try:
+            for name, text in rendered.items():
+                write_private(stage / f"{name}.ezlo", text)
+            if check and rendered:
+                subprocess.run(
+                    ["ezlo", "check", *map(str, sorted(stage.glob("*.ezlo")))],
+                    check=True,
+                )
+            if output.exists():
+                exchange(stage, output)
+            else:
+                stage.rename(output)
+        finally:
+            shutil.rmtree(stage, ignore_errors=True)
 
 
 def output_name(path: Path) -> str:
@@ -604,10 +688,16 @@ def output_name(path: Path) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print(__doc__.strip(), file=sys.stderr)
-        return 2
-    source, output = Path(sys.argv[1]), Path(sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check", action="store_true", help="ezlo check に成功した出力だけを公開する"
+    )
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    source, output = args.source, args.output
+    if not source.is_dir():
+        parser.error(f"入力 directory がありません: {source}")
     cheats = sorted(source.glob("*.cheat")) + sorted(source.glob("*.cheat.md"))
     # navi は同じタグの変数をファイルをまたいで共有する。非公開の cheat の変数は
     # 公開の spec に混ざるとコミットされるため、公開の変数とは別に集める
@@ -638,7 +728,7 @@ def main() -> int:
             raise SystemExit(f"{name}: {error}")
         if text:
             rendered[name] = text
-    publish(output, rendered)
+    publish(output, rendered, check=args.check)
     return 0
 
 
