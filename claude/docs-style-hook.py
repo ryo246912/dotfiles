@@ -3,7 +3,7 @@
 #
 # - Stop: 最後の応答を yomiyasu の lint に通し、英語の術語を無理に和訳した語（版、台帳、背景実行など）があれば
 #   1 ターンに 1 回だけ書き直させる。
-# - PostToolUse: HTML のレポートを書いたら、本文を同じ lint に通す。あわせて、ファイルごとに 1 回だけ
+# - PostToolUse: HTML か Markdown の文書を書いたら、本文を同じ lint に通す。あわせて、ファイルごとに 1 回だけ
 #   i-have-adhd の書き方を文書向けにしたチェックリストを返し、書き出した結果をもとに直させる。
 #   i-have-adhd の規則（冒頭に結論、箇条書きの数など）は機械で判定できないので、検出ではなく見直しを求める。
 #   「OK か確かめる」だけでは自分の文書を甘く判定しやすいので、引用や件数など事実を書き出させる。
@@ -28,7 +28,8 @@ from pathlib import Path
 RULES = {"translated_term", "calque", "slop_vocabulary", "project_term"}
 MAX_FINDINGS = 10
 WORDS = Path(__file__).resolve().parents[1] / "config" / "yomiyasu" / "words"
-REPORT_SUFFIXES = (".html", ".htm")
+HTML_SUFFIXES = (".html", ".htm")
+MARKDOWN_SUFFIXES = (".md", ".markdown")
 # lint は行頭のタグを Markdown の HTML ブロックとみなして飛ばすので、タグを外した本文を渡す。
 # コードは lint の対象外と揃えるため、pre と code の中身も外す。
 HIDDEN_BLOCKS = re.compile(
@@ -43,7 +44,7 @@ INLINE_TAG = re.compile(
 TAG = re.compile(r"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
 
 CHECKLIST = """\
-docs-style: `{path}` は人が読むレポートです。次の 5 点を、該当箇所を書き出してから判断し、違反があれば Edit で直してください。
+docs-style: `{path}` は人が読む文書です。次の 5 点を、該当箇所を書き出してから判断し、違反があれば Edit で直してください。
 1. 冒頭（最初の見出しから 3 行）を引用する。結論と、読者が次にすることが入っていなければ冒頭に足す
 2. 6 項目以上の箇条書きと表を、見出しと項目数で挙げる。関連する項目をまとめて分けられるなら分ける（全件が要る一覧は残す）
 3. 手順を文章でつないだ段落（「〜して、〜してから」）を挙げる。番号付きの手順にする
@@ -169,11 +170,15 @@ def on_stop(payload: dict) -> str | None:
 def on_post_tool_use(payload: dict) -> str | None:
     tool_input = payload.get("tool_input") or {}
     path = tool_input.get("file_path") or ""
-    if not path.lower().endswith(REPORT_SUFFIXES):
+    if path.lower().endswith(HTML_SUFFIXES):
+        to_text = html_text
+    elif path.lower().endswith(MARKDOWN_SUFFIXES):
+        to_text = str
+    else:
         return None
-    written = html_text(written_text(payload.get("tool_name") or "", tool_input))
+    written = to_text(written_text(payload.get("tool_name") or "", tool_input))
     try:
-        text = html_text(Path(path).read_text(encoding="utf-8", errors="replace"))
+        text = to_text(Path(path).read_text(encoding="utf-8", errors="replace"))
     except OSError:
         text = written
     if not has_japanese(text):
