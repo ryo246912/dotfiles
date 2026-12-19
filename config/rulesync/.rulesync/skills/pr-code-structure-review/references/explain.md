@@ -28,6 +28,8 @@ pr-code-structure-review skill の段階 2。選ばれた候補ごとに 1 枚�
 
 ## 3. 読み物として組み立てる
 
+本文・表は [レポートの共通の書き方](../../ticket-catchup-review/references/report-writing.md) の A〜C に従う。追加の依頼は `code-structure-review.json` の該当項目に入れて HTML を作り直す。テーブル・API・設定値を指すときは名称 `物理名` の形で書き、`timeline` の ①②③… は `notes` と `explain` でも同じ番号で参照する。
+
 HTML は上から読むだけで分かる順に並ぶ。コードは常に表示され、`explain`・`timeline`・`reasons`・`after` は「解説」の折りたたみに入る。
 判定・経緯・代替案は「判定と経緯」の折りたたみに入る。
 
