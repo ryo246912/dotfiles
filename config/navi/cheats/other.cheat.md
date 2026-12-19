@@ -104,21 +104,6 @@ code --list-extensions | xargs -L 1 echo code --install-extension > unmanaged/vs
 
 # weather [version: v1=default output,v2=rich output] [location_or_help: ex)Tokyo]
 curl -s "<version>wttr.in/<location_or_help>"
-
-# zinit : report plugin
-zi report
-
-# zinit : report plugin loading time
-zi times
-
-# zinit : update plugin [ex:zinit update sharkdp/bat]
-zi update <plugin>
-
-# zinit : edit plugin [ex:zinit edit sharkdp/bat]
-zi edit <plugin>
-
-# zinit : delete plugin [ex:zinit delete sharkdp/bat]
-zi delete <plugin>
 ```
 ; act
 $ event: echo -e "push\npull_request\nissues"

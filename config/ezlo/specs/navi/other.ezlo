@@ -144,18 +144,3 @@ recipe "[other] weather [version: v1=default output,v2=rich output] [location_or
   $ curl -s <version>"wttr.in/"<location_or_help>
   arg <version> other__version
   arg <location_or_help> other__location_or_help
-
-recipe "[other] zinit : report plugin"
-  $ zi report
-
-recipe "[other] zinit : report plugin loading time"
-  $ zi times
-
-recipe "[other] zinit : update plugin [ex:zinit update sharkdp/bat]"
-  $ zi update <plugin>
-
-recipe "[other] zinit : edit plugin [ex:zinit edit sharkdp/bat]"
-  $ zi edit <plugin>
-
-recipe "[other] zinit : delete plugin [ex:zinit delete sharkdp/bat]"
-  $ zi delete <plugin>
