@@ -33,26 +33,42 @@ for file in $XDG_CONFIG_HOME/zsh/*.zsh; do
   source "$file"
 done
 
-### Added by Zinit's installer
-if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
-    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
-    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
-    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
-        print -P "%F{33} %F{34}Installation successful.%f%b" || \
-        print -P "%F{160} The clone has failed.%f%b"
+### sheldon (zsh プラグインマネージャ) ###
+# プラグインは config/sheldon/plugins.toml で管理し、romkatv/zsh-defer により
+# zinit の turbo mode 相当の遅延ロードを行う。sheldon 本体は mise で導入する。
+
+# macOS 限定プラグイン（zsh-auto-notify 等）を有効化する profile
+if [ "$(uname)" = "Darwin" ]; then
+  export SHELDON_PROFILE="macos"
 fi
 
-source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+if command -v sheldon >/dev/null 2>&1; then
+  # `sheldon source` の出力をキャッシュして起動を高速化する
+  # 設定や lock が更新されたら再生成する（sheldon lock --update にも追従する）。
+  _sheldon_conf="${XDG_CONFIG_HOME}/sheldon/plugins.toml"
+  # profile ごとにロードするプラグインが異なるためキャッシュも profile 別に分ける
+  # （例: macOS は plugins.macos.zsh、profile 無しは plugins.zsh）
+  _sheldon_cache="${XDG_CACHE_HOME}/sheldon/plugins${SHELDON_PROFILE:+.${SHELDON_PROFILE}}.zsh"
+  _sheldon_lock="${SHELDON_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/sheldon}/plugins${SHELDON_PROFILE:+.${SHELDON_PROFILE}}.lock"
+  if [[ ! -r "$_sheldon_cache" || "$_sheldon_conf" -nt "$_sheldon_cache" || "$_sheldon_lock" -nt "$_sheldon_cache" ]]; then
+    # 並行起動でも他のシェルの一時ファイルを上書きしない。
+    if command mkdir -p "${_sheldon_cache:h}" && _sheldon_tmp=$(command mktemp "${_sheldon_cache}.XXXXXX"); then
+      if sheldon source > "$_sheldon_tmp"; then
+        command mv "$_sheldon_tmp" "$_sheldon_cache"
+      else
+        print -u2 -- "sheldon: source の生成に失敗しました。既存キャッシュがあれば使用します。"
+      fi
+      command rm -f "$_sheldon_tmp"
+    fi
+  fi
+  [[ -r "$_sheldon_cache" ]] && source "$_sheldon_cache"
+  unset _sheldon_conf _sheldon_cache _sheldon_lock _sheldon_tmp
+fi
 
-# Load a few important annexes, without Turbo
-# (this is currently required for annexes)
-zinit light-mode for \
-    '@zdharma-continuum/zinit-annex-as-monitor' \
-    '@zdharma-continuum/zinit-annex-bin-gem-node' \
-    '@zdharma-continuum/zinit-annex-patch-dl' \
-    '@zdharma-continuum/zinit-annex-rust'
-
-# lazy.zshを遅延読み込み
-zinit wait lucid light-mode as'null' \
-    atinit'source "${HOME}/.config/zsh/lazy.zsh"' \
-    for @'zdharma-continuum/null'
+# lazy.zshを遅延読み込み（zinit の null プラグイン + atinit 相当）。
+# zsh-defer が読み込めていれば遅延ロード、無ければ同期で読み込む。
+if (( $+functions[zsh-defer] )); then
+  zsh-defer source "${HOME}/.config/zsh/lazy.zsh"
+else
+  source "${HOME}/.config/zsh/lazy.zsh"
+fi

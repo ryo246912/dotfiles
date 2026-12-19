@@ -47,6 +47,13 @@ __generate_and_load_completion() {
             [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
+        "docker")
+            [ ! -s "$completion_file" ] && docker completion zsh > "$completion_file" 2>/dev/null
+            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            # compinit は main.zsh で実行済みなので、初回生成時も登録する。
+            autoload -Uz _docker
+            compdef _docker docker
+            ;;
         "ov")
             [ ! -s "$completion_file" ] && ov --completion zsh > "$completion_file" 2>/dev/null
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
@@ -88,6 +95,11 @@ if command -v delta >/dev/null 2>&1; then
     compdef _gnu_generic delta
 fi
 
+# docker
+if command -v docker >/dev/null 2>&1; then
+    __generate_and_load_completion "docker"
+fi
+
 # fnox
 if command -v fnox >/dev/null 2>&1; then
     # BWS_ACCESS_TOKEN は bws provider 自体が要求する bootstrap 値なので、fnox activate より前に
@@ -102,6 +114,8 @@ fi
 
 # fzf
 if command -v fzf >/dev/null 2>&1; then
+    # キーバインド・補完（zinit 時代の key-bindings.zsh / completion.zsh 相当）
+    source <(fzf --zsh)
     export FZF_DEFAULT_COMMAND='find $PWD -type d -path "$PWD/.*" -prune -o -not -name ".*" -type f -name "*" -print'
     if [ "$(uname)" = "Darwin" ]; then
         export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'

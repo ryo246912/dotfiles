@@ -1,0 +1,72 @@
+# cSpell:disable
+# zsh プラグインマネージャ sheldon の設定
+# https://sheldon.cli.rs/
+#
+# 方針:
+# - zinit の `wait lucid`（turbo mode / 遅延ロード）相当を romkatv/zsh-defer で再現する。
+#   `apply = ["defer"]` を付けたプラグインは `zsh-defer source ...` として出力され、
+#   最初のプロンプト表示後に非同期でロードされる。
+# - renovate が更新を検知できるよう各プラグインを tag もしくは rev(コミットハッシュ) で固定する。
+#   タグがあるものは tag、タグが無いものは rev で固定する（.github/renovate.json のカスタムマネージャ参照）。
+# - macOS 限定のプラグインは profiles = ["macos"] で切り替える（.zshrc で SHELDON_PROFILE を設定）。
+#
+# 読込後の設定（zinit の atload 相当）は各プラグインの hooks.post に書く。
+# post は同期実行だと遅延 source より先に走るため、`zsh-defer -c '...'` で包んで順序を保つ。
+
+shell = "zsh"
+
+[templates]
+# zsh-defer による遅延 source（zinit の turbo mode 相当）。
+# zsh-defer が読み込めなかった場合（clone 失敗等）は同期 source にフォールバックする。
+# hooks は、テンプレートが参照したときだけ出力されるため、ここで pre / post を差し込む。
+defer = """{{ hooks?.pre | nl }}{% for file in files %}if (( $+functions[zsh-defer] )); then zsh-defer source "{{ file }}"; else source "{{ file }}"; fi
+{% endfor %}{{ hooks?.post | nl }}"""
+
+# zsh-defer 本体は他プラグインの遅延に必要なため即ロードする（defer を付けない）。
+# タグが無いため rev(コミットハッシュ) で固定する。
+[plugins.zsh-defer]
+github = "romkatv/zsh-defer"
+rev    = "53a26e287fbbe2dcebb3aa1801546c6de32416fa" # renovate: branch=master
+
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+tag    = "v0.7.1"
+apply  = ["defer"]
+# 補完候補のハイライト色。遅延ロード時は自動起動が次プロンプトまで遅れるため明示的に起動する。
+hooks.post = '''
+zsh-defer -c 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=100"; (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start'
+'''
+
+[plugins.zsh-autopair]
+github = "hlissner/zsh-autopair"
+tag    = "v1.0"
+apply  = ["defer"]
+
+[plugins.fast-syntax-highlighting]
+github = "zdharma-continuum/fast-syntax-highlighting"
+tag    = "v1.56"
+apply  = ["defer"]
+# コメントの配色。FAST_HIGHLIGHT_STYLES はプラグインロード時に生成されるため存在確認する。
+hooks.post = '''
+zsh-defer -c '(( ${+FAST_HIGHLIGHT_STYLES} )) && FAST_HIGHLIGHT_STYLES[comment]=white'
+'''
+
+[plugins.zsh-auto-notify]
+github = "MichaelAquilina/zsh-auto-notify"
+tag = "0.11.1"
+profiles = ["macos"]
+apply = ["defer"]
+hooks.post = '''
+zsh-defer -c 'export AUTO_NOTIFY_THRESHOLD=20; AUTO_NOTIFY_IGNORE+=("ccmanager" "claude" "czg" "mise bootstrap dotfiles apply" "git branch" "git log" "git show" "git rebase" "lazygit" "gh pr create" "gh pr diff" "gh pr edit" "yazi")'
+'''
+
+[plugins.ni-zsh]
+github = "azu/ni.zsh"
+tag    = "v1.11.0"
+apply  = ["defer"]
+
+# タグが無いため rev(コミットハッシュ) で固定する。
+[plugins.colored-man-pages-plus]
+github = "diverdale/colored-man-pages-plus"
+rev    = "e866ae557b71398ba61e19725220163eabba486f" # renovate: branch=main
+apply  = ["defer"]
