@@ -1,7 +1,7 @@
 ```sh
 % mise
 
-# install package[npx: npm:prettier,pipx: pipx:httpie]
+# install package[npx: npm:prettier,pypi: pypi:httpie]
 mise use -g <package>:<tool>
 
 # install a bootstrap package without saving it to config
@@ -37,7 +37,7 @@ mise config get
 # display config list[ex:mise shell node@20]
 mise config
 ```
-$ package: echo -e "npm\npipx\naqua"
+$ package: echo -e "npm\npypi\naqua"
 $ manager: echo -e "brew\nbrew-cask\napt\ndnf\npacman"
 $ _--current: echo -e "\n --current"
 ;$

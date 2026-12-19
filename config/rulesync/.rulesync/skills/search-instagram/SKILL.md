@@ -14,7 +14,7 @@ claudecode:
 
 ## 準備
 
-- `command -v agent-reach` で存在を確認する。未導入なら、この dotfiles の mise 管理ツールであることを伝え、`mise install 'pipx:git+https://github.com/Panniantong/Agent-Reach.git'` による導入を案内する。PyPI の同名パッケージは別物なので使わない。
+- `command -v agent-reach` で存在を確認する。未導入なら、この dotfiles の mise 管理ツールであることを伝え、`mise install 'pypi:git+https://github.com/Panniantong/Agent-Reach.git'` による導入を案内する。PyPI の同名パッケージは別物なので使わない。
 - `agent-reach channels` で利用中バージョンのアクションと引数を確認する。以下は v1.6.1 の例。
 - 通常の検索では依存の追加・更新やログイン設定を自動で行わない。ユーザーがセットアップも依頼した場合は `agent-reach add instagram`、必要なら `agent-reach login instagram` を使い、ログインは本人に行ってもらう。
 

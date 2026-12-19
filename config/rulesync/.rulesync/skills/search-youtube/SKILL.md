@@ -14,7 +14,7 @@ claudecode:
 
 ## 準備
 
-- `command -v agent-reach` で存在を確認する。未導入なら、この dotfiles の mise 管理ツールであることを伝え、`mise install 'pipx:git+https://github.com/Panniantong/Agent-Reach.git'` による導入を案内する。PyPI の同名パッケージは別物なので使わない。
+- `command -v agent-reach` で存在を確認する。未導入なら、この dotfiles の mise 管理ツールであることを伝え、`mise install 'pypi:git+https://github.com/Panniantong/Agent-Reach.git'` による導入を案内する。PyPI の同名パッケージは別物なので使わない。
 - `agent-reach channels` で利用中バージョンのアクションと引数を確認する。以下は v1.6.1 の例。
 - YouTube は既定のチャネルで、検索・動画情報・字幕に API キーは不要。通常の検索では依存の追加・更新やログイン設定を自動で行わない。
 
