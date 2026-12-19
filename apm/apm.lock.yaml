@@ -9,8 +9,8 @@ dependencies:
 - repo_url: ayghri/i-have-adhd
   name: i-have-adhd
   host: github.com
-  resolved_commit: 1ecea1993b7fce257ffbd686c070948b5e07eda6
-  resolved_ref: v0.4.1
+  resolved_commit: 8347fdd7968f65f25748708f3baa59626b42dce5
+  resolved_ref: v0.5.0
   version: unknown
   virtual_path: skills/i-have-adhd
   is_virtual: true
@@ -29,13 +29,13 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/i-have-adhd/LICENSE: sha256:8acbb618089b738404f76ac60fca1aaa995d9a87995eddf95f0b777acd7f7d2c
     .agents/skills/i-have-adhd/SKILL.md: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
-    .agents/skills/i-have-adhd/agents/gemini.toml: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+    .agents/skills/i-have-adhd/agents/gemini.toml: sha256:e1a26c1b9f5772f8321f914407a0b1dfee47c20aa32fbb8c76e7b1d72a05f449
     .agents/skills/i-have-adhd/agents/openai.yaml: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
     .claude/skills/i-have-adhd/LICENSE: sha256:8acbb618089b738404f76ac60fca1aaa995d9a87995eddf95f0b777acd7f7d2c
     .claude/skills/i-have-adhd/SKILL.md: sha256:88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3
-    .claude/skills/i-have-adhd/agents/gemini.toml: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+    .claude/skills/i-have-adhd/agents/gemini.toml: sha256:e1a26c1b9f5772f8321f914407a0b1dfee47c20aa32fbb8c76e7b1d72a05f449
     .claude/skills/i-have-adhd/agents/openai.yaml: sha256:2c51291283dcefdca43ca6b0c08172f225c7c26a9783ec444d6bdfa51ca96f8f
-  content_hash: sha256:cdec75e9122909b8a2787f011d192820d3daaccd655173c624cf81d90e4f1b65
+  content_hash: sha256:94c73538f4b4a09afee6554b52874c71f6a9a9bc640607893d04c5076f3e904b
   carried_licenses:
   - path: LICENSE
     source: LICENSE
@@ -7145,7 +7145,7 @@ deployments:
   owners:
   - ayghri/i-have-adhd/skills/i-have-adhd
   active_owner: ayghri/i-have-adhd/skills/i-have-adhd
-  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+  content_hash: sha256:e1a26c1b9f5772f8321f914407a0b1dfee47c20aa32fbb8c76e7b1d72a05f449
 - kind: project-relative
   target: claude
   value: .claude/skills/i-have-adhd/agents/openai.yaml
@@ -17288,7 +17288,7 @@ deployments:
   owners:
   - ayghri/i-have-adhd/skills/i-have-adhd
   active_owner: ayghri/i-have-adhd/skills/i-have-adhd
-  content_hash: sha256:5108a6123beb9df24846e0dd3f902c652d18522dfbc56e5762032ea383041c62
+  content_hash: sha256:e1a26c1b9f5772f8321f914407a0b1dfee47c20aa32fbb8c76e7b1d72a05f449
 - kind: project-relative
   target: codex
   value: .agents/skills/i-have-adhd/agents/openai.yaml
