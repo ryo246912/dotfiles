@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-18T01:21:18.025465+00:00'
+generated_at: '2026-12-19T09:31:13.855251+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -31,8 +31,8 @@ dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-annotate
   host: github.com
-  resolved_commit: 6ff53f3b7975e205b93a4d1c6b0c55b84c44f0b8
-  resolved_ref: v0.29.26
+  resolved_commit: 600f8a8e893a54b8f101c030640916472ae6d077
+  resolved_ref: v0.29.35
   version: unknown
   virtual_path: apps/skills/core/plannotator-annotate
   is_virtual: true
@@ -53,8 +53,8 @@ dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-last
   host: github.com
-  resolved_commit: 6ff53f3b7975e205b93a4d1c6b0c55b84c44f0b8
-  resolved_ref: v0.29.26
+  resolved_commit: 600f8a8e893a54b8f101c030640916472ae6d077
+  resolved_ref: v0.29.35
   version: unknown
   virtual_path: apps/skills/core/plannotator-last
   is_virtual: true
@@ -75,8 +75,8 @@ dependencies:
 - repo_url: backnotprop/plannotator
   name: plannotator-review
   host: github.com
-  resolved_commit: 6ff53f3b7975e205b93a4d1c6b0c55b84c44f0b8
-  resolved_ref: v0.29.26
+  resolved_commit: 600f8a8e893a54b8f101c030640916472ae6d077
+  resolved_ref: v0.29.35
   version: unknown
   virtual_path: apps/skills/core/plannotator-review
   is_virtual: true
