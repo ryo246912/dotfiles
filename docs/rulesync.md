@@ -178,6 +178,9 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   （ワークスペース外の読み取りや一時ディレクトリへの書き込みが拒否される）ため、`:root` の読み取りと
   `:tmpdir` / `:slash_tmp` への書き込みを許可して従来相当にしている。承認は従来どおりユーザーが行う
   （`approvals_reviewer = "user"`。rulesync の既定は `auto_review`）。
+  Codex は `.env*`・`**/secrets/**` のような glob で書き込みだけを拒否できないため、edit の deny は読み取りも拒否する。
+  rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
+  実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
   コメントは保持されない。
 
@@ -216,6 +219,13 @@ mise --cd "$HOME" run rulesync:generate
 - `mise run rulesync:generate` 以外の方法（直接 `rulesync generate` をどこかのディレクトリで実行）で
   呼び出した → プロジェクト単位なら `cd ~/dotfiles`（`DOTFILES_DIR`）、グローバルなら
   `cd ~/.config/rulesync` してから実行する
+
+### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
+
+rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
+`~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
+グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
 
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`
 
