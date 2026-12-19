@@ -34,6 +34,46 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 - `no_open` … コンテナ内にはブラウザが無いため自動オープンを無効化（UIはホスト側で開く）
 - `agent_cmd` … コメントの「Send to agent」で、コンテナ内の `claude` に権限スキップで処理を委譲
 
+## v0.25.0 の保存先と操作変更
+
+v0.25.0 は XDG に対応し、新規インストールでは設定を
+`${XDG_CONFIG_HOME:-~/.config}/crit/config.json`、レビュー・セッションを
+`${XDG_STATE_HOME:-~/.local/state}/crit/` に保存します。既存の `~/.crit.config.json` や
+`~/.crit/` があれば従来の保存先を継続します。XDG 側に対象のファイル・ディレクトリが存在すると、
+その項目は XDG 側が優先されます。プロジェクトの `.crit/` は変わりません。
+
+このリポジトリの devcontainer / sbx は初期化時に `~/.crit.config.json` を生成するため、
+新しいコンテナでも従来の保存先を使います。独自ラッパーの `~/.crit/detach-client` と
+`~/.crit-host-port` は引き続き利用します。設定を XDG へ移した場合は、初期化スクリプトが生成する
+従来の設定より XDG の `config.json` が優先されるため、`no_open` / `agent_cmd` も移してください。
+保存先を自動で移動する処理は追加していません。
+
+- Finish Review は既定でプロンプトをクリップボードへコピーしなくなりました。待機中の agent への返却は
+  継続するので、`--detach` / `--wait` のレビュー往復はそのまま使えます。手動コピーは終了ダイアログの
+  Copy、常時コピーは Settings → Display → Copy prompt on finish を使います。
+- `crit comment` は追加したコメントの ID を出力します。コメントカードのリンクボタンで
+  `#c_...` 付き URL をコピーでき、コメント本文の `[関連指摘](#c_...)` でも相互参照できます。
+  story では対象コメントの章まで開きます。
+- テキスト選択時のツールバーからコメントや固定テンプレートを追加できます。
+  Settings → Selection toolbar で位置の変更・無効化が可能です。
+- `crit preview` は HTML を別 origin の sandbox に隔離します。プレビュー HTML から crit の API に
+  アクセスする作りには依存しないでください。
+- ポート範囲を指定できるようになりましたが、この構成はコンテナの `7842` を公開するため固定のままです。
+  host port の競合は既存の Docker 自動採番で回避します。
+
+公式情報: [v0.25.0](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.0)、
+[保存先の選択ロジック](https://github.com/tomasz-tomczyk/crit/blob/v0.25.0/internal/userdirs/userdirs.go)
+
+### v0.25.1 の補足
+
+保存済みレビューを列挙・整理するコマンドは、選択中の state root に加えて、存在する XDG・legacy・
+既定の `~/.local/state/crit` も読みます。hook と shell の `XDG_STATE_HOME` が違う場合や、
+移行途中で保存先が混在した場合も、レビューを見失いにくくなりました。新しい書き込み先の優先順位は従来どおりです。
+また、rebase 後の範囲コメントの引き継ぎと、古いファイル内容への行コメントを拒否する判定が修正されています。
+
+公式情報: [v0.25.1](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.1)、
+[StateDirs](https://github.com/tomasz-tomczyk/crit/blob/v0.25.1/internal/userdirs/userdirs.go)
+
 ## 使い方
 
 コンテナ内でエージェント（または自分）が crit を起動します。
@@ -161,6 +201,29 @@ crit push --dry-run 123      # PR #123を明示
 crit push                    # default event: comment
 crit push 123                # PR #123へ投稿
 ```
+
+v0.25.0 では `--commit <sha>` でレビュー対象のコミットを固定できます。コメント対象の差分を
+確認するときに、対象 PR の head と手元の HEAD が一致することを確認し、その SHA を記録してください。
+自分で修正を commit・push した場合は、新しい差分を確認して SHA を記録し直し、コメントの位置も
+そのコミットに合わせて確認し直してください。同じ round 内でも、修正前の SHA は使い回しません。
+投稿までに PR が更新されても、コメントや承認が未確認の新しいコミットに付くのを防ぎます。
+
+```bash
+if ! pr_head=$(gh pr view 123 --json headRefOid --jq .headRefOid) ||
+  ! reviewed_commit=$(git rev-parse HEAD) ||
+  [ "$pr_head" != "$reviewed_commit" ]; then
+  printf 'PR head の取得または local HEAD との一致確認に失敗しました\n' >&2
+  exit 1
+fi
+# この SHA の差分に対してレビュー・コメントを作成する
+# 自分の修正を commit・push したら、上の取得・一致確認と差分・コメント確認をやり直す
+# コメント対象と同じ SHA で確認と投稿を行う
+crit push 123 --commit "$reviewed_commit" --dry-run
+crit push 123 --commit "$reviewed_commit"
+```
+
+`--commit` は対象コミットの固定だけを行います。後述の draft 非対応や、reply・編集・削除を含む
+投稿内容の確認は引き続き必要です。
 
 review全体のmessageを付ける場合は`--message`（短縮形`-m`）、review outcomeを指定する場合は`--event`を使います。
 
@@ -314,16 +377,18 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 ### 投稿に`crit push`を使わない理由
 
 `crit push`は投稿のたびにreviewを**submitまで**行い（`--event`の既定は`comment`）、PENDINGのdraftを作るoptionがありません。
-また、投稿対象を選ぶoptionも無く、review fileの状態で決まります（v0.24.0のsourceで確認）。
+また、指摘番号ごとに投稿対象を選ぶoptionは無く、review fileの状態で決まります。
+v0.25.0 の layer scope（`crit pr`）では、`--commit` を指定すると固定 SHA を基準に stale を判定します。
+固定 SHA で作成した comment は、その後 PR の head が進んでも投稿対象に残ります。
 
-| review fileの状態                                   | `crit push`                                            |
-| --------------------------------------------------- | ------------------------------------------------------ |
-| 未resolve・`github_id`なしのline comment            | **投稿される**（1つのPR reviewのinline commentとして） |
-| resolve済みのline comment                           | 投稿されない                                           |
-| review-level comment（file / line指定なし）         | 投稿されない（local only）                             |
-| GitHub由来 / 投稿済みthreadへの`github_id`なしreply | **resolve状態に関係なく投稿される**                    |
-| 投稿済みcommentの本文をlocalで編集                  | 次のpushでGitHub側も編集される                         |
-| PRのheadが進んだ後の古いcomment                     | 投稿されず、staleとしてexport markdownへ退避される     |
+| review fileの状態                                   | `crit push`                                                                                                    |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 未resolve・`github_id`なしのline comment            | **投稿される**（1つのPR reviewのinline commentとして）                                                         |
+| resolve済みのline comment                           | 投稿されない                                                                                                   |
+| review-level comment（file / line指定なし）         | 投稿されない（local only）                                                                                     |
+| GitHub由来 / 投稿済みthreadへの`github_id`なしreply | **resolve状態に関係なく投稿される**                                                                            |
+| 投稿済みcommentの本文をlocalで編集                  | 次のpushでGitHub側も編集される                                                                                 |
+| layer scopeで判定基準のheadと一致しない古いcomment  | 投稿されず、staleとしてexport markdownへ退避される（`--commit`指定時は固定SHA、未指定時は現在のPR headが基準） |
 
 さらに`crit push --dry-run`は新規line commentだけを表示し、reply・編集・削除は表示しません。壁打ちのreplyや
 agentが付けた候補がそのまま投稿されやすいため、`pr-crit`ではcritを「調査と壁打ちの場」に限定し、投稿は
