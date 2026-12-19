@@ -26601,3 +26601,1983 @@ deployments:
   - classmethod/tsumiki
   active_owner: classmethod/tsumiki
   content_hash: sha256:cb40a98d985fdc02524ba40935f0de2cfdd2b1b6b1872921c7fba15cf0a715c2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/architect
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/architect/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: sha256:aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/architect/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/arena
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/arena/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: sha256:378f97354f4b8151f3e70c29e8828d0ca04275de1b3cfbba947e30aaa35a175d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/arena/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/focus-and-keyboard.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/forms.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/hit-areas.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/motion-and-zoom.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/screen-readers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-accessibility/semantics-and-aria.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/grouping-and-alignment.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-layout/spacing-and-adaptivity.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/choosing-fonts.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/css-cheat-sheet.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/details-and-accessibility.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/spacing-and-sizing.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/variable-fonts-and-opentype.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/better-typography/wrapping-and-punctuation.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-comments
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-comments/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:f2f215b2d7ee4685942f8f3605dd18f0b374f715ddff1ffa2d759db234c2f4b2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-comments/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-comments/references/comment-sicko.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:185b755bd3217b3b4d17e865e085c39b4adc5e6f3897043d09c593bd6a8f7250
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-prose
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-prose/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: sha256:893f59490c657965369a6ac22eaf85d2efbaf9e27440396bbca3552291ee052a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/no-prose/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:553fb8d5f876a7b620e179a85073809650233b3018207c57ad14e006a8491810
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/authoring-a-skill.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f1ab77d669e3b910fd94b20333b570a0d4c86ea457d01d5ed8d7ed6abb378d58
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/autonomous-run.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ff003348336b2a6b18c96e0e86cc6531847f207800c473c381c1daf1ec37d5cd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/autopilot-full.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2a8856b7e11590f6faba87c11520e0a20f46c78dbfdaac5eceab48ea308bf787
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/autopilot-stack.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:3dc6961df12a74a917571c21de482b42939b728cb4879d1852c51fd9fbabd152
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/babysit.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/bug-fix.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:eef68686ea0128d36979c39ce88f5cd5c248eb4e58f1ca3229692b9902961170
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/eval.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:bec8496f895b725ba9b6d207fe16a51518f1dc8f56fd7fb128425e72962e3eff
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/feature.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:beb7b527049eab12052deac8a32e6ee7f6cf26e7ebffb3c3f5d6cead1ec7df7e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/hillclimb.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a1d71e026d648991646533539939641f33508d5a02340f5041482ddd58116216
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/investigation.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:1009fdb6596a9c06cb93e224ec86bfb60226f2c603474c968a4f2c2983e96a69
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/multi-phase-plan.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/opening-a-pr.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/pause-safely.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/perf-issue.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/prototype.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:7aa1f52c691c3d46d5afc527b23f90977fce869ce33573c73c81a4c7f0cde962
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/refactoring.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/runtime-forensics.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:79634d9bbc1a6fef3fa5c852c1c723d525f7fab45568e9637121e4afc058405f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/session-pickup.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a4e10170471e6227d2c242b9111049731f3bb04debe055af335ba0a5f68058ac
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/shipping.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:486a6211859eeacfc9a85c7a9d2632b7dddecad189a6b2551212ef274ef1d85c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/trace-forensics.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a2d5e20b544835755407b9bdd945e2b595d2e5f826b44c438cbadf92e7efd797
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/visual-parity.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:950ca51999a6454c98eee6bcbc3d1bbe501a4e3a5d5439b6f6ddc378991b256c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/playbooks/worktree-cleanup.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2d4d3dcc9e4ddff4770c5f2a254c7915e6bbed968861cfa0c3c45bd04f99b3a5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/references/bugbot-triage.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:b2d146c770d8d3593e1ef3d77b668039b8e1f78093ea1a86f1d45d7f99614309
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/bootstrap.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ccd2ed08fd9da9d0d942e5f2491cfc74bb92d8a08fa51755e0da1ac8de287361
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/bun.lock
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:667d9cf7222e9aae3fa42a4be383e657784216e9df115da02227fbc5ac7bbe46
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/package.json
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:0b7aa62edc524bf9d3f735b17f10ab7fea22797b80b7edc4a91620a570332d13
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/cli.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f263acead31d68f72d455450fb0824ecdbfc79c2f0f2da9b1c8b655a2a3ae117
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/cli.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:89c08863089181a232be782c4b2ed90a1552f44aeecb0dcb7aac2c623620e680
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/fakes.test-helper.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:cf0c5ee61b4a73444c1b775cfb6c81a40d312e055dd21a1f5eae6276e54de13f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/github.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:9e33d1abd14be997335227c6ba0b7f1f1e267fb9934fc919a37775a71a772992
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/github.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:21724110b28c27c196e924abad42c287d6bc15b0c409f038538990272e3ceea4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/policy.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:7ee38c20ed605f4a255f1f78e5a4be56b3563fcd8d3d65cfeea58d44c3f58d53
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/policy.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2d4823aeea788acab258ec60eb52e7b9e3a23a6649850af128d6ada5c33d7778
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/render.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d4ec5e1235b9732163e8fb94f0d3825952bc4d4779bb922288643fdbd4621f29
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/tsconfig.json
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:1ecccc72320b086c63ce3f73c959896fd747363e63553b3b1136296ea4069e45
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/types.compile.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:621af4c9a664fbf699a9737efccdc248abb416df8819c9dc5f824beae2b9b1d6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/types.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:daa66c56220bae084c18cc6d3b0a2c66c0e72206d298e40973b44ee085ce16d2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/watch-pr/watch-pr
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d955603be6cc0e8b8ffcec722f635192b2261410b1f2929abea94480e47eb5d4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/scripts/worktree-audit.sh
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ff61f1c71b5575997c0627825a994c96ca3db8672bf8bc1a165e36d5d900f7dc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/poteto-mode/worker.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d051060527ab1649fb1e69d1e7d416950264f9955c3de3635c0d63569f1b90d8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-encode-lessons-in-structure
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-encode-lessons-in-structure/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: sha256:228963799189f481827d6f28065f278bc2008ffa37030b1234cbd5814d36b9e9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-encode-lessons-in-structure/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-fix-root-causes
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-fix-root-causes/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: sha256:79afd7e67d8951203231f6f1ccfc7b4a1f30d8d6cdb68e92755c80012414dbeb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-fix-root-causes/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-prove-it-works
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-prove-it-works/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: sha256:3d6c482e341974cfcb8d19ebf66fb1d4274d8673af35e36d3c231a6aa9e03f25
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-prove-it-works/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-redesign-from-first-principles
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-redesign-from-first-principles/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: sha256:170e0a658783e43fee8ec5a8c2422a4abb8f69cef621dd1819a95910b8207034
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-redesign-from-first-principles/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-separate-before-serializing-shared-state
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-separate-before-serializing-shared-state/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: sha256:2e5625d686b657e0b607c329fd8043bf50261b808239308fe4c6776e2817e95a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/principle-separate-before-serializing-shared-state/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+- kind: project-relative
+  target: claude
+  value: .claude/skills/why
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/why/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: sha256:6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/why/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/architect
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/architect/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: sha256:aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/architect/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/architect
+  active_owner: backnotprop/pstack/skills/architect
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/arena
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/arena/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: sha256:378f97354f4b8151f3e70c29e8828d0ca04275de1b3cfbba947e30aaa35a175d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/arena/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/arena
+  active_owner: backnotprop/pstack/skills/arena
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:7a54415df28dccfc8bfe6f3fc703738e51e41385fb6027595feae5a0513ffb76
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:98699206d4fb00b72bcaf69bb446f541644cc0cc3d23967e266731e100a55563
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/focus-and-keyboard.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:614fe1e776d8aec613024e0744d482aecc4a960146afc5c91ce3791f757b2b69
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/forms.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:ed63f7424eb1d3515e4261504467d77840317dda7c0df86c965ee334b3499589
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/hit-areas.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:c723a5c5a0935148dbf54dcc1b9fa140251f50a6e953ed79f77af498eae3b615
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/motion-and-zoom.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:743bae6a93843ff07ebb283d8de31e3ecd184e04f8de639b0e3b0949088fc13a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:6203f74162d308d844bd6db8b677502757da922b274ef72cacdba63819073659
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/screen-readers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:a65faa6f28ef972b71328d5aaafb1c13fc9796b02bfa0557ae23a02569267c3b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-accessibility/semantics-and-aria.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-accessibility
+  active_owner: jakubkrehel/skills/skills/better-accessibility
+  content_hash: sha256:dfbadab983f65cd5f666ee4e1aecdf9a243ea206876a3f575a12f0b1314f6e37
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:65cd41955e7226b4b727a739e79104101a4e5c11971be17be75a589192382583
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:d51a2ca663c9331f8f23b7a550e5f848f83e81361e21f2280cc384e99cc0ae15
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/grouping-and-alignment.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:30057c8e063a3cb0026140c82de0c16510080c7c306876caacba1206d7e2483a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:57a9bb08903f5005254bf09fe771f72f383934272812c21160041a704121ee3c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-layout/spacing-and-adaptivity.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-layout
+  active_owner: jakubkrehel/skills/skills/better-layout
+  content_hash: sha256:11486b4e93ade7da560c4b629d5ab51d98a6c1d4028bbf38731a646ae622ebd9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:b3ce4facc8a774baa5b456d1f1958e91bf4b12e489789ea4308a25dcdc9bf2b4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:01d8b8f835112e97ba0e4d97a07775e919407ebb5aab0cce9b4fa280e66b19b8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/choosing-fonts.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:a5c1691ebc68d09f094638ed7133a4cd67d1a58e5d59f8cebce2562540ac1b46
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/css-cheat-sheet.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c8af752864f740583c183d1793bc6049c5e11475f4ddca16d325429f3578e3f8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/details-and-accessibility.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:705176db1784beed8b85086dd92dcfad6658e61fa8f9d017e648005029b7ab23
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:f644606a4e399860501c2f106987e7d5d34518e59e427402fcaed75b0eba2991
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/spacing-and-sizing.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:c82c5951893945c50acdb631fbf73a70bddc855ff56e58ded55012199fb7c183
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/variable-fonts-and-opentype.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:bd590fbb10001e69771ddfd0eaec656d72de04eaccba45cae769dcc8c7e4963d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/better-typography/wrapping-and-punctuation.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/better-typography
+  active_owner: jakubkrehel/skills/skills/better-typography
+  content_hash: sha256:db373af9d72884eb5d84cd7ad89a7e62519fe3e6cb03c7aa15f1bae818072e2c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-comments
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-comments/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:f2f215b2d7ee4685942f8f3605dd18f0b374f715ddff1ffa2d759db234c2f4b2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-comments/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-comments/references/comment-sicko.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-comments
+  active_owner: backnotprop/pstack/skills/no-comments
+  content_hash: sha256:185b755bd3217b3b4d17e865e085c39b4adc5e6f3897043d09c593bd6a8f7250
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-prose
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-prose/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: sha256:893f59490c657965369a6ac22eaf85d2efbaf9e27440396bbca3552291ee052a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/no-prose/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/no-prose
+  active_owner: backnotprop/pstack/skills/no-prose
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:553fb8d5f876a7b620e179a85073809650233b3018207c57ad14e006a8491810
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/authoring-a-skill.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f1ab77d669e3b910fd94b20333b570a0d4c86ea457d01d5ed8d7ed6abb378d58
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/autonomous-run.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ff003348336b2a6b18c96e0e86cc6531847f207800c473c381c1daf1ec37d5cd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/autopilot-full.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2a8856b7e11590f6faba87c11520e0a20f46c78dbfdaac5eceab48ea308bf787
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/autopilot-stack.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:3dc6961df12a74a917571c21de482b42939b728cb4879d1852c51fd9fbabd152
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/babysit.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/bug-fix.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:eef68686ea0128d36979c39ce88f5cd5c248eb4e58f1ca3229692b9902961170
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/eval.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:bec8496f895b725ba9b6d207fe16a51518f1dc8f56fd7fb128425e72962e3eff
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/feature.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:beb7b527049eab12052deac8a32e6ee7f6cf26e7ebffb3c3f5d6cead1ec7df7e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/hillclimb.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a1d71e026d648991646533539939641f33508d5a02340f5041482ddd58116216
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/investigation.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:1009fdb6596a9c06cb93e224ec86bfb60226f2c603474c968a4f2c2983e96a69
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/multi-phase-plan.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/opening-a-pr.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/pause-safely.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/perf-issue.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/prototype.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:7aa1f52c691c3d46d5afc527b23f90977fce869ce33573c73c81a4c7f0cde962
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/refactoring.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/runtime-forensics.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:79634d9bbc1a6fef3fa5c852c1c723d525f7fab45568e9637121e4afc058405f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/session-pickup.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a4e10170471e6227d2c242b9111049731f3bb04debe055af335ba0a5f68058ac
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/shipping.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:486a6211859eeacfc9a85c7a9d2632b7dddecad189a6b2551212ef274ef1d85c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/trace-forensics.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:a2d5e20b544835755407b9bdd945e2b595d2e5f826b44c438cbadf92e7efd797
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/visual-parity.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:950ca51999a6454c98eee6bcbc3d1bbe501a4e3a5d5439b6f6ddc378991b256c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/playbooks/worktree-cleanup.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2d4d3dcc9e4ddff4770c5f2a254c7915e6bbed968861cfa0c3c45bd04f99b3a5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/references/bugbot-triage.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:b2d146c770d8d3593e1ef3d77b668039b8e1f78093ea1a86f1d45d7f99614309
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/bootstrap.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ccd2ed08fd9da9d0d942e5f2491cfc74bb92d8a08fa51755e0da1ac8de287361
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/bun.lock
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:667d9cf7222e9aae3fa42a4be383e657784216e9df115da02227fbc5ac7bbe46
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/package.json
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:0b7aa62edc524bf9d3f735b17f10ab7fea22797b80b7edc4a91620a570332d13
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/cli.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:f263acead31d68f72d455450fb0824ecdbfc79c2f0f2da9b1c8b655a2a3ae117
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/cli.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:89c08863089181a232be782c4b2ed90a1552f44aeecb0dcb7aac2c623620e680
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/fakes.test-helper.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:cf0c5ee61b4a73444c1b775cfb6c81a40d312e055dd21a1f5eae6276e54de13f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/github.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:9e33d1abd14be997335227c6ba0b7f1f1e267fb9934fc919a37775a71a772992
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/github.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:21724110b28c27c196e924abad42c287d6bc15b0c409f038538990272e3ceea4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/policy.test.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:7ee38c20ed605f4a255f1f78e5a4be56b3563fcd8d3d65cfeea58d44c3f58d53
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/policy.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:2d4823aeea788acab258ec60eb52e7b9e3a23a6649850af128d6ada5c33d7778
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/render.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d4ec5e1235b9732163e8fb94f0d3825952bc4d4779bb922288643fdbd4621f29
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/tsconfig.json
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:1ecccc72320b086c63ce3f73c959896fd747363e63553b3b1136296ea4069e45
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/types.compile.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:621af4c9a664fbf699a9737efccdc248abb416df8819c9dc5f824beae2b9b1d6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/types.ts
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:daa66c56220bae084c18cc6d3b0a2c66c0e72206d298e40973b44ee085ce16d2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/watch-pr/watch-pr
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d955603be6cc0e8b8ffcec722f635192b2261410b1f2929abea94480e47eb5d4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/scripts/worktree-audit.sh
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:ff61f1c71b5575997c0627825a994c96ca3db8672bf8bc1a165e36d5d900f7dc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/poteto-mode/worker.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/poteto-mode
+  active_owner: backnotprop/pstack/skills/poteto-mode
+  content_hash: sha256:d051060527ab1649fb1e69d1e7d416950264f9955c3de3635c0d63569f1b90d8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-encode-lessons-in-structure
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-encode-lessons-in-structure/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: sha256:228963799189f481827d6f28065f278bc2008ffa37030b1234cbd5814d36b9e9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-encode-lessons-in-structure/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  active_owner: backnotprop/pstack/skills/principle-encode-lessons-in-structure
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-fix-root-causes
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-fix-root-causes/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: sha256:79afd7e67d8951203231f6f1ccfc7b4a1f30d8d6cdb68e92755c80012414dbeb
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-fix-root-causes/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-fix-root-causes
+  active_owner: backnotprop/pstack/skills/principle-fix-root-causes
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-prove-it-works
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-prove-it-works/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: sha256:3d6c482e341974cfcb8d19ebf66fb1d4274d8673af35e36d3c231a6aa9e03f25
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-prove-it-works/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-prove-it-works
+  active_owner: backnotprop/pstack/skills/principle-prove-it-works
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-redesign-from-first-principles
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-redesign-from-first-principles/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: sha256:170e0a658783e43fee8ec5a8c2422a4abb8f69cef621dd1819a95910b8207034
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-redesign-from-first-principles/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-redesign-from-first-principles
+  active_owner: backnotprop/pstack/skills/principle-redesign-from-first-principles
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-separate-before-serializing-shared-state
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-separate-before-serializing-shared-state/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: sha256:2e5625d686b657e0b607c329fd8043bf50261b808239308fe4c6776e2817e95a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/principle-separate-before-serializing-shared-state/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  active_owner: backnotprop/pstack/skills/principle-separate-before-serializing-shared-state
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:27f49c47bf0e6520ab5b9476c01e1d3f67524629aa8589f1732ce99372f17e77
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+- kind: project-relative
+  target: codex
+  value: .agents/skills/why
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/why/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: sha256:6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/why/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - backnotprop/pstack/skills/why
+  active_owner: backnotprop/pstack/skills/why
+  content_hash: sha256:b9b07e5ea44b7e271957aedf60277653809da9e54bd90c0833fabcb384c7dc95
