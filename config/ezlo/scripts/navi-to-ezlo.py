@@ -342,6 +342,9 @@ def static_candidates(var: Variable | None) -> list[str] | None:
     match = re.fullmatch(r'echo -e (["\'])(.*)\1', var.command, re.DOTALL)
     if not match or re.search(r"[$`]", match.group(2)):
         return None
+    # シェルの引用解除と echo -e の二段階で読む escape は、再現できる改行だけ扱う。
+    if re.search(r"\\(?!n)", match.group(2)):
+        raise ValueError("静的候補では \\n 以外の escape を再現できません")
     return match.group(2).replace("\\n", "\n").split("\n")
 
 
@@ -367,7 +370,7 @@ def awk_delimiter(delimiter: str | None) -> str:
             # 既存の文字クラス内とリテラルのバックスラッシュは、安全に再現できないので拒否する。
             if not inside_class and escape in classes:
                 result.append(classes[escape])
-            elif not inside_class and len(escape) == 2 and escape[1] in ".|()*+?^${}":
+            elif not inside_class and len(escape) == 2 and escape[1] in ".|()*+?${}":
                 result.append("[" + escape[1] + "]")
             else:
                 raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
@@ -393,6 +396,8 @@ def awk_delimiter(delimiter: str | None) -> str:
             class_first = False
         result.append(char)
         i += 1
+    if inside_class:
+        raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
     return "".join(result)
 
 
