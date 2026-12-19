@@ -107,8 +107,6 @@ fzf のようなあいまい検索 UI でレジスタ一覧から選んでペー
   - `gbprod/yanky.nvim` : ヤンク履歴を保持するプラグイン。telescope/Snacks.picker/vim.ui.select と連携してヒストリーから選択してペーストできる(fzf-lua と組み合わせるには `vim.ui.select` を fzf-lua に登録する必要がある)
   - `AckslD/nvim-neoclip.lua` : クリップボード(ヤンク)履歴管理プラグイン。telescope/fzf-lua の picker 経由でインタラクティブに選択・ペースト可能
 
-まとめると、標準機能だけでは直近数件しか追えないので、履歴からインタラクティブに選びたいなら `yanky.nvim` か `nvim-neoclip.lua` を telescope/fzf-lua と組み合わせるのが定番。
-
 このdotfilesでは `nvim-neoclip.lua` を導入済み(`config/nvim/lua/plugins/neoclip.lua`)。`<leader>y` で fzf-lua 経由のヤンク履歴ピッカーを開く。`<CR>`で`"`レジスタに設定し、直接ペーストする場合はfzf内で`<C-p>`を押す。
 
 ## コメントアウトの toggle

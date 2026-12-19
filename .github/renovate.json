@@ -5,7 +5,12 @@
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
   "mise": {
-    "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml", "config-mac/mise/**/*.toml"]
+    "managerFilePatterns": [
+      "mise*.toml",
+      "config/mise/**/*.toml",
+      "config-mac/mise/**/*.toml",
+      "config/devcontainer/mise.toml"
+    ]
   },
   "devcontainer": {
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
@@ -43,6 +48,14 @@
     }
   },
   "packageRules": [
+    {
+      "description": "固定した GitHub-hosted runner の OS 世代を更新する。kernel とツール互換性を確認して手動でマージする",
+      "matchManagers": ["github-actions"],
+      "matchDatasources": ["github-runners"],
+      "enabled": true,
+      "groupName": "GitHub-hosted runners",
+      "automerge": false
+    },
     {
       "matchPackageNames": [
         "/(^|\\/)flyctl$/",
@@ -132,6 +145,14 @@
       "groupName": "plannotator"
     },
     {
+      "description": "agent-reach の mise と custom regex manager による更新を同じ PR にまとめる",
+      "matchDepNames": [
+        "pipx:git+https://github.com/panniantong/agent-reach.git",
+        "panniantong/agent-reach"
+      ],
+      "groupName": "agent-reach"
+    },
+    {
       "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pipx:desloppify）を同じPRで更新する",
       "matchPackageNames": ["desloppify", "peteromallet/desloppify"],
       "groupName": "desloppify"
@@ -149,6 +170,22 @@
       "matchManagers": ["apm"],
       "matchPackageNames": ["DietrichGebert/ponytail"],
       "groupName": "ponytail/skills"
+    },
+    {
+      "description": "T3 CLI はホストと sandbox を同じ PR で nightly タグのバージョンへ更新する",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["t3"],
+      "followTag": "nightly",
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
+    },
+    {
+      "description": "T3 Code アプリの nightly 用 Cask のバージョン注記を更新する",
+      "matchDatasources": ["custom.brew-cask"],
+      "matchPackageNames": ["t3-code@nightly"],
+      "ignoreUnstable": false,
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
     }
   ],
   "customManagers": [
