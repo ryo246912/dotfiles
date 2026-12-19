@@ -68,7 +68,30 @@ fi
 : "${AGENTSVIEW_COCKROACH_PUSH_PG_URL:?fnox が未解決です}"
 # AGENTSVIEW_PG_URL だけはfnoxが解決したsecretなのでここで渡す。schemaは
 # ["agentsview:cockroach:push:remote".env] に置いている。
-AGENTSVIEW_PG_URL="$AGENTSVIEW_COCKROACH_PUSH_PG_URL" agentsview pg push --no-vectors "$@"
+# simple_protocolを足す理由は localdb.sh の host_url のcommentにある
+# （CockroachDBが型の無いplaceholderを推論できない）。
+# secret側に別の値（extended等）があっても、simple_protocolで上書きする。
+# 既存の指定を尊重して素通しすると、その値のままCockroachDBで42P18になる。
+# macOS標準のbash 3.2でもset -uで落ちないよう、配列を使わずに分解する。
+pg_url="$AGENTSVIEW_COCKROACH_PUSH_PG_URL"
+pg_base="${pg_url%%\?*}"
+pg_rest=""
+if [ "$pg_base" != "$pg_url" ]; then
+  pg_rest="${pg_url#*\?}"
+fi
+pg_query=""
+while [ -n "$pg_rest" ]; do
+  case "$pg_rest" in
+    *\&*) pg_param="${pg_rest%%&*}"; pg_rest="${pg_rest#*&}" ;;
+    *) pg_param="$pg_rest"; pg_rest="" ;;
+  esac
+  case "$pg_param" in
+    default_query_exec_mode=* | "") ;;
+    *) pg_query="${pg_query:+${pg_query}&}${pg_param}" ;;
+  esac
+done
+pg_url="${pg_base}?${pg_query:+${pg_query}&}default_query_exec_mode=simple_protocol"
+AGENTSVIEW_PG_URL="$pg_url" agentsview pg push --no-vectors "$@"
 '''
 shell = "bash -c"
 
