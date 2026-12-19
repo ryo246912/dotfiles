@@ -1,0 +1,25 @@
+["skills:sync"]
+description = "Install the dotfiles-managed personal skills"
+run = '''
+set -eu
+source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+case "$source_dir" in
+  "~") source_dir="$HOME" ;;
+  "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
+esac
+mise --cd "$source_dir" run skills:sync
+'''
+shell = "bash -c"
+
+["skills:update"]
+description = "Update personal skill locks in the dotfiles checkout"
+run = '''
+set -eu
+source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+case "$source_dir" in
+  "~") source_dir="$HOME" ;;
+  "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
+esac
+mise --cd "$source_dir" run skills:update
+'''
+shell = "bash -c"

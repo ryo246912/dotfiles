@@ -1,0 +1,7 @@
+["skills:sync"]
+description = "Install personal skills from locked sources; preserve local edits"
+run         = "python3 scripts/sync-skills.py sync"
+
+["skills:update"]
+description = "Resolve selected skill sources and update their tracked lockfiles"
+run         = "python3 scripts/sync-skills.py update"

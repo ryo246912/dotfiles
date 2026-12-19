@@ -26,8 +26,7 @@ worktree では apply・グローバル生成を実行しないでください�
     `~/.config/rulesync/.rulesync/` に残っていても削除はされない）
   - `rulesync.jsonc` の `"global": true` により、`~/.config/rulesync` から実行しても出力は
     カレントディレクトリではなく実際の `$HOME` 配下（`~/.claude/skills/...` 等）に書き込まれる
-  - ここに自作 skill（`memo` / `planning` / `pr-reviewer-all-review` 等、`config/rulesync/.rulesync/skills/`）や
-    共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
+  - ここには共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
     （`config/rulesync/.rulesync/hooks.json`）、permissions
     （`config/rulesync/.rulesync/permissions.jsonc`）が入っている
 
@@ -66,7 +65,7 @@ CI でも毎回実行するため、ソース・設定・生成物の更新漏�
 | プロジェクト単位の skill 生成物    | `.claude/skills/`, `.agents/skills/`                                            | する     | 初回 clone とクラウド環境で生成前から dotfiles 専用 skill を使うため                                                              |
 | プロジェクト単位の hooks 生成物    | `.claude/settings.json`, `.codex/hooks.json`                                    | する     | 新しい clone やクラウド環境では rulesync を実行する前に AI のセッションが始まり、生成物がないと SessionStart フックが動かないから |
 | グローバル配布用の rulesync 設定   | `config/rulesync/rulesync.jsonc`                                                | する     | `[dotfiles]` で `~/.config/rulesync/rulesync.jsonc` へ配布する入力だから                                                          |
-| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, `.../skills/*/SKILL.md`            | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
+| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, hooks, permissions                 | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
 | グローバル生成物                   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` 配下へ生成されるファイル | しない   | `rulesync generate` で実ホームへ再生成される出力だから                                                                            |
 | hooks の所有記録                   | 各 hooks ファイルと同じディレクトリの `.rulesync-hooks-lock.json`               | しない   | 配布先で生成・更新される管理用の記録だから                                                                                        |
 
@@ -183,7 +182,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 
 ## skill のコンテキストへの載せ方
 
-自作 skill（`config/rulesync/.rulesync/skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
+自作 skill（`skills リポジトリの skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
 
 ## 生成コマンド
@@ -192,7 +191,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 mise --cd "$HOME" run rulesync:generate
 ```
 
-`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
+`skills:sync` で固定版の自作スキルを同期した後、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
 
 1. **プロジェクト単位**: dotfiles リポジトリの checkout を `DOTFILES_DIR`（既定 `~/dotfiles`。
    別の場所に clone している場合は export で上書きする）として解決する。task 側は
@@ -235,23 +234,12 @@ Codex で同じ skill が重複して見える場合があります。tsumiki �
 ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを確認してから削除する
 ```
 
-### 自作 skill を消しても配布先に残る
+### 自作 skill の同期と削除
 
-`config/rulesync/.rulesync/skills/` から skill を消しても、`delete: false` のため `~/.claude/skills/` と
-`~/.agents/skills/` の生成物は残ります。手動で削除してください。
-
-```bash
-rm -rf ~/.claude/skills/<name> ~/.agents/skills/<name>
-```
-
-`delete: true` にはしません。`--delete` は出力先のうち `.rulesync/` から生成されなかったファイルを消すため、
-同じ `~/.claude/skills/`・`~/.agents/skills/` に APM が置いた外部 skill まで消えてしまいます。
-
-レビュースキルの改名後は、次の順で旧名の `pr-reviewer-comment` と `pr-reviewer-comment-crit` を片付けます。
-
-1. 以前のコピーが `~/.config/rulesync/.rulesync/skills/` に残っていれば、旧名のディレクトリを削除します。ローカル設定を追加していた場合は先に退避します。
-2. Rulesync で再配布し、新しい `pr-reviewer-all-review` と `pr-crit` が生成されたことを確認します。
-3. `~/.claude/skills/` と `~/.agents/skills/` に残った旧名のディレクトリを削除します。
+自作 skill は [スキルリポジトリの管理](skill-repositories.md)に従い、`mise run skills:sync` で配置します。
+ソースの変更・削除をリリースして lockfile を更新すると、この同期処理が所有している変更のないファイルだけを更新・削除します。
+配置先の手編集や同名の別ファイルがあれば、変更前にエラーで止まります。APM のスキルや追加した個人設定は削除しません。
+`rulesync generate --delete` は使いません。
 
 ### プロジェクト単位の `.codex/config.toml` について
 

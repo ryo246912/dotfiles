@@ -48,7 +48,7 @@ APM で入れた upstream の skill はフロントマターを書き換えて�
 
 ### rulesync で agent ごとのフロントマターを書く
 
-rulesync の skill（全プロジェクト用は `config/rulesync/.rulesync/skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
+rulesync の skill（全プロジェクト用は `skills リポジトリの skills/*/SKILL.md`、このリポジトリ専用は `.rulesync/skills/*/SKILL.md`）は、トップレベルに `name`・`description`・`targets` だけを書きます。
 agent 固有のフィールドは agent 名のセクションに書き、そのセクションの中身は対応する agent の出力にだけ渡ります
 （rulesync 43.16.0 で生成して確認）。
 
@@ -93,7 +93,7 @@ codexcli:
 
 | 層                         | 置き場所                                                                                | 役割                                                           |
 | -------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 本体                       | `apm/apm.yml`・`config/rulesync/.rulesync/skills/` → `~/.claude/skills`                 | skill をインストールする。どのプロジェクトでも使える状態にする |
+| 本体                       | `apm/apm.yml`・`skills リポジトリの skills/` → `~/.claude/skills`                       | skill をインストールする。どのプロジェクトでも使える状態にする |
 | 既定の見せ方               | `claude/settings.json`（`~/.claude/settings.json`）の `skillOverrides`                  | 普段の一覧を軽くしておく                                       |
 | プロジェクトごとの切り替え | 各リポジトリの `.claude/settings.local.json`（commit しない）か `.claude/settings.json` | そのプロジェクトで使う skill を `"on"` に上げる                |
 
@@ -166,13 +166,14 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 ### インストール
 
-1. 外部 skill は `apm/apm.yml`、自作 skill は `config/rulesync/.rulesync/skills/` を編集します。
+1. 外部 skill は `apm/apm.yml`、自作 skill は [skills / skills-private](skill-repositories.md) の正本を編集し、dotfiles の取得設定・lockfile を更新します。
 2. `~/dotfiles` の checkout から設定を反映します。worktree から apply しないでください。
 
    ```bash
    mise bootstrap dotfiles diff
    mise bootstrap dotfiles apply
    mise --cd "$HOME" run apm:install
+   mise --cd "$HOME" run skills:sync
    ```
 
 3. エージェントを新しいセッションで起動します。

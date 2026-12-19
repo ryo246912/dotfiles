@@ -1,0 +1,20 @@
+{
+  "targets": {
+    "claudecode": [
+      "skills"
+    ],
+    "codexcli": [
+      "skills"
+    ]
+  },
+  "sources": [
+    {
+      "source": "ryo246912/skills@v1.1.0:skills",
+      "skills": [
+        "*"
+      ]
+    }
+  ],
+  "global": false,
+  "delete": false
+}

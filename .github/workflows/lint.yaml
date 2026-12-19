@@ -73,6 +73,11 @@ jobs:
         background: true
         run: mise run lint:rulesync
 
+      - name: Locked public skills
+        id: lint-skills
+        background: true
+        run: mise run lint:skills
+
       - name: oxfmt (json)
         id: lint-json
         if: steps.changed-files.outputs.json_any_changed == 'true'

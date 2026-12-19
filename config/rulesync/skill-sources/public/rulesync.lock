@@ -1,0 +1,121 @@
+{
+  "lockfileVersion": 1,
+  "sources": {
+    "ryo246912/skills@v1.1.0:skills": {
+      "requestedRef": "v1.1.0",
+      "resolvedRef": "7c0395f593e3952e5251dc68d3bde66d16983539",
+      "resolvedAt": "2026-12-19T12:57:16.745Z",
+      "skills": {
+        "android-debug": {
+          "integrity": "sha256-3a7c9ab4dda03e6e92dd6f5396f5698473ebbb50b74a34d78e031db136cec7eb"
+        },
+        "chrome-capture": {
+          "integrity": "sha256-ee54571878739ba63a0663c616b25ab6505a6061e6ecddcd7eaf63f9627b7b40"
+        },
+        "delegate-list": {
+          "integrity": "sha256-f05579f7926ff2182b00cbe16d92ecb076376554224c6ed2bbedb2cf9c4db182"
+        },
+        "delegate": {
+          "integrity": "sha256-716b160638bc75a6bbb76c31ae8dadd7dbb7f26bd004fcf952ad60b17363f41c"
+        },
+        "host": {
+          "integrity": "sha256-f16860ebe98f7a3dcaa5c62ab732125f12c3a246fc86cdf1b0ecfbded9bf0d93"
+        },
+        "html-bizdev": {
+          "integrity": "sha256-4f8c5299ef112be5ec56500757184e17c3a6e5959a039bb59036566ba85e7e5f"
+        },
+        "lessons-harvest": {
+          "integrity": "sha256-7ab2d4cb9fbffca7bf4fd1fda49087e48dad57c291e62134cd5c03ac61d19c4e"
+        },
+        "lessons-record": {
+          "integrity": "sha256-4bd817ac68ac40282cbcf6906f8542e5b594954625b2355fb20481883a5c19ae"
+        },
+        "lessons-review": {
+          "integrity": "sha256-b644250f37a1bab2e2455cee9db6d7690644c00ccf0b28dc14ca64300a2298a1"
+        },
+        "memo": {
+          "integrity": "sha256-3b479b66bf4ddb0ce4bf926cd8465abc98e7e59ede4bc4fa1c110be8d5244a40"
+        },
+        "planning": {
+          "integrity": "sha256-2ee8fdd2fdeafe288f459a3abf99b7c7d8cfc24b0f96fe84e1c443b1849590bb"
+        },
+        "pr-author-all-review": {
+          "integrity": "sha256-b4ed23ef8257b4dc0141633618fd8854710e5421dc8856937be1181941fce1ac"
+        },
+        "pr-behavior-review": {
+          "integrity": "sha256-77c26b3047912a11da7163bde595288b25bd8393bf4cecabb29ffef9f412fb99"
+        },
+        "pr-brief": {
+          "integrity": "sha256-fb128a3ff33c5b4572f62052f81a50960c18ff679419ec6717f462e78dddc7b2"
+        },
+        "pr-code-structure-review": {
+          "integrity": "sha256-2ea2535ff91e6f0ee092b5de1bc2a9c2ec67a399ecbf0f370804d966ca35834e"
+        },
+        "pr-crit": {
+          "integrity": "sha256-307ed892013ce04ef1b73d600142afd74f8ceb38516b8e2a8fe1bcffc5a13f99"
+        },
+        "pr-deferred-followups": {
+          "integrity": "sha256-fbfbdc9852e40c30f87c2593932f926e34fc3414b21c252bdf963964c49cc360"
+        },
+        "pr-fix": {
+          "integrity": "sha256-9ec72bbffa1c72bb92533414cf0d44451c25ff47b7315e73e374c1d0cd90fdf2"
+        },
+        "pr-lessons-review": {
+          "integrity": "sha256-b26672bfdadf612bb02ac9593f83cc98d32dd9fce99e1ec6decf4a4bb8674e13"
+        },
+        "pr-library-review": {
+          "integrity": "sha256-a52501353ad8bd61c76f13b356d0b4bb33f0a8e90b1945dc7d36d219282b9d4b"
+        },
+        "pr-mobile-review": {
+          "integrity": "sha256-525ae30cef828e04214a1994d8b67fc23bd55b43c6797c6b5ccc72c99832014a"
+        },
+        "pr-reviewer-all-review": {
+          "integrity": "sha256-e9133c7870ff8403787ab760e93faf95e917fa7ca0d698a2070ceaaa87e3125a"
+        },
+        "pr-spec-review": {
+          "integrity": "sha256-231c6a5479cf54e957dbfbcff128b0d06fc81cadff9a58c4bc3582c1c0bedc9f"
+        },
+        "pr-tsuzuri": {
+          "integrity": "sha256-5d88a0d4a28d86ce23f9026d649fa38a9b4ea772d36cacd60983c4977893ec60"
+        },
+        "pr-uiux-review": {
+          "integrity": "sha256-2d1038c5a8a77d34e01bdfc13f5b46935c0126fb70f791113d71adfe6af61814"
+        },
+        "search-instagram": {
+          "integrity": "sha256-521b2ffe8f4ddacb5b41e0c1ad6ee0629cb835ac0a696389e25c0f6b6371f7e1"
+        },
+        "search-reddit": {
+          "integrity": "sha256-6e5a356f31d86acd7524e0b8368cae6054d3ca64a8ddaea820049768928e87af"
+        },
+        "search-x": {
+          "integrity": "sha256-b77c0b081ecadd9f5c4f466b48c19c6d24361fffee09cc514cec5742cadbeca6"
+        },
+        "search-youtube": {
+          "integrity": "sha256-b0746a961ca0b5a344b1b62dbb5b11f203423674582393412217d702c9e8e1de"
+        },
+        "silent-failure-hunter": {
+          "integrity": "sha256-0fbf26e30326609960f6634fef45d94f8b1e56ad0e38993a385137769a94d347"
+        },
+        "suggest-rules": {
+          "integrity": "sha256-384c8149fa37d0411efc3b143d94c502e95db5202a962b29288f056803468343"
+        },
+        "ticket-all-review": {
+          "integrity": "sha256-95acac930b38d6b5664a3f2c52a899ddf4a25123df880bd29ee06014f41b547a"
+        },
+        "ticket-spec-review": {
+          "integrity": "sha256-3921e57ef9492470f7d5ab430f8b9eb2062f301204deb621df1cb2410c4a2cf2"
+        },
+        "ticket-uiux-review": {
+          "integrity": "sha256-46e4ae5290e1a9e3c2929743befba7ee3efc6bcd985501135609945843fae61f"
+        },
+        "tmux": {
+          "integrity": "sha256-8cf71b25adb761af947a6ff7f32060bb6a3060acd2cc18598eedbb9e43ae3735"
+        }
+      },
+      "skillSelection": [
+        "*"
+      ],
+      "skillsPath": "skills"
+    }
+  }
+}
