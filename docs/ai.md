@@ -643,7 +643,7 @@ Codex CLI・Copilot CLI には登録していません。
   追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
   `~/.claude` のものを使うので、再実行するまでも動きます。
 - sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
-- skill が未導入のときは何もせず通します。止めたくないときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
+- yomiyasu の skill が未導入のときは語の lint を飛ばし、チェックリストだけを返します。すべて止めたいときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル
 
