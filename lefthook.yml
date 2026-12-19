@@ -79,7 +79,9 @@ post-merge:
       name: sandbox-setup
       skip:
         - run: test -n "${AI_AGENT:-}" || [ "$(uname -s)" != Darwin ] || ! sbx --help >/dev/null 2>&1
-      run: mise run sandbox:setup
+      # sbx の背景色判定（OSC 11 / DA1）が lefthook の出力経由で端末に届くと、
+      # 応答が hook 終了後のシェル入力に残る。自動 setup では色の問い合わせを止める。
+      run: NO_COLOR=1 mise run sandbox:setup
       fail_text: "❌ [git hook] sandbox:setup failed. 表示されたエラーを解消して mise run sandbox:setup を再実行してください"
     - &lefthook-install
       name: lefthook-install

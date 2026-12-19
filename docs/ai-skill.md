@@ -932,6 +932,8 @@ desloppify status --json   # 状態を JSON で出力
 /pr-reviewer-all-review 123 -s                  # レビュースキルと crit・brief・behavior を開始前に選ぶ
 /pr-reviewer-all-review stack 7                 # stack 7 の PR 全体の差分をまとめてレビューし、指摘を各 PR へ投稿
 /pr-reviewer-all-review 123 -ns                 # 123 が stack に入っていても 123 だけをレビュー
+/ticket-catchup-review 123 124 <Slack リンク>  # PR と経緯に追いつくための HTML を plan/ に作る
+/ticket-all-review <チケット URL>               # 要望の統合レビュー。既存の振る舞いが前提ならキャッチアップも作る
 ```
 
 T3 Code では、`delegate` skill で PR ごとの子スレッドや、自由文の依頼を子スレッドに任せると、1 つのスレッドから複数の作業を回せる

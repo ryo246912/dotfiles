@@ -31,7 +31,11 @@ flow: 箱と矢印の図（データの流れ・状態遷移など）。nodes �
 共通:
 
 - status は same（既定）/ changed（変わる）/ added（増える）/ removed（なくなる）。edge にも付けられる
-- node の label は改行（\\n）で折り返せる。sub は小さな補足（クラス名など）。kind: "actor" は枠なしで icon と label を出す
+- node の label は改行（\\n）で折り返せる。sub は小さな等幅の物理名（クラス名など）。kind: "actor" は枠なしで icon と label を出す
+- description は図の関係・流れの説明（SVG の desc）。省略時は lead、なければ title を使う
+- flow の edge.operation は write（実線・処理からテーブルへ）/ read（点線・テーブルから処理へ）。省略時は通常の流れ（実線）
+  読み書きの図では全 edge に operation を指定する。status は色とラベルで示し、線種には使わない
+- steps は図の下に出す説明の文字列配列。処理に番号を振ったら同じ番号付きで 1 行ずつ書く
 - caption（任意）は絵の下に出す。推測で描いた部分があれば、ここに「推測」と書く
 - wide（任意）で横幅いっぱいに出す。before_after と、4 列以上の flow は既定で wide
 """
@@ -44,7 +48,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "pr-code-structure-review" / "scripts")
 )
 
-from render_code_structure_review import link_urls
+from render_code_structure_review import link_urls, sanitize_url_text
 
 esc = html.escape
 
@@ -83,6 +87,13 @@ def status_of(item: dict) -> str:
     return status
 
 
+def edge_label(label: str | None, status: str) -> str | None:
+    if status == "same":
+        return label
+    state = {"changed": "変更", "added": "追加", "removed": "削除"}[status]
+    return f"{label}（{state}）" if label else state
+
+
 class Canvas:
     def __init__(self, marker_id: str) -> None:
         self.marker_id = marker_id
@@ -111,7 +122,9 @@ class Canvas:
         for i, line in enumerate(lines):
             self.text(x + w / 2, top + i * LINE, line, "", "middle")
         if node.get("sub"):
-            self.text(x + w / 2, top + len(lines) * LINE - 2, node["sub"], "small", "middle")
+            self.text(
+                x + w / 2, top + len(lines) * LINE - 2, node["sub"], "small physical-name", "middle"
+            )
         if node.get("badge") is not None:
             self.parts.append(
                 f'<circle class="badge" cx="{x + w - 4:.0f}" cy="{y + 4:.0f}" r="12" />'
@@ -124,10 +137,14 @@ class Canvas:
         status: str = "same",
         label: str | None = None,
         at: tuple[float, float] | None = None,
+        operation: str | None = None,
     ) -> None:
         if status not in STATUSES:
             raise ValueError(f"edge の status は {' / '.join(STATUSES)} のどれか: {status}")
-        cls = "edge" if status == "same" else f"edge {status}"
+        if operation not in (None, "read", "write"):
+            raise ValueError(f"edge の operation は read / write のどれか: {operation}")
+        cls = f"edge {status}" + (f" {operation}" if operation else "")
+        label = edge_label(label, status)
         self.parts.append(
             f'<path class="{cls}" d="{path}" marker-end="url(#{self.marker_id}-{status})" />'
         )
@@ -138,14 +155,15 @@ class Canvas:
             )
             self.text(at[0], at[1] + 1, label, "small", "middle")
 
-    def svg(self, width: float, height: float, label: str) -> str:
+    def svg(self, width: float, height: float, label: str, description: str) -> str:
         markers = "".join(
             f'<marker id="{self.marker_id}-{status}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" '
             f'markerHeight="8" orient="auto-start-reverse"><path class="arrowhead {status}" d="M0,0 L10,5 L0,10 z" /></marker>'
             for status in STATUSES
         )
         return (
-            f'<svg class="dg" viewBox="0 0 {width:.0f} {height:.0f}" role="img" aria-label="{esc(label)}">'
+            f'<svg class="dg" viewBox="0 0 {width:.0f} {height:.0f}" role="img" aria-labelledby="{self.marker_id}-title" aria-describedby="{self.marker_id}-desc">'
+            f'<title id="{self.marker_id}-title">{esc(label)}</title><desc id="{self.marker_id}-desc">{esc(description)}</desc>'
             f"<defs>{markers}</defs>{''.join(self.parts)}</svg>"
         )
 
@@ -158,7 +176,8 @@ def chain(canvas: Canvas, nodes: list[dict], x: float, y: float, row_h: float) -
         top = y + (row_h - h) / 2
         if previous is not None:
             status = node.get(
-                "edge", status_of(node) if status_of(node) in ("added", "removed") else "same"
+                "edge",
+                status_of(node) if status_of(node) in ("added", "removed") else "same",
             )
             mid = y + row_h / 2
             canvas.edge(f"M{previous + 4:.0f},{mid:.0f} H{x - 4:.0f}", status)
@@ -228,6 +247,9 @@ def layers(spec: dict, canvas: Canvas) -> tuple[float, float]:
 
 
 def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
+    edges = spec.get("edges", [])
+    if any(e.get("operation") for e in edges) and any(not e.get("operation") for e in edges):
+        raise ValueError("読み書きの flow は全 edge に operation を指定する")
     nodes = {node["id"]: node for node in spec["nodes"]}
     order = {node_id: i for i, node_id in enumerate(nodes)}
     for edge in spec.get("edges", []):
@@ -243,6 +265,12 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
     for node_id in nodes:
         columns.setdefault(rank[node_id], []).append(node_id)
     col_w = {c: max(node_size(nodes[n])[0] for n in ids) for c, ids in columns.items()}
+    # 自己ループの状態語付きラベルも列幅に含め、左右の余白を確保する。
+    for edge in edges:
+        if edge["from"] == edge["to"]:
+            label = edge_label(edge.get("label"), status_of(edge))
+            c = rank[edge["from"]]
+            col_w[c] = max(col_w[c], text_width(label, SMALL) + 10 if label else 0)
     # 同じ列で戻る矢印は列の右に通り道を作るので、その幅（通り道 + ラベル）を、次の列を置く前に空けておく
     lane_room: dict[int, float] = {}
     for c in columns:
@@ -253,7 +281,12 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
         ]
         if same:
             labels = max(
-                (text_width(e["label"], SMALL) + 10 for e in same if e.get("label")), default=0
+                (
+                    text_width(label, SMALL) + 10
+                    for e in same
+                    if (label := edge_label(e.get("label"), status_of(e)))
+                ),
+                default=0,
             )
             lane_room[c] = 18 + 14 * (len(same) - 1) + 4 + labels
     col_h = {
@@ -281,7 +314,15 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             w, h = node_size(nodes[node_id])
             pos[node_id] = (x + (col_w[c] - w) / 2, y, w, h)
             y += h + GAP_Y
-        x += col_w[c] + lane_room.get(c, 0) + GAP_X * 1.6
+        adjacent_labels = [
+            edge_label(e.get("label"), status_of(e))
+            for e in edges
+            if rank[e["from"]] == c and rank[e["to"]] == c + 1
+        ]
+        gap = max(
+            [GAP_X * 1.6] + [text_width(label, SMALL) + 26 for label in adjacent_labels if label]
+        )
+        x += col_w[c] + lane_room.get(c, 0) + gap
     width = x - GAP_X * 1.6 + 10
     bottom = max(y + h for _, y, _, h in pos.values())
     col_right = {c: max(pos[n][0] + pos[n][2] for n in ids) for c, ids in columns.items()}
@@ -326,7 +367,8 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             lane = col_right[c] + 18 + 14 * (lanes[c] - 1)
             sy, ey = ay + ah / 2, by + bh / 2
             path = f"M{ax + aw + 2:.0f},{sy:.0f} C{lane:.0f},{sy:.0f} {lane:.0f},{ey:.0f} {bx + bw + 4:.0f},{ey:.0f}"
-            label_w = text_width(edge["label"], SMALL) + 10 if edge.get("label") else 0
+            label = edge_label(edge.get("label"), status)
+            label_w = text_width(label, SMALL) + 10 if label else 0
             at = (lane + 4 + label_w / 2, (sy + ey) / 2)  # ラベルは通り道の右に出す
             width = max(width, lane + label_w + 20)
         else:  # 左の列へ戻る: すべての箱の下を回る。下に箱がある箱からは、列の間の隙間を通って下りる
@@ -349,7 +391,7 @@ def flow(spec: dict, canvas: Canvas) -> tuple[float, float, int]:
             path = f"{start} {end}"
             at = ((start_x + end_x) / 2, low - 6)
             height = max(height, low + 20)
-        canvas.edge(path, status, edge.get("label"), at)
+        canvas.edge(path, status, edge.get("label"), at, edge.get("operation"))
     for node_id, (nx, ny, nw, nh) in pos.items():
         canvas.node(nodes[node_id], nx, ny, nw, nh)
     return width, height, len(columns)
@@ -374,7 +416,16 @@ def render_picture(spec: dict, index: int) -> str:
     caption = (
         f"<figcaption>{link_urls(spec['caption'])}</figcaption>" if spec.get("caption") else ""
     )
+    title = sanitize_url_text(spec["title"])
+    description = sanitize_url_text(spec.get("description") or spec.get("lead") or title)
+    steps_spec = spec.get("steps", [])
+    if not isinstance(steps_spec, list) or not all(isinstance(step, str) for step in steps_spec):
+        raise ValueError("steps は文字列の配列にする")
+    steps = "".join(f'<p class="caption">{link_urls(step)}</p>' for step in steps_spec)
+    legend = ""
+    if kind == "flow" and any(e.get("operation") for e in spec.get("edges", [])):
+        legend = '<p class="caption">凡例: 実線 → 書き込み（処理からテーブルへ） / 点線 → 読み取り（テーブルから処理へ）</p>'
     return (
-        f'<figure class="picture{wide}"><h3>{esc(spec["title"])}</h3>{lead}'
-        f"{canvas.svg(width, height, spec['title'])}{caption}</figure>"
+        f'<figure class="picture{wide}"><h3>{esc(title)}</h3>{lead}'
+        f"{canvas.svg(width, height, title, description)}{legend}{steps}{caption}</figure>"
     )
