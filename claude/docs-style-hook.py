@@ -141,9 +141,39 @@ def written_fragments(tool_name: str, tool_input: dict) -> list[str]:
     return []
 
 
-def outside_hidden_blocks(source: str, fragments: list[str]) -> list[str]:
+def markdown_code_spans(source: str) -> list[tuple[int, int]]:
+    spans = []
+    opening = None
+    offset = 0
+    for line in source.splitlines(keepends=True):
+        fence = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if fence:
+            marker, tail = fence.groups()
+            if opening is None:
+                if marker[0] != "`" or "`" not in tail:
+                    opening = (offset, marker)
+            elif (
+                marker[0] == opening[1][0]
+                and len(marker) >= len(opening[1])
+                and not tail.strip()
+            ):
+                spans.append((opening[0], offset + len(line)))
+                opening = None
+        offset += len(line)
+    if opening is not None:
+        spans.append((opening[0], len(source)))
+    return spans
+
+
+def outside_hidden_blocks(
+    source: str, fragments: list[str], *, markdown: bool = False
+) -> list[str]:
     # Edit の断片は script や pre の開始タグを含まないことが多いので、断片だけでは本文か判断できない。ファイル内の位置で判断する。
-    spans = [m.span() for m in HIDDEN_BLOCKS.finditer(source)]
+    spans = (
+        markdown_code_spans(source)
+        if markdown
+        else [m.span() for m in HIDDEN_BLOCKS.finditer(source)]
+    )
 
     def hidden(fragment: str) -> bool:
         # 同じ文字列が本文にもあれば、どちらを直したか分からないので本文とみなす。
@@ -201,9 +231,9 @@ def on_post_tool_use(payload: dict) -> str | None:
         source = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
         source = None
-    if source is not None and to_text is html_text:
-        visible = outside_hidden_blocks(source, fragments)
-        # script や pre の中だけを直したときは、読む本文が変わっていないので見直させない。
+    if source is not None:
+        visible = outside_hidden_blocks(source, fragments, markdown=to_text is str)
+        # コードの中だけを直したときは、読む本文が変わっていないので見直させない。
         # 削除だけの Edit は断片が空なので、ここでは止めずに見直しの対象にする。
         if fragments and not visible:
             return None
