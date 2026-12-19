@@ -357,6 +357,7 @@ def awk_delimiter(delimiter: str | None) -> str:
     }
     result: list[str] = []
     inside_class = False
+    class_first = False
     i = 0
     while i < len(delimiter):
         char = delimiter[i]
@@ -372,10 +373,24 @@ def awk_delimiter(delimiter: str | None) -> str:
                 raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
             i += 2
             continue
-        if char == "[":
+        if inside_class and char == "[" and delimiter[i + 1 : i + 2] in (":", ".", "="):
+            # POSIX の [:name:] などの内側の ] は、外側の文字クラスを閉じない。
+            end = delimiter.find(delimiter[i + 1] + "]", i + 2)
+            if end == -1:
+                raise ValueError(f"awk に変換できない delimiter です: {delimiter!r}")
+            result.append(delimiter[i : end + 2])
+            i = end + 2
+            class_first = False
+            continue
+        if char == "[" and not inside_class:
             inside_class = True
-        elif char == "]":
+            class_first = True
+        elif inside_class and char == "^" and class_first:
+            pass
+        elif inside_class and char == "]" and not class_first:
             inside_class = False
+        elif inside_class:
+            class_first = False
         result.append(char)
         i += 1
     return "".join(result)
