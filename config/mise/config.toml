@@ -124,7 +124,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:skanehira/ghost"                                    = "0.3.1"
 "github:superfly/flyctl"                                    = "0.4.29"
 # Threebot はソース配布。postinstall は依存導入と CLI 公開だけを行い、設定・サービス起動はしない。
-"github:swk-tools/threebot"                  = { version = "0.1.55", os = ["macos", "linux"], asset_pattern = "threebot-*.tar.gz", strip_components = 1, bin_path = "bin", depends = ["core:node"], postinstall = 'cd "$MISE_TOOL_INSTALL_PATH/server" && npm ci --omit=dev --no-audit --no-fund --loglevel=error && mkdir -p ../bin && ln -sf ../server/cli.mjs ../bin/threebot && chmod +x cli.mjs' }
+"github:swk-tools/threebot"                  = { version = "0.1.58", os = ["macos", "linux"], asset_pattern = "threebot-*.tar.gz", strip_components = 1, bin_path = "bin", depends = ["core:node"], postinstall = 'cd "$MISE_TOOL_INSTALL_PATH/server" && npm ci --omit=dev --no-audit --no-fund --loglevel=error && mkdir -p ../bin && ln -sf ../server/cli.mjs ../bin/threebot && chmod +x cli.mjs' }
 "github:theseus-rs/postgresql-binaries"      = { version = "19.0.0", bin_path = "bin", strip_components = 1 }
 "github:tomasz-tomczyk/crit"                 = "0.24.0"
 "github:trasta298/keifu"                     = "0.3.0"
