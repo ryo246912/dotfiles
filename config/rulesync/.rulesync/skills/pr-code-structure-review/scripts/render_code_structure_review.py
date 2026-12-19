@@ -62,6 +62,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
@@ -106,24 +107,58 @@ def inline(text: str) -> str:
 
 
 URL_START = re.compile(r"\[([^\]]+)\]\((?=https?://)|https?://")
-URL_CHAR = re.compile(r"[A-Za-z0-9\-._~:/?#@!$&+,;=%]")
+URL_CHAR = re.compile(r"[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%\[\]]")
 URL_LAST = re.compile(r"[A-Za-z0-9\-_~/#=&%)]")  # 文末の句読点や閉じていない括弧は URL に含めない
 
 
 def url_end(text: str, pos: int, markdown: bool) -> int | None:
-    """括弧の対応を取りながら URL の終わりを探す。markdown ではリンクを閉じる ) の位置を返す。"""
-    depth, end = 0, None
+    """秘匿対象の候補を広く走査する。裸 URL の本文境界はここでは決めない。"""
+    depth = 0
     for i in range(pos, len(text)):
         ch = text[i]
+        # 区切りの後の別 URL は個別に秘匿する。値の中の token=https://... は分割しない。
+        if (
+            not markdown
+            and i > pos
+            and text[i - 1] in "、。・,;"
+            and text.startswith(("http://", "https://"), i)
+        ):
+            return i
         if ch == ")" and depth == 0:
-            return i if markdown else end
+            return i
         if ch in "()":
             depth += 1 if ch == "(" else -1
-        elif ch.isspace() if markdown else not URL_CHAR.match(ch):
+        elif ch.isspace() or (not markdown and ord(ch) < 128 and not URL_CHAR.match(ch)):
+            return None if markdown else i
+    return None if markdown else len(text)
+
+
+def bare_url_end(url: str) -> int:
+    """候補からリンク・表示範囲を選ぶ。句読点の先に URL 構文があれば走査を切らない。"""
+    # ASCII 終端だけでは token=秘密値 が本文へ漏れる。日本語の文末句読点を
+    # 本文の区切りとして扱い、後方に ASCII URL 文字がある場合は候補内に残す。
+    last_ascii = max((i for i, ch in enumerate(url) if URL_CHAR.match(ch)), default=-1)
+    end = len(url)
+    for i, ch in enumerate(url):
+        if ch in "、。！？・" and i > last_ascii:
+            end = i
             break
-        if depth == 0 and URL_LAST.match(ch):
-            end = i + 1
-    return None if markdown else end
+    # Unicode の閉じ括弧・引用符は対応する開きがある場合にはパスの一部。
+    # 対応しないものと末尾句読点は本文に残す。候補の走査自体は既に完了している。
+    opens = {"Pe": 0, "Pf": 0}
+    last = 0
+    for i, ch in enumerate(url[:end]):
+        category = unicodedata.category(ch)
+        if category in ("Ps", "Pi"):
+            opens["Pe" if category == "Ps" else "Pf"] += 1
+        paired = category in opens and opens[category] > 0
+        if category in opens and not paired:
+            return last
+        if paired:
+            opens[category] -= 1
+        if URL_LAST.match(ch) or (ord(ch) > 127 and not category.startswith("P")) or paired:
+            last = i + 1
+    return last
 
 
 SECRET_KEY = re.compile(
@@ -154,7 +189,7 @@ def mask_secrets(url: str) -> str | None:
     return masked if found else None
 
 
-def url_spans(text: str):
+def url_spans(text: str, *, plain_text: bool = False):
     """文中の URL ごとに (開始, 終了, リンクの HTML) を返す。"""
     pos = 0
     while m := URL_START.search(text, pos):
@@ -163,13 +198,30 @@ def url_spans(text: str):
         if end is None:
             pos = m.end()
             continue
-        url = text[m.end() : end] if label is not None else text[m.start() : end]
+        start = m.end() if label is not None else m.start()
+        candidate = text[start:end]
+        if label is None:
+            display_end = bare_url_end(candidate)
+            # 境界判定で秘密の query/fragment を本文に取り残さないための安全弁。
+            # 切り離す本文側にも秘密があれば、表示範囲に秘密があっても候補全体を秘匿する。
+            suffix_secret = mask_secrets("https://example.invalid/" + candidate[display_end:])
+            if mask_secrets(candidate) is None or (
+                mask_secrets(candidate[:display_end]) is not None and suffix_secret is None
+            ):
+                end = start + display_end
+        url = text[start:end]
         pos = end + (label is not None)
         masked = mask_secrets(url)
+        if label is not None:
+            label = sanitize_url_text(label)
         if masked is None:
-            yield m.start(), pos, f'<a href="{esc(url)}">{esc(label or url)}</a>'
+            output = (
+                (label or url) if plain_text else f'<a href="{esc(url)}">{esc(label or url)}</a>'
+            )
+            yield m.start(), pos, output
         else:  # HTML は共有されるので、秘密を含む URL はリンクにも文字にも残さない
-            yield m.start(), pos, esc(f"{label} ({masked})" if label else masked)
+            output = f"{label} ({masked})" if label else masked
+            yield m.start(), pos, output if plain_text else esc(output)
 
 
 def link_urls(text: str) -> str:
@@ -178,6 +230,15 @@ def link_urls(text: str) -> str:
         out += [esc(text[pos:start]), anchor]
         pos = end
     return "".join(out + [esc(text[pos:])])
+
+
+def sanitize_url_text(text: str) -> str:
+    """共有レポートのURL秘匿規則を、HTML化せず説明文にも適用する。"""
+    out, pos = [], 0
+    for start, end, value in url_spans(text, plain_text=True):
+        out += [text[pos:start], value]
+        pos = end
+    return "".join(out + [text[pos:]])
 
 
 def safe_url(url: str | None) -> str | None:
