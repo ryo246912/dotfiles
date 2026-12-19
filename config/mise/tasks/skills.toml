@@ -1,5 +1,5 @@
 ["skills:sync"]
-description = "Install the dotfiles-managed personal skills"
+description = "Sync skills from the skills and skills-private repositories"
 run = '''
 set -eu
 source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
