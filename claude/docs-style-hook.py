@@ -44,6 +44,10 @@ BLOCK_TAG = re.compile(
     re.IGNORECASE,
 )
 TAG = re.compile(r"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
+# 引用（>）やリスト（-、1.）の中のコードブロックも本文と誤らないよう、行頭のこれらの記号を読み飛ばしてから fence を探す。
+MARKDOWN_FENCE = re.compile(
+    r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*[ \t]*(`{3,}|~{3,})(.*)"
+)
 
 CHECKLIST = """\
 docs-style: `{path}` は人が読む文書です。次の 5 点を、該当箇所を書き出してから判断し、違反があれば Edit で直してください。
@@ -146,7 +150,7 @@ def markdown_code_spans(source: str) -> list[tuple[int, int]]:
     opening = None
     offset = 0
     for line in source.splitlines(keepends=True):
-        fence = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        fence = MARKDOWN_FENCE.match(line)
         if fence:
             marker, tail = fence.groups()
             if opening is None:
