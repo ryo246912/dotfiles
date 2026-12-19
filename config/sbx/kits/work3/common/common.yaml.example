@@ -1,0 +1,49 @@
+# syntax=docker/sandbox-kit:3
+# common.yaml.example を common.yaml にコピーして使う（実ファイルは gitignore 対象）。
+# sbx-agent が標準の sbxenv.yaml を使う場合、存在すれば全 sandbox に追加する。
+# 編集後は sandbox を --new で作り直す。
+schemaVersion: "3"
+kind: mixin
+displayName: dotfiles-work3-network
+version: "1.0.0"
+description: Additional network policy for the local work3 environment
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # 公開ドキュメント（業務リポジトリで使う AWS / Java / PostgreSQL）
+          # docs.aws.amazon.com / aws.amazon.com は共通リストで許可済み。
+          - "repost.aws"
+          - "docs.oracle.com"
+          - "adoptium.net"
+          - "www.postgresql.org"
+          - "www.jooq.org"
+          - "openapi-generator.tech"
+          - "docs.sqlalchemy.org"
+          - "alembic.sqlalchemy.org"
+
+          # Java / PostgreSQL の取得元
+          # mise-java.jdx.dev / apt.postgresql.org は共通リストで許可済み。
+          - "api.adoptium.net"
+          - "repo.maven.apache.org"
+          - "services.gradle.org"
+          - "downloads.gradle.org"
+
+          # 業務で使う SaaS の公開ドキュメント・API（組織固有のホストは手元のコピーに追加）
+          - "posthog.com"
+          - "us.posthog.com"
+          - "mcp.posthog.com"
+          - "docs.datadoghq.com"
+          - "ap1.datadoghq.com"
+          - "api.ap1.datadoghq.com"
+          - "mcp.ap1.datadoghq.com"
+          - "developers.notion.com"
+          - "www.notion.so"
+          - "mcp.notion.com"
+          - "www.metabase.com"
+          - "www.figma.com"
+          - "developers.figma.com"
+
+          # AWS remote MCP（ホスト側 proxy と別に sandbox から直接接続する場合）
+          - "aws-mcp.us-east-1.api.aws"
