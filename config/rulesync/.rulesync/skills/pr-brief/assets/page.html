@@ -138,6 +138,7 @@
       .picture > h3 { margin: 0 0 4px; font-size: 16px; }
       .picture > .lead { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
       .picture > figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+      .picture > .caption { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; overflow-wrap: anywhere; }
       .picture.wide { grid-column: 1 / -1; }
       .picture svg { display: block; width: 100%; height: auto; margin: 0 auto; }
       .picture:not(.wide) svg { max-width: 520px; }
@@ -180,6 +181,7 @@
       /* 図の部品（inline SVG の class） */
       .dg text { fill: var(--text); font: 14px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
       .dg text.small { font-size: 12px; fill: var(--muted); }
+      .dg text.physical-name { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
       .dg text.title { font-size: 15px; font-weight: 700; }
       .dg text.icon { font-size: 26px; }
       .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
@@ -190,7 +192,8 @@
       .dg .edge { fill: none; stroke: var(--muted); stroke-width: 2; }
       .dg .edge.changed { stroke: var(--accent); stroke-width: 2.5; }
       .dg .edge.added { stroke: var(--added); stroke-width: 2.5; }
-      .dg .edge.removed { stroke: var(--removed); stroke-dasharray: 6 4; }
+      .dg .edge.removed { stroke: var(--removed); }
+      .dg .edge.read { stroke-dasharray: 2 5; }
       .dg .arrowhead { fill: var(--muted); }
       .dg .arrowhead.changed { fill: var(--accent); }
       .dg .arrowhead.added { fill: var(--added); }
