@@ -41,6 +41,23 @@ manifest、lockfile、Rulesync の版、同期スクリプトが同じでキャ�
 所有ファイルが手編集されていれば、配置を変更せずエラーで止まります。エラーに出たファイルの変更を正本へ反映するか退避してから再実行してください。追加した `config.md` などの非所有ファイルは保持します。
 グループを選択から外すと、そのグループで同期していた変更のないファイルだけを削除します。再取得用のローカルキャッシュは残ります。
 
+## 個人設定を選んで編集する
+
+`mise run skills:config` で個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では検索でき、なければ番号で選択します。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能で、既存ファイルは上書きしません。
+
+```bash
+mise run skills:config -- --local
+mise run skills:config -- --sbx <sandbox名>
+mise run skills:config -- --local --list
+mise run skills:config -- --local --editor 'code --wait'
+```
+
+引数なしでは、`sbx` が利用できる場合にローカルかsandboxを先に選びます。`--list` は既定でローカルの候補パスだけをJSON表示し、内容は出力しません。`--sbx <sandbox名> --list` でsandbox内の一覧を取得できます。
+
+Claudeは `CLAUDE_CONFIG_DIR/skills`（未設定時 `~/.claude/skills`）、Codexは `~/.agents/skills` が対象です。同期の所有情報にある配布ファイルは編集候補から除きます。所有情報のないスキルでは、`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` に限定します。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。`*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+
+個人設定は各配置先で保持し、Claude・Codex・sandbox間のコピーや同期は行いません。sandboxでは `sbx exec` によりagentユーザーで実行し、その環境のエディタを使います。読み取り専用の共有スキルは編集できません。タスクからマウント設定を変えたり、sandboxを再作成したりはしません。
+
 ## 更新
 
 1. 正本を編集し、スキルリポジトリで `mise run generate` を実行する。
@@ -73,4 +90,4 @@ GitHub の read 権限に加え、サービス側のプラン・管理権限・w
 
 ## 検証
 
-`mise run lint:skills` はネットワークを使い、固定版を一時ディレクトリへ取得・生成して配置を確認します。CI で個別に実行し、ローカルの `lint:all` には含めません。
+`mise run lint:skills` はネットワークを使い、公開スキルの固定版を一時ディレクトリへ取得・生成して配置を確認します。非公開グループは対象外です。CI で個別に実行し、ローカルの `lint:all` には含めません。
