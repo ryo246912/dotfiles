@@ -467,6 +467,7 @@ sbx-agent --help
    `~/.aws/config:ro` /
    `~/.agents:ro` / `~/.config/nvim:ro` / `~/.ssh/known_hosts:ro` / `~/.claude.json:ro` /
    `~/.local/share/agent-lessons`（`.git` を含めて書き込み可）、`~/Documents/obsidian`（存在する場合、ホストと同じ絶対パスへ書き込み可）と agent の設定ディレクトリを追加 workspace として渡す（`devcontainer.json` の `mounts` に対応）。
+   Obsidian vault の変更・削除はホストへ反映されるため、信頼できる agent/task に限って共有する。不要なら `sbx-agent <agent> --no-config` で自動 mount を無効にする。既存 sandbox は必要なデータを保存して `--new --no-config` で再作成する（明示した `--mount` / `SBX_AGENT_MOUNTS` は残る）。
    これにより sandbox 内でも `mise run lessons:sync` で同期できる（旧名 `agent-lessons-sync` も利用可）。設定共有は次回の `sbx-agent` アタッチ時に初期化するため、既存 sandbox もツールが導入済みなら再ビルド・再作成は不要。週次収集の pull / ブランチ作成 / commit / push もできる。
    再作成やホスト同期の前に共有 clone を確認し、未共有なら sandbox を消さず `lessons-record` の移行手順で `inbox/` を上書きせずホストへ移す。ホストの同期だけでは未共有の観察は取り込まれない。
    ホストの clone を直接共有するため、Git 設定や hooks の変更もホストへ反映される。
@@ -1412,6 +1413,7 @@ CLI ラッパーも公式 CLI と同じ `yab` 名で使え、`yab mcp` の stdio
 `yab exec -f FILE.js` や添付・ダウンロード先などの**パスはホスト側で解釈**されるので、
 sandbox にしかない JS は `yab exec - < FILE.js` で渡してください。
 ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
+信頼できる agent/task だけで使い、不要な sandbox では Yab を読み込まないでください。
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
 このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
@@ -1899,6 +1901,41 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 詳細は [Docker の Claude in Chrome 設定](https://docs.docker.com/ai/sandboxes/agents/claude-code/#claude-in-chrome) と
 [Claude Code の Chrome 連携](https://code.claude.com/docs/en/chrome) を参照してください。
+
+### Cua Driver
+
+macOS ホストで [Cua Driver の導入と権限付与](computer-use.md#cua-driver)を済ませておきます。`config/sbx/mcp.yml` の `cua-driver` は stdio サーバなので、`sbx mcp` の gateway がホストで `cua-driver mcp` を起動します。Sandbox 内のエージェントはホストの Mac アプリを操作できるため、必要な Sandbox にだけ読み込みます。
+
+1. ホストで `mise run sandbox:mcp-add` を実行し、`cua-driver` を gateway に登録します。
+2. Sandbox の起動時に `sbx-agent claude --static-mcp cua-driver` で読み込みます。起動済みの Sandbox では `mise run sandbox:mcp-load` で読み込みます。このタスクは読み込み済みの MCP を一度すべて外すため、使い続ける MCP も一緒に選び直します。
+3. Sandbox 内のエージェントに「Cua Driver の `list_apps` で起動中のアプリを一覧して」と依頼し、ホストのアプリが返ることを確認します。
+
+> [!WARNING]
+> `cua-driver` を読み込んだ Sandbox のエージェントは、ホストの Cua Driver を通じて Mac のアプリへクリックや入力を送れます。Sandbox の隔離を越えるため、信頼できるエージェントとタスクの Sandbox にだけ読み込んでください。
+
+`cua-driver` が見つからず登録や起動に失敗する場合は、gateway を起動したホストの PATH に Homebrew の `bin` が含まれているか確認します。権限のエラーが出る場合は、ホストで `cua-driver doctor` を実行します。
+
+### ego lite
+
+macOS ホストで [ego lite の初回セットアップ](computer-use.md#ego-lite)を完了し、アプリを起動しておきます。Docker Sandbox では `host-ego-browser` が既存の `mac-host` SSH 経由でホストの CLI を実行します。Task Space とログイン状態はホストの ego lite が管理します。ブラウザ操作にはホストのネットワークと選択したプロフィールの権限が使われます。
+
+1. ホスト連携を準備していない場合は、ホストで `mise run sandbox:setup` を実行し、[mac-host の SSH 経路](#ホスト連携mac-host-への-ssh-経路)を確認します。
+2. ホストで使う agent を指定して `mise run sandbox:build-template <agent>`（例: `mise run sandbox:build-template claude codex`）を実行し、更新済みテンプレートから新しい Sandbox を起動します。引数を省くと fzf で選ぶか、fzf が使えない環境では claude だけを作ります。既存の Sandbox には template の変更が反映されないため、作業を保存して `mise run sandbox:recreate` か、普段の引数に `--new` を付けた `sbx-agent`（例: `sbx-agent claude --new`）で作り直します。`sandbox:recreate` は作成時の起動引数が記録された Sandbox だけを作り直すため、記録がない Sandbox は元のコマンドに `--new` を付けて一度作り直します。既存の作業を残す場合は、`sbx-agent claude --name-prefix ego` のように未使用の別名で起動します。
+3. Sandbox 内で接続を確認します。
+
+   ```bash
+   host-ego-browser skill
+   host-ego-browser nodejs <<'JS'
+   console.log('ego-browser ready')
+   JS
+   ```
+
+> [!WARNING]
+> `host-ego-browser nodejs` は Sandbox から渡された JavaScript をホストの Mac で実行し、選択したプロフィールのログイン状態も使えます。Sandbox の隔離を越えるため、信頼できるエージェントとタスクだけに使わせてください。
+
+エージェントには「`host-ego-browser skill` の説明を読み、JavaScript は `host-ego-browser nodejs` の標準入力で実行して」と依頼します。ファイルで書いた場合は `host-ego-browser nodejs < script.js` と渡します。スクリプトはホストで実行されるため、スクリプト内で使うパスやダウンロード先はホスト側のものです。 [ego-browser CLI の構成](https://github.com/citrolabs/ego-lite/wiki/Ego-Browser-CLI-Architecture)
+
+`mac-host` に接続できない場合は、ホストでリモートログインと専用鍵の登録を確認してください。`--no-host-bridge` で起動した Sandbox では、この SSH 経路を使えません。
 
 ### 設定の管理場所
 

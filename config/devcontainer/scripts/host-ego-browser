@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Docker Sandbox から既存の mac-host SSH 接続でホストの ego-browser を使う。
+set -euo pipefail
+
+usage() {
+    printf '%s\n' 'Usage: host-ego-browser skill | host-ego-browser nodejs < script.js'
+}
+
+if [[ ${1-} == --help || ${1-} == -h ]]; then
+    usage
+    exit 0
+fi
+if [[ $# -ne 1 || ( $1 != skill && $1 != nodejs ) ]]; then
+    usage >&2
+    exit 2
+fi
+if [[ $1 == nodejs && -t 0 ]]; then
+    usage >&2
+    exit 2
+fi
+
+ssh_config="$HOME/.config/ssh/config"
+if [[ ! -r $ssh_config ]]; then
+    echo "host-ego-browser: mac-host の SSH 設定がありません。ホストで mise run sandbox:setup と mise run sandbox:build-template <agent> を実行し、--no-host-bridge を付けずに sbx-agent <agent> --new で Sandbox を作り直してください。作り直すと workspace 外のデータは消えるため、必要なものを先に保存してください。" >&2
+    exit 1
+fi
+
+# 引数は上で固定のサブコマンドに限定し、JavaScript は SSH の標準入力で渡す。
+# 非対話 SSH でも初回セットアップで作られた CLI を見つける。
+remote_command='export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+command -v ego-browser >/dev/null 2>&1 || {
+    echo "host-ego-browser: Mac で ego lite の初回セットアップを完了してください。" >&2
+    exit 127
+}
+exec ego-browser'
+ssh_args=(-T -F "$ssh_config" -o BatchMode=yes -o ConnectTimeout=5)
+if [[ $1 == skill ]]; then
+    ssh_args+=(-n)
+fi
+exec ssh "${ssh_args[@]}" mac-host "$remote_command $1"

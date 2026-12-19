@@ -1,5 +1,7 @@
 # AI エージェント
 
+ローカルの Mac でアプリやブラウザを操作するには、[Cua Driver と ego lite の設定](computer-use.md)を参照してください。
+
 ## snippet を使わずに起動する
 
 ### ホスト
