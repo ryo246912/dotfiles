@@ -188,7 +188,7 @@
       "groupName": "t3 nightly"
     },
     {
-      "description": "個人リポジトリのタグ更新は内容をレビューして取り込む",
+      "description": "個人リポジトリのタグ更新を自動マージする",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
       "matchPackageNames": [
@@ -196,7 +196,7 @@
         "ryo246912/skills-private",
         "ryo246912/agent-lessons"
       ],
-      "automerge": false
+      "automerge": true
     }
   ],
   "customManagers": [
