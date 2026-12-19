@@ -1,0 +1,10 @@
+# taproom（Homebrew の TUI）の設定。CLI の同名フラグ（--filters など）で上書きできる。
+# 設定できるキーは https://github.com/hzqtc/taproom/blob/main/config.example.toml を参照。
+# 未知のキーや不正な値があると taproom は起動時にエラーで終了する。
+
+# 起動時のフィルタ。自分で入れたパッケージ（依存で入ったものを除く）だけを表示する。
+# アプリ内のキー操作で切り替えられる。
+filters = ["Expl. Installed"]
+
+# 読み込み画面に経過時間を表示する。
+load_timer = true

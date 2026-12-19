@@ -15,7 +15,7 @@
 #   --name NAME        sandbox 名（既定: <repo>-[<prefix>-]<branch>-<agent>）
 #   --name-prefix PFX  既定の sandbox 名で branch の前に付ける識別子（--config-dir と併用する）
 #   --workspace DIR    primary workspace（既定: カレントディレクトリ）
-#   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3 など）
+#   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3/work3-2 など）
 #   --claude-oauth      通常の OAuth 用。ホストの Claude 設定・認証を共有しない
 #   --config-dir DIR   agent の設定ディレクトリ（既定: agent ごとの標準パス）
 #   --writable-dotfiles 検出した dotfiles を読み書き可能で追加マウント
@@ -373,6 +373,7 @@ case "$AGENT" in
                     "" | account1) CONFIG_DIR="${HOME}/.claude" ;;
                     account2) CONFIG_DIR="${HOME}/.claude-account2" ;;
                     work3) CONFIG_DIR="${HOME}/.claude-work3" ;;
+                    work3-2) CONFIG_DIR="${HOME}/.claude-work3-2" ;;
                     *)
                         log_error "このアカウントでは --config-dir を指定してください: $CLAUDE_ACCOUNT"
                         exit 1
@@ -696,9 +697,12 @@ if [[ "$AGENT" == claude && -n "${CLAUDE_CODE_ENABLE_CFC+x}" ]]; then
 fi
 # workspace の mise 設定を信頼し、非対話実行で trust prompt が出ないようにする
 add_env MISE_TRUSTED_CONFIG_PATHS "/mise:$WORKSPACE"
-# plannotator は host 連携の有無によらず image に入っている。version は mise で固定し Renovate で上げるため、
+# plannotator は host 連携の有無によらず起動後に非同期導入する。version は mise で固定し Renovate で上げるため、
 # 自動の更新通知と GitHub への問い合わせを止める（明示的な `plannotator update` は止まらない）
 add_env PLANNOTATOR_UPDATE_CHECK 0
+# plannotator は匿名の日次 ping（0.28.48 から）と利用統計（0.29.15 から）を既定で送り、0.29.15 以降は DO_NOT_TRACK では日次 ping が止まらない。
+# sandbox の network policy で承認待ちを出さないよう、ping と利用統計の両方を止める
+add_env NO_ANON_PING 1
 if [[ "$HOST_BRIDGE" == true ]]; then
     # crit: ホストのブラウザから参照できるよう 0.0.0.0 にバインドし、固定ポートで待ち受ける
     add_env CRIT_HOST 0.0.0.0

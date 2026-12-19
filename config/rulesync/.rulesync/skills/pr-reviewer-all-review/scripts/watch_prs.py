@@ -93,7 +93,8 @@ def poll(repo, login, pulls, seen, pending, interval, stacks):
             'stack': stack['number'] if stack else None,
             'stack_prs': [p['number'] for p in stack['pull_requests']] if stack else [pr['number']],
             'prs': []})
-        event['prs'].append({'number': pr['number'], 'title': pr['title'], 'url': pr['url']})
+        event['prs'].append({'number': pr['number'], 'title': pr['title'], 'url': pr['url'],
+                             'author': (pr.get('author') or {}).get('login')})
     result = []
     for event in events.values():
         numbers = sorted(p['number'] for p in event['prs'])
