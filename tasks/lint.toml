@@ -3,6 +3,7 @@
 # shellの検査をhookで強制するのはAI用devcontainerだけとする。
 depends = [
     "lint:rulesync",
+    "lint:ls",
     "lint:action",
     "lint:toml",
     "lint:yaml",
@@ -13,6 +14,10 @@ depends = [
     "lint:betterleaks:staged",
 ]
 description = "Run all linters"
+
+["lint:ls"]
+description = "ls-lint でディレクトリ配置を検査する"
+run         = "ls-lint"
 
 ["lint:action"]
 depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
