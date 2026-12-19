@@ -1,10 +1,10 @@
 {
   "lockfileVersion": 1,
   "sources": {
-    "ryo246912/skills@v1.1.1:skills": {
-      "requestedRef": "v1.1.1",
-      "resolvedRef": "3b7d19efc2951fafc34c5a61c427bfa1ece30626",
-      "resolvedAt": "2026-12-19T13:07:44.899Z",
+    "ryo246912/skills@v1.1.2:skills": {
+      "requestedRef": "v1.1.2",
+      "resolvedRef": "b42d2ae82cb598e29e344c3c2616f58fcfcf6713",
+      "resolvedAt": "2026-12-19T13:09:55.194Z",
       "skills": {
         "android-debug": {
           "integrity": "sha256-3a7c9ab4dda03e6e92dd6f5396f5698473ebbb50b74a34d78e031db136cec7eb"
@@ -19,7 +19,7 @@
           "integrity": "sha256-716b160638bc75a6bbb76c31ae8dadd7dbb7f26bd004fcf952ad60b17363f41c"
         },
         "host": {
-          "integrity": "sha256-f16860ebe98f7a3dcaa5c62ab732125f12c3a246fc86cdf1b0ecfbded9bf0d93"
+          "integrity": "sha256-ef7713ae468bc1e336eb882b68687504179b5c0c838222ff082db9ad2339f844"
         },
         "html-bizdev": {
           "integrity": "sha256-11cbbaca3ca91f170e95e431f7b0514c4bc31aa98704f1894467798005479c4c"
@@ -46,10 +46,10 @@
           "integrity": "sha256-3c7b7fc09911e6c4d39838f24f55f472b0069e594d6af2b3876bc422a32fb988"
         },
         "pr-brief": {
-          "integrity": "sha256-bf97302328660c5571d2185827bdb770bac7fa4800d8508faa37ce666dc50a1c"
+          "integrity": "sha256-b07e0011fba1e6730991dd0ede85a3a74501a1852f730497cce2a7fb5a42afe0"
         },
         "pr-code-structure-review": {
-          "integrity": "sha256-89ece3efad44ce2dbc721fc20a75e833598192b86d24ac19d0b842e053c31100"
+          "integrity": "sha256-95b71050511e1f68399ecb3ecd18f45b5ce6d48ce3f8ee43fc1cc418a3c546fb"
         },
         "pr-crit": {
           "integrity": "sha256-307ed892013ce04ef1b73d600142afd74f8ceb38516b8e2a8fe1bcffc5a13f99"
@@ -82,16 +82,16 @@
           "integrity": "sha256-2d1038c5a8a77d34e01bdfc13f5b46935c0126fb70f791113d71adfe6af61814"
         },
         "search-instagram": {
-          "integrity": "sha256-521b2ffe8f4ddacb5b41e0c1ad6ee0629cb835ac0a696389e25c0f6b6371f7e1"
+          "integrity": "sha256-6b223f2994305c0ab904cb2d7ba4b33cba758e3936a8f545a5eb1032fb779e6e"
         },
         "search-reddit": {
-          "integrity": "sha256-6e5a356f31d86acd7524e0b8368cae6054d3ca64a8ddaea820049768928e87af"
+          "integrity": "sha256-4d35485885acd651ab381fc9e2361e1e6d79ab95dc56420096d58ca08a06e5a0"
         },
         "search-x": {
           "integrity": "sha256-b77c0b081ecadd9f5c4f466b48c19c6d24361fffee09cc514cec5742cadbeca6"
         },
         "search-youtube": {
-          "integrity": "sha256-b0746a961ca0b5a344b1b62dbb5b11f203423674582393412217d702c9e8e1de"
+          "integrity": "sha256-5773e0a5d81d282caabda549d1a9d896734494c368b97b45744ced353b9807d9"
         },
         "silent-failure-hunter": {
           "integrity": "sha256-0fbf26e30326609960f6634fef45d94f8b1e56ad0e38993a385137769a94d347"
