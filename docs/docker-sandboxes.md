@@ -435,7 +435,8 @@ template の再ビルドは不要です。`mise run sandbox:setup` だけでは�
 `mise run sandbox:network-allow <sandbox-name> https://registry.terraform.io` のように表の必要な各ホストを個別指定します。
 この個別許可と共通 kit の更新は別の操作です。
 
-検証は公開 metadata / HEAD と設定の静的確認に限定しました。認証付き backend init・plan・apply、
+公開 metadata / HEAD と設定の静的確認に加え、一時ディレクトリで infra の全4 root に
+`terraform init -backend=false -input=false -lockfile=readonly` と `terraform validate` を実行し、成功しました。認証付き backend init・plan・apply、
 実 sbx の通信制御、ホームへの配置・sandbox 再作成は未実施です。認証方式や custom endpoint を変えた場合は
 `sbx policy approval ls` / `sbx policy log` で追加の実ホストを確認し、根拠を得てから追加してください。
 
