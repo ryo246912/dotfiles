@@ -177,6 +177,9 @@ mise --cd "$HOME" run apm:ci
 ```
 
 `apm:ci` は `apm install -g --frozen --only apm` を使い、manifest と lockfile が不整合なら失敗します。
+APM 0.40.3 以降は、pull で lockfile から外れた package の未編集ファイルが配置先に残っている間も
+`--frozen` が何も削除せずに失敗します。依存を削除した変更を取り込んだ後は、先に `apm:install` を1回実行して
+残ったファイルを削除してから `apm:ci` を実行します。
 worktree で lockfile を生成する場合は、ホスト配置を使うこの手順ではなく `mise run apm:lock-local` を使います。
 
 ### Modern Web Guidance を使う
@@ -200,7 +203,8 @@ apm list -g -f json
 から削除されるため、JSON を処理するときは `lock_target` を使います。
 
 `apm list` は `apm.yml` の scripts を表示しなくなりました。scripts の一覧だけを確認する場合は、対象の
-project directory で `apm run --list` を実行します（script は実行されません）。
+project directory で `apm run --list` を実行します（script は実行されません）。APM 0.40.3 以降、表示される
+command は概要だけで、引数は `[REDACTED]` になるため、内容は表示された file を開いて確認します。
 
 ### 外部スキルを追加・更新する（依存として取り込む）
 
