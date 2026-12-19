@@ -20,7 +20,7 @@ mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは、読み込んだconfig dir（既定は`~/.claude`だけ）でloginしていたaccountへcostを振り分け、そのconfig dirで最初にaccountを観測する前の分は`unattributed`にします。0.9.29からはsession単位ではなく、各callをその時点のaccountへ振り分けます（合計は変わりません）。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです（0.9.28はpackageの実装で確認）。
+読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは、読み込んだconfig dir（既定は`~/.claude`だけ）でloginしていたaccountへcostを振り分け、そのconfig dirで最初にaccountを観測する前の分は`unattributed`にします。0.9.29からはsession単位ではなく、各callをその時点のaccountへ振り分けます（合計は変わりません）。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。0.9.28のpackage実装では、パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです。0.9.29のパネル表示条件は未確認です。
 
 0.9.29で追加された`codeburn claude-accounts add <folder>`は、`quota`とusage集計で読むconfig dirを増やします。config dirの重複判定はpathの文字列だけで、`projects`のsymlink先までは見ないため、`~/.claude-account2`／`~/.claude-work3`を足すと同じsessionを重ねて読むおそれがあります（未検証）。このdotfilesでは足さず、既定の`~/.claude`だけを読ませます。
 
