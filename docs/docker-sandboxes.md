@@ -381,15 +381,17 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 
 > [!NOTE]
 > GitHub の secret は sandbox ごとに登録されます。取得元や kit の設定を変えた場合は
-> `sbx-agent <agent> --new` で作り直してください。sbx のホスト設定は `sandbox:sbx-settings`、追加通信許可は `sandbox:setup` で反映します。
+> `sbx-agent <agent> --new` で作り直してください。sbx のホスト設定は `sandbox:sbx-settings`、追加通信許可も kit に記載し、sandbox を再作成して反映します。
 
 ### ドキュメントサイトの許可
 
 共通の許可ドメインは `config/sbx/kits/common/common.yaml` の
 `com.docker.sandbox/network-policy@1` capability の `config.runtime.allow` に宣言しています。変更後は sandbox を作り直します。
-追加許可は、gitignore 済みの `config/sbx/allow-domains.<name>.txt`
-（1行1パターン、`#` 以降はコメント）に書き、`mise run sandbox:setup` で全 sandbox 共通の policy に反映します。
-雛形は `allow-domains.work3.txt.example` です。
+追加許可は `config/sbx/kits/work3/common/common.yaml.example` を同じディレクトリの
+`common.yaml` にコピーし、`config.runtime.allow` に記載します。実ファイルは gitignore 対象です。
+`sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、このファイルがあれば追加 kit として読み込みます。
+work3 という名前は用途の区別で、適用先の sandbox を限定しません。コピー・編集後は sandbox を `--new` で作り直します。
+独自の `--env-file` を使う場合は、その環境ファイルの `kits` に追加 kit のパスを明示してください。
 一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 

@@ -402,13 +402,13 @@
   - 雛形をコピーしてプレースホルダを書き換える（コピー先は gitignore 済みかリポジトリ外）。
     git の非公開設定ファイルは上の「git」で用意済み
 
-    | 用途                         | 雛形                                         | コピー先                                         | 対象             |
-    | ---------------------------- | -------------------------------------------- | ------------------------------------------------ | ---------------- |
-    | AWS の SSO・aws-vault 設定   | `~/.aws/config.example`                      | `~/.aws/config`                                  | work2 / work3    |
-    | sandbox の許可ドメイン       | `config/sbx/allow-domains.work3.txt.example` | `config/sbx/allow-domains.work3.txt`             | work3            |
-    | sandbox から使う MCP サーバ  | `config/sbx/mcp.<role>.yml.example`          | `config/sbx/mcp.<role>.yml`                      | work2 / work3    |
-    | Alembic の切替前検査（任意） | `config/git/work3.example/`                  | `~/.config/git/work3/`                           | work3            |
-    | 仕事用の環境変数など         | なし                                         | `~/.zshrc.secret` / `~/.zprofile.secret`（任意） | 必要なホストのみ |
+    | 用途                         | 雛形                                               | コピー先                                         | 対象             |
+    | ---------------------------- | -------------------------------------------------- | ------------------------------------------------ | ---------------- |
+    | AWS の SSO・aws-vault 設定   | `~/.aws/config.example`                            | `~/.aws/config`                                  | work2 / work3    |
+    | sandbox の許可ドメイン       | `config/sbx/kits/work3/common/common.yaml.example` | `config/sbx/kits/work3/common/common.yaml`       | work3            |
+    | sandbox から使う MCP サーバ  | `config/sbx/mcp.<role>.yml.example`                | `config/sbx/mcp.<role>.yml`                      | work2 / work3    |
+    | Alembic の切替前検査（任意） | `config/git/work3.example/`                        | `~/.config/git/work3/`                           | work3            |
+    | 仕事用の環境変数など         | なし                                               | `~/.zshrc.secret` / `~/.zprofile.secret`（任意） | 必要なホストのみ |
 
   - Alembic の切替前検査（Git 2.36 以上）では、雛形の `config` と `guard` をコピーする。`config` の URL を対象リポジトリで `git config --get remote.origin.url` が返す1件に置き換え、`guard` に実際のパスと、Compose の DB サービス名（`dbService`）、DB ユーザー（`dbUser`）、DB 名（`dbName`）を設定する。既存の個人設定に `git()` があれば削除し、`mise bootstrap dotfiles apply` 後に対話型 zsh を起動する。検査は直接の `git checkout` / `git switch` で有効になり、`ALEMBIC_GUARD=0` で省略できる。
 
@@ -430,14 +430,14 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp allow-domains.work3.txt.example allow-domains.work3.txt
+    cp kits/work3/common/common.yaml.example kits/work3/common/common.yaml
     cp mcp.work3.yml.example mcp.work3.yml
-    nvim allow-domains.work3.txt mcp.work3.yml
-    mise run sandbox:setup
+    nvim kits/work3/common/common.yaml mcp.work3.yml
     mise run sandbox:mcp-add
+    # 許可ドメインは次の sandbox 作成時に反映。既存のものは sbx-agent の --new で再作成する。
     ```
 
-    work2（MCP だけ。許可ドメインを足すなら `allow-domains.work2.txt` を作り、`sandbox:setup` も実行する）:
+    work2（MCP の設定。上記の追加 kit は work3 以外の sandbox にも適用される）:
 
     ```sh
     cd ~/dotfiles/config/sbx
@@ -446,7 +446,7 @@
     mise run sandbox:mcp-add
     ```
 
-    - `allow-domains.*.txt`: `sbx policy log <sandbox>` でブロックされたドメインを見て足す
+    - `kits/work3/common/common.yaml`: `sbx policy log <sandbox>` でブロックされたドメインを見て `config.runtime.allow` に足し、sandbox を再作成する
     - `mcp.<role>.yml` の `xxx`: AWS のプロファイル名、work3 リポジトリのパス、社内サービスの URL
 
   - `~/.zshrc.secret` / `~/.zprofile.secret`: 雛形なし。リポジトリに置けないトークンや環境変数を書く（zsh 起動時に読まれる）
@@ -536,7 +536,7 @@
 | CodeRabbit の端末設定                    | `config/git/config.secret.sample`                                                                    | `~/.config/git/config.secret` に端末の値を設定する。[初期設定](#初期設定)を参照                                                                                                                                       |
 | 仕事用 Git の署名                        | `config/git/config.work.secret.sample` / `config/git/config.work3.secret.sample`                     | 利用するロールの `~/.config/git/config.work.secret` / `config.work3.secret` にメールアドレスと署名鍵を設定する。[初期設定](#初期設定)を参照                                                                           |
 | AWS の SSO・aws-vault                    | `aws/config.example`（配置後は `~/.aws/config.example`）                                             | work2 / work3 の `~/.aws/config` に SSO セッション、アカウント、ロールとプロファイルを設定する。[初期設定](#初期設定)を参照                                                                                           |
-| Sandbox の許可ドメイン                   | `config/sbx/allow-domains.work3.txt.example`                                                         | 同じディレクトリの `allow-domains.work3.txt` に必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                                  |
+| Sandbox の許可ドメイン                   | `config/sbx/kits/work3/common/common.yaml.example`                                                   | 同じディレクトリの `common.yaml` にコピーし、必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                                    |
 | Sandbox の MCP サーバー                  | `config/sbx/mcp.work2.yml.example` / `config/sbx/mcp.work3.yml.example`                              | 同じディレクトリの `mcp.work2.yml` / `mcp.work3.yml` に社内 URL、リポジトリパスなどを設定する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                            |
 | Alembic の切替前検査                     | `config/git/work3.example/`                                                                          | `~/.config/git/work3/` に `config` と `guard` をコピーし、対象リポジトリの URL、パス、DB の接続先を設定する。[初期設定](#初期設定)を参照                                                                              |
 | 仕事用のシェル環境変数                   | なし                                                                                                 | 必要に応じて `~/.zshrc.secret` / `~/.zprofile.secret` を作る。[初期設定](#初期設定)を参照                                                                                                                             |

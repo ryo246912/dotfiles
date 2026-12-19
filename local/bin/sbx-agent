@@ -1035,7 +1035,7 @@ prepare_env_files() {
         log_error "--env-file には jq が必要です"
         exit 127
     }
-    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot hops=0
+    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot work3_kit="" hops=0
     log_info "sbx のバージョンと環境ファイルを確認します"
     version=$(sbx version | sed -nE 's/^sbx version v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
     IFS=. read -r major minor patch <<<"$version"
@@ -1079,6 +1079,10 @@ prepare_env_files() {
         rm -rf "$state_dir/config"
         mv "$snapshot" "$state_dir/config" || exit 1
         ENV_FILE="$state_dir/config/sbxenv.yaml"
+        # 手元の追加許可 kit は、雛形から作成済みの場合だけ読み込む。
+        if [[ -f "$state_dir/config/kits/work3/common/common.yaml" ]]; then
+            work3_kit="$state_dir/config/kits/work3/common"
+        fi
         if [[ -n "$SUBSCRIPTION_KIT" ]]; then
             SUBSCRIPTION_KIT="$state_dir/config/kits/claude-subscription"
         fi
@@ -1131,8 +1135,8 @@ PYPROJECTS
     # 引数をそのまま shell へ連結しない。特に空白・改行・引用符を保持する。
     (
         umask 077
-        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" \
-            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription",kits:[$subscription]} end))' >"$ENV_OVERLAY"
+        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" --arg work3 "$work3_kit" \
+            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription"} end) + ([$subscription,$work3] | map(select(. != "")) | if length == 0 then {} else {kits:.} end))' >"$ENV_OVERLAY"
     ) || exit 1
     # static MCP は従来の load_static_mcp で作成後に適用する。
 }
