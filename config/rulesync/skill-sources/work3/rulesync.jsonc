@@ -1,0 +1,15 @@
+// Empty group. After adding a skill and publishing a tag, add this source:
+// {"source": "ryo246912/skills-private@v1.1.0:work3", "skills": ["*"]}
+{
+  "targets": {
+    "claudecode": [
+      "skills"
+    ],
+    "codexcli": [
+      "skills"
+    ]
+  },
+  "sources": [],
+  "global": false,
+  "delete": false
+}

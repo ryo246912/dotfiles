@@ -1,0 +1,616 @@
+{
+  ".agents/skills/android-debug/SKILL.md": [
+    "bd6ccb72597c3e36ef91c1f755540b16973f035ffb6a59a76c2b79b646158161"
+  ],
+  ".agents/skills/android-debug/scripts/cdp-watch.mjs": [
+    "3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372"
+  ],
+  ".agents/skills/chrome-capture/SKILL.md": [
+    "1c5b2ffc4fa8b9e5ced0544fddf5ce503afb568727e32996efd95d8877234998"
+  ],
+  ".agents/skills/delegate-list/SKILL.md": [
+    "702efd12899296daab6055ca9beea5eca192d8cc7e1925ed35b313a9d3c9ac74"
+  ],
+  ".agents/skills/delegate-list/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/delegate/SKILL.md": [
+    "b1701c83561e4c75385dc387f8aaac450ded1d831a0e2af45e8aaee4d274e50d"
+  ],
+  ".agents/skills/host/SKILL.md": [
+    "1b88269feae7cb36cb7765443937dbcff1c7af27d7aa3c41703f10771db0dc2c"
+  ],
+  ".agents/skills/host/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/html-bizdev/SKILL.md": [
+    "e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb",
+    "efa13c487b97a7c5ab590c8e64719b94ccebf40ff9910c3a955d81dd4fa87b8d"
+  ],
+  ".agents/skills/html-bizdev/assets/report.html": [
+    "97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df"
+  ],
+  ".agents/skills/lessons-harvest/SKILL.md": [
+    "94d4c640b281d042505891ca3b322c5fe301a28c32140467636706f5fd479f49"
+  ],
+  ".agents/skills/lessons-harvest/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/lessons-harvest/references/consolidate.md": [
+    "6682da8ad486829181ba5949fd7092553475fde016dfa5e3466ba82e4367f276"
+  ],
+  ".agents/skills/lessons-harvest/references/observe.md": [
+    "8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1"
+  ],
+  ".agents/skills/lessons-harvest/scripts/apply_plan.py": [
+    "b91d458394bf4c5f9188fadb2f509c9f2149b15f4f3b45fd6aabc04cf7bbcfe5"
+  ],
+  ".agents/skills/lessons-harvest/scripts/collect.py": [
+    "9428cedc8f1ced513cd78f8ea241ec1241a902bd3ba406705407fb5df1031db2"
+  ],
+  ".agents/skills/lessons-harvest/scripts/escalation.py": [
+    "8904b42c3f089f506f4b6d52f144a20686ff2629ddc48aff3461f759749f6d50"
+  ],
+  ".agents/skills/lessons-harvest/scripts/lessonlib.py": [
+    "399bcea489679065ed4b47ecf263bfa146e7b8b477fb7eb593cceb6285565458"
+  ],
+  ".agents/skills/lessons-harvest/scripts/lessons_query.py": [
+    "85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6"
+  ],
+  ".agents/skills/lessons-harvest/scripts/migrate.py": [
+    "e55a1690848c3545909428dd342480d8ff6844155575e0dbf5aeb1b070e12f06"
+  ],
+  ".agents/skills/lessons-harvest/scripts/review.py": [
+    "2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035"
+  ],
+  ".agents/skills/lessons-harvest/scripts/write_observations.py": [
+    "a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516"
+  ],
+  ".agents/skills/lessons-record/SKILL.md": [
+    "83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5"
+  ],
+  ".agents/skills/lessons-review/SKILL.md": [
+    "155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28"
+  ],
+  ".agents/skills/lessons-review/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/lessons-review/references/judge.md": [
+    "ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1"
+  ],
+  ".agents/skills/memo/SKILL.md": [
+    "29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05"
+  ],
+  ".agents/skills/planning/SKILL.md": [
+    "a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88"
+  ],
+  ".agents/skills/pr-author-all-review/SKILL.md": [
+    "ec9a2cb790fec96e524b35b854dc7ad95a744b91979db0573bd0d9ce1ab10404"
+  ],
+  ".agents/skills/pr-author-all-review/references/stages.md": [
+    "da6570b84fdfdecf177db27bbaed0da884a8b5270df47b2b7c018ce0132ee125"
+  ],
+  ".agents/skills/pr-author-all-review/work3.md.example": [
+    "873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b"
+  ],
+  ".agents/skills/pr-behavior-review/SKILL.md": [
+    "b72222f01ba02788c35dbc40e792db7c2b9d3b0f6d172d99381b98f01b1ca0e0"
+  ],
+  ".agents/skills/pr-behavior-review/config.example.md": [
+    "8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8"
+  ],
+  ".agents/skills/pr-behavior-review/references/lesson-format.md": [
+    "b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64"
+  ],
+  ".agents/skills/pr-behavior-review/references/report-format.md": [
+    "b6e5f3ff0c626b5d1bb25d84168718e2b8adbb7cb629db60901427e6bd7038cb",
+    "95107b15806ef4397a828665f90f6551f4bc69e633972ebe1ccba7eb4f335d11"
+  ],
+  ".agents/skills/pr-behavior-review/scripts/list_lessons.py": [
+    "1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4"
+  ],
+  ".agents/skills/pr-brief/SKILL.md": [
+    "fe63f4c39102eb0a35ee3e5ba148dd6e9b3c8e5c96e0090a032cf4dfdf056742"
+  ],
+  ".agents/skills/pr-brief/assets/page.html": [
+    "353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e",
+    "e459ff9f4fd34404a6a96e92859c56e7f7c7dc8587f6516a09289c5f3e420720"
+  ],
+  ".agents/skills/pr-brief/references/collect-ticket.md": [
+    "66c0fb724f02a4888060079735c4e124373a022376204ce6d224ed6cd54496b3"
+  ],
+  ".agents/skills/pr-brief/references/collect.md": [
+    "4560d1b5ff50c73ad5bb21d6cb37d52de9790f160e321a92f368deecb0730260"
+  ],
+  ".agents/skills/pr-brief/references/screenshots.md": [
+    "353da62ce61f29b8426a6df857ee228e9f26dba31f4d65ce9c3ca1ad969a2dfd"
+  ],
+  ".agents/skills/pr-brief/references/ticket.md": [
+    "e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27"
+  ],
+  ".agents/skills/pr-brief/references/watch.md": [
+    "906301fa81cd3c61e26dbf1048f0fece99640ddd3c9f478381b1458ad6d42d92"
+  ],
+  ".agents/skills/pr-brief/references/write.md": [
+    "188b31917377c489f3dc02b49a94b3a2406363bd760645583b053873aae69a91",
+    "716cb23b4e42a93a3abd59fa3412257f8341f54c04d46887b1c1b64e03d8eb8c"
+  ],
+  ".agents/skills/pr-brief/scripts/get_stack.py": [
+    "6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1"
+  ],
+  ".agents/skills/pr-brief/scripts/render_brief.py": [
+    "7e58c94172c9bb7a4481351e88db4a4d878505e5ac53e858a67eb3cecda2fddd"
+  ],
+  ".agents/skills/pr-brief/scripts/render_pictures.py": [
+    "4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936",
+    "ec9c09c7face5e0cb2da4221f1be3993840ca3211894a19eba75ce8dc55bb1cf"
+  ],
+  ".agents/skills/pr-brief/scripts/watch_prs.py": [
+    "7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502"
+  ],
+  ".agents/skills/pr-code-structure-review/SKILL.md": [
+    "1e7f3caa31c2ee1caad02dcabd2d7d5ae8463fbb099fe00e1da1633195a2aff4"
+  ],
+  ".agents/skills/pr-code-structure-review/assets/cards.css": [
+    "b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339"
+  ],
+  ".agents/skills/pr-code-structure-review/assets/cards.js": [
+    "900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0"
+  ],
+  ".agents/skills/pr-code-structure-review/assets/page.html": [
+    "dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d"
+  ],
+  ".agents/skills/pr-code-structure-review/references/collect.md": [
+    "008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637"
+  ],
+  ".agents/skills/pr-code-structure-review/references/explain.md": [
+    "bd40bcefe1ac91adb8c54438e3df3292fd2b865715a0f8a350c8572a3220c36d",
+    "1cacfe3d16c9243894b24d1992bf8c2c11b01ec9eb0d9c1810691c182c6b0548"
+  ],
+  ".agents/skills/pr-code-structure-review/references/verify.md": [
+    "f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa"
+  ],
+  ".agents/skills/pr-code-structure-review/scripts/mutate.py": [
+    "0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38"
+  ],
+  ".agents/skills/pr-code-structure-review/scripts/render_code_structure_review.py": [
+    "7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5",
+    "095a532e2c380eb5443447b9aec6b0295742757f7e3f0446f3a247f4724b49a7"
+  ],
+  ".agents/skills/pr-code-structure-review/scripts/score_hunks.py": [
+    "2dae922f012ce2b87537e5431c623863dcfaf52597719c3312da28976c10c28b"
+  ],
+  ".agents/skills/pr-code-structure-review/scripts/split_hunks.py": [
+    "30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0"
+  ],
+  ".agents/skills/pr-crit/SKILL.md": [
+    "3f4664294ee348ada62344484378907753308035f02ce7b664ff4e8dcdc63075"
+  ],
+  ".agents/skills/pr-deferred-followups/SKILL.md": [
+    "8d81a6d5de0e748e2b4c6515128853200d6e75e71ff4dd73c15f142a24f6438e"
+  ],
+  ".agents/skills/pr-deferred-followups/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/pr-fix/SKILL.md": [
+    "d683a44b34ed83420e11ddf06c7b366ab133fdaa676599be508528b0c9fe7bae",
+    "39571b84ad8eaa669ae77c8a960caf8d7a90d866cf54d716deeb6277ca33c45d"
+  ],
+  ".agents/skills/pr-fix/scripts/watch_feedback.py": [
+    "aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49"
+  ],
+  ".agents/skills/pr-lessons-review/SKILL.md": [
+    "2306f2e5a9a6998258fa1b1449782a3dee51f709a23b9f591f3649a57d2958fc"
+  ],
+  ".agents/skills/pr-library-review/SKILL.md": [
+    "487d50772bed03c854a255f5611bd6401132c0ddd84f78b30e5ba4262f3acad6"
+  ],
+  ".agents/skills/pr-mobile-review/SKILL.md": [
+    "9b94dcd82dc7ca3a32e407a9f6093e24ad777eade58b59e205b606f57d8549b3"
+  ],
+  ".agents/skills/pr-reviewer-all-review/SKILL.md": [
+    "834525ab5e37971814f7d1211f568e3218544965d9519e23faba179ddd164f0f"
+  ],
+  ".agents/skills/pr-reviewer-all-review/references/draft-review.md": [
+    "fccdb2fe60bee21c01300c50e83b44e5fd9b0b2d0b0378c9807fbd97713bce69"
+  ],
+  ".agents/skills/pr-reviewer-all-review/references/findings.md": [
+    "f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6"
+  ],
+  ".agents/skills/pr-reviewer-all-review/references/pr-info.md": [
+    "0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476"
+  ],
+  ".agents/skills/pr-reviewer-all-review/references/stack.md": [
+    "64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0"
+  ],
+  ".agents/skills/pr-reviewer-all-review/references/stages.md": [
+    "3e4fad534932a5e23d78adb3cf2ba97345aba7a923929e3b6840f707ce2d778e"
+  ],
+  ".agents/skills/pr-reviewer-all-review/scripts/post_draft_review.py": [
+    "1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5"
+  ],
+  ".agents/skills/pr-reviewer-all-review/scripts/stack_review.py": [
+    "a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988"
+  ],
+  ".agents/skills/pr-reviewer-all-review/scripts/watch_prs.py": [
+    "53d233ebdc456039a9690353edeba7381581c1bc9debe8ad2d2a336b2e7e2400"
+  ],
+  ".agents/skills/pr-spec-review/SKILL.md": [
+    "d14f7fb791b879dd681d3f3a0f206cc6a66b80bb6153084312e6d4527c2df85c"
+  ],
+  ".agents/skills/pr-spec-review/references/checklist.md": [
+    "858478d18f0dd481443c194eb37258c747ea2fd19df1908043e5e308e1f3c67a"
+  ],
+  ".agents/skills/pr-spec-review/references/spec-review.md": [
+    "ec332c8e5ee76698d8fede238923f31f232572ab021054d61eedf8829d6a3862"
+  ],
+  ".agents/skills/pr-tsuzuri/SKILL.md": [
+    "8ec4a47d869ce73a4e9200e1604ee67df889dbaddddd57cd5b1aa4a91f1eee47"
+  ],
+  ".agents/skills/pr-tsuzuri/scripts/serve.py": [
+    "b52879867c221e240213f24ea0dabdd4fae38bedcfad73d33e3cf1f41b6ad49e"
+  ],
+  ".agents/skills/pr-uiux-review/SKILL.md": [
+    "197630bc320db2002428e120770a013e862a722c01efbefb846508f424211bee"
+  ],
+  ".agents/skills/pr-uiux-review/references/screenshot-based-options.md": [
+    "cf7a19a09b1e290d7897d59fdc3d96ad238a8c3457179a61c16be9c4274cbc8d"
+  ],
+  ".agents/skills/search-instagram/SKILL.md": [
+    "477df50685cf243ccd90fa8943604a420c579a6dbbe8191698416718276c153b"
+  ],
+  ".agents/skills/search-reddit/SKILL.md": [
+    "3b44e75f667bd18b6df773bfb4c57eb2467e2c2e092fa1c30f5879a431ad4bed"
+  ],
+  ".agents/skills/search-x/SKILL.md": [
+    "935a55bbae8bb0787adbaa1d5edbc9f9573b3042d949bf719732f1c9e6afe31b"
+  ],
+  ".agents/skills/search-youtube/SKILL.md": [
+    "a0f4001e6d9aacea59f71642ecb1f3223b75414e6f3b954d4023984e90542da9"
+  ],
+  ".agents/skills/silent-failure-hunter/SKILL.md": [
+    "93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8"
+  ],
+  ".agents/skills/suggest-rules/SKILL.md": [
+    "5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064"
+  ],
+  ".agents/skills/suggest-rules/agents/openai.yaml": [
+    "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  ],
+  ".agents/skills/ticket-all-review/SKILL.md": [
+    "ec4a6f83b2dad78ad1a71e1371346aab321b6be50f4a7ece27de48c882279a9e",
+    "e3a5b0f757588159b5cfe5d09d56f5db61ebb863b49e7a310e17d1881635d530"
+  ],
+  ".agents/skills/ticket-all-review/references/report-html.md": [
+    "279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5",
+    "7b490a0e7a1f8fc38285c0369dde34df07cac499308ea6bc240b663b01aacb94"
+  ],
+  ".agents/skills/ticket-all-review/references/stages.md": [
+    "d651024697b9b69d9ec98208b70ef8743f299fefdced1b58fd6790e94779eec7",
+    "493832dadda6b02bc8f2b63aa1c80d523d9cb100206048faf52bb7b43cfbbca7"
+  ],
+  ".agents/skills/ticket-catchup-review/SKILL.md": [
+    "8c2f959bdc512ddac8356dbdeb7044475673dff4db01b636896328ef97745d4b"
+  ],
+  ".agents/skills/ticket-catchup-review/references/checklist.md": [
+    "8027db4618f6c608cd243bd6b297c1b9d05b250aa7e7f852a80e30158c98d617"
+  ],
+  ".agents/skills/ticket-catchup-review/references/report-writing.md": [
+    "91a1aa7a25da152a6955b71865ad761454a8b62c4e93d25b31725d06044df900"
+  ],
+  ".agents/skills/ticket-catchup-review/references/structure.md": [
+    "e71a926ef08d6da46847b58a8680120a341989ff022d91463358010670131624"
+  ],
+  ".agents/skills/ticket-spec-review/SKILL.md": [
+    "33d0aeec1b5567702ee12928e464aa38ccdd5709c4d41ae15edada2295f0b057",
+    "d877376660be77aa7866166fd6b9a0064048b8c917ce30e6a85d6e1adcde87f3"
+  ],
+  ".agents/skills/ticket-spec-review/references/ticket-intake.md": [
+    "ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2"
+  ],
+  ".agents/skills/ticket-uiux-review/SKILL.md": [
+    "85c5ed97d99d1726a19bfd2733fe265ebfa9c7101f414058ae39b550b14c87f7",
+    "0838dc6127d4c29b49701fb3c9c5a6184de45889d10064a2511fb2fdca54b431"
+  ],
+  ".agents/skills/tmux/SKILL.md": [
+    "08f06054611e514190861315833ede9f7ab2d355102954763432064bef875e59"
+  ],
+  ".claude/skills/android-debug/SKILL.md": [
+    "6bf5f10b9fb9f86ef2083858ecf8f2b724990a8483f8b6ac85037d86f13d74c1"
+  ],
+  ".claude/skills/android-debug/scripts/cdp-watch.mjs": [
+    "3d567cff9fb186c1334e95cd79f3bcb8c621d55bea7bb88e17d66df1c14eb372"
+  ],
+  ".claude/skills/chrome-capture/SKILL.md": [
+    "c9d36a8fccc64e3575f899d5a02414ba4363490e9a8b55bbc198f1fb115498d9"
+  ],
+  ".claude/skills/delegate-list/SKILL.md": [
+    "ba057807ac48e5c8fe95a41486317cb2b1822788044311a67f00b16036fc2ffb"
+  ],
+  ".claude/skills/delegate/SKILL.md": [
+    "d57ebdf8b46253c1ee1ae19030eeec47ec2d822ed077243969d7c469ea485a05"
+  ],
+  ".claude/skills/host/SKILL.md": [
+    "9f94d02f6d4b3cd09e20fe8bcf04b3137cfca280ae6cb5099f7634b508e5a6d8"
+  ],
+  ".claude/skills/html-bizdev/SKILL.md": [
+    "e025c847acbdd4cfdc30cbc592ea6f47b2aa45442fa334ef6c19bc5b38d937bb",
+    "efa13c487b97a7c5ab590c8e64719b94ccebf40ff9910c3a955d81dd4fa87b8d"
+  ],
+  ".claude/skills/html-bizdev/assets/report.html": [
+    "97aea45ff1d938ff09da63607b1fbbc43586daef525b20c567bfd225858341df"
+  ],
+  ".claude/skills/lessons-harvest/SKILL.md": [
+    "7e7014f104d2b710fade37deffbe344bd386728024c466f518b9d090801f0162"
+  ],
+  ".claude/skills/lessons-harvest/references/consolidate.md": [
+    "6682da8ad486829181ba5949fd7092553475fde016dfa5e3466ba82e4367f276"
+  ],
+  ".claude/skills/lessons-harvest/references/observe.md": [
+    "8a4537ca7098e07d230308ecf097ca3113067173f5a0e9a1f037c3528ec1e9c1"
+  ],
+  ".claude/skills/lessons-harvest/scripts/apply_plan.py": [
+    "b91d458394bf4c5f9188fadb2f509c9f2149b15f4f3b45fd6aabc04cf7bbcfe5"
+  ],
+  ".claude/skills/lessons-harvest/scripts/collect.py": [
+    "9428cedc8f1ced513cd78f8ea241ec1241a902bd3ba406705407fb5df1031db2"
+  ],
+  ".claude/skills/lessons-harvest/scripts/escalation.py": [
+    "8904b42c3f089f506f4b6d52f144a20686ff2629ddc48aff3461f759749f6d50"
+  ],
+  ".claude/skills/lessons-harvest/scripts/lessonlib.py": [
+    "399bcea489679065ed4b47ecf263bfa146e7b8b477fb7eb593cceb6285565458"
+  ],
+  ".claude/skills/lessons-harvest/scripts/lessons_query.py": [
+    "85b26374fe9385c4ffa402c74c83ea4df0dbedf563ab6dd114b7a1e41f4195c6"
+  ],
+  ".claude/skills/lessons-harvest/scripts/migrate.py": [
+    "e55a1690848c3545909428dd342480d8ff6844155575e0dbf5aeb1b070e12f06"
+  ],
+  ".claude/skills/lessons-harvest/scripts/review.py": [
+    "2aaa9fa03a9b86f9d12768b103d7924a020ed821694a3438383f8478126be035"
+  ],
+  ".claude/skills/lessons-harvest/scripts/write_observations.py": [
+    "a46cc14b37706a1e8e79e5cc37d82666bfcf51c1914ac88f308acc86a1bb8516"
+  ],
+  ".claude/skills/lessons-record/SKILL.md": [
+    "83eff2e328c06346c59cdd5919ca4ca791c13057ed5c65a7ba32bbce260fd8d5"
+  ],
+  ".claude/skills/lessons-review/SKILL.md": [
+    "155538abe3593892ea7c6f4138ca5e2d206d2da8de1fb826f7fb45e9bff45e28"
+  ],
+  ".claude/skills/lessons-review/references/judge.md": [
+    "ea73a3efb5cefa63dfdb24470a34d06a5deeea707449aad4c004a569d31a44e1"
+  ],
+  ".claude/skills/memo/SKILL.md": [
+    "29092190b27d3565d2a5af5d22f61f68d9416c406efacc8ee6f3246d3b0c5f05"
+  ],
+  ".claude/skills/planning/SKILL.md": [
+    "a06350aa2326f115803370593576396571a60a721e250382a3ab316780cafe88"
+  ],
+  ".claude/skills/pr-author-all-review/SKILL.md": [
+    "d22d851916738056206adf01cdeb4f517cce36b66deee7a82dca05091e6eca9e"
+  ],
+  ".claude/skills/pr-author-all-review/references/stages.md": [
+    "da6570b84fdfdecf177db27bbaed0da884a8b5270df47b2b7c018ce0132ee125"
+  ],
+  ".claude/skills/pr-author-all-review/work3.md.example": [
+    "873ced0109d5ca6512d2c4e24df7ac01265dcc56fe02e7ee0abdd212d1f86c3b"
+  ],
+  ".claude/skills/pr-behavior-review/SKILL.md": [
+    "9fb6bc0df13a66709cd544646d26e3f863bfd6eca04c681117c2f6a39ba9f965"
+  ],
+  ".claude/skills/pr-behavior-review/config.example.md": [
+    "8d725b7596aaabd3715f2312d2bffb568f20c6d00ae40fc3dc7e17590b8c58b8"
+  ],
+  ".claude/skills/pr-behavior-review/references/lesson-format.md": [
+    "b44c698ab0d4dcffb66ab72b23bbc37425368e20dbfe30fd88c0fcb2673c8b64"
+  ],
+  ".claude/skills/pr-behavior-review/references/report-format.md": [
+    "b6e5f3ff0c626b5d1bb25d84168718e2b8adbb7cb629db60901427e6bd7038cb",
+    "95107b15806ef4397a828665f90f6551f4bc69e633972ebe1ccba7eb4f335d11"
+  ],
+  ".claude/skills/pr-behavior-review/scripts/list_lessons.py": [
+    "1c0d4fee8388e832ad1945e48c846485567c4ad0d8f74c0e27c976ec29a3b4c4"
+  ],
+  ".claude/skills/pr-brief/SKILL.md": [
+    "1945d0904d8f1ff931fb19e0189f0d95f43580cd77acc920818ed7786bf28860"
+  ],
+  ".claude/skills/pr-brief/assets/page.html": [
+    "353db23416489decd7eeb9d985e119d9dfae18f97da458aa0976b047b6f2047e",
+    "e459ff9f4fd34404a6a96e92859c56e7f7c7dc8587f6516a09289c5f3e420720"
+  ],
+  ".claude/skills/pr-brief/references/collect-ticket.md": [
+    "66c0fb724f02a4888060079735c4e124373a022376204ce6d224ed6cd54496b3"
+  ],
+  ".claude/skills/pr-brief/references/collect.md": [
+    "4560d1b5ff50c73ad5bb21d6cb37d52de9790f160e321a92f368deecb0730260"
+  ],
+  ".claude/skills/pr-brief/references/screenshots.md": [
+    "353da62ce61f29b8426a6df857ee228e9f26dba31f4d65ce9c3ca1ad969a2dfd"
+  ],
+  ".claude/skills/pr-brief/references/ticket.md": [
+    "e6c5b8fe65d1fd0e8b6376a02a90f9a184a6aeb0d2cbb105dd85663123037a27"
+  ],
+  ".claude/skills/pr-brief/references/watch.md": [
+    "906301fa81cd3c61e26dbf1048f0fece99640ddd3c9f478381b1458ad6d42d92"
+  ],
+  ".claude/skills/pr-brief/references/write.md": [
+    "188b31917377c489f3dc02b49a94b3a2406363bd760645583b053873aae69a91",
+    "716cb23b4e42a93a3abd59fa3412257f8341f54c04d46887b1c1b64e03d8eb8c"
+  ],
+  ".claude/skills/pr-brief/scripts/get_stack.py": [
+    "6bb369d2b20fcb985113b69c3e4c2dc9c08923a52e8e4dc0851e3c8f1f2c8df1"
+  ],
+  ".claude/skills/pr-brief/scripts/render_brief.py": [
+    "7e58c94172c9bb7a4481351e88db4a4d878505e5ac53e858a67eb3cecda2fddd"
+  ],
+  ".claude/skills/pr-brief/scripts/render_pictures.py": [
+    "4a673467e6c6699b9b128847f15be7b322b0851a47ebdccde5ff7def57877936",
+    "ec9c09c7face5e0cb2da4221f1be3993840ca3211894a19eba75ce8dc55bb1cf"
+  ],
+  ".claude/skills/pr-brief/scripts/watch_prs.py": [
+    "7f94d2020b43c7fa54c9f8e6c24352424680d68bc945d187c337de6b9de8d502"
+  ],
+  ".claude/skills/pr-code-structure-review/SKILL.md": [
+    "31b373a6a018916af1377fe3e0e4368c4e4526f2945a40031f921fda3f766a24"
+  ],
+  ".claude/skills/pr-code-structure-review/assets/cards.css": [
+    "b3313765ee611555d58ac9f7582bb0abfb5ea14fea57dbeef3e5ad5218336339"
+  ],
+  ".claude/skills/pr-code-structure-review/assets/cards.js": [
+    "900e27564cf88451605a479a270c58811eba6faa6dc82ca17e1cbd7d42e13be0"
+  ],
+  ".claude/skills/pr-code-structure-review/assets/page.html": [
+    "dbea2ca40a7a4e605db4fcf8695357893fdb551588c2de994e97ae83b725f05d"
+  ],
+  ".claude/skills/pr-code-structure-review/references/collect.md": [
+    "008cda19a2405e7e5ce8cec3ed98ed289e1a927e3f6cfbe704cf5f54945a6637"
+  ],
+  ".claude/skills/pr-code-structure-review/references/explain.md": [
+    "bd40bcefe1ac91adb8c54438e3df3292fd2b865715a0f8a350c8572a3220c36d",
+    "1cacfe3d16c9243894b24d1992bf8c2c11b01ec9eb0d9c1810691c182c6b0548"
+  ],
+  ".claude/skills/pr-code-structure-review/references/verify.md": [
+    "f886d14244ec9c24484ee68eef94595af7aab99496618d30a09dcf63f222f7aa"
+  ],
+  ".claude/skills/pr-code-structure-review/scripts/mutate.py": [
+    "0193d4431beb20cc97ed9d7374e0780277ed68ad400043ea1dcb767398643b38"
+  ],
+  ".claude/skills/pr-code-structure-review/scripts/render_code_structure_review.py": [
+    "7abfa1538f95bc5d6bc7d387570d939f5590bd75c9289b781c0c4ea9e7999fc5",
+    "095a532e2c380eb5443447b9aec6b0295742757f7e3f0446f3a247f4724b49a7"
+  ],
+  ".claude/skills/pr-code-structure-review/scripts/score_hunks.py": [
+    "2dae922f012ce2b87537e5431c623863dcfaf52597719c3312da28976c10c28b"
+  ],
+  ".claude/skills/pr-code-structure-review/scripts/split_hunks.py": [
+    "30372959a0e9e8e91798bc56325c025804f30f2425e6ee1c1febc6173d59b4f0"
+  ],
+  ".claude/skills/pr-crit/SKILL.md": [
+    "f169f74cd0a793c79ca10e0637b6fce50592d8ca5aea73cc627e811b2dc1ff50"
+  ],
+  ".claude/skills/pr-deferred-followups/SKILL.md": [
+    "69fd7860214b8b767331d5ae76d680a372fd71ad2cc40cc32b268bd35fdde8f5"
+  ],
+  ".claude/skills/pr-fix/SKILL.md": [
+    "23ead2caccf4bc3a688b977e556d971a74c1ef2dbaa04436524580c907cefb49",
+    "9c14898874b70164f7cde5d69b8aebb5fa1ab59c4c45d89fddc3b0ad8094e6a5"
+  ],
+  ".claude/skills/pr-fix/scripts/watch_feedback.py": [
+    "aa25c44373cf7f6a8a0a76cb8d45fce58173d17116f2f9020108e2669432ca49"
+  ],
+  ".claude/skills/pr-lessons-review/SKILL.md": [
+    "c9bdc9b34b62109d62c5d7b3e25720c0dc579e2f3876b593c7e39c7188999fe8"
+  ],
+  ".claude/skills/pr-library-review/SKILL.md": [
+    "464fdf71805badccd9d8e818c068b13b22f5f53f351f2af66a7f00e1e597a384"
+  ],
+  ".claude/skills/pr-mobile-review/SKILL.md": [
+    "3135d882b55561546b6cc12278fde2e55eafa66f893165447f9a7efa41c9e592"
+  ],
+  ".claude/skills/pr-reviewer-all-review/SKILL.md": [
+    "b53c8d00b0c2f231a452f313fcaab9dcd0ec8cef2787ebfa8f4fe6fc8770e015"
+  ],
+  ".claude/skills/pr-reviewer-all-review/references/draft-review.md": [
+    "fccdb2fe60bee21c01300c50e83b44e5fd9b0b2d0b0378c9807fbd97713bce69"
+  ],
+  ".claude/skills/pr-reviewer-all-review/references/findings.md": [
+    "f831efbc51492de1f8b323a7bdbf29a7a045e74f0043c760e22f1bea42636fa6"
+  ],
+  ".claude/skills/pr-reviewer-all-review/references/pr-info.md": [
+    "0f0869303658892dbb23d5c6be14469719f77402af93dd6a8f61e39f2e2dc476"
+  ],
+  ".claude/skills/pr-reviewer-all-review/references/stack.md": [
+    "64573ac44a5a132c63f52cee244834ae94244dd6e40ce6ce5000a746b5a7b3c0"
+  ],
+  ".claude/skills/pr-reviewer-all-review/references/stages.md": [
+    "3e4fad534932a5e23d78adb3cf2ba97345aba7a923929e3b6840f707ce2d778e"
+  ],
+  ".claude/skills/pr-reviewer-all-review/scripts/post_draft_review.py": [
+    "1c46c28ffec761e7da981906ff075fdc5d27a342a17110422052b094413a56e5"
+  ],
+  ".claude/skills/pr-reviewer-all-review/scripts/stack_review.py": [
+    "a7ef68d847a98ea8a7d7898d1f0a1b79294c90f3917889fb8d94958851007988"
+  ],
+  ".claude/skills/pr-reviewer-all-review/scripts/watch_prs.py": [
+    "53d233ebdc456039a9690353edeba7381581c1bc9debe8ad2d2a336b2e7e2400"
+  ],
+  ".claude/skills/pr-spec-review/SKILL.md": [
+    "a03681905315d8249d4c72fd108296baccc32f2eb3b3cde34d66b18362125e16"
+  ],
+  ".claude/skills/pr-spec-review/references/checklist.md": [
+    "858478d18f0dd481443c194eb37258c747ea2fd19df1908043e5e308e1f3c67a"
+  ],
+  ".claude/skills/pr-spec-review/references/spec-review.md": [
+    "ec332c8e5ee76698d8fede238923f31f232572ab021054d61eedf8829d6a3862"
+  ],
+  ".claude/skills/pr-tsuzuri/SKILL.md": [
+    "f7e0500291c3f2873589ab3d944dbc7a0631baa30870f6faba867278a27e8681"
+  ],
+  ".claude/skills/pr-tsuzuri/scripts/serve.py": [
+    "b52879867c221e240213f24ea0dabdd4fae38bedcfad73d33e3cf1f41b6ad49e"
+  ],
+  ".claude/skills/pr-uiux-review/SKILL.md": [
+    "2cbda768dc447cda47d6a4b197547196fbe953609c58679de8291eeba9c24202"
+  ],
+  ".claude/skills/pr-uiux-review/references/screenshot-based-options.md": [
+    "cf7a19a09b1e290d7897d59fdc3d96ad238a8c3457179a61c16be9c4274cbc8d"
+  ],
+  ".claude/skills/search-instagram/SKILL.md": [
+    "4d825920776fe4f65ed991d8f952d83b0bf09bbbce922cd1b3eacfb886a75440"
+  ],
+  ".claude/skills/search-reddit/SKILL.md": [
+    "243e55b8defed63ede0e4c2e615b15492473a839dfc469241226b29f9bfa5105"
+  ],
+  ".claude/skills/search-x/SKILL.md": [
+    "d39c664845774bb0a8e4a9cc93927cc226b51336ff53e72378fe481043fd1e87"
+  ],
+  ".claude/skills/search-youtube/SKILL.md": [
+    "73dec55756cbf854525626dd2d88cd6d3f32e431b9dc8bfa03cb721bbd18ded7"
+  ],
+  ".claude/skills/silent-failure-hunter/SKILL.md": [
+    "93183373eebd4b96d30f1df09feee2db35f30744c1bf9b9687457c91dfaff3a8"
+  ],
+  ".claude/skills/suggest-rules/SKILL.md": [
+    "5a36a881e758c434b16cc85b619335f63c6c2f0127e0b9fb52793e0c49997064"
+  ],
+  ".claude/skills/ticket-all-review/SKILL.md": [
+    "a34b8d1e51d73c507b87a2d66fa20e0e9255314c757c013ed5ad16f53ebd9965",
+    "5b80c487860ea81c012bf15568a266648590263ca5ce33282022a72959c92ef3"
+  ],
+  ".claude/skills/ticket-all-review/references/report-html.md": [
+    "279606a53017449751707925649771290f42ed8bbcc90774d0ecb9973a969bb5",
+    "7b490a0e7a1f8fc38285c0369dde34df07cac499308ea6bc240b663b01aacb94"
+  ],
+  ".claude/skills/ticket-all-review/references/stages.md": [
+    "d651024697b9b69d9ec98208b70ef8743f299fefdced1b58fd6790e94779eec7",
+    "493832dadda6b02bc8f2b63aa1c80d523d9cb100206048faf52bb7b43cfbbca7"
+  ],
+  ".claude/skills/ticket-catchup-review/SKILL.md": [
+    "927810cc8808862783cb213c633a31e063dd15dacafaaf8e63f024d56073c755"
+  ],
+  ".claude/skills/ticket-catchup-review/references/checklist.md": [
+    "8027db4618f6c608cd243bd6b297c1b9d05b250aa7e7f852a80e30158c98d617"
+  ],
+  ".claude/skills/ticket-catchup-review/references/report-writing.md": [
+    "91a1aa7a25da152a6955b71865ad761454a8b62c4e93d25b31725d06044df900"
+  ],
+  ".claude/skills/ticket-catchup-review/references/structure.md": [
+    "e71a926ef08d6da46847b58a8680120a341989ff022d91463358010670131624"
+  ],
+  ".claude/skills/ticket-spec-review/SKILL.md": [
+    "35412545f979ecc42f2b2b69d42853598386c6519f998e960f5e7f054af33f2f",
+    "e054e1b8d4f60692fab5312797025f35461a14b0276c2874f69fd00bf7ead1da"
+  ],
+  ".claude/skills/ticket-spec-review/references/ticket-intake.md": [
+    "ccee7f50e2cb8e9aeed361ccf16f0a1dacd44a36019c83b6db9fc11f127353f2"
+  ],
+  ".claude/skills/ticket-uiux-review/SKILL.md": [
+    "85584020184eca12b156223aaa6380e4e15cfee5570d1f043c119a7bfa9b3e8d",
+    "032e413e07894a62a9219f2bcd247b0432560c6a7298b600b1557f533839a436"
+  ],
+  ".claude/skills/tmux/SKILL.md": [
+    "d6633ca18c168e4e0e386f707728c89740ffdb421499998cc4a0c0f066e16d1d"
+  ]
+}

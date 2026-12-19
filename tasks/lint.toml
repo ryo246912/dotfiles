@@ -3,6 +3,7 @@
 # shellの検査をhookで強制するのはAI用devcontainerだけとする。
 depends = [
     "lint:rulesync",
+    "lint:skills",
     "lint:ls",
     "lint:action",
     "lint:toml",
@@ -14,6 +15,17 @@ depends = [
     "lint:betterleaks:staged",
 ]
 description = "Run all linters"
+
+["lint:skills"]
+description = "Verify frozen public skill installation in an isolated destination"
+run = '''
+set -euo pipefail
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT
+DOTFILES_PRIVATE_SKILL_GROUPS= python3 scripts/sync-skills.py sync \
+  --destination "$workdir/home" --data-dir "$workdir/data" --state-dir "$workdir/state"
+'''
+shell = "bash -c"
 
 ["lint:ls"]
 description = "ls-lint でディレクトリ配置を検査する"

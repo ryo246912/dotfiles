@@ -1,0 +1,23 @@
+{
+  "targets": {
+    "claudecode": [
+      "skills"
+    ],
+    "codexcli": [
+      "skills"
+    ]
+  },
+  "sources": [
+    {
+      "source": "https://github.com/ryo246912/skills.git",
+      "transport": "git",
+      "ref": "v1.1.2",
+      "path": "skills",
+      "skills": [
+        "*"
+      ]
+    }
+  ],
+  "global": false,
+  "delete": false
+}
