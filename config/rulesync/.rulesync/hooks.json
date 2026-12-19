@@ -41,7 +41,7 @@
           "timeout": 15
         },
         {
-          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 15
         }
       ],
@@ -68,6 +68,11 @@
         {
           "matcher": "Write|Edit|MultiEdit",
           "command": "if command -v shfmt >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --; fi"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
         }
       ]
     }
