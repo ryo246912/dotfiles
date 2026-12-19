@@ -34,7 +34,13 @@ REPORT_SUFFIXES = (".html", ".htm")
 HIDDEN_BLOCKS = re.compile(
     r"<(script|style|pre|code)\b[^>]*>.*?</\1\s*>|<!--.*?-->", re.IGNORECASE | re.DOTALL
 )
-TAG = re.compile(r"<[^>]*>")
+# インライン要素まで改行にすると「<b>背景</b>実行」のような語が分かれて lint をすり抜けるので、空文字にする。
+INLINE_TAG = re.compile(
+    r"</?(?:a|abbr|b|cite|data|em|i|kbd|mark|q|ruby|rp|rt|s|samp|small|span|strong|sub|sup|time|u|var|wbr)\b"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*>",
+    re.IGNORECASE,
+)
+TAG = re.compile(r"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
 
 CHECKLIST = """\
 docs-style: `{path}` は人が読むレポートです。次の 5 点を、該当箇所を書き出してから判断し、違反があれば Edit で直してください。
@@ -60,7 +66,7 @@ def find_lint() -> Path | None:
     return None
 
 
-def lint_terms(text: str, cwd: str | None) -> list[str]:
+def lint_terms(text: str, cwd: str | None, edited: str | None = None) -> list[str]:
     if not has_japanese(text):
         return []
     lint = find_lint()
@@ -92,6 +98,17 @@ def lint_terms(text: str, cwd: str | None) -> list[str]:
         return []
 
     hits = [f for f in findings if f.get("rule") in RULES]
+    if edited is not None:
+        # Edit の断片だけを lint すると、pre や script の内側の断片を本文と誤るので、ファイル全体を lint して書いた行に絞る。
+        edited_lines = edited.splitlines()
+        hits = [
+            f
+            for f in hits
+            if any(
+                line in f.get("snippet", "") or f.get("snippet", "").strip() in line
+                for line in edited_lines
+            )
+        ]
     lines = [
         f"- {f.get('snippet', '').strip()}\n  {f.get('message', '').strip()}"
         for f in hits[:MAX_FINDINGS]
@@ -102,7 +119,7 @@ def lint_terms(text: str, cwd: str | None) -> list[str]:
 
 
 def html_text(source: str) -> str:
-    text = TAG.sub("\n", HIDDEN_BLOCKS.sub("\n", source))
+    text = TAG.sub("\n", INLINE_TAG.sub("", HIDDEN_BLOCKS.sub("\n", source)))
     return "\n".join(
         line.strip() for line in html.unescape(text).splitlines() if line.strip()
     )
@@ -154,13 +171,17 @@ def on_post_tool_use(payload: dict) -> str | None:
     path = tool_input.get("file_path") or ""
     if not path.lower().endswith(REPORT_SUFFIXES):
         return None
-    text = html_text(written_text(payload.get("tool_name") or "", tool_input))
+    written = html_text(written_text(payload.get("tool_name") or "", tool_input))
+    try:
+        text = html_text(Path(path).read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        text = written
     if not has_japanese(text):
         return None
     sections = []
     if first_visit(payload.get("session_id") or "", path):
         sections.append(CHECKLIST.format(path=path))
-    hits = lint_terms(text, payload.get("cwd"))
+    hits = lint_terms(text, payload.get("cwd"), written)
     if hits:
         sections.append(
             "yomiyasu: 書いた本文に、英語の術語を無理に和訳した可能性のある語があります。\n"

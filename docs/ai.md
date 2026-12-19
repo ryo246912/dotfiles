@@ -628,8 +628,9 @@ Codex CLI・Copilot CLI には登録していません。
 
 - `Stop`: 最後の応答を [yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
   「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
-- `PostToolUse`: `*.html` / `*.htm` を書いたら、書いた部分からタグと `script` / `style` / `pre` / `code` を外した本文を同じ lint に通し、
-  訳語があれば直させます。あわせてファイルごとに 1 回（セッション単位）、[i-have-adhd](ai-skill.md#i-have-adhd) の書き方を文書向けにした
+- `PostToolUse`: `Write` / `Edit` / `MultiEdit` で `*.html` / `*.htm` を書いたら、ファイル全体からタグと `script` / `style` / `pre` / `code` を
+  外した本文を同じ lint に通し、書いた行に訳語があれば直させます。Bash のリダイレクトで書いた HTML と、`script` の中の文字列から
+  描画する本文は対象外です。あわせてファイルごとに 1 回（セッション単位）、[i-have-adhd](ai-skill.md#i-have-adhd) の書き方を文書向けにした
   チェックリスト（冒頭に結論と次の行動、6 項目以上の箇条書き、文章でつないだ手順、あいまいな量や時間、前置きと締め）を返します。
   Claude は該当箇所を書き出してから、違反があれば `Edit` で直します。
 
