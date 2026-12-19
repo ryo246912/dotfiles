@@ -1,10 +1,10 @@
 {
   "lockfileVersion": 1,
   "sources": {
-    "ryo246912/skills@v1.1.0:skills": {
-      "requestedRef": "v1.1.0",
-      "resolvedRef": "7c0395f593e3952e5251dc68d3bde66d16983539",
-      "resolvedAt": "2026-12-19T12:57:16.745Z",
+    "ryo246912/skills@v1.1.1:skills": {
+      "requestedRef": "v1.1.1",
+      "resolvedRef": "3b7d19efc2951fafc34c5a61c427bfa1ece30626",
+      "resolvedAt": "2026-12-19T13:07:44.899Z",
       "skills": {
         "android-debug": {
           "integrity": "sha256-3a7c9ab4dda03e6e92dd6f5396f5698473ebbb50b74a34d78e031db136cec7eb"
@@ -22,7 +22,7 @@
           "integrity": "sha256-f16860ebe98f7a3dcaa5c62ab732125f12c3a246fc86cdf1b0ecfbded9bf0d93"
         },
         "html-bizdev": {
-          "integrity": "sha256-4f8c5299ef112be5ec56500757184e17c3a6e5959a039bb59036566ba85e7e5f"
+          "integrity": "sha256-11cbbaca3ca91f170e95e431f7b0514c4bc31aa98704f1894467798005479c4c"
         },
         "lessons-harvest": {
           "integrity": "sha256-7ab2d4cb9fbffca7bf4fd1fda49087e48dad57c291e62134cd5c03ac61d19c4e"
@@ -43,13 +43,13 @@
           "integrity": "sha256-b4ed23ef8257b4dc0141633618fd8854710e5421dc8856937be1181941fce1ac"
         },
         "pr-behavior-review": {
-          "integrity": "sha256-77c26b3047912a11da7163bde595288b25bd8393bf4cecabb29ffef9f412fb99"
+          "integrity": "sha256-3c7b7fc09911e6c4d39838f24f55f472b0069e594d6af2b3876bc422a32fb988"
         },
         "pr-brief": {
-          "integrity": "sha256-fb128a3ff33c5b4572f62052f81a50960c18ff679419ec6717f462e78dddc7b2"
+          "integrity": "sha256-bf97302328660c5571d2185827bdb770bac7fa4800d8508faa37ce666dc50a1c"
         },
         "pr-code-structure-review": {
-          "integrity": "sha256-2ea2535ff91e6f0ee092b5de1bc2a9c2ec67a399ecbf0f370804d966ca35834e"
+          "integrity": "sha256-89ece3efad44ce2dbc721fc20a75e833598192b86d24ac19d0b842e053c31100"
         },
         "pr-crit": {
           "integrity": "sha256-307ed892013ce04ef1b73d600142afd74f8ceb38516b8e2a8fe1bcffc5a13f99"
@@ -58,7 +58,7 @@
           "integrity": "sha256-fbfbdc9852e40c30f87c2593932f926e34fc3414b21c252bdf963964c49cc360"
         },
         "pr-fix": {
-          "integrity": "sha256-9ec72bbffa1c72bb92533414cf0d44451c25ff47b7315e73e374c1d0cd90fdf2"
+          "integrity": "sha256-5b360599ed55336bda1405931b4c392b44a8b56b3dd60bc98a5a7463aa1c4fa9"
         },
         "pr-lessons-review": {
           "integrity": "sha256-b26672bfdadf612bb02ac9593f83cc98d32dd9fce99e1ec6decf4a4bb8674e13"
@@ -100,13 +100,16 @@
           "integrity": "sha256-384c8149fa37d0411efc3b143d94c502e95db5202a962b29288f056803468343"
         },
         "ticket-all-review": {
-          "integrity": "sha256-95acac930b38d6b5664a3f2c52a899ddf4a25123df880bd29ee06014f41b547a"
+          "integrity": "sha256-6303705dc9900e73b4b6b7cbda33571678ea0d0c11e86dbbd433dee0b2199075"
+        },
+        "ticket-catchup-review": {
+          "integrity": "sha256-4df6834e7a345646a6d3994dbc18c8753823f006494e94eaa65c0b05238484f2"
         },
         "ticket-spec-review": {
-          "integrity": "sha256-3921e57ef9492470f7d5ab430f8b9eb2062f301204deb621df1cb2410c4a2cf2"
+          "integrity": "sha256-cb5c27c0a7e12801df8e3f0a2c82b7952218e74bc8e027a09ba61fafafa88d08"
         },
         "ticket-uiux-review": {
-          "integrity": "sha256-46e4ae5290e1a9e3c2929743befba7ee3efc6bcd985501135609945843fae61f"
+          "integrity": "sha256-f228554d931c63d7f319bf24f81ac0508e4fbdaa1d8f1b828b7d3c7107b78cba"
         },
         "tmux": {
           "integrity": "sha256-8cf71b25adb761af947a6ff7f32060bb6a3060acd2cc18598eedbb9e43ae3735"

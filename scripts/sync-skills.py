@@ -144,7 +144,7 @@ def deploy(cache, files, destination, state):
         desired = files.get(name)
         if current == desired:
             continue
-        if current is not None and current != previous.get(name) and current != legacy.get(name):
+        if current is not None and current != previous.get(name) and current not in legacy.get(name, []):
             raise ValueError(f"Locally modified or unowned skill file: {target}")
         changes.append((name, target))
     backups = []

@@ -9,7 +9,7 @@
   },
   "sources": [
     {
-      "source": "ryo246912/skills@v1.1.0:skills",
+      "source": "ryo246912/skills@v1.1.1:skills",
       "skills": [
         "*"
       ]
