@@ -393,6 +393,52 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
+### infra の Terraform とネットワーク許可
+
+共通 kit は [infra PR #90 の head `208737e`](https://github.com/ryo246912/infra/tree/208737e)
+の `mise.toml`、`tasks/{lint,terraform}.toml`、`lefthook.yml`、各 root module の
+`.terraform.lock.hcl`・provider・GCS backend、`.github/workflows/` と README に基づき、次を許可します。
+認証付き操作用も同じ kit 内で用途別に並べます。通信許可だけで認証や実行権限は付与されません。
+
+| 追加ドメイン                                                                               | 用途と根拠                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `registry.terraform.io`                                                                    | provider discovery と download metadata。Google 7.46.1 / Cockroach 1.23.0 / GitHub 6.13.0 / Supabase 1.11.0 の linux/arm64 metadata を取得して確認                                                                                                                                                                                                                                                                                    |
+| `releases.hashicorp.com`                                                                   | Google provider の ZIP・SHA・署名。Terraform 本体も [aqua 定義](https://github.com/aquaproj/aqua-registry/blob/main/pkgs/hashicorp/terraform/registry.yaml)で同じ配布元                                                                                                                                                                                                                                                               |
+| `release-assets.githubusercontent.com`                                                     | Cockroach / GitHub / Supabase provider の ZIP・SHA・署名を `github.com` から HEAD で追い、最終ホストと HTTP 200 を確認                                                                                                                                                                                                                                                                                                                |
+| `mirror.gcr.io`, `ghcr.io`                                                                 | Trivy 0.69.3 の [Checks 配布元](https://github.com/aquasecurity/trivy/blob/v0.69.3/pkg/policy/policy.go)と [DB 配布元](https://github.com/aquasecurity/trivy/blob/v0.69.3/pkg/db/db.go)。pre-push の `trivy config` は Checks を使い、脆弱性 DB は不要。Checks / DB の mirror と GHCR の DB blob を HEAD で確認し、別ホストへの転送は無し                                                                                             |
+| `dl.google.com`                                                                            | README の前提となる [gcloud CLI の配布元](https://cloud.google.com/sdk/docs/install)                                                                                                                                                                                                                                                                                                                                                  |
+| `accounts.google.com`, `oauth2.googleapis.com`                                             | README の `gcloud auth application-default login` に必要な [OAuth 認可・トークン交換](https://developers.google.com/identity/protocols/oauth2/native-app)                                                                                                                                                                                                                                                                             |
+| `openidconnect.googleapis.com`                                                             | Google provider 7.46.1 の [利用者情報取得](https://github.com/hashicorp/terraform-provider-google/blob/v7.46.1/google/transport/config.go)                                                                                                                                                                                                                                                                                            |
+| `sts.googleapis.com`, `iamcredentials.googleapis.com`                                      | CI の google-github-actions/auth と同じ [WIF・service account impersonation](https://github.com/google-github-actions/auth/blob/v3/src/client/workload_identity_federation.ts) を sandbox で使う場合                                                                                                                                                                                                                                  |
+| `storage.googleapis.com`                                                                   | 全 root の GCS state backend と `google_storage_bucket` / IAM。provider の [Storage BaseUrl](https://github.com/hashicorp/terraform-provider-google/blob/v7.46.1/google/services/storage/product.go)                                                                                                                                                                                                                                  |
+| `cloudresourcemanager.googleapis.com`, `iam.googleapis.com`, `serviceusage.googleapis.com` | project の取得・IAM、service account / WIF、API 有効化。`gcp_iam.tf`, `gcp_project_service.tf`, diary / rss の `iam.tf` と [Google API 一覧](https://docs.cloud.google.com/apis/docs/overview)                                                                                                                                                                                                                                        |
+| `run.googleapis.com`, `artifactregistry.googleapis.com`, `secretmanager.googleapis.com`    | `gcp_cloud_run.tf`, `gcp_artifact_registry.tf`, `gcp_secret_manager.tf`。Google provider 7.46.1 の各 [services 配下の product.go](https://github.com/hashicorp/terraform-provider-google/tree/v7.46.1/google/services) の BaseUrl                                                                                                                                                                                                     |
+| `apikeys.googleapis.com`, `billingbudgets.googleapis.com`, `cloudbilling.googleapis.com`   | diary / rss の API key 管理、agentsview の予算、README の `gcloud billing accounts`。[API Keys](https://cloud.google.com/api-keys/docs/reference/rest), [Budget](https://cloud.google.com/billing/docs/reference/budget/rest), [Billing](https://cloud.google.com/billing/docs/reference/rest)                                                                                                                                        |
+| `cockroachlabs.cloud`, `api.supabase.com`                                                  | [Cockroach 1.23.0 同梱 SDK の DefaultServerURL](https://github.com/cockroachdb/terraform-provider-cockroach/blob/v1.23.0/vendor/github.com/cockroachdb/cockroach-cloud-sdk-go/v10/pkg/client/configuration.go) と [Supabase 1.11.0 の defaultApiEndpoint](https://github.com/supabase/terraform-provider-supabase/blob/v1.11.0/internal/provider/provider.go)。候補の `api.cockroachlabs.cloud` は SDK の既定値ではないため追加しない |
+
+`api.github.com` と署名検証用の Sigstore 3 ホストは共通 kit に既存です。
+Terraform 以外の mise ツール（tflint / trivy / lefthook / tfmigrate / actionlint /
+secretlint / ghalint / pinact / zizmor）は [aqua 定義](https://github.com/aquaproj/aqua-registry/tree/main/pkgs)
+の GitHub release を使います。`github.com` / `raw.githubusercontent.com` は既存の Balanced 運用を使い、
+kit に重複追加しません。Balanced の正確な許可先は [Docker の説明](https://docs.docker.com/ai-governance/local/#start-from-a-preset)
+どおりホストの `sbx policy ls` で確認してください。今回の Linux 環境では sbx が無く、
+実ホストの preset は未確認です。配布先の `release-assets.githubusercontent.com` と `ghcr.io` は
+preset の版に依存しないよう kit に明示しています。
+`*.googleapis.com`、API を有効化するだけの Cloud Build / Logging、API key の利用制限に現れるだけの
+`generativelanguage.googleapis.com` は追加していません。
+
+反映は Mac の `~/dotfiles` で対象コミットを取り込み、`mise bootstrap dotfiles diff` →
+`mise bootstrap dotfiles apply` を行います。共通 kit は次の sandbox 作成時に使われるため、
+既存 sandbox のデータを退避し、普段と同じ `sbx-agent <agent> ...` の引数に `--new` を付けて再作成します。
+template の再ビルドは不要です。`mise run sandbox:setup` だけでは更新済み kit は反映されません。
+再作成前に必要な通信だけ通す場合は、ホストの `~/dotfiles` で
+`mise run sandbox:network-allow <sandbox-name> https://registry.terraform.io` のように表の必要な各ホストを個別指定します。
+この個別許可と共通 kit の更新は別の操作です。
+
+検証は公開 metadata / HEAD と設定の静的確認に限定しました。認証付き backend init・plan・apply、
+実 sbx の通信制御、ホームへの配置・sandbox 再作成は未実施です。認証方式や custom endpoint を変えた場合は
+`sbx policy approval ls` / `sbx policy log` で追加の実ホストを確認し、根拠を得てから追加してください。
+
 ## 基本操作
 
 ```bash
