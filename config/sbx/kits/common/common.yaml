@@ -113,7 +113,7 @@ capabilities:
           - "codeberg.org"
           # GitHub のリリース・メタデータ取得
           - "api.github.com"
-          # infra の mise / Terraform init -backend=false / pre-push（根拠は docs/docker-sandboxes.md）。
+          # infra の mise / Terraform init -backend=false / pre-push。
           - "registry.terraform.io"
           - "releases.hashicorp.com"
           - "release-assets.githubusercontent.com"
