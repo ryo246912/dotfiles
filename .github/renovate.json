@@ -196,7 +196,8 @@
         "ryo246912/skills-private",
         "ryo246912/agent-lessons"
       ],
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "0 days"
     }
   ],
   "customManagers": [
