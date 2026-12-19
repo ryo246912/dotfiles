@@ -1,0 +1,3 @@
+["test:ai-sessions"]
+description = "Run the asynchronous ccmanager state hook regressions"
+run         = "python3 config/ccmanager/tests/ai-sessions_test.py"
