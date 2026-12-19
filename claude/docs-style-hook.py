@@ -146,12 +146,14 @@ def outside_hidden_blocks(source: str, fragments: list[str]) -> list[str]:
     spans = [m.span() for m in HIDDEN_BLOCKS.finditer(source)]
 
     def hidden(fragment: str) -> bool:
-        start = source.find(fragment)
-        return start >= 0 and any(
-            s <= start and start + len(fragment) <= e for s, e in spans
+        # 同じ文字列が本文にもあれば、どちらを直したか分からないので本文とみなす。
+        starts = [m.start() for m in re.finditer(re.escape(fragment), source)]
+        return bool(starts) and all(
+            any(s <= start and start + len(fragment) <= e for s, e in spans)
+            for start in starts
         )
 
-    return [f for f in fragments if f and not hidden(f)]
+    return [f for f in fragments if not hidden(f)]
 
 
 def first_visit(session_id: str, path: str) -> bool:
@@ -192,17 +194,23 @@ def on_post_tool_use(payload: dict) -> str | None:
         to_text = str
     else:
         return None
-    fragments = written_fragments(payload.get("tool_name") or "", tool_input)
+    fragments = [
+        f for f in written_fragments(payload.get("tool_name") or "", tool_input) if f
+    ]
     try:
         source = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
         source = None
     if source is not None and to_text is html_text:
-        fragments = outside_hidden_blocks(source, fragments)
+        visible = outside_hidden_blocks(source, fragments)
+        # script や pre の中だけを直したときは、読む本文が変わっていないので見直させない。
+        # 削除だけの Edit は断片が空なので、ここでは止めずに見直しの対象にする。
+        if fragments and not visible:
+            return None
+        fragments = visible
     written = to_text("\n".join(fragments))
     text = written if source is None else to_text(source)
-    # script や pre の中だけを直したときは、読む本文が変わっていないので見直させない。
-    if not has_japanese(text) or not written.strip():
+    if not has_japanese(text):
         return None
     sections = []
     if first_visit(payload.get("session_id") or "", path):
