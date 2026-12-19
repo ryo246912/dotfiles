@@ -87,7 +87,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で同じバージョンに固定し、Renovate で更新する。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で nightly の具体的なバージョンに固定する。Renovate の `followTag: "nightly"` で nightly タグを追跡し、ホストと sandbox を同じ PR で更新する。nightly は頻繁に更新されるため、T3 CLI とアプリの Cask に限り、通常の公開後 3 日の待機を適用しない。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
@@ -106,8 +106,25 @@ template は T3 追加後に再ビルドする。セットアップでは選択�
 対象 sandbox を停止・削除してから setup で作り直す（自動削除はしない）。
 T3 アプリは [公式ダウンロード](https://t3.codes/download) から導入する。
 macOS のアプリも mise の `[bootstrap.packages]` で管理する。
-`mise bootstrap packages apply brew-cask:t3-code` で導入できる。
-Homebrew の公開版がサーバーより古い場合は、アプリも公式リリースの対応するバージョンへ更新する。
+[nightly 用 Cask](https://formulae.brew.sh/cask/t3-code@nightly) を使い、`mise bootstrap packages apply brew-cask:t3-code@nightly` で導入する。アプリ名は **T3 Code (Nightly)**。
+既存アプリの更新では、作業を保存して Nightly アプリを終了し、Mac のホームで `mise bootstrap packages upgrade brew-cask:t3-code@nightly` を実行する。
+`apply` は導入済みの `latest` Cask を更新しない。更新後はアプリの About と `/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' '/Applications/T3 Code (Nightly).app/Contents/Info.plist'` で版を確認する。
+更新を取り込んで配置した後、ホストでは `mise install npm:t3` と `mise exec npm:t3 -- t3 --version` を実行し、固定した nightly の版になったことを確認する。
+`t3 --version` も初回は実行ファイルを取得する。この Linux 検証環境では取得が応答待ちになり、版確認が完了しなかった。応答がない場合は Ctrl-C で中断して取得先への接続を調べ、CLI の版確認は未完了として扱う（アプリの About はアプリ自身の版だけを示す）。
+sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
+T3 の sandbox は、T3 内で Codex・Copilot を使う場合も `sbx-agent claude` で作るため、`mise run sandbox:build-template claude` で `sbx-agent:claude` を更新する。
+再作成前に、ホスト側の `${XDG_STATE_HOME:-$HOME/.local/state}/sbx-agent/<sandbox-name>.sh` をエディターで開き、作成時の環境変数を確認する。
+T3 専用の再作成処理はこの記録を再生せず、profile と現在のシェル環境から作り直す。
+`SBX_AGENT_MOUNTS`・`SBX_AGENT_TEMPLATE`・`SBX_AGENT_STATIC_MCP`・`SBX_AGENT_SIGNING_KEY` は、記録の値を同じシェルへ `export` で復元し、元が未設定なら `unset` する。
+例えば追加 mount は `export SBX_AGENT_MOUNTS='/absolute/path/to/extra,/absolute/path/to/other'` の形で元の値を設定する。記録全体を直接実行するとサービス連携を通らないため、値の確認にだけ使う。
+記録がなければ元の指定を確認してから進め、現在の値で同じ構成になるとは扱わない。
+`SBX_AGENT_TEMPLATE` で独自 template を指定していた場合、`sandbox:build-template` タスクは既定名しか扱わず、その独自 template は更新できない。独自 template の管理元の手順で、新しい mise 設定を含む image を build → save → `sbx template load <tar>` して同じ参照を更新し、`sbx template ls` で確認する。管理元の更新方法が不明な場合は再作成を進めず、既定名のビルドだけで更新できたとは扱わない。
+既存 sandbox へ反映する場合は、実行中の作業を終え、sandbox 内だけにある必要なデータを退避してから、
+「[既存 sandbox を更新・再作成する](docker-sandboxes.md#既存-sandbox-を更新再作成する)」の `mise run sandbox:recreate <sandbox-name>` で対象 sandbox を再作成する。
+この手順は T3 の profile に保存された workspace・storage・公開ポート・サービス設定を保持する。profile 外の環境変数は上記の復元が必要になる。
+再作成後は `mise run t3:cli -- --sbx work3 -- --version`（`work3` は対象アカウントに置き換える。専用環境では対象リポジトリで `--repo` も指定）で固定した nightly の版になったことを確認する。旧版なら、再作成が選んだ template を確認し、目的の版になるまで更新完了としない。
+setup は同名の既存 sandbox を再利用するため、再ビルド後の setup だけでは更新されない。
+アプリとサーバーの互換性エラーが出る場合は、両方を対応する nightly へ更新する。
 
 ## 最初にアカウントを選ぶ
 
@@ -117,8 +134,9 @@ Homebrew の公開版がサーバーより古い場合は、アプリも公式�
 mise run t3:setup
 ```
 
-`account1`・`account2`・`work3`・`work3-2`・`oauth` の選択メニューが出る。`oauth` 以外は既存の Claude サブスク用
-アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。T3 Connect のログインは別途設定する。
+`account1`・`account2`・`work3`・`work3-2`・`oauth`・`host` の選択メニューが出る。`oauth` と `host` 以外は既存の Claude サブスク用
+アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。`host` は sandbox を使わずホストで T3 を動かす
+（「ホストで直接 T3 を動かす」を参照）。T3 Connect のログインは別途設定する。
 `fzf` で Tab / Shift-Tab を使って複数選択し、Enter で確定する。
 Ctrl-A で全選択、Ctrl-D で選択解除、Esc で設定を変更せず中止できる。
 `fzf` が未導入なら `mise install aqua:junegunn/fzf` で導入する。
@@ -200,6 +218,42 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
 
+### ホストで直接 T3 を動かす
+
+sandbox を使わず、ホストの Claude Code / Codex で T3 を動かす環境も同じタスクで作れる。
+
+```bash
+mise run t3:setup -- --sbx host
+mise run t3:cli -- --sbx host pair
+```
+
+1. setup は `t3 serve --host 127.0.0.1 --port 3790 ~/Programming` を自動起動（macOS は LaunchAgent、Linux は systemd user service）に登録する。
+2. `pair` で表示された Address（`http://127.0.0.1:3790`）と Token を、PC の T3 Code アプリの Add environment に入力する。
+3. スマホや別のマシンから使う場合は `tailscale` または `connect` を選ぶ。sandbox と同じく `link` / `links` / `sessions` / `server-status` / `restart-server` も使える。
+
+sandbox との違い:
+
+- データは `${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/programming-host-t3/t3/` に分ける。
+  デスクトップアプリの Local environment は `~/.t3` とポート 3773 を使うため、同じデータを共有させない。
+- ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
+- エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
+  `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
+
+sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
+`host` skill を使う。sandbox ではできない PR ブランチの checkout や `mise bootstrap dotfiles apply` を、ホストのスレッドで行わせる。
+リンクのラベルは通常マシン名で、profile 名の `programming-host-t3` とは限らない。同じマシンの別 T3 サーバーも同名になり得る。
+skill が示すリンク一覧からホストを選ぶ。接続先の `environmentId` をこの会話で明示済みなら、そのリンクを使う。
+サービスのラベル設定を変えたり、既存リンクを作り直したりする必要はない。
+ホストのエージェントは sandbox の制限なしで動くため、リンクのアクセス範囲は approval-required にして、ホストでのコマンドを確認してから許可するとよい。
+
+```text
+/host ~/Programming/<repo> で PR のブランチを checkout して動作確認して
+/host --wait ~/Programming/<repo> で git status --short を実行して結果を教えて   # 完了を待って結果を要約
+/host -w README のリンク切れを直して PR を作って                                 # ホストの新しい worktree で作業
+```
+
 ## OAuth 用の Sandbox と MCP
 
 ホストで、使いたい remote MCP を専用の名前で登録し、ブラウザで目的のアカウントを選んで認可する。
@@ -223,6 +277,10 @@ T3 の `oauth` プロファイルでは起動時に Claude in Chrome を有効�
 ホストで `sbx settings set claude.chrome true` を設定し、Chrome 拡張には Claude の `/login` と同じアカウントでログインする。
 起動済みの T3 サーバーには **restart-server → oauth** で反映し、新規 Claude スレッドで確認する。
 MCP 側の OAuth はそれぞれの MCP 登録で管理する。T3 に接続したら、新規スレッドのツール一覧でも確認する。
+トークンが切れたら、ホストで `mise run sandbox:mcp-auth`（名前を省略すると fzf で選ぶ）を実行して認可をやり直す。
+gateway に登録した MCP は Sandbox 内の `/mcp` では mcp-gateway 1 つにまとまり、サーバごとに再認証できない。
+再認可後もツールが失敗するときは、Sandbox 内の `/mcp` から mcp-gateway を再接続するか、`mise run sandbox:mcp-load` で読み直す。
+`sandbox:mcp-add` で登録した stdio のサーバ（mcp-remote 経由の datadog など）は対象外。
 
 `sandbox:mcp-load` は選んだ MCP で割り当てを置き換える。引き続き使う MCP も Tab で選ぶ。
 引数を省略すると Sandbox も fzf で選べる。手動で登録した名前が
@@ -272,6 +330,8 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 | login          | Claude / Codex を選んでログイン                                 |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
+| link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
+| links          | リンク済みの環境と応答状況                                      |
 | sessions       | 接続を許可した端末の一覧                                        |
 | ports          | sandbox の公開ポートを表示                                      |
 | server-status  | ホスト側 T3 サービスの状態                                      |
@@ -284,6 +344,19 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 保存済みのコード・履歴・認証情報は保持し、sandbox 自体は削除しない。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
+
+`link` は T3 Connect を使わず、Tailscale だけで別マシンの T3 とリンクする。
+リンク先のマシンで **tailscale** を選び、表示された Address と Token をリンク元のマシンの **link** に入力する。
+期限内の既存リンクがある場合、新しい Token やアクセス範囲を入力しても既存リンクは変更されない。
+アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから **link** をやり直す。
+**links** で状態とアクセス範囲を確認する。
+Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
+両方のマシンで Settings → Labs → Linked environments をオンにしておく。
+許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
+`link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
+別マシンの sandbox へ MagicDNS の HTTPS Address で応答することは実機で確認した（後段の「sandbox 同士でリンクする」を参照）。
+この確認は個別の接続構成での結果であり、任意の sandbox で許可追加だけで名前解決・接続できることを保証するものではない。
+リンク後にスレッドを移す手順と制約は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照。
 
 ## 普段の操作
 
@@ -488,6 +561,22 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
+
+このスレッドから任せた子スレッドの一覧は `delegate-list` skill で出せる。
+`/delegate` や `delegate_task` で作った子を新しい順に、日付・依頼（子スレッドのリンク）・状態・PR のリンクの表で示す。
+merged の PR も PR 列に出る。既定は直近 7 日に作った子で、`-d <日数>d`・`--since`・`--until` で範囲を変えられる。
+範囲は子の作成日時（`createdAt`）で判定し、更新日時が範囲内でも作成が範囲外の子は出さない。
+日時は実行環境によらず日本時間（JST）で扱い、引数の日付・表の日付列・範囲の表示はすべて JST になる。
+Agent ツールなどが自動で作ったサブエージェントのスレッドは、`-a` / `--all` を付けたときだけ含める。通常の fork は含めず、表示するサブエージェントにも同じ作成日時の範囲を適用する。親の子スレッドが期間外でも、関係を確認できた期間内のサブエージェントは表示する。
+T3 の一覧には親で絞る引数がないため、範囲の下限より古いスレッドまで来るか、子の無いページが続いたら走査を打ち切る。打ち切り時は未確認の範囲と親が未取得のサブエージェント候補があることを示し、会話内に保持したカーソルと取得済み情報から「続けて」で再開する。会話の状態が失われていれば再開できないと伝える。取得した全ページを再比較し、更新を検出したら先頭から 1 回再走査する。更新が続く場合は取りこぼしの可能性を明記し、一致した場合も取得時点の一覧として扱う。
+`delegate` と同じく、Claude Code では `/delegate-list`、Codex では `$delegate-list` で呼ぶ。
+
+```text
+/delegate-list                                   # 直近 7 日
+/delegate-list -d 30d                            # 直近 30 日
+/delegate-list --since 2026-12-10 --until 2026-12-15   # 12-10 0:00〜12-15 24:00（JST）に作った子
+/delegate-list -a                                # 自動のサブエージェントも含める
+```
 
 ### アーカイブ・スレッド削除時の worktree
 
@@ -702,7 +791,7 @@ T3 Connect の登録は不要で、T3 Connect の接続枠（標準で 3 環境�
 前提（初回のみ）:
 
 - Mac とスマホに Tailscale を導入し、同じ tailnet にログインする。
-  Mac への導入は private ホストで `mise run bootstrap:mac-packages` が行う（`tailscale-app`）。
+  Mac への導入は private ホストで `mise bootstrap` の `post-packages` hook が行う（`tailscale-app`）。
   `mise bootstrap packages apply brew-cask:tailscale-app` は、pkg インストーラの sudo 要求で
   実機では中断したため使わない。
 - 管理画面（https://login.tailscale.com/admin/dns）で MagicDNS と HTTPS Certificates を有効にする。
@@ -739,9 +828,10 @@ mise run t3:cli -- --sbx work3 tailscale
   その後、`mise run t3:cli -- --sbx work3 auth pairing create --ttl 10m --label phone --base-url https://<MagicDNS名>:<ポート>` で
   token を発行する。
 - このコマンドは、旧実装（アカウントごとの固定ポート 443 / 8443 / 10000）を、共有環境・専用環境のどちらでも
-  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。このリポジトリの作業環境には Mac・Tailscale・sbx が無い。
-  実機では、コマンドの呼び出しと、Tailscale 停止中の失敗までしか確認できていない（その結果を受けて、
-  停止中の判定と失敗理由の表示を追加した）。**`serve` の設定と token の発行は、実機では未検証**
+  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。
+  別マシンの sandbox 向けには MagicDNS の HTTPS Address の応答を実機で確認した（後段参照）。
+  一方、ここで説明するスマホ向けの一連の操作については、コマンドの呼び出しと Tailscale 停止中の失敗を実機で確認した範囲に留まる。
+  **スマホ接続用の `serve` 設定と pairing token 発行の一連の操作は、実機では未検証**
   （Tailscale と sbx を模したスタブでの動作確認のみ）。
 
 接続後は、通常はアプリの環境選択だけで使える。Token の再発行が要るのは、期限切れ、端末の追加、
@@ -749,15 +839,43 @@ mise run t3:cli -- --sbx work3 tailscale
 sandbox を停止・再起動した後に接続できなくなった場合は、`ports` で公開ポートを確認し、`tailscale` をもう一度実行する。
 この経路だけを止める場合は、対応するポートを指定して `tailscale serve --https=<公開ポート> off` を実行する。
 
+#### 別の PC（machine B）のアプリで同じセッションを開く
+
+T3 サーバーと sandbox が動く Mac を machine A、セッションを開く PC を machine B とする。
+B のアプリは A のサーバーに接続するクライアントになり、スレッド・worktree・エージェントは A で動き続ける。
+A の環境で見えるのは、A の T3 が起動したスレッドだけ。
+B のアプリで **Local environment** を有効にしている場合は、B 自身の環境とスレッドも見える。
+
+前提:
+
+- 上の「前提」を A で満たし、B も同じ tailnet に Tailscale でログインして接続しておく。
+- B に [公式 T3 Code アプリ](https://t3.codes/download) を導入する。B では sbx や T3 サーバーを用意しなくてよい。
+- A はスリープさせない。A の sandbox と T3 サーバーも起動したままにする。
+
+手順:
+
+1. A で `mise run t3:cli -- --sbx work3 tailscale` を実行する（他のアカウントは `--sbx` を置き換え、専用環境は対象リポジトリ内で `--repo` を付ける）。
+   スマホ向けの案内が表示されるが、出力された Address と Token は B のアプリでも使える。
+2. 10 分以内に、B の T3 Code アプリで Settings → Environments → **Add environment** を開き、
+   表示された `https://<MagicDNS名>:<公開ポート>` と Token を入力する。
+   B 自身の環境を使わない場合は、B で **Local environment** をオフにしてよい。
+3. 追加した環境を選び、プロジェクトとスレッドを開く。A と同じ履歴を閲覧・操作できる。
+4. 共有環境と専用環境、複数のアカウントを B から開く場合は、環境ごとに 1〜3 を行う。
+
+注意:
+
+- `pair` が表示する `http://127.0.0.1:<公開ポート>` は A 自身を指すので、B では使えない。B では `tailscale` の出力を使う。
+- `tailscale` が発行する Token のラベルは、B 向けでも `phone` になる。
+- ペアリングは、接続先の環境ごとに B で一度行う。以降は B のアプリで環境を選ぶだけで、30 日使わずにセッションが切れたら 1 からやり直す。
+- A で動いているスレッドを B から操作する方法で、スレッドは B に移らない。B へ移す場合は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照する。
+
 ## 別ホストのセッションを引き継ぐ
 
-T3 Code に、別ホストで動いているスレッドを手元のホストへ移し替える機能はない。
-スレッドは元のホストで動かしたまま、別の端末から接続して続きを操作する。
+別ホストのスレッドを続ける方法は 2 つある。元のホストで動かしたまま別の端末から接続して操作するか、
+v0.1.14 以降の Continue on another machine でスレッドを別のマシンへ移す。
 以下は T3 Code 公式リポジトリ（`pingdotgg/t3code`）の `docs/user/`
-に基づく。接続方法は `remote-access.md`、会話の取り込みは `welcome-page.md`、
-データの退避は `thread-migration.md` を参照している。
-「スレッドを別のサーバーへ移す方法はない」の Linked environments と portable handoff は、
-公式ドキュメントの `portable-handoffs.md` などを参照した情報で、このリポジトリの作業では原文を再確認していない。
+に基づく。接続方法・Linked environments・スレッドの移動は `remote-access.md`、会話の取り込みは `welcome-page.md`、
+portable handoff は `portable-handoffs.md`、データの退避は `thread-migration.md` を参照している。
 バージョンにより項目名が異なる可能性がある。
 
 ### 1. 元のホストへ接続して続ける（基本）
@@ -801,12 +919,87 @@ T3 Code の外で `claude` / `codex` を直接使っていた会話は、取り�
 取り込んだスレッドが、元のプロバイダーのセッションを再開するのか、
 会話ログから新しく始めるのかは、ドキュメントに記載が無く未確認。
 
-### 3. スレッドを別のサーバーへ移す方法はない
+### 3. スレッドを別のマシンへ移す（v0.1.14 以降）
 
-ドキュメントにも、スレッド全体を書き出すコマンドは無いと書かれている。代替手段は次のとおり。
+v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシンへ移す **Continue on another machine** が入った。
+移した後は移動先の新しい worktree で続き、元のホストのスレッドは読み取り専用になる。
+この dotfiles の `npm:t3` は 0.1.14 以降に固定しているため、そのまま使える。
+この sandbox 構成で実際に移動を試してはいない。
+以下の基本手順と制約は、公式の [v0.1.14 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.14/docs/user/remote-access.md#continue-a-thread-on-another-machine) に基づく。
 
-- **Linked environments（beta）**: 両方のマシンの Settings → Labs で有効にしてリンクすると、
-  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする
+前提として、移動元と移動先を Linked environments（beta）でリンクする。
+
+1. 両方のマシンで Settings → Labs → **Linked environments** をオンにする
+   （`userdata/settings.json` の `"linkedEnvironmentsEnabled": true` でもよい）。
+2. 移動元で Settings → Environments → Linked environments → **Link** を選ぶ。
+   CLI では `t3 environment link <address> --pairing-code <code> --access <mode>`。
+   この sandbox 構成では、`mise run t3:cli` の **link** で同じリンクを行える（「デスクトップアプリを最初に接続する」の `link` の説明を参照）。
+3. リンクは一方向なので、逆向きにも移すなら **Also link … back** にチェックする。リンクは連鎖せず、30 日使わないと期限切れになる。
+4. アクセスは必要な権限に合わせて選ぶ。Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
+
+移し方:
+
+- スレッドのメニューかコマンドパレット（モバイルは長押しメニュー）で **Continue on another machine** を選び、移動先を選ぶ。
+  スレッドは idle である必要がある。
+- エージェントに「このスレッドを VPS に移して」と頼んでもよい。エージェントは確認カードを出すだけで、
+  ユーザーが移動先を選んで **Move** を押すと、エージェントの返答が終わってから移る。それまでにメッセージを送ると取り消される。
+- 移動先にリンクが無くても、アプリが移動先に接続済みならカードの **Link and move** でリンクと移動を同時に行える。
+- 移動先にプロジェクトが無ければ **Add project and move** で clone してから移る。
+
+移るもの・移らないもの:
+
+- 会話（長い場合は直近のメッセージ）、未 push のコミット、未コミットの編集、新規ファイルが移る。50 MB を超える場合は先に push を求められる。
+- `.env` など ignore されたファイルは移らない。
+- Git LFS のファイルを含むリポジトリは移せない。v0.1.14 では、サブモジュールのあるリポジトリも移せない。
+- 移動先のブランチに移動元に無いコミットがあると拒否され、どちらのマシンも変わらない。
+- Full access 未満のリンクで移したスレッドは、移動先にも接続したアプリから移すか、移動先で **Make it a normal thread** を選ぶと制限が外れる。
+- Claude Code / Codex のセッション自体が移るのかはドキュメントに記載が無い。
+  会話は取り込んだ履歴として渡るため、移動先では新しいセッションで再開すると考えられるが未確認。
+  重要な前提は移動後のメッセージで書き直して渡す。
+
+v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) で確認）:
+
+- サブモジュールのあるリポジトリも移動でき、移動先の worktree 設定に従ってリモートから checkout される。
+  サブモジュール内の変更は先に commit・push する。移動先の設定が **Skip** で、サブモジュール内の未コミット変更や
+  親リポジトリの未コミットの gitlink 変更があると移動を拒否される。親の gitlink 変更を commit するか、移動先の設定を変更する。
+  移動後にサブモジュールで Git 操作を行う場合は、先に移動先で `git submodule init -- <path>` を実行する。
+- Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
+
+この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
+リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
+別マシンの sandbox へのリンクは、この Address で応答することを実機で確認した。
+
+#### sandbox 同士でリンクする
+
+同じホストの sandbox 同士でも、別マシンと同じ手順でリンクする。
+`http://172.17.0.3:3773` のような sandbox 内部の http アドレスは、リンクの認証情報が暗号化されずに流れるため T3 に拒否される。
+
+1. 移動先の sandbox の Address と Token を発行する。
+
+   ```bash
+   mise run t3:cli -- --sbx <移動先の sandbox> tailscale
+   ```
+
+2. 移動元の sandbox から Address への通信を許可する。sandbox は fzf で選び、Address は `https://` 付きのまま貼ってよい。
+
+   ```bash
+   mise run sandbox:network-allow
+   ```
+
+3. 移動元の sandbox でリンクする。`mise run t3:cli` で **link** を選び、移動元の sandbox を選んで、1 の Address と Token を入力する。
+4. 逆向きにも移す場合は、移動元と移動先を入れ替えて 1〜3 を行う。リンクは一方向で、sandbox ごとに作る。
+
+ホストの T3（`--sbx host`）とリンクする場合も同じ手順で、`<移動先>` に `host` を指定できる。
+ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
+
+MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
+ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
+
+その他の方法:
+
+- **Linked environments でリンク先を読む**: リンク先のスレッドや委譲したタスクのリンクを開くと、右パネルで読み取り専用で追える。
+  操作するときは Connect to interact で直接ペアリングする
 - **新しいスレッドで引き継ぐ**: 移したい先で新しいスレッドを作り、要点のまとめを貼る。
   プロバイダー切替時にも使われる portable handoff は履歴の一部しか渡さず、
   上限は既定 16k トークン（`T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` で変更可）。
@@ -1212,7 +1405,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   | サービス           | macOS は `local.t3-sandbox.threebot.<sandbox 名>`（launchd）、Linux は同名の systemd unit   |
   | 接続先（`T3_URL`） | その sbx の公開ポート（`http://127.0.0.1:<公開ポート>`）                                    |
 
-  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`。ポートは `3600–3679` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
+  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`、`work3-2`（`3849`）は `3698`（tailnet 用は `3699`）。ポートは `3600–3699` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
   上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
   `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
   `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。
@@ -1311,11 +1504,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 ### 前提と導入
 
-- 署名済みの **T3 Code (Beta)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は T3 **0.1.16**。それ以外のバージョンは互換性を保証できない。
+- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.16**。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
 
-`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Beta) アプリがある場合に upstream の `build.sh` を実行する。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code (Beta) アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
+`config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 
 `mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
@@ -1324,9 +1517,9 @@ cd ~
 mise install http:t3-fleet
 ```
 
-既定のアプリ位置は `/Applications/T3 Code (Beta).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` と指定する。
+この設定の既定のアプリ位置は `/Applications/T3 Code (Nightly).app`。別の位置なら `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install http:t3-fleet` を実行する。以前の設定で同じ commit のソースを取得済みの場合や、アプリ未導入でビルドをスキップした場合は、アプリ導入後に `mise install --force http:t3-fleet` で再導入して `postinstall` を実行する。別のアプリ位置を使う場合は `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install --force http:t3-fleet` と指定する。
 
-ビルドに失敗した場合は、署名や互換性などの原因を解消してから `mise install --force http:t3-fleet` で再試行する。古い mise では `postinstall` の失敗後もインストール済み状態が残ることがあり、通常の `mise install` ではビルドが再実行されない。別のアプリ位置を使う場合は、再試行にも `T3_APP="/absolute/path/to/T3 Code (Beta).app" mise install --force http:t3-fleet` を指定する。
+ビルドに失敗した場合は、署名や互換性などの原因を解消してから `mise install --force http:t3-fleet` で再試行する。古い mise では `postinstall` の失敗後もインストール済み状態が残ることがあり、通常の `mise install` ではビルドが再実行されない。別のアプリ位置を使う場合は、再試行にも `T3_APP="/absolute/path/to/T3 Code (Nightly).app" mise install --force http:t3-fleet` を指定する。
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
@@ -1368,10 +1561,10 @@ mise install http:t3-fleet
 ```bash
 cd ~
 cd "$(mise where http:t3-fleet)"
-./build.sh
+T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh
 ```
 
-別のアプリ位置を使う場合は、上の `./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Beta).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
+別のアプリ位置を使う場合は、上の `T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Nightly).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
 
 ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
 

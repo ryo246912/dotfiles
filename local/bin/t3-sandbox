@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import fcntl
+import getpass
 from hashlib import sha256
 import json
 import os
@@ -29,7 +30,12 @@ ACCOUNT_PORTS = {
     "work3-2": range(3840, 3850),
 }
 # Match the account prefixes in the CCManager presets.
-REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "work3-2": "w32", "oauth": "oauth"}
+REPOSITORY_PREFIXES = {"account1": "a1", "account2": "a2", "work3": "w3", "work3-2": "w32", "oauth": "oauth", "host": "host"}
+# T3 run directly on this machine instead of in a sandbox. The desktop app's Local environment
+# owns ~/.t3 and 3773, so this one gets its own data directory and a port outside every sbx / Threebot range.
+HOST = "host"
+HOST_PORT = 3790
+TARGETS = (*ACCOUNTS, HOST)
 # Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
 # Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
 THREEBOT_PORT_BASE = 3600
@@ -102,22 +108,26 @@ def load_profile(account, repository):
     return profile
 
 
-def choose_accounts(repository, multiple=True, configured_only=False, allowed=ACCOUNTS):
+def choose_accounts(repository, multiple=True, configured_only=False, allowed=TARGETS):
     if not sys.stdin.isatty():
         raise ValueError("対話ターミナルで実行するか --sbx を指定してください")
     require("fzf")
     rows = []
     account_width = max(map(len, ACCOUNTS))
     directory_width = max(len(f"~/{directory}") for directory in ACCOUNTS.values() if directory)
-    for account, directory in ACCOUNTS.items():
+    targets = {**ACCOUNTS, HOST: None} if repository == SHARED_PROFILE else ACCOUNTS
+    for account, directory in targets.items():
         path = profile_path(account, repository)
         if account not in allowed or (configured_only and not path.is_file()):
             continue
         configured = "設定済み" if path.is_file() else "未設定"
         port_label = f"port {load_profile(account, repository)['port']}" if path.is_file() else ""
-        location = f"~/{directory}" if directory else "sbx OAuth"
+        location = f"~/{directory}" if directory else "host (no sbx)" if account == HOST else "sbx OAuth"
         rows.append(f"{account:<{account_width}}  {location:<{directory_width}}  {port_label:<9}  {configured}")
     if not rows:
+        if HOST not in allowed and repository == SHARED_PROFILE and profile_path(HOST, repository).is_file():
+            raise ValueError("この操作は sandbox 用です。host のログインはホストで claude / codex login を実行してください。"
+                             "sandbox の操作には mise run t3:setup で sandbox を設定してください")
         raise ValueError("設定済みのアカウントがありません。先に mise run t3:setup を実行してください")
     options = ["fzf", "--multi" if multiple else "--no-multi", "--layout=reverse", "--prompt=sbx> "]
     if multiple:
@@ -135,7 +145,8 @@ def choose_accounts(repository, multiple=True, configured_only=False, allowed=AC
     selected = list(dict.fromkeys(line.split(maxsplit=1)[0] for line in selection.stdout.splitlines() if line.strip()))
     if not selected:
         raise KeyboardInterrupt
-    if any(account not in allowed or (configured_only and not profile_path(account, repository).is_file())
+    if any(account not in allowed or account not in targets
+           or (configured_only and not profile_path(account, repository).is_file())
            for account in selected):
         raise ValueError("選択結果のアカウントが不正です。設定は変更していません")
     return selected
@@ -169,6 +180,8 @@ def choose_cli_command():
         "login": (["login"], "Claude / Codex のログイン先を選ぶ"),
         "connect": (["connect", "link", "--headless"], "スマホ用 T3 Connect の初回認証（成功後に対象 sbx を再起動）"),
         "tailscale": (["tailscale"], "Tailscale 経由でスマホ接続用の Address / Token を発行"),
+        "link": (["link"], "別マシンの tailscale で発行した Address / Token でリンク（スレッド移動用）"),
+        "links": (["environment", "list"], "リンク済みの環境と応答状況"),
         "sessions": (["auth", "session", "list"], "接続を許可した端末の一覧"),
         "ports": (["ports"], "sandbox の公開ポートを表示"),
         "server-status": (["server-status"], "ホスト側 T3 サービスの状態"),
@@ -181,6 +194,8 @@ def choose_cli_command():
 
 def choose_cli_target(account, arguments, repository):
     arguments = arguments or choose_cli_command()
+    if arguments == ["login"] and account == HOST:
+        raise ValueError("ホストの T3 はホストの Claude / Codex のログインを使います。ホストで claude / codex login を実行してください")
     if arguments == ["login"]:
         providers = {"Codex": (["codex-login"], "デバイスコードで認証")}
         if account == "oauth" or (account is None and profile_path("oauth", repository).is_file()):
@@ -190,8 +205,12 @@ def choose_cli_target(account, arguments, repository):
         allowed = ("oauth",)
         if account and account not in allowed:
             raise ValueError("Claude OAuth ログインには --sbx oauth を指定してください")
-    else:
+    elif arguments in (["codex-login"], ["ports"]):
         allowed = ACCOUNTS
+        if account == HOST:
+            raise ValueError(f"{arguments[0]} は sandbox 用です")
+    else:
+        allowed = TARGETS
     if account is None:
         account = choose_accounts(multiple=False, configured_only=True, allowed=allowed, repository=repository)[0]
     return account, arguments
@@ -254,10 +273,10 @@ def prepare(profile, recreate=False):
         raise ValueError(f"{profile['name']} の T3 ポートが profile と一致しません。sbx ports で確認してください")
 
 
-def sandbox_command(profile, arguments, interactive=False, tool="t3"):
+def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=False):
     # Avoid login-shell mise activation before the missing registry can be fetched.
     # Keep sbx credentials/configuration without sourcing the user's shell startup.
-    terminal = ["-i"] if interactive else []
+    terminal = ["-i"] if interactive or stdin else []
     if interactive and sys.stdin.isatty() and sys.stdout.isatty():
         terminal.append("-t")
     # T3 starts Claude through its server, so enable Chrome in the server's environment.
@@ -277,9 +296,19 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3"):
             "bash", profile["workspace"], str(Path(profile["storage"]) / "t3"), tool, *arguments]
 
 
+def host_command(profile, arguments):
+    require("t3")
+    return ["env", f"T3CODE_HOME={Path(profile['storage']) / 't3'}",
+            "T3CODE_TELEMETRY_ENABLED=false", "T3CODE_OTEL_SDK_DISABLED=true", "t3", *arguments]
+
+
+def t3_command(profile, arguments, **options):
+    return host_command(profile, arguments) if profile["account"] == HOST else sandbox_command(profile, arguments, **options)
+
+
 def pair(profile, arguments):
     print("ペアリング情報を発行しています（初回は T3 本体・レジストリの取得に時間がかかります）", flush=True)
-    result = subprocess.run(sandbox_command(profile, arguments), stdout=subprocess.PIPE, text=True)
+    result = subprocess.run(t3_command(profile, arguments), stdout=subprocess.PIPE, text=True)
     if result.returncode:
         if result.stdout:
             print(result.stdout, end="")
@@ -344,7 +373,7 @@ def tailscale_pair(profile):
     if notice := (serve.stderr + serve.stdout).strip():
         print(notice, file=sys.stderr, flush=True)
     base_url = f"https://{host}:{https_port}"
-    result = subprocess.run(sandbox_command(profile, [
+    result = subprocess.run(t3_command(profile, [
         "auth", "pairing", "create", "--ttl", "10m", "--label", "phone", "--base-url", base_url]),
         stdout=subprocess.PIPE, text=True)
     if result.returncode:
@@ -355,6 +384,42 @@ def tailscale_pair(profile):
     print("Token は一度使うと無効です。ブラウザで Pair URL を開かず、アプリに直接入力してください。")
     print("この serve は同じ tailnet の端末すべてから到達できます。経路を止めるには "
           f"`tailscale serve --https={https_port} off` を実行してください。")
+
+
+def link_environment(profile):
+    if not sys.stdin.isatty():
+        raise ValueError("対話ターミナルで mise run t3:cli を実行し、link を選び直してください")
+    address = input("リンク先の Address（リンク先で tailscale を選んで表示されたもの）: ").strip()
+    try:
+        parsed = urlsplit(address)
+        port = parsed.port
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                or any(c.isspace() for c in address) or port == 0):
+            raise ValueError
+    except ValueError:
+        raise ValueError("Address は https://<MagicDNS名>:<ポート> の形で入力してください（ポートは 1〜65535）") from None
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
+    print("期限内の既存リンクでは Token とアクセス範囲は変更されません。")
+    print("アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから実行してください。")
+    token = getpass.getpass("Token（入力は表示されません）: ").strip()
+    if not token:
+        raise ValueError("Token が空です")
+    access = choose_cli_item({
+        "full-access": (["full-access"], "移したスレッドを制限なしで使う"),
+        "approval-required": (["approval-required"], "コマンドとファイル変更の前に確認する"),
+        "auto-accept-edits": (["auto-accept-edits"], "ファイル変更だけ自動で許可"),
+        "auto": (["auto"], "自動で許可"),
+        "read-only": (["read-only"], "読み取りのみ"),
+    }, "access")[0]
+    if profile["account"] != HOST:
+        run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], f"{parsed.hostname}:{port}"])
+    # --pairing-code would expose the code in the process list and in CalledProcessError.
+    if subprocess.run(t3_command(profile, ["environment", "link", "--from", "-", "--access", access], stdin=True),
+                      input=f"{address} {token}\n", text=True).returncode:
+        raise ValueError("リンクに失敗しました。上の出力を確認し、リンク先で tailscale を選んで新しい Token を発行してください")
+    print("リンク処理が完了しました。期限内の既存リンクは変更されません。links で状態とアクセス範囲を確認してください。")
+    print("スレッドのメニューの Continue on another machine から移せます。")
 
 
 def host_service_command(profile, repository):
@@ -387,6 +452,8 @@ def service_environment():
 
 
 def stop_sandbox(profile):
+    if profile["account"] == HOST:
+        return False
     require("sbx")
     listing = run(["sbx", "ls"], capture_output=True, text=True)
     names = {line.split()[0] for line in listing.stdout.splitlines() if line.strip()}
@@ -776,6 +843,25 @@ def setup_account(profile, repository, no_autostart):
         print(f"自動起動は未登録です。起動: t3-sandbox run {account}{location}")
 
 
+def setup_host(no_autostart):
+    storage = (Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "t3-sandbox"
+               / profile_key(HOST, SHARED_PROFILE)).resolve()
+    profile = {"account": HOST, "name": profile_key(HOST, SHARED_PROFILE), "workspace": str(shared_workspace()),
+               "storage": str(storage), "port": HOST_PORT}
+    path = profile_path(HOST, SHARED_PROFILE)
+    if path.is_file() and load_profile(HOST, SHARED_PROFILE) != profile:
+        raise ValueError(f"host は別の設定で登録済みです。{path} を確認してください")
+    require("t3")
+    (storage / "t3").mkdir(parents=True, exist_ok=True, mode=0o700)
+    save_json(path, profile)
+    if not no_autostart:
+        install_service(profile, SHARED_PROFILE)
+    print(f"設定済み: {profile['name']} — http://127.0.0.1:{HOST_PORT}（Data: {storage / 't3'}）")
+    print("初回のアプリ接続: mise run t3:cli -- --sbx host pair")
+    if no_autostart:
+        print("自動起動は未登録です。起動: t3-sandbox run host --shared")
+
+
 def git_workspace(path):
     require("git")
     workspace = Path(path or os.environ.get("MISE_ORIGINAL_CWD") or os.getcwd()).expanduser().resolve()
@@ -821,6 +907,16 @@ def setup(args):
     if args.port is not None and len(accounts) != 1:
         raise ValueError("--port はアカウントを一つだけ選んだ場合に指定できます。")
     print("選択したアカウント: " + ", ".join(accounts), flush=True)
+    if HOST in accounts:
+        if repository != SHARED_PROFILE:
+            raise ValueError("host は --repo / --workspace なしで指定してください（~/Programming を使います）")
+        if args.port is not None:
+            raise ValueError(f"host の port は {HOST_PORT} 固定です")
+        accounts.remove(HOST)
+        with setup_lock():
+            setup_host(args.no_autostart)
+        if not accounts:
+            return
     require("sbx", "sbx-agent")
     with setup_lock() as root:
         registered_ports = {}
@@ -865,7 +961,8 @@ def reset(repo=False):
           "sandbox 内だけにあるファイルは消えます。ホスト側の T3 設定・履歴は残ります。")
     if input("削除しますか？ [y/N] ").strip().lower() not in ("y", "yes"):
         raise KeyboardInterrupt
-    require("sbx")
+    if account != HOST:
+        require("sbx")
     with setup_lock():
         profile = load_profile(account, repository)
         label = f"local.t3-sandbox.{name}"
@@ -910,6 +1007,8 @@ def recreate_registered(name):
             raise ValueError(f"{name}: T3 profile が重複しています")
         path, profile = matches[0]
         account = profile["account"]
+        if account == HOST:
+            raise ValueError(f"{name}: host は sandbox ではないため再作成できません。T3 の再起動には t3:cli の restart-server を使ってください")
         workspace = Path(profile["workspace"])
         repository = SHARED_PROFILE if name == profile_key(account, SHARED_PROFILE) else workspace
         if path != profile_path(account, repository):
@@ -957,8 +1056,8 @@ def main():
     parser = argparse.ArgumentParser(prog="t3-sandbox", description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     initial = sub.add_parser("setup", help="アカウントを選び、共有 sbx と自動起動を設定")
-    initial.add_argument("--sbx", "--account", dest="account", choices=ACCOUNTS, nargs="+", action="extend",
-                         help="複数指定可。例: --sbx account1 work3")
+    initial.add_argument("--sbx", "--account", dest="account", choices=TARGETS, nargs="+", action="extend",
+                         help="複数指定可。例: --sbx account1 work3。host は sandbox を使わずホストで T3 を動かす")
     initial.add_argument("--workspace", help="専用 sandbox を作る Git リポジトリ")
     initial.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     initial.add_argument("--port", type=int)
@@ -971,14 +1070,15 @@ def main():
     recreate = sub.add_parser("recreate-registered")
     recreate.add_argument("name")
     service = sub.add_parser("run")
-    service.add_argument("account", choices=ACCOUNTS)
+    service.add_argument("account", choices=TARGETS)
     service_scope = service.add_mutually_exclusive_group()
     service_scope.add_argument("--repository", type=Path)
     service_scope.add_argument("--shared", action="store_true")
     cli = sub.add_parser("cli", allow_abbrev=False)
     cli.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
-    cli.add_argument("--sbx", choices=ACCOUNTS, help="対象 sandbox。省略時は fzf で選択")
+    cli.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はホストの T3）。省略時は fzf で選択")
     cli.add_argument("arguments", nargs=argparse.REMAINDER, help="操作または T3 CLI の引数")
+    sub.add_parser("list-threebot-profiles", help="Threebot を使える登録済み sandbox の名前を表示")
     threebot = sub.add_parser("threebot", help="sandbox ごとの Threebot を操作")
     threebot_sub = threebot.add_subparsers(dest="operation", required=True)
     threebot_up_parser = threebot_sub.add_parser("up", help="設定を書き、サービスを登録して起動")
@@ -1004,6 +1104,10 @@ def main():
     if args.action == "reset":
         reset(args.repo)
         return
+    if args.action == "list-threebot-profiles":
+        for profile in registered_profiles():
+            print(profile["name"])
+        return
     if args.action == "threebot":
         if args.operation == "up":
             fallback = "。sandbox を使わないなら mise run t3bot:up -- --t3-url <T3 の URL> で直接指定する"
@@ -1022,16 +1126,22 @@ def main():
     if args.action == "run":
         repository = SHARED_PROFILE if args.shared else args.repository
         profile = load_profile(args.account, repository)
-        prepare(profile)
-        # Headless service entry point; avoid the interactive launcher's PID-only preflight.
-        command = sandbox_command(profile, ["serve", "--host", "0.0.0.0", "--port", "3773"])
+        if args.account == HOST:
+            command = host_command(profile, ["serve", "--host", "127.0.0.1", "--port", str(profile["port"]),
+                                             profile["workspace"]])
+        else:
+            prepare(profile)
+            # Headless service entry point; avoid the interactive launcher's PID-only preflight.
+            command = sandbox_command(profile, ["serve", "--host", "0.0.0.0", "--port", "3773"])
     elif args.action == "cli":
         arguments = [*leading, *args.arguments]
         account = args.sbx
-        if account is None and arguments and arguments[0] in ACCOUNTS:
+        if account is None and arguments and arguments[0] in TARGETS:
             account = arguments.pop(0)
         if arguments[:1] == ["--"]:
             arguments.pop(0)
+        if account == HOST and args.repo:
+            raise ValueError("host は --repo なしで指定してください")
         repository = git_workspace(None) if args.repo else SHARED_PROFILE
         account, arguments = choose_cli_target(account, arguments, repository)
         profile = load_profile(account, repository)
@@ -1049,24 +1159,30 @@ def main():
         elif arguments in (["server-status"], ["restart-server"]):
             if arguments == ["restart-server"]:
                 install_service(profile, repository, refresh=True)
-                print("sandbox を停止し、自動起動環境を更新して再起動しました。起動後に pair または connect status で確認してください。")
+                stopped = "T3 を停止" if account == HOST else "sandbox を停止"
+                print(f"{stopped}し、自動起動環境を更新して再起動しました。起動後に pair または connect status で確認してください。")
                 return
             command = host_service_command(profile, repository)
         else:
-            require("sbx")
-            if arguments[0] == "connect" and not any(flag in arguments for flag in ("--help", "-h")):
+            if account != HOST:
+                require("sbx")
+            if account != HOST and arguments[0] == "connect" and not any(flag in arguments for flag in ("--help", "-h")):
                 allow_t3_connect_network(profile)
             if arguments == ["tailscale"]:
                 tailscale_pair(profile)
                 return
+            if arguments == ["link"]:
+                link_environment(profile)
+                return
             if arguments[0] == "pair" and not any(flag in arguments for flag in ("--help", "-h", "--tailscale")):
                 pair(profile, arguments)
                 return
-            command = sandbox_command(profile, arguments, interactive=True)
+            command = t3_command(profile, arguments, interactive=True)
             if arguments[:2] == ["connect", "link"] and not any(
                 flag in arguments for flag in ("--help", "-h")
             ):
-                print("認証が完了すると自動起動が登録済みの sandbox を再起動し、実行中の作業を中断します。", flush=True)
+                target = "T3" if account == HOST else "sandbox"
+                print(f"認証が完了すると自動起動が登録済みの {target} を再起動し、実行中の作業を中断します。", flush=True)
                 run(command)
                 with setup_lock():
                     label = f"local.t3-sandbox.{profile['name']}"

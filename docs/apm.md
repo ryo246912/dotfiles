@@ -1,49 +1,22 @@
 # APM（Agent Package Manager）による外部スキル管理
 
-[APM](https://github.com/microsoft/apm) は、AI エージェント用のスキル・プロンプト・MCP サーバ等の
-プリミティブを `apm.yml` で宣言し、`apm install` で各エージェントの設定ディレクトリへ配布する
-パッケージマネージャです。このリポジトリでは **外部スキルと汎用の自作スキルの配布** に APM を利用します。
+外部 skill を追加・更新するときは、[使い方](#使い方)の手順を実行します。
 
-外部スキルは vendor（本文をリポジトリにコミット）せず、**すべて upstream リポジトリからの依存**として
-`apm.yml`（`~/.apm/apm.yml`）に宣言します（npm の `package.json` に相当）。各依存は release tag、または
-`apm.lock.yaml` の commit で pin し、`apm install -g`（user scope）で各エージェントの skill ディレクトリ
-（`~/.claude/skills/`・`~/.agents/skills/`）へ都度 install します。依存と lockfile の更新は Renovate の
-[apm manager](https://docs.renovatebot.com/modules/manager/apm/) が行います（後述）。
+[APM](https://github.com/microsoft/apm) は、`apm/apm.yml` に宣言した upstream の skill を
+`~/.claude/skills/`・`~/.agents/skills/` へ配布します。skill 本文はリポジトリに持たず、
+release tag または `apm.lock.yaml` の commit で固定します。
+依存・lockfile の更新は Renovate の [apm manager](https://docs.renovatebot.com/modules/manager/apm/) が担当します。
 
 ## 役割分担（rulesync との住み分け）
 
 | 対象                                       | 管理ツール | ソース                                                       | 配布先                                                                 |
 | ------------------------------------------ | ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | このリポジトリの `CLAUDE.md` / `AGENTS.md` | rulesync   | `.rulesync/rules/CLAUDE.md`                                  | リポジトリ直下の `CLAUDE.md` / `AGENTS.md`（Git 管理）                 |
-| グローバルな共通 rule                      | rulesync   | `config/rulesync/.rulesync/`                                 | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）             |
+| グローバルな自作 skill / rule              | rulesync   | `config/rulesync/.rulesync/`                                 | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）             |
 | **外部スキル（グローバル）**               | **APM**    | `apm/apm.yml` の `dependencies.apm`                          | `~/.claude/skills/` 等（`apm install -g`）                             |
 | MCP サーバ（sandbox 用）                   | sbx mcp    | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式） | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない |
 
-- **`CLAUDE.md` / `AGENTS.md`** は `.rulesync/rules/CLAUDE.md` をソースとして rulesync で生成し、実ファイルも Git 管理します。生成物との差分は `mise run lint:rulesync` と CI で検知します（`docs/rulesync.md` 参照）。
-- **汎用の自作スキル**の正本は private の [ryo246912/skills](https://github.com/ryo246912/skills) で管理し、APM から Claude / Codex 向け生成済み package を取得します。Claude 用は `targets: [claude]`、Codex 用は `targets: [codex, cursor]` に限定し、argument-hint と Codex policy を保持します。
-- **外部スキル**は upstream 依存として `dependencies.apm` に宣言します。skill 本文はこのリポジトリに持たず、
-  pristine な upstream をそのまま使います。
-
-## private の自作 skill
-
-`ryo246912/skills` の `.rulesync/skills/` が正本です。新リポジトリで `mise run generate` を実行し、生成した `plugins/claude/skills/` と `plugins/codex/skills/` も commit します。dotfiles の object 形式の2依存は ref を省略し、lockfile の commit で固定します。更新時はこの checkout で `mise run apm:lock-local --update` を実行します。このコマンドは他の依存も更新するため、差分を確認してください。
-
-### 移行後の pr-fix の監視方針
-
-このリポジトリの `pr-fix --watch` は `watch_feedback.py` だけで監視し、T3 Code の `watch_pull_request` などに対象 PR を登録しません。PR ごとの監視登録は件数に比例して GitHub API と T3 サーバーの DB への負荷が増えるためです。修正担当が push した PR の CI・再レビュー確認は、その修正担当で行います。
-
-main の [#2129](https://github.com/ryo246912/dotfiles/pull/2129) で追加されたこの方針は、現在 lockfile が固定する private package の pr-fix には未反映です。旧 Rulesync 配布元は復活させず、private 正本と Claude / Codex package へ反映してから、2依存の pin を合わせて更新する必要があります。それまではこの節の方針を作業指示にも含めます。
-
-### private repo の認証
-
-private repo の read 権限を持つ GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` では取得できません。
-
-- Linux/macOS の bootstrap workflow は main 側で削除されたため、Actions secret `SKILLS_READ_TOKEN` を渡す経路は現在ありません。CI で bootstrap を再導入する場合は、対象 private repo の Contents: read に限定した credential を管理者が登録し、取得 step にだけ渡してください。公開依存用の `github.token` では private 依存の取得は失敗します。secret を PR コードへ渡す場合は、実行対象のコードを確認できる信頼済み管理者だけが起動します。
-- Renovate も同じ private repo を読める権限が必要です。Actions secret は Renovate App には渡りません。Renovate の実行環境側で private repo にアクセスできる GitHub App / bot と Git 認証を設定してください。self-hosted では APM を起動する子プロセスにも read credential を渡します。token 本体を公開の `.github/renovate.json` に書かないでください。
-
-2026-12-12 の確認時点では Actions の `SKILLS_READ_TOKEN` は未登録で、Renovate 側の private repo 認証も未検証です。workflow の削除は認証の解決を意味しません。bootstrap を実行する環境と Renovate の lockfile 更新で private 依存の取得成功を確認するまで、この認証移行は未完了です。
-
-`apm:install` / `apm:ci` は `apm:deploy` を通し、個人設定を退避・復元します。直接の `apm install -g` はこの保護を通りません。対象と移行手順は [rulesync](rulesync.md#汎用の自作-skill-の-private-リポジトリへの移行) を参照してください。
+rulesync の生成物との整合性は `mise run lint:rulesync` と CI で検査します。詳細は [rulesync](rulesync.md) を参照してください。
 
 ## MCP サーバ
 
@@ -154,20 +127,47 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 
 ## 使い方
 
+### lockfile の同期と再現インストール
+
+APM が `~/.apm/apm.lock.yaml` を更新すると、配置時の symlink が実ファイルに置き換わることがあります。
+`apm:sync-lock` はその内容を dotfiles source の `apm/apm.lock.yaml` へコピーし、
+`~/.apm/apm.lock.yaml` の symlink を張り直します。コピー先は `DOTFILES_DIR`、未設定なら `~/dotfiles` です。
+通常 checkout に未コミットの lockfile 編集がないことを確認してから実行してください。
+
+```bash
+mise --cd "$HOME" run apm:sync-lock
+```
+
+`apm:install` と `apm:ci` はこの同期も実行するため、通常は別途実行する必要はありません。
+同期後は通常 checkout の `git diff -- apm/apm.lock.yaml` を確認し、意図した更新だけを commit します。
+commit 済みの lockfile から依存を再現するときは、通常 checkout で dotfiles を配置した後に実行します。
+
+```bash
+mise --cd "$HOME" run apm:ci
+```
+
+`apm:ci` は `apm install -g --frozen --only apm` を使い、manifest と lockfile が不整合なら失敗します。
+worktree で lockfile を生成する場合は、ホスト配置を使うこの手順ではなく `mise run apm:lock-local` を使います。
+
 ### Modern Web Guidance を使う
 
 [スキルの呼び出し方と CLI の使用例](ai-skill.md#modern-web-guidance)を参照してください。
 
 ### 外部スキルを追加・更新する（依存として取り込む）
 
-`apm/apm.yml` の `dependencies.apm` を編集し（tag pin、tag が無ければ ref なし）、`mise bootstrap dotfiles apply` → `mise --cd "$HOME" run apm:install`
-を実行します。
+1. `apm/apm.yml` の `dependencies.apm` を編集します。tag があれば固定し、なければ ref を省略します。
+2. `claude/settings.json` の `skillOverrides` に、skill の一覧への載せ方を追加します。
+3. `~/dotfiles` の checkout から反映します。worktree から apply しないでください。
 
-```bash
-mise --cd "$HOME" run apm:install
-# または
-apm install -g
-```
+   ```bash
+   mise bootstrap dotfiles diff
+   mise bootstrap dotfiles apply
+   mise --cd "$HOME" run apm:install
+   ```
+
+4. エージェントを新しいセッションで起動します。
+
+`apm install -g` だけでも配布できますが、次の command 同期まで行うには `apm:install` を使います。
 
 `apm install -g` は cwd に依存せず `~/.apm/apm.yml` を読み、`targets` に応じた各エージェントの user scope
 ディレクトリ（`claude` なら `~/.claude/skills/`、その他は `~/.agents/skills/`）へスキルを配置します。
@@ -181,9 +181,8 @@ Codexにはskillとして配布します。Claude Codeでは `/tsumiki-init-tech
 lockfile を `0600` で生成しても、その後の `mise bootstrap dotfiles apply` で mode 差分は表示されません。
 
 > [!NOTE]
-> 導入した skill の `description` は各エージェントの skill 索引に**常時ロード**されます。
-> スキル数が多いほどコンテキスト（トークン）を消費するため、不要なものは
-> `dependencies.apm` から外してください。tsumiki は現在14スキルを導入しています。
+> skill の名前・説明は索引のコンテキストを使います。Claude Code では `skillOverrides` で掲載を絞れます。
+> 本文は使用時だけ読み込まれます。設定方法は [AIスキル](ai-skill.md#skill-のコンテキスト管理)を参照してください。
 
 ## コンテキストへの載せ方
 
