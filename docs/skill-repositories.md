@@ -43,20 +43,19 @@ manifest、lockfile、Rulesync の版、同期スクリプトが同じでキャ�
 
 ## 個人設定を選んで編集する
 
-`mise run skills:config` で個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では検索でき、なければ番号で選択します。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能で、既存ファイルは上書きしません。
+ホストで `mise run skills:config` を実行し、個人ファイルを選び、`VISUAL`、`EDITOR`、未設定なら `vi` で開きます。`fzf` がある環境では検索でき、なければ番号で選択します。設定例から新規作成する候補も同じ一覧に表示します。作成するファイルは本人のみ読み書き可能で、既存ファイルは上書きしません。
 
 ```bash
-mise run skills:config -- --local
-mise run skills:config -- --sbx <sandbox名>
-mise run skills:config -- --local --list
-mise run skills:config -- --local --editor 'code --wait'
+mise run skills:config
+mise run skills:config -- --list
+mise run skills:config -- --editor 'code --wait'
 ```
 
-引数なしでは、`sbx` が利用できる場合にローカルかsandboxを先に選びます。`--list` は既定でローカルの候補パスだけをJSON表示し、内容は出力しません。`--sbx <sandbox名> --list` でsandbox内の一覧を取得できます。
+ホストのClaude・Codexの個人ファイルをまとめて一覧に表示します。`--list` は候補パスだけをJSON表示し、内容は出力しません。
 
 Claudeは `CLAUDE_CONFIG_DIR/skills`（未設定時 `~/.claude/skills`）、Codexは `~/.agents/skills` が対象です。同期の所有情報にある配布ファイルは編集候補から除きます。所有情報のないスキルでは、`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` に限定します。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。`*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
 
-個人設定は各配置先で保持し、Claude・Codex・sandbox間のコピーや同期は行いません。sandboxでは `sbx exec` によりagentユーザーで実行し、その環境のエディタを使います。読み取り専用の共有スキルは編集できません。タスクからマウント設定を変えたり、sandboxを再作成したりはしません。
+個人設定はホストの各配置先で編集します。sbxではホストのスキル共有を利用する前提です。このタスクはホストの編集だけを担当し、sandboxへの接続・コピー・同期は行いません。
 
 ## 更新
 

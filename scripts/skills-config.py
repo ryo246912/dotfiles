@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Browse personal skill files without editing distributed skill sources.
 
-Ownership checks, template creation and remote argument handling are kept in
+Ownership checks, template creation and interactive selection are kept in
 Python because embedding them in a mise shell task would obscure these checks.
 """
 import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import shutil
 import subprocess
@@ -106,40 +105,15 @@ def edit(row, editor):
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
     if not os.access(path, os.W_OK) or not os.access(path.parent, os.W_OK):
-        raise ValueError("配置先は書き込みできません。sbxのマウント設定などを確認してください: " + str(path))
+        raise ValueError("配置先は書き込みできません。権限を確認してください: " + str(path))
     subprocess.run([*command, str(path)], check=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--local", action="store_true", help="ローカルの設定を開く")
-    group.add_argument("--sbx", metavar="NAME", help="指定sandbox内で設定を開く")
     parser.add_argument("--list", action="store_true", help="候補のパスをJSONで表示（内容は読まない）")
     parser.add_argument("--editor", help="エディタのコマンド（既定 VISUAL / EDITOR / vi）")
     args = parser.parse_args()
-    if not args.local and not args.sbx and not args.list and shutil.which("sbx"):
-        listing = subprocess.run(["sbx", "ls"], capture_output=True, text=True, check=True)
-        names = [line.split()[0] for line in listing.stdout.splitlines()[1:] if line.strip()]
-        names = [n for n in names if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", n)]
-        selected = choose(["ローカル", *["sbx:" + n for n in names]], "環境")
-        if selected:
-            args.sbx = names[selected - 1]
-    if args.sbx:
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.sbx):
-            raise ValueError("sandbox名が不正です")
-        command = ["sbx", "exec"]
-        if not args.list:
-            if not sys.stdin.isatty():
-                raise ValueError("sbxの編集は対話端末で実行してください")
-            command += ["-i", "-t"]
-        command += ["-u", "agent", args.sbx, "python3", "-c", Path(__file__).read_text(), "--local"]
-        if args.list:
-            command += ["--list"]
-        if args.editor:
-            command += ["--editor", args.editor]
-        subprocess.run(command, check=True)
-        return
     home = Path.home()
     state = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")) / "dotfiles-skills"
     rows = discover(home, state)
