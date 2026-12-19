@@ -109,8 +109,40 @@ capabilities:
           # mise のバージョン解決・インストール
           - "mise-versions.jdx.dev"
           - "mise.run"
+          # mise の aqua:codeberg.org/mergiraf/mergiraf の取得元
+          - "codeberg.org"
           # GitHub のリリース・メタデータ取得
           - "api.github.com"
+          # infra の mise / Terraform init -backend=false / pre-push。
+          # 用途と根拠（検証時点の記録）:
+          # https://github.com/ryo246912/dotfiles/blob/11a54c0ab5b9214bcc23915c207fa9a20793b5f0/docs/docker-sandboxes.md#infra-の-terraform-とネットワーク許可
+          - "registry.terraform.io"
+          - "releases.hashicorp.com"
+          - "release-assets.githubusercontent.com"
+          # Trivy config の Checks と、DB の既定配布元・fallback。
+          - "mirror.gcr.io"
+          - "ghcr.io"
+          - "pkg-containers.githubusercontent.com"
+          # infra の gcloud 導入・ADC / WIF 認証（認証情報は別途用意する）。
+          - "dl.google.com"
+          - "accounts.google.com"
+          - "oauth2.googleapis.com"
+          - "openidconnect.googleapis.com"
+          - "sts.googleapis.com"
+          - "iamcredentials.googleapis.com"
+          # infra の GCS backend / provider API / README の請求確認。
+          - "storage.googleapis.com"
+          - "cloudresourcemanager.googleapis.com"
+          - "iam.googleapis.com"
+          - "serviceusage.googleapis.com"
+          - "run.googleapis.com"
+          - "artifactregistry.googleapis.com"
+          - "secretmanager.googleapis.com"
+          - "apikeys.googleapis.com"
+          - "billingbudgets.googleapis.com"
+          - "cloudbilling.googleapis.com"
+          - "cockroachlabs.cloud"
+          - "api.supabase.com"
           # Homebrew のパッケージ定義・ボトル情報
           - "formulae.brew.sh"
           # 署名検証（mise / aqua / cosign）
