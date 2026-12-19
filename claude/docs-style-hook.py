@@ -172,12 +172,11 @@ def markdown_code_spans(source: str) -> list[tuple[int, int]]:
     for line in source.splitlines(keepends=True):
         fence = MARKDOWN_FENCE.match(line)
         if fence:
-            container, indent, marker, tail = fence.groups()
+            container, _, marker, tail = fence.groups()
             if opening is None:
-                # 記号なしで 4 文字以上字下げした行は、インデントのコードブロックの中身なので fence にしない。
-                if (container or len(indent.expandtabs(4)) < 4) and (
-                    marker[0] != "`" or "`" not in tail
-                ):
+                # 字下げの深さでは fence を除外しない。リストの続きの行に置いた fence は 4 文字以上字下げされることが多く、
+                # インデントのコードブロックの中の「```」よりもよく現れるため。
+                if marker[0] != "`" or "`" not in tail:
                     opening = (offset, marker, container.count(">"))
             elif (
                 # コードの中の「- ```」や「> ```」で閉じないよう、閉じる fence には開いたときと同じ引用の深さだけを認める。
