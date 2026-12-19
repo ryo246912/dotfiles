@@ -19,12 +19,12 @@ APM は引き続きサードパーティのスキルと tsumiki の commands を
 mise run skills:sync
 ```
 
-`mise.toml` の `[bootstrap.repos]` に両リポジトリのURLと固定コミットSHAを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。`~/Programming/work3` と `private` が隣り合います。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
+`mise.toml` の `[bootstrap.repos]` に両リポジトリのURLと固定コミットSHAを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。親ディレクトリの `~/Programming/private` は既存の `~/Programming/work3` の隣です。このホスト側の配置と、後述のスキルリポジトリ内のグループは別です。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
 
-1. `mise bootstrap repos apply --yes` で固定SHAのcheckoutを用意します。変更のあるcheckoutは強制上書きせず停止します。
+1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` の全checkout（追加の `agent-lessons` を含む）を固定SHAで用意します。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
 2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
-公開側はリポジトリ直下、非公開側は `.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
+公開側はリポジトリ直下、非公開側では用途別の `private/` と `work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
 
 通常入力なのでツール固有frontmatterを保持します。固定SHAの更新時にソースと設定をレビューしてください。独自のキャッシュ、lockfile、所有ファイル台帳は持ちません。
 

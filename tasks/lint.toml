@@ -31,19 +31,27 @@ import tomllib
 root = Path(os.environ["MISE_PROJECT_ROOT"])
 repo = tomllib.loads((root / "mise.toml").read_text())["bootstrap"]["repos"]["~/Programming/private/skills"]
 rulesync = shutil.which("rulesync")
+if rulesync is None:
+    raise SystemExit("rulesync is not on PATH; run mise install first")
 with tempfile.TemporaryDirectory() as directory:
     work = Path(directory)
     (work / "mise.toml").write_text('[bootstrap.repos]\n"./source" = { url = ' + json.dumps(repo["url"]) + ', ref = ' + json.dumps(repo["ref"]) + ' }\n')
     (work / "global.toml").write_text("")
     env = {**os.environ, "MISE_TRUSTED_CONFIG_PATHS": directory, "MISE_GLOBAL_CONFIG_FILE": str(work / "global.toml")}
     subprocess.run(["mise", "--cd", directory, "bootstrap", "repos", "apply", "--yes"], env=env, check=True)
-    config = json.loads((root / "config/rulesync/skills.json").read_text())
-    config["inputRoots"] = [str(work / "source")]
-    (work / "rulesync.jsonc").write_text(json.dumps(config))
-    subprocess.run([rulesync, "generate", "--config", str(work / "rulesync.jsonc"), "--output-roots", str(work / "output")], cwd=work, check=True)
+    home = work / "home"
+    home.mkdir()
+    subprocess.run([rulesync, "generate", "--config", str(root / "config/rulesync/skills.json"),
+                    "--global", "--input-roots", str(work / "source")],
+                   cwd=root, env={**env, "HOME": str(home)}, check=True)
+    # All skills in this pinned public source target both Claude and Codex.
+    expected = {path.parent.name for path in (work / "source/skills").glob("*/SKILL.md")}
+    if not expected:
+        raise SystemExit("The pinned public source contains no skills")
     for harness in (".claude", ".agents"):
-        if not list((work / "output" / harness / "skills").glob("*/SKILL.md")):
-            raise SystemExit("No skills generated for " + harness)
+        actual = {path.parent.name for path in (home / harness / "skills").glob("*/SKILL.md")}
+        if actual != expected:
+            raise SystemExit(f"Skill set differs for {harness}: missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
 '''
 
 ["lint:ls"]

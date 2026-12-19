@@ -192,7 +192,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 mise --cd "$HOME" run rulesync:generate
 ```
 
-`rulesync:generate` は内部で `skills:sync` を呼び、固定版の自作スキルを同期してから、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
+`rulesync:generate` は内部で `skills:sync` を呼び、固定版の自作スキルを同期してから、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。`skills:sync` が失敗した場合（非公開リポジトリの取得時にGit認証が使えない場合など）は、後続のプロジェクト単位・グローバルの生成を実行せず、タスク全体が失敗します。
 
 1. **プロジェクト単位**: dotfiles リポジトリの checkout を `DOTFILES_DIR`（既定 `~/dotfiles`。
    別の場所に clone している場合は export で上書きする）として解決する。task 側は

@@ -2,6 +2,7 @@
 description = "Check out pinned skill repositories and generate Claude/Codex skills"
 run = '''
 set -euo pipefail
+# Restrict newly created checkouts/outputs; existing modes are not changed.
 umask 077
 mise bootstrap repos apply --yes
 # Expand HOME in the shell; Rulesync does not expand ~ in inputRoots.
