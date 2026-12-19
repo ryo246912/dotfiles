@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+# Claude の書いた日本語を、人が読みやすい形に直させる hook。Stop と PostToolUse（Write / Edit / MultiEdit）に登録する。
+#
+# - Stop: 最後の応答を yomiyasu の lint に通し、英語の術語を無理に和訳した語（版、台帳、背景実行など）があれば
+#   1 ターンに 1 回だけ書き直させる。
+# - PostToolUse: HTML のレポートを書いたら、本文を同じ lint に通す。あわせて、ファイルごとに 1 回だけ
+#   i-have-adhd の書き方を文書向けにしたチェックリストを返し、書き出した結果をもとに直させる。
+#   i-have-adhd の規則（冒頭に結論、箇条書きの数など）は機械で判定できないので、検出ではなく見直しを求める。
+#   「OK か確かめる」だけでは自分の文書を甘く判定しやすいので、引用や件数など事実を書き出させる。
+#
+# yomiyasu の lint は APM で配布した skill のものを使う。skill は追加アカウントと sbx へ skills ディレクトリごと
+# 共有されるので、mise で別に取得しない（バージョンも skill と揃う）。
+# 文体の規則（読点や長文など）は応答では誤検知が多いので、術語の規則だけを拾う。
+# 語の一覧は dotfiles の config/yomiyasu/words を使う。devcontainer では ~/.config が配置されないため、
+# hook の実体（dotfiles の checkout）から探す。
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+RULES = {"translated_term", "calque", "slop_vocabulary", "project_term"}
+MAX_FINDINGS = 10
+WORDS = Path(__file__).resolve().parents[1] / "config" / "yomiyasu" / "words"
+REPORT_SUFFIXES = (".html", ".htm")
+# lint は行頭のタグを Markdown の HTML ブロックとみなして飛ばすので、タグを外した本文を渡す。
+# コードは lint の対象外と揃えるため、pre と code の中身も外す。
+HIDDEN_BLOCKS = re.compile(
+    r"<(script|style|pre|code)\b[^>]*>.*?</\1\s*>|<!--.*?-->", re.IGNORECASE | re.DOTALL
+)
+TAG = re.compile(r"<[^>]*>")
+
+CHECKLIST = """\
+docs-style: `{path}` は人が読むレポートです。次の 5 点を、該当箇所を書き出してから判断し、違反があれば Edit で直してください。
+1. 冒頭（最初の見出しから 3 行）を引用する。結論と、読者が次にすることが入っていなければ冒頭に足す
+2. 6 項目以上の箇条書きと表を、見出しと項目数で挙げる。関連する項目をまとめて分けられるなら分ける（全件が要る一覧は残す）
+3. 手順を文章でつないだ段落（「〜して、〜してから」）を挙げる。番号付きの手順にする
+4. 「少し」「しばらく」「いくつか」など量や時間のあいまいな表現を挙げる。数や単位に直す
+5. 前置き、まとめの繰り返し、締めのあいさつを挙げる。削る
+書き出した結果がすべて「なし」なら、直さずに終えてかまいません。"""
+
+
+def has_japanese(text: str) -> bool:
+    return any("぀" <= ch <= "ヿ" or "一" <= ch <= "鿿" for ch in text)
+
+
+def find_lint() -> Path | None:
+    for base in (os.environ.get("CLAUDE_CONFIG_DIR"), str(Path.home() / ".claude")):
+        if not base:
+            continue
+        path = Path(base) / "skills" / "yomiyasu" / "scripts" / "yomiyasu_lint.py"
+        if path.is_file():
+            return path
+    return None
+
+
+def lint_terms(text: str, cwd: str | None) -> list[str]:
+    if not has_japanese(text):
+        return []
+    lint = find_lint()
+    if lint is None:
+        return []
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(lint),
+                "--json",
+                *(["--words", str(WORDS)] if WORDS.is_dir() else []),
+                "-",
+            ],
+            input=text.encode(),
+            capture_output=True,
+            timeout=10,
+            check=False,
+            cwd=cwd if cwd and os.path.isdir(cwd) else None,
+        )
+        findings = json.loads(result.stdout).get("findings", [])
+    except (
+        OSError,
+        subprocess.TimeoutExpired,
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+    ):
+        return []
+
+    hits = [f for f in findings if f.get("rule") in RULES]
+    lines = [
+        f"- {f.get('snippet', '').strip()}\n  {f.get('message', '').strip()}"
+        for f in hits[:MAX_FINDINGS]
+    ]
+    if len(hits) > MAX_FINDINGS:
+        lines.append(f"- ほか {len(hits) - MAX_FINDINGS} 件")
+    return lines
+
+
+def html_text(source: str) -> str:
+    text = TAG.sub("\n", HIDDEN_BLOCKS.sub("\n", source))
+    return "\n".join(
+        line.strip() for line in html.unescape(text).splitlines() if line.strip()
+    )
+
+
+def written_text(tool_name: str, tool_input: dict) -> str:
+    if tool_name == "Write":
+        return tool_input.get("content") or ""
+    if tool_name == "Edit":
+        return tool_input.get("new_string") or ""
+    if tool_name == "MultiEdit":
+        return "\n".join(
+            e.get("new_string") or "" for e in tool_input.get("edits") or []
+        )
+    return ""
+
+
+def first_visit(session_id: str, path: str) -> bool:
+    # 同じファイルへの 2 回目以降の Edit でチェックリストを出すと、直すたびに見直しを繰り返すので 1 回に限る。
+    key = hashlib.sha256(f"{session_id}\0{path}".encode()).hexdigest()
+    state = Path(tempfile.gettempdir()) / "docs-style-hook"
+    try:
+        state.mkdir(mode=0o700, exist_ok=True)
+        os.close(os.open(state / key, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    except FileExistsError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def on_stop(payload: dict) -> str | None:
+    # block 後の再停止では通す。通さないと、残してよい語でも書き直しを繰り返す。
+    if payload.get("stop_hook_active"):
+        return None
+    hits = lint_terms(payload.get("last_assistant_message") or "", payload.get("cwd"))
+    if not hits:
+        return None
+    return (
+        "yomiyasu: 直前の応答に、英語の術語を無理に和訳した可能性のある語があります。\n"
+        + "\n".join(hits)
+        + "\n\n該当する語は、開発現場で定着したカタカナ語か英語（`` ` `` で囲む）に直し、応答全体を書き直してください。"
+        "文脈上その語が正しい場合は、書き直さずに同じ内容で終えてかまいません。"
+    )
+
+
+def on_post_tool_use(payload: dict) -> str | None:
+    tool_input = payload.get("tool_input") or {}
+    path = tool_input.get("file_path") or ""
+    if not path.lower().endswith(REPORT_SUFFIXES):
+        return None
+    text = html_text(written_text(payload.get("tool_name") or "", tool_input))
+    if not has_japanese(text):
+        return None
+    sections = []
+    if first_visit(payload.get("session_id") or "", path):
+        sections.append(CHECKLIST.format(path=path))
+    hits = lint_terms(text, payload.get("cwd"))
+    if hits:
+        sections.append(
+            "yomiyasu: 書いた本文に、英語の術語を無理に和訳した可能性のある語があります。\n"
+            + "\n".join(hits)
+            + "\n\n該当する語は、開発現場で定着したカタカナ語か英語に Edit で直してください。"
+            "文脈上その語が正しい場合は、直さなくてかまいません。"
+        )
+    return "\n\n".join(sections) or None
+
+
+def main() -> int:
+    if os.environ.get("DOCS_STYLE_HOOK_DISABLE") == "1":
+        return 0
+    try:
+        payload = json.loads(sys.stdin.buffer.read())
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return 0
+    if not isinstance(payload, dict):
+        return 0
+    event = payload.get("hook_event_name")
+    if event == "Stop":
+        reason = on_stop(payload)
+    elif event == "PostToolUse":
+        reason = on_post_tool_use(payload)
+    else:
+        return 0
+    if reason:
+        # ロケールに依らず出力できるよう、非 ASCII は \u でエスケープする。
+        print(json.dumps({"decision": "block", "reason": reason}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
