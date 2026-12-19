@@ -557,14 +557,13 @@ agent-lessons-sync
 `/pr-author-all-review` は教訓照合、code-review、変更ファイルに該当する専門レビュー、pr-fix を順に実行します。
 妥当な推奨案に沿った修正・検証・commit・push、CI と再レビューの確認を繰り返し、判断が必要な項目は最後にまとめて提示します。
 各レビューの責務は個別 skill に残し、追加するレビューは
-`config/rulesync/.rulesync/skills/pr-author-all-review/references/stages.md` の一覧で管理します。
+`skills リポジトリの skills/pr-author-all-review/references/stages.md` の一覧で管理します。
 
 ### リポジトリ別の追加レビュー
 
-dotfiles の `config/rulesync/.rulesync/skills/pr-author-all-review/` で `work3.md.example` を
-同じディレクトリの `work3.md` にコピーし、対象リポジトリと追加スキルを記入します。
-work2 なども別の `*.md` で管理できます。実設定は Git の除外対象で、Rulesync により
-`SKILL.md` と同じ場所へ配布されます。
+公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/work3/<skill>/SKILL.md` として管理します。
+既存の追加レビュー表を使う場合は配布先の `pr-author-all-review/` に個人設定として置けますが、dotfiles はそのファイルを同期しません。
+新しい端末でも再現したい手順は非公開スキルへ切り出してください。
 PR のマージ先（PR がなければ `origin`）が対象リポジトリに一致し、かつ関連ファイルが変わった行だけを実行します。
 追加スキルは、その環境で利用できるよう別途配布しておきます。
 
@@ -572,9 +571,10 @@ PR のマージ先（PR がなければ `origin`）が対象リポジトリに�
 対象は pr-fix、pr-author-all-review、lessons-harvest、pr-brief です。
 pr-lessons-review も同じヘルプを受け付けます。
 
-配布時は rulesync の生成に加え、旧名の生成済み skill を配布先から手動で削除してください。
-`delete: false` のため、改名だけでは旧 `pr-author-self-review` や `pr-author-lessons-review` が残ります（`docs/rulesync.md` の「自作 skill を消しても配布先に残る」を参照）。
-
 同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
 異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
 ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
+
+## 追加の固定checkout
+
+`mise bootstrap repos apply` は `~/Programming/private/agent-lessons` にも指定タグのcheckoutを用意します。参照用の独立したcheckoutで、`lessons:sync`・Basic Memory・sbxが使う `~/.local/share/agent-lessons` とは別です。既存の教訓同期と未コミットの変更はそのまま維持します。追加checkoutを更新するときは、dotfiles の `mise.toml` にある `[bootstrap.repos]` の `ref` を更新するRenovateのPRが自動マージされた後に再実行します。`v0.1.0` のようなsemverタグを追跡し、ブランチの更新だけでは追従しません。

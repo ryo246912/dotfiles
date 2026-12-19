@@ -150,3 +150,9 @@ source  = "config"
 # project config ではなく global config からのみ有効になる実機仕様のため）。
 [bootstrap.services.mise-history]
 builtin = "history-watch"
+
+[bootstrap.repos]
+# Tagged reference checkout; lessons:sync continues to use ~/.local/share/agent-lessons.
+"~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "v0.1.0" }
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.5" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.1" }
