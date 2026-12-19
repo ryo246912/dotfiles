@@ -178,7 +178,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   （ワークスペース外の読み取りや一時ディレクトリへの書き込みが拒否される）ため、`:root` の読み取りと
   `:tmpdir` / `:slash_tmp` への書き込みを許可して従来相当にしている。承認は従来どおりユーザーが行う
   （`approvals_reviewer = "user"`。rulesync の既定は `auto_review`）。
-  Codex は書き込みだけの拒否を `.env*`・`**/secrets/**` のような非末尾の glob では表せず、edit の deny が読み取りも塞ぐ。
+  Codex は `.env*`・`**/secrets/**` のような glob で書き込みだけを拒否できないため、edit の deny は読み取りも拒否する。
   rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
   実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
