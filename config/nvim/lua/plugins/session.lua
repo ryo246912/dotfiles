@@ -21,15 +21,7 @@ return {
       local function restore_filetree()
         vim.schedule(function()
           local current_win = vim.api.nvim_get_current_win()
-          local ok, neo_tree = pcall(require, "neo-tree.command")
-          if not ok then
-            return
-          end
-          neo_tree.execute({
-            source = "filesystem",
-            position = "left",
-            action = "show",
-          })
+          require("utils.neotree").open({ action = "show" })
           if vim.api.nvim_win_is_valid(current_win) then
             vim.api.nvim_set_current_win(current_win)
           end
@@ -85,9 +77,21 @@ return {
         },
         -- auto-session retries a failed source with `silent!`; keep auto-save
         -- enabled so that partial/legacy sessions can be replaced by a clean one.
+        -- A restore that left only blank buffers is a total failure: auto-save
+        -- would delete the session on exit, so fall back to the default behavior.
         restore_error_handler = function(err)
+          local message = tostring(err)
+          if auto_session_lib.only_blank_buffers_left() then
+            vim.notify("セッションを復元できませんでした。自動保存を無効にします: " .. message, vim.log.levels.ERROR)
+            return false
+          end
+          for _, benign in ipairs({ "E490: No fold found", "E16: Invalid range", "Vim(help):E661" }) do
+            if message:find(benign, 1, true) then
+              return true
+            end
+          end
           vim.notify(
-            "セッションの一部を復元できませんでした。復元できた状態で保存を続行します: " .. tostring(err),
+            "セッションの一部を復元できませんでした。復元できた状態で保存を続行します: " .. message,
             vim.log.levels.WARN
           )
           return true
