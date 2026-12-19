@@ -1,4 +1,4 @@
-// hunk の files pane を tree / flat で切り替えられる版に置き換える拡張
+// hunk の files pane を tree / flat で切り替えられるものに置き換える拡張
 //
 // 組み込みの files pane は pane 幅 (34列以上で tree) で表示が自動で決まり、
 // 手動で切り替える手段が無い。この拡張は組み込み pane (hunk:files) を置き換え、
@@ -690,7 +690,7 @@ function isCtrlW(key: ExtensionKeyEvent) {
 // 一覧にフォーカス中に Ctrl-W を押し、次のキーを待っているか
 let windowPending = false;
 
-// カーソル行が見つからないときの移り先: 選択中のファイル → 最初のファイル行 → 先頭行
+// カーソル行が見つからないときの移動先: 選択中のファイル → 最初のファイル行 → 先頭行
 function cursorFallback(rows: readonly NavRow[], selectedFileId: string | null) {
   const selected = selectedFileId
     ? rows.find((row) => row.key === fileKey(selectedFileId))

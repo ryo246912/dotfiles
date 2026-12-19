@@ -69,27 +69,49 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/62
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/jactionlint"]]
-version = "2.7.0"
+version = "2.7.2"
 backend = "aqua:jdx/jactionlint"
-specifiers = ["2.7.0"]
+specifiers = ["2.7.2"]
 
 [tools."aqua:jdx/jactionlint"."platforms.linux-arm64"]
-checksum = "sha256:a615936cb17f36a9a6472d3a402a0752403b49c5cf18c1820cdbc74012759fa4"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/804234317"
+checksum = "sha256:f12a21e1cee09c399eb74be4f949c046efe8a4662af872e2ef95e432611eaf0f"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/876505784"
 provenance = "github-attestations"
 
 [tools."aqua:jdx/jactionlint"."platforms.linux-x64"]
-checksum = "sha256:a86405db17b2dd04c0b431d07da7c4cc3ff49f13f5b3c0f72d732d72af4bee7a"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/804234322"
+checksum = "sha256:6b5a37621126f35ff232f1f05fe1967e737e54365f1e76dd57a6016df1dd55fa"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/876505790"
 provenance = "github-attestations"
 
 [tools."aqua:jdx/jactionlint"."platforms.macos-arm64"]
-checksum = "sha256:2d5b5cad53212b5d6eee235596715c24d25acbcdbe73e347fe49785395458814"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/804234243"
+checksum = "sha256:f7bc3de68558806d455a986b453a5c8a00181320199aff81e1888b2baddb6f08"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/jactionlint/releases/assets/876506001"
 provenance = "github-attestations"
+
+[[tools."aqua:loeffel-io/ls-lint"]]
+version = "2.3.2"
+backend = "aqua:loeffel-io/ls-lint"
+specifiers = ["2.3.2"]
+
+[tools."aqua:loeffel-io/ls-lint"."platforms.linux-arm64"]
+checksum = "sha256:b8466eb60200b3bc4d92a3f0710c9adcdc8b9fff5941347b6a2f4ae837ca2015"
+url = "https://github.com/loeffel-io/ls-lint/releases/download/v2.3.2/ls-lint-linux-arm64"
+url_api = "https://api.github.com/repos/loeffel-io/ls-lint/releases/assets/649806501"
+
+[tools."aqua:loeffel-io/ls-lint"."platforms.linux-x64"]
+checksum = "sha256:571e382a0908fd22393869fd0dff575e6f17a6130211930fc43b37a1e0630068"
+checksum_source = "mise-versions"
+url = "https://github.com/loeffel-io/ls-lint/releases/download/v2.3.2/ls-lint-linux-amd64"
+url_api = "https://api.github.com/repos/loeffel-io/ls-lint/releases/assets/649806488"
+
+[tools."aqua:loeffel-io/ls-lint"."platforms.macos-arm64"]
+checksum = "sha256:8ab48bd06886bb0b293d166f3f6cde17f3a5e07b6039bbb935c4e50a07cec727"
+checksum_source = "mise-versions"
+url = "https://github.com/loeffel-io/ls-lint/releases/download/v2.3.2/ls-lint-darwin-arm64"
+url_api = "https://api.github.com/repos/loeffel-io/ls-lint/releases/assets/649806465"
 
 [[tools."aqua:mvdan/sh"]]
 version = "3.15.0"
@@ -250,26 +272,26 @@ url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/
 provenance = "github-attestations"
 
 [[tools."github:dyoshikawa/rulesync"]]
-version = "43.18.2"
+version = "43.20.0"
 backend = "github:dyoshikawa/rulesync"
-specifiers = ["v43.18.2"]
+specifiers = ["v43.20.0"]
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-arm64"]
-checksum = "sha256:71cd889d0240ac73011bdbfb0a7e7b82850a26c0373ac6287c13c5ac6c7a7b31"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-linux-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104157"
+checksum = "sha256:f717a3cbb1f4ae1f4e55888b0f7f2f53ebf1140f031387fdbab2995833345b52"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-linux-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045694"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.linux-x64"]
-checksum = "sha256:a96e48490bed659e6a2e0aa1b74f4fdd997107be02405b5879627af270891e95"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-linux-x64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104161"
+checksum = "sha256:1f1782991f626e604d4f024664afe55ffa7c020c5f3d9351e17eea800a8a03e5"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-linux-x64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045717"
 provenance = "github-attestations"
 
 [tools."github:dyoshikawa/rulesync"."platforms.macos-arm64"]
-checksum = "sha256:013e9fed9a64a10fb27e3a978c19b910909d361771947a9b344e2e3ece5a96cd"
-url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.18.2/rulesync-darwin-arm64"
-url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/821104155"
+checksum = "sha256:fef23f6198867c58292a00d97466119f5281101f9280828aaa7e72f9bbb7411e"
+url = "https://github.com/dyoshikawa/rulesync/releases/download/v43.20.0/rulesync-darwin-arm64"
+url_api = "https://api.github.com/repos/dyoshikawa/rulesync/releases/assets/828045714"
 provenance = "github-attestations"
 
 [[tools."github:superfly/flyctl"]]
@@ -299,7 +321,7 @@ backend = "npm:oxfmt"
 specifiers = ["0.80.0"]
 
 [[tools."npm:oxlint"]]
-version = "1.96.0"
-aube = { path = ".mise/locks/npm-oxlint/1.96.0", digest = "sha256:e8323c3229826f87c8f78d190cad035036fd1083297788b57b42b5dac7d24bed" }
+version = "1.98.0"
+aube = { path = ".mise/locks/npm-oxlint/1.98.0", digest = "sha256:08176e56ebd471454848065d9995e8c78ff6a1bf3f29c7db5e4f08be3f73daf5" }
 backend = "npm:oxlint"
-specifiers = ["1.96.0"]
+specifiers = ["1.98.0"]

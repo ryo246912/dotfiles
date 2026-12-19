@@ -1,17 +1,20 @@
 # rulesync
 
-[rulesync](https://github.com/dyoshikawa/rulesync) は、ルール・スキル・フック・MCP設定を単一のソースから
-Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設定ファイルへ変換して配布する CLI ツールです。
+ルール・自作 skill・hook を変えるときは、下表のソースを編集します。生成物を直接編集すると、次の生成で上書きされます。
 
-このリポジトリには **2つの独立した rulesync 設定** があります。混同すると `generate` が失敗するので、
-役割の違いを区別してください。
+1. リポジトリ内のソースを編集します。
+2. `~/dotfiles` の checkout で `mise bootstrap dotfiles diff` を確認し、`mise bootstrap dotfiles apply` を実行します。
+3. `mise --cd "$HOME" run rulesync:generate` で両スコープを生成し、各 CLI を再起動します。
+
+worktree では apply・グローバル生成を実行しないでください。配置を伴わない検証には `mise run lint:rulesync` を使います。
+[rulesync](https://github.com/dyoshikawa/rulesync) は、共通のソースからエージェントごとの設定を生成する CLI です。
 
 ## 2つのスコープ
 
-| スコープ         | 設定ファイル                       | ソース (`.rulesync` 相当)      | 生成先                                                                                                 | 用途                                                                                                                                                 |
-| ---------------- | ---------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| プロジェクト単位 | `rulesync.jsonc`（リポジトリ直下） | `.rulesync/`（リポジトリ直下） | リポジトリ直下（`outputRoots: ["."]`）                                                                 | **このリポジトリ自身**の `CLAUDE.md` / `AGENTS.md` と、dotfiles 専用 skill（例: `pr-verify-dotfiles`）を生成する自己参照的な設定                     |
-| グローバル       | `config/rulesync/rulesync.jsonc`   | `config/rulesync/.rulesync/`   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` など（`global: true` により実ホームへ書き込み） | どのプロジェクトでも使える rule / hooks の配布（MCP は agent に配布せず、sandbox 用に `config/sbx/mcp.yml` で管理。`docs/docker-sandboxes.md` 参照） |
+| スコープ         | 設定ファイル                       | ソース (`.rulesync` 相当)      | 生成先                                                                                                 | 用途                                                                                                                                                         |
+| ---------------- | ---------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| プロジェクト単位 | `rulesync.jsonc`（リポジトリ直下） | `.rulesync/`（リポジトリ直下） | リポジトリ直下（`outputRoots: ["."]`）                                                                 | **このリポジトリ自身**の `CLAUDE.md` / `AGENTS.md` と、dotfiles 専用 skill（例: `pr-verify-dotfiles`）を生成する自己参照的な設定                             |
+| グローバル       | `config/rulesync/rulesync.jsonc`   | `config/rulesync/.rulesync/`   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` など（`global: true` により実ホームへ書き込み） | どのプロジェクトでも使える skill / rule / hooks の配布（MCP は agent に配布せず、sandbox 用に `config/sbx/mcp.yml` で管理。`docs/docker-sandboxes.md` 参照） |
 
 - プロジェクト単位の設定が生成するのは、あなたが今読んでいる **`CLAUDE.md` と `AGENTS.md`**です。
   ソースは `.rulesync/rules/CLAUDE.md` で、ここを編集して `rulesync generate` すると `CLAUDE.md` / `AGENTS.md` に反映されます。
@@ -23,7 +26,7 @@ Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設
     `~/.config/rulesync/.rulesync/` に残っていても削除はされない）
   - `rulesync.jsonc` の `"global": true` により、`~/.config/rulesync` から実行しても出力は
     カレントディレクトリではなく実際の `$HOME` 配下（`~/.claude/skills/...` 等）に書き込まれる
-  - 汎用の自作 skill は private の `ryo246912/skills` へ移し、APM で配布する。ここには
+  - ここに自作 skill（`memo` / `planning` / `pr-reviewer-all-review` 等、`config/rulesync/.rulesync/skills/`）や
     共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
     （`config/rulesync/.rulesync/hooks.json`）、permissions
     （`config/rulesync/.rulesync/permissions.jsonc`）が入っている
@@ -35,7 +38,7 @@ Claude Code / Codex CLI / Copilot など複数の AI エージェント向け設
 > 詳細は `docs/apm.md` を参照。
 
 tsumiki は例外的に、APM が取得した plugin package の `commands/` を
-`mise run apm:sync-commands` で `~/.config/rulesync/.rulesync-commands/commands/` へ同期します。APM は
+`mise run apm:sync-commands` で `~/.config/rulesync/.rulesync/commands/` へ同期します。APM は
 command namespace と Codex commands に対応しないためです。Claude Code向けには各ファイルを
 `tsumiki-<name>.md`へ変換し、`/tsumiki-<name>`として利用できるようにします。Codex向けには同じ内容を
 Agent Skillへ変換するため、`$tsumiki-<name>`として利用できます。deprecatedなCodex custom promptの
@@ -47,7 +50,7 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 
 このリポジトリでは **rulesync のソースは git 管理し、rulesync の出力先は原則 git 管理しません**。
 ただし、プロジェクト単位の `CLAUDE.md` と `AGENTS.md` は、初回 clone やクラウド環境で
-生成前から指示を参照できるよう、実ファイルを Git 管理します。正本は `.rulesync/rules/CLAUDE.md` です。
+生成前から指示を参照できるよう、実ファイルを Git 管理します。ソースは `.rulesync/rules/CLAUDE.md` です。
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
 `mise run lint:rulesync` は一時ディレクトリで再生成し、`CLAUDE.md`・`AGENTS.md`・
 `.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
@@ -58,40 +61,26 @@ CI でも毎回実行するため、ソース・設定・生成物の更新漏�
 | 種類                               | 例                                                                              | git 管理 | 理由                                                                                                                              |
 | ---------------------------------- | ------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | プロジェクト単位の rulesync 設定   | `rulesync.jsonc`                                                                | する     | generate の入力であり、リポジトリ固有の target / output 設定だから                                                                |
-| プロジェクト単位の rulesync source | `.rulesync/rules/CLAUDE.md`, `.rulesync/hooks.json`                             | する     | 生成物の正本だから                                                                                                                |
+| プロジェクト単位の rulesync source | `.rulesync/rules/CLAUDE.md`, `.rulesync/hooks.json`                             | する     | 生成物のソースだから                                                                                                              |
 | プロジェクト単位の生成物           | `CLAUDE.md`, `AGENTS.md`                                                        | する     | 初回 clone とクラウド環境で生成前から参照するため                                                                                 |
 | プロジェクト単位の skill 生成物    | `.claude/skills/`, `.agents/skills/`                                            | する     | 初回 clone とクラウド環境で生成前から dotfiles 専用 skill を使うため                                                              |
 | プロジェクト単位の hooks 生成物    | `.claude/settings.json`, `.codex/hooks.json`                                    | する     | 新しい clone やクラウド環境では rulesync を実行する前に AI のセッションが始まり、生成物がないと SessionStart フックが動かないから |
 | グローバル配布用の rulesync 設定   | `config/rulesync/rulesync.jsonc`                                                | する     | `[dotfiles]` で `~/.config/rulesync/rulesync.jsonc` へ配布する入力だから                                                          |
-| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`                                     | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布する正本だから                                                              |
+| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, `.../skills/*/SKILL.md`            | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
 | グローバル生成物                   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` 配下へ生成されるファイル | しない   | `rulesync generate` で実ホームへ再生成される出力だから                                                                            |
+| hooks の所有記録                   | 各 hooks ファイルと同じディレクトリの `.rulesync-hooks-lock.json`               | しない   | 配布先で生成・更新される管理用の記録だから                                                                                        |
 
 ### 初回 clone と `rulesync init` の関係
 
-Rulesync では、`rulesync init` が作る `rulesync.jsonc` と `.rulesync/` が **初期化済みかどうかの実体**です。
-追加のローカル DB や hidden state を作って「初期化済み」と記録する仕組みではありません。そのため、初回
-`git clone` 直後でも、git 管理された `rulesync.jsonc` と `.rulesync/rules/CLAUDE.md` が存在していれば、
-その clone は rulesync 的にはすでに初期化済みです。
+このリポジトリでは `rulesync init` は不要です。Git 管理された `rulesync.jsonc` と `.rulesync/` があれば初期化済みで、初期化の判定に別の DB や状態ファイルは使いません。
+hooks の生成時には各 hooks ファイルと同じディレクトリに `.rulesync-hooks-lock.json` が作られます。この所有記録は Git 管理しません。用途は後述の [hooks と permissions](#hooks-と-permissionsグローバル) を参照してください。
+`rulesync generate` は `.rulesync/rules/CLAUDE.md` を読み、別パスの `CLAUDE.md`・`AGENTS.md` へ出力します。
 
-この状態で `mise run rulesync:generate` を実行しても、`.rulesync/rules/CLAUDE.md` は **入力 source**、
-リポジトリ直下の `CLAUDE.md` は **生成 output** なので、パスが異なりバッティングしません。output の
-`CLAUDE.md` と `AGENTS.md` は Git 管理し、再生成による差分を lint で検知します。
+`rulesync init` は新規プロジェクト用です。別リポジトリの手書きルールを移行する場合は、`rulesync import` を使うか、
+`.rulesync/rules/` へ手で移してから生成します。その場合の生成物は `.gitignore` に入れます。
 
-### 既存ファイルと `rulesync init` のバッティングについて
-
-`rulesync init` は、新規プロジェクトに `rulesync.jsonc` と `.rulesync/` の雛形を作るためのコマンドです。
-このリポジトリにはすでに `rulesync.jsonc` と `.rulesync/rules/CLAUDE.md` があるため、
-**リポジトリ直下で `rulesync init` を再実行する必要はありません**。既存の `.rulesync/rules/CLAUDE.md` と
-init が作ろうとする雛形がぶつかる場合は、init ではなく既存の source を編集してください。
-
-もし別リポジトリで、すでに手書きの `CLAUDE.md` や他ツール用 rule ファイルがある状態から rulesync へ移行するなら、
-`rulesync init` で上書き方向に進めるのではなく、既存 output を `.rulesync/` 側へ取り込む `rulesync import` 系の
-ワークフローを使うか、手で `.rulesync/rules/` に移してから生成 output を `.gitignore` に入れてください。
-
-グローバル側も同様に、source の正本は `config/rulesync/.rulesync/` 配下で git 管理し、
-chezmoi が `~/.config/rulesync/.rulesync/` へ展開します。実ホーム側の `~/.config/rulesync/.rulesync/` で
-直接 `rulesync init` して作ったファイルは、正本ではないため git 管理しません。必要な内容だけ
-`config/rulesync/.rulesync/` へ移してください。
+グローバルのソースは `config/rulesync/.rulesync/` です。配置先の `~/.config/rulesync/.rulesync/` で作ったファイルは
+Git 管理されないため、必要な内容をリポジトリ側へ移してください。
 
 ## hooks と permissions（グローバル）
 
@@ -161,11 +150,11 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                               |
-| ------------------ | ------------------------------------- | ---------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | ai-rule-hook、plannotator、rtk、japanese-guard、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | ai-rule-hook（`UserPromptSubmit` / `Stop`）、plannotator                           |
-| `copilot.hooks`    | `~/.copilot/hooks/copilot-hooks.json` | ai-rule-hook（`copilotcli` target が `copilot.hooks` を参照する）                  |
+| ブロック           | 生成先                                | 内容                                                                                                                                                                                  |
+| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、docs-style（yomiyasu、文書向けの i-have-adhd チェックリスト）、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、CodeRabbit レビュー等                                                                                                             |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                                                                                   |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は
@@ -194,7 +183,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 
 ## skill のコンテキストへの載せ方
 
-自作 skill（`ryo246912/skills/.rulesync/skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
+自作 skill（`config/rulesync/.rulesync/skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
 
 ## 生成コマンド
@@ -248,8 +237,8 @@ ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを�
 
 ### 自作 skill を消しても配布先に残る
 
-以前 Rulesync が配布した skill は、ソースを消しても `delete: false` のため `~/.claude/skills/` と
-`~/.agents/skills/` に残る場合があります。現行の汎用 skill は private の `ryo246912/skills` で管理し、APM が配布します。以下は旧 Rulesync 配布物の整理手順です。
+`config/rulesync/.rulesync/skills/` から skill を消しても、`delete: false` のため `~/.claude/skills/` と
+`~/.agents/skills/` の生成物は残ります。手動で削除してください。
 
 ```bash
 rm -rf ~/.claude/skills/<name> ~/.agents/skills/<name>
@@ -261,7 +250,7 @@ rm -rf ~/.claude/skills/<name> ~/.agents/skills/<name>
 レビュースキルの改名後は、次の順で旧名の `pr-reviewer-comment` と `pr-reviewer-comment-crit` を片付けます。
 
 1. 以前のコピーが `~/.config/rulesync/.rulesync/skills/` に残っていれば、旧名のディレクトリを削除します。ローカル設定を追加していた場合は先に退避します。
-2. `mise run apm:install` で配布し、新しい `pr-reviewer-all-review` と `pr-crit` が配置されたことを確認します。
+2. Rulesync で再配布し、新しい `pr-reviewer-all-review` と `pr-crit` が生成されたことを確認します。
 3. `~/.claude/skills/` と `~/.agents/skills/` に残った旧名のディレクトリを削除します。
 
 ### プロジェクト単位の `.codex/config.toml` について
@@ -269,15 +258,3 @@ rm -rf ~/.claude/skills/<name> ~/.agents/skills/<name>
 以前は Codex CLI の hooks を有効化するため `.codex/config.toml` に `[features] hooks = true` が生成されていましたが、
 Codex CLI の hooks が GA（デフォルト有効）になったため、rulesync は生成しなくなりました。
 このリポジトリでも git 管理から外しています。
-
-## 汎用の自作 skill の private リポジトリへの移行
-
-正本は [ryo246912/skills](https://github.com/ryo246912/skills) の `.rulesync/skills/` です。新リポジトリで `mise run generate` を実行し、Claude / Codex 向け生成物も commit します。dotfiles は `apm/apm.yml` で両 package を取得し、APM lockfile の commit に固定します。
-
-既存の `~/.config/rulesync/.rulesync/skills/` は copy 配置のため残る場合があります。古いソースが APM の配置を上書きしないよう、グローバルの通常生成では skills を対象外にしています。Tsumiki 由来の生成ソースは `.rulesync-commands/` に分け、`rulesync:generate-commands` がこの入力だけを読みます。state manifest に記録された旧 Tsumiki source は同期時に片付けます。自作 skill の古い source や個人設定は一括削除しません。
-
-移行前に配置先へ追加した `config.md` や `work3.md` は新 repo に取り込まず、`apm:deploy` がインストール前に退避し、成功・失敗のいずれでも復元します。`pr-behavior-review` の `config.md` と `lessons/`、作者・レビュアー用統合 skill のルートにある `SKILL.md` 以外の Markdown が対象です。`apm:install` / `apm:ci` 経由で実行し、直接の `apm install -g` はこの保護を通りません。編集した `SKILL.md` に差分があると APM が上書きを拒否する場合があるため、差分を正本へ反映するか別途退避してから再実行してください。force で上書きしないでください。
-
-private repo への read 権限がある GitHub 認証が必要です。公開 dotfiles の Actions の `github.token` は別の private repo を読めません。bootstrap の CI と Renovate で private 依存を取得するには、専用 token または GitHub App の権限設定が別途必要です。認証情報をリポジトリへ commit しないでください。
-
-配置は `~/dotfiles` の checkout で `mise bootstrap dotfiles diff` → `mise bootstrap dotfiles apply` の順に実行します。worktree から apply しません。Claude Web では Customize → Plugins → Add → Add marketplace → Add from a repository で `ryo246912/skills` を登録します。Web での登録・実行は未検証です。

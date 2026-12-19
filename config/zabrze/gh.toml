@@ -34,11 +34,6 @@ gh cache list \
 trigger = "ghcl"
 
 [[snippets]]
-name    = "gh-dash"
-snippet = "gh-dash"
-trigger = "ghd"
-
-[[snippets]]
 name = "gh issue edit"
 snippet = """
 gh issue edit $(gh issue list --author "@me" --state all --limit 100 \
@@ -160,8 +155,8 @@ gh pr diff $(gh pr list --state all --limit 100 \
   ' \
   | column -ts $'\\t' \
   | fzf --no-sort --header-lines=1 \
-  | awk '{ print $1}') \
-  | diffnav
+  | awk '{ print $1}') \\
+  | delta
 """
 trigger = "ghpd"
 
@@ -305,11 +300,6 @@ trigger = "ghrw"
 name    = "gh status"
 snippet = "gh status"
 trigger = "ghs"
-
-[[snippets]]
-name    = "gh-actions-dash"
-snippet = "gh-actions-dash"
-trigger = "ghad"
 
 [[snippets]]
 name    = "gh-poi"

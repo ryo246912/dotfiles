@@ -17,12 +17,15 @@ CLAUDE_CONFIG_DIR=~/.claude-account2 claude --dangerously-skip-permissions
 
 # work3 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
+
+# work3-2 のアカウント
+CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
 ```
 
 ### devcontainer
 
 `devcontainer exec` の `--` 以降がコンテナ内で実行されます。先に `dcup` で起動しておきます。
-`~/.claude-account2` と `~/.claude-work3` は base template でコンテナへ mount しています。
+`~/.claude-account2`・`~/.claude-work3`・`~/.claude-work3-2` は base template でコンテナへ mount しています。
 
 ```bash
 # account2 のアカウントで Claude Code を起動
@@ -32,6 +35,10 @@ devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontai
 # work3 のアカウントで Claude Code を起動
 devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
   -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3 claude --dangerously-skip-permissions
+
+# work3-2 のアカウントで Claude Code を起動
+devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
+  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3-2 claude --dangerously-skip-permissions
 ```
 
 multi-worktree の task root では `--config` を省略します（task root に生成された
@@ -261,7 +268,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - セッションは別プロセスなので、増やしすぎるとメモリが枯渇します（`possibly low memory` で失敗する）。
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
-- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古い版です。`claude update` で更新します。
+- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。`claude update` で更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -603,12 +610,40 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
+- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+  同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
+  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
+  作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
 - 反映するには `mise bootstrap dotfiles apply` を実行します（post-dotfiles hook がスクリプトの `mise install` と
   rulesync の同期を行います）。hook は新しく起動したセッションから有効になります。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+
+## 応答と文書の日本語を書き直させる（docs-style）
+
+`claude/docs-style-hook.py` を Claude Code の `Stop` hook と、`Write` / `Edit` / `MultiEdit` の `PostToolUse` hook に登録しています。
+
+- `Stop`: 最後の応答を [yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
+  「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+- `PostToolUse`: `Write` / `Edit` / `MultiEdit` で `*.md` / `*.markdown` / `*.html` / `*.htm` を書いたら、ファイル全体を同じ lint に通し、
+  書いた行に訳語があれば直させます。HTML はタグと `script` / `style` / `pre` / `code` を外した本文を渡します。Bash のリダイレクトで
+  書いたファイルと、`script` の中の文字列から描画する本文は対象外です。あわせてファイルごとに 1 回（セッション単位）、[i-have-adhd](ai-skill.md#i-have-adhd) の書き方を文書向けにした
+  チェックリスト（冒頭に結論と次の行動、6 項目以上の箇条書き、文章でつないだ手順、あいまいな量や時間、前置きと締め）を返します。
+  Claude は該当箇所を書き出してから、違反があれば `Edit` で直します。
+
+- 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
+- コードブロックとインラインコードの中は lint が対象外にします。
+- 語の一覧は dotfiles の `config/yomiyasu/words/` の `flag.txt`（「使わない語<TAB>使う語」で指摘を足す）と `allow.txt`（候補から外す）を
+  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答と書き込みから効き、apply はいりません。
+  `--words` を渡すと yomiyasu はリポジトリの `.yomiyasu-words/` を探さないため、hook ではリポジトリごとの一覧は使いません。
+- 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
+  追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
+  `~/.claude` のものを使うので、再実行するまでも動きます。
+- sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
+- yomiyasu の skill が未導入のときは語の lint を飛ばし、チェックリストだけを返します。すべて止めたいときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル
 
