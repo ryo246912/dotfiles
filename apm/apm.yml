@@ -32,6 +32,8 @@ dependencies:
     # 設計判断に外部事例が必要な場合の UI 調査（tag なし、lockfile の commit で pin）。
     # 上流が次の候補として挙げる prototype / animation-vocabulary は導入しない（docs/ai-skill.md 参照）。
     - emilkowalski/skills/skills/ui-research
+    # PR の影響画面を複数幅で確認する。レビュー時は修正を行わない（tag なし、lockfile で pin）。
+    - jakubkrehel/skills/skills/viewport-audit
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
     - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.26

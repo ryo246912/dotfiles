@@ -171,6 +171,15 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 # PyPI の同名パッケージとは別のため、公式 GitHub リポジトリのタグを使う。
 "pipx:git+https://github.com/Panniantong/Agent-Reach.git" = { version = "v1.6.1", package_name = "agent-reach" }
 
+# 配布バイナリ名に OS/arch が付くため PATH 上の名前を tastelab にそろえる。
+[tools."github:PostHog/tastelab"]
+platforms.linux-arm64.asset_pattern = "tastelab-linux-arm64.tar.gz"
+platforms.linux-x64.asset_pattern   = "tastelab-linux-x64.tar.gz"
+platforms.macos-arm64.asset_pattern = "tastelab-darwin-arm64.tar.gz"
+platforms.macos-x64.asset_pattern   = "tastelab-darwin-x64.tar.gz"
+rename_exe                          = { "tastelab-*" = "tastelab" }
+version                             = "0.1.0"
+
 # Linux は agent/manager 同梱、macOS は ctl 専用 archive。PATH にはローカル操作用 ctl だけを出す。
 [tools."github:cicd-sensor/cicd-sensor"]
 filter_bins    = "cicd-sensorctl"

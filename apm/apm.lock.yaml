@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-20T04:09:16.132755+00:00'
+generated_at: '2026-12-20T04:35:30.569670+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -2337,6 +2337,55 @@ dependencies:
     .claude/skills/modern-web-guidance/guides/webmcp/agentic-javascript-tools.md: sha256:7855c25536d863e6f989be6ced12c946ef40cd232cf59908b79f0d119bf55f10
     .claude/skills/modern-web-guidance/guides/webmcp/webmcp.md: sha256:ed20a7cb5bb400b186e234ec0f4ffa0d923ded078447777ff42499cce902afa9
   content_hash: sha256:cf232428182dfd23bd67a4c2e36090f98e9d73381d731be45494bb319904c056
+- repo_url: jakubkrehel/skills
+  name: viewport-audit
+  host: github.com
+  resolved_commit: 2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a
+  version: unknown
+  virtual_path: skills/viewport-audit
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/viewport-audit
+  - .agents/skills/viewport-audit/SKILL.md
+  - .agents/skills/viewport-audit/agents/openai.yaml
+  - .agents/skills/viewport-audit/browsers.md
+  - .agents/skills/viewport-audit/checks.md
+  - .agents/skills/viewport-audit/measure.js
+  - .agents/skills/viewport-audit/no-browser.md
+  - .agents/skills/viewport-audit/regression-test.md
+  - .agents/skills/viewport-audit/reporting.md
+  - .agents/skills/viewport-audit/sweep.mjs
+  - .claude/skills/viewport-audit
+  - .claude/skills/viewport-audit/SKILL.md
+  - .claude/skills/viewport-audit/agents/openai.yaml
+  - .claude/skills/viewport-audit/browsers.md
+  - .claude/skills/viewport-audit/checks.md
+  - .claude/skills/viewport-audit/measure.js
+  - .claude/skills/viewport-audit/no-browser.md
+  - .claude/skills/viewport-audit/regression-test.md
+  - .claude/skills/viewport-audit/reporting.md
+  - .claude/skills/viewport-audit/sweep.mjs
+  deployed_file_hashes:
+    .agents/skills/viewport-audit/SKILL.md: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+    .agents/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .agents/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .agents/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .agents/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .agents/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .agents/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .agents/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .agents/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+    .claude/skills/viewport-audit/SKILL.md: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+    .claude/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .claude/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .claude/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .claude/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .claude/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .claude/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .claude/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .claude/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+  content_hash: sha256:1fd1c5214cb1c794483bee90f62105fbe37048b55876461c1ca1c3c416964119
 - repo_url: marekkirejczyk/skills
   name: explain-with-slides
   host: github.com
@@ -15336,6 +15385,96 @@ deployments:
   content_hash: sha256:ef958af2a9b801cc5286f429dcf2a1a5dd3ec7126468dad23f11e14a4c72feba
 - kind: project-relative
   target: claude
+  value: .claude/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+- kind: project-relative
+  target: claude
   value: .claude/skills/web-design-guidelines
   runtime: null
   scope: project
@@ -25549,6 +25688,96 @@ deployments:
   - emilkowalski/skills/skills/ui-research
   active_owner: emilkowalski/skills/skills/ui-research
   content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
 - kind: project-relative
   target: codex
   value: .agents/skills/web-design-guidelines
