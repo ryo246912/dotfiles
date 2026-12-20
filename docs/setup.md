@@ -72,11 +72,6 @@
   - bootstrap 後の反映は後述の「`HOST_ENV` の反映と `mise bootstrap` の再実行」、
     一時的に別ロールを試す方法は [docs/shell.md](./shell.md) 参照
 
-- [ ] yab のインストール
-  - [公式サイト](https://yetanotherbrowser.com/)からダウンロードし、ディスクイメージ内の `yab.app` を `/Applications` に配置する。
-  - yab はこのリポジトリでは自動導入しない。Dock に登録しているため、初回の `mise bootstrap` より前に配置する。
-    未配置の場合は Dock の適用が失敗する。
-
 - [ ] mise bootstrap の実行
   - **最初に `[dotfiles]` だけを適用する**（`[bootstrap.packages]` は
     `config-mac/mise/config.mac.toml` という dotfile の中身なので、他のフェーズより
@@ -560,7 +555,7 @@
     - [ ] 「TouchIDとパスワード」→指紋追加
   - [ ] Dock
     - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.macos.dock]` で管理している
-    - yab は事前に `/Applications/yab.app` へ配置する。T3 Code (Nightly) は bootstrap の Cask 導入で配置される。
+    - yab と T3 Code (Nightly) は bootstrap の Cask 導入で配置される。yab は公式 tap の `brew-cask:yetanotherbrowser/tap/yab` で管理する。
     - [ ] 適用して Dock を再起動する
 
       ```sh

@@ -110,9 +110,13 @@ version = "1.4.0"
 "brew-cask:vicinae"             = "latest" # 0.28.2
 "brew-cask:visual-studio-code"  = "latest" # 1.106.3
 
+# 公式 tap。mise 2026.12.8 の Mac で app・command_wrapper の実導入を確認済み。
+"brew-cask:yetanotherbrowser/tap/yab" = "latest"
+
 [bootstrap.brew.taps]
-"kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
-"ryan-helou/tap"      = "https://github.com/ryan-helou/homebrew-tap.git"
+"kamillobinski/thock"   = "https://github.com/kamillobinski/homebrew-thock.git"
+"ryan-helou/tap"        = "https://github.com/ryan-helou/homebrew-tap.git"
+"yetanotherbrowser/tap" = "https://github.com/yetanotherbrowser/homebrew-tap.git"
 
 # 標準の packages で扱えない既存の導入処理も mise bootstrap から実行する。
 [bootstrap.hooks.pre-packages]
@@ -246,7 +250,6 @@ autohide = true
 # Keychain Access は macOS 15 以降 CoreServices/Applications に移っている。
 apps = [
     "/System/Applications/Apps.app",
-    # yab は手動導入が前提。初回 bootstrap 前に /Applications へ配置する（docs/setup.md）。
     "/Applications/yab.app",
     "/Applications/T3 Code (Nightly).app",
     "/Applications/Obsidian.app",
