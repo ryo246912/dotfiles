@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-19T12:03:25.403462+00:00'
+generated_at: '2026-12-20T04:09:16.132755+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -1381,6 +1381,23 @@ dependencies:
     .agents/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
     .claude/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
   content_hash: sha256:800dc0c86402978e12359f701b9e0c81ba4607a0cd0027f4596d0f835a67eadc
+- repo_url: emilkowalski/skills
+  name: ui-research
+  host: github.com
+  resolved_commit: 82d613b20ae1ef6e8c1951232d8f8edabf784f95
+  version: unknown
+  virtual_path: skills/ui-research
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ui-research
+  - .agents/skills/ui-research/SKILL.md
+  - .claude/skills/ui-research
+  - .claude/skills/ui-research/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ui-research/SKILL.md: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+    .claude/skills/ui-research/SKILL.md: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+  content_hash: sha256:4ec6f54d5873d9902e8a769cf81f9aacf5cdcd8c3404047406ca136127c52954
 - repo_url: fkubota/understand-mode
   name: understand
   host: github.com
@@ -15121,6 +15138,24 @@ deployments:
   content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
 - kind: project-relative
   target: claude
+  value: .claude/skills/ui-research
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ui-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+- kind: project-relative
+  target: claude
   value: .claude/skills/understand
   runtime: null
   scope: project
@@ -25496,6 +25531,24 @@ deployments:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
   content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ui-research
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ui-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
 - kind: project-relative
   target: codex
   value: .agents/skills/web-design-guidelines

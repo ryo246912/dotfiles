@@ -154,6 +154,7 @@
     "tmux": "name-only",
     "tsuzuri": "on",
     "uat-test-design": "user-invocable-only",
+    "ui-research": "name-only",
     "understand": "user-invocable-only",
     "vercel-react-best-practices": "name-only",
     "web-design-guidelines": "name-only",
