@@ -10,5 +10,5 @@ capabilities:
       runtime:
         allow:
           # *.googleapis.com（cloudcode-pa など）は Balanced preset で許可済み。
-          - antigravity.google
-          - antigravity.goog
+          - "antigravity.google:443"
+          - "antigravity.goog:443"
