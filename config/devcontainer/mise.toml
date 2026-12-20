@@ -46,7 +46,7 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.83.0"
 "npm:oxlint"                                                = "1.98.0"
 "npm:pnpm"                                                  = "11.29.0"
-"npm:t3"                                                    = "0.1.17-nightly.20261217.6373"
+"npm:t3"                                                    = "0.1.18-nightly.20261220.6504"
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
 "pipx:desloppify"                                           = { version = "1.0", extras = "full" }
 
