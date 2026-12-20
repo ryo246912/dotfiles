@@ -22,7 +22,7 @@ run = [
 
 ["fix:action-pins"]
 description = "Update GitHub Actions dependency pins"
-run         = "gh actions-lock --no-interactive"
+run         = "gh-actions-lock --no-interactive"
 
 ["fix:action-disable-checkout-persist-credentials"]
 description = "Run fix actions disable-checkout-persist-credentials"

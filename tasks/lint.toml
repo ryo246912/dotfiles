@@ -76,7 +76,7 @@ run         = "GH_TOKEN=$(gh auth token) zizmor --config zizmor.yml --pedantic -
 
 ["lint:action-pins"]
 description = "Verify GitHub Actions dependency pins"
-run         = "gh actions-lock --verify-local"
+run         = "gh-actions-lock --verify-local"
 
 ["lint:dockerfile-pin"]
 description = "Run dockerfile-pin check"

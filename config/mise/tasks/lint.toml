@@ -37,7 +37,7 @@ run         = "GH_TOKEN=$(gh auth token) zizmor --pedantic --min-severity=low .g
 ["lint:action-pins"]
 description = "Verify GitHub Actions dependency pins"
 dir         = "{{cwd}}"
-run         = "repo_root=$(git rev-parse --show-toplevel) || exit; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then gh actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+run         = "repo_root=$(git rev-parse --show-toplevel) || exit; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then gh-actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
 
 ["lint:dockerfile-pin"]
 description = "Run dockerfile-pin check"
