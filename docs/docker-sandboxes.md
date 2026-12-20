@@ -2251,7 +2251,8 @@ agy login --status
 ```
 
 template と kit は sandbox の作成時に読み込まれます。既存の sandbox で使う場合は、
-`mise run sandbox:build-template` で template を作り直してから、`sbx-agent --new` で sandbox を作り直します。
+[sandbox を作り直す手順](#通常の-sandbox) に従い、`mise run sandbox:build-template <agent>` で template を作り直してから
+`mise run sandbox:recreate <sandbox-name>` で作り直します。
 
 ## Claude sandbox の会話ログ
 
