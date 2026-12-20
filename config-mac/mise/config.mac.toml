@@ -246,6 +246,7 @@ autohide = true
 # Keychain Access は macOS 15 以降 CoreServices/Applications に移っている。
 apps = [
     "/System/Applications/Apps.app",
+    # yab は手動導入が前提。初回 bootstrap 前に /Applications へ配置する（docs/setup.md）。
     "/Applications/yab.app",
     "/Applications/T3 Code (Nightly).app",
     "/Applications/Obsidian.app",
