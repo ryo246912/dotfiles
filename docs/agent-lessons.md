@@ -574,7 +574,3 @@ pr-lessons-review も同じヘルプを受け付けます。
 同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
 異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
 ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
-
-## 追加の固定checkout
-
-`mise bootstrap repos apply` は `~/Programming/private/agent-lessons` にも指定タグのcheckoutを用意します。参照用の独立したcheckoutで、`lessons:sync`・Basic Memory・sbxが使う `~/.local/share/agent-lessons` とは別です。既存の教訓同期と未コミットの変更はそのまま維持します。追加checkoutを更新するときは、dotfiles の `mise.toml` にある `[bootstrap.repos]` の `ref` を更新するRenovateのPRが自動マージされた後に再実行します。`v0.1.0` のようなsemverタグを追跡し、ブランチの更新だけでは追従しません。
