@@ -16,9 +16,10 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 
 # 公式 Cask がないため macOS の公式リリースを使い、アプリをランチャーからも開けるようにする。
 [tools."github:tobi/disktree"]
-asset_pattern = 'disktree-*-{{ arch(x64="x86_64", arm64="aarch64") }}-macos.zip'
 bin_path = "disktree.app/Contents/MacOS"
 os = ["macos"]
+platforms.macos-arm64 = { asset_pattern = "disktree-*-aarch64-macos.zip" }
+platforms.macos-x64 = { asset_pattern = "disktree-*-x86_64-macos.zip" }
 postinstall = '''
 set -eu
 mkdir -p "$HOME/Applications"
