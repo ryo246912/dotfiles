@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from urllib.request import urlopen
@@ -297,6 +298,15 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=Fals
             'mise --cd /mise ls-remote --no-versions-host aqua:cli/cli >/dev/null || exit 1; fi; '
             + chrome_env + 'shift 2; exec mise exec -- "$@"',
             "bash", profile["workspace"], str(Path(profile["storage"]) / "t3"), tool, *arguments]
+
+
+def template_tool_version(tool):
+    manifest = Path(__file__).resolve().parents[2] / "config/devcontainer/mise.toml"
+    with manifest.open("rb") as file:
+        version = tomllib.load(file)["tools"].get(tool)
+    if not isinstance(version, str):
+        raise ValueError(f"{manifest} の [tools] に {tool} の版がありません")
+    return version
 
 
 def host_command(profile, arguments):
@@ -1162,9 +1172,9 @@ def main():
             # The template's mise sets auto_install = false, so `mise x` alone cannot fetch agy
             # in sandboxes created before the template included it.
             command = sandbox_command(profile, [
-                "-c", 'mise which agy >/dev/null 2>&1 || { mise install "$0@latest" && exec mise x "$0@latest" -- agy login --no-browser; }; '
+                "-c", 'mise which agy >/dev/null 2>&1 || { mise install "$0" || exit; exec mise x "$0" -- agy login --no-browser; }; '
                       'exec agy login --no-browser',
-                ANTIGRAVITY_TOOL,
+                f"{ANTIGRAVITY_TOOL}@{template_tool_version(ANTIGRAVITY_TOOL)}",
             ], interactive=True, tool="bash")
         elif arguments == ["ports"]:
             require("sbx")

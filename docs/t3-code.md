@@ -315,7 +315,7 @@ mise run t3:cli
 
 **login → Antigravity → 対象 Sandbox** を選ぶ。
 表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
-template に agy が入っていない既存の Sandbox では、ログインの前に最新版を mise で導入する。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
 
 ## デスクトップアプリを最初に接続する
 
@@ -334,13 +334,13 @@ template に agy が入っていない既存の Sandbox では、ログインの
 **以降のアカウント切替はアプリの接続先環境を選ぶだけ**。
 
 `mise run t3:cli` は **操作 → 対象 Sandbox** の順で選ぶ。既定の対象は設定済みの共有環境。専用環境にはリポジトリ内で `--repo` を指定する。
-**login** を選ぶと途中で **Claude / Codex** の選択が入り、その操作に対応した Sandbox が表示される。
+**login** を選ぶと途中で **Claude / Codex / Antigravity** の選択が入り、その操作に対応した Sandbox が表示される。
 スクリプトなどから直接実行する場合は `mise run t3:cli -- --sbx work3 pair` も使える。
 
 | fzf のコマンド | 操作                                                            |
 | -------------- | --------------------------------------------------------------- |
 | pair           | PC のアプリ接続用 Address / Token / URL を発行                  |
-| login          | Claude / Codex を選んでログイン                                 |
+| login          | Claude / Codex / Antigravity を選んでログイン                   |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
 | link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
