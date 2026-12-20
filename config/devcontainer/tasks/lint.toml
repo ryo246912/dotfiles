@@ -20,7 +20,7 @@ run         = "if [ -f zizmor.yml ]; then GH_TOKEN=$(gh auth token) zizmor --con
 
 ["lint:action-pins"]
 description = "Verify GitHub Actions dependency pins"
-run         = "repo_root=$(git rev-parse --show-toplevel) || exit; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then gh-actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+run         = "repo_root=$(git rev-parse --show-toplevel) || exit; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then cd \"$repo_root\" || exit; gh-actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
 
 ["lint:toml"]
 description = "Run lint TOML files"
