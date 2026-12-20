@@ -155,4 +155,4 @@ builtin = "history-watch"
 # Reference checkout follows main; lessons:sync continues to use ~/.local/share/agent-lessons.
 "~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "main" }
 "~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.10" }
-"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.6" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.7" }
