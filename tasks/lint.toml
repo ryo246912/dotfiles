@@ -3,6 +3,7 @@
 # shellの検査をhookで強制するのはAI用devcontainerだけとする。
 depends = [
     "lint:rulesync",
+    "lint:ls",
     "lint:action",
     "lint:toml",
     "lint:yaml",
@@ -13,6 +14,49 @@ depends = [
     "lint:betterleaks:staged",
 ]
 description = "Run all linters"
+
+["lint:skills"]
+# Network integration check: public sources only, no writes to the real HOME.
+description = "Verify pinned public checkout and Rulesync generation in isolation"
+run = '''
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import tomllib
+
+root = Path(os.environ["MISE_PROJECT_ROOT"])
+repo = tomllib.loads((root / "mise.toml").read_text())["bootstrap"]["repos"]["~/Programming/private/skills"]
+rulesync = shutil.which("rulesync")
+if rulesync is None:
+    raise SystemExit("rulesync is not on PATH; run mise install first")
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    (work / "mise.toml").write_text('[bootstrap.repos]\n"./source" = { url = ' + json.dumps(repo["url"]) + ', ref = ' + json.dumps(repo["ref"]) + ' }\n')
+    (work / "global.toml").write_text("")
+    env = {**os.environ, "MISE_TRUSTED_CONFIG_PATHS": directory, "MISE_GLOBAL_CONFIG_FILE": str(work / "global.toml")}
+    subprocess.run(["mise", "--cd", directory, "bootstrap", "repos", "apply", "--yes"], env=env, check=True)
+    home = work / "home"
+    home.mkdir()
+    subprocess.run([rulesync, "generate", "--config", str(root / "config/rulesync/skills.json"),
+                    "--global", "--input-roots", str(work / "source")],
+                   cwd=root, env={**env, "HOME": str(home)}, check=True)
+    # All skills in this pinned public source target both Claude and Codex.
+    expected = {path.parent.name for path in (work / "source/skills").glob("*/SKILL.md")}
+    if not expected:
+        raise SystemExit("The pinned public source contains no skills")
+    for harness in (".claude", ".agents"):
+        actual = {path.parent.name for path in (home / harness / "skills").glob("*/SKILL.md")}
+        if actual != expected:
+            raise SystemExit(f"Skill set differs for {harness}: missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
+'''
+
+["lint:ls"]
+description = "ls-lint でディレクトリ配置を検査する"
+run         = "ls-lint"
 
 ["lint:action"]
 depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
@@ -74,7 +118,11 @@ run         = "git secrets --scan"
 
 ["lint:betterleaks:staged"]
 description = "Run betterleaks detect"
-run         = "betterleaks git --staged -v"
+# v2 で --staged が削除されたため、公式手順どおり staged の差分を stdin --git-diff に渡す。
+# -v は v2 で検証（検出した認証情報をプロバイダーへ送信）を意味するため付けない。
+# pipefail で git diff の失敗を空の差分扱いにしないよう、bash で実行する。
+run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact"
+shell = "bash -c"
 
 ["lint:shell"]
 description = "Check shell script formatting with shfmt"

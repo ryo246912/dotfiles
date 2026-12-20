@@ -86,17 +86,22 @@ run         = "git secrets --scan"
 ["lint:betterleaks:staged"]
 description = "Run betterleaks"
 dir         = "{{cwd}}"
-run         = "betterleaks git --staged -v"
+# v2 で --staged が削除されたため、公式手順どおり staged の差分を stdin --git-diff に渡す。
+# -v は v2 で検証（検出した認証情報をプロバイダーへ送信）を意味するため付けない。
+# pipefail で git diff の失敗を空の差分扱いにしないよう、bash で実行する。
+run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact"
+shell = "bash -c"
 
 ["lint:betterleaks:head"]
 description = "Run betterleaks"
 dir         = "{{cwd}}"
-run         = "betterleaks git -v --log-opts='HEAD'"
+# v1 の --log-opts='HEAD' と同じく、HEAD から辿れる履歴を走査する。
+run = "betterleaks git . --revision=HEAD --redact"
 
 ["lint:betterleaks:all"]
 description = "Run betterleaks"
 dir         = "{{cwd}}"
-run         = "betterleaks git -v"
+run         = "betterleaks git . --redact"
 
 ["lint:shell"]
 description = "Check shell script formatting with shfmt"

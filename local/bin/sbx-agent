@@ -15,7 +15,7 @@
 #   --name NAME        sandbox 名（既定: <repo>-[<prefix>-]<branch>-<agent>）
 #   --name-prefix PFX  既定の sandbox 名で branch の前に付ける識別子（--config-dir と併用する）
 #   --workspace DIR    primary workspace（既定: カレントディレクトリ）
-#   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3 など）
+#   --claude-account ID Claude サブスクを sandbox ごとに固定（account1/account2/work3/work3-2 など）
 #   --claude-oauth      通常の OAuth 用。ホストの Claude 設定・認証を共有しない
 #   --config-dir DIR   agent の設定ディレクトリ（既定: agent ごとの標準パス）
 #   --writable-dotfiles 検出した dotfiles を読み書き可能で追加マウント
@@ -373,6 +373,7 @@ case "$AGENT" in
                     "" | account1) CONFIG_DIR="${HOME}/.claude" ;;
                     account2) CONFIG_DIR="${HOME}/.claude-account2" ;;
                     work3) CONFIG_DIR="${HOME}/.claude-work3" ;;
+                    work3-2) CONFIG_DIR="${HOME}/.claude-work3-2" ;;
                     *)
                         log_error "このアカウントでは --config-dir を指定してください: $CLAUDE_ACCOUNT"
                         exit 1

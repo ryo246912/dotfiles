@@ -5,7 +5,12 @@
   "prConcurrentLimit": 0,
   "minimumReleaseAge": "3 days",
   "mise": {
-    "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml", "config-mac/mise/**/*.toml"]
+    "managerFilePatterns": [
+      "mise*.toml",
+      "config/mise/**/*.toml",
+      "config-mac/mise/**/*.toml",
+      "config/devcontainer/mise.toml"
+    ]
   },
   "devcontainer": {
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
@@ -43,6 +48,14 @@
     }
   },
   "packageRules": [
+    {
+      "description": "固定した GitHub-hosted runner の OS 世代を更新する。kernel とツール互換性を確認して手動でマージする",
+      "matchManagers": ["github-actions"],
+      "matchDatasources": ["github-runners"],
+      "enabled": true,
+      "groupName": "GitHub-hosted runners",
+      "automerge": false
+    },
     {
       "matchPackageNames": [
         "/(^|\\/)flyctl$/",
@@ -132,6 +145,14 @@
       "groupName": "plannotator"
     },
     {
+      "description": "agent-reach の mise と custom regex manager による更新を同じ PR にまとめる",
+      "matchDepNames": [
+        "pipx:git+https://github.com/panniantong/agent-reach.git",
+        "panniantong/agent-reach"
+      ],
+      "groupName": "agent-reach"
+    },
+    {
       "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pipx:desloppify）を同じPRで更新する",
       "matchPackageNames": ["desloppify", "peteromallet/desloppify"],
       "groupName": "desloppify"
@@ -149,9 +170,47 @@
       "matchManagers": ["apm"],
       "matchPackageNames": ["DietrichGebert/ponytail"],
       "groupName": "ponytail/skills"
+    },
+    {
+      "description": "T3 CLI はホストと sandbox を同じ PR で nightly タグのバージョンへ更新する",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["t3"],
+      "followTag": "nightly",
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
+    },
+    {
+      "description": "T3 Code アプリの nightly 用 Cask のバージョン注記を更新する",
+      "matchDatasources": ["custom.brew-cask"],
+      "matchPackageNames": ["t3-code@nightly"],
+      "ignoreUnstable": false,
+      "minimumReleaseAge": "0 days",
+      "groupName": "t3 nightly"
+    },
+    {
+      "description": "個人リポジトリのタグ更新を自動マージする",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-tags"],
+      "matchPackageNames": [
+        "ryo246912/skills",
+        "ryo246912/skills-private",
+        "ryo246912/agent-lessons"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "0 days"
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "mise bootstrap repos の個人リポジトリを GitHub の semver タグで更新する",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": [
+        "\"~/Programming/private/(?:skills|skills-private|agent-lessons)\"\\s*=\\s*\\{\\s*url\\s*=\\s*\"https://github\\.com/(?<depName>ryo246912/(?:skills|skills-private|agent-lessons))\\.git\",\\s*ref\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["config/mise/config.toml"],
@@ -304,6 +363,24 @@
       ],
       "datasourceTemplate": "custom.brew-cask",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["config/sheldon/**/*.toml"],
+      "matchStrings": [
+        "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+tag\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["config/sheldon/**/*.toml"],
+      "matchStrings": [
+        "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+rev\\s*=\\s*\"(?<currentDigest>[0-9a-f]{40})\"[ \\t]*#[ \\t]*renovate: branch=(?<currentValue>main|master)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{packageName}}}"
     }
   ]
 }
