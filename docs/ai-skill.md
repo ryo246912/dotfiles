@@ -25,6 +25,8 @@ mise run skills:sync
 
 `mise.toml` の `[bootstrap.repos]` に両リポジトリのURLとリリースタグを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。親ディレクトリの `~/Programming/private` は既存の `~/Programming/work3` の隣です。このホスト側の配置と、後述のスキルリポジトリ内のグループは別です。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
 
+Renovate による private リポジトリのタグ更新には、手元の Git 認証とは別に [Mend の PAT・Host Rule 設定](renovate.md#private-リポジトリのタグを取得する) が必要です。
+
 1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` のcheckoutを用意します。`skills`・`skills-private` は指定タグ、参照用の `agent-lessons` は `main` の最新コミットに揃えます。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
 2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
