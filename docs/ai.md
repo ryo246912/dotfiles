@@ -779,6 +779,9 @@ cclens-failures() {
 
 ## ブラウザ操作（Chrome DevTools MCP と Playwright）
 
+エージェントが試す手段の優先順は、共通ルール（`COMMON.md`）の「ブラウザ操作の手段」に従い、claude in chrome、
+yab browser、Chrome DevTools MCP、Playwright MCP の順です。この節は、後ろの 2 つの使い分けを説明します。
+
 ブラウザを操作させる手段として、Chrome DevTools MCP と Playwright MCP（テストは `dev-webtest` skill が使う
 playwright-cli）を用途で使い分けます。両方の MCP を常に読み込むとツール定義でコンテキストを多く使い、
 エージェントがどちらを使うか迷う原因にもなるため、作業に合わせて片方だけ有効にするのがおすすめです。
