@@ -24,10 +24,10 @@ includes = ["tasks/*.toml"]
 "aqua:suzuki-shunsuke/pinact"    = "5.0.2"
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
-"github:betterleaks/betterleaks" = "v1.10.1"
+"github:betterleaks/betterleaks" = "v2.0.3"
 "github:dyoshikawa/rulesync"     = "v50.0.0"
 "github:superfly/flyctl"         = "0.4.29"
-"npm:oxfmt"                      = "0.80.0"
+"npm:oxfmt"                      = "0.83.0"
 "npm:oxlint"                     = "1.98.0"
 
 [hooks]
@@ -150,3 +150,9 @@ source  = "config"
 # project config ではなく global config からのみ有効になる実機仕様のため）。
 [bootstrap.services.mise-history]
 builtin = "history-watch"
+
+[bootstrap.repos]
+# Tagged reference checkout; lessons:sync continues to use ~/.local/share/agent-lessons.
+"~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "v0.1.0" }
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.5" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.1" }

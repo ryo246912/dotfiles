@@ -56,8 +56,8 @@ dependencies:
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
-    - vercel-labs/skills/skills/find-skills#v1.9.1
-    - mvanhorn/last30days-skill/skills/last30days#v4.6.0
+    - vercel-labs/skills/skills/find-skills#v1.11.0
+    - mvanhorn/last30days-skill/skills/last30days#v4.10.0
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.5
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
@@ -85,7 +85,7 @@ dependencies:
     - marekkirejczyk/skills/skills/explain-with-slides
     - marekkirejczyk/skills/skills/refactor-tests
     # skill は APM、SessionStart での自動有効化は rulesync で管理する。
-    - ayghri/i-have-adhd/skills/i-have-adhd#v0.4.1
+    - ayghri/i-have-adhd/skills/i-have-adhd#v0.5.0
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。
