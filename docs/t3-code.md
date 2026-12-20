@@ -238,7 +238,7 @@ sandbox との違い:
 - ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
   `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
-- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`antigravity-login`・`ports` は sandbox 専用。
 - `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
 sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
@@ -303,6 +303,19 @@ CLI の場所を指定する場合は `/mise/data/shims/codex` を使う。
 新規スレッドのモデル選択で Claude と Codex を切り替える。
 この手順で追加するのは Codex 本体の認証。Codex から同じ MCP を使うには、
 Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は Claude に適用される。
+
+## 同じ Sandbox で Antigravity CLI にログインする
+
+ホストの Antigravity CLI（`agy`）の認証は macOS のキーチェーンにあり、Sandbox には引き継げない。
+次の操作で、対象 Sandbox に Antigravity の接続先を許可し、Sandbox 内で `agy login --no-browser` を開始する。
+
+```bash
+mise run t3:cli
+```
+
+**login → Antigravity → 対象 Sandbox** を選ぶ。
+表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
+template に agy が入っていない既存の Sandbox では、ログインの前に最新版を mise で導入する。
 
 ## デスクトップアプリを最初に接続する
 

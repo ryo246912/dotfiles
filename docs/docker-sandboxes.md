@@ -2242,7 +2242,8 @@ Antigravity CLI（`agy`）は Copilot などと同じく、起動後に非同期
 モデル API（`*.googleapis.com`）は Balanced preset で許可されています。
 
 ホストの `agy` は macOS のキーチェーンに認証情報を保存するため、sandbox には引き継げません。
-sandbox 内で次を実行し、表示された URL をホストのブラウザーで開いて、認可コードを貼り付けます。
+T3 の sandbox では `mise run t3:cli` の **login → Antigravity** でログインできます（[docs/t3-code.md](t3-code.md)）。
+それ以外の sandbox では、sandbox 内で次を実行し、表示された URL をホストのブラウザーで開いて、認可コードを貼り付けます。
 
 ```bash
 agy login --no-browser
