@@ -68,11 +68,12 @@ globs:
 
 ## ブラウザ操作の手段
 
-- ブラウザ操作が必要なときは、次の順に使えるか試し、使えない場合だけ次の手段へ進む。sbx の外では 1・2 を使えないので 3 から試す
+- ブラウザ操作が必要なときは、次の順に使えるか試し、使えない場合だけ次の手段へ進む
   1. sbx で有効化した Claude in Chrome。コードレビューや動作確認では最優先で使う
   2. sbx の mcp gateway 経由の yab browser（`yab-browser`）。ホストのログイン済みブラウザを操作できるため、信頼できる agent / task の sandbox にだけ読み込む
-  3. chrome-devtools MCP
-  4. Playwright MCP
+  3. chrome-devtools MCP（コンソール・ネットワークの調査向け）
+  4. Playwright MCP（画面の操作向け。3 と 4 の使い分けは `docs/ai.md` の「ブラウザ操作」に従う）
+- sbx の外（devcontainer など）では MCP に接続できないため、`yab` CLI または `playwright-cli` を使う
 - 上位の手段が使えないときは、その理由（未接続・未認証など）を 1 行で伝えてから次へ進む。黙って下位の手段へ切り替えない
 
 ## コミットの粒度
