@@ -427,6 +427,27 @@ Fork は元の作業先を共有するため、ファイル変更も隔離した
 [Fork ボタン](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/web/src/components/chat/TimelineAssistantRows.tsx#L235-L258) ·
 [作業先の扱い](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/server/src/orchestration-v2/Orchestrator.ts#L5951-L5968)
 
+### 使用量を CLI で確認する（nightly 0.1.18 以降）
+
+nightly `0.1.18-nightly.20261219.6478` 以降は、Usage ページを開かずに残り枠・トークン数・推定コストを JSON で読める。
+読み取り専用で、プロバイダーの再取得やリセットクレジットの消費は行わない。
+コマンドは T3 サーバーが動いているマシンで実行する必要があるため、sandbox の T3 には `mise run t3:cli` から渡す。
+
+```sh
+mise run t3:cli -- --sbx work3 usage limits
+mise run t3:cli -- --sbx work3 usage tokens
+mise run t3:cli -- --sbx work3 usage cost --since 2026-12-01 --until 2026-12-19
+```
+
+- `limits` はキャッシュ済みの残り枠を読み、同じアカウントは 1 回だけ数える。取得に失敗したものは `notices` に出る。
+- `tokens`・`cost` はモデル別の日次合計。日付は UTC で、`--since`・`--until` は両端を含み、省略時は当日。
+- `cost` は API 料金で換算した推定値。`cacheSavingsUsd` は `cacheSavingsStatus` を確認してから使う。
+- 接続中のリモート環境の合算は含まれない。環境ごとに `--sbx` を変えて実行する（ホストの T3 は `--sbx host`）。
+
+この構成での実行は未確認。
+[公式ドキュメント（usage.md）](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261219.6491/docs/user/usage.md#read-usage-from-the-cli) ·
+[PR #13920](https://github.com/pingdotgg/t3code/pull/13920)
+
 ### テレメトリーを無効にする
 
 dotfiles の zsh 設定と sandbox の起動スクリプトは、
@@ -961,7 +982,7 @@ v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシ
   会話は取り込んだ履歴として渡るため、移動先では新しいセッションで再開すると考えられるが未確認。
   重要な前提は移動後のメッセージで書き直して渡す。
 
-v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) と、nightly の [v0.1.17-nightly.20261218.6431 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/remote-access.md#continue-a-thread-on-another-machine)・[managed-policy.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/managed-policy.md#other-capabilities) で確認。固定中の `.6444` でも両文書は変わっていない。実機でのリンク作成・スレッド移動は未確認）:
+v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) と、nightly の [v0.1.17-nightly.20261218.6431 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/remote-access.md#continue-a-thread-on-another-machine)・[managed-policy.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/managed-policy.md#other-capabilities) で確認。`0.1.18-nightly.20261219.6491` でも両文書は変わっていない。実機でのリンク作成・スレッド移動は未確認）:
 
 - サブモジュールのあるリポジトリも移動でき、移動先の worktree 設定に従ってリモートから checkout される。
   サブモジュール内の変更は先に commit・push する。移動先の設定が **Skip** で、サブモジュール内の未コミット変更や
@@ -974,6 +995,7 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 - **No project** 以外では、Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
 - 移動したスレッドへ送る scheduled task は元のマシンに残り、次の実行で無効になるため、移動先で作り直す。
 - nightly `0.1.17-nightly.20261218.6399` 以降は、マシン負荷の警告から、待機中の重いスレッドを直接別のマシンへ移せる。
+- nightly `0.1.18-nightly.20261219.6478` 以降は、移動時に未送信のメッセージ（composer の下書き）が移動先へ引き継がれる（[リリースノート](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18-nightly.20261219.6478)）。
 
 この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
 リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
