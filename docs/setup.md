@@ -555,6 +555,7 @@
     - [ ] 「TouchIDとパスワード」→指紋追加
   - [ ] Dock
     - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.macos.dock]` で管理している
+    - yab と T3 Code (Nightly) は bootstrap の Cask 導入で配置される。yab は公式 tap の `brew-cask:yetanotherbrowser/tap/yab` で管理する。
     - [ ] 適用して Dock を再起動する
 
       ```sh
