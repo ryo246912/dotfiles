@@ -1444,11 +1444,11 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
   mount は sandbox の作成時にしか付けられない。profile の `threebot_bots` の値で扱いが分かれる。
 
-  | profile の `threebot_bots` | 扱い |
-  | --- | --- |
-  | `true` | 付いている。再作成は不要 |
-  | 未記録（旧 sandbox） | `mise run sandbox:recreate` で作り直すと mount が付き、`true` が保存される |
-  | `false`（`--no-threebot-bots`） | 作り直しても付かない |
+  | profile の `threebot_bots`      | 扱い                                                                       |
+  | ------------------------------- | -------------------------------------------------------------------------- |
+  | `true`                          | 付いている。再作成は不要                                                   |
+  | 未記録（旧 sandbox）            | `mise run sandbox:recreate` で作り直すと mount が付き、`true` が保存される |
+  | `false`（`--no-threebot-bots`） | 作り直しても付かない                                                       |
 
   `false` の sandbox に付けるときは、次の順で行う。
 
