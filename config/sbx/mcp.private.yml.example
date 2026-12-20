@@ -1,0 +1,16 @@
+# 個人口座の照会用。共通mcp.ymlへは追加しない。
+# 利用するマシンで mcp.private.yml として保存する（gitignore対象）。
+# 登録: mise run sandbox:mcp-add
+# 読み込み: sbx-agent codex --static-mcp moomoo-mcp
+# 起動済み環境: sbx mcp load moomoo-mcp --sandbox <sandbox名>
+# OAuthのログイン・同意は本人が行う。認証情報はこのファイルに書かない。
+# https://open.moomoo.com/mcp-docs/quick-start
+# https://open.moomoo.com/mcp-docs/authentication
+# https://docs.docker.com/reference/cli/sbx/mcp/add/
+dependencies:
+  mcp:
+    - name: moomoo-mcp
+      registry: false
+      transport: http
+      url: https://mcp.moomoo.com/mcp
+      sbx_options: ["--scope", "trade:read"]
