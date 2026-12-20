@@ -819,10 +819,11 @@ def account_profile(account, repository, port, threebot_bots=None):
                "storage": str(storage), "port": port}
     path = profile_path(account, repository)
     previous = load_profile(account, repository) if path.is_file() else None
-    # 未指定なら、新規は mount を付け、既存は mount を後から変えられないので今の設定を保つ。
-    enabled = (previous.get("threebot_bots", False) if previous else True) if threebot_bots is None else threebot_bots
-    if enabled:
-        profile["threebot_bots"] = True
+    # 未指定なら、新規は mount を付ける。既存の sandbox は setup では mount を足せないので profile の値を保ち、
+    # 未記録の旧 profile は recreate-registered が作り直すときに付ける。
+    enabled = threebot_bots if threebot_bots is not None else (previous.get("threebot_bots") if previous else True)
+    if enabled is not None:
+        profile["threebot_bots"] = enabled
     if previous is not None:
         if threebot_bots and not previous.get("threebot_bots"):
             raise ValueError("--threebot-bots は既存の sandbox に後から付けられません。sandbox を削除してから --threebot-bots 付きで作り直してください")
@@ -1029,6 +1030,10 @@ def recreate_registered(name):
         profile = load_profile(account, repository)
         if not workspace.is_dir() or not Path(profile["storage"]).is_dir():
             raise ValueError(f"{name}: workspace / storage が存在しません")
+        # 作り直しは mount を足せる唯一の機会。--no-threebot-bots で明示的に外した sandbox は False が残る。
+        migrate_threebot_bots = "threebot_bots" not in profile
+        if migrate_threebot_bots:
+            profile["threebot_bots"] = True
         require("sbx", "sbx-agent")
         label = f"local.t3-sandbox.{name}"
         definition = service_path(label)
@@ -1055,6 +1060,8 @@ def recreate_registered(name):
         try:
             stop_sandbox(profile)
             prepare(profile, recreate=True)
+            if migrate_threebot_bots:
+                save_json(path, profile)
             if active:
                 run(start)
         except (Exception, KeyboardInterrupt):
