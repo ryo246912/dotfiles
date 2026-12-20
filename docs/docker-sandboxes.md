@@ -1906,6 +1906,7 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 | -------------------------------------------- | --------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |
+| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                 |
 | Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml` |
 | GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                   |
 | CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                          |
@@ -2232,6 +2233,24 @@ CLI の失敗時は hook が理由を stderr に出し、push / PR 作成は続�
 参考: [CodeRabbit auth login](https://docs.coderabbit.ai/cli/reference#auth-login)、
 [sbx SSH port forwarding](https://docs.docker.com/ai/sandboxes/integrations/#port-forwarding)、
 [CodeRabbit の料金・制限](https://docs.coderabbit.ai/management/plans)。
+
+## Antigravity CLI
+
+Antigravity CLI（`agy`）は Copilot などと同じく、起動後に非同期で導入します。
+バージョンは `config/devcontainer/mise.toml` で管理し、通信先の `antigravity.google` /
+`antigravity.goog` は `kits/antigravity/antigravity.yaml` で許可します。
+モデル API（`*.googleapis.com`）は Balanced preset で許可されています。
+
+ホストの `agy` は macOS のキーチェーンに認証情報を保存するため、sandbox には引き継げません。
+sandbox 内で次を実行し、表示された URL をホストのブラウザーで開いて、認可コードを貼り付けます。
+
+```bash
+agy login --no-browser
+agy login --status
+```
+
+template と kit は sandbox の作成時に読み込まれます。既存の sandbox で使う場合は、
+`mise run sandbox:build-template` で template を作り直してから、`sbx-agent --new` で sandbox を作り直します。
 
 ## Claude sandbox の会話ログ
 
