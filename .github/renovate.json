@@ -51,7 +51,7 @@
     {
       "description": "Actions の commit は actions.lock で固定し、workflow にはバージョンタグを維持する",
       "matchManagers": ["github-actions"],
-      "matchDepTypes": ["action", "workflow"],
+      "matchDepTypes": ["action"],
       "pinDigests": false
     },
     {
