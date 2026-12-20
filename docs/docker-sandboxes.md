@@ -1650,6 +1650,7 @@ dependencies:
   gitignore 済みなのでコミットされず、Renovate の更新対象にもなりません。雛形は `mcp.work2.yml.example` / `mcp.work3.yml.example` / `mcp.private.yml.example` です。
   同じ name を複数のファイルに書いた場合は、先に読んだ方（`mcp.yml`）を使います。
 - 個人のmoomoo口座は `mcp.private.yml.example` を `mcp.private.yml` として保存します。公式HTTP MCPへ `trade:read` のみを要求し、OAuthのログイン・同意は本人が行います。認証情報はファイルに記載しません。登録後も自動でsandboxに読み込まれないため、`--static-mcp moomoo-mcp` または `sbx mcp load moomoo-mcp --sandbox <名前>` を指定します。読み取り専用でも残高・保有・注文履歴へアクセスできるため、信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+  同名の既存登録を使う場合は、接続先URLと許可済みスコープが雛形に一致することを確認してから読み込みます。`sandbox:mcp-add` の成功やローカル定義の記録は、実登録の一致を保証しません。確認できなければ読み込まず、本人確認のうえ `sbx mcp rm moomoo-mcp` で削除して雛形から再登録し、OAuth同意画面でも `trade:read` のみを確認します。単なる再実行や `sandbox:mcp-auth` では既存の登録定義は更新されません。
 
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
