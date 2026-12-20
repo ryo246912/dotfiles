@@ -1,10 +1,11 @@
 # 個人口座の照会用。共通mcp.ymlへは追加しない。
 # 利用するマシンで mcp.private.yml として保存する（gitignore対象）。
 # 登録: mise run sandbox:mcp-add
-# 同名の既存登録は、接続先と許可済みスコープがこの雛形に一致することを確認してから読み込む。
-# sandbox:mcp-add の成功やローカル定義の記録だけでは、実登録のURL・権限は保証されない。
-# 確認できない場合は読み込まず、本人確認のうえ sbx mcp rm moomoo-mcp で削除してから再登録する。
-# 同意画面でも trade:read のみを確認する。再実行や sandbox:mcp-auth だけでは登録定義は直らない。
+# sbx mcp ls では既存登録のURLを確認できない。接続先・権限が不明な同名登録は読み込まない。
+# 本人確認のうえ sbx mcp rm moomoo-mcp で削除し、この雛形から再登録して同意画面の trade:read を確認する。
+# 定義記録なしで引き継いだ同名HTTP登録は、定義を記録するだけで実登録を更新しない。
+# その後も同じ雛形で再実行するだけでは更新されない。記録済み定義と雛形が異なる場合は削除・再登録される。
+# sandbox:mcp-auth は再認証であり、接続先の登録定義は更新しない。
 # 読み込み: sbx-agent codex --static-mcp moomoo-mcp
 # 個人口座の情報を読めるため、信頼できる agent/task の sandbox にだけ読み込む。
 # 信頼できないコードや指示を扱う task には読み込まない。
