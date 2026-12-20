@@ -1,7 +1,10 @@
 # syntax=docker/sandbox-kit:3
 # common.yaml.example を common.yaml にコピーして使う（実ファイルは gitignore 対象）。
 # sbx-agent が標準の sbxenv.yaml を使う場合、存在すれば全 sandbox に追加する。
-# 編集後は sandbox を --new で作り直す。
+# sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから
+# mise run sandbox:recreate <sandbox-name> で元の引数を使って再作成する（作成引数の記録が必要）。
+# 信頼済み agent で使い、API/MCP の credential・role は read-only または必要最小限の権限にする。
+# allow は接続先の許可のみで、API 操作を read-only には制限しない。
 schemaVersion: "3"
 kind: mixin
 displayName: dotfiles-work3-network
@@ -30,7 +33,8 @@ capabilities:
           - "services.gradle.org"
           - "downloads.gradle.org"
 
-          # 業務で使う SaaS の公開ドキュメント・API（組織固有のホストは手元のコピーに追加）
+          # 業務で使う SaaS の公開ドキュメント・認証付き API/MCP（組織固有ホストは手元で追加）。
+          # read-only 指定の例は mcp.work3.yml.example を参照。サービス側の権限設定も必要。
           - "posthog.com"
           - "us.posthog.com"
           - "mcp.posthog.com"

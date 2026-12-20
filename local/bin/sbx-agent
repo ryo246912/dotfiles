@@ -1076,20 +1076,24 @@ prepare_env_files() {
             log_error "環境ファイルと kit の snapshot 作成に失敗しました"
             exit 1
         fi
-        rm -rf "$state_dir/config"
-        mv "$snapshot" "$state_dir/config" || exit 1
-        ENV_FILE="$state_dir/config/sbxenv.yaml"
-        # 手元の追加許可 kit は、雛形から作成済みの場合だけ読み込む。
-        if [[ -f "$state_dir/config/kits/work3/common/common.yaml" ]]; then
-            work3_kit="$state_dir/config/kits/work3/common"
+        # 別の plan/create が読み込み中の snapshot を置き換えない。
+        ENV_FILE="$snapshot/sbxenv.yaml"
+        # ソースの common.yaml は維持し、共通 kit と descriptor stem が衝突しない名前で渡す。
+        if [[ -f "$snapshot/kits/work3/common/common.yaml" ]]; then
+            work3_kit="$snapshot/kits/work3-network"
+            if ! (umask 077; mkdir "$work3_kit" && cp "$snapshot/kits/work3/common/common.yaml" "$work3_kit/work3-network.yaml"); then
+                log_error "work3 network kit の作成に失敗しました"
+                exit 1
+            fi
         fi
         if [[ -n "$SUBSCRIPTION_KIT" ]]; then
-            SUBSCRIPTION_KIT="$state_dir/config/kits/claude-subscription"
+            SUBSCRIPTION_KIT="$snapshot/kits/claude-subscription"
         fi
     fi
     assert_env_path_unmounted "$ENV_FILE"
     [[ -z "$SUBSCRIPTION_KIT" ]] || assert_env_path_unmounted "$SUBSCRIPTION_KIT"
-    ENV_OVERLAY="$state_dir/runtime.yaml"
+    # created/login の状態は同じ親ディレクトリで共有し、sbx に渡す設定だけ呼び出しごとに固定する。
+    ENV_OVERLAY=$(umask 077; mktemp "$state_dir/runtime.XXXXXX") || exit 1
     local env_json='{}' mounts_json='[]' ports_json='[]' options_json target
     local i=0
     while [[ $i -lt ${#ENV_ARGS[@]} ]]; do

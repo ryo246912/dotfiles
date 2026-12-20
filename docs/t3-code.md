@@ -1007,7 +1007,7 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
 sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/work3/common/common.yaml` の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。
-ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
+標準環境では `sbx-agent` がこのファイルを追加 kit として読み込み、sandbox の作成・再作成時に反映する。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
 
