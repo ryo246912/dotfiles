@@ -1649,7 +1649,7 @@ dependencies:
 - work3 / private など特定の環境だけで使うサーバは `config/sbx/mcp.<name>.yml` に書きます。
   gitignore 済みなのでコミットされず、Renovate の更新対象にもなりません。雛形は `mcp.work2.yml.example` / `mcp.work3.yml.example` / `mcp.private.yml.example` です。
   同じ name を複数のファイルに書いた場合は、先に読んだ方（`mcp.yml`）を使います。
-- 個人のmoomoo口座は `mcp.private.yml.example` を `mcp.private.yml` として保存します。公式HTTP MCPへ `trade:read` のみを要求し、OAuthのログイン・同意は本人が行います。認証情報はファイルに記載しません。登録後も自動でsandboxに読み込まれないため、`--static-mcp moomoo-mcp` または `sbx mcp load moomoo-mcp --sandbox <名前>` を指定します。
+- 個人のmoomoo口座は `mcp.private.yml.example` を `mcp.private.yml` として保存します。公式HTTP MCPへ `trade:read` のみを要求し、OAuthのログイン・同意は本人が行います。認証情報はファイルに記載しません。登録後も自動でsandboxに読み込まれないため、`--static-mcp moomoo-mcp` または `sbx mcp load moomoo-mcp --sandbox <名前>` を指定します。読み取り専用でも残高・保有・注文履歴へアクセスできるため、信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
 
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）

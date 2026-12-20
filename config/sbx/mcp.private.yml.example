@@ -2,6 +2,8 @@
 # 利用するマシンで mcp.private.yml として保存する（gitignore対象）。
 # 登録: mise run sandbox:mcp-add
 # 読み込み: sbx-agent codex --static-mcp moomoo-mcp
+# 個人口座の情報を読めるため、信頼できる agent/task の sandbox にだけ読み込む。
+# 信頼できないコードや指示を扱う task には読み込まない。
 # 起動済み環境: sbx mcp load moomoo-mcp --sandbox <sandbox名>
 # OAuthのログイン・同意は本人が行う。認証情報はこのファイルに書かない。
 # https://open.moomoo.com/mcp-docs/quick-start
