@@ -11,12 +11,14 @@ macOS PKG の SHA-256 を確認し、バージョンと同じ PR で `checksum` 
 ## 導入・更新
 
 dotfiles の配置は worktree から行わず、`~/dotfiles` で [Mac の初期設定](setup.md#初期設定) の配置手順に従う。
-初回導入や更新には管理者権限が必要。`config.mac.toml` の `[hooks].preinstall` が
-対話端末で `sudo -v` を実行し、一括導入の開始時に認証する。
-ユーザーの方針により、この hook は Mac 設定を読む全プロジェクトの `mise install` に適用する。
-Mozkey 以外のツールだけを導入する場合や post-merge の自動 apply でも、ツール導入があれば認証する。
-Mozkey の `postinstall` は PKG 配置直前に `sudo installer` を実行する。
-認証が有効な間は入力を求めず、長いダウンロードで期限が切れた場合はそこで再認証する。
+初回導入や更新には管理者権限が必要。
+Mozkey の `postinstall` が PKG 配置前に `sudo -v` で認証を準備し、`sudo installer` を実行する。
+同じ対話端末では Homebrew や他ツールの sudo と認証キャッシュを共有するため、
+認証が有効な間は、複数ツールを導入してもパスワード入力は最初の1回だけでよい。
+`sudo -v` は有効な認証の期限も更新する。期限切れの場合は次の導入前に再認証する。
+認証をキャンセルした場合はインストーラーを実行しない。
+共通の `preinstall` による事前認証は行わないため、Mozkey が導入済みの場合や
+管理者権限が不要な他ツールだけを導入する場合には、sudo 認証を求めない。
 通常の `mise install` だけで、PKG の取得・検証から配置まで進む。
 `sudo` の入力と認証画面の出力は `/dev/tty` へ接続し、mise の出力捕捉に依存させない。
 
@@ -55,8 +57,7 @@ Defaults:YOUR_USERNAME timestamp_timeout=30
 
 ### 端末がない場合と再試行
 
-対話端末がない場合、preinstall の認証はスキップする。
-Mozkey の配置は macOS の標準認証ダイアログを使うため、
+対話端末がない場合、Mozkey の配置は macOS の標準認証ダイアログを使うため、
 GUI ログインした Mac が必要。
 端末がある場合の認証や配置失敗は、GUI で再試行せず mise にエラーとして返す。
 SSH のみの GUI 認証・CI での無人導入は対象外。
@@ -96,7 +97,9 @@ Linux の一時的な mise データ領域で、公式 PKG の取得・公開 SH
 hook のシェル構文・認証キャッシュの再利用・
 期限切れ時の配置直前の再認証・PKG パスの引数渡し・失敗伝播を確認した。
 導入済みの bootstrap hook が sudo を呼ばないこともスタブで確認した。
-他ツールだけの導入で preinstall が認証することは、mise 本体を含む一時環境の実行がタイムアウトしたため未確認。
+管理者権限が不要な他ツールだけを導入する場合に sudo 認証が求められないことは、
+実際の `mise install` では未検証。Linux の一時環境ではローカルプラグインの認識に失敗し、
+導入処理まで確認できなかった。
 macOS の sudo 認証共有・有効時間変更・AppleScript 実行・実配置・実際の日本語入力は未検証。
 
 - [公式の導入手順](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定)

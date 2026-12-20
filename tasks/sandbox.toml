@@ -13,15 +13,9 @@ main() {
 # sbx が使う Docker daemon はホストの daemon と image store を共有しないため、
 # ローカルビルドした image は tar 経由で `sbx template load` する必要がある。
 
-# ビルドコンテキストは「配置先（~/.config/devcontainer）」ではなく dotfiles リポジトリ側を使う。
-# 配置先は mise の [dotfiles] が symlink-each で配置するため中身が symlink であり、
-# BuildKit はコンテキスト外を指す symlink を辿らないため COPY が "not found" で失敗する。
-#
-# リポジトリの場所は MISE_PROJECT_ROOT（このリポジトリ内で実行した場合）→ DOTFILES_DIR →
-# ~/.config/git/gitignore の symlink から逆算 → 既定の ~/dotfiles の順で解決する。
-# 別のプロジェクトから実行しても、dotfiles が適用済みなら動くようにしている。
-# mise.toml と .git があるだけでは、同じ構成の別プロジェクトを誤認する。
-# ここで欲しいのは「このビルドに必要なファイルを持つツリー」なので、それ自体を目印にする。
+# 配置先は symlink-each のため BuildKit がリンク先を読めない。repo を build context にする。
+# 解決順: MISE_PROJECT_ROOT → DOTFILES_DIR → gitignore の symlink → ~/dotfiles。
+# 同名設定を持つ別 repo を避けるため、ビルドに必要なファイルの存在で検証する。
 looks_like_dotfiles() {
   [ -f "$1/mise.toml" ] && [ -e "$1/.git" ] && [ -f "$1/config/devcontainer/Dockerfile.sandbox" ]
 }
@@ -223,20 +217,33 @@ sbx daemon restart
 '''
 
 ["sandbox:setup"]
-description = "One-time host-side setup for Docker Sandboxes (SSH, skills, Claude accounts)"
+description = "Host-side setup for Docker Sandboxes (SSH, skills, Claude binding; --yes also asks y/n for setup-token and sandbox recreation)"
 run = '''
 set -eu
 
-command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結するため、本体を main にする。
+main() {
+  # 使い方: mise run sandbox:setup [--yes]
+  # lefthook の post-checkout / post-merge からも呼ぶため、既定では対話せずに setup-token と
+  # sandbox の作成/再作成をスキップする。
+  yes_arg=""
+  for arg in "$@"; do
+    case "$arg" in
+      -y | --yes) yes_arg=--yes ;;
+      *) echo "error: 不明な引数: $arg（usage: mise run sandbox:setup [--yes]）" >&2; exit 2 ;;
+    esac
+  done
 
-# devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
-# 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
-initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
-# ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
-# マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。
-[ -f "$initialize" ] || {
-  echo "error: $initialize が見つかりません（mise bootstrap dotfiles apply を実行してください）" >&2
-  exit 1
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+
+  # devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
+  # 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
+  initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
+  # ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
+  # マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。
+  [ -f "$initialize" ] || {
+    echo "error: $initialize が見つかりません（mise bootstrap dotfiles apply を実行してください）" >&2
+    exit 1
 }
 echo "==> マウント元と SSH 鍵を準備"
 bash "$initialize" || { echo "error: initialize.sh が失敗しました" >&2; exit 1; }
@@ -252,25 +259,19 @@ for allow_file in "$MISE_PROJECT_ROOT"/config/sbx/allow-domains.*.txt; do
 done
 
 echo "==> ホストの agent skills を共有 store へ取り込む"
-# --force で skill ごとの Overwrite 確認（[y/N]）を飛ばす。プロンプトは sbx 自身の行入力で
-# 1 文字では受け付けられないため、付けないと skill の数だけ y + Enter を打つことになる。
-#
-# ホスト側（~/.claude/skills 等）が正で、共有 store はそこから作る派生物なので、
-# 上書きして揃えるのが期待する動作になる。sandbox は store を既定で read-only で
-# マウントする（sbx-agent の --skills 既定が readonly）ため、store 側だけにある編集が
-# 失われる心配も実質ない。
-#
-# 1 つずつ確認したい場合は --force 無しで手で流す:
-#   sbx skills import              # skill ごとに確認する
-#   sbx skills import --dry-run    # 何が入れ替わるか見るだけ
+# ホストの skills を正として共有 store を更新し、skill ごとの y + Enter を --force で省く。
+# sbx-agent の既定は store を read-only で mount するため、store 固有の編集は想定しない。
+# 個別確認は `sbx skills import`、差分だけなら `sbx skills import --dry-run` を手動実行する。
 sbx skills import --force || echo "warn: skills の取り込みに失敗しました" >&2
 
 echo "==> Claude account / binding / workspace sandbox を準備"
-mise -C "$MISE_PROJECT_ROOT" run sandbox:claude-setup --workspace "${MISE_ORIGINAL_CWD:-$PWD}"
+mise -C "$MISE_PROJECT_ROOT" run sandbox:claude-setup --workspace "${MISE_ORIGINAL_CWD:-$PWD}" $yes_arg
 
 echo "==> 現在の設定"
 sbx secret ls || true
 sbx policy ls || true
+}
+main "$@"
 '''
 
 ["sandbox:mcp-add"]
@@ -492,6 +493,86 @@ main() {
     fi
   done
   [ -z "$failed" ] || { echo "error: 読み込めなかった MCP サーバ: ${failed}" >&2; exit 1; }
+}
+
+main "$@"
+'''
+
+["sandbox:network-allow"]
+description = "Allow a sandbox (selected with fzf) to reach <host>:<port> (https:// is stripped)"
+run = '''
+set -eu
+
+# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
+# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
+main() {
+  # 使い方: mise run sandbox:network-allow [sandbox-name] [<host>:<port> | https://<host>[:<port>]]
+  # sandbox を省略すると fzf で選び、宛先を省略すると入力を求める。
+  # https:// で始まる場合は取り除き、ポートが無ければ 443 とする。パス（/ 以降）は無視する。
+  command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
+
+  sandbox="${1:-}"
+  target="${2:-}"
+  if [ -z "$sandbox" ]; then
+    command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
+    sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
+    [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
+    rc=0
+    selected=$(printf '%s\n' "$sandboxes" \
+      | fzf --header-lines=1 --prompt="sandbox> " --header="通信を許可する sandbox を選択") || rc=$?
+    if [ "$rc" -eq 130 ]; then
+      exit 130
+    elif [ "$rc" -ne 0 ]; then
+      echo "error: fzf が失敗しました（終了コード ${rc}）。policy は変更していません" >&2
+      exit "$rc"
+    fi
+    sandbox=$(printf '%s\n' "$selected" | awk '{ print $1 }')
+    [ -n "$sandbox" ] || exit 130
+  else
+    sbx ls 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -Fxq -- "$sandbox" \
+      || { echo "error: sandbox $sandbox がありません（sbx ls）" >&2; exit 1; }
+  fi
+
+  if [ -z "$target" ]; then
+    [ -t 0 ] || { echo "error: 宛先を引数で指定してください（例: host.tailnet.ts.net:3813）" >&2; exit 2; }
+    printf '許可する宛先（<host>:<port> または https://<host>:<port>）: ' >&2
+    IFS= read -r target || exit 130
+  fi
+
+  # query/fragment・空白は、無視するパス内に含まれる場合も拒否する。
+  case "$target" in
+    *[[:space:]]* | *\?* | *\#*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  default_port=""
+  case "$target" in
+    https://*) target=${target#https://}; default_port=443 ;;
+    *://*) echo "error: 対応するのは https:// だけです: $target" >&2; exit 2 ;;
+  esac
+  target=${target%%/*}
+  case "$target" in
+    "" | *[[:space:]]* | *@*) echo "error: 宛先の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  host=${target%:*}
+  port=${target##*:}
+  if [ "$host" = "$target" ]; then
+    [ -n "$default_port" ] || { echo "error: ポートを指定してください（<host>:<port>）: $target" >&2; exit 2; }
+    port=$default_port
+  fi
+  # DNS 名・IPv4 のみ扱う。IPv6・policy の区切り文字・ワイルドカードは許可しない。
+  case "$host" in
+    "" | *[!a-zA-Z0-9.-]* | .* | *. | *..* | -* | *- | *.-* | *-.*)
+      echo "error: ホスト名の形が正しくありません: $target" >&2; exit 2 ;;
+  esac
+  case "$port" in
+    "" | *[!0-9]*) echo "error: ポートは数字で指定してください: $target" >&2; exit 2 ;;
+    # Not the shell length expansion: mise renders run scripts with Tera, which reads its brace-hash as a comment tag.
+    ??????*) echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2 ;;
+  esac
+  { [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; } \
+    || { echo "error: ポートは 1〜65535 で指定してください: $target" >&2; exit 2; }
+
+  sbx policy allow network --sandbox "$sandbox" "$host:$port"
+  echo "✅ $sandbox から $host:$port への通信を許可しました"
 }
 
 main "$@"
@@ -884,7 +965,7 @@ main "$@"
 '''
 
 ["sandbox:claude-setup"]
-description = "Configure Claude tokens, credential binding and confirmed workspace sandbox recreation"
+description = "Configure the Claude credential binding (--yes also asks y/n for setup-token and workspace sandbox recreation)"
 run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
 
 ["sandbox:claude-token"]

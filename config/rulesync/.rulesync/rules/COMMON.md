@@ -39,6 +39,11 @@ globs:
 - コピー先の既存ファイルは、この worktree から以前コピーしたものも含めて一切上書きしない。同じ内容ならコピー不要とし、内容が異なる・比較できない場合は worktree 名と一意な接尾辞を付けた別名に保存する。存在確認後の通常の `cp` では並行コピーを防げないため、排他的な新規作成（`O_CREAT | O_EXCL` など）で保存先を確保し、衝突したら別名で再試行する。これによりコピー先のユーザー編集と他プロセスの保存を保護し、由来の推測による上書きをしない
 - コピーの終了とコピー元・先の内容一致を確認してから保存成功と報告する。エラーや検証中の内容・経路の変化があれば成功扱いせず、worktree を削除せずに未保存の理由を伝える。完了報告では worktree 側と、実際に保存できた元の checkout 側の両方のパス（別名を含む）を示す
 
+## 人が読むレポートの書き方
+
+- HTML・Markdown のレポートや解説を書くときは、skill の利用有無を問わず `ticket-catchup-review` skill の `references/report-writing.md` に従う（追加の説明は該当する節に入れる、名称と物理名を対にする、処理の図に ①② を付けて本文と番号をそろえる）。Claude Code では `~/.claude/skills/ticket-catchup-review/references/report-writing.md`、Codex CLI では `~/.agents/skills/ticket-catchup-review/references/report-writing.md` にある。skill が配布されない Copilot / Copilot CLI では対象外とする
+- 使っている skill に書き方の指示があれば、それを優先する
+
 ## 同種ファイルへの修正適用
 
 - 複数の同種ファイルに同じ修正を適用する場合、Glob ツールで対象ファイルを先に全件洗い出してから修正する
@@ -99,7 +104,7 @@ globs:
 ## 過去の指摘から学ぶ（agent-lessons）
 
 - SessionStart で「agent-lessons: 過去のレビュー指摘から学んだ教訓」が注入されていたら、該当する作業ではそれに従って実装する
-- Claude Code / Codex CLI で実装が一区切りして push・PR 作成に進む前に、pr-lessons-review skill で diff と過去の指摘を突き合わせる
+- Claude Code / Codex CLI で実装が一区切りして push・PR 作成に進む前に、pr-author-all-review skill でローカルレビューを実施する（diff と過去の指摘の突き合わせ＝教訓照合を含む）
 - Claude Code / Codex CLI でレビュー指摘を採用して直したとき、またはユーザーに実装を訂正されたときは、lessons-record skill で教訓を記録する
 
 ## PR作成後のレビュー対応

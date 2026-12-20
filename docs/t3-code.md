@@ -134,8 +134,9 @@ setup は同名の既存 sandbox を再利用するため、再ビルド後の s
 mise run t3:setup
 ```
 
-`account1`・`account2`・`work3`・`work3-2`・`oauth` の選択メニューが出る。`oauth` 以外は既存の Claude サブスク用
-アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。T3 Connect のログインは別途設定する。
+`account1`・`account2`・`work3`・`work3-2`・`oauth`・`host` の選択メニューが出る。`oauth` と `host` 以外は既存の Claude サブスク用
+アカウント名で、`oauth` は通常の sbx OAuth を使うプロファイル。`host` は sandbox を使わずホストで T3 を動かす
+（「ホストで直接 T3 を動かす」を参照）。T3 Connect のログインは別途設定する。
 `fzf` で Tab / Shift-Tab を使って複数選択し、Enter で確定する。
 Ctrl-A で全選択、Ctrl-D で選択解除、Esc で設定を変更せず中止できる。
 `fzf` が未導入なら `mise install aqua:junegunn/fzf` で導入する。
@@ -217,6 +218,42 @@ T3 を使わずにリポジトリで Claude を直接開く場合は
 以前のバージョンでホームディレクトリを Git リポジトリとして参照するエラーが出る場合は、
 タスク定義を更新するまで `--workspace "$PWD"` を付けると、シェルで選んだプロジェクトを明示できる。
 
+### ホストで直接 T3 を動かす
+
+sandbox を使わず、ホストの Claude Code / Codex で T3 を動かす環境も同じタスクで作れる。
+
+```bash
+mise run t3:setup -- --sbx host
+mise run t3:cli -- --sbx host pair
+```
+
+1. setup は `t3 serve --host 127.0.0.1 --port 3790 ~/Programming` を自動起動（macOS は LaunchAgent、Linux は systemd user service）に登録する。
+2. `pair` で表示された Address（`http://127.0.0.1:3790`）と Token を、PC の T3 Code アプリの Add environment に入力する。
+3. スマホや別のマシンから使う場合は `tailscale` または `connect` を選ぶ。sandbox と同じく `link` / `links` / `sessions` / `server-status` / `restart-server` も使える。
+
+sandbox との違い:
+
+- データは `${XDG_DATA_HOME:-$HOME/.local/share}/t3-sandbox/programming-host-t3/t3/` に分ける。
+  デスクトップアプリの Local environment は `~/.t3` とポート 3773 を使うため、同じデータを共有させない。
+- ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
+- エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
+  `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`antigravity-login`・`ports` は sandbox 専用。
+- `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
+
+sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
+`host` skill を使う。sandbox ではできない PR ブランチの checkout や `mise bootstrap dotfiles apply` を、ホストのスレッドで行わせる。
+リンクのラベルは通常マシン名で、profile 名の `programming-host-t3` とは限らない。同じマシンの別 T3 サーバーも同名になり得る。
+skill が示すリンク一覧からホストを選ぶ。接続先の `environmentId` をこの会話で明示済みなら、そのリンクを使う。
+サービスのラベル設定を変えたり、既存リンクを作り直したりする必要はない。
+ホストのエージェントは sandbox の制限なしで動くため、リンクのアクセス範囲は approval-required にして、ホストでのコマンドを確認してから許可するとよい。
+
+```text
+/host ~/Programming/<repo> で PR のブランチを checkout して動作確認して
+/host --wait ~/Programming/<repo> で git status --short を実行して結果を教えて   # 完了を待って結果を要約
+/host -w README のリンク切れを直して PR を作って                                 # ホストの新しい worktree で作業
+```
+
 ## OAuth 用の Sandbox と MCP
 
 ホストで、使いたい remote MCP を専用の名前で登録し、ブラウザで目的のアカウントを選んで認可する。
@@ -267,6 +304,19 @@ CLI の場所を指定する場合は `/mise/data/shims/codex` を使う。
 この手順で追加するのは Codex 本体の認証。Codex から同じ MCP を使うには、
 Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は Claude に適用される。
 
+## 同じ Sandbox で Antigravity CLI にログインする
+
+ホストの Antigravity CLI（`agy`）の認証は macOS のキーチェーンにあり、Sandbox には引き継げない。
+次の操作で、対象 Sandbox に Antigravity の接続先を許可し、Sandbox 内で `agy login --no-browser` を開始する。
+
+```bash
+mise run t3:cli
+```
+
+**login → Antigravity → 対象 Sandbox** を選ぶ。
+表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+
 ## デスクトップアプリを最初に接続する
 
 1. ホストの T3 Code アプリを開く。
@@ -284,15 +334,17 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 **以降のアカウント切替はアプリの接続先環境を選ぶだけ**。
 
 `mise run t3:cli` は **操作 → 対象 Sandbox** の順で選ぶ。既定の対象は設定済みの共有環境。専用環境にはリポジトリ内で `--repo` を指定する。
-**login** を選ぶと途中で **Claude / Codex** の選択が入り、その操作に対応した Sandbox が表示される。
+**login** を選ぶと途中で **Claude / Codex / Antigravity** の選択が入り、その操作に対応した Sandbox が表示される。
 スクリプトなどから直接実行する場合は `mise run t3:cli -- --sbx work3 pair` も使える。
 
 | fzf のコマンド | 操作                                                            |
 | -------------- | --------------------------------------------------------------- |
 | pair           | PC のアプリ接続用 Address / Token / URL を発行                  |
-| login          | Claude / Codex を選んでログイン                                 |
+| login          | Claude / Codex / Antigravity を選んでログイン                   |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
+| link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
+| links          | リンク済みの環境と応答状況                                      |
 | sessions       | 接続を許可した端末の一覧                                        |
 | ports          | sandbox の公開ポートを表示                                      |
 | server-status  | ホスト側 T3 サービスの状態                                      |
@@ -305,6 +357,19 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 保存済みのコード・履歴・認証情報は保持し、sandbox 自体は削除しない。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
+
+`link` は T3 Connect を使わず、Tailscale だけで別マシンの T3 とリンクする。
+リンク先のマシンで **tailscale** を選び、表示された Address と Token をリンク元のマシンの **link** に入力する。
+期限内の既存リンクがある場合、新しい Token やアクセス範囲を入力しても既存リンクは変更されない。
+アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから **link** をやり直す。
+**links** で状態とアクセス範囲を確認する。
+Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
+両方のマシンで Settings → Labs → Linked environments をオンにしておく。
+許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
+`link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
+別マシンの sandbox へ MagicDNS の HTTPS Address で応答することは実機で確認した（後段の「sandbox 同士でリンクする」を参照）。
+この確認は個別の接続構成での結果であり、任意の sandbox で許可追加だけで名前解決・接続できることを保証するものではない。
+リンク後にスレッドを移す手順と制約は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照。
 
 ## 普段の操作
 
@@ -776,9 +841,10 @@ mise run t3:cli -- --sbx work3 tailscale
   その後、`mise run t3:cli -- --sbx work3 auth pairing create --ttl 10m --label phone --base-url https://<MagicDNS名>:<ポート>` で
   token を発行する。
 - このコマンドは、旧実装（アカウントごとの固定ポート 443 / 8443 / 10000）を、共有環境・専用環境のどちらでも
-  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。このリポジトリの作業環境には Mac・Tailscale・sbx が無い。
-  実機では、コマンドの呼び出しと、Tailscale 停止中の失敗までしか確認できていない（その結果を受けて、
-  停止中の判定と失敗理由の表示を追加した）。**`serve` の設定と token の発行は、実機では未検証**
+  使えるよう、環境ごとに一意な公開ポートを使う形に作り直したもの。
+  別マシンの sandbox 向けには MagicDNS の HTTPS Address の応答を実機で確認した（後段参照）。
+  一方、ここで説明するスマホ向けの一連の操作については、コマンドの呼び出しと Tailscale 停止中の失敗を実機で確認した範囲に留まる。
+  **スマホ接続用の `serve` 設定と pairing token 発行の一連の操作は、実機では未検証**
   （Tailscale と sbx を模したスタブでの動作確認のみ）。
 
 接続後は、通常はアプリの環境選択だけで使える。Token の再発行が要るのは、期限切れ、端末の追加、
@@ -786,15 +852,43 @@ mise run t3:cli -- --sbx work3 tailscale
 sandbox を停止・再起動した後に接続できなくなった場合は、`ports` で公開ポートを確認し、`tailscale` をもう一度実行する。
 この経路だけを止める場合は、対応するポートを指定して `tailscale serve --https=<公開ポート> off` を実行する。
 
+#### 別の PC（machine B）のアプリで同じセッションを開く
+
+T3 サーバーと sandbox が動く Mac を machine A、セッションを開く PC を machine B とする。
+B のアプリは A のサーバーに接続するクライアントになり、スレッド・worktree・エージェントは A で動き続ける。
+A の環境で見えるのは、A の T3 が起動したスレッドだけ。
+B のアプリで **Local environment** を有効にしている場合は、B 自身の環境とスレッドも見える。
+
+前提:
+
+- 上の「前提」を A で満たし、B も同じ tailnet に Tailscale でログインして接続しておく。
+- B に [公式 T3 Code アプリ](https://t3.codes/download) を導入する。B では sbx や T3 サーバーを用意しなくてよい。
+- A はスリープさせない。A の sandbox と T3 サーバーも起動したままにする。
+
+手順:
+
+1. A で `mise run t3:cli -- --sbx work3 tailscale` を実行する（他のアカウントは `--sbx` を置き換え、専用環境は対象リポジトリ内で `--repo` を付ける）。
+   スマホ向けの案内が表示されるが、出力された Address と Token は B のアプリでも使える。
+2. 10 分以内に、B の T3 Code アプリで Settings → Environments → **Add environment** を開き、
+   表示された `https://<MagicDNS名>:<公開ポート>` と Token を入力する。
+   B 自身の環境を使わない場合は、B で **Local environment** をオフにしてよい。
+3. 追加した環境を選び、プロジェクトとスレッドを開く。A と同じ履歴を閲覧・操作できる。
+4. 共有環境と専用環境、複数のアカウントを B から開く場合は、環境ごとに 1〜3 を行う。
+
+注意:
+
+- `pair` が表示する `http://127.0.0.1:<公開ポート>` は A 自身を指すので、B では使えない。B では `tailscale` の出力を使う。
+- `tailscale` が発行する Token のラベルは、B 向けでも `phone` になる。
+- ペアリングは、接続先の環境ごとに B で一度行う。以降は B のアプリで環境を選ぶだけで、30 日使わずにセッションが切れたら 1 からやり直す。
+- A で動いているスレッドを B から操作する方法で、スレッドは B に移らない。B へ移す場合は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照する。
+
 ## 別ホストのセッションを引き継ぐ
 
-T3 Code に、別ホストで動いているスレッドを手元のホストへ移し替える機能はない。
-スレッドは元のホストで動かしたまま、別の端末から接続して続きを操作する。
+別ホストのスレッドを続ける方法は 2 つある。元のホストで動かしたまま別の端末から接続して操作するか、
+v0.1.14 以降の Continue on another machine でスレッドを別のマシンへ移す。
 以下は T3 Code 公式リポジトリ（`pingdotgg/t3code`）の `docs/user/`
-に基づく。接続方法は `remote-access.md`、会話の取り込みは `welcome-page.md`、
-データの退避は `thread-migration.md` を参照している。
-「スレッドを別のサーバーへ移す方法はない」の Linked environments と portable handoff は、
-公式ドキュメントの `portable-handoffs.md` などを参照した情報で、このリポジトリの作業では原文を再確認していない。
+に基づく。接続方法・Linked environments・スレッドの移動は `remote-access.md`、会話の取り込みは `welcome-page.md`、
+portable handoff は `portable-handoffs.md`、データの退避は `thread-migration.md` を参照している。
 バージョンにより項目名が異なる可能性がある。
 
 ### 1. 元のホストへ接続して続ける（基本）
@@ -838,12 +932,87 @@ T3 Code の外で `claude` / `codex` を直接使っていた会話は、取り�
 取り込んだスレッドが、元のプロバイダーのセッションを再開するのか、
 会話ログから新しく始めるのかは、ドキュメントに記載が無く未確認。
 
-### 3. スレッドを別のサーバーへ移す方法はない
+### 3. スレッドを別のマシンへ移す（v0.1.14 以降）
 
-ドキュメントにも、スレッド全体を書き出すコマンドは無いと書かれている。代替手段は次のとおり。
+v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシンへ移す **Continue on another machine** が入った。
+移した後は移動先の新しい worktree で続き、元のホストのスレッドは読み取り専用になる。
+この dotfiles の `npm:t3` は 0.1.14 以降に固定しているため、そのまま使える。
+この sandbox 構成で実際に移動を試してはいない。
+以下の基本手順と制約は、公式の [v0.1.14 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.14/docs/user/remote-access.md#continue-a-thread-on-another-machine) に基づく。
 
-- **Linked environments（beta）**: 両方のマシンの Settings → Labs で有効にしてリンクすると、
-  相手のスレッドを読み取り専用で追える。操作するときは Connect to interact で直接ペアリングする
+前提として、移動元と移動先を Linked environments（beta）でリンクする。
+
+1. 両方のマシンで Settings → Labs → **Linked environments** をオンにする
+   （`userdata/settings.json` の `"linkedEnvironmentsEnabled": true` でもよい）。
+2. 移動元で Settings → Environments → Linked environments → **Link** を選ぶ。
+   CLI では `t3 environment link <address> --pairing-code <code> --access <mode>`。
+   この sandbox 構成では、`mise run t3:cli` の **link** で同じリンクを行える（「デスクトップアプリを最初に接続する」の `link` の説明を参照）。
+3. リンクは一方向なので、逆向きにも移すなら **Also link … back** にチェックする。リンクは連鎖せず、30 日使わないと期限切れになる。
+4. アクセスは必要な権限に合わせて選ぶ。Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
+
+移し方:
+
+- スレッドのメニューかコマンドパレット（モバイルは長押しメニュー）で **Continue on another machine** を選び、移動先を選ぶ。
+  スレッドは idle である必要がある。
+- エージェントに「このスレッドを VPS に移して」と頼んでもよい。エージェントは確認カードを出すだけで、
+  ユーザーが移動先を選んで **Move** を押すと、エージェントの返答が終わってから移る。それまでにメッセージを送ると取り消される。
+- 移動先にリンクが無くても、アプリが移動先に接続済みならカードの **Link and move** でリンクと移動を同時に行える。
+- 移動先にプロジェクトが無ければ **Add project and move** で clone してから移る。
+
+移るもの・移らないもの:
+
+- 会話（長い場合は直近のメッセージ）、未 push のコミット、未コミットの編集、新規ファイルが移る。50 MB を超える場合は先に push を求められる。
+- `.env` など ignore されたファイルは移らない。
+- Git LFS のファイルを含むリポジトリは移せない。v0.1.14 では、サブモジュールのあるリポジトリも移せない。
+- 移動先のブランチに移動元に無いコミットがあると拒否され、どちらのマシンも変わらない。
+- Full access 未満のリンクで移したスレッドは、移動先にも接続したアプリから移すか、移動先で **Make it a normal thread** を選ぶと制限が外れる。
+- Claude Code / Codex のセッション自体が移るのかはドキュメントに記載が無い。
+  会話は取り込んだ履歴として渡るため、移動先では新しいセッションで再開すると考えられるが未確認。
+  重要な前提は移動後のメッセージで書き直して渡す。
+
+v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) で確認）:
+
+- サブモジュールのあるリポジトリも移動でき、移動先の worktree 設定に従ってリモートから checkout される。
+  サブモジュール内の変更は先に commit・push する。移動先の設定が **Skip** で、サブモジュール内の未コミット変更や
+  親リポジトリの未コミットの gitlink 変更があると移動を拒否される。親の gitlink 変更を commit するか、移動先の設定を変更する。
+  移動後にサブモジュールで Git 操作を行う場合は、先に移動先で `git submodule init -- <path>` を実行する。
+- Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
+
+この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
+リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
+別マシンの sandbox へのリンクは、この Address で応答することを実機で確認した。
+
+#### sandbox 同士でリンクする
+
+同じホストの sandbox 同士でも、別マシンと同じ手順でリンクする。
+`http://172.17.0.3:3773` のような sandbox 内部の http アドレスは、リンクの認証情報が暗号化されずに流れるため T3 に拒否される。
+
+1. 移動先の sandbox の Address と Token を発行する。
+
+   ```bash
+   mise run t3:cli -- --sbx <移動先の sandbox> tailscale
+   ```
+
+2. 移動元の sandbox から Address への通信を許可する。sandbox は fzf で選び、Address は `https://` 付きのまま貼ってよい。
+
+   ```bash
+   mise run sandbox:network-allow
+   ```
+
+3. 移動元の sandbox でリンクする。`mise run t3:cli` で **link** を選び、移動元の sandbox を選んで、1 の Address と Token を入力する。
+4. 逆向きにも移す場合は、移動元と移動先を入れ替えて 1〜3 を行う。リンクは一方向で、sandbox ごとに作る。
+
+ホストの T3（`--sbx host`）とリンクする場合も同じ手順で、`<移動先>` に `host` を指定できる。
+ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
+
+MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
+ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
+
+その他の方法:
+
+- **Linked environments でリンク先を読む**: リンク先のスレッドや委譲したタスクのリンクを開くと、右パネルで読み取り専用で追える。
+  操作するときは Connect to interact で直接ペアリングする
 - **新しいスレッドで引き継ぐ**: 移したい先で新しいスレッドを作り、要点のまとめを貼る。
   プロバイダー切替時にも使われる portable handoff は履歴の一部しか渡さず、
   上限は既定 16k トークン（`T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` で変更可）。
@@ -1249,7 +1418,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   | サービス           | macOS は `local.t3-sandbox.threebot.<sandbox 名>`（launchd）、Linux は同名の systemd unit   |
   | 接続先（`T3_URL`） | その sbx の公開ポート（`http://127.0.0.1:<公開ポート>`）                                    |
 
-  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`。ポートは `3600–3679` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
+  例: `oauth`（`3800`）は `3600`、`account1`（`3810`）は `3620`、`work3`（`3839`）は `3678`、`work3-2`（`3849`）は `3698`（tailnet 用は `3699`）。ポートは `3600–3699` に収まり、ホストの T3（`3773`）や Threebot の既定（`3780`・`3781`）とも重ならない。
   上流の `threebot up` が登録するサービスは名前が固定で、2 つ目の登録が 1 つ目を上書きする。そのため `t3bot:up` は `threebot up --no-service` で設定だけを書き、サービスは `t3-sandbox` が sbx ごとの名前で登録する。サービスは `threebot serve` を `THREEBOT_HOME` 付きで動かす。
   `up` は毎回サービスを登録し直して再起動するので、Linux でも設定の変更がそのまま反映される。
   `--t3-url` を付けた場合と、sandbox が1つも登録されていない場合は、従来どおり既定の `~/.threebot` で `threebot up` を実行する。
