@@ -99,7 +99,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:aquaproj/aqua"                                      = "2.66.1"
 "github:arl/gitmux"                                         = "0.11.5"
 "github:backnotprop/plannotator"                            = "0.29.26"
-"github:betterleaks/betterleaks"                            = "1.10.1"
+"github:betterleaks/betterleaks"                            = "2.0.3"
 "github:cesarferreira/rip"                                  = { version = "0.7.0", bin = "rip" }
 "github:ctxrs/ctx"                                          = "0.25.0"
 "github:d-kuro/gwq"                                         = "0.1.2"
