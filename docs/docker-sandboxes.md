@@ -1951,8 +1951,12 @@ descriptor 名は `<kit名>.yaml` に揃え、v3 frontend の配置先が kit �
 runtime overlay は同じ `<name>/` の `runtime.yaml` に保存します。
 `sbx env create` / `plan` / `rm` には同じパスを同じ順序で渡し、snapshot と overlay は次回の呼び出しで更新します。
 更新中の設定を別の呼び出しが読まないよう、`prepare.lock` ディレクトリで同じ sandbox 名の処理を排他します。
-ロックがある場合は終了するため、先の処理が終わってから再実行してください。`--rm` では agent の終了後の削除までロックを保持します。
-通常終了・エラー・HUP/INT/TERM では一時 snapshot とロックを回収し、`created` マーカーと認証退避ファイルは保持します。
+ロックがある場合は終了するため、先の処理が終わってから再実行してください。
+`--rm` では `sbx run` から戻った後、終了コードにかかわらず sandbox の削除を試み、その処理中もロックを保持します。
+ただし `sbx-agent` 自体が HUP/INT/TERM で終了した場合、trap は sandbox の削除を行わずロックを解放するため、sandbox が残ることがあります。
+通常終了・エラー・HUP/INT/TERM の後片付けが回収するのは一時 snapshot とロックです。
+`created` マーカーは通常の再接続では保持し、`--new` / `--rm` の sandbox 削除成功後に削除します。再作成に成功すると新しいマーカーを書き込みます。
+認証退避ファイルは復元成功後に削除し、復元に至る前の中断や復元失敗時には保持します。
 SIGKILL やホスト停止でロックが残った場合は、同じ sandbox の `sbx-agent` が動いていないことを確認して空の `prepare.lock` を削除してください。
 この state ディレクトリと、
 独自の `--env-file` は sandbox が書き込める mount の外に置いてください。
