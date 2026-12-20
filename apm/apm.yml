@@ -35,11 +35,16 @@ dependencies:
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    # 設計判断に外部事例が必要な場合の UI 調査（tag なし、lockfile の commit で pin）。
+    # 上流が次の候補として挙げる prototype / animation-vocabulary は導入しない（docs/ai-skill.md 参照）。
+    - emilkowalski/skills/skills/ui-research
+    # PR の影響画面を複数幅で確認する。レビュー時は修正を行わない（tag なし、lockfile で pin）。
+    - jakubkrehel/skills/skills/viewport-audit
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.13
-    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.13
-    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.13
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.26
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.26
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.26
     # Effective HTMLのartifact作成skills（tag なし）。
     - plannotator/effective-html/skills/html
     - plannotator/effective-html/skills/design-artifact
@@ -62,9 +67,9 @@ dependencies:
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
-    - vercel-labs/skills/skills/find-skills#v1.9.1
-    - mvanhorn/last30days-skill/skills/last30days#v4.6.0
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.4
+    - vercel-labs/skills/skills/find-skills#v1.11.0
+    - mvanhorn/last30days-skill/skills/last30days#v4.10.0
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.5
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
     # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。
@@ -90,6 +95,8 @@ dependencies:
     # Marek Kirejczyk の2スキルを個別に配布する（tag なし）。
     - marekkirejczyk/skills/skills/explain-with-slides
     - marekkirejczyk/skills/skills/refactor-tests
+    # skill は APM、SessionStart での自動有効化は rulesync で管理する。
+    - ayghri/i-have-adhd/skills/i-have-adhd#v0.5.0
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。

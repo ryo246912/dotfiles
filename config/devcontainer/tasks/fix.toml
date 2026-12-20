@@ -15,13 +15,13 @@ run = [
 ["fix:action"]
 description = "Run fix actions files"
 run = [
-    { task = "fix:pinact" },
+    { task = "fix:action-pins" },
     { task = "fix:action-disable-checkout-persist-credentials" },
 ]
 
-["fix:pinact"]
-description = "Run pinact (fix)"
-run         = "if [ -n \"$GITHUB_TOKEN\" ]; then pinact run; else ghtkn exec -- pinact run; fi"
+["fix:action-pins"]
+description = "Update GitHub Actions dependency pins"
+run         = "repo_root=${GH_ACTIONS_LOCK_REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then cd \"$repo_root\" || exit; gh-actions-lock --no-interactive; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run; else ghtkn exec -- pinact run; fi"
 
 ["fix:action-disable-checkout-persist-credentials"]
 description = "Run fix actions disable-checkout-persist-credentials"

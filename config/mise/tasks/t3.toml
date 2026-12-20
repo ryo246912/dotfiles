@@ -36,24 +36,26 @@ for arg in "$@"; do
     --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot up "$@" ;;
   esac
 done
-if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
   exec "$HOME/.local/bin/t3-sandbox" threebot up "$@"
 fi
 exec threebot up "$@"
 '''
 
 ["t3bot:update"]
-description = "Update Threebot to the newest release and restart every sandbox's Threebot"
+description = "Update the official installer version of Threebot and restart every sandbox's Threebot"
 raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-threebot update "$@"
+"$HOME/.local/bin/threebot" update "$@"
 for arg in "$@"; do
   case "$arg" in --check | --check=true | -h | --help) exit 0 ;; esac
 done
 # threebot update が再起動するのは既定の ~/.threebot のサービスだけ。
-if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
   "$HOME/.local/bin/t3-sandbox" threebot service restart --all
 fi
 '''
@@ -67,7 +69,8 @@ set -euo pipefail
 for arg in "$@"; do
   case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot service "$@" ;; esac
 done
-if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
   exec "$HOME/.local/bin/t3-sandbox" threebot service "$@"
 fi
 exec threebot service "$@"
@@ -82,7 +85,8 @@ set -euo pipefail
 for arg in "$@"; do
   case "$arg" in --sbx | --sbx=*) exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@" ;; esac
 done
-if compgen -G "${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/profiles/*.json" >/dev/null; then
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
   exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@"
 fi
 exec threebot tailscale "${@:-on}"

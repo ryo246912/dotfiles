@@ -27,16 +27,18 @@ concurrency:
 jobs:
   pullfrog:
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions: &permissions
       id-token: write
       contents: read
     outputs:
       agent-outcome: ${{ steps.agent.outcome }}
     steps:
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@v0.0.41
       - &checkout
         name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -44,7 +46,7 @@ jobs:
         id: agent
         # 失敗を retry job に任せ、retry 前の失敗で run 全体を failure にしない
         continue-on-error: true
-        uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98
+        uses: pullfrog/pullfrog@v0.1.98
         with: &agent-with
           prompt: ${{ inputs.prompt }}
           # Router 残高なし・キーなしでも動く OpenCode Zen の無料モデル
@@ -106,11 +108,18 @@ jobs:
     needs: pullfrog
     if: needs.pullfrog.outputs.agent-outcome == 'failure'
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions: *permissions
     steps:
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@v0.0.41
+        # 通常実行の HTML/attestation と名前が重ならないよう、retry は raw log を保存する。
+        with:
+          enable-html-report: false
+          enable-attestation-artifact: false
+          enable-debug: true
       - *checkout
       - name: Run agent
-        uses: pullfrog/pullfrog@ad4283a862b8377cb525a0f5bf30f17c023b18ea # v0.1.98
+        uses: pullfrog/pullfrog@v0.1.98
         with: *agent-with
         env: *agent-env
