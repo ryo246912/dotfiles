@@ -398,8 +398,9 @@ work3 という名前は用途の区別で、適用先の sandbox を限定し�
 コピー・編集後は sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから再作成します。
 作成引数が記録済みなら `mise run sandbox:recreate <sandbox-name>` を使います。記録がなければ元の `sbx-agent` の引数に `--new` を付けます。
 `sbx-agent` はホスト側のコピーを `work3-network/work3-network.yaml` として読み込み、共通 kit の descriptor 名との衝突を避けます。
-独自の `--env-file` を使う場合は、雛形を専用の `work3-network/work3-network.yaml` にコピーし、
-その環境ファイルの `kits` に `work3-network` ディレクトリのパスを明示してください。
+独自の `--env-file` を使う場合は、雛形を Git リポジトリ外のホスト管理ディレクトリに
+`work3-network/work3-network.yaml` としてコピーし、その環境ファイルの `kits` に `work3-network` ディレクトリの絶対パスを明示してください。
+独自 kit の配置先はこのリポジトリの gitignore では保護されません。sandbox には書き込み共有しないでください。
 一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
