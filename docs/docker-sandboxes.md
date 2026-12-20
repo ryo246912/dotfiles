@@ -1649,8 +1649,10 @@ dependencies:
 - stdio サーバはパッケージを `args` の `<package>@<version>` で固定します。Renovate が `npx` は npm、
   `uvx` は PyPI の新しいバージョンで更新します（`command` の直後に `args` を書いたものが対象）。
 - work3 / private など特定の環境だけで使うサーバは `config/sbx/mcp.<name>.yml` に書きます。
-  gitignore 済みなのでコミットされず、Renovate の更新対象にもなりません。雛形は `mcp.work2.yml.example` / `mcp.work3.yml.example` です。
+  gitignore 済みなのでコミットされず、Renovate の更新対象にもなりません。雛形は `mcp.work2.yml.example` / `mcp.work3.yml.example` / `mcp.private.yml.example` です。
   同じ name を複数のファイルに書いた場合は、先に読んだ方（`mcp.yml`）を使います。
+- 個人のmoomoo口座は `mcp.private.yml.example` を `mcp.private.yml` として保存します。公式HTTP MCPへ `trade:read` のみを要求し、OAuthのログイン・同意は本人が行います。認証情報はファイルに記載しません。登録後も自動でsandboxに読み込まれないため、`--static-mcp moomoo-mcp` または `sbx mcp load moomoo-mcp --sandbox <名前>` を指定します。読み取り専用でも残高・保有・注文履歴へアクセスできるため、信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+  `sbx mcp ls` では既存登録のURLを確認できません。接続先・許可済みスコープが不明な同名登録は読み込まず、本人確認のうえ `sbx mcp rm moomoo-mcp` で削除して雛形から再登録し、OAuth同意画面でも `trade:read` のみを確認します。`sandbox:mcp-add` は、定義記録なしの同名HTTP登録を引き継ぐ場合は記録だけを作り、実登録を更新しません。その後も同じ雛形で再実行するだけでは更新されません。一方、記録済み定義と雛形が異なる場合は削除・再登録します。`sandbox:mcp-auth` は再認証であり、接続先の登録定義を更新しません。
 
 ```bash
 mise run sandbox:mcp-add     # mcp*.yml を sbx mcp に反映する（OAuth は初回だけブラウザで認可）
@@ -1908,6 +1910,7 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 | -------------------------------------------- | --------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |
+| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                 |
 | Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml` |
 | GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                   |
 | CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                          |
@@ -2234,6 +2237,26 @@ CLI の失敗時は hook が理由を stderr に出し、push / PR 作成は続�
 参考: [CodeRabbit auth login](https://docs.coderabbit.ai/cli/reference#auth-login)、
 [sbx SSH port forwarding](https://docs.docker.com/ai/sandboxes/integrations/#port-forwarding)、
 [CodeRabbit の料金・制限](https://docs.coderabbit.ai/management/plans)。
+
+## Antigravity CLI
+
+Antigravity CLI（`agy`）は Copilot などと同じく、起動後に非同期で導入します。
+バージョンは `config/devcontainer/mise.toml` で管理し、通信先の `antigravity.google` /
+`antigravity.goog` は `kits/antigravity/antigravity.yaml` で許可します。
+モデル API（`*.googleapis.com`）は Balanced preset で許可されています。
+
+ホストの `agy` は macOS のキーチェーンに認証情報を保存するため、sandbox には引き継げません。
+T3 の sandbox では `mise run t3:cli` の **login → Antigravity** でログインできます（[docs/t3-code.md](t3-code.md)）。
+それ以外の sandbox では、sandbox 内で次を実行し、表示された URL をホストのブラウザーで開いて、認可コードを貼り付けます。
+
+```bash
+agy login --no-browser
+agy login --status
+```
+
+template と kit は sandbox の作成時に読み込まれます。既存の sandbox で使う場合は、
+[sandbox を作り直す手順](#通常の-sandbox) に従い、`mise run sandbox:build-template <agent>` で template を作り直してから
+`mise run sandbox:recreate <sandbox-name>` で作り直します。
 
 ## Claude sandbox の会話ログ
 

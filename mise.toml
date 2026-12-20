@@ -21,13 +21,13 @@ includes = ["tasks/*.toml"]
 "aqua:mvdan/sh"                  = "3.15.0"
 "aqua:secretlint/secretlint"     = "14.1.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
-"aqua:suzuki-shunsuke/pinact"    = "5.0.2"
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
-"github:betterleaks/betterleaks" = "v1.10.1"
+"github:betterleaks/betterleaks" = "v2.0.3"
 "github:dyoshikawa/rulesync"     = "v43.20.0"
+"github:github/gh-actions-lock"  = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:superfly/flyctl"         = "0.4.29"
-"npm:oxfmt"                      = "0.80.0"
+"npm:oxfmt"                      = "0.83.0"
 "npm:oxlint"                     = "1.98.0"
 
 [hooks]
@@ -150,3 +150,9 @@ source  = "config"
 # project config ではなく global config からのみ有効になる実機仕様のため）。
 [bootstrap.services.mise-history]
 builtin = "history-watch"
+
+[bootstrap.repos]
+# Reference checkout follows main; lessons:sync continues to use ~/.local/share/agent-lessons.
+"~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "main" }
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.9" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.6" }
