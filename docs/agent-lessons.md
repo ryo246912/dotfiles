@@ -575,6 +575,8 @@ pr-lessons-review も同じヘルプを受け付けます。
 異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
 ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
 
-## 追加の固定checkout
+## main に追従する追加checkout
 
-`mise bootstrap repos apply` は `~/Programming/private/agent-lessons` にも指定タグのcheckoutを用意します。参照用の独立したcheckoutで、`lessons:sync`・Basic Memory・sbxが使う `~/.local/share/agent-lessons` とは別です。既存の教訓同期と未コミットの変更はそのまま維持します。追加checkoutを更新するときは、dotfiles の `mise.toml` にある `[bootstrap.repos]` の `ref` を更新するRenovateのPRが自動マージされた後に再実行します。`v0.1.0` のようなsemverタグを追跡し、ブランチの更新だけでは追従しません。
+`mise.toml` の `[bootstrap.repos]` では、`agent-lessons` に `ref = "main"` を指定しています。`mise bootstrap repos apply --yes` を実行すると、`~/Programming/private/agent-lessons` を clone し、既存の checkout は `main` の最新コミットへ fast-forward します。`mise run skills:sync` からもこの apply が実行されます。未コミットの変更や分岐した履歴があれば、強制上書きせず停止します。定期実行の設定ではないため、更新にはコマンドの再実行が必要です。
+
+この参照用 checkout は、`lessons:sync`・Basic Memory・sbx が使う `~/.local/share/agent-lessons` とは別です。タグを更新する必要がないため、Renovate の追跡対象からは外しています。
