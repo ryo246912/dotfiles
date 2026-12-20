@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # repo/global の mise task で NUL 区切りの Git 出力処理を重複させないため、共有スクリプトにする。
+import errno
 import os
 import subprocess
 import sys
@@ -38,7 +39,9 @@ def main():
             check=True,
         )
         ignored = [
-            str(Path(root_path) / os.fsdecode(path)) for path in result.stdout.split(b"\0") if path
+            str(Path(root_path) / os.fsdecode(path))
+            for path in result.stdout.split(b"\0")
+            if path
         ]
     elif b"not a git repository" not in root.stderr:
         sys.stderr.buffer.write(root.stderr)
@@ -47,7 +50,9 @@ def main():
     if ignored:
         # CLI の指定がなければ .mlc.toml の除外も保持する。
         if not any(
-            arg == "--ignore-path" or arg.startswith("--ignore-path=") or arg.startswith("-p")
+            arg == "--ignore-path"
+            or arg.startswith("--ignore-path=")
+            or arg.startswith("-p")
             for arg in args
         ):
             config = Path(".mlc.toml")
@@ -57,10 +62,20 @@ def main():
             sys.exit(
                 "mlc: cannot safely exclude paths containing commas (--ignore-path limitation)"
             )
-        args = ["--ignore-path", ",".join(ignored), *args]
+        args = [arg for path in ignored for arg in ("--ignore-path", path)] + args
 
     # --ignore-path は抽出前に作用する。mlc 2.0.0 の --gitignore は抽出後なので使わない。
-    return subprocess.run(["mlc", "--markup-types", "md", *args], check=False).returncode
+    try:
+        return subprocess.run(
+            ["mlc", "--markup-types", "md", *args], check=False
+        ).returncode
+    except OSError as error:
+        if error.errno != errno.E2BIG:
+            raise
+        sys.stderr.write(
+            "mlc: ignore paths and arguments exceed the OS limit; scan a smaller repository\n"
+        )
+        return 2
 
 
 if __name__ == "__main__":
