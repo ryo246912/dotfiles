@@ -59,7 +59,7 @@ description = "ls-lint でディレクトリ配置を検査する"
 run         = "ls-lint"
 
 ["lint:action"]
-depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
+depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
 description = "Run all action linters"
 
 ["lint:jactionlint"]
@@ -74,9 +74,9 @@ run         = "ghalint run"
 description = "Run zizmor"
 run         = "GH_TOKEN=$(gh auth token) zizmor --config zizmor.yml --pedantic --min-severity=low .github/workflows"
 
-["lint:pinact"]
-description = "Run pinact --check"
-run         = "if [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+["lint:action-pins"]
+description = "Verify GitHub Actions dependency pins"
+run         = "gh-actions-lock --verify-local"
 
 ["lint:dockerfile-pin"]
 description = "Run dockerfile-pin check"

@@ -238,6 +238,8 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `last30days`
 - `modern-web-guidance`
 - [`impeccable`](#impeccableimpeccable)
+- [TasteLab と `viewport-audit`](#tastelab-と-viewport-audit)
+- [`ui-research`](#ui-research)
 - `prompt-master`
 - `desloppify`
 - [`i-have-adhd`](#i-have-adhd)
@@ -260,6 +262,31 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
 自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
 依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## TasteLab と `viewport-audit`
+
+`pr-uiux-review` は、代替案を具体化した後、動き・操作感・文言・情報密度の選好で推奨が変わる場合だけ [TasteLab](https://github.com/PostHog/tastelab) で案をすり合わせます。現 PR 案と代替案を同じ条件で比較し、提出済みの選好や文言修正を最終比較に渡します。回答がなくても指摘と暫定推奨を返します。未導入環境では画像とチャットで続行します。
+
+通常 checkout の `~/dotfiles` で `mise bootstrap dotfiles diff` と `mise bootstrap dotfiles apply` を実行し、`mise install github:PostHog/tastelab`、`mise run skills:sync`、`mise --cd "$HOME" run apm:install` で CLI とスキルを反映します。
+
+TasteLab CLI は mise、MCP は `config/sbx/mcp.yml` のホスト側 stdio サーバーとして管理します。`mise run sandbox:mcp-add` で登録後、通常の sandbox MCP 読み込み手順で利用します。Web UI はホストの `http://127.0.0.1:4179/` で開きます。port が使用中なら起動を失敗させ、別セッションの画面を使うことを防ぎます。コンテナの port 公開は不要です。ホスト権限で `project_dir` 配下のファイルを読み書きし、回答・スケッチを `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）へ保存します。どちらも sandbox のファイルシステム隔離は適用されません。信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+
+レビューの round と試作は MCP サーバー側の一時ディレクトリへ保存し、`project_dir` にそのホスト側パスを指定します。コンテナ内だけのパスは渡しません。回答・スケッチはサーバー側の `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）配下に保存されます。回答待ちの間は round の一時領域を残し、最終レポートに比較画像と選定理由を保存してから後片付けします。対象リポジトリへの設定・履歴追加は行いません。試作での選好は、実装済み画面の検証とは区別します。
+
+[viewport-audit](https://interfaces.dev/skills/viewport-audit) は APM で配布します。単体では全ルートの監査と修正を行う upstream スキルです。`pr-uiux-review` から使う場合は PR の影響画面・状態に絞り、狭幅から広幅、ブレークポイントの境界で崩れを確認し、画像・発生幅・原因を返します。自動修正・テスト追加は行いません。実機のタッチ操作は `pr-mobile-review` に残し、同じ条件の確認記録を再利用します。
+
+## `ui-research`
+
+[ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md) は、設計を決める前に他製品・OSS・アクセシビリティ指針を調べ、出典と確認方法を付けて推奨案をまとめるスキルです。既存 UI やレビューの原則だけでは操作方式を決めにくい場合に使います。
+
+```text
+/ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて    # Claude Code
+$ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて     # Codex
+```
+
+Claude Code では `name-only` で登録しているため、スキル一覧には名前だけが表示されます。必要なときに上記のように明示的に呼び出します。
+
+上流が調査後の候補として挙げる `prototype` と `animation-vocabulary` は、この構成では導入していません。案内された場合は、そのスキルの実行を前提にせず、調査結果を使って通常の実装・モック作成を依頼するか、必要なスキルの追加を別途検討します。
 
 ## `i-have-adhd`
 

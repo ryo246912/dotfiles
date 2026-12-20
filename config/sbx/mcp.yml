@@ -20,6 +20,13 @@ dependencies:
       transport: stdio
       command: /Applications/yab.app/Contents/MacOS/yab
       args: ["mcp"]
+    # Web UI もホスト側で開く。複数セッションが同じ UI を誤参照しないよう port を固定し、競合時は失敗させる。
+    # project_dir はホスト側の読み書き先。信頼できる agent/task の sandbox にだけ読み込む。
+    - name: tastelab
+      registry: false
+      transport: stdio
+      command: tastelab
+      args: ["mcp", "--port", "4179", "--strict-port"]
     - name: deepwiki
       registry: false
       transport: http
