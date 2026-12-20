@@ -246,6 +246,8 @@ autohide = true
 # Keychain Access は macOS 15 以降 CoreServices/Applications に移っている。
 apps = [
     "/System/Applications/Apps.app",
+    "/Applications/yab.app",
+    "/Applications/T3 Code (Nightly).app",
     "/Applications/Obsidian.app",
     "/Applications/Ghostty.app",
     "/Applications/Slack.app",
