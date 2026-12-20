@@ -2013,6 +2013,28 @@ kit や `--env` の同名の値は無視されます。kit からは `${{ kit.en
 
 詳細は [0.56.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.56.0)を参照してください。
 
+### sbx 0.57.0 への更新
+
+0.57.0 で環境変数 `SBX_NO_TELEMETRY` は廃止されました。telemetry を止めるには
+`sbx settings set telemetry.disabled true` で保存し、デーモンを再起動します。
+このリポジトリは環境変数を使わず、`mise run sandbox:sbx-settings` がこの設定を保存して
+デーモンを再起動します。未実行の Mac では、更新前か直後に一度実行してください。
+公式は、環境変数だけで無効にしていた場合、設定を保存するまでコマンドが失敗しうるとしています。
+
+ローカル sandbox は、sbx の認証情報 bindings ディレクトリと重なる新しいマウントを拒否します。
+read-only や、`~/.config` 全体のような親ディレクトリのマウントも対象です。
+`sbx-agent` は `~/.config/git`・`~/.config/nvim` のように個別のディレクトリだけを渡すため、
+変更は不要です。`--mount` や `SBX_AGENT_MOUNTS` で追加するときも `~/.config` 全体は渡さないでください。
+
+kit 形式 v1 / v2 は非推奨になりました。このリポジトリの kit（common / CodeRabbit /
+Claude subscription）は v3 に移行済みです。
+
+同じポートへの `sbx port publish` の繰り返しは、自動割り当て済みの host port を再利用するようになりました。
+`sbx-agent` の再公開処理は公開済みのポートを先に確認するため、そのまま使えます。
+クラウド sandbox 向けの `--type`（サイズ指定）と `--ttl none` は、このリポジトリでは使っていません。
+
+詳細は [0.57.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.57.0)を参照してください。
+
 ### kits（v3）
 
 OCI パッケージで「workload（ベース環境とコマンド）＋ mixin（ツール・設定・認証・network 許可・
