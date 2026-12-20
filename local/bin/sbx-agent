@@ -1030,12 +1030,25 @@ assert_env_path_unmounted() {
     done
 }
 
+ENV_STATE_LOCK=""
+ENV_SNAPSHOT_TMP=""
+cleanup_env_preparation() {
+    if [[ -n "$ENV_SNAPSHOT_TMP" ]]; then
+        rm -rf -- "$ENV_SNAPSHOT_TMP" || log_warn "一時 snapshot を削除できません: $ENV_SNAPSHOT_TMP"
+        ENV_SNAPSHOT_TMP=""
+    fi
+    if [[ -n "$ENV_STATE_LOCK" ]]; then
+        rmdir -- "$ENV_STATE_LOCK" || log_warn "環境設定のロックを解除できません: $ENV_STATE_LOCK"
+        ENV_STATE_LOCK=""
+    fi
+}
+
 prepare_env_files() {
     command -v jq >/dev/null 2>&1 || {
         log_error "--env-file には jq が必要です"
         exit 127
     }
-    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot hops=0
+    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot work3_kit="" hops=0
     log_info "sbx のバージョンと環境ファイルを確認します"
     version=$(sbx version | sed -nE 's/^sbx version v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
     IFS=. read -r major minor patch <<<"$version"
@@ -1061,6 +1074,17 @@ prepare_env_files() {
     mkdir -p "$state_dir" || exit 1
     state_dir=$(cd "$state_dir" && pwd -P)
     assert_env_path_unmounted "$state_dir"
+    # sbx env の識別に使うパスは固定し、読み込み中の設定の置換を防ぐ。
+    if ! (umask 077; mkdir "$state_dir/prepare.lock"); then
+        log_error "同じ sandbox の処理が実行中、またはロックが残っています: $state_dir/prepare.lock"
+        log_error "実行中の sbx-agent がないことを確認してから、残った空のロックディレクトリを削除してください"
+        exit 1
+    fi
+    ENV_STATE_LOCK="$state_dir/prepare.lock"
+    trap cleanup_env_preparation EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     if [[ -n "${SBX_AGENT_HOST_PROFILE:-}" ]]; then
         assert_env_path_unmounted "$SBX_AGENT_HOST_PROFILE"
     fi
@@ -1071,20 +1095,35 @@ prepare_env_files() {
     env_repo=$(cd "$env_dir/../.." && pwd -P)
     if [[ "$ENV_FILE" == "$env_repo/config/sbx/sbxenv.yaml" ]] && looks_like_dotfiles_repo "$env_repo"; then
         snapshot=$(umask 077; mktemp -d "$state_dir/config.XXXXXX") || exit 1
+        ENV_SNAPSHOT_TMP="$snapshot"
         if ! (umask 077; cp "$ENV_FILE" "$snapshot/sbxenv.yaml" && cp -RL "$env_dir/kits" "$snapshot/kits"); then
             rm -rf "$snapshot"
             log_error "環境ファイルと kit の snapshot 作成に失敗しました"
             exit 1
         fi
-        rm -rf "$state_dir/config"
-        mv "$snapshot" "$state_dir/config" || exit 1
-        ENV_FILE="$state_dir/config/sbxenv.yaml"
+        # ロック保持中だけ固定の snapshot を更新する。
+        if ! rm -rf -- "$state_dir/config" || ! mv -- "$snapshot" "$state_dir/config"; then
+            log_error "環境ファイルの snapshot を配置できません"
+            exit 1
+        fi
+        ENV_SNAPSHOT_TMP=""
+        snapshot="$state_dir/config"
+        ENV_FILE="$snapshot/sbxenv.yaml"
+        # ソースの common.yaml は維持し、共通 kit と descriptor stem が衝突しない名前で渡す。
+        if [[ -f "$snapshot/kits/work3/common/common.yaml" ]]; then
+            work3_kit="$snapshot/kits/work3-network"
+            if ! (umask 077; mkdir "$work3_kit" && cp "$snapshot/kits/work3/common/common.yaml" "$work3_kit/work3-network.yaml"); then
+                log_error "work3 network kit の作成に失敗しました"
+                exit 1
+            fi
+        fi
         if [[ -n "$SUBSCRIPTION_KIT" ]]; then
-            SUBSCRIPTION_KIT="$state_dir/config/kits/claude-subscription"
+            SUBSCRIPTION_KIT="$snapshot/kits/claude-subscription"
         fi
     fi
     assert_env_path_unmounted "$ENV_FILE"
     [[ -z "$SUBSCRIPTION_KIT" ]] || assert_env_path_unmounted "$SUBSCRIPTION_KIT"
+    # sbx env create/plan/rm に同じパスを渡す。更新から最後の env 操作までロックを保持する。
     ENV_OVERLAY="$state_dir/runtime.yaml"
     local env_json='{}' mounts_json='[]' ports_json='[]' options_json target
     local i=0
@@ -1131,15 +1170,16 @@ PYPROJECTS
     # 引数をそのまま shell へ連結しない。特に空白・改行・引用符を保持する。
     (
         umask 077
-        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" \
-            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription",kits:[$subscription]} end))' >"$ENV_OVERLAY"
+        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" --arg work3 "$work3_kit" \
+            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription"} end) + ([$subscription,$work3] | map(select(. != "")) | if length == 0 then {} else {kits:.} end))' >"$ENV_OVERLAY"
     ) || exit 1
     # static MCP は従来の load_static_mcp で作成後に適用する。
 }
 
 prepare_env_files
 if [[ "$ENV_PLAN" == true ]]; then
-    exec sbx env plan --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"
+    sbx env plan --name "$SANDBOX_NAME" "$ENV_FILE" "$ENV_OVERLAY"
+    exit $?
 fi
 
 CREATED_MARKER_VERSION=v3
@@ -1431,4 +1471,5 @@ if [[ "$REMOVE_ON_EXIT" == true ]]; then
     rm -f "${ENV_OVERLAY%/*}/created"
     exit "$rc"
 fi
+cleanup_env_preparation
 exec "${run_cmd[@]}"
