@@ -391,6 +391,9 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 `common.yaml` にコピーし、`config.runtime.allow` に記載します。実ファイルは gitignore 対象です。
 `sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、このファイルがあれば追加 kit として読み込みます。
 work3 という名前は用途の区別で、適用先の sandbox を限定しません。
+このファイルや親ディレクトリを sandbox に書き込み共有すると、その sandbox から後続の標準 sandbox の通信許可も変更できます。
+`--writable-dotfiles` に限らず、`config/sbx/kits/work3/common` だけを共有する場合も同じです。
+設定元を変更させない sandbox には、このファイルと親ディレクトリを read-only で共有してください。ホスト側の snapshot は設定元への書き込みを防ぎません。
 信頼済み agent で利用し、API/MCP の credential・role は read-only または必要最小限の権限にします。接続先の許可だけでは API 操作は制限されません。
 コピー・編集後は sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから再作成します。
 作成引数が記録済みなら `mise run sandbox:recreate <sandbox-name>` を使います。記録がなければ元の `sbx-agent` の引数に `--new` を付けます。
@@ -1944,7 +1947,13 @@ mise の symlink が dotfiles を指していても、dotfiles 自身を workspa
 相対 kit 参照と Claude subscription kit も、この snapshot 内で解決します。
 descriptor 名は `<kit名>.yaml` に揃え、v3 frontend の配置先が kit 間で衝突しないようにしています。
 
-runtime overlay は同じ `<name>/` ディレクトリに保存します。この state ディレクトリと、
+runtime overlay は同じ `<name>/` の `runtime.yaml` に保存します。
+`sbx env create` / `plan` / `rm` には同じパスを同じ順序で渡し、snapshot と overlay は次回の呼び出しで更新します。
+更新中の設定を別の呼び出しが読まないよう、`prepare.lock` ディレクトリで同じ sandbox 名の処理を排他します。
+ロックがある場合は終了するため、先の処理が終わってから再実行してください。`--rm` では agent の終了後の削除までロックを保持します。
+通常終了・エラー・HUP/INT/TERM では一時 snapshot とロックを回収し、`created` マーカーと認証退避ファイルは保持します。
+SIGKILL やホスト停止でロックが残った場合は、同じ sandbox の `sbx-agent` が動いていないことを確認して空の `prepare.lock` を削除してください。
+この state ディレクトリと、
 独自の `--env-file` は sandbox が書き込める mount の外に置いてください。
 state まで共有している場合は、`XDG_STATE_HOME` を共有領域の外に変更してください。
 エラーには、該当するファイルまたは state のパスと mount を表示します。
