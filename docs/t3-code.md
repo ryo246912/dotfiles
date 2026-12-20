@@ -238,7 +238,7 @@ sandbox との違い:
 - ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
   `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
-- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`antigravity-login`・`ports` は sandbox 専用。
 - `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
 sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
@@ -304,6 +304,19 @@ CLI の場所を指定する場合は `/mise/data/shims/codex` を使う。
 この手順で追加するのは Codex 本体の認証。Codex から同じ MCP を使うには、
 Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は Claude に適用される。
 
+## 同じ Sandbox で Antigravity CLI にログインする
+
+ホストの Antigravity CLI（`agy`）の認証は macOS のキーチェーンにあり、Sandbox には引き継げない。
+次の操作で、対象 Sandbox に Antigravity の接続先を許可し、Sandbox 内で `agy login --no-browser` を開始する。
+
+```bash
+mise run t3:cli
+```
+
+**login → Antigravity → 対象 Sandbox** を選ぶ。
+表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+
 ## デスクトップアプリを最初に接続する
 
 1. ホストの T3 Code アプリを開く。
@@ -321,13 +334,13 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 **以降のアカウント切替はアプリの接続先環境を選ぶだけ**。
 
 `mise run t3:cli` は **操作 → 対象 Sandbox** の順で選ぶ。既定の対象は設定済みの共有環境。専用環境にはリポジトリ内で `--repo` を指定する。
-**login** を選ぶと途中で **Claude / Codex** の選択が入り、その操作に対応した Sandbox が表示される。
+**login** を選ぶと途中で **Claude / Codex / Antigravity** の選択が入り、その操作に対応した Sandbox が表示される。
 スクリプトなどから直接実行する場合は `mise run t3:cli -- --sbx work3 pair` も使える。
 
 | fzf のコマンド | 操作                                                            |
 | -------------- | --------------------------------------------------------------- |
 | pair           | PC のアプリ接続用 Address / Token / URL を発行                  |
-| login          | Claude / Codex を選んでログイン                                 |
+| login          | Claude / Codex / Antigravity を選んでログイン                   |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
 | link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
