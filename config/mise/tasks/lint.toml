@@ -16,7 +16,7 @@ depends = [
 description = "Run all linters"
 
 ["lint:action"]
-depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
+depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
 description = "Run all action linters"
 
 ["lint:jactionlint"]
@@ -34,10 +34,10 @@ description = "Run zizmor"
 dir         = "{{cwd}}"
 run         = "GH_TOKEN=$(gh auth token) zizmor --pedantic --min-severity=low .github/workflows"
 
-["lint:pinact"]
-description = "Run pinact --check"
+["lint:action-pins"]
+description = "Verify GitHub Actions dependency pins"
 dir         = "{{cwd}}"
-run         = "if [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+run         = "repo_root=$(git rev-parse --show-toplevel) || exit; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then gh actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
 
 ["lint:dockerfile-pin"]
 description = "Run dockerfile-pin check"

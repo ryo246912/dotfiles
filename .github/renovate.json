@@ -49,6 +49,12 @@
   },
   "packageRules": [
     {
+      "description": "Actions の commit は actions.lock で固定し、workflow にはバージョンタグを維持する",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "pinDigests": false
+    },
+    {
       "description": "固定した GitHub-hosted runner の OS 世代を更新する。kernel とツール互換性を確認して手動でマージする",
       "matchManagers": ["github-actions"],
       "matchDatasources": ["github-runners"],
