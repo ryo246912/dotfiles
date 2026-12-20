@@ -1450,11 +1450,15 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   | 未記録（旧 sandbox）            | `mise run sandbox:recreate` で作り直すと mount が付き、`true` が保存される |
   | `false`（`--no-threebot-bots`） | 作り直しても付かない                                                       |
 
+  `sandbox:recreate` は実行中のセッションを終了し、sandbox 内だけにあるファイルを消す。workspace とホスト側の T3 のデータは残る。実行中の作業を終えてから行う。
+
+  `--no-threebot-bots` で作ったが `threebot_bots` が記録されていない sandbox は、旧 sandbox と区別できず、`recreate` で mount が付く。付けたくなければ、削除してから `--no-threebot-bots` 付きで作り直す。
+
   `false` の sandbox に付けるときは、次の順で行う。
 
   1. 必要なデータを保存する。
   2. 上の「設定済み sandbox を削除する」の手順で削除する。
-  3. `--threebot-bots` 付きで作り直す。
+  3. `t3:setup` で作り直す。`--threebot-bots` は `t3:setup` のオプションで、`recreate` には渡せない。共有 sandbox は `mise run t3:setup -- --sbx oauth --threebot-bots`、専用環境は対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth --threebot-bots`。
   4. sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。`recreate` した場合も同じ確認をする。
 
   `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
