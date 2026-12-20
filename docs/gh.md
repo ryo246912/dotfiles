@@ -37,23 +37,6 @@ mise run gh:skill-install-all github/awesome-copilot git-commit --pin v2.0.0
 
 ## GitHub Actions Workflow Lockfiles
 
-このリポジトリでは workflow の `uses:` に完全なバージョンタグを書き、
-`.github/workflows/actions.lock` で実行する commit と依存元の repository ID を固定します。
-lockfile は手で編集せず、mise で管理する `gh-actions-lock` で生成します。
-バイナリを直接呼ぶため、GitHub CLI の拡張登録は不要です。
-
-```bash
-# workflow の追加・uses の変更後に lockfile を更新
-mise run fix:action-pins
-# オフラインで全 workflow の依存が記録されているか確認
-mise run lint:action-pins
-# GitHub API を使い、commit の到達性と依存元も検証
-gh-actions-lock --verify
-```
-
-pre-push は `actions.lock` 自体の変更も検査対象にします。CI の `actions-lock` job は
-Renovate を含む bot の PR でも `--verify` を実行します。
-
 Renovate の `github-actions` manager は workflow のタグ更新と lockfile の再生成を同じ PR で行います。
 `pinDigests: false` を指定し、workflow への SHA の再埋め込みを防ぎます。
 共通の mise task（ホスト・devcontainer）は `actions.lock` があるプロジェクトでは
