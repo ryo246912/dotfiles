@@ -30,7 +30,7 @@ PR に付いたレビュー指摘やユーザーの訂正を教訓として priv
 | 週次の収集・昇格         | `lessons-harvest` skill を Claude Desktop のローカル定期タスクで実行                     |
 | 月次の見直し             | `lessons-review` skill を同じく定期タスクで実行（received・given・team のすべて）        |
 | 注入                     | `local/bin/agent-lessons-context`（Claude Code / Codex の SessionStart hook）            |
-| push 前の突き合わせ      | `pr-lessons-review` skill                                                                |
+| push 前の突き合わせ      | `pr-author-all-review` skill（教訓照合は `pr-lessons-review`）                           |
 | レビュー時の観点         | `pr-reviewer-all-review` / `pr-crit`（`references/findings.md`）                         |
 | 同期・初期設定のコマンド | `mise run lessons:setup` / `mise run lessons:sync`（`config/mise/tasks/lessons.toml`）   |
 
@@ -312,7 +312,7 @@ Claude Desktop のサイドバーの **Routines** から新しいタスクを作
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | セッション開始       | active な教訓（received・team）のタイトルが「agent-lessons: 過去のレビュー指摘から学んだ教訓」として注入される（リポジトリ固有 20 件・広く効くもの 30 件まで） |
 | 計画を立てるとき     | `planning` skill が関係する教訓を読み、制約条件に入れる                                                                                                        |
-| push・PR 作成の前    | `pr-lessons-review` skill が diff と教訓の `## Patterns`・`## Check` を突き合わせ、当てはまる箇所を直す                                                        |
+| push・PR 作成の前    | `pr-author-all-review` skill が、教訓照合（`pr-lessons-review`）で diff と教訓の `## Patterns`・`## Check` を突き合わせ、当てはまる箇所を直す                  |
 | 指摘を直したとき     | `pr-fix` / PR 作成後のレビュー対応フローが `lessons-record` で観察を記録する                                                                                   |
 | 他人の PR のレビュー | `pr-reviewer-all-review` / `pr-crit` が `given`・`team` の教訓を観点として読む                                                                                 |
 | 毎週                 | `lessons-harvest` が集計し、agent-lessons に `weekly/<日付>` の PR を出す（`--loop` なら `weekly/<日付>-<n>` を積み上げる）                                    |
