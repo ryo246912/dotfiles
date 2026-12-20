@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+# repo/global の mise task で NUL 区切りの Git 出力処理を重複させないため、共有スクリプトにする。
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+
+def main():
+    args = sys.argv[1:]
+    if any(arg in ("-h", "--help", "-V", "--version") for arg in args):
+        return subprocess.run(["mlc", *args], check=False).returncode
+
+    # 全リポジトリを対象にし、cwd と異なるサブディレクトリの指定にも対応する。
+    root = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        check=False,
+        env={**os.environ, "LC_ALL": "C"},
+    )
+    ignored = []
+    if root.returncode == 0:
+        root_path = os.fsdecode(root.stdout.removesuffix(b"\n"))
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                root_path,
+                "ls-files",
+                "--others",
+                "--ignored",
+                "--exclude-standard",
+                "--directory",
+                "-z",
+            ],
+            capture_output=True,
+            check=True,
+        )
+        ignored = [
+            str(Path(root_path) / os.fsdecode(path)) for path in result.stdout.split(b"\0") if path
+        ]
+    elif b"not a git repository" not in root.stderr:
+        sys.stderr.buffer.write(root.stderr)
+        return root.returncode
+
+    if ignored:
+        # CLI の指定がなければ .mlc.toml の除外も保持する。
+        if not any(
+            arg == "--ignore-path" or arg.startswith("--ignore-path=") or arg.startswith("-p")
+            for arg in args
+        ):
+            config = Path(".mlc.toml")
+            if config.exists():
+                ignored.extend(tomllib.loads(config.read_text()).get("ignore-path", []))
+        if any("," in path for path in ignored):
+            sys.exit(
+                "mlc: cannot safely exclude paths containing commas (--ignore-path limitation)"
+            )
+        args = ["--ignore-path", ",".join(ignored), *args]
+
+    # --ignore-path は抽出前に作用する。mlc 2.0.0 の --gitignore は抽出後なので使わない。
+    return subprocess.run(["mlc", "--markup-types", "md", *args], check=False).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

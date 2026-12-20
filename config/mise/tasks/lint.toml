@@ -71,7 +71,7 @@ run         = "oxfmt --disable-nested-config --check '**/*.md'"
 ["lint:md-links"]
 description = "Check Markdown links with mlc"
 dir         = "{{cwd}}"
-run         = "mlc --gitignore --markup-types md"
+run         = 'python3 "$HOME/.local/bin/mlc-markdown-links"'
 
 ["lint:secret"]
 description = "Run secretlint"
