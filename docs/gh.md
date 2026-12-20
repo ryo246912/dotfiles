@@ -34,3 +34,13 @@ mise run gh:skill-install-all github/awesome-copilot git-commit --pin v2.0.0
 
 - `gh skill preview` は人間が読むための確認であり、不可視 Unicode などの自動検査までは代替しません。
 - APM 側の詳しい manifest / pin / lock 方針は [`docs/apm.md`](./apm.md) を参照してください。
+
+## GitHub Actions Workflow Lockfiles
+
+Renovate の `github-actions` manager は workflow のタグ更新と lockfile の再生成を同じ PR で行います。
+`pinDigests: false` を指定し、workflow への SHA の再埋め込みを防ぎます。
+共通の mise task（ホスト・devcontainer）は `actions.lock` があるプロジェクトでは
+`gh-actions-lock`、それ以外では pinact を使います。
+
+仕様は [GitHub の lockfile 手順](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies)と
+[Renovate の actions.lock 対応](https://docs.renovatebot.com/modules/manager/github-actions/#github-actions-lockfile-actionslock)を参照してください。
