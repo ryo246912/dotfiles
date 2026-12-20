@@ -817,6 +817,9 @@ mise bootstrap dotfiles undo
 （一部のコンテナ等）では skip されるだけで bootstrap 全体は失敗しない）。
 有効化されていない状態では `mise bootstrap dotfiles save` を手動実行するまで
 記録されない。
+history watcher だけを有効化し直すときは、他の bootstrap 項目に触れずに
+`mise bootstrap services apply mise-history` で適用できる（2026.12.10 以降。
+`[bootstrap.services]` に無い名前を渡すと何も変更せずに失敗する）。
 
 ### 複数マシン間での history 同期（origin）
 
