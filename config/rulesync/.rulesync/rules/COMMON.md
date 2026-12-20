@@ -69,7 +69,7 @@ globs:
 ## ブラウザ操作の手段
 
 - ブラウザ操作が必要なときは、次の順に使えるか試し、使えない場合だけ次の手段へ進む。sbx の外では 1・2 を使えないので 3 から試す
-  1. sbx の mcp gateway にある claude in chrome。コードレビューや動作確認では最優先で使う
+  1. sbx で有効化した Claude in Chrome。コードレビューや動作確認では最優先で使う
   2. sbx の mcp gateway 経由の yab browser（`yab-browser`）。ホストのログイン済みブラウザを操作できるため、信頼できる agent / task の sandbox にだけ読み込む
   3. chrome-devtools MCP
   4. Playwright MCP
