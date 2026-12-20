@@ -238,6 +238,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `last30days`
 - `modern-web-guidance`
 - [`impeccable`](#impeccableimpeccable)
+- [`ui-research`](#ui-research)
 - `prompt-master`
 - `desloppify`
 - [`i-have-adhd`](#i-have-adhd)
@@ -260,6 +261,19 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
 自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
 依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## `ui-research`
+
+[ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md) は、設計を決める前に他製品・OSS・アクセシビリティ指針を調べ、出典と確認方法を付けて推奨案をまとめるスキルです。既存 UI やレビューの原則だけでは操作方式を決めにくい場合に使います。
+
+```text
+/ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて    # Claude Code
+$ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて     # Codex
+```
+
+Claude Code では `name-only` で登録しているため、スキル一覧には名前だけが表示されます。必要なときに上記のように明示的に呼び出します。
+
+上流が調査後の候補として挙げる `prototype` と `animation-vocabulary` は、この構成では導入していません。案内された場合は、そのスキルの実行を前提にせず、調査結果を使って通常の実装・モック作成を依頼するか、必要なスキルの追加を別途検討します。
 
 ## `i-have-adhd`
 
