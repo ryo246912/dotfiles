@@ -59,10 +59,6 @@ Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`co
 3. RenovateがGitHubのタグを検出し、dotfiles の `mise.toml` の `ref` を更新するPRを作成する。
 4. Renovateの更新PRが自動マージされたら、`mise run skills:sync` を実行する。
 
-Renovateは `.github/renovate.json` のcustom manager（`github-tags`）で `skills`・`skills-private` の2リポジトリのタグを追跡します。この2リポジトリはリリース待機期間を0日に設定し、タグ更新を自動マージ対象にしています。非公開リポジトリのタグを取得するには、Renovate側にもread権限が必要です。認証情報は公開設定へ記載しません。この2リポジトリはブランチの新しいコミットだけでは更新されません。`skills:update` や独自lockfileの更新操作は不要です。公開dotfilesにはリポジトリURLとタグが載りますが、非公開スキル本文・個別のスキル名は含めません。
-
-参照用の `agent-lessons` は `main` を追従し、タグ更新の対象から外しています。`mise run skills:sync` を実行すると、ほかのcheckoutの適用とともに `main` の最新コミットへ更新します。
-
 ### Claude.ai / Codex Cloud
 
 各スキルリポジトリの `.claude-plugin/marketplace.json` を GitHub から登録できます。ZIP を通常の配布手段にはしません。
