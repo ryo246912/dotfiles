@@ -99,6 +99,7 @@ version = "1.4.0"
 "brew-cask:markpad"                           = "latest" # 2.8.4
 "brew-cask:memory-cleaner"                    = "latest" # 5.5.3,271
 "brew-cask:obsidian"                          = "latest" # 1.13.4
+"brew-cask:orbstack"                          = "latest" # 2.2.5,21124
 "brew-cask:overview"                          = "latest" # 1.2.3-beta
 "brew-cask:rectangle"                         = "latest" # 1.100
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest"
@@ -177,15 +178,6 @@ else
   echo "inkscape is already installed"
 fi
 
-# docker-desktop: cask 定義が `auto_updates` を使っており、mise の brew-cask シムが
-# postflight 実行時に「cask uses auto_updates, which mise's cask shim does not support」で
-# 失敗し `mise bootstrap packages apply` が中断する
-if ! brew list --cask docker-desktop &>/dev/null; then
-  brew install --cask docker-desktop
-else
-  echo "docker-desktop is already installed"
-fi
-
 # private ホスト限定パッケージ。google-drive/tailscale-app は pkg インストーラが sudo を
 # 要求するため post-apply hook（非対話実行）に含めるとパスワード入力を待って止まってしまう。
 # keycastr/termius/thunderbird は auto_updates を使っており mise の brew-cask シムが未対応。
@@ -231,7 +223,7 @@ fi
 
 # ログイン項目: mise の [bootstrap.macos.launchd.agents] は実行ファイル起動用で
 # .app バンドルの Login Item 相当にはならないため osascript で設定する
-for app in Docker Raycast; do
+for app in OrbStack Raycast; do
   [ -d "/Applications/${app}.app" ] || continue
   if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q "$app"; then
     osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"/Applications/${app}.app\", hidden:false}"
