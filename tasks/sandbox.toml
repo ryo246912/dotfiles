@@ -248,15 +248,7 @@ main() {
 echo "==> マウント元と SSH 鍵を準備"
 bash "$initialize" || { echo "error: initialize.sh が失敗しました" >&2; exit 1; }
 
-# 共通の secret と network policy は sbxenv.yaml / kits/common が管理する。
-# 個人用の追加許可だけは、既存のローカルファイルを引き続き読み込む。
-for allow_file in "$MISE_PROJECT_ROOT"/config/sbx/allow-domains.*.txt; do
-  [ -f "$allow_file" ] || continue
-  allow_domains=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' "$allow_file" | grep -v '^$' | paste -sd, -) || true
-  if [ -n "$allow_domains" ]; then
-    sbx policy allow network "$allow_domains" || echo "warn: $(basename "$allow_file") のドメインの許可に失敗しました" >&2
-  fi
-done
+# secret と network policy は sbxenv.yaml / kits が管理する。
 
 echo "==> ホストの agent skills を共有 store へ取り込む"
 # ホストの skills を正として共有 store を更新し、skill ごとの y + Enter を --force で省く。

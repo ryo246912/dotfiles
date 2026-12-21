@@ -238,7 +238,7 @@ sandbox との違い:
 - ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
   `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
-- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`antigravity-login`・`ports` は sandbox 専用。
 - `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
 sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
@@ -304,6 +304,19 @@ CLI の場所を指定する場合は `/mise/data/shims/codex` を使う。
 この手順で追加するのは Codex 本体の認証。Codex から同じ MCP を使うには、
 Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は Claude に適用される。
 
+## 同じ Sandbox で Antigravity CLI にログインする
+
+ホストの Antigravity CLI（`agy`）の認証は macOS のキーチェーンにあり、Sandbox には引き継げない。
+次の操作で、対象 Sandbox に Antigravity の接続先を許可し、Sandbox 内で `agy login --no-browser` を開始する。
+
+```bash
+mise run t3:cli
+```
+
+**login → Antigravity → 対象 Sandbox** を選ぶ。
+表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+
 ## デスクトップアプリを最初に接続する
 
 1. ホストの T3 Code アプリを開く。
@@ -321,13 +334,13 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 **以降のアカウント切替はアプリの接続先環境を選ぶだけ**。
 
 `mise run t3:cli` は **操作 → 対象 Sandbox** の順で選ぶ。既定の対象は設定済みの共有環境。専用環境にはリポジトリ内で `--repo` を指定する。
-**login** を選ぶと途中で **Claude / Codex** の選択が入り、その操作に対応した Sandbox が表示される。
+**login** を選ぶと途中で **Claude / Codex / Antigravity** の選択が入り、その操作に対応した Sandbox が表示される。
 スクリプトなどから直接実行する場合は `mise run t3:cli -- --sbx work3 pair` も使える。
 
 | fzf のコマンド | 操作                                                            |
 | -------------- | --------------------------------------------------------------- |
 | pair           | PC のアプリ接続用 Address / Token / URL を発行                  |
-| login          | Claude / Codex を選んでログイン                                 |
+| login          | Claude / Codex / Antigravity を選んでログイン                   |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
 | link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
@@ -1025,8 +1038,8 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
-sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
-ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/work3/common/common.yaml` の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。
+標準環境では `sbx-agent` がこのファイルを追加 kit として読み込み、sandbox の作成・再作成時に反映する。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
 
@@ -1461,7 +1474,25 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   mount は sandbox ごとに別のディレクトリなので、他の sandbox の Bot のデータは見えない。
   未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot/sbx/...'` のようなエラーになる。
 
-  mount は sandbox の作成時にしか付けられません。profile に `threebot_bots: true` が保存されていない sandbox や `--no-threebot-bots` で作った sandbox には付いていないため、必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直します。既に `threebot_bots: true` が保存されている sandbox は再作成不要です。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめます。
+  mount は sandbox の作成時にしか付けられない。profile の `threebot_bots` の値で扱いが分かれる。
+
+  | profile の `threebot_bots`      | 扱い                                                                       |
+  | ------------------------------- | -------------------------------------------------------------------------- |
+  | `true`                          | 付いている。再作成は不要                                                   |
+  | 未記録（旧 sandbox）            | `mise run sandbox:recreate` で作り直すと mount が付き、`true` が保存される |
+  | `false`（`--no-threebot-bots`） | 作り直しても付かない                                                       |
+
+  `sandbox:recreate` は実行中のセッションを終了し、sandbox 内だけにあるファイルを消す。workspace とホスト側の T3 のデータは残る。実行中の作業を終えてから行う。
+
+  `--no-threebot-bots` で作ったが `threebot_bots` が記録されていない sandbox は、旧 sandbox と区別できず、`recreate` で mount が付く。付けたくなければ、削除してから `--no-threebot-bots` 付きで作り直す。
+
+  `false` の sandbox に付けるときは、次の順で行う。
+
+  1. 必要なデータを保存する。
+  2. 上の「設定済み sandbox を削除する」の手順で削除する。
+  3. `t3:setup` で作り直す。`--threebot-bots` は `t3:setup` のオプションで、`recreate` には渡せない。共有 sandbox は `mise run t3:setup -- --sbx oauth --threebot-bots`、専用環境は対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth --threebot-bots`。
+  4. sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。`recreate` した場合も同じ確認をする。
+
   `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
   `t3:reset` で sandbox を削除すると、その sandbox の Threebot のサービスも削除する。データは残る。
 
