@@ -10,7 +10,7 @@ macOS のコンテナ実行環境として OrbStack を導入する。`[bootstra
    mise bootstrap dotfiles apply
    ```
 
-2. OrbStack を導入する。sudo は不要で、非対話のバックグラウンド実行（`nohup ... </dev/null`）でも最後まで完了する。cask は `auto_updates` を宣言し、`binary` として `orb` / `orbctl` などを `~/.local/bin` に link する。
+2. OrbStack を導入する。sudo は不要で、非対話のバックグラウンド実行（`nohup ... </dev/null`）でも最後まで完了する。cask は `auto_updates` を宣言し、`binary` として `orb` / `orbctl` などを Homebrew prefix の `bin`（Apple Silicon では `/opt/homebrew/bin`）に link する。
 
    ```bash
    mise bootstrap packages apply brew-cask:orbstack
