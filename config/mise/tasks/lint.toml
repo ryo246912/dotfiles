@@ -16,13 +16,13 @@ depends = [
 description = "Run all linters"
 
 ["lint:action"]
-depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
+depends     = ["lint:arbitre", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
 description = "Run all action linters"
 
-["lint:jactionlint"]
-description = "Run jactionlint"
+["lint:arbitre"]
+description = "Run arbitre"
 dir         = "{{cwd}}"
-run         = "jactionlint --profile correctness --ignore 'SC2016:'"
+run         = "arbitre --profile correctness --ignore 'SC2016:'"
 
 ["lint:ghalint"]
 description = "Run ghalint"

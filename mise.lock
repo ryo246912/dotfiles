@@ -68,24 +68,24 @@ url = "https://github.com/evilmartians/lefthook/releases/download/v2.2.1/lefthoo
 url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/621507714"
 provenance = "github-attestations"
 
-[[tools."aqua:jdx/jactionlint"]]
+[[tools."aqua:jdx/arbitre"]]
 version = "3.0.0"
-backend = "aqua:jdx/jactionlint"
+backend = "aqua:jdx/arbitre"
 specifiers = ["3.0.0"]
 
-[tools."aqua:jdx/jactionlint"."platforms.linux-arm64"]
+[tools."aqua:jdx/arbitre"."platforms.linux-arm64"]
 checksum = "sha256:3102ab2308012ea3c82e2ed8b7c6209be533cae444a3f49b730e9649ba96bcac"
 url = "https://github.com/jdx/arbitre/releases/download/v3.0.0/arbitre_3.0.0_linux_arm64.tar.gz"
 url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/896237650"
 provenance = "github-attestations"
 
-[tools."aqua:jdx/jactionlint"."platforms.linux-x64"]
+[tools."aqua:jdx/arbitre"."platforms.linux-x64"]
 checksum = "sha256:044b6c032ca208eb68f1a0d2f811ccf212d9cc1b7579ea1b850db130bf358a6d"
 url = "https://github.com/jdx/arbitre/releases/download/v3.0.0/arbitre_3.0.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/896237644"
 provenance = "github-attestations"
 
-[tools."aqua:jdx/jactionlint"."platforms.macos-arm64"]
+[tools."aqua:jdx/arbitre"."platforms.macos-arm64"]
 checksum = "sha256:85994f7c5d89817c2c06e95d809def4ef98ca921c59270331ff27552e21608f6"
 url = "https://github.com/jdx/arbitre/releases/download/v3.0.0/arbitre_3.0.0_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/896237534"
