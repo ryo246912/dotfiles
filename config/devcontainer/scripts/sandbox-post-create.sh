@@ -383,11 +383,10 @@ index_agent_lessons() {
     # 登録先はホストと同じ絶対パスにする（ホストの lessons:setup と同じ判定）
     log_ok "Basic Memory の project 登録を確認します"
     local registered
-    registered=$(basic-memory tool list-projects \
+    registered=$(basic-memory tool project-list --json \
         | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty') || registered=""
     if [ -z "$registered" ]; then
-        # 設定は lessons:setup と同じ（日本語の教訓のため embedding を使わない / 自動更新しない）
-        basic-memory config set semantic_search_enabled false || true
+        # 設定は lessons:setup と同じ（自動更新しない）
         basic-memory config set auto_update false || true
         if basic-memory project add agent-lessons "$host_lessons"; then
             log_ok "Basic Memory に project agent-lessons を登録しました"
