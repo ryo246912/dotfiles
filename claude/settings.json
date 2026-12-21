@@ -92,6 +92,7 @@
     "find-skills": "user-invocable-only",
     "grill-me": "name-only",
     "grilling": "name-only",
+    "host": "user-invocable-only",
     "html": "name-only",
     "html-bizdev": "name-only",
     "html-diagram": "name-only",
@@ -134,6 +135,9 @@
     "pr-tsuzuri": "name-only",
     "pr-uiux-review": "name-only",
     "prompt-master": "user-invocable-only",
+    "search-instagram": "on",
+    "search-reddit": "on",
+    "search-youtube": "on",
     "silent-failure-hunter": "name-only",
     "suggest-rules": "user-invocable-only",
     "supabase-postgres-best-practices": "name-only",
@@ -144,12 +148,16 @@
     "postgres-workload-validation": "name-only",
     "task-breakdown": "user-invocable-only",
     "ticket-all-review": "name-only",
+    "ticket-catchup-review": "name-only",
     "ticket-spec-review": "name-only",
     "ticket-uiux-review": "name-only",
     "tmux": "name-only",
     "tsuzuri": "on",
     "uat-test-design": "user-invocable-only",
+    "ui-research": "name-only",
     "understand": "user-invocable-only",
+    "ux-writing": "name-only",
+    "viewport-audit": "name-only",
     "vercel-react-best-practices": "name-only",
     "web-design-guidelines": "name-only",
     "yomiyasu": "on"
@@ -218,7 +226,7 @@
           },
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/yomiyasu-stop-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
           }
         ]
@@ -255,6 +263,11 @@
           {
             "type": "command",
             "command": "if command -v shfmt >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --; fi"
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
           }
         ]
       }

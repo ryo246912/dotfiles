@@ -3,12 +3,12 @@ depends     = ["lint:*"]
 description = "Run all linters"
 
 ["lint:action"]
-depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:pinact"]
+depends     = ["lint:arbitre", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
 description = "Run all action linters"
 
-["lint:jactionlint"]
-description = "Run jactionlint"
-run         = "jactionlint --profile correctness --ignore 'SC2016:'"
+["lint:arbitre"]
+description = "Run arbitre"
+run         = "arbitre --profile correctness --ignore 'SC2016:'"
 
 ["lint:ghalint"]
 description = "Run ghalint"
@@ -18,9 +18,9 @@ run         = "ghalint run"
 description = "Run zizmor"
 run         = "if [ -f zizmor.yml ]; then GH_TOKEN=$(gh auth token) zizmor --config zizmor.yml --pedantic --min-severity=low .github/workflows; else GH_TOKEN=$(gh auth token) zizmor --pedantic --min-severity=low .github/workflows; fi"
 
-["lint:pinact"]
-description = "Run pinact --check"
-run         = "if [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+["lint:action-pins"]
+description = "Verify GitHub Actions dependency pins"
+run         = "repo_root=${GH_ACTIONS_LOCK_REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then cd \"$repo_root\" || exit; gh-actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
 
 ["lint:toml"]
 description = "Run lint TOML files"
@@ -52,7 +52,11 @@ run         = "git secrets --scan"
 
 ["lint:betterleaks:staged"]
 description = "Run betterleaks detect"
-run         = "betterleaks git --staged -v"
+# v2 で --staged が削除されたため、公式手順どおり staged の差分を stdin --git-diff に渡す。
+# -v は v2 で検証（検出した認証情報をプロバイダーへ送信）を意味するため付けない。
+# pipefail で git diff の失敗を空の差分扱いにしないよう、bash で実行する。
+run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact"
+shell = "bash -c"
 
 ["lint:shell"]
 description = "Check shell script formatting with shfmt"

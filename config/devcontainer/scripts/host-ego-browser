@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Docker Sandbox から既存の mac-host SSH 接続でホストの ego-browser を使う。
+# JavaScript の標準入力を SSH へ直接渡す CLI ラッパーのため、mise task ではなくスクリプトにする。
 set -euo pipefail
 
 usage() {

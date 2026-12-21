@@ -9,12 +9,31 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 # T3 Connect が使う SRV/TXT の修正は v0.55.0-rc4 から収録。
 # https://github.com/docker/sbx-releases/issues/791
 "github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
-"github:hzqtc/taproom"       = { version = "0.7.2", bin = "taproom" }
+"github:hzqtc/taproom"       = { version = "0.9.0", bin = "taproom" }
 
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
 "http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet source installed; build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet (plain mise install will not retry)"; fi' }
 
-# preinstall の認証を再利用し、期限切れなら PKG 配置直前の sudo で再認証する。
+# 公式 Cask がないため macOS の公式リリースを使い、アプリをランチャーからも開けるようにする。
+[tools."github:tobi/disktree"]
+bin_path = "disktree.app/Contents/MacOS"
+os = ["macos"]
+platforms.macos-arm64 = { asset_pattern = "disktree-*-aarch64-macos.zip" }
+platforms.macos-x64 = { asset_pattern = "disktree-*-x86_64-macos.zip" }
+postinstall = '''
+set -eu
+mkdir -p "$HOME/Applications"
+app="$HOME/Applications/disktree.app"
+if [ -e "$app" ] && [ ! -L "$app" ]; then
+  echo "error: $app already exists; move it before installing disktree with mise" >&2
+  exit 1
+fi
+ln -sfn "$MISE_TOOL_INSTALL_PATH/disktree.app" "$app"
+'''
+strip_components = 0
+version = "0.11.0"
+
+# sudo が必要なインストーラーの実行前に認証し、他の導入処理とも端末の認証キャッシュを共有する。
 [tools."github:koyasi777/mozkey"]
 asset_pattern = "Mozkey_v{{ version }}_macos_universal.pkg"
 bin = "mozkey.pkg"
@@ -23,6 +42,7 @@ format = "raw"
 os = ["macos"]
 postinstall = '''
 if ( : </dev/tty ) 2>/dev/null; then
+  sudo -v </dev/tty >/dev/tty 2>&1 || exit $?
   sudo /usr/sbin/installer -pkg "$MISE_TOOL_INSTALL_PATH/mozkey.pkg" -target / </dev/tty 2>/dev/tty
   exit $?
 fi
@@ -31,15 +51,6 @@ fi
   -e 'end run' "$MISE_TOOL_INSTALL_PATH/mozkey.pkg"
 '''
 version = "1.4.0"
-
-# ユーザー方針により Mac 設定を読む全 mise install で事前認証する。
-# 端末がない場合はスキップし、Mozkey の配置時に標準認証ダイアログを使う。
-[hooks]
-preinstall = '''
-if ( : </dev/tty ) 2>/dev/null; then
-  sudo -v </dev/tty >/dev/tty 2>&1
-fi
-'''
 
 [bootstrap.packages]
 # silicon は mac 専用（config.mac.toml の brew:silicon, native arm64。harfbuzz 等の依存も
@@ -69,7 +80,6 @@ fi
 # 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
 # command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
 # 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
-"brew-cask:arc"               = "latest" # 1.158.1,84367
 "brew-cask:battery"           = "latest" # 1.4.0
 "brew-cask:bitwarden"         = "latest" # 2026.7.0
 "brew-cask:capso"             = "latest" # 1.2.7
@@ -95,16 +105,19 @@ fi
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest"
 "brew-cask:slack"                             = "latest" # 4.51.180
 "brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
-"brew-cask:t3-code@nightly"                   = "latest" # 0.1.17-nightly.20261217.6360
+"brew-cask:t3-code@nightly"                   = "latest" # 0.1.18-nightly.20261220.6533
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う。Renovate の API 照会対象外なのでバージョン注記は付けない
-"brew-cask:thaw-app/tap/thaw@2"   = "latest"
-"brew-cask:thebrowsercompany-dia" = "latest" # 1.42.1,84365
-"brew-cask:vicinae"               = "latest" # 0.28.2
-"brew-cask:visual-studio-code"    = "latest" # 1.106.3
+"brew-cask:thaw-app/tap/thaw@2" = "latest"
+"brew-cask:vicinae"             = "latest" # 0.28.2
+"brew-cask:visual-studio-code"  = "latest" # 1.106.3
+
+# 公式 tap。mise 2026.12.8 の Mac で app・command_wrapper の実導入を確認済み。
+"brew-cask:yetanotherbrowser/tap/yab" = "latest"
 
 [bootstrap.brew.taps]
-"kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
-"ryan-helou/tap"      = "https://github.com/ryan-helou/homebrew-tap.git"
+"kamillobinski/thock"   = "https://github.com/kamillobinski/homebrew-thock.git"
+"ryan-helou/tap"        = "https://github.com/ryan-helou/homebrew-tap.git"
+"yetanotherbrowser/tap" = "https://github.com/yetanotherbrowser/homebrew-tap.git"
 
 # 標準の packages で扱えない既存の導入処理も mise bootstrap から実行する。
 [bootstrap.hooks.pre-packages]
@@ -197,21 +210,6 @@ case "${HOST_ENV:-}" in
   ;;
 esac
 
-# figma: cask 定義が auto_updates を使っており mise の brew-cask シムが未対応。
-# work ホスト限定のため config.work2.toml の [bootstrap.packages] には置かず、この hook に寄せている
-case "${HOST_ENV:-}" in
-*work*)
-  if ! brew list --cask figma &>/dev/null; then
-    brew install --cask figma
-  else
-    echo "figma is already installed"
-  fi
-  ;;
-*)
-  echo "figma is work-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
-  ;;
-esac
-
 # opencode-bar: 独自 tap（opgginc/tap）が Homebrew API メタデータ（api/cask/opencode-bar.json）
 # を公開しておらず、brew-cask 経由だと `mise bootstrap packages apply` が 404 で中断する
 if ! brew list --cask opencode-bar &>/dev/null; then
@@ -255,7 +253,8 @@ autohide = true
 # Keychain Access は macOS 15 以降 CoreServices/Applications に移っている。
 apps = [
     "/System/Applications/Apps.app",
-    "/Applications/Arc.app",
+    "/Applications/yab.app",
+    "/Applications/T3 Code (Nightly).app",
     "/Applications/Obsidian.app",
     "/Applications/Ghostty.app",
     "/Applications/Slack.app",
