@@ -1,5 +1,5 @@
 [settings]
-# 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
+# 同梱レジストリにない arbitre を公式 aqua レジストリから解決する。
 aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
 auto_install    = false
 experimental    = true
@@ -16,7 +16,7 @@ experimental    = true
 "aqua:evilmartians/lefthook"                                = "2.2.1"
 "aqua:golangci/golangci-lint"                               = "2.16.0"
 "aqua:google-antigravity/antigravity-cli"                   = "1.6.1"
-"aqua:jdx/jactionlint"                                      = "2.7.2"
+"aqua:jdx/arbitre"                                          = "3.0.0"
 "aqua:jqlang/jq"                                            = "1.7.1"
 "aqua:koalaman/shellcheck"                                  = "0.12.0"
 "aqua:mvdan/sh"                                             = "3.15.0"
@@ -47,7 +47,7 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.83.0"
 "npm:oxlint"                                                = "1.98.0"
 "npm:pnpm"                                                  = "11.29.0"
-"npm:t3"                                                    = "0.1.17-nightly.20261217.6373"
+"npm:t3"                                                    = "0.1.18-nightly.20261220.6546"
 "pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
 "pipx:desloppify"                                           = { version = "1.0", extras = "full" }
 

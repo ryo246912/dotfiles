@@ -46,7 +46,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:golangci/golangci-lint"                               = "2.16.0"
 "aqua:hadolint/hadolint"                                    = "2.16.1"
 "aqua:hashicorp/terraform"                                  = "1.17.2"
-"aqua:jdx/jactionlint"                                      = "2.7.2"
+"aqua:jdx/arbitre"                                          = "3.0.0"
 "aqua:jdx/usage"                                            = "5.1.0"
 "aqua:jesseduffield/lazydocker"                             = "0.25.2"
 "aqua:jesseduffield/lazygit"                                = "0.68.0"
@@ -125,7 +125,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:skanehira/ghost"                                    = "0.3.1"
 "github:superfly/flyctl"                                    = "0.4.29"
 # Threebot はソース配布。postinstall は依存導入と CLI 公開だけを行い、設定・サービス起動はしない。
-"github:swk-tools/threebot"                  = { version = "0.1.55", os = ["macos", "linux"], asset_pattern = "threebot-*.tar.gz", strip_components = 1, bin_path = "bin", depends = ["core:node"], postinstall = 'cd "$MISE_TOOL_INSTALL_PATH/server" && npm ci --omit=dev --no-audit --no-fund --loglevel=error && mkdir -p ../bin && ln -sf ../server/cli.mjs ../bin/threebot && chmod +x cli.mjs' }
+"github:swk-tools/threebot"                  = { version = "0.1.59", os = ["macos", "linux"], asset_pattern = "threebot-*.tar.gz", strip_components = 1, bin_path = "bin", depends = ["core:node"], postinstall = 'cd "$MISE_TOOL_INSTALL_PATH/server" && npm ci --omit=dev --no-audit --no-fund --loglevel=error && mkdir -p ../bin && ln -sf ../server/cli.mjs ../bin/threebot && chmod +x cli.mjs' }
 "github:theseus-rs/postgresql-binaries"      = { version = "19.0.0", bin_path = "bin", strip_components = 1 }
 "github:tomasz-tomczyk/crit"                 = "0.24.0"
 "github:trasta298/keifu"                     = "0.3.0"
@@ -160,7 +160,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "npm:oxlint"                                 = "1.98.0"
 "npm:pulls.review"                           = "0.3.6"
 "npm:renovate"                               = { version = "45.6.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
-"npm:t3"                                     = "0.1.17-nightly.20261217.6373"
+"npm:t3"                                     = "0.1.18-nightly.20261220.6546"
 "npm:ulid"                                   = "3.0.2"
 "pipx:basic-memory"                          = { version = "0.24.1", uvx_args = "--prerelease=allow" }
 "pipx:context-tracker"                       = "1.0.0"
@@ -194,7 +194,7 @@ platforms.macos-arm64.asset_pattern = "cicd-sensorctl_*_darwin_arm64.tar.gz"
 platforms.macos-x64.asset_pattern   = "cicd-sensorctl_*_darwin_amd64.tar.gz"
 
 [settings]
-# 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
+# 同梱レジストリにない arbitre を公式 aqua レジストリから解決する。
 aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
 auto_install = false
 auto_update = true

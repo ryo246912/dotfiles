@@ -64,8 +64,8 @@ jobs:
               - "**/*.toml"
             actions:
               - ".github/workflows/*"
-              - ".github/jactionlint.yaml"
-              - ".github/jactionlint.yml"
+              - ".github/arbitre.yaml"
+              - ".github/arbitre.yml"
             dockerfile:
               - "**/Dockerfile*"
               - "**/docker-compose*.yml"
@@ -77,7 +77,7 @@ jobs:
 
       - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/jactionlint aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
@@ -120,11 +120,11 @@ jobs:
         background: true
         run: mise run lint:toml
 
-      - name: jactionlint
-        id: lint-jactionlint
+      - name: arbitre
+        id: lint-arbitre
         if: steps.changed-files.outputs.actions_any_changed == 'true'
         background: true
-        run: mise run lint:jactionlint
+        run: mise run lint:arbitre
 
       - name: ghalint
         id: lint-ghalint

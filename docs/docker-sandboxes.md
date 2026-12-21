@@ -381,15 +381,26 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 
 > [!NOTE]
 > GitHub の secret は sandbox ごとに登録されます。取得元や kit の設定を変えた場合は
-> `sbx-agent <agent> --new` で作り直してください。sbx のホスト設定は `sandbox:sbx-settings`、追加通信許可は `sandbox:setup` で反映します。
+> `sbx-agent <agent> --new` で作り直してください。sbx のホスト設定は `sandbox:sbx-settings`、追加通信許可も kit に記載し、sandbox を再作成して反映します。
 
 ### ドキュメントサイトの許可
 
 共通の許可ドメインは `config/sbx/kits/common/common.yaml` の
 `com.docker.sandbox/network-policy@1` capability の `config.runtime.allow` に宣言しています。変更後は sandbox を作り直します。
-追加許可は、gitignore 済みの `config/sbx/allow-domains.<name>.txt`
-（1行1パターン、`#` 以降はコメント）に書き、`mise run sandbox:setup` で全 sandbox 共通の policy に反映します。
-雛形は `allow-domains.work3.txt.example` です。
+追加許可は `config/sbx/kits/work3/common/common.yaml.example` を同じディレクトリの
+`common.yaml` にコピーし、`config.runtime.allow` に記載します。実ファイルは gitignore 対象です。
+`sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、このファイルがあれば追加 kit として読み込みます。
+work3 という名前は用途の区別で、適用先の sandbox を限定しません。
+このファイルや親ディレクトリを sandbox に書き込み共有すると、その sandbox から後続の標準 sandbox の通信許可も変更できます。
+`--writable-dotfiles` に限らず、`config/sbx/kits/work3/common` だけを共有する場合も同じです。
+設定元を変更させない sandbox には、このファイルと親ディレクトリを read-only で共有してください。ホスト側の snapshot は設定元への書き込みを防ぎません。
+信頼済み agent で利用し、API/MCP の credential・role は read-only または必要最小限の権限にします。接続先の許可だけでは API 操作は制限されません。
+コピー・編集後は sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから再作成します。
+作成引数が記録済みなら `mise run sandbox:recreate <sandbox-name>` を使います。記録がなければ元の `sbx-agent` の引数に `--new` を付けます。
+`sbx-agent` はホスト側のコピーを `work3-network/work3-network.yaml` として読み込み、共通 kit の descriptor 名との衝突を避けます。
+独自の `--env-file` を使う場合は、雛形を Git リポジトリ外のホスト管理ディレクトリに
+`work3-network/work3-network.yaml` としてコピーし、その環境ファイルの `kits` に `work3-network` ディレクトリの絶対パスを明示してください。
+独自 kit の配置先はこのリポジトリの gitignore では保護されません。sandbox には書き込み共有しないでください。
 一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
 
@@ -832,7 +843,7 @@ sandbox 内の `~/.agents/skills` から参照する。既存の sandbox 側デ�
 > 実行されます。sandbox の外に影響し得る経路なので、変更は `git diff codex/` で確認してください。
 
 secret の取得元と共通 network policy は `sbxenv.yaml` と kit に宣言しています。
-`sandbox:setup` は SSH 鍵・skills・個人用の追加通信許可・Claude の binding をまとめて準備するタスクです（`--yes` で setup-token と sandbox の作成/再作成を y/n で確認する）。
+`sandbox:setup` は SSH 鍵・skills・Claude の binding をまとめて準備するタスクです（`--yes` で setup-token と sandbox の作成/再作成を y/n で確認する）。
 
 ホストの sshd 側（`authorized_keys` 登録・リモートログイン・通知の表示許可）は
 devcontainer と共通なので、[docs/devcontainer.md](./devcontainer.md) を一度だけ済ませてください。
@@ -1904,18 +1915,19 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 
 ### 設定の管理場所
 
-| 設定                                         | 管理場所・処理                                      |
-| -------------------------------------------- | --------------------------------------------------- |
-| 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                           |
-| CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                   |
-| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                 |
-| Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml` |
-| GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                   |
-| CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                          |
-| アカウント・worktree・mount・Git 設定・port  | `sbx-agent` の runtime overlay                      |
-| CLI の導入とバージョン                       | Dockerfile → mise。kit で別途インストールしない     |
-| clipboard など sbx ホスト設定                | ホストの `sandbox:sbx-settings`                     |
-| skills import・SSH 鍵の準備                  | ホストの `sandbox:setup`                            |
+| 設定                                         | 管理場所・処理                                            |
+| -------------------------------------------- | --------------------------------------------------------- |
+| 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                                 |
+| 手元の追加許可ドメイン                       | `kits/work3/common/common.yaml`（標準環境で自動読み込み） |
+| CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                         |
+| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                       |
+| Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml`       |
+| GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                         |
+| CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                                |
+| アカウント・worktree・mount・Git 設定・port  | `sbx-agent` の runtime overlay                            |
+| CLI の導入とバージョン                       | Dockerfile → mise。kit で別途インストールしない           |
+| clipboard など sbx ホスト設定                | ホストの `sandbox:sbx-settings`                           |
+| skills import・SSH 鍵の準備                  | ホストの `sandbox:setup`                                  |
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に
@@ -1936,7 +1948,17 @@ mise の symlink が dotfiles を指していても、dotfiles 自身を workspa
 相対 kit 参照と Claude subscription kit も、この snapshot 内で解決します。
 descriptor 名は `<kit名>.yaml` に揃え、v3 frontend の配置先が kit 間で衝突しないようにしています。
 
-runtime overlay は同じ `<name>/` ディレクトリに保存します。この state ディレクトリと、
+runtime overlay は同じ `<name>/` の `runtime.yaml` に保存します。
+`sbx env create` / `plan` / `rm` には同じパスを同じ順序で渡し、snapshot と overlay は次回の呼び出しで更新します。
+更新中の設定を別の呼び出しが読まないよう、`prepare.lock` ディレクトリで同じ sandbox 名の処理を排他します。
+ロックがある場合は終了するため、先の処理が終わってから再実行してください。
+`--rm` では `sbx run` から戻った後、終了コードにかかわらず sandbox の削除を試み、その処理中もロックを保持します。
+ただし `sbx-agent` 自体が HUP/INT/TERM で終了した場合、trap は sandbox の削除を行わずロックを解放するため、sandbox が残ることがあります。
+通常終了・エラー・HUP/INT/TERM の後片付けが回収するのは一時 snapshot とロックです。
+`created` マーカーは通常の再接続では保持し、`--new` / `--rm` の sandbox 削除成功後に削除します。再作成に成功すると新しいマーカーを書き込みます。
+認証退避ファイルは復元成功後に削除し、復元に至る前の中断や復元失敗時には保持します。
+SIGKILL やホスト停止でロックが残った場合は、同じ sandbox の `sbx-agent` が動いていないことを確認して空の `prepare.lock` を削除してください。
+この state ディレクトリと、
 独自の `--env-file` は sandbox が書き込める mount の外に置いてください。
 state まで共有している場合は、`XDG_STATE_HOME` を共有領域の外に変更してください。
 エラーには、該当するファイルまたは state のパスと mount を表示します。

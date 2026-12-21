@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-20T04:35:30.569670+00:00'
+generated_at: '2026-12-20T23:41:25.392708+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -94,6 +94,40 @@ dependencies:
     .claude/skills/plannotator-review/SKILL.md: sha256:a8825021da1fca8d31447081af0c20f626be462e3bb7d923fd49e5f546d7c68a
     .claude/skills/plannotator-review/agents/openai.yaml: sha256:9e928f07b26f69d78f92ce3fb2d16efc427e4daa5f640d01a19cc23131b8be24
   content_hash: sha256:91ac4f7d94e27e16a58b072d7093aa362bbcdfbf2fee813201507adaa9c4d9e4
+- repo_url: batuhankarasakal/skills
+  materialization_repo_url: batuhankarasakal/Skills
+  name: ux-writing
+  host: github.com
+  resolved_commit: 13b8cc03768e03fa30c6b4f65ff233ab5667dac5
+  version: unknown
+  virtual_path: skills/ux-writing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ux-writing
+  - .agents/skills/ux-writing/SKILL.md
+  - .agents/skills/ux-writing/agents/openai.yaml
+  - .agents/skills/ux-writing/examples/ux-writing.json
+  - .agents/skills/ux-writing/scripts/check-ux-writing.mjs
+  - .agents/skills/ux-writing/scripts/ux-writing.js
+  - .claude/skills/ux-writing
+  - .claude/skills/ux-writing/SKILL.md
+  - .claude/skills/ux-writing/agents/openai.yaml
+  - .claude/skills/ux-writing/examples/ux-writing.json
+  - .claude/skills/ux-writing/scripts/check-ux-writing.mjs
+  - .claude/skills/ux-writing/scripts/ux-writing.js
+  deployed_file_hashes:
+    .agents/skills/ux-writing/SKILL.md: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+    .agents/skills/ux-writing/agents/openai.yaml: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+    .agents/skills/ux-writing/examples/ux-writing.json: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+    .agents/skills/ux-writing/scripts/check-ux-writing.mjs: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+    .agents/skills/ux-writing/scripts/ux-writing.js: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+    .claude/skills/ux-writing/SKILL.md: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+    .claude/skills/ux-writing/agents/openai.yaml: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+    .claude/skills/ux-writing/examples/ux-writing.json: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+    .claude/skills/ux-writing/scripts/check-ux-writing.mjs: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+    .claude/skills/ux-writing/scripts/ux-writing.js: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+  content_hash: sha256:0031a6c2f16acac92dd92033da58baaf3c56e0bf71ca65fc57e922ac69b2c689
 - repo_url: cathrynlavery/diagram-design
   name: diagram-design
   host: github.com
@@ -15385,6 +15419,60 @@ deployments:
   content_hash: sha256:ef958af2a9b801cc5286f429dcf2a1a5dd3ec7126468dad23f11e14a4c72feba
 - kind: project-relative
   target: claude
+  value: .claude/skills/ux-writing
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/examples/ux-writing.json
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/scripts/check-ux-writing.mjs
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/scripts/ux-writing.js
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+- kind: project-relative
+  target: claude
   value: .claude/skills/viewport-audit
   runtime: null
   scope: project
@@ -25688,6 +25776,60 @@ deployments:
   - emilkowalski/skills/skills/ui-research
   active_owner: emilkowalski/skills/skills/ui-research
   content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/examples/ux-writing.json
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/scripts/check-ux-writing.mjs
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/scripts/ux-writing.js
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
 - kind: project-relative
   target: codex
   value: .agents/skills/viewport-audit

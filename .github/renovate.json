@@ -114,8 +114,9 @@
       "versionCompatibility": "^(?<compatibility>cli-v)(?<version>.*)$"
     },
     {
+      "description": "Atuin のコンテナは releaseTimestamp を取得できないため、リリース日時による待機の対象外にする",
       "matchPackageNames": ["ghcr.io/atuinsh/atuin"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
+      "minimumReleaseAge": "0 days"
     },
     {
       "matchPackageNames": [
@@ -197,11 +198,7 @@
       "description": "個人リポジトリのタグ更新を自動マージする",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
-      "matchPackageNames": [
-        "ryo246912/skills",
-        "ryo246912/skills-private",
-        "ryo246912/agent-lessons"
-      ],
+      "matchPackageNames": ["ryo246912/skills", "ryo246912/skills-private"],
       "automerge": true,
       "minimumReleaseAge": "0 days"
     }
@@ -212,7 +209,7 @@
       "description": "mise bootstrap repos の個人リポジトリを GitHub の semver タグで更新する",
       "managerFilePatterns": ["/^mise\\.toml$/"],
       "matchStrings": [
-        "\"~/Programming/private/(?:skills|skills-private|agent-lessons)\"\\s*=\\s*\\{\\s*url\\s*=\\s*\"https://github\\.com/(?<depName>ryo246912/(?:skills|skills-private|agent-lessons))\\.git\",\\s*ref\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
+        "\"~/Programming/private/(?:skills|skills-private)\"\\s*=\\s*\\{\\s*url\\s*=\\s*\"https://github\\.com/(?<depName>ryo246912/(?:skills|skills-private))\\.git\",\\s*ref\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
