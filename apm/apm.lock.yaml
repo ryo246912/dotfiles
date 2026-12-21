@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-20T23:41:25.392708+00:00'
+generated_at: '2026-12-21T00:01:17.029048+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -1305,8 +1305,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail
   is_virtual: true
@@ -1324,8 +1324,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-audit
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-audit
   is_virtual: true
@@ -1343,8 +1343,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-debt
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-debt
   is_virtual: true
@@ -1362,8 +1362,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-gain
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-gain
   is_virtual: true
@@ -1381,8 +1381,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-help
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-help
   is_virtual: true
@@ -1393,15 +1393,15 @@ dependencies:
   - .claude/skills/ponytail-help
   - .claude/skills/ponytail-help/SKILL.md
   deployed_file_hashes:
-    .agents/skills/ponytail-help/SKILL.md: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
-    .claude/skills/ponytail-help/SKILL.md: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
-  content_hash: sha256:4582025c3923072fb6c35b8cbd75adf4f7ce47df0eff43cc9a2a39808537fd61
+    .agents/skills/ponytail-help/SKILL.md: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
+    .claude/skills/ponytail-help/SKILL.md: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
+  content_hash: sha256:d42c5297a826c987f0b4c816c254fb132376325342dab963a0da1957d65e3ab2
 - repo_url: dietrichgebert/ponytail
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-review
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-review
   is_virtual: true
@@ -1412,9 +1412,9 @@ dependencies:
   - .claude/skills/ponytail-review
   - .claude/skills/ponytail-review/SKILL.md
   deployed_file_hashes:
-    .agents/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
-    .claude/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
-  content_hash: sha256:800dc0c86402978e12359f701b9e0c81ba4607a0cd0027f4596d0f835a67eadc
+    .agents/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+    .claude/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+  content_hash: sha256:09a76b3ba054a5f343bbfd23240f1a39f44bfb6bb6fa05ee31b642b7b95fd74f
 - repo_url: emilkowalski/skills
   name: ui-research
   host: github.com
@@ -13040,7 +13040,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-help
   active_owner: dietrichgebert/ponytail/skills/ponytail-help
-  content_hash: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
+  content_hash: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail-review
@@ -13058,7 +13058,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
-  content_hash: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
+  content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail/SKILL.md
@@ -23579,7 +23579,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-help
   active_owner: dietrichgebert/ponytail/skills/ponytail-help
-  content_hash: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
+  content_hash: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail-review
@@ -23597,7 +23597,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
-  content_hash: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
+  content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail/SKILL.md
