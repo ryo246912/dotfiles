@@ -80,6 +80,8 @@ version = "1.4.0"
 # 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
 # command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
 # 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
+# auto_updates を宣言していても標準で導入できる cask がある（orbstack は mise 2026.12.8 で確認）ため、
+# 宣言の有無だけで例外にせず、対象 Mac で packages apply して判断する。
 "brew-cask:battery"           = "latest" # 1.4.0
 "brew-cask:bitwarden"         = "latest" # 2026.7.0
 "brew-cask:capso"             = "latest" # 1.2.7
@@ -223,6 +225,10 @@ fi
 
 # ログイン項目: mise の [bootstrap.macos.launchd.agents] は実行ファイル起動用で
 # .app バンドルの Login Item 相当にはならないため osascript で設定する
+# 旧 hook が登録した Docker Desktop のログイン項目は、アプリが無くなっていたら孤立するので消す
+if [ ! -d /Applications/Docker.app ] && osascript -e 'tell application "System Events" to get the name of every login item' | grep -qE '(^|, )Docker(,|$)'; then
+  osascript -e 'tell application "System Events" to delete login item "Docker"'
+fi
 for app in OrbStack Raycast; do
   [ -d "/Applications/${app}.app" ] || continue
   if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q "$app"; then

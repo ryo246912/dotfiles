@@ -367,6 +367,10 @@ brew list --cask --versions
   `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う
   （本リポジトリでは keycastr / termius / thunderbird がこれに該当する。
   後者3つは private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
+  ただし `auto_updates` を宣言していても導入できる cask もある（orbstack は `auto_updates` と
+  `binary` を持つが、mise 2026.12.8 の `[bootstrap.packages]` で導入できた）。宣言の有無だけで
+  例外にせず、対象 Mac で `mise bootstrap packages apply brew-cask:<name>` を試して判断する。
+  古い mise では失敗する可能性がある。
 - パスワードプロンプトで**止まって見える**（エラーは出ない） →
   cask のインストーラが `pkg`（Apple 標準の installer 形式）で、システムレベルの
   コンポーネント導入に sudo を要求する場合、`mise bootstrap`（非対話実行）の

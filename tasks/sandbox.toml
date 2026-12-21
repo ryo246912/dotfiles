@@ -148,7 +148,8 @@ for agent in $agents; do
     # ほぼ Docker Desktop のディスク不足（OrbStack では未確認）。ビルド内容の問題と紛れやすいので明示する。
     cat >&2 <<'HINT'
   ヒント: 各ステップは成功したのに "exporting to image" で
-  "input/output error" になった場合は Docker 側のディスク不足がほぼ原因です。
+  "input/output error" になった場合は、Docker Desktop ではディスク不足がほぼ原因です
+  （OrbStack は未確認ですが、同じ症状ならまずディスク容量を疑ってください）。
     1. docker system df で使用量を確認する
     2. docker image prune -a / docker container prune で空ける
     3. Docker Desktop なら Settings > Resources > Disk usage limit を増やす

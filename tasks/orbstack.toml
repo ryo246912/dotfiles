@@ -11,34 +11,56 @@ ng() { echo "NG:   $*" >&2; fail=1; }
 
 command -v docker >/dev/null 2>&1 || { echo "docker が見つかりません" >&2; exit 1; }
 
-# docker.sock の向き先が OrbStack でないと、以降の確認は Docker Desktop など別の daemon を見てしまう
+# docker.sock の向き先が OrbStack でないと、以降の確認は Docker Desktop など別の daemon を見てしまう。
+# context 名は任意に付けられるため、daemon 自身が名乗る Name / Operating System で判定する。
+# daemon が起動途中だと docker info が応答しないことがあるため、20 秒で打ち切って失敗扱いにする
 context=$(docker context show 2>/dev/null || true)
+info=$(mktemp)
+docker info >"$info" 2>/dev/null &
+pid=$!
+waited=0
+while kill -0 "$pid" 2>/dev/null && [ "$waited" -lt 20 ]; do
+  sleep 1
+  waited=$((waited + 1))
+done
+if kill -0 "$pid" 2>/dev/null; then
+  kill "$pid" 2>/dev/null || true
+  rm -f "$info"
+  ng "docker daemon が 20 秒以内に応答しません（OrbStack が起動途中、または docker context が別の daemon を向いている）"
+  exit 1
+fi
+wait "$pid" || true
 # mise の task は Tera でテンプレート展開されるため、波括弧 2 つを使う docker の --format は使えない
-server=$(docker info 2>/dev/null | grep -E '^ (Name|Operating System):' | tr -s ' \n' ' ' || true)
+server=$(grep -E '^ (Name|Operating System):' "$info" | tr -s ' \n' ' ' || true)
+rm -f "$info"
 if [ -z "$server" ]; then
   ng "docker daemon に接続できません（OrbStack が停止中、または docker context が別の daemon を向いている）"
   exit 1
 fi
-case "$context $server" in
+case "$server" in
   *orbstack*|*OrbStack*) ok "docker context=${context} / ${server}" ;;
   *) ng "OrbStack を向いていません: context=${context} / ${server}" ;;
 esac
 
 # docker.sock を bind mount する compose（localstack など）が /var/run/docker.sock を前提にする
-if [ -S /var/run/docker.sock ]; then
-  ok "/var/run/docker.sock -> $(readlink /var/run/docker.sock || echo '(実体)')"
+# Docker Desktop の link が残っていても socket としては存在するため、向き先が OrbStack かまで見る
+sock_target=$(readlink /var/run/docker.sock 2>/dev/null || true)
+if [ -S /var/run/docker.sock ] && printf '%s' "$sock_target" | grep -qi orbstack; then
+  ok "/var/run/docker.sock -> ${sock_target}"
+elif [ -S /var/run/docker.sock ]; then
+  ng "/var/run/docker.sock が OrbStack を指していません: -> ${sock_target:-（link ではない実体）}（Docker Desktop の link が残っている場合は、Docker Desktop を停止してから OrbStack を再起動して置き換わるか確認。置き換わらない場合の手順は未検証）"
 else
   ng "/var/run/docker.sock がありません（OrbStack の Settings > Docker で Docker socket の設定を確認）"
 fi
 
-# platform: linux/amd64 の compose を動かす。Rosetta が無効だと QEMU 経由で極端に遅い
+# platform: linux/amd64 の compose を動かす。実行できるかだけを見る（Rosetta の有効状態や速度は判定しない）
 # 初回は pull の進捗が stderr に出るため、stdout の uname -m だけを比較し、stderr は失敗時の理由に使う
 err=$(mktemp)
 arch=$(docker run --rm --platform linux/amd64 alpine:3 uname -m 2>"$err") || true
 if [ "$arch" = "x86_64" ]; then
   ok "linux/amd64 コンテナを実行できる"
 else
-  ng "linux/amd64 コンテナを実行できません: $(tail -n 1 "$err")（イメージの取得失敗、または Rosetta が無効。後者は orb config set rosetta true の後 orb restart）"
+  ng "linux/amd64 コンテナを実行できません: $(tail -n 1 "$err")"
 fi
 rm -f "$err"
 
