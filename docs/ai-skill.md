@@ -382,6 +382,9 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
   Plannotator用のslash command fileを別途管理しません。
 - Claude Codeのplan review hookはRulesyncのglobal hook、Codexのplan review hookは`~/.codex/hooks.json`で
   設定します。どちらもplan終了時にCLIを呼び、Plannotatorが未インストールのhostでは何もせず終了します。
+  Claude Codeのterminal CLIから開いたplan reviewでは、Approveメニュー末尾の**Decide in Claude Code instead**で
+  承認せずにPlannotatorを閉じ、Claude Code自身のplan dialogで決められます（書いたcommentは送られません）。
+  T3 Code、desktop appのCode tab、`claude -p`、VS Code、Inboxが起動したsessionでは表示されません。
 - code、HTML、agent responseのreviewはhookでは自動起動せず、次のskillを明示的に呼び出します。
 
 ### HTML artifactを作成してreviewする
