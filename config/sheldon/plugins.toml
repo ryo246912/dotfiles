@@ -74,7 +74,7 @@ fi
 
 [plugins.ni-zsh]
 github = "azu/ni.zsh"
-tag    = "v1.11.0"
+tag    = "v1.12.0"
 apply  = ["defer"]
 
 # タグが無いため rev(コミットハッシュ) で固定する。

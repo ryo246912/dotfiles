@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from urllib.request import urlopen
@@ -40,6 +41,8 @@ TARGETS = (*ACCOUNTS, HOST)
 # Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
 THREEBOT_PORT_BASE = 3600
 CODEX_NETWORK = "auth.openai.com:443,chatgpt.com:443,api.openai.com:443"
+ANTIGRAVITY_NETWORK = "antigravity.google:443,antigravity.goog:443"
+ANTIGRAVITY_TOOL = "aqua:google-antigravity/antigravity-cli"
 T3_CONNECT_NETWORK =",".join((
     "clerk.t3.codes:443", "relay.t3.codes:443", "app.t3.codes:443",
     "*.t3coderelay.com:443",
@@ -177,7 +180,7 @@ def choose_cli_item(items, prompt):
 def choose_cli_command():
     commands = {
         "pair": (["pair"], "PC のアプリ接続用 URL / Token を発行"),
-        "login": (["login"], "Claude / Codex のログイン先を選ぶ"),
+        "login": (["login"], "Claude / Codex / Antigravity のログイン先を選ぶ"),
         "connect": (["connect", "link", "--headless"], "スマホ用 T3 Connect の初回認証（成功後に対象 sbx を再起動）"),
         "tailscale": (["tailscale"], "Tailscale 経由でスマホ接続用の Address / Token を発行"),
         "link": (["link"], "別マシンの tailscale で発行した Address / Token でリンク（スレッド移動用）"),
@@ -197,7 +200,8 @@ def choose_cli_target(account, arguments, repository):
     if arguments == ["login"] and account == HOST:
         raise ValueError("ホストの T3 はホストの Claude / Codex のログインを使います。ホストで claude / codex login を実行してください")
     if arguments == ["login"]:
-        providers = {"Codex": (["codex-login"], "デバイスコードで認証")}
+        providers = {"Codex": (["codex-login"], "デバイスコードで認証"),
+                     "Antigravity": (["antigravity-login"], "URL を開いて認可コードを貼り付けて認証")}
         if account == "oauth" or (account is None and profile_path("oauth", repository).is_file()):
             providers["Claude"] = (["claude-login"], "Claude を開いて /login から OAuth 認証")
         arguments = choose_cli_item(providers, "provider")
@@ -205,7 +209,7 @@ def choose_cli_target(account, arguments, repository):
         allowed = ("oauth",)
         if account and account not in allowed:
             raise ValueError("Claude OAuth ログインには --sbx oauth を指定してください")
-    elif arguments in (["codex-login"], ["ports"]):
+    elif arguments in (["codex-login"], ["antigravity-login"], ["ports"]):
         allowed = ACCOUNTS
         if account == HOST:
             raise ValueError(f"{arguments[0]} は sandbox 用です")
@@ -294,6 +298,15 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=Fals
             'mise --cd /mise ls-remote --no-versions-host aqua:cli/cli >/dev/null || exit 1; fi; '
             + chrome_env + 'shift 2; exec mise exec -- "$@"',
             "bash", profile["workspace"], str(Path(profile["storage"]) / "t3"), tool, *arguments]
+
+
+def template_tool_version(tool):
+    manifest = Path(__file__).resolve().parents[2] / "config/devcontainer/mise.toml"
+    with manifest.open("rb") as file:
+        version = tomllib.load(file)["tools"].get(tool)
+    if not isinstance(version, str):
+        raise ValueError(f"{manifest} の [tools] に {tool} の版がありません")
+    return version
 
 
 def host_command(profile, arguments):
@@ -806,10 +819,11 @@ def account_profile(account, repository, port, threebot_bots=None):
                "storage": str(storage), "port": port}
     path = profile_path(account, repository)
     previous = load_profile(account, repository) if path.is_file() else None
-    # 未指定なら、新規は mount を付け、既存は mount を後から変えられないので今の設定を保つ。
-    enabled = (previous.get("threebot_bots", False) if previous else True) if threebot_bots is None else threebot_bots
-    if enabled:
-        profile["threebot_bots"] = True
+    # 未指定なら、新規は mount を付ける。既存の sandbox は setup では mount を足せないので profile の値を保ち、
+    # 未記録の旧 profile は recreate-registered が作り直すときに付ける。
+    enabled = threebot_bots if threebot_bots is not None else (previous.get("threebot_bots") if previous else True)
+    if enabled is not None:
+        profile["threebot_bots"] = enabled
     if previous is not None:
         if threebot_bots and not previous.get("threebot_bots"):
             raise ValueError("--threebot-bots は既存の sandbox に後から付けられません。sandbox を削除してから --threebot-bots 付きで作り直してください")
@@ -1016,6 +1030,10 @@ def recreate_registered(name):
         profile = load_profile(account, repository)
         if not workspace.is_dir() or not Path(profile["storage"]).is_dir():
             raise ValueError(f"{name}: workspace / storage が存在しません")
+        # 作り直しは mount を足せる唯一の機会。--no-threebot-bots で明示的に外した sandbox は False が残る。
+        migrate_threebot_bots = "threebot_bots" not in profile
+        if migrate_threebot_bots:
+            profile["threebot_bots"] = True
         require("sbx", "sbx-agent")
         label = f"local.t3-sandbox.{name}"
         definition = service_path(label)
@@ -1042,6 +1060,8 @@ def recreate_registered(name):
         try:
             stop_sandbox(profile)
             prepare(profile, recreate=True)
+            if migrate_threebot_bots:
+                save_json(path, profile)
             if active:
                 run(start)
         except (Exception, KeyboardInterrupt):
@@ -1153,6 +1173,16 @@ def main():
             require("sbx")
             run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], CODEX_NETWORK])
             command = sandbox_command(profile, ["login", "--device-auth"], interactive=True, tool="codex")
+        elif arguments == ["antigravity-login"]:
+            require("sbx")
+            run(["sbx", "policy", "allow", "network", "--sandbox", profile["name"], ANTIGRAVITY_NETWORK])
+            # The template's mise sets auto_install = false, so `mise x` alone cannot fetch agy
+            # in sandboxes created before the template included it.
+            command = sandbox_command(profile, [
+                "-c", 'mise which agy >/dev/null 2>&1 || { mise install "$0" || exit; exec mise x "$0" -- agy login --no-browser; }; '
+                      'exec agy login --no-browser',
+                f"{ANTIGRAVITY_TOOL}@{template_tool_version(ANTIGRAVITY_TOOL)}",
+            ], interactive=True, tool="bash")
         elif arguments == ["ports"]:
             require("sbx")
             command = ["sbx", "ports", profile["name"]]
