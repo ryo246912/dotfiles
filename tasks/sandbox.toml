@@ -145,14 +145,15 @@ for agent in $agents; do
     echo "error: docker build が失敗しました" >&2
     # このイメージはツールチェイン一式（go / node / python / bun 他）で数 GB になるため、
     # 全ステップ成功したあと "exporting to image" で input/output error になる場合は
-    # ほぼ Docker Desktop のディスク不足。ビルド内容の問題と紛れやすいので明示する。
+    # ほぼ Docker Desktop のディスク不足（OrbStack では未確認）。ビルド内容の問題と紛れやすいので明示する。
     cat >&2 <<'HINT'
   ヒント: 各ステップは成功したのに "exporting to image" で
-  "input/output error" になった場合は Docker Desktop のディスク不足がほぼ原因です。
+  "input/output error" になった場合は Docker 側のディスク不足がほぼ原因です。
     1. docker system df で使用量を確認する
     2. docker image prune -a / docker container prune で空ける
-    3. Docker Desktop の Settings > Resources > Disk usage limit を増やす
-    4. それでも直らなければ仮想ディスクの破損を疑う（Troubleshoot > Clean / Purge data）
+    3. Docker Desktop なら Settings > Resources > Disk usage limit を増やす
+       （OrbStack に同等の上限設定があるかは未確認。ホストの空き容量も確認する）
+    4. それでも直らなければ仮想ディスクの破損を疑う（Docker Desktop は Troubleshoot > Clean / Purge data）
   docker builder prune でも空きますが、mise のインストール済みツールの cache mount も
   消えるため、次回のビルドは初回と同じフルインストールになります。
 HINT
@@ -814,8 +815,8 @@ set -eu
 # sandbox 本体」の 2 箇所に分かれて増える。sbx は sandbox 間で layer を共有しないため
 # （docs/docker-sandboxes.md の「リソース使用量」参照）、sandbox の数だけ増える。
 
-# Docker Desktop が止まっていても sbx 側の情報は出したいので、docker 側は失敗を許す
-# （Resource Saver で VM が落ちているときは df が接続エラーになる）。
+# OrbStack / Docker Desktop が止まっていても sbx 側の情報は出したいので、docker 側は失敗を許す
+# （Docker Desktop の Resource Saver で VM が落ちているときは df が接続エラーになる）。
 if command -v docker >/dev/null 2>&1; then
   echo "==> ホストの Docker（template のビルド元・build cache）"
   if docker system df; then
@@ -823,7 +824,7 @@ if command -v docker >/dev/null 2>&1; then
     echo "--- image ごとの内訳（SHARED SIZE が layer の共有分）"
     docker system df -v 2>/dev/null | sed -n '/^Images space usage:/,/^$/p'
   else
-    echo "warn: docker に接続できませんでした（Docker Desktop が停止中？）" >&2
+    echo "warn: docker に接続できませんでした（OrbStack / Docker Desktop が停止中？）" >&2
   fi
   echo
 else
