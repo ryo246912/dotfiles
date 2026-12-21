@@ -345,7 +345,7 @@ def static_candidates(
     # 同じ引用符をまたいで別の引数・シェル構文まで候補へ取り込まない。
     match = re.fullmatch(r"""echo -e (?:"([^"]*)"|'([^']*)')""", var.command, re.DOTALL)
     if not match:
-        if re.match(r"""echo -e ["']""", var.command):
+        if validate and re.match(r"""echo -e ["']""", var.command):
             raise ValueError("静的候補の echo -e は単一の引用リテラルだけにしてください")
         return None
     literal = next(group for group in match.groups() if group is not None)
