@@ -46,7 +46,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:golangci/golangci-lint"                               = "2.16.0"
 "aqua:hadolint/hadolint"                                    = "2.16.1"
 "aqua:hashicorp/terraform"                                  = "1.17.2"
-"aqua:jdx/jactionlint"                                      = "3.0.0"
+"aqua:jdx/arbitre"                                          = "3.0.0"
 "aqua:jdx/usage"                                            = "5.1.0"
 "aqua:jesseduffield/lazydocker"                             = "0.25.2"
 "aqua:jesseduffield/lazygit"                                = "0.68.0"
@@ -194,7 +194,7 @@ platforms.macos-arm64.asset_pattern = "cicd-sensorctl_*_darwin_arm64.tar.gz"
 platforms.macos-x64.asset_pattern   = "cicd-sensorctl_*_darwin_amd64.tar.gz"
 
 [settings]
-# 同梱レジストリにない jactionlint を公式 aqua レジストリから解決する。
+# 同梱レジストリにない arbitre を公式 aqua レジストリから解決する。
 aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
 auto_install = false
 auto_update = true
