@@ -31,8 +31,9 @@ secret かどうかは拡張子を除いた名前が `.secret` で終わるか�
 secret の spec だけが secret の変数を読み、コミットする spec は公開の cheat の変数だけで作ります。
 出力の directory は `0700`、spec は `0600` で書き出します。
 同期中の作業出力は `config/ezlo/specs/.ezlo-sync/` に置き、`.gitignore` と 3 つの `mise*.toml` の `exclude` で Git の収集と dotfiles の配置から外します。
-同期はファイルロックで直列化し、`ezlo check` の成功後に directory を atomic に交換します。変換・検証・交換の失敗時は既存の出力を保持します。
+入力の読み取りから同期をファイルロックで直列化し、`ezlo check` の成功後に directory を atomic に交換します。変換・検証・交換の失敗時は既存の出力を保持します。
 交換には macOS の `renamex_np` / Linux の `renameat2` を使うため、作業領域と出力先を同じ directory の配下に置き、directory の交換に対応した filesystem を使います。
+入力の編集は同期と重ねず、最後の編集が終わってから同期し、成功後に必要な再配置を行います。
 強制終了で残った作業出力は次の同期で削除します。
 手で書く spec は `config/ezlo/specs/` の `navi/` 以外の場所に置きます（`ezlo:sync` は `navi/` の中を作り直すため）。
 
@@ -47,6 +48,7 @@ secret の spec だけが secret の変数を読み、コミットする spec �
 
 ezlo の既定の `Ctrl-G` は navi が使い続けるため、picker は空いている `Ctrl-Q Ctrl-E` に移しています。
 キーは `zstyle ':ezlo:keys' <名前> '<キー>'` で変えられます。`search` など空文字列を受け付けるキーは `''` で無効にできます。
+`pick` と `search` は `config/zsh/lazy/mise.zsh` が初期化直前に設定し直すため、同ファイル内の `zstyle` を変更します（`pick` は macOS と Linux の分岐があります）。
 `cancel` はこの方法に対応せず、Esc は独自 widget で ezlo の取消と vi の normal mode への切替を処理します。
 
 ## navi の cheat の変換
@@ -76,6 +78,7 @@ navi と挙動が違う点:
 - `--preview`・`--query`・`--fzf-overrides` などの fzf 向けの指定と、`--expand` は再現しない。
 - `@tag` による別タグの変数参照は再現しない。現在の cheat には使用がなく、共有する変数は同じ `% tags` に定義する。
 - 静的候補を本文へ展開するときも `--headers` / `--header-lines` を適用する。`--column` / `--delimiter` / 任意の `--map` は同じ結果を保証できないため、静的展開では変換エラーにする（後述の `%q` map の除去は対応する）。
+- 静的候補として読む `echo -e` は単一の引用リテラルに限り、引用符の外に別の引数やシェル構文があれば変換エラーにする。
 - `echo -e` の候補を本文へ展開するときに再現するエスケープは `\n` だけとし、`\t`・`\c`・二重バックスラッシュなどは変換エラーにする。
 - `--delimiter` の `\s` `\S` `\d` `\w` は POSIX の文字クラスにする。それ以外の英字のエスケープ（`\t` など）は変換時にエラーにする。記号のエスケープ（`\.` や `\|` など）は `[.]` / `[|]` の文字クラスにし、awk の `-F` による二段階の解釈でも意味を保つ。文字クラス内のエスケープ、二重バックスラッシュ（`\\s+` など）、そのほか再現できないエスケープはエラーにする。
 - `--delimiter` の閉じない文字クラスと `\^` は、awk で安全に再現できないため変換エラーにする。

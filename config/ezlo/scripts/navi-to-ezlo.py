@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -339,15 +340,19 @@ def static_candidates(
     var: Variable | None, *, validate: bool = True
 ) -> list[str] | None:
     """`echo -e "a\\nb"` だけで作った候補は、実行せずに文字列として読む。"""
-    if var is None:
+    if var is None or re.search(r"[$`]", var.command):
         return None
-    match = re.fullmatch(r'echo -e (["\'])(.*)\1', var.command, re.DOTALL)
-    if not match or re.search(r"[$`]", match.group(2)):
+    # 同じ引用符をまたいで別の引数・シェル構文まで候補へ取り込まない。
+    match = re.fullmatch(r"""echo -e (?:"([^"]*)"|'([^']*)')""", var.command, re.DOTALL)
+    if not match:
+        if re.match(r"""echo -e ["']""", var.command):
+            raise ValueError("静的候補の echo -e は単一の引用リテラルだけにしてください")
         return None
+    literal = next(group for group in match.groups() if group is not None)
     # シェルの引用解除と echo -e の二段階で読む escape は、再現できる改行だけ扱う。
-    if validate and re.search(r"\\(?!n)", match.group(2)):
+    if validate and re.search(r"\\(?!n)", literal):
         raise ValueError("静的候補では \\n 以外の escape を再現できません")
-    return match.group(2).replace("\\n", "\n").split("\n")
+    return literal.replace("\\n", "\n").split("\n")
 
 
 def awk_delimiter(delimiter: str | None) -> str:
@@ -676,7 +681,9 @@ def exchange(stage: Path, output: Path) -> None:
         raise OSError(error, os.strerror(error), str(output))
 
 
-def publish(output: Path, rendered: dict[str, str], check: bool = False) -> None:
+def publish(
+    output: Path, render_source: Callable[[], dict[str, str]], check: bool = False
+) -> None:
     """Git・dotfiles の収集外で検証し、排他した上で directory を atomic に交換する。"""
     if output.is_symlink() or (output.exists() and not output.is_dir()):
         raise ValueError(f"出力先は通常の directory にしてください: {output}")
@@ -690,6 +697,8 @@ def publish(output: Path, rendered: dict[str, str], check: bool = False) -> None
         # 強制終了後の残骸も収集対象にはならない。現在の出力は交換の前後とも完全な一式。
         for stale in work.glob("stage.*"):
             shutil.rmtree(stale)
+        # 入力の読み取りも同じロック内に置き、古い世代の後出し公開を防ぐ。
+        rendered = render_source()
         stage = Path(tempfile.mkdtemp(prefix="stage.", dir=work))
         try:
             for name, text in rendered.items():
@@ -711,17 +720,9 @@ def output_name(path: Path) -> str:
     return path.name.removesuffix(".md").removesuffix(".cheat")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--check", action="store_true", help="ezlo check に成功した出力だけを公開する"
-    )
-    parser.add_argument("source", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    source, output = args.source, args.output
+def render_source(source: Path) -> dict[str, str]:
     if not source.is_dir():
-        parser.error(f"入力 directory がありません: {source}")
+        raise ValueError(f"入力 directory がありません: {source}")
     cheats = sorted(source.glob("*.cheat")) + sorted(source.glob("*.cheat.md"))
     # navi は同じタグの変数をファイルをまたいで共有する。非公開の cheat の変数は
     # 公開の spec に混ざるとコミットされるため、公開の変数とは別に集める
@@ -752,7 +753,21 @@ def main() -> int:
             raise SystemExit(f"{name}: {error}")
         if text:
             rendered[name] = text
-    publish(output, rendered, check=args.check)
+    return rendered
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check", action="store_true", help="ezlo check に成功した出力だけを公開する"
+    )
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    source, output = args.source, args.output
+    if not source.is_dir():
+        parser.error(f"入力 directory がありません: {source}")
+    publish(output, lambda: render_source(source), check=args.check)
     return 0
 
 
