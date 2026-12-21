@@ -46,6 +46,7 @@ def personal(relative, home):
             or (len(parts) == 2 and parts[0] in {"pr-author-all-review", "pr-reviewer-all-review"}
                 and relative.suffix == ".md" and relative.name != "SKILL.md")
             or (len(parts) == 3 and parts[:2] == ("host", "presets") and relative.suffix == ".md"
+                and relative.name != "SKILL.md"
                 # Distributed presets are overwritten by skills:sync, so editing them here would be lost.
                 and not (home / "Programming/private/skills/skills" / relative).exists())
             or (len(parts) > 2 and parts[:2] == ("pr-behavior-review", "lessons")))
