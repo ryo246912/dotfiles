@@ -40,12 +40,14 @@ def choose(rows, prompt):
     return list(dict.fromkeys(int(v) - 1 for v in value))
 
 
-def personal(relative):
+def personal(relative, home):
     parts = relative.parts
     return (relative.name == "config.md"
             or (len(parts) == 2 and parts[0] in {"pr-author-all-review", "pr-reviewer-all-review"}
                 and relative.suffix == ".md" and relative.name != "SKILL.md")
-            or (len(parts) == 3 and parts[:2] == ("host", "presets") and relative.suffix == ".md")
+            or (len(parts) == 3 and parts[:2] == ("host", "presets") and relative.suffix == ".md"
+                # Distributed presets are overwritten by skills:sync, so editing them here would be lost.
+                and not (home / "Programming/private/skills/skills" / relative).exists())
             or (len(parts) > 2 and parts[:2] == ("pr-behavior-review", "lessons")))
 
 
@@ -77,10 +79,10 @@ def discover(home):
                     continue
                 target = template_target(file)
                 if target:
-                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root)):
+                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root), home):
                         grouped.setdefault(str(target.relative_to(root)), {})[label] = {
                             "environment": label, "path": str(target), "template": str(file)}
-                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative):
+                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative, home):
                     grouped.setdefault(str(relative), {})[label] = {
                         "environment": label, "path": str(file), "template": None}
     return [{"relative": rel, "copies": [copies[label] for label, _ in roots if label in copies]}
