@@ -345,9 +345,13 @@ def static_candidates(
     # 同じ引用符をまたいで別の引数・シェル構文まで候補へ取り込まない。
     match = re.fullmatch(r"""echo -e (?:"([^"]*)"|'([^']*)')""", var.command, re.DOTALL)
     if not match:
-        if validate and re.match(r"""echo -e ["']""", var.command):
+        if not re.match(r"""echo -e ["']""", var.command):
+            return None
+        if validate:
             raise ValueError("静的候補の echo -e は単一の引用リテラルだけにしてください")
-        return None
+        # 探索時は不正なリテラルも残し、断片・複数語・隣接による展開要否を判定する。
+        # この値を本文へ書き込む前に、必ず validate=True で読み直す。
+        return var.command[len("echo -e ") :].split(r"\n")
     literal = next(group for group in match.groups() if group is not None)
     # シェルの引用解除と echo -e の二段階で読む escape は、再現できる改行だけ扱う。
     if validate and re.search(r"\\(?!n)", literal):
@@ -554,7 +558,8 @@ def expand_fragments(
     choices = []
     for name in fragments:
         # 本文へ展開する候補は元の generator を使わず静的に読むため、escape を検証する。
-        static_candidates(defined[name])
+        candidates = static_candidates(defined[name])
+        assert candidates is not None
         opts = defined[name].opts
         # 生成時に任意の shell map を実行しない。列抽出も同じ結果を保証できる範囲だけ扱う。
         if (
@@ -565,7 +570,7 @@ def expand_fragments(
             raise ValueError(
                 f"静的展開では column / delimiter / map を再現できません: {name}"
             )
-        choices.append(list(dict.fromkeys(static[name][opts.headers :])))
+        choices.append(list(dict.fromkeys(candidates[opts.headers :])))
     for combo in itertools.product(*choices):
         picked = dict(zip(fragments, combo))
         body = "".join(
