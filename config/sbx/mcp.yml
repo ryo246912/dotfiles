@@ -20,6 +20,13 @@ dependencies:
       transport: stdio
       command: /Applications/yab.app/Contents/MacOS/yab
       args: ["mcp"]
+    # Web UI もホスト側で開く。複数セッションが同じ UI を誤参照しないよう port を固定し、競合時は失敗させる。
+    # project_dir はホスト側の読み書き先。信頼できる agent/task の sandbox にだけ読み込む。
+    - name: tastelab
+      registry: false
+      transport: stdio
+      command: tastelab
+      args: ["mcp", "--port", "4179", "--strict-port"]
     - name: deepwiki
       registry: false
       transport: http
@@ -32,7 +39,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@upstash/context7-mcp@4.9.4"]
+      args: ["-y", "@upstash/context7-mcp@4.9.12"]
     # ホストで起動している Chrome（--remote-debugging-port=9222）に CDP で接続する
     # （--browser-url が Playwright MCP の --cdp-endpoint に相当する）
     - name: chrome-devtools
@@ -46,4 +53,4 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@playwright/mcp@0.0.86", "--cdp-endpoint=http://localhost:9222"]
+      args: ["-y", "@playwright/mcp@0.0.87", "--cdp-endpoint=http://localhost:9222"]
