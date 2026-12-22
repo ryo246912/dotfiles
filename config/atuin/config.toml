@@ -2,13 +2,20 @@ style = "compact"
 
 filter_mode_shell_up_key_binding = "host"
 
-search_mode = "fuzzy"
+# daemon が持つメモリ上の index から検索する fuzzy（fzf 構文は fuzzy と同じ）。
+# daemon は下の [daemon] で有効・自動起動にしている。daemon に問い合わせられないときは
+# 通常の fuzzy に自動で戻る（18.20.0〜）。atuin search を非対話で使うときは fuzzy と同じ動き。
+search_mode = "daemon-fuzzy"
 
 sync_address = "https://ryo-shellhistory.fly.dev"
 
 show_preview = true
 
 timezone = "+9"
+
+# atuin の版は mise（aqua）と Renovate で管理するため、api.atuin.sh への更新確認と
+# 検索画面の「更新あり」表示は不要。
+update_check = false
 
 # atuin が shell に足すキー割り当て。18.26.0 で atuin init の --disable-ctrl-r / --disable-up-arrow は
 # 非推奨になり、ここで指定する形に統一された。Ctrl-R・上矢印は zsh 側の割り当てを使う。
