@@ -117,6 +117,7 @@
     "ponytail": "name-only",
     "ponytail-audit": "user-invocable-only",
     "ponytail-review": "name-only",
+    "ponytail-task-to-pr": "user-invocable-only",
     "pr-author-all-review": "name-only",
     "pr-behavior-review": "name-only",
     "pr-brief": "name-only",

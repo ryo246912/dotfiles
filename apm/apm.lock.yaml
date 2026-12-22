@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-23T00:24:09.818767+00:00'
+generated_at: '2026-12-23T05:53:46.873303+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -1224,6 +1224,33 @@ dependencies:
     .claude/skills/ponytail-review/LICENSE: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
     .claude/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
   content_hash: sha256:73ee2db162b3b30c97fb2dd8f90c418f5791ca13bd1e9a5b0fdbe10991e1ab65
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- repo_url: dietrichgebert/ponytail
+  materialization_repo_url: DietrichGebert/ponytail
+  name: ponytail-task-to-pr
+  host: github.com
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
+  version: unknown
+  virtual_path: skills/ponytail-task-to-pr
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ponytail-task-to-pr
+  - .agents/skills/ponytail-task-to-pr/LICENSE
+  - .agents/skills/ponytail-task-to-pr/SKILL.md
+  - .claude/skills/ponytail-task-to-pr
+  - .claude/skills/ponytail-task-to-pr/LICENSE
+  - .claude/skills/ponytail-task-to-pr/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ponytail-task-to-pr/LICENSE: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+    .agents/skills/ponytail-task-to-pr/SKILL.md: sha256:3ded8e0e8ae80be3cb0558adaeed836d41f807e3ead0fdc7aaeb0f7caec8a844
+    .claude/skills/ponytail-task-to-pr/LICENSE: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+    .claude/skills/ponytail-task-to-pr/SKILL.md: sha256:3ded8e0e8ae80be3cb0558adaeed836d41f807e3ead0fdc7aaeb0f7caec8a844
+  content_hash: sha256:b75ebe07d1bbd8dfa36cb6cc3019158c6bc9762d33c31cd5043b6d8334426049
   carried_licenses:
   - path: LICENSE
     source: LICENSE
@@ -11895,6 +11922,33 @@ deployments:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
   content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ponytail-task-to-pr
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ponytail-task-to-pr/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ponytail-task-to-pr/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: sha256:3ded8e0e8ae80be3cb0558adaeed836d41f807e3ead0fdc7aaeb0f7caec8a844
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail/LICENSE
@@ -22857,6 +22911,33 @@ deployments:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
   content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ponytail-task-to-pr
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ponytail-task-to-pr/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ponytail-task-to-pr/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  active_owner: dietrichgebert/ponytail/skills/ponytail-task-to-pr
+  content_hash: sha256:3ded8e0e8ae80be3cb0558adaeed836d41f807e3ead0fdc7aaeb0f7caec8a844
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail/LICENSE
