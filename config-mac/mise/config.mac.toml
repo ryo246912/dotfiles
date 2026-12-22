@@ -77,9 +77,9 @@ version = "1.4.0"
 "brew:tree"         = "latest" # 2.3.2
 "brew:ugrep"        = "latest" # 7.8.3
 
-# 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
-# command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
-# 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
+# 下記にない例外 cask（google-japanese-ime・docker-desktop・opencode-bar と private 限定の pkg）は post-packages hook で
+# 実 Homebrew から導入する。command_wrapper・auto_updates・DMG の利用許諾は mise の brew-cask が
+# 扱えるため、ここに置く（private ホスト限定のアプリ cask は config/mise/config.private.toml）。
 "brew-cask:battery"           = "latest" # 1.4.0
 "brew-cask:bitwarden"         = "latest" # 2026.7.0
 "brew-cask:capso"             = "latest" # 1.2.7
@@ -87,11 +87,13 @@ version = "1.4.0"
 "brew-cask:claude"            = "latest" # 1.24012.11,09114b681f6f333d10cf1a08df130fe7080ddc9b
 "brew-cask:codexbar"          = "latest" # 0.47.0
 "brew-cask:dbeaver-community" = "latest" # 26.1.4
+"brew-cask:firefox"           = "latest" # 162.0.2
 "brew-cask:font-hackgen"      = "latest" # 2.10.0
 "brew-cask:font-hackgen-nerd" = "latest" # 2.10.0
 "brew-cask:ghostty"           = "latest" # 1.3.1
 "brew-cask:google-chrome"     = "latest" # 151.0.7922.72
 "brew-cask:handy"             = "latest" # 0.10.1
+"brew-cask:inkscape"          = "latest" # 1.4.4
 # 独自 tap（[bootstrap.brew.taps]）の cask。API メタデータは無いが mise が tap の Casks/thock.rb を直接読む
 "brew-cask:kamillobinski/thock/thock"         = "latest"
 "brew-cask:karabiner-elements"                = "latest" # 13.7.0
@@ -163,38 +165,20 @@ else
   echo "google-japanese-ime is already installed"
 fi
 
-# firefox/inkscape: cask 定義が mise 未対応の command_wrapper artifact を使っており、
-# brew-cask 経由だと `mise bootstrap packages apply` が ERROR で中断する
-if ! brew list --cask firefox &>/dev/null; then
-  brew install --cask firefox
-else
-  echo "firefox is already installed"
-fi
-
-if ! brew list --cask inkscape &>/dev/null; then
-  brew install --cask inkscape
-else
-  echo "inkscape is already installed"
-fi
-
-# docker-desktop: cask 定義が `auto_updates` を使っており、mise の brew-cask シムが
-# postflight 実行時に「cask uses auto_updates, which mise's cask shim does not support」で
-# 失敗し `mise bootstrap packages apply` が中断する
+# docker-desktop: CLI を /usr/local/bin へ置く binary と、sudo で kubectl をリンクする postflight を持つ。
+# sbx・devcontainer の前提で失敗時の影響が大きいため、mise の brew-cask での導入を Mac で確認するまで実 Homebrew で入れる。
 if ! brew list --cask docker-desktop &>/dev/null; then
   brew install --cask docker-desktop
 else
   echo "docker-desktop is already installed"
 fi
 
-# private ホスト限定パッケージ。google-drive/tailscale-app は pkg インストーラが sudo を
-# 要求するため post-apply hook（非対話実行）に含めるとパスワード入力を待って止まってしまう。
-# keycastr/termius/thunderbird は auto_updates を使っており mise の brew-cask シムが未対応。
-# zoom はユーザーの用途が private ホストのみのため、こちらに寄せている。
-# omnidisksweeper はインストール時に EULA 同意プロンプトが出て
-# `mise bootstrap packages apply` が止まるため、対話実行のこちらに寄せている
+# private ホスト限定の pkg。google-drive・tailscale-app は sudo が要る pkg で、mise の brew-cask では
+# 実機で中断した（docs/t3-code.md）。zoom は pkg の postinstall が起動したアプリを cask の postflight が
+# 終了させる（terminate_process）。private 限定のアプリ cask は config/mise/config.private.toml に置く。
 case "${HOST_ENV:-}" in
 *private*)
-  for cask in google-drive tailscale-app keycastr termius thunderbird zoom omnidisksweeper; do
+  for cask in google-drive tailscale-app zoom; do
     if ! brew list --cask "$cask" &>/dev/null; then
       brew install --cask "$cask"
     else
@@ -203,7 +187,7 @@ case "${HOST_ENV:-}" in
   done
   ;;
 *)
-  echo "google-drive/tailscale-app/keycastr/termius/thunderbird/zoom/omnidisksweeper are private-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
+  echo "google-drive/tailscale-app/zoom are private-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
   ;;
 esac
 

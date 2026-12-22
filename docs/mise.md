@@ -357,41 +357,22 @@ brew list --cask --versions
   バージョンディレクトリが1つしか無いことがある（= ディスク上は正常）。つまり mise 側の
   cask バージョン検出ロジックが誤検知している false positive の可能性が高い。ユーザー側で
   直せる問題ではなさそうなので、実害が無い限り（apply が止まらない限り）無視して構わない。
-- `ERROR brew-cask:<name>: unsupported artifact type <type>`（例: `command_wrapper`、
-  `postflight_steps`） →
-  その cask の定義が mise の brew-cask バックエンド未対応の artifact 種別（`app`/`pkg`/
-  `binary` 等の主要な型以外）を使っている場合の**エラー**。これは他の cask の警告と違い
-  `mise bootstrap packages apply` 全体を中断させる。該当パッケージは
-  `[bootstrap.packages]` から外し、`[bootstrap.hooks.post-packages]`
-  （`config-mac/mise/config.mac.toml`）で `brew install --cask <name>` する
-  例外パッケージとして扱う（本リポジトリでは firefox / inkscape がこれに該当する。
-  zoom は cask artifact 種別の問題ではなく private ホスト限定で使うための例外。
-  詳細は `config-mac/mise/config.mac.toml` のコメント参照）。
-- `ERROR brew-cask:<name>: failed to run postflight`
-  （``Error: cask uses `auto_updates`, which mise's cask shim does not support``） →
-  cask が自前の自動更新機能（`auto_updates true`）を宣言している場合、mise の cask シム
-  （postflight を実行する portable-ruby スクリプト）がそれを未対応としてエラーになる。
-  これも `mise bootstrap packages apply` 全体を中断させる**エラー**。上記の
-  unsupported artifact type と同様に `[bootstrap.packages]` から外し
-  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う
-  （本リポジトリでは docker-desktop / keycastr / termius / thunderbird がこれに該当する。
-  後者3つは private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
+- `ERROR brew-cask:<name>: unsupported artifact type <type>` →
+  その cask の定義が mise の brew-cask バックエンド未対応の artifact 種別
+  （[Supported artifacts](https://mise.jdx.dev/bootstrap/packages/brew-cask.html#supported-artifacts) にない型）を
+  使っている場合の**エラー**。これは他の cask の警告と違い `mise bootstrap packages apply` 全体を中断させる。
+  該当パッケージは `[bootstrap.packages]` から外し、`[bootstrap.hooks.post-packages]`
+  （`config-mac/mise/config.mac.toml`）で `brew install --cask <name>` する例外パッケージとして扱う。
+  `command_wrapper`（firefox・inkscape・yab）と `auto_updates`（firefox・keycastr など）は
+  現在の mise で扱えるため `[bootstrap.packages]` に置いている。
+  hook に残している例外とその理由は `config-mac/mise/config.mac.toml` のコメント参照。
 - パスワードプロンプトで**止まって見える**（エラーは出ない） →
   cask のインストーラが `pkg`（Apple 標準の installer 形式）で、システムレベルの
-  コンポーネント導入に sudo を要求する場合、`mise bootstrap`（非対話実行）の
-  途中で気づかれにくいパスワードプロンプトが挟まりハングしているように
-  見える。エラーではないのでパスワードを入力すれば進むが、post-apply hook を無言のまま
-  完走させたい場合は該当パッケージを `[bootstrap.packages]` から外し
-  `[bootstrap.hooks.post-packages]` 側の例外パッケージとして扱う（hook は `/dev/tty` に接続して
-  実行し、必要な処理で認証する。本リポジトリでは
-  google-drive / tailscale-app がこれに該当する。いずれも private ホスト限定のため
-  `HOST_ENV` で判定して work ホストではスキップする）。
-- EULA 同意プロンプトで**止まって見える**（エラーは出ない） →
-  cask のインストーラが利用許諾（EULA）への同意を求めるページャー表示を挟む場合、
-  上記のパスワードプロンプトと同様に非対話実行の post-apply hook で気づかれにくく止まる。
-  該当パッケージは `[bootstrap.packages]` から外し `[bootstrap.hooks.post-packages]`
-  側の例外パッケージとして扱う（本リポジトリでは omnidisksweeper がこれに該当する。
-  private ホスト限定のため `HOST_ENV` で判定して work ホストではスキップする）。
+  コンポーネント導入に sudo を要求する場合（karabiner-elements など）、mise が sudo の
+  パスワードを聞く。端末で入力すれば進み、端末の無い実行では待たずに失敗する。
+  private ホストの google-drive・tailscale-app は mise の brew-cask では実機で中断したため、
+  `[bootstrap.hooks.post-packages]` で実 Homebrew から入れている（`HOST_ENV` で判定）。
+  DMG の利用許諾（omnidisksweeper など）は mise 2026.9.12 以降は自動で処理され、止まらない。
 - `ERROR brew-cask: app artifact '<Name>.app' was not found` →
   ダウンロード/展開した中に期待する `.app` が見つからない場合の**エラー**（根本原因未確認）。
   これも `mise bootstrap packages apply` 全体を中断させる。他の unsupported artifact type
