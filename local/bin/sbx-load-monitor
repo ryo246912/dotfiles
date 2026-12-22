@@ -59,8 +59,22 @@ def log(msg):
         f.write(f"{time.strftime('%F %T')} {msg}\n")
 
 
+def read_state(path):
+    # 壊れた状態ファイルで以後の実行がすべて落ちないよう、読めなければ前回値なしとして扱う
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def write_state(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data))
+    tmp.replace(path)
+
+
 def run(*cmd, timeout=None):
-    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
 def sample_sandbox(sb):
@@ -176,13 +190,13 @@ def main():
     host_load1, host_load5, _ = os.getloadavg()
     overload = os.cpu_count() * 2
     groups = group_procs(samples)
-    prev = json.loads(PREV_CPU.read_text()) if PREV_CPU.exists() else {}
+    prev = read_state(PREV_CPU)
     findings = sandbox_findings(groups, prev, samples, host_load1, overload)
     more, swap_pct, mem_free_pct = host_findings(not findings, host_load5, overload)
     findings += more
     # -n で前回値を更新すると、次の launchd 実行の比較間隔が縮んで誤って stall と判定する
     if not dry_run:
-        PREV_CPU.write_text(json.dumps({k: {"pid": g["pid"], "cpu": g["cpu"], "pids": g["pids"]} for k, g in groups.items()}))
+        write_state(PREV_CPU, {k: {"pid": g["pid"], "cpu": g["cpu"], "pids": g["pids"]} for k, g in groups.items()})
 
     loads = "".join(f"{sb} load={s['load1']} 空き={s['mem_mb']}MB; " for sb, s in samples.items())
     log(f"host_load={host_load1:.2f} swap={swap_pct}% mem_free={mem_free_pct}% {loads}findings={len(findings)}")
@@ -197,7 +211,7 @@ def main():
         return 0
 
     now = int(time.time())
-    last = json.loads(LAST_FIRE.read_text()) if LAST_FIRE.exists() else {}
+    last = read_state(LAST_FIRE)
     if last.get("signature") == signature and now - last.get("at", 0) < COOLDOWN_SEC:
         return 0
     req = urllib.request.Request(
@@ -211,7 +225,7 @@ def main():
     except OSError as e:
         log(f"webhook の送信に失敗: {e}")
         return 1
-    LAST_FIRE.write_text(json.dumps({"signature": signature, "at": now}))
+    write_state(LAST_FIRE, {"signature": signature, "at": now})
     log(f"fired {signature}")
     return 0
 
