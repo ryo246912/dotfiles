@@ -852,7 +852,7 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 保存した設定は `~/.codex/config.toml` に書き込まれます。保存先の扱いは実行環境で異なります。
 
 - **ホスト**: mise の配置後は repo の `codex/config.toml` への symlink です。Codex はリンク先の実体を更新するため、変更は repo に残ります。
-- **`sbx-agent codex`**: ホストの設定を共有する既定構成では、リンク先の `codex/` ディレクトリを書き込み可でマウントします。TUI の保存はホストの repo にも反映されます。独自の設定ディレクトリやマウントを指定した場合は、その保存先と書き込み権限を確認してください。
+- **`sbx-agent codex`**: ホストの設定を共有する既定構成では、リンク先の `codex/` ディレクトリを書き込み可でマウントします。TUI の保存はホストの repo にも反映されます。sandbox 内で変えた `config.toml` / `hooks.json` の hooks や MCP 起動コマンドは、次にホストで Codex を起動したときにも実行されるため、起動前にホストの checkout で `git diff -- codex/config.toml codex/hooks.json` を確認してください。独自の設定ディレクトリやマウントを指定した場合は、その保存先と書き込み権限を確認してください。
 - **devcontainer**: ホストで実体化したコピーを read-only でマウントするため、TUI からは保存できません。ホストの TUI で保存するか repo のソースを編集し、ホストで `mise bootstrap dotfiles diff` / `mise bootstrap dotfiles apply` を実行した後、devcontainer を再作成してコピーを更新します。
 
 ホストや設定を共有する sandbox で保存した後は、ホストの dotfiles checkout のルートで
