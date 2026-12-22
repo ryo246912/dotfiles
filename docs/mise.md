@@ -697,8 +697,9 @@ history の恩恵が薄いため対象外）に採用した。名前だけで選
 - **`~/.config` 丸ごとの track（`"~/.config" = { mode = "track" }`）はやめた。**
   repo 管理外のアプリの状態・キャッシュ等まで含めて `~/.config` 全体を walk・snapshot
   するため、history-watch が数十秒 operation lock を握り、`mise bootstrap packages use`
-  のような history を使う操作が mise 固定の30秒待ちの後
-  `another history operation is running` で頻繁に失敗していた。現在は
+  のような history を使う操作が既定の30秒待ちの後
+  `another history operation is running` で頻繁に失敗していた
+  （待ち時間は `config/mise/config.toml` の `history.lock_wait = "2m"` で延ばしている）。現在は
   `templates/mise/history-track.toml.tera` が apply 時に `config/`・`config-mac/`・
   `config-linux/` 直下を列挙し、ディレクトリは `"~/.config"` entry の
   `include = ["<name>/**", ...]`、直下のファイル（`.czrc`）は個別の track entry として
@@ -826,6 +827,10 @@ mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history
 
 未接続の場合は `mise bootstrap dotfiles status` の末尾に
 `Setup repository: none` と表示される。
+
+`config/mise/config.toml` の `[history]` で `git_name = "{hostname}"`・`git_email = "mise@{hostname}"`
+を設定し、history のコミットの作者をマシンのホスト名にしている（既定は全マシン共通の
+`mise <mise@localhost>`）。GitHub のコミット一覧でどのマシンの変更か分かる。既存のコミットは変わらない。
 
 **privateリポジトリで問題ないか:** 公式ドキュメントが明記している:
 
