@@ -240,6 +240,15 @@ done
 MAC_BOOTSTRAP
 '''
 
+# sbx と host の負荷監視（docs/docker-sandboxes.md の「負荷監視と worktree の片付け」）。webhook URL を置いていない PC では何もせず終わる。
+# launchd には shell の環境が無いため、zsh -c で ~/.zshenv の PATH と MISE_ENV を読ませる。
+[bootstrap.macos.launchd.agents.sbx-load-monitor]
+args           = ["-c", "exec ~/.local/bin/sbx-load-monitor"]
+program        = "/bin/zsh"
+start_interval = 300
+stderr_path    = "~/Library/Logs/sbx-load-monitor.log"
+stdout_path    = "~/Library/Logs/sbx-load-monitor.log"
+
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
 [bootstrap.macos.dock]
