@@ -206,6 +206,9 @@ for skill in "$deployed_skills"/*; do
     done
   ' bash "$deployed_skills" "$skills_rel" "$source_dir" {} +
   find "$skill" -depth -type d -empty -delete
+  if [ -d "$skill" ] && [ ! -f "$skill/SKILL.md" ]; then
+    echo "warning: $skill has no SKILL.md; move its files and unmanaged links out, then remove the directory before running rulesync generate" >&2
+  fi
 done
 '''
 shell = "bash -c"
