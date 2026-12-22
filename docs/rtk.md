@@ -56,11 +56,12 @@ hookがコマンドをどう書き換えるかは、実行せずに確かめら�
 ```bash
 rtk hook check git status    # 書き換え後のコマンドを表示する（dry-run。例: rtk git status）
 rtk config                   # config.tomlの読み込み結果を確認する
-rtk pipeline status          # 最後に記録されたpipelineの読み込み問題を表示する
+rtk pipeline status          # 記録済みの問題を表示し、記録がなければ現在の設定を読み込む
 ```
 
 pipelineファイルを変更した場合は、`rtk pipeline validate`で検証します。`rtk pipeline test`では、
-読み込み・参照解決・検証をまとめて確認できます。`pipeline status`は現在の設定を再検証しません。
+読み込み・参照解決・検証をまとめて確認できます。`pipeline status`は問題の記録があるときはその記録を表示し、
+現在の設定を再検証しません。記録がないときは現在の設定を読み込み、読み込み時の問題を表示します。
 
 ## 何が変わるか
 
