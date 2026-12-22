@@ -22,17 +22,17 @@ PR に付いたレビュー指摘やユーザーの訂正を教訓として priv
    received + team                       received + team の Check   given + team
 ```
 
-| 役割                     | 担うもの                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| 保存・同期               | private リポジトリ（`agent-lessons`）を `~/.local/share/agent-lessons` に clone したもの |
-| 検索                     | SessionStart は Basic Memory の project `agent-lessons`、skill は `lessons_query.py`     |
-| その場の記録             | `lessons-record` skill（pr-fix、またはユーザーに実装を訂正されたときに呼ぶ）             |
-| 週次の収集・昇格         | `lessons-harvest` skill を Claude Desktop のローカル定期タスクで実行                     |
-| 月次の見直し             | `lessons-review` skill を同じく定期タスクで実行（received・given・team のすべて）        |
-| 注入                     | `local/bin/agent-lessons-context`（Claude Code / Codex の SessionStart hook）            |
-| push 前の突き合わせ      | `pr-author-all-review` skill（教訓照合は `pr-lessons-review`）                           |
-| レビュー時の観点         | `pr-reviewer-all-review` / `pr-crit`（`references/findings.md`）                         |
-| 同期・初期設定のコマンド | `mise run lessons:setup` / `mise run lessons:sync`（`config/mise/tasks/lessons.toml`）   |
+| 役割                     | 担うもの                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 保存・同期               | private リポジトリ（`agent-lessons`）を `~/.local/share/agent-lessons` に clone したもの                           |
+| 検索                     | SessionStart は Basic Memory の project `agent-lessons`、skill は `lessons_query.py`                               |
+| その場の記録             | `lessons-record` skill（pr-fix、またはユーザーに実装を訂正されたときに呼ぶ）                                       |
+| 週次の収集・昇格         | `lessons-harvest` skill を Claude Desktop のローカル定期タスクで実行                                               |
+| 月次の見直し             | `lessons-review` skill を同じく定期タスクで実行（received・given・team のすべて）                                  |
+| 注入                     | `local/bin/agent-lessons-context`（Claude Code / Codex の SessionStart hook）                                      |
+| push 前の突き合わせ      | `pr-author-all-review` skill（教訓照合は `pr-lessons-review`）                                                     |
+| レビュー時の観点         | `pr-reviewer-all-review` / `pr-crit`（`references/findings.md`）                                                   |
+| 同期・初期設定のコマンド | `mise run lessons:setup` / `mise run lessons:sync` / `mise run lessons:doctor`（`config/mise/tasks/lessons.toml`） |
 
 ## 知見リポジトリの構成
 
@@ -478,7 +478,15 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 
 # 手で編集したあと・他の端末の変更を取り込むとき
 agent-lessons-sync
+
+# 教訓が SessionStart に出ない・検索に引っかからないとき（Basic Memory 1.0 の bm doctor。読み取り専用）
+mise run lessons:doctor
 ```
+
+`lessons:doctor` は agent-lessons の project について、ディレクトリの有無、索引の追いつき具合、検索の行の重複・欠け、
+保存に失敗したノートを調べ、直し方のコマンド（`basic-memory reindex --search --full -p agent-lessons` など）を出す。
+エラーがあれば終了コード 1 で終わる。全 project と、一時 home での動作確認（self-test）まで見るときは
+`basic-memory doctor` を直接実行する。
 
 教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `agent-lessons-sync`）。
 
