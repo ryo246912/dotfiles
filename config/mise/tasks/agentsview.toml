@@ -11,7 +11,7 @@ printf 'AGENTSVIEW_CURSOR_SECRET=%s\n' "$(openssl rand -base64 32)"
 # config/agentsview/compose.yaml、task本体は
 # config/agentsview/scripts/localdb.sh で、ここはmode指定だけを行う。
 ["agentsview:cockroach:status"]
-description = "Show the local CockroachDB version and session counts per machine"
+description = "Show the local CockroachDB version, session counts per machine, and push watcher health"
 run = '''
 set -euo pipefail
 script="${AGENTSVIEW_LOCALDB_SCRIPT:-${XDG_CONFIG_HOME:-$HOME/.config}/agentsview/scripts/localdb.sh}"
