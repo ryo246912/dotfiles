@@ -42,7 +42,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
-| `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
+| `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox / kit の block volume）。読み取り専用                                                                     | 容量が気になったとき                       |
 | `sandbox:prune`             | ディスクを回収する。既定は dry-run で `--yes` で実行（`--template` / `--build-cache` / `--all` で対象を広げる）                                                                          | 容量が足りないとき                         |
 
 ## 既存 sandbox を更新・再作成する
@@ -936,6 +936,11 @@ mise run sandbox:prune --yes --all              # --template + --build-cache
 dry-run では消える候補を実際に列挙します（`sbx prune --dry-run`・`docker image ls`・
 `docker buildx du`）。実行時にどれかの削除が失敗した場合は、残りを続けたうえで
 **最後に非ゼロで終了**します。
+
+kit が宣言する block volume は sandbox 名に属し、`sbx prune` / `sbx rm` の後も残ります。
+`sandbox:disk` と `sandbox:prune` は `sbx volume ls` で残っている volume を表示するだけで、
+自動では消しません。同じ名前で作り直すときの永続データなので、不要と判断したものだけを
+`sbx volume rm <volume名>` で個別に削除します。
 
 素のコマンドは次の 6 つです。何がどこを空けるかが段ごとに違うので、効果とコストを
 分けて把握しておくと選びやすくなります。
@@ -1992,7 +1997,7 @@ host command / credential の保護を含みます。詳細は
 kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
 同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
 回収されません。標準のローカル kit は block volume を宣言していませんが、独自 kit を
-使っている場合はホストで `sbx volume ls` を確認してください。不要になった volume は
+使っている場合は `mise run sandbox:disk`（`sbx volume ls`）で確認してください。不要になった volume は
 対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
 削除したデータは復元できないため、不要と判断したものだけを対象にしてください。
 詳細は [volume rm の公式 CLI リファレンス](https://docs.docker.com/reference/cli/sbx/volume/rm/)を参照してください。
@@ -2028,6 +2033,12 @@ read-only や、`~/.config` 全体のような親ディレクトリのマウン�
 
 kit 形式 v1 / v2 は非推奨になりました。このリポジトリの kit（common / CodeRabbit /
 Claude subscription）は v3 に移行済みです。
+
+デーモン起動時に sandbox のネットワークが見つからない場合、その sandbox は使えない状態で
+`sbx ls` に残ります。コンテナのファイルシステムが残っていれば、`sbx rm` の前に
+`sbx template save <sandbox名> <tag>` で template として退避できます。退避した template から
+作るときは `--pull never` を付けます。template に入るのはコンテナのファイルシステムだけなので、
+ホストのマウントや volume のデータは別に退避してください。
 
 同じポートへの `sbx port publish` の繰り返しは、自動割り当て済みの host port を再利用するようになりました。
 `sbx-agent` の再公開処理は公開済みのポートを先に確認するため、そのまま使えます。
