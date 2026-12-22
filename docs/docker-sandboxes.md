@@ -1362,7 +1362,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 | 処理                          | 内容                                                                                         |
 | ----------------------------- | -------------------------------------------------------------------------------------------- |
 | `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
-| `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`                                                                      |
+| crit の設定ファイルの生成     | `~/.config/crit/config.json` に `no_open` / `agent_cmd`（従来の設定があれば生成しない）      |
 | `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
 | `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                      |
 | NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
