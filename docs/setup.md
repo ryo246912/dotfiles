@@ -414,12 +414,15 @@
 
   - AWS: プロファイル名（`XXX`）・`sso_account_id`・`sso_start_url` を書き換える
     - `sso_start_url`: AWS access portal の URL（`https://xxx.awsapps.com/start`）。社内の案内か管理者から受け取る
-    - `sso_account_id` / `sso_role_name`: access portal にログインすると一覧で出る（`aws configure sso` でも選べる）
+    - `sso_account_id` / `sso_role_name`: `[sso-session work]` を書いた時点で、aws-vault の `sso` サブコマンドで一覧できる（ブラウザでサインインする。access portal や `aws configure sso` でも確認できる）
     - プロファイル名: aws-vault・Terraform・`mcp.<role>.yml` の `--profile` と揃える
 
     ```sh
     cp ~/.aws/config.example ~/.aws/config
-    nvim ~/.aws/config
+    nvim ~/.aws/config  # まず sso_start_url を書く
+    aws-vault sso list-accounts --sso-session work  # sso_account_id を選ぶ
+    aws-vault sso list-account-roles --sso-session work --account-id <アカウントID>  # sso_role_name を選ぶ
+    nvim ~/.aws/config  # プロファイル名・sso_account_id・sso_role_name を書く
     aws sso login --sso-session work
     aws-vault list
     ```
