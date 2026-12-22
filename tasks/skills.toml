@@ -1,0 +1,23 @@
+["skills:sync"]
+description = "Check out pinned skill repositories and generate Claude/Codex skills"
+run = '''
+set -euo pipefail
+# Restrict newly created checkouts/outputs; existing modes are not changed.
+umask 077
+mise bootstrap repos apply --yes
+# Expand HOME in the shell; Rulesync does not expand ~ in inputRoots.
+rulesync generate --config "$MISE_PROJECT_ROOT/config/rulesync/skills.json" --global \
+  --input-roots "$HOME/Programming/private/skills" \
+  "$HOME/Programming/private/skills-private/.rulesync/private" \
+  "$HOME/Programming/private/skills-private/.rulesync/work3"
+'''
+shell = "bash -c"
+
+["skills:config"]
+description = "Select and edit personal skill files or create them from examples"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+exec python3 "$MISE_PROJECT_ROOT/scripts/skills-config.py" "$@"
+'''

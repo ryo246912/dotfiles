@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# pristineな`crit` CLIへdevcontainer固有の処理を追加するラッパー。
+#
+# crit skill本体はupstreamの内容をそのまま利用する。リポジトリ固有の次の処理は
+# skill本文ではなく、このラッパーへ実装してエージェントのコンテキスト消費を避ける。
+#
+#   1. post-start.shが~/.crit-host-portへ記録したhost側の公開URLを追加出力する。
+#      crit本体の出力は変更しない。
+#   2. crit daemon起動中に次のレビューを開始したとき、mac-hostへ再レビュー待ちを通知する。
+#   3. `--detach`を先頭に付けると、レビューをエージェントのセッションから切り離して起動し、起動ログを出してすぐ戻る。
+#   4. `--wait`で、3で最後に起動したクライアントがFinish Reviewで終わるまで待ち、そのログを出してクライアントの終了コードで終わる。
+#
+# 1と2はbest-effortとし、失敗してもレビューループを止めない。
+#
+# 3と4は、crit本体を`run_in_background`で待つ代わりに使う。待っているクライアントはSIGTERMを受けると
+# daemonも止めるため、T3 Codeのようにターンの終わりやユーザーの割り込みでバックグラウンドのコマンドが止まる環境では、
+# UIが開けなくなる。クライアントはsetsidで別セッションに逃がし、止まってもよい`--wait`だけをバックグラウンドで待つ。
+set -uo pipefail
+
+# ラッパーはmise shimより前のPATHに置かれるため、実体は`mise which`で絶対pathを取得する。
+# 取得した実体を直接実行し、ラッパー自身の再帰呼び出しを避ける。
+real_crit="$(mise which crit 2>/dev/null || true)"
+if [ -z "${real_crit}" ]; then
+	echo "crit: real binary not found (is crit installed via mise?)" >&2
+	exit 127
+fi
+
+# crit daemon は CRIT_HOST=0.0.0.0 で待ち受け、client も 0.0.0.0 へ接続する。
+# sandbox ではプロキシ（HTTP(S)_PROXY）が設定されており、NO_PROXY に無いローカル宛ての接続も
+# プロキシ経由になって "Approval required…" が返る。/etc/sandbox-persistent.sh 側でも足しているが
+# （sandbox-post-create.sh の setup_no_proxy）、それを読まない起動経路や sbx が同ファイルを
+# 書き直した場合でも確実に効くよう、ここでも足す（devcontainer ではプロキシが無いので無害）。
+for __np_host in 0.0.0.0 localhost 127.0.0.1 ::1; do
+	case ",${NO_PROXY:-}," in *",${__np_host},"*) ;; *) NO_PROXY="${NO_PROXY:+${NO_PROXY},}${__np_host}" ;; esac
+	case ",${no_proxy:-}," in *",${__np_host},"*) ;; *) no_proxy="${no_proxy:+${no_proxy},}${__np_host}" ;; esac
+done
+unset __np_host
+export NO_PROXY no_proxy
+
+host_port_file="${HOME}/.crit-host-port"
+detach_state_file="${HOME}/.crit/detach-client"
+ssh_config="${HOME}/.config/ssh/config"
+
+# 通知不要な補助subcommandではなく、レビューの開始・継続かを判定する。
+is_review_launch() {
+	case "${1-}" in
+	share | fetch | unpublish | install | config | check | pull | push | comment | comments | auth | stop | status | stats | cleanup | plan-hook | _serve | help | -h | --help | -v | --version) return 1 ;;
+	*) return 0 ;;
+	esac
+}
+
+# :7842で待ち受けるcrit daemonが既にあれば再レビューラウンドとみなす。
+daemon_running() {
+	if command -v ss >/dev/null 2>&1; then
+		ss -ltn 2>/dev/null | grep -q ':7842[[:space:]]'
+	elif command -v lsof >/dev/null 2>&1; then
+		lsof -iTCP:7842 -sTCP:LISTEN >/dev/null 2>&1
+	else
+		return 1
+	fi
+}
+
+notify_host() { # $1: 通知メッセージ
+	[ -f "${ssh_config}" ] || return 0
+	timeout 5 ssh -F "${ssh_config}" -o BatchMode=yes -o ConnectTimeout=2 mac-host \
+		"macos-notify-cli --title 'crit' --message '$1' --sound Glass" >/dev/null 2>&1 || true
+}
+
+# PIDの再利用で別のプロセスを待たないよう、起動時刻（/proc/<pid>/statの22番目の欄）で同じプロセスかを確かめる。
+# 孤児を回収しないPID 1（sh など）の下ではゾンビが残るので、状態Zも終了とみなす。
+proc_starttime() { # $1: PID。生きていれば起動時刻を出す
+	local stat fields
+	stat="$(cat "/proc/$1/stat" 2>/dev/null)" || return 1
+	read -ra fields <<<"${stat##*) }"
+	[ "${fields[0]}" != "Z" ] || return 1
+	printf '%s\n' "${fields[19]}"
+}
+
+if [ "${1-}" = "--detach" ]; then
+	shift
+	if ! is_review_launch "${1-}"; then
+		echo "crit: --detach はレビューの起動にだけ使えます" >&2
+		exit 2
+	fi
+	if ! command -v setsid >/dev/null 2>&1; then
+		echo "crit: --detach には setsid が必要です" >&2
+		exit 127
+	fi
+	log_file="$(mktemp "${TMPDIR:-/tmp}/crit-detach.XXXXXX")" || exit 1
+	status_file="${log_file}.status"
+	# 起動に失敗したときに、--waitが前回のクライアントを待たないようにする。
+	rm -f "${detach_state_file}"
+	# 非対話shellのバックグラウンドジョブはprocess group leaderではないので、setsidはforkせずexecする。
+	# そのため$!が、クライアントを実行して終了コードを残すbashのPIDになる。
+	# shellcheck disable=SC2016 # 展開は子のbashで行う
+	setsid nohup bash -c '"$@"; echo "$?" >"$0"' "${status_file}" "$0" "$@" >"${log_file}" 2>&1 </dev/null &
+	client_pid=$!
+	disown
+	client_starttime="$(proc_starttime "${client_pid}")"
+	# `-q`では起動ログが出ず待っても判定できないので、すぐ落ちていないかだけ確かめる。
+	tries=100
+	for arg in "$@"; do
+		case "${arg}" in -q | -quiet | --quiet) tries=5 ;; esac
+	done
+	for _ in $(seq 1 "${tries}"); do
+		grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && break
+		[ -s "${status_file}" ] && break
+		sleep 0.2
+	done
+	cat "${log_file}"
+	printf 'crit log: %s\n' "${log_file}"
+	# `-q`では起動ログが出ないので、クライアントが生きていればFinish Review待ちとみなす。
+	if [ -s "${status_file}" ] || { ! grep -qE '^(Started|Connected to) crit daemon' "${log_file}" && [ -z "${client_starttime}" ]; }; then
+		echo "crit: レビューを起動できませんでした（ログを確認してください）" >&2
+		exit 1
+	fi
+	if ! { mkdir -p "$(dirname "${detach_state_file}")" &&
+		printf '%s\n%s\n%s\n' "${client_pid}" "${client_starttime}" "${log_file}" >"${detach_state_file}.tmp" &&
+		mv "${detach_state_file}.tmp" "${detach_state_file}"; }; then
+		echo "crit: --wait 用の状態を ${detach_state_file} に保存できませんでした" >&2
+		exit 1
+	fi
+	exit 0
+fi
+
+if [ "${1-}" = "--wait" ]; then
+	if [ ! -s "${detach_state_file}" ]; then
+		echo "crit: --detach で起動したクライアントがありません" >&2
+		exit 1
+	fi
+	{
+		read -r client_pid
+		read -r client_starttime
+		read -r log_file
+	} <"${detach_state_file}"
+	status_file="${log_file}.status"
+	while [ ! -s "${status_file}" ] && [ "$(proc_starttime "${client_pid}")" = "${client_starttime}" ]; do
+		sleep 1
+	done
+	cat "${log_file}"
+	if [ ! -s "${status_file}" ]; then
+		echo "crit: クライアントが終了コードを残さずに止まりました" >&2
+		exit 1
+	fi
+	exit "$(cat "${status_file}")"
+fi
+
+if is_review_launch "${1-}"; then
+	# 再レビューラウンドでは、差分の準備完了をhostへ通知する。
+	if daemon_running; then
+		notify_host '再レビュー待ちです'
+	fi
+	# host側の公開portが分かる場合は、reviewerが開くURLを追加出力する。
+	if [ -s "${host_port_file}" ]; then
+		host_port=$(cat "${host_port_file}")
+		if [[ "$host_port" =~ ^[0-9]+$ ]]; then
+			printf 'crit UI (host): http://localhost:%s\n' "$host_port"
+		else
+			printf 'crit UI (host): sandbox の場合はホストで sbx ports <sandbox> を確認してください\n' >&2
+		fi
+	fi
+fi
+
+exec "${real_crit}" "$@"

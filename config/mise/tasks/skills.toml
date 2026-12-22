@@ -1,0 +1,35 @@
+["skills:sync"]
+description = "Sync skills from the skills and skills-private repositories"
+run = '''
+set -eu
+source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+case "$source_dir" in
+  "~") source_dir="$HOME" ;;
+  "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
+esac
+if [ ! -f "$source_dir/mise.toml" ] || [ ! -f "$source_dir/tasks/skills.toml" ] || [ ! -f "$source_dir/config/rulesync/skills.json" ]; then
+  echo "error: DOTFILES_DIR must point to the dotfiles checkout: $source_dir" >&2
+  exit 1
+fi
+mise --cd "$source_dir" run skills:sync
+'''
+shell = "bash -c"
+
+["skills:config"]
+description = "Select and edit personal skill configuration"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -eu
+source_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
+case "$source_dir" in
+  "~") source_dir="$HOME" ;;
+  "~/"*) source_dir="$HOME/${source_dir#"~/"}" ;;
+esac
+if [ ! -f "$source_dir/mise.toml" ] || [ ! -f "$source_dir/tasks/skills.toml" ] || [ ! -f "$source_dir/config/rulesync/skills.json" ]; then
+  echo "error: DOTFILES_DIR must point to the dotfiles checkout: $source_dir" >&2
+  exit 1
+fi
+exec mise --cd "$source_dir" run skills:config -- "$@"
+'''
+shell = "bash -c"
