@@ -72,11 +72,132 @@ return {
         end)
       end
 
+      -- neo-tree の debounce は 1 秒間隔で、前回の git status の終了を待たない。止める設定項目も無いため、
+      -- job の起動を包み、同じ worktree の git status は実行中の 1 本と最後に頼まれた 1 本だけにする
+      local neotree_utils = require("neo-tree.utils")
+      local start_job = neotree_utils.job
+      local running_status = {}
+      local pending_status = {}
+
+      local function git_status_root(cmd)
+        local root
+        for i, arg in ipairs(cmd) do
+          if arg == "-C" then
+            root = cmd[i + 1]
+          elseif arg == "status" then
+            return root
+          end
+        end
+      end
+
+      local function start_git_status(root, cmd, opts, on_exit)
+        running_status[root] = true
+        local handle, err = start_job(cmd, opts, function(...)
+          running_status[root] = nil
+          local pending = pending_status[root]
+          pending_status[root] = nil
+          if pending then
+            start_git_status(root, unpack(pending))
+          end
+          if on_exit then
+            on_exit(...)
+          end
+        end)
+        if not handle then
+          running_status[root] = nil
+        end
+        return handle, err
+      end
+
+      neotree_utils.job = function(cmd, opts, on_exit)
+        local root = git_status_root(cmd)
+        if not root then
+          return start_job(cmd, opts, on_exit)
+        end
+        if running_status[root] then
+          pending_status[root] = { cmd, opts, on_exit }
+          return nil, "git status is already running"
+        end
+        return start_git_status(root, cmd, opts, on_exit)
+      end
+
+      -- neo-tree の never_show は watcher の通知を止められるが、ツリーからも消えるため使わない
+      local fs_watch = require("neo-tree.sources.filesystem.lib.fs_watch")
+      local watch_folder = fs_watch.watch_folder
+      -- .git を含めると neo-tree の git watcher の通知まで捨て、nvim の外での git add やコミットが反映されなくなる
+      local unwatched_dirs = { "/node_modules/", "/.claude/worktrees/", "/.cache/" }
+
+      -- watcher の callback は libuv から呼ばれ vim.fn.getcwd() を使えないため、ツリーのルートになるタブの cwd を先に集める
+      local tab_cwds = {}
+      local function update_tab_cwds()
+        tab_cwds = {}
+        for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+          table.insert(tab_cwds, vim.fn.getcwd(-1, vim.api.nvim_tabpage_get_number(tab)))
+        end
+      end
+      update_tab_cwds()
+      vim.api.nvim_create_autocmd({ "DirChanged", "TabNew", "TabClosed" }, { callback = update_tab_cwds })
+
+      -- 絶対パスのまま判定すると、除外ディレクトリの中の worktree で開いたときに全通知を捨ててしまう。
+      -- cwd の外はツリーのルートを移したときなどで、どこを除外名と見なすか決められないため捨てない
+      local function is_unwatched(path)
+        -- git watcher の通知を callback で見分ける手段は無く、git dir は除外名の下にもあり得るため、パスで通す
+        if path:find("/.git/", 1, true) then
+          return false
+        end
+        local root
+        for _, cwd in ipairs(tab_cwds) do
+          if vim.startswith(path, cwd .. "/") and (not root or #cwd > #root) then
+            root = cwd
+          end
+        end
+        if not root then
+          return false
+        end
+        path = path:sub(#root + 1)
+        for _, dir in ipairs(unwatched_dirs) do
+          if path:find(dir, 1, true) then
+            return true
+          end
+        end
+        return false
+      end
+
+      fs_watch.watch_folder = function(path, callback)
+        return watch_folder(path, function(err, fname)
+          -- fname の後ろに / を足さないのは、除外ディレクトリ自体の作成・削除はツリーに反映させたいため
+          if not err and is_unwatched(fname and (path .. "/" .. fname) or (path .. "/")) then
+            return
+          end
+          callback(err, fname)
+        end)
+      end
+
       require("neo-tree").setup({
         close_if_last_window = false,
         popup_border_style = "rounded",
         enable_git_status = true,
         enable_diagnostics = false,
+
+        event_handlers = {
+          {
+            -- ignored の取得方法は設定項目に無く、git status の引数を書き換える以外に変えられない。
+            -- --ignored=traditional は gitignore された node_modules や worktree の中まで走査し、1 回に数分かかる。
+            -- --ignored=no は 2 回目以降の取得で ignored の灰色表示が消えるため、中に入らない matching にする。
+            -- matching は --untracked-files=no と併用できないが、その組み合わせでは traditional も走査しない
+            event = "before_git_status",
+            handler = function(args)
+              if vim.tbl_contains(args.status_args, "--untracked-files=no") then
+                return
+              end
+              for i, arg in ipairs(args.status_args) do
+                if arg == "--ignored=traditional" then
+                  args.status_args[i] = "--ignored=matching"
+                end
+              end
+            end,
+          },
+        },
 
         default_component_configs = {
           indent = {

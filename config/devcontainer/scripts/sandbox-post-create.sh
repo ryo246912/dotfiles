@@ -361,7 +361,7 @@ setup_agent_lessons() {
     fi
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
+        log_skip "basic-memory / jq は非同期導入後に登録します"
         return 0
     fi
     # sbx exec の入出力を引き継がず、登録と索引作成を別プロセスで進める。
@@ -383,11 +383,10 @@ index_agent_lessons() {
     # 登録先はホストと同じ絶対パスにする（ホストの lessons:setup と同じ判定）
     log_ok "Basic Memory の project 登録を確認します"
     local registered
-    registered=$(basic-memory tool list-projects \
+    registered=$(basic-memory tool project-list --json \
         | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty') || registered=""
     if [ -z "$registered" ]; then
-        # 設定は lessons:setup と同じ（日本語の教訓のため embedding を使わない / 自動更新しない）
-        basic-memory config set semantic_search_enabled false || true
+        # 設定は lessons:setup と同じ（自動更新しない）
         basic-memory config set auto_update false || true
         if basic-memory project add agent-lessons "$host_lessons"; then
             log_ok "Basic Memory に project agent-lessons を登録しました"
@@ -408,12 +407,18 @@ index_agent_lessons() {
 }
 
 # バックグラウンド worker は他の初期化処理を再実行しない。
+if [ "${1:-}" = --agent-lessons-setup ]; then
+    setup_agent_lessons
+    exit $?
+fi
 if [ "${1:-}" = --agent-lessons-index ]; then
     index_agent_lessons
     exit $?
 fi
 
 setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async \
+    || log_warn "非同期ツール導入を開始できませんでした。再アタッチで再試行します"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons
