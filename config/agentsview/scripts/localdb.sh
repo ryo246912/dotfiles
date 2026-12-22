@@ -5,7 +5,8 @@ set -euo pipefail
 # localをCockroachDBにしている理由は docs/agentsview.md にある。
 #
 # miseのtaskから呼ぶmode:
-#   status               engine versionとmachineごとのsession数（agentsview:cockroach:status）
+#   status [args]        engine version、machineごとのsession数、pushのwatermarkと
+#                        watcherの状態（agentsview:cockroach:status）
 #   push [args]          このmachineのsessionをlocalへpushする（agentsview:cockroach:push:local）
 #   dump                 local CockroachDBをdata-only INSERTのdumpへ書き出す
 #                        （agentsview:cockroach:dump:local）
@@ -527,6 +528,13 @@ status)
 	require_schema
 	psql_local --command="SELECT machine, count(*) AS sessions
       FROM \"${schema}\".sessions GROUP BY machine ORDER BY machine"
+	# このmachineのpush watermarkと、serveが動かすwatcherの状態（最後の成功、
+	# 失敗し続けている時刻とerror）。watcherはpushが失敗してもretryし続けて終了しない
+	# ため、serveの監視loopでは気付けない。引数はそのまま渡すので、
+	# `-- --max-stale 30m` で止まった／失敗し続けているwatcherを非0終了で検出できる。
+	require_agentsview
+	AGENTSVIEW_PG_SCHEMA="$schema" AGENTSVIEW_PG_URL="$host_url" \
+		agentsview replica pg status "$@"
 	;;
 push)
 	push_local "$@"
@@ -537,6 +545,10 @@ serve)
 	export AGENTSVIEW_PG_SCHEMA="$schema"
 	export AGENTSVIEW_PG_URL="$host_url"
 
+	# `replica pg serve --push-watch` で1 processにまとめないのは、--push-watchに
+	# --no-vectors相当のflagが無いためである。vector phaseはconfig.tomlの
+	# [vector] enabled／[pg] push_vectorsだけで決まり、pgvectorの無いCockroachDBへ
+	# vectorを送らないことをこのscriptから保証できない。
 	agentsview replica pg push --watch --no-vectors &
 	watch_pid=$!
 

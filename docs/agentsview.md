@@ -886,6 +886,22 @@ ps -o pid,ppid,args -e | grep -E 'localdb.sh serve|agentsview (replica )?pg' | g
 | `ghost stop --force`／TUIの`Ctrl-K`（SIGKILL） | miseだけが即死する。`serve`は親が消えたことを1秒以内に検知して、自分でwatcherと`pg serve`を止める                                                                                    |
 | 停止直後に再起動                               | `serve`は起動前に前回のwatcherを最大15秒待つ。PPIDが1の`localdb.sh serve`（親を失った残骸）はSIGTERMで片付ける。親が生きたままのwatcherは別のserveが使用中とみなし、触らずに中断する |
 
+#### `agentsview:serve:cockroach`のwatcherが失敗し続けている場合
+
+watcher（`agentsview replica pg push --watch`）はpushが失敗してもprocessを終了せず、間隔を延ばしながらretryし続ける。processが生きているので`serve`の監視loopは止まらず、viewerだけを見ていると新しいsessionが届かないことに気付けない。watcherの状態は`agentsview:cockroach:status`の末尾に出る。
+
+```sh
+mise run agentsview:cockroach:status
+# Watcher last success:  2026-12-22T03:10:00Z (5m ago)
+# Watcher failing since: ...   ← 失敗が続いているときだけ出る
+# Watcher last error:    ...
+
+# 30分以上pushが進んでいない／失敗し続けていれば非0で終わる（scriptやstatuslineからの監視用）
+mise run agentsview:cockroach:status -- --max-stale 30m
+```
+
+`--max-stale`はwatcherが書く記録（`~/.agentsview/pg-watch-health.json`）を読む。`agentsview:serve:cockroach`を一度も動かしていないmachineでは記録が無く、`--max-stale needs a record`で失敗する。その場合は`--max-stale`を付けずに実行する。
+
 #### dumpの作り方（`pg_dump`を使わない理由）
 
 `pg_dump`はCockroachDBをsupportしない（[cockroachdb/cockroach#20296](https://github.com/cockroachdb/cockroach/issues/20296)）。`--schema`を渡すと`pg_dump`はschemaを絞るために次のqueryを送るが、CockroachDBは修飾付きのcollation名を解釈できず`at or near ".": syntax error`になる。
@@ -950,7 +966,7 @@ localをPostgreSQLにしていると、取り込みのたびにDDL・sequence・
 versionは`compose.yaml`の`image` tagで固定し、renovateが更新する。Basic clusterは自動upgradeされるため、localと厳密に一致はしない。差が問題になったときは両者を見比べる。
 
 ```sh
-# local側のversion（machineごとのsession数も出る）
+# local側のversion（machineごとのsession数、pushのwatermarkとwatcherの状態も出る）
 mise run agentsview:cockroach:status
 
 # remote側のversion
@@ -962,7 +978,7 @@ fnox exec -- sh -c 'psql "$AGENTSVIEW_COCKROACH_READ_PG_URL" -Atc "SELECT versio
 localのengineが変わるため、各PCで初回だけ次を順に確認する。上から順に実行し、失敗したところで止める。
 
 1. `mise run agentsview:cockroach:push:local` — containerがhealthyになって`agentsview` databaseができ、AgentsViewのmigrationがCockroachDB上でschemaとtableを作る（PostgreSQL専用のindexやvectorを要求して失敗しないこと）。containerの起動はどのtaskでも自動なので、起動だけのtaskは置いていない
-2. `mise run agentsview:cockroach:status` — engine versionと、machineごとのsession数が出る
+2. `mise run agentsview:cockroach:status` — engine version、machineごとのsession数、このmachineの`Last push`と`PG sessions`が出る
 3. `fnox exec -- mise run agentsview:cockroach:merge` — remoteのrowが取り込まれ、tableごとの増分が出る。続けてもう一度実行すると増分が`+0 rows`になる（冪等）
 4. `mise run agentsview:cockroach:dump:local` → `bash ~/.config/agentsview/scripts/localdb.sh restore` — 作ったdumpを選び直して取り込めること（`+0 rows`になる）
 5. `mise run agentsview:serve:cockroach` — localのviewerでsession一覧とdetailが見える。semantic／hybrid searchは`501 Not Available`で正しい
