@@ -281,8 +281,11 @@ if [ -f "$log_file" ] && [ "$(stat -f %z "$log_file")" -gt 1048576 ]; then
 fi
 mkdir -p "$state_dir"
 
-console_user=$(stat -f %Su /dev/console)
-console_uid=$(stat -f %u /dev/console)
+read -r console_user console_uid <<<"$(stat -f '%Su %u' /dev/console)"
+if ! [[ ${console_uid:-} =~ ^[0-9]+$ ]]; then
+  log "error: cannot get the console user"
+  exit 1
+fi
 
 # 1 行 1 対象: <実行ファイル名> <root|console> <しきい値MB> <kill|restart:アプリ名>
 rules=()
