@@ -167,6 +167,7 @@ fi
 
 # docker-desktop: CLI を /usr/local/bin へ置く binary と、sudo で kubectl をリンクする postflight を持つ。
 # sbx・devcontainer の前提で失敗時の影響が大きいため、mise の brew-cask での導入を Mac で確認するまで実 Homebrew で入れる。
+# ログイン項目（[bootstrap.settings.macos.login_items]）は defaults フェーズで登録するので、この hook で先に入れておく。
 if ! brew list --cask docker-desktop &>/dev/null; then
   brew install --cask docker-desktop
 else
@@ -200,6 +201,9 @@ else
 fi
 MAC_BOOTSTRAP
 '''
+
+# macOS defaults（`mise bootstrap macos defaults apply` で適用。）
+# Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
 
 [bootstrap.hooks.post-defaults]
 description = "アプリのログイン項目を設定する"
@@ -470,3 +474,10 @@ key_repeat         = 2
 [bootstrap.settings.macos.defaults]
 "NSGlobalDomain"   = { "com.apple.swipescrolldirection" = false }
 "com.apple.finder" = { AppleShowAllExtensions = true, QuitMenuItem = true }
+
+# ログイン時に開くアプリ（システム設定の「ログイン項目」）。宣言にないアプリは消さない（exclusive は既定の false）。
+# Docker.app は post-packages hook で入るため、full bootstrap では defaults フェーズの時点で存在する。
+# `mise bootstrap macos defaults apply` を単独で実行するときは、先に docker-desktop を導入しておく
+# （存在しないアプリは登録に失敗する）。
+[bootstrap.settings.macos.login_items]
+apps = ["/Applications/Docker.app"]

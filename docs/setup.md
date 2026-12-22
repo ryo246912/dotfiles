@@ -91,7 +91,7 @@
     ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
     1. `pre-packages` で Homebrew を準備し、`[bootstrap.packages]` の導入後に
-       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
+       `post-packages` で特殊な cask を導入する。ログイン項目は macOS defaults と一緒に設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入

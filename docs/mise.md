@@ -16,7 +16,7 @@
 3. `[bootstrap.repos]` — リポジトリの clone/更新
 4. `[dotfiles]` — dotfile 配置
 5. `[bootstrap.mise_shell_activate]` — シェル activation
-6. `[bootstrap.settings.macos.defaults]`（および friendly section の `[bootstrap.settings.macos.finder]` 等）— macOS defaults
+6. `[bootstrap.settings.macos.defaults]`（および friendly section の `[bootstrap.settings.macos.finder]`・`login_items` 等）— macOS defaults とログイン項目
 7. `[bootstrap.macos.launchd.agents]`・`[bootstrap.macos.launchd.daemons]` — macOS LaunchAgent・LaunchDaemon（LaunchDaemon は sudo が要る）
 8. `[bootstrap.linux.systemd.units]` — Linux systemd user unit
 9. `[bootstrap.user]` — ログインシェル（`chsh`）
@@ -36,7 +36,6 @@
   packages apply` だけで導入できる。実 Homebrew の有無・導入順序に依存しない。
 - 実 Homebrew を使う既存の例外パッケージは `config.mac.toml` の bootstrap hook で導入する。
   `pre-packages` が Homebrew 本体を準備し、`post-packages` が例外 cask を導入する。
-  ログイン項目は `post-defaults` hook で設定する。
   ```sh
   mise bootstrap
   ```
@@ -146,19 +145,26 @@ value = 10
 ```
 
 これらも `mise bootstrap macos defaults apply` で適用する。
-ログイン項目は `mise bootstrap` の実行時だけ `config.mac.toml` の `post-defaults` hook が設定する。
-`macos defaults apply` 単体では hook は実行されない。対象アプリが `/Applications` に無ければ登録しない。
-反映されない場合はログアウトして再ログインする。
+ログイン項目（システム設定の「一般 → ログイン項目と機能拡張 → ログイン時に開く」）は
+`config.mac.toml` の `[bootstrap.settings.macos.login_items]` で宣言し、macOS defaults と一緒に適用する。
+
+```toml
+[bootstrap.settings.macos.login_items]
+apps = ["/Applications/Docker.app"]
+```
+
+- 宣言に無いログイン項目は消さない（`exclusive = true` を付けると宣言外を削除する。アプリが自分で登録するものも消えるため付けない）。
+- 存在しないアプリは登録に失敗する。Docker.app は `post-packages` hook で入るため full bootstrap では問題ないが、
+  `mise bootstrap macos defaults apply` を単独で実行するときは先に docker-desktop を導入する。
+- 状態は `mise bootstrap macos defaults status` で確認する。MDM の「管理対象のログイン項目」に入ったアプリは
+  一覧に出ず、status では missing と表示される（起動はする）。
 
 **制約**（このリポジトリで実際に踏んだもの）:
 
 - array / table の値は設定全体を置き換える（要素単位でマージしない）。辞書の 1 キーだけを変えるときは、
   `[[bootstrap.settings.macos.defaults_entries]]` の `path` で辞書内のキーを指定する。
 - `[bootstrap.macos.launchd.agents]` は実行ファイル起動用の LaunchAgent 定義で、
-  `.app` バンドルを「ログイン項目」として登録するものではない（システム設定の「ログイン項目」一覧にも出てこない）。
-  mise 2026.10.9 で `[bootstrap.settings.macos.login_items]` が追加されたが、
-  Docker.app は macOS defaults の適用より後に走るカスタム bootstrap task（`brew install --cask docker-desktop`）で入るため、
-  初回 bootstrap での挙動が未検証であり、`bootstrap:mac-defaults` タスクの osascript のまま残している。
+  `.app` バンドルを「ログイン項目」として登録するものではない。`.app` は上記の `login_items` で登録する。
 
 ## 既に brew で導入済みの状態からのマイグレーション手順
 
