@@ -393,11 +393,10 @@ while read -r pid uid name mem_mb; do
     [ "$mem_mb" -gt "$threshold_mb" ] || continue
 
     state_file="$state_dir/$name.$uid.kills"
-    touch "$state_file"
-    tmp=$(mktemp "$state_file.XXXXXX")
-    awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" >"$tmp"
-    mv -f "$tmp" "$state_file"
-    recent=$(wc -l <"$state_file" | tr -d ' ')
+    recent=0
+    if [ -f "$state_file" ]; then
+      recent=$(awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" | wc -l | tr -d ' ')
+    fi
 
     detail="name=$name pid=$pid uid=$uid mem_mb=$mem_mb threshold_mb=$threshold_mb action=$action"
     if [ "$recent" -ge "$max_kills" ]; then
@@ -414,7 +413,12 @@ while read -r pid uid name mem_mb; do
     esac
     if [ "$ok" = 1 ]; then
       log "kill $detail"
-      echo "$now" >>"$state_file"
+      tmp=$(mktemp "$state_file.XXXXXX")
+      {
+        [ ! -f "$state_file" ] || awk -v since=$((now - window_sec)) '$1 >= since' "$state_file"
+        echo "$now"
+      } >"$tmp"
+      mv -f "$tmp" "$state_file"
     else
       log "error: failed $detail"
       status=1
