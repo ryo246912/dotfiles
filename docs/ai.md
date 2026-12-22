@@ -678,6 +678,22 @@ commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の
 参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
 [Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
 
+## スマホへのプッシュ通知（Remote Control）
+
+`claude/settings.json` の `remoteControlAtStartup: true` で Remote Control に接続し、Claude アプリ（iOS / Android）へプッシュ通知を送ります。
+通知の種類は 2 つで、両方とも有効にしています。
+
+| 設定                      | `/config` の表示           | 通知するとき                                               |
+| ------------------------- | -------------------------- | ---------------------------------------------------------- |
+| `agentPushNotifEnabled`   | Push when Claude decides   | 長い作業が終わったときなど、Claude が判断したとき          |
+| `inputNeededNotifEnabled` | Push when actions required | 許可の確認や質問（AskUserQuestion など）で手が止まったとき |
+
+`--dangerously-skip-permissions` で起動していても質問では止まるので、席を外しているときに気付けるよう `inputNeededNotifEnabled` も有効にしています。
+通知を受け取るには、Claude アプリに Claude Code と同じアカウント・組織でサインインし、OS の通知を許可します。
+Remote Control に接続していないセッションでは通知は届きません。
+
+参考: [Remote Control — Mobile push notifications](https://code.claude.com/docs/en/remote-control#mobile-push-notifications)
+
 ## 自動更新の無効化
 
 Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
