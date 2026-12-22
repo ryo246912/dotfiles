@@ -92,7 +92,8 @@ dependencies:
     - DietrichGebert/ponytail/skills/ponytail-gain#v5.4.0
     - DietrichGebert/ponytail/skills/ponytail-help#v5.4.0
     - DietrichGebert/ponytail/skills/ponytail-review#v5.4.0
-    # task から PR 作成・ponytail-review の反復までを行う。GitHub へ push・投稿するので /ponytail-task-to-pr で明示したときだけ動く。
+    # task から PR 作成・ponytail-review の反復までを行う。GitHub へ push・投稿するため明示呼び出しだけにする。
+    # Claude は skillOverrides、Codex は apm:skill-policy が agents/openai.yaml に policy を重ねる。
     - DietrichGebert/ponytail/skills/ponytail-task-to-pr#v5.4.0
     # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
     # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。

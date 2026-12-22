@@ -830,12 +830,13 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 - 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/sbx/mcp.work2.yml.example` を参考に
   `chrome-devtools-2` / `chrome-devtools-3` を追加します。
 - `chrome-devtools` は `--idle-timeout=30m` で起動します。30 分 tool を呼ばないと CDP 接続だけを切り（Chrome は閉じない）、
-  次の呼び出しで繋ぎ直します。使っていない間に Chrome を再起動したり profile を切り替えたりしても、MCP を入れ直さずに使えます。
+  次の呼び出しで繋ぎ直す想定です。ホスト Chrome 接続時の切断・再接続や、Chrome の再起動・profile 切り替え後の動作は未確認です。
   切断の前に集めたコンソール・ネットワークの記録は消えるので、調査は続けて行います。
 - Chrome DevTools MCP 1.16 から DevTools コメントの tool（`get_devtools_comments` / `resolve_devtools_comment`）が既定で有効です。
   DevTools で要素にコメントを付けてから「DevTools のコメントに対応して」と頼むと、エージェントがコメントを読んで直し、
   対応済みにします。コメント機能が無い Chrome では、その旨を返して止まります。
 - `playwright` は `--caps=network` で起動し、`browser_route`（応答の差し替え・遮断・転送）、`browser_route_list` /
   `browser_unroute`、`browser_network_state_set`（オフライン）を使えます。API のエラー応答やオフライン時の画面を
-  サーバを変えずに確認するときに使います。ルートは外すまで同じ接続のタブに効き続けるため、確認が終わったら
-  `browser_unroute` で外させます。
+  サーバを変えずに確認するときに使います。ログイン済み Chrome の認証付き通信も遮断・改変できるため、
+  信頼できる sandbox だけに読み込みます。ルートは外すまで同じ接続のタブに効き続けるため、確認が終わったら
+  `browser_unroute` でルートを外し、オフライン化した場合は `browser_network_state_set` の `state: "online"` で戻します。

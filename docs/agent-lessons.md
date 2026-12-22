@@ -479,7 +479,7 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 # 手で編集したあと・他の端末の変更を取り込むとき
 agent-lessons-sync
 
-# 教訓が SessionStart に出ない・検索に引っかからないとき（Basic Memory 1.0 の bm doctor。読み取り専用）
+# 教訓が SessionStart に出ない・検索に引っかからないとき（basic-memory doctor。固定版 1.1.0、読み取り専用）
 mise run lessons:doctor
 ```
 

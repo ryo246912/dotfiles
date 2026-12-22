@@ -36,7 +36,9 @@ dependencies:
       transport: http
       url: https://iconmcp.com/mcp
     # CONTEXT7_EXPERIMENTAL=1 で get-upgrade-guide（版間の破壊的変更・移行手順）、diff-code（2 つの tag 間の
-    # ソース差分）、grep-code / read-code（任意の公開 GitHub repo のソース検索）も出す。依存更新の追従調査で使う。
+    # ソース差分）、grep-code / glob-code / read-code / find-symbol（公開 GitHub repo のソース確認）も出す。
+    # submit-docs-feedback（ライブラリ ID・評価・コメント・任意の検索文や問題分類を Context7 へ送信）も公開する。
+    # 送信は依頼されたときだけ行い、秘密情報・個人情報・非公開コードは含めない。全実験機能が対象なので更新時に tools/list を再確認する。
     # args を変えずに env で渡すのは、Renovate の版更新 PR と同じ行を書き換えないため。
     - name: context7
       registry: false

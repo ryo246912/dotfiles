@@ -746,6 +746,9 @@ $ponytail-review を使って、現在のdiffから削除できるabstractionを
 APM は7つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
 `ponytail-task-to-pr` はbranchのpush、PRの作成、reviewコメントの投稿・resolveまでGitHubへ書き込むため、
 Claude Codeでは`skillOverrides`を`user-invocable-only`にしています（upstreamも`disable-model-invocation: true`）。
+Codexでは`apm:skill-policy`が`~/.agents/skills/ponytail-task-to-pr/agents/openai.yaml`に
+`policy.allow_implicit_invocation: false`を設定し、`$ponytail-task-to-pr`で明示したときだけ呼び出せるようにします。
+この設定は`apm:install` / `apm:ci` / `apm:sync`の末尾で適用し、upstreamの本文やlockfileは変更しません。
 `/ponytail-task-to-pr <issue URL・ticket・文章>`で始め、計画の確認に答えてから進めます。開いているPRのURLを渡すと、
 そのPRの続きからreviewを回します。このリポジトリでは、PRの作成・本文の書き方をリポジトリの`CLAUDE.md`と`docs/`に従わせます。
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。

@@ -1335,8 +1335,8 @@ Threebot 0.1.56 からは、読み取り専用の診断 `threebot doctor` が使
 外部公開の状態（パスワード無しで公開していないか）を確かめる。
 
 ```bash
-THREEBOT_HOME=~/.threebot/sbx/oauth threebot doctor          # oauth は対象の sbx 名
-THREEBOT_HOME=~/.threebot/sbx/oauth threebot doctor --json   # スクリプトから見るとき
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor          # oauth は対象の sbx 名
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor --json   # スクリプトから見るとき
 ```
 
 サービスは `t3-sandbox` が sbx ごとの名前で登録するため、`doctor` の「Background service」は未登録と表示される。
