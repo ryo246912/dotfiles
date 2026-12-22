@@ -845,3 +845,24 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 
 設定キーの検証は、一時的な `CODEX_HOME` に `codex/config.toml` をコピーして `codex exec --strict-config` で行います
 （未知のキーがあると起動前にエラーになる）。
+
+### TUI から変えた設定の保存先
+
+`/config`（設定の検索・変更）、`/presets`（番号付きのプロンプト・コマンド）、`/keymap`、`/statusline` などで
+保存した設定は `~/.codex/config.toml` に書き込まれます。Codex は symlink をたどって実体に書くため、
+保存先は repo の `codex/config.toml` です。保存後は `git diff codex/config.toml` で差分を確認し、
+残す設定は上の表に理由を追記してコミットします。試しに変えただけの設定は `git restore` で戻します。
+
+### 接続・設定の診断
+
+起動しない、応答が返らないなどの問題は `codex doctor` で切り分けます。設定の読み込み・認証・
+sandbox・接続先・Responses WebSocket をまとめて確認できます。
+
+```bash
+codex doctor --summary        # グループごとの結果と件数だけ表示する
+codex doctor --network-only   # 設定・proxy などの network 環境・provider への HTTP・WebSocket だけ確認する
+```
+
+sbx sandbox や devcontainer の proxy・firewall が原因かを見るときは `--network-only` を使います。
+WebSocket が失敗しても、HTTPS へのフォールバックで動く場合は警告（⚠）になります。
+設定に未知のキーがあると `config` の行も警告になります。
