@@ -169,7 +169,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "pipx:tftui"                                 = "0.14.1"
 
 # PyPI の同名パッケージとは別のため、公式 GitHub リポジトリのタグを使う。
-"pipx:git+https://github.com/Panniantong/Agent-Reach.git" = { version = "v1.6.1", package_name = "agent-reach" }
+"pipx:git+https://github.com/Panniantong/Agent-Reach.git" = { version = "v1.6.2", package_name = "agent-reach" }
 
 # 配布バイナリ名に OS/arch が付くため PATH 上の名前を tastelab にそろえる。
 [tools."github:PostHog/tastelab"]
