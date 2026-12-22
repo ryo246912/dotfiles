@@ -286,6 +286,7 @@ console_uid=$(stat -f %u /dev/console)
 
 # 1 行 1 対象: <実行ファイル名> <root|console> <しきい値MB> <kill|restart:アプリ名>
 rules=()
+seen=" "
 while read -r name owner threshold_mb action; do
   [[ -z $name || $name == \#* ]] && continue
   if ! [[ $name =~ ^[A-Za-z0-9_.-]+$ ]] || ! is_count "${threshold_mb:-}"; then
@@ -307,6 +308,11 @@ while read -r name owner threshold_mb action; do
       ;;
     *) log "error: action must be kill or restart:<app>: $name $action"; exit 2 ;;
   esac
+  if [[ $seen == *" $name/$owner "* ]]; then
+    log "error: duplicate target: $name $owner"
+    exit 2
+  fi
+  seen+="$name/$owner "
   # ログイン画面ではコンソールの所有者が root になり、ユーザーのプロセスが無いので対象から外す
   if [ "$owner" = console ] && [ "$console_uid" = 0 ]; then
     continue
@@ -333,7 +339,7 @@ if ! candidates=$(awk -v names="$names" '
   {
     pid = $1; uid = $2; sub(/^[ ]*[0-9]+[ ]+[0-9]+[ ]+/, ""); sub(/.*\//, "")
     if (!($0 in want) || !(pid in mb)) next
-    if (!match(mb[pid], /^[0-9]+[BKMGT]/)) { print pid, uid, $0, "unparsable:" mb[pid]; next }
+    if (!match(mb[pid], /^[0-9]+([.][0-9]+)?[BKMGT]/)) { print pid, uid, $0, "unparsable:" mb[pid]; next }
     v = substr(mb[pid], 1, RLENGTH - 1) + 0; u = substr(mb[pid], RLENGTH, 1)
     printf "%s %s %s %d\n", pid, uid, $0, (u == "B") ? v / 1048576 : (u == "K") ? v / 1024 : (u == "M") ? v : (u == "G") ? v * 1024 : v * 1048576
   }' <(printf '%s\n' "$mem") <(printf '%s\n' "$procs")); then
@@ -350,8 +356,14 @@ as_console_user() {
   fi
 }
 
+is_same_process() {
+  local info
+  info=$(ps -o uid=,comm= -p "$1") || return 1
+  [[ $info =~ ^\ *([0-9]+)\ +(.*)$ ]] && [ "${BASH_REMATCH[1]}" = "$2" ] && [ "${BASH_REMATCH[2]##*/}" = "$3" ]
+}
+
 restart_app() {
-  local pid=$1 app=$2
+  local pid=$1 uid=$2 name=$3 app=$4
   if ! as_console_user osascript -e 'on run argv' -e 'with timeout of 10 seconds' \
     -e 'quit application (item 1 of argv)' -e 'end timeout' -e 'end run' "$app"; then
     log "warn: quit failed, sending TERM app=$app pid=$pid"
@@ -360,7 +372,7 @@ restart_app() {
     kill -0 "$pid" 2>/dev/null || break
     sleep 1
   done
-  if kill -0 "$pid" 2>/dev/null; then
+  if is_same_process "$pid" "$uid" "$name"; then
     kill -TERM "$pid"
     sleep 2
   fi
@@ -380,7 +392,7 @@ while read -r pid uid name mem_mb; do
     fi
     [ "$mem_mb" -gt "$threshold_mb" ] || continue
 
-    state_file="$state_dir/$name.kills"
+    state_file="$state_dir/$name.$uid.kills"
     touch "$state_file"
     tmp=$(mktemp "$state_file.XXXXXX")
     awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" >"$tmp"
@@ -398,7 +410,7 @@ while read -r pid uid name mem_mb; do
     fi
     case $action in
       kill) kill -TERM "$pid" && ok=1 || ok=0 ;;
-      restart:*) restart_app "$pid" "${action#restart:}" && ok=1 || ok=0 ;;
+      restart:*) restart_app "$pid" "$uid" "$name" "${action#restart:}" && ok=1 || ok=0 ;;
     esac
     if [ "$ok" = 1 ]; then
       log "kill $detail"

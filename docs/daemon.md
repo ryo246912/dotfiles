@@ -61,13 +61,13 @@ launchd（system ドメイン、2 分ごと）
                                                          └─▶ ⑤ ログ・kill の記録
 ```
 
-| 番号 | 名称                        | ソース・場所                                                                                               |
-| ---- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| ①    | LaunchDaemon（`mem-guard`） | `config-mac/mise/config.mac.toml` の `[bootstrap.macos.launchd.daemons.mem-guard]`                         |
-| ②    | footprint の測定            | `top -l 1 -stats pid,mem` の `MEM` と、`ps -axo pid=,uid=,comm=` の実行ファイル名・所有者                  |
-| ③    | 止める処理（`kill`）        | 同じ定義の `args` に埋め込んだ bash                                                                        |
-| ④    | 起動し直す処理（`restart`） | 同上。`launchctl asuser` でログイン中のユーザーとして `osascript` と `open -a` を動かす                    |
-| ⑤    | ログ・kill の記録           | `/var/log/mem-guard.log`（1MB で `.1` に回す）、`/var/db/mem-guard/<プロセス名>.kills`（直近の kill 時刻） |
+| 番号 | 名称                        | ソース・場所                                                                                                     |
+| ---- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ①    | LaunchDaemon（`mem-guard`） | `config-mac/mise/config.mac.toml` の `[bootstrap.macos.launchd.daemons.mem-guard]`                               |
+| ②    | footprint の測定            | `top -l 1 -stats pid,mem` の `MEM` と、`ps -axo pid=,uid=,comm=` の実行ファイル名・所有者                        |
+| ③    | 止める処理（`kill`）        | 同じ定義の `args` に埋め込んだ bash                                                                              |
+| ④    | 起動し直す処理（`restart`） | 同上。`launchctl asuser` でログイン中のユーザーとして `osascript` と `open -a` を動かす                          |
+| ⑤    | ログ・kill の記録           | `/var/log/mem-guard.log`（1MB で `.1` に回す）、`/var/db/mem-guard/<プロセス名>.<uid>.kills`（直近の kill 時刻） |
 
 - ① の label は `dev.mise.mem-guard`、plist は `/Library/LaunchDaemons/dev.mise.mem-guard.plist`（root:wheel 0644）。対象の一覧も同じ plist の `EnvironmentVariables` に入るので、root が読む設定はすべて root しか書けない場所にある。
 - ② は RSS ではなく `top` の `MEM`（phys_footprint）で測る。RSS は swap に追い出された分を含まず、Thaw のように 5.3GB に膨らんでも 118MB に見えるため。
@@ -86,7 +86,7 @@ launchd（system ドメイン、2 分ごと）
 
 1. ログイン中のユーザーとして `osascript` でアプリに終了を頼む（10 秒で打ち切る）
 2. 最大 10 秒、プロセスが終わるのを待つ
-3. 終わらなければ `kill -TERM` で止める
+3. 終わらず、同じ PID がまだ同じ実行ファイル名・uid のプロセスなら `kill -TERM` で止める
 4. ログイン中のユーザーとして `open -a <アプリ名>` で起動する
 
 `osascript` からアプリへの終了の依頼には、macOS の「オートメーション」の許可が要ることがある。LaunchDaemon から動かしたときに許可を尋ねる画面が出るか、許可が無いと失敗するかは未確認。失敗しても 3 で止めてから起動するので、起動し直す動きは変わらない。失敗したときはログに `warn: quit failed` が残る。
@@ -126,7 +126,7 @@ plist の書き込みと `launchctl` に root が要るので、mise が sudo �
    tail /var/log/mem-guard.log
    ```
 
-3. Thaw を起動し直せることを試す（しきい値を 1MB に下げて 1 回だけ動かす。Thaw が一度終わり、10 秒ほどで起動し直す）
+3. Thaw を起動し直せることを試す（しきい値を 1MB に下げて 1 回だけ動かす。Thaw が一度終わり、最大約 22 秒で起動し直す）
 
    ```sh
    sudo env MEM_GUARD_TARGETS='Thaw console 1 restart:Thaw' MEM_GUARD_STATE_DIR=/var/db/mem-guard/test \
@@ -144,7 +144,7 @@ plist の書き込みと `launchctl` に root が要るので、mise が sudo �
 
 ### ログの見方
 
-1 行に 1 件、kill・スキップ・エラーだけを残す。しきい値以下のときは何も書かない。`restart` で起動し直したときも `kill` の行になり、`action=` で見分ける。
+1 行に 1 件、kill・スキップ・エラーだけを残す（`MEM_GUARD_DRY_RUN=1` のときは kill の代わりに `dry-run:` の行を残す）。しきい値以下のときは何も書かない。`restart` で起動し直したときも `kill` の行になり、`action=` で見分ける。
 
 ```text
 2026-12-22T15:23:37+0900 kill name=mds pid=214 uid=0 mem_mb=14336 threshold_mb=200 action=kill
@@ -210,7 +210,7 @@ cat /var/log/mem-guard.log.1 /var/log/mem-guard.log 2>/dev/null \
 | しきい値MB     | 正の整数                                                                                                       |
 | 止めたあと     | `kill`、または `restart:<アプリ名>`（実行ユーザーが `console` のときだけ。アプリ名は英数字と空白・`_.-` だけ） |
 
-`#` で始まる行と空行は読み飛ばす。`MEM_GUARD_MAX_KILLS`・`MEM_GUARD_WINDOW_SEC` も同じ `environment` に足すと変えられる（正の整数）。書き方を間違えた行が 1 つでもあると、ログに `error:` を残して何も止めない。
+`#` で始まる行と空行は読み飛ばす。`MEM_GUARD_MAX_KILLS`・`MEM_GUARD_WINDOW_SEC` も同じ `environment` に足すと変えられる（正の整数）。実行ファイル名と実行ユーザーが同じ行は 1 つだけ書ける。書き方を間違えた行や重複した行が 1 つでもあると、ログに `error:` を残して何も止めない。
 
 ### アンインストール
 
