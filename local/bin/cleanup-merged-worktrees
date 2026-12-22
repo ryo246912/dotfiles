@@ -60,7 +60,8 @@ while IFS= read -r line; do
     echo "skip $name: detached HEAD"
     continue
   }
-  st=$(git -C "$p" status --short) || {
+  # status.showUntrackedFiles=no の設定でも追跡外のファイルを見落とさない
+  st=$(git -C "$p" status --short --untracked-files=normal) || {
     echo "skip $name: git status に失敗"
     continue
   }
@@ -70,6 +71,11 @@ while IFS= read -r line; do
   }
   gd=$(git -C "$p" rev-parse --absolute-git-dir) || {
     echo "skip $name: git dir を取得できない"
+    continue
+  }
+  # lock 済みは worktree remove が断るが、その前の clean で依存だけ消えてしまう
+  [ ! -e "$gd/locked" ] || {
+    echo "skip $name: lock されている"
     continue
   }
   # worktree の直下と .git だけでは、中のファイルの編集・commit で更新されない
@@ -109,6 +115,11 @@ while IFS= read -r line; do
     echo "would remove $name (#$pr $state, $b)"
     continue
   fi
+  # GitHub の照会中に作業が再開されていたら消さない
+  [ -z "$(git -C "$p" status --short --untracked-files=normal)" ] && [ "$(git -C "$p" rev-parse HEAD)" = "$h" ] || {
+    echo "skip $name: 判定中に変更あり"
+    continue
+  }
   # host マウント上では 1 回目の clean が lstat の競合で途中終了することがある
   git -C "$p" clean -ffdxq 2>/dev/null
   if git -C "$p" clean -ffdxq && git worktree remove "$p"; then
