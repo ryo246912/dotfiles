@@ -91,6 +91,29 @@ url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_dar
 url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/903431399"
 provenance = "github-attestations"
 
+[[tools."aqua:jdx/usage"]]
+version = "7.6.1"
+backend = "aqua:jdx/usage"
+specifiers = ["7.6.1"]
+
+[tools."aqua:jdx/usage"."platforms.linux-arm64"]
+checksum = "sha256:e06bc65fb2df18fe2cca37e3d5d572eb4fc233e3f32dbcb9f58e1cdcc9193f03"
+checksum_source = "mise-versions"
+url = "https://github.com/jdx/usage/releases/download/v7.6.1/usage-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/usage/releases/assets/901875546"
+
+[tools."aqua:jdx/usage"."platforms.linux-x64"]
+checksum = "sha256:a2d104b85ae5cfd95b544b301ed37f6e6222fa33327447c333c23af7e3a52f5d"
+checksum_source = "mise-versions"
+url = "https://github.com/jdx/usage/releases/download/v7.6.1/usage-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/usage/releases/assets/901874021"
+
+[tools."aqua:jdx/usage"."platforms.macos-arm64"]
+checksum = "sha256:40e56f0eaccb34d369d45dd576e0c3eccfd1a1f9aae0272403610c530df879a2"
+checksum_source = "mise-versions"
+url = "https://github.com/jdx/usage/releases/download/v7.6.1/usage-universal-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/jdx/usage/releases/assets/901882882"
+
 [[tools."aqua:loeffel-io/ls-lint"]]
 version = "2.3.2"
 backend = "aqua:loeffel-io/ls-lint"

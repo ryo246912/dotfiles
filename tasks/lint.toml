@@ -4,6 +4,7 @@
 depends = [
     "lint:rulesync",
     "lint:ls",
+    "lint:mise-usage",
     "lint:file-mode",
     "lint:action",
     "lint:toml",
@@ -58,6 +59,33 @@ with tempfile.TemporaryDirectory() as directory:
 ["lint:ls"]
 description = "ls-lint でディレクトリ配置を検査する"
 run         = "ls-lint"
+
+["lint:mise-usage"]
+description = "usage lint で mise タスクの引数定義（usage）を検査する"
+# mise は usage の書き間違い（`help "..."` のように = を落とす等）をエラーにせず help を黙って捨てる。
+# usage lint はこれを info として報告するので、info を含む指摘が1件でもあれば失敗にする。
+# global（config/mise）・Mac 用・devcontainer 用のタスクは checkout からは見えないため、
+# タスク定義のディレクトリごとに、ホームの設定を読まない一時 project から spec を出力して検査する。
+run = '''
+set -euo pipefail
+root="$MISE_PROJECT_ROOT"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/config"
+status=0
+for dir in tasks config/mise/tasks config-mac/mise/tasks config/devcontainer/tasks; do
+  printf '[task_config]\nincludes = ["%s/%s/*.toml"]\n' "$root" "$dir" > "$work/mise.toml"
+  MISE_CONFIG_DIR="$work/config" MISE_TRUSTED_CONFIG_PATHS="$work${MISE_TRUSTED_CONFIG_PATHS:+:$MISE_TRUSTED_CONFIG_PATHS}" \
+    mise --cd "$work" tasks --usage > "$work/spec.kdl"
+  if [ "$(usage lint --format json "$work/spec.kdl")" != "[]" ]; then
+    echo "$dir/*.toml:" >&2
+    usage lint --quiet "$work/spec.kdl" >&2 || true
+    status=1
+  fi
+done
+exit "$status"
+'''
+shell = "bash -c"
 
 ["lint:action"]
 depends     = ["lint:arbitre", "lint:ghalint", "lint:zizmor", "lint:action-pins"]

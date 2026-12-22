@@ -118,6 +118,10 @@ pre-push:
             run: mise run lint:toml
             glob: "**/*.toml"
             fail_text: "❌ [pre-push] toml lint failed. Run: mise run fix:toml"
+          - name: lint:mise-usage
+            run: mise run lint:mise-usage
+            glob: "{mise.toml,tasks/*.toml,config/mise/tasks/*.toml,config-mac/mise/tasks/*.toml,config/devcontainer/tasks/*.toml}"
+            fail_text: '❌ [pre-push] mise task usage lint failed. usage 欄の書き方を直す（例: help "..." ではなく help="..."）'
           - name: lint:yaml
             run: mise run lint:yaml
             glob: "**/*.{yaml,yml}"

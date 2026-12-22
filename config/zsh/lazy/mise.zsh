@@ -44,7 +44,12 @@ __generate_and_load_completion() {
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "mise")
-            [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
+            # 補完 script の中身は mise の版で変わる（以前は usage CLI の complete-word を呼び、
+            # 今は mise 自身の __complete_word__ を呼ぶ）。mise 本体が更新されたら作り直す。
+            # `mise` は上で function に置き換えているため、実体の path は $commands から引く。
+            if [[ ! -s "$completion_file" || "${commands[mise]}" -nt "$completion_file" ]]; then
+                mise completion zsh > "$completion_file" 2>/dev/null
+            fi
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "docker")
