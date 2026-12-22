@@ -133,7 +133,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "go:github.com/air-verse/air"                = "1.67.7"
 "go:github.com/atotto/clipboard/cmd/gocopy"  = "0.1.4"
 "go:github.com/atotto/clipboard/cmd/gopaste" = "0.1.4"
-"go:github.com/go-delve/delve/cmd/dlv"       = "1.27.2"
+"go:github.com/go-delve/delve/cmd/dlv"       = "1.28.0"
 "go:github.com/x-motemen/gore/cmd/gore"      = "0.7.0"
 "http:claude-code-japanese-guard"            = { version = "4434ef4b65f87959a3d0fb0dd8ed584bcfe3cc1c", url = "https://github.com/minorun365/claude-code-japanese-guard/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                            # renovate: branch=main
 "http:coderabbit"                            = { version = "0.9.2", url = "https://cli.coderabbit.ai/releases/{{ version }}/coderabbit-{{ os(macos='darwin') }}-{{ arch() }}.zip" }
