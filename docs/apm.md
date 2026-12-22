@@ -171,6 +171,14 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 新しい配置へ移行する場合は、旧生成物を手動で確認・整理してから state をバックアップして退避し、再実行します。
 退避後の初回同期は既存の同名 skill directory を引き継ぐため、ユーザー作成物を含まないことを先に確認してください。
 
+### 配布後の Codex 呼び出し制限
+
+`mise run apm:install` / `apm:ci` / `apm:sync` は `apm:skill-policy` を実行し、
+`ponytail-task-to-pr` の `agents/openai.yaml` に `policy.allow_implicit_invocation: false` を設定します。
+upstream に同ファイルがある場合は、ほかの設定を保持してこの値だけを変更します。
+APM の直接実行ではこの制限を適用しないため、配布には mise task を使います。
+lockfile は upstream の配布物を記録し、このローカル方針は mise task で管理します。
+
 ## ディレクトリ構成
 
 - `apm/apm.yml` → `~/.apm/apm.yml`: user scope の APM マニフェスト（`targets` / `dependencies`）。

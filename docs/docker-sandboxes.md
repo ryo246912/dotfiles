@@ -1714,7 +1714,10 @@ OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-ad
   `get-upgrade-guide`（2 つの版の間の破壊的変更・非推奨・設定変更を release notes とソースから集める）と
   `diff-code`（2 つの git tag の間で、公開 API の変更やファイル差分を出す）を使い、ライブラリの実装を確かめるときは
   `grep-code` / `glob-code` / `read-code` / `find-symbol` で公開 GitHub repo のソースを clone せずに読みます。
-  tool が 2 つから 9 つに増えるので、使わない作業では `context7` を読み込みません。
+  通常の `resolve-library-id` / `query-docs` にこれら 6 tool と `submit-docs-feedback` が加わり、合計 9 tool になります。
+  `submit-docs-feedback` はライブラリ ID・評価・コメント・任意の検索文や問題分類を Context7 へ送信します。
+  フィードバック送信を依頼されたときだけ使い、秘密情報・個人情報・非公開コードを含めません。
+  このフラグは実験機能全体を有効にするため、更新時は `tools/list` で公開 tool を再確認します。使わない作業では `context7` を読み込みません。
 
 ### sandbox への読み込み
 

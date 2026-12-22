@@ -41,6 +41,8 @@ if [ "$(cat "$state_dir/apm-hash" 2>/dev/null)" != "$apm_hash" ]; then
 else
   echo "APM manifest and lockfile are unchanged; skipping skill installation."
 fi
+# 配布済みの skill にも、この checkout の呼び出し制限を適用する。
+mise run apm:skill-policy
 '''
 shell = "bash -c"
 
@@ -197,6 +199,7 @@ run = [
     "apm install -g --only apm",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
+    "mise run apm:skill-policy",
     "mise run rulesync:generate-commands",
 ]
 
@@ -209,8 +212,41 @@ run = [
     "apm install -g --frozen --only apm",
     "mise run apm:sync-lock",
     "mise run apm:sync-commands",
+    "mise run apm:skill-policy",
     "mise run rulesync:generate-commands",
 ]
+
+["apm:skill-policy"]
+description = "Keep ponytail-task-to-pr explicitly invoked in Codex after APM deployment"
+# upstream の本文・lockfile は変更せず、ローカルの呼び出し方針を配布後に重ねる。
+run = '''
+set -eu
+skill="$HOME/.agents/skills/ponytail-task-to-pr"
+policy="$skill/agents/openai.yaml"
+if [ ! -f "$skill/SKILL.md" ]; then
+  echo "error: ponytail-task-to-pr is missing; run apm:install first." >&2
+  exit 1
+fi
+# upstream や別の配置先を symlink 経由で書き換えない。
+if [ -L "$skill" ] || [ -L "$skill/agents" ] || [ -L "$policy" ]; then
+  echo "error: refusing to modify a symlinked skill policy." >&2
+  exit 1
+fi
+mkdir -p "$skill/agents"
+temporary_policy=$(mktemp "$skill/agents/.openai.yaml.XXXXXX")
+trap 'rm -f "$temporary_policy"' EXIT
+if [ -f "$policy" ]; then
+  yq '.policy.allow_implicit_invocation = false' "$policy" > "$temporary_policy"
+else
+  yq --null-input '.policy.allow_implicit_invocation = false' > "$temporary_policy"
+fi
+if [ -f "$policy" ] && cmp -s "$policy" "$temporary_policy"; then
+  exit 0
+fi
+chmod 0644 "$temporary_policy"
+mv "$temporary_policy" "$policy"
+'''
+shell = "bash -c"
 
 ["apm:sync-lock"]
 description = "Copy the user-scope APM lockfile into the dotfiles source tree"

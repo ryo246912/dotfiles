@@ -55,8 +55,12 @@ hookがコマンドをどう書き換えるかは、実行せずに確かめら�
 
 ```bash
 rtk hook check git status    # 書き換え後のコマンドを表示する（dry-run。例: rtk git status）
-rtk pipeline status          # 設定の読み込みに失敗していないか（1.4.0で読めない設定も表示）
+rtk config                   # config.tomlの読み込み結果を確認する
+rtk pipeline status          # 最後に記録されたpipelineの読み込み問題を表示する
 ```
+
+pipelineファイルを変更した場合は、`rtk pipeline validate`で検証します。`rtk pipeline test`では、
+読み込み・参照解決・検証をまとめて確認できます。`pipeline status`は現在の設定を再検証しません。
 
 ## 何が変わるか
 
@@ -125,7 +129,7 @@ rtk session                # 直近sessionごとのrtk利用率と出力量
 RTK_DISABLED=1 git log -n 3
 ```
 
-素の出力を受け取りつつ`rtk gain`の集計には残したい場合は`rtk bypass <コマンド>`を使います（1.0で`rtk proxy`から改名。旧名も使えます）。
+素の出力を受け取りつつ`rtk gain`の集計には残したい場合は`rtk bypass <コマンド>`を使います。
 
 ```bash
 rtk bypass git log -n 3
