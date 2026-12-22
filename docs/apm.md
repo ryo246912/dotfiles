@@ -11,27 +11,30 @@ release tag または `apm.lock.yaml` の commit で固定します。
 
 外部から取得して tag・lockfile で固定するものは APM、このリポジトリや自作スキルのリポジトリにソースがあるものは rulesync で管理します。
 
-| 対象                                                      | 管理ツール | ソース                                                                      | 配布先                                                                 |
-| --------------------------------------------------------- | ---------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| このリポジトリの `CLAUDE.md` / `AGENTS.md`                | rulesync   | `.rulesync/rules/CLAUDE.md`                                                 | リポジトリ直下の `CLAUDE.md` / `AGENTS.md`（Git 管理）                 |
-| グローバルな自作 rule・hook・permissions                  | rulesync   | `config/rulesync/.rulesync/`（`rules/`・`hooks.json`・`permissions.jsonc`） | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）             |
-| 自作スキル                                                | rulesync   | skills / skills-private リポジトリ（[AIスキル](ai-skill.md)）               | `~/.claude/skills/` 等（`mise run skills:sync`）                       |
-| dotfiles 専用スキル・hook                                 | rulesync   | `.rulesync/skills/`・`.rulesync/hooks.json`                                 | このリポジトリの `.claude/` 等                                         |
-| **外部スキル（グローバル）と tsumiki などの外部 command** | **APM**    | `apm/apm.yml` の `dependencies.apm`                                         | `~/.claude/skills/` 等（`apm install -g`）                             |
-| MCP サーバ（sandbox 用）                                  | sbx mcp    | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式）                | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない |
+| 対象                                       | 管理ツール                   | ソース                                                                      | 配布先                                                                                                                               |
+| ------------------------------------------ | ---------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| このリポジトリの `CLAUDE.md` / `AGENTS.md` | rulesync                     | `.rulesync/rules/CLAUDE.md`                                                 | リポジトリ直下の `CLAUDE.md` / `AGENTS.md`（Git 管理）                                                                               |
+| グローバルな自作 rule・hook・permissions   | rulesync                     | `config/rulesync/.rulesync/`（`rules/`・`hooks.json`・`permissions.jsonc`） | `~/.claude/` 等（mise `[dotfiles]` + `rulesync generate`）                                                                           |
+| 自作スキル                                 | rulesync                     | skills / skills-private リポジトリ（[AIスキル](ai-skill.md)）               | `~/.claude/skills/` 等（`mise run skills:sync`）                                                                                     |
+| dotfiles 専用スキル・hook                  | rulesync                     | `.rulesync/skills/`・`.rulesync/hooks.json`                                 | このリポジトリの `.claude/` 等                                                                                                       |
+| **外部スキル（グローバル）**               | **APM**                      | `apm/apm.yml` の `dependencies.apm`                                         | `~/.claude/skills/` 等（`mise run apm:install` の `apm install -g`）                                                                 |
+| tsumiki などの外部 command                 | APM で取得し rulesync で生成 | `apm/apm.yml` の `dependencies.apm`                                         | Claude Code は command、Codex は skill（`mise run apm:install` が続けて `apm:sync-commands` と `rulesync:generate-commands` を実行） |
+| MCP サーバ（sandbox 用）                   | sbx mcp                      | `config/sbx/mcp.yml`（APM の `dependencies.mcp` と同じ書式）                | ホストの `sbx mcp`（`mise run sandbox:mcp-add`）。agent には登録しない                                                               |
 
 rulesync の生成物との整合性は `mise run lint:rulesync` と CI で検査します。詳細は [rulesync](rulesync.md) を参照してください。
 
 ### APM の hook・MCP を使わない理由
 
-APM は skill のほかに hook・MCP・LSP も配布でき、package に含まれる実行ファイル（hook・MCP・native plugin）は
-`apm approve` で承認した内容だけを動かします。このリポジトリでは次の理由で、hook と MCP を APM に移しません。
+APM は skill のほかに hook・MCP・LSP も配布できます。`apm.yml` の `executables:` などで承認のゲートを有効にすると、
+package に含まれる実行ファイル（hook・MCP・native plugin）は `apm approve` で承認した内容だけを動かします。
+このリポジトリの `apm/apm.yml` はゲートを有効にしていません。このリポジトリでは次の理由で、hook と MCP を APM に移しません。
 
 - 自作の hook を APM で配るには、自分用の local package を作る必要がある。rulesync なら、今の `config/rulesync/.rulesync/hooks.json`
   から Claude Code・Codex CLI・Copilot CLI の hook をそのまま生成できる。
 - [APM 1.0.0](https://github.com/microsoft/apm/releases/tag/v1.0.0) 以降は、Codex のドキュメントに載っていない event の hook を、警告を出して書き出さない。
 - MCP はホストの agent に登録しない方針のため（[MCP サーバ](#mcp-サーバ)）。ホストの agent へ直接登録する場合は、
-  `config/sbx/mcp.yml` の定義を `dependencies.mcp` へ移し、`apm:install` / `apm:ci` の `--only apm` を外す。
+  `config/sbx/mcp.yml` の定義を `dependencies.mcp` へコピーし、`apm:install` / `apm:ci` / `apm:lock-local` の `--only apm` を外す。
+  `config/sbx/mcp.yml` は `sandbox:mcp-add` が読むため残す。
 
 ## MCP サーバ
 
