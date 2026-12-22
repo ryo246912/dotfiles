@@ -136,15 +136,25 @@ else
 	echo "ℹ️ .claude.json のコピーはスキップしました"
 fi
 
-if [ ! -f ~/.crit.config.json ]; then
-	cat >~/.crit.config.json <<'EOF'
+# crit v0.25 以降の既定に合わせ、新しいコンテナでは XDG の保存先へ設定を生成する。
+# 従来の ~/.crit.config.json が既にあるコンテナは、そのまま従来の保存先を使い続ける。
+# crit と同じく、絶対パスでない XDG_CONFIG_HOME は無視する（docs/crit.md 参照）。
+case "${XDG_CONFIG_HOME:-}" in
+/*) crit_config="${XDG_CONFIG_HOME}/crit/config.json" ;;
+*) crit_config="${HOME}/.config/crit/config.json" ;;
+esac
+if [ -f "$crit_config" ]; then
+	echo "ℹ️ ${crit_config} は既に存在します"
+elif [ -f ~/.crit.config.json ]; then
+	echo "ℹ️ ~/.crit.config.json（従来の保存先）が既に存在します"
+else
+	mkdir -p "$(dirname "$crit_config")"
+	cat >"$crit_config" <<'EOF'
 {
   "no_open": true,
   "agent_cmd": "claude --dangerously-skip-permissions -p"
 }
 EOF
-	echo "✓ ~/.crit.config.json を生成しました"
-else
-	echo "ℹ️ ~/.crit.config.json は既に存在します"
+	echo "✓ ${crit_config} を生成しました"
 fi
 

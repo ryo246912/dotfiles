@@ -188,16 +188,27 @@ SH
 # devcontainer では post-start.sh が `docker port` で host port を調べていたが、sandbox では
 # ホスト側の sbx-agent が `sbx ports` で調べて SBX_CRIT_HOST_PORT として渡す。
 setup_crit() {
-    if [ ! -f "${HOME}/.crit.config.json" ]; then
-        cat >"${HOME}/.crit.config.json" <<'EOF'
+    # 新しい sandbox は crit v0.25 以降の既定どおり XDG の保存先を使う。
+    # 従来の ~/.crit.config.json がある sandbox は従来の保存先を使い続ける（docs/crit.md 参照）。
+    local crit_config
+    case "${XDG_CONFIG_HOME:-}" in
+    /*) crit_config="${XDG_CONFIG_HOME}/crit/config.json" ;;
+    *) crit_config="${HOME}/.config/crit/config.json" ;;
+    esac
+    if [ -f "$crit_config" ]; then
+        log_skip "${crit_config} は既に存在します"
+    elif [ -f "${HOME}/.crit.config.json" ]; then
+        log_skip "~/.crit.config.json（従来の保存先）が既に存在します"
+    elif mkdir -p "$(dirname "$crit_config")" && cat >"$crit_config" <<'EOF'
 {
   "no_open": true,
   "agent_cmd": "claude --dangerously-skip-permissions -p"
 }
 EOF
-        log_ok "~/.crit.config.json を生成しました"
+    then
+        log_ok "${crit_config} を生成しました"
     else
-        log_skip "~/.crit.config.json は既に存在します"
+        log_warn "${crit_config} を生成できませんでした"
     fi
 
     if [[ "${SBX_CRIT_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then

@@ -38,7 +38,12 @@ unset __np_host
 export NO_PROXY no_proxy
 
 host_port_file="${HOME}/.crit-host-port"
-detach_state_file="${HOME}/.crit/detach-client"
+# --wait 用の状態はcrit本体の保存先（~/.crit や XDG の crit/）の外に置く。
+# ~/.crit を作るとcritが従来の保存先を使うインストールとみなすため（docs/crit.md 参照）。
+case "${XDG_STATE_HOME:-}" in
+/*) detach_state_file="${XDG_STATE_HOME}/crit-wrapper/detach-client" ;;
+*) detach_state_file="${HOME}/.local/state/crit-wrapper/detach-client" ;;
+esac
 ssh_config="${HOME}/.config/ssh/config"
 
 # 通知不要な補助subcommandではなく、レビューの開始・継続かを判定する。

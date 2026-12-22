@@ -19,10 +19,10 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 | 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                                | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
 | ポート公開   | `appPort: 127.0.0.1::7842` でホストへ publish（host port は自動採番） | `config/devcontainer/devcontainer.json`                     |
 | 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                              | `config/devcontainer/devcontainer.json`                     |
-| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）               | `config/devcontainer/scripts/post-create.sh`                |
+| 動作設定     | `~/.config/crit/config.json` を生成（`no_open` / `agent_cmd`）        | `config/devcontainer/scripts/post-create.sh`                |
 | ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録                | `config/devcontainer/scripts/post-start.sh`                 |
 
-`~/.crit.config.json` の内容:
+`${XDG_CONFIG_HOME:-~/.config}/crit/config.json` の内容（従来の `~/.crit.config.json` があるコンテナでは生成しない）:
 
 ```json
 {
@@ -42,11 +42,15 @@ v0.25.0 は XDG に対応し、新規インストールでは設定を
 `~/.crit/` があれば従来の保存先を継続します。XDG 側に対象のファイル・ディレクトリが存在すると、
 その項目は XDG 側が優先されます。プロジェクトの `.crit/` は変わりません。
 
-このリポジトリの devcontainer / sbx は初期化時に `~/.crit.config.json` を生成するため、
-新しいコンテナでも従来の保存先を使います。独自ラッパーの `~/.crit/detach-client` と
-`~/.crit-host-port` は引き続き利用します。設定を XDG へ移した場合は、初期化スクリプトが生成する
-従来の設定より XDG の `config.json` が優先されるため、`no_open` / `agent_cmd` も移してください。
-保存先を自動で移動する処理は追加していません。
+このリポジトリの devcontainer / sbx は、新しいコンテナで設定を XDG 側の
+`${XDG_CONFIG_HOME:-~/.config}/crit/config.json` に生成します。`~/.crit` も作らないので、
+レビュー・セッションも `~/.local/state/crit/` に保存されます。従来の `~/.crit.config.json` が既にある
+コンテナでは何も生成せず、従来の保存先を使い続けます。保存先を自動で移動する処理はありません。
+手で XDG へ移す場合は、`no_open` / `agent_cmd` を含む設定ファイルごと移してください。
+
+ラッパーが `--wait` 用に記録する状態は `${XDG_STATE_HOME:-~/.local/state}/crit-wrapper/detach-client` に
+置きます。crit は `~/.crit` が存在すると従来の保存先を使うインストールとみなすため、crit 本体の保存先の外に
+分けています。`~/.crit-host-port` は従来どおり使います。
 
 - Finish Review は既定でプロンプトをクリップボードへコピーしなくなりました。待機中の agent への返却は
   継続するので、`--detach` / `--wait` のレビュー往復はそのまま使えます。手動コピーは終了ダイアログの
@@ -81,7 +85,7 @@ v0.25.0 は XDG に対応し、新規インストールでは設定を
 ```bash
 crit            # git の変更を自動検出してレビュー
 crit plan.md    # 特定ファイルをレビュー
-crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
+crit resume     # 保存済みレビュー（~/.local/state/crit/reviews または ~/.crit/reviews）を選んで再開
 ```
 
 1. 上のコマンドで crit を起動します。
