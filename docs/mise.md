@@ -642,6 +642,10 @@ mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（devcontai
 で読まれる。project の `auto_env = true` は global の `config.linux.toml` なども読み込ませる。
 `config.mac.toml` やロール別の設定は引き続き `MISE_ENV` で選ぶ。
 
+実際に読み込まれた設定ファイル・ツール・タスク・lockfile は `mise status`（2026.12.11 以降。read-only）で
+まとめて確認できる。trust されていない設定は読まずに skip と表示するので、`MISE_ENV` や trust の
+食い違いの切り分けに使う。
+
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが
 中身が違う）は、この振り分けではなく Tera テンプレートの `{% if os() == ... %}` を使う。
 
