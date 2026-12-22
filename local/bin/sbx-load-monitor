@@ -75,23 +75,24 @@ done >"$samples"
 now=$(date +%s)
 findings=$(awk -v ncpu="$NCPU" -v host_load="$HOST_LOAD" -v over="$OVERLOAD_LOAD" \
   -v hang="$HANG_MIN_SEC" -v stall="$STALL_MIN_SEC" -v prev="$PREV_CPU" '
-  BEGIN { while ((getline line < prev) > 0) { split(line, f, "\t"); ppid_[f[1]] = f[2]; pcpu[f[1]] = f[3] } }
+  BEGIN { while ((getline line < prev) > 0) { split(line, f, "\t"); ppid_[f[1]] = f[2]; pcpu[f[1]] = f[3]; pmembers[f[1]] = f[4] } }
   $2 == "L" { load[$1] = $3; mem[$1] = $4; next }
   $2 == "P" {
     sb = $1; cat = $3; pid = $4; et = $5; cpu = $6; cwd = $7
     # 子プロセスを 1 つの処理にまとめる。親の lefthook などは CPU を使わないため、CPU は合計で見る
     k = sb ":" cat ":" cwd
     if (!(k in gpid) || et > get[k]) { gpid[k] = pid; get[k] = et; gsb[k] = sb; gcat[k] = cat; gcwd[k] = cwd }
-    gcpu[k] += cpu
+    gcpu[k] += cpu; gn[k]++; gsum[k] += pid
   }
   END {
     for (k in gpid) {
       sb = gsb[k]; cat = gcat[k]; cwd = gcwd[k]
-      print k "\t" gpid[k] "\t" gcpu[k] > "/dev/stderr"
+      members = gn[k] ":" gsum[k]
+      print k "\t" gpid[k] "\t" gcpu[k] "\t" members > "/dev/stderr"
       if (cat == "push" || cat == "install") { busy++; busy_list = busy_list " " k }
       if (get[k] >= hang) print "hang\t" k "\t" sb " の " cat " (" cwd ") が " int(get[k]/60) " 分続いている"
-      # 代表のプロセスが前回と同じときだけ比べる。入れ替わると合計が減り、誤って停止と判定するため
-      if (get[k] >= stall && ppid_[k] == gpid[k] && gcpu[k] - pcpu[k] < 2)
+      # 前回と同じプロセスの集まりのときだけ比べる。worker が入れ替わると合計が減り、誤って停止と判定するため
+      if (get[k] >= stall && ppid_[k] == gpid[k] && pmembers[k] == members && gcpu[k] - pcpu[k] < 2)
         print "stall\t" k "\t" sb " の " cat " (" cwd ") が 5 分間ほぼ CPU を使っていない"
       heavy_any = 1
     }
