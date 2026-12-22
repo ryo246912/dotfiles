@@ -4,6 +4,7 @@
 depends = [
     "lint:rulesync",
     "lint:ls",
+    "lint:file-mode",
     "lint:action",
     "lint:toml",
     "lint:yaml",
@@ -123,6 +124,37 @@ shell = "bash -c"
 description = "Check shell script formatting with shfmt"
 # `shfmt -l .` は .zsh 等も探索し、bash として解析できず失敗するため、git 管理下の *.sh だけを対象にする。
 run = "shfmt -l $(git ls-files '*.sh')"
+
+["lint:file-mode"]
+description = "shebang と実行権限が食い違う mode 変更を検査する"
+# 既存の食い違いには bash / python3 経由で呼ぶ意図的なものがあるため、全件ではなく base からの mode 変更だけを見る。
+run = '''
+#!/usr/bin/env python3
+import os
+import subprocess
+import sys
+
+
+def git(*args):
+    return subprocess.run(["git", *args], check=True, capture_output=True).stdout
+
+
+base = os.environ.get("FILE_MODE_BASE") or git("merge-base", "origin/main", "HEAD").decode().strip()
+fields = git("diff", "--raw", "--no-renames", "-z", base, "HEAD").split(b"\0")
+errors = []
+for meta, path in zip(fields[::2], fields[1::2]):
+    old_mode, new_mode = meta.split()[:2]
+    if (old_mode.lstrip(b":"), new_mode) not in {(b"100644", b"100755"), (b"100755", b"100644")}:
+        continue
+    name = path.decode()
+    shebang = git("cat-file", "blob", f"HEAD:{name}")[:2] == b"#!"
+    if new_mode == b"100644" and shebang:
+        errors.append(f"{name}: shebang があるのに実行権限が外れました。戻す: git update-index --chmod=+x -- {name}")
+    elif new_mode == b"100755" and not shebang:
+        errors.append(f"{name}: shebang が無いのに実行権限が付きました。外す: git update-index --chmod=-x -- {name}")
+if errors:
+    sys.exit("\n".join(errors))
+'''
 
 ["lint:rulesync"]
 description = "rulesync のソースと生成済みルール・hooks・skills の差分と、設定の問題を検査する"
