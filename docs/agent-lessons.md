@@ -573,6 +573,7 @@ pr-lessons-review も同じヘルプを受け付けます。
 
 同期の `.git/sync.lock` はホストと全 sandbox で共有する。
 `lessons:sync` は、別の同期がロックを持っていれば最大 60 秒待ってから同期する。
+ロックを持つのは Git の操作（commit・pull・push）の間だけで、数分かかる Basic Memory の再インデックスは外してから行う。
 ロックの `owner` には持ち主の端末名（Linux では boot_id も）と PID が入る。同じ端末で PID が終了しているロックと、30 分以上前のロックは、
 異常終了の残骸として `lessons:sync` が外す。
 待ち切れずに失敗した場合は、表示された持ち主の同期が終わってから再実行する。

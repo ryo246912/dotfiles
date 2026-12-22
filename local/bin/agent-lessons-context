@@ -61,13 +61,22 @@ if [ -z "$(find "$SYNC_STAMP" -mmin -1440 2>/dev/null)" ] &&
 		lock="$gitdir/sync.lock"
 		mkdir "$lock" 2>/dev/null || exit 0
 		token="$(uname -n)/$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) $$ $(date +%s)"
-		trap "owner=\$(cat \"\$lock/owner\" 2>/dev/null); [ -n \"\$owner\" ] && [ \"\$owner\" != \"\$token\" ] || { rm -f \"\$lock/owner\"; rmdir \"\$lock\"; }" EXIT
+		release() {
+			owner=$(cat "$lock/owner" 2>/dev/null)
+			if [ -z "$owner" ] || [ "$owner" = "$token" ]; then
+				rm -f "$lock/owner"
+				rmdir "$lock"
+			fi
+		}
+		trap release EXIT
 		trap "exit 1" TERM
 		printf "%s\n" "$token" >"$lock/owner"
 		for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
 			[ ! -e "$gitdir/$state" ] || exit 0
 		done
 		git -C "$1" pull --rebase --no-autostash --quiet origin main || { git -C "$1" rebase --abort; exit 1; }
+		release
+		trap - EXIT
 		basic-memory reindex --search -p agent-lessons && touch "$2"
 	' sh "$LESSONS_DIR" "$SYNC_STAMP" >/dev/null 2>&1 &
 fi

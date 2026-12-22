@@ -228,6 +228,9 @@ if [ "$verifier_found" = false ]; then
 fi
 
 git push --quiet origin HEAD:refs/heads/main
+# 索引は端末ごとに持ち clone の Git 操作と競合しないため、数分かかる reindex の前に外して他の同期を待たせない
+release_lock
+trap - EXIT
 basic-memory reindex --search -p agent-lessons
 '''
 shell = "bash -c"
