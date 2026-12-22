@@ -1,0 +1,104 @@
+["lint:all"]
+# 独立したlint:shellタスクをグローバルの既定値へ含めないよう明示的に列挙する。
+# shellの検査をhookで強制するのはAI用devcontainerだけとする。
+depends = [
+    "lint:action",
+    "lint:toml",
+    "lint:yaml",
+    "lint:json",
+    "lint:md",
+    "lint:secret",
+    "lint:git-secrets",
+    "lint:betterleaks:staged",
+    "lint:betterleaks:head",
+    "lint:betterleaks:all",
+]
+description = "Run all linters"
+
+["lint:action"]
+depends     = ["lint:arbitre", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
+description = "Run all action linters"
+
+["lint:arbitre"]
+description = "Run arbitre"
+dir         = "{{cwd}}"
+run         = "arbitre --profile correctness --ignore 'SC2016:'"
+
+["lint:ghalint"]
+description = "Run ghalint"
+dir         = "{{cwd}}"
+run         = "ghalint run"
+
+["lint:zizmor"]
+description = "Run zizmor"
+dir         = "{{cwd}}"
+run         = "GH_TOKEN=$(gh auth token) zizmor --pedantic --min-severity=low .github/workflows"
+
+["lint:action-pins"]
+description = "Verify GitHub Actions dependency pins"
+dir         = "{{cwd}}"
+run         = "repo_root=${GH_ACTIONS_LOCK_REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}; if [ -f \"$repo_root/.github/workflows/actions.lock\" ]; then cd \"$repo_root\" || exit; gh-actions-lock --verify-local; elif [ -n \"$GITHUB_TOKEN\" ]; then pinact run --check; else ghtkn exec -- pinact run --check; fi"
+
+["lint:dockerfile-pin"]
+description = "Run dockerfile-pin check"
+dir         = "{{cwd}}"
+run         = "dockerfile-pin check --ignore-images docker/sandbox-templates:* --ignore-images docker.io/sbx/*"
+
+["lint:toml"]
+description = "Run lint TOML files"
+dir         = "{{cwd}}"
+hide        = true
+run         = "taplo format --check --config ~/.config/taplo/config.toml"
+
+["lint:yaml"]
+description = "Run lint YAML files"
+dir         = "{{cwd}}"
+hide        = true
+run         = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}'"
+
+["lint:json"]
+description = "Run lint JSON files"
+dir         = "{{cwd}}"
+hide        = true
+run         = "oxfmt --disable-nested-config --check '**/*.json'"
+
+["lint:md"]
+description = "Run lint Markdown files"
+dir         = "{{cwd}}"
+hide        = true
+run         = "oxfmt --disable-nested-config --check '**/*.md'"
+
+["lint:secret"]
+description = "Run secretlint"
+dir         = "{{cwd}}"
+run         = "secretlint '**/*' --secretlintrc ~/.config/secretlint/secretlintrc.json"
+
+["lint:git-secrets"]
+description = "Run git-secrets scan"
+dir         = "{{cwd}}"
+run         = "git secrets --scan"
+
+["lint:betterleaks:staged"]
+description = "Run betterleaks"
+dir         = "{{cwd}}"
+# v2 で --staged が削除されたため、公式手順どおり staged の差分を stdin --git-diff に渡す。
+# -v は v2 で検証（検出した認証情報をプロバイダーへ送信）を意味するため付けない。
+# pipefail で git diff の失敗を空の差分扱いにしないよう、bash で実行する。
+run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact"
+shell = "bash -c"
+
+["lint:betterleaks:head"]
+description = "Run betterleaks"
+dir         = "{{cwd}}"
+# v1 の --log-opts='HEAD' と同じく、HEAD から辿れる履歴を走査する。
+run = "betterleaks git . --revision=HEAD --redact"
+
+["lint:betterleaks:all"]
+description = "Run betterleaks"
+dir         = "{{cwd}}"
+run         = "betterleaks git . --redact"
+
+["lint:shell"]
+description = "Check shell script formatting with shfmt"
+dir         = "{{cwd}}"
+run         = "shfmt -l ."

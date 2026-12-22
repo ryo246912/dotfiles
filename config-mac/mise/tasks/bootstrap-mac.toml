@@ -1,0 +1,44 @@
+["bootstrap:mac-hotkeys"]
+description = "キーボードショートカットを設定する（option+tab でアプリ切替、ctrl+down で通知センター表示）"
+run = '''
+#!/bin/bash
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || { echo "mac 専用タスクです"; exit 1; }
+
+# option + tabでアプリケーションの切り替え
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 '
+  <dict>
+    <key>enabled</key>
+    <true/>
+    <key>value</key>
+    <dict>
+      <key>parameters</key>
+      <array>
+        <integer>65535</integer>
+        <integer>48</integer>
+        <integer>524288</integer>
+      </array>
+      <key>type</key>
+      <string>standard</string>
+    </dict>
+  </dict>
+'
+# ctrl + ↓で通知センターを表示
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 163 '
+  <dict>
+    <key>enabled</key>
+    <true/>
+    <key>value</key>
+    <dict>
+      <key>parameters</key>
+      <array>
+        <integer>65535</integer>
+        <integer>125</integer>
+        <integer>262144</integer>
+      </array>
+      <key>type</key>
+      <string>standard</string>
+    </dict>
+  </dict>
+'
+'''

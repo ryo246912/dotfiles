@@ -1,4 +1,0 @@
-[[snippets]]
-name            = "taproom(brew list)"
-snippet         = "taproom -f \"Expl. Installed\" -t"
-trigger-pattern = "brl"
