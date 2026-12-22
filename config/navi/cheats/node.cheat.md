@@ -50,6 +50,16 @@ npx sort-package-json
 ```
 
 ```sh
+% concurrently
+
+# concurrently : run commands in parallel, show only the named ones [ex:concurrently -n api,web --show web "npm:dev:api" "npm:dev:web"]
+concurrently -n <names> --show <shown_names> <commands>
+
+# concurrently : run commands in parallel, hide the named ones
+concurrently -n <names> --hide <hidden_names> <commands>
+```
+
+```sh
 % storybook
 
 # storybook : run local-server

@@ -24,7 +24,7 @@ mise bootstrap dotfiles apply --force --yes "~/.local"
 公式packageにも `pulls-review` aliasがあります。zshでは同名functionで `~/.local/bin/pulls-review` を
 優先します。設定反映後にshellを開き直してください。ほかのshellでは `~/.local/bin` をmise shimsより前に
 PATHへ置くか、補助コマンドを絶対パスで呼びます。`command -v pulls-review` で確認できます。
-`pulls.review` は0.3.4に固定しています。mise lockfile更新はネットワークが利用できる環境で行ってください。
+`pulls.review` の版は `config/mise/config.toml` の `npm:pulls.review` で固定し、Renovateで更新します。mise lockfile更新はネットワークが利用できる環境で行ってください。
 
 ## 使い方
 

@@ -32,6 +32,7 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。ソースはrules
 - `command -v rtk`で囲んでいるのは、rtkが入っていない環境（devcontainerなど、同じsettings.jsonを共有する場所）でBashのたびにhook errorを出さないためです。
 - この書き方だとrtkは自分のhookを検出できず、`rtk gain`や`rtk discover`の先頭に`No hook installed — run rtk init -g`という警告が出ます（`rtk init --show`も「not found」と表示します）。書き換えは正しく動いているので、下の「設定file」にある`suppress_hook_warning = true`で警告を止めます。
 - hookは書き換え後のコマンドを返すだけで、permissionの判定は変えません。
+- Codexには登録しません。rtkには`rtk hook codex`がありますが、Codexのコマンドの安全判定は`rtk`を展開しないため、`git push`のような変更系のコマンドを書き換えると見分けにくくなります（[rtkのCodex hookの説明](https://github.com/rtk-ai/rtk/blob/v1.4.0/hooks/codex/README.md)）。
 - telemetryは既定で無効です（`rtk telemetry status`で確認できます）。
 
 ### 同期後のhook登録確認
@@ -49,6 +50,13 @@ jq -e 'any(.hooks.PreToolUse[]?;
 `command -v`が成功し、`jq`が`true`を出して終了コード0になれば登録済みです。`false`や非0終了なら、`config/rulesync/.rulesync/hooks.json`と同期結果を確認してください。`rtk init --show`は上記のguard付きhookを検出できないため、この確認の代わりにはなりません。
 
 登録確認後はClaude Codeを再起動し、新しいセッションで`git status`を実行して`rtk gain`の利用回数が増えることを確認します。登録確認だけでは、Claude Codeによる実際の呼び出しまで保証しません。
+
+hookがコマンドをどう書き換えるかは、実行せずに確かめられます。`config/rtk/config.toml`を変えたあとは、設定が読み込めているかも確認します。
+
+```bash
+rtk hook check git status    # 書き換え後のコマンドを表示する（dry-run。例: rtk git status）
+rtk pipeline status          # 設定の読み込みに失敗していないか（1.4.0で読めない設定も表示）
+```
 
 ## 何が変わるか
 
@@ -115,6 +123,12 @@ rtk session                # 直近sessionごとのrtk利用率と出力量
 
 ```bash
 RTK_DISABLED=1 git log -n 3
+```
+
+素の出力を受け取りつつ`rtk gain`の集計には残したい場合は`rtk bypass <コマンド>`を使います（1.0で`rtk proxy`から改名。旧名も使えます）。
+
+```bash
+rtk bypass git log -n 3
 ```
 
 特定のコマンドを常に書き換えの対象外にする場合は、rtkの設定fileに`exclude_commands`を書きます（次の「設定file」を参照）。
