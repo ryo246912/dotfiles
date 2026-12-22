@@ -326,5 +326,6 @@
   "skipDangerousModePermissionPrompt": true,
   "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
+  "inputNeededNotifEnabled": true,
   "language": "japanese"
 }
