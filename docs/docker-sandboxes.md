@@ -251,6 +251,9 @@ Settings > Resources > Advanced の Disk usage で見られます。
   `sbx rm` で片付けます。ディスクは sandbox 単位で増えるので、ここが一番効きます。
   現状確認は `mise run sandbox:disk`、回収は `mise run sandbox:prune`
   （[ディスクを空ける](#ディスクを空けるimage-layer-の-prune)参照）。
+- **負荷と worktree は自動で見張る。** 複数の sandbox で push・install が重なったときや host の swap が
+  逼迫したときに T3 の AI を起こす監視と、マージ済み worktree の毎時の片付けを
+  [`docs/sbx-load-monitor.md`](sbx-load-monitor.md) で設定できます。
 - **ディスクが厳しいなら devcontainer を使う。** `multi-worktree dev --devcontainer` で
   従来経路に戻せます。隔離より資源効率を優先する場面では素直にこちらです。
 - **同じタスク内で Claude のセッションを増やすだけなら sandbox を増やさない。** sandbox の中で
