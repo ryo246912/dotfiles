@@ -51,6 +51,7 @@ globs:
 - 呼べるツールは、このセッションの一覧にあるものだけ。Claude Code で遅延ロードされるツールは ToolSearch で先に読み込む（他のツールでは対象外）
 - コマンドが無い（command not found）場合は、同じ呼び出しを繰り返さず `mise ls` / `which` で確認し、無いことをユーザーに報告する
 - 長くかかるコマンドは、`timeout` を明示するか、対象を絞って分割する
+- `MISE_DATA_DIR` を scratchpad や `/tmp` へ向け直して mise を実行しない。導入済みのツールが見えなくなり、PATH に残った元の shim から mise を呼び直して再帰するため。`MISE_CACHE_DIR` も、sandbox の `/tmp` は容量が小さく hardlink も効かないため向け直さない。ツールが足りなければ、その repo の `mise.toml` で `mise install` するか、ユーザーに報告する
 - `git commit` / `git push` / `gh pr create` は、`&&` やパイプで他のコマンドと連結せず、1 回の呼び出しにつき 1 つだけ実行する（CodeRabbit の PreToolUse hook が複合コマンドを拒否するため）
 - hook や deny ルールにブロックされたら、同じ操作を繰り返さず、ブロックの理由を読む。ブロックを回避する手段は取らず、許可された範囲で別の方法を検討し、解決できなければユーザーに報告する
 

@@ -26,7 +26,11 @@ ENV SHELL=/usr/bin/zsh
 RUN chsh -s /bin/zsh
 
 # Install mise to /usr/local/bin for global access
-RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh
+# 版を固定しないと、この layer の cache が古い mise を残し続ける。2026.12.8 未満は、
+# MISE_DATA_DIR を変えたときに PATH 上の /mise/data/shims へ戻って再帰する（jdx/mise#16695）。
+# renovate: datasource=github-releases depName=jdx/mise
+ARG INSTALL_MISE_VERSION=v2026.12.8
+RUN curl https://mise.run | MISE_VERSION="$INSTALL_MISE_VERSION" MISE_INSTALL_PATH=/usr/local/bin/mise sh
 
 # Configure mise environment variables
 ENV MISE_DATA_DIR=/mise/data
