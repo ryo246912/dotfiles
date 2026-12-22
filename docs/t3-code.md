@@ -612,6 +612,12 @@ T3 の一覧には親で絞る引数がないため、範囲の下限より古�
 /delegate-list -a                                # 自動のサブエージェントも含める
 ```
 
+`delegate-list` は `t3_thread_list` の既定（アーカイブ済みを含まない）で一覧を取るため、アーカイブした子は表に出ない。
+nightly `0.1.18-nightly.20261221.6559` 以降は、エージェントが `t3_thread_list` に `archived: true` を渡して
+アーカイブ済みのスレッドも探せる（行に `archivedAt` が付く）。アーカイブした子スレッドを探すときは、
+チャットで「アーカイブ済みのスレッドから探して」と頼む。`t3_thread_search` はアーカイブ済みを検索しない。
+[変更 PR #61511](https://github.com/pingdotgg/t3code/pull/61511)
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。
@@ -1162,6 +1168,14 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
 - 承認を有効にする前に接続した端末は、有効にした後も信頼済みのまま残る
   （#32098 のメンテナー発言）。有効にしたら、一覧で信頼済みの端末を確認し、不明な端末は失効させる
 - 使わない端末は失効させ、使わなくなった環境は Deregister する
+- `t3 connect --for <メールアドレス>` による「マシンの追加要求」は、アドレスを知っていれば誰でも送れる。
+  nightly `0.1.18-nightly.20261221.6574` 以降のデスクトップアプリは、追加要求を T3 Connect の通知で知らせる。
+  **Review** で確認コードを表示し、自分が実行したコマンドに出たコードと一致するときだけ **Add machine** を押す。
+  通知を閉じる・**Not now**・拒否のいずれかで、その端末ではそのアカウントの追加要求の通知が 24 時間止まる
+  （要求自体は T3 Connect の一覧に残る）。通知が不要なら
+  **Settings → General → Notifications → T3 Connect join requests** をオフにする。
+  [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6600/docs/user/remote-access.md) ·
+  [変更 PR #61647](https://github.com/pingdotgg/t3code/pull/61647)
 - 公開するのは、権限を絞った sandbox（この構成では work3 など）の環境だけにする。
   認証情報を多く持つホスト本体は公開しない
 - 不安がある場合は T3 Connect を使わず、Tailscale や SSH で接続する
