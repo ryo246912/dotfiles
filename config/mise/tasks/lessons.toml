@@ -51,6 +51,12 @@ basic-memory reindex --search -p agent-lessons
 '''
 shell = "bash -c"
 
+["lessons:doctor"]
+description = "Check the agent-lessons Basic Memory project with basic-memory doctor (read-only)"
+# 読み取り専用。self-test は一時 home に project を作って索引・検索まで試すため遅く、既定では省く。
+# 全 project と self-test まで見るときは basic-memory doctor を直接実行する。
+run = "basic-memory doctor --project agent-lessons --skip-self-test"
+
 ["lessons:sync"]
 description = "Commit local agent-lessons changes, pull, rule lessons checked in escalation/<scope_key>.md, push, and reindex Basic Memory"
 run = '''
