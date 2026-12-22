@@ -382,8 +382,9 @@ while read -r pid uid name mem_mb; do
 
     state_file="$state_dir/$name.kills"
     touch "$state_file"
-    awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" >"$state_file.tmp"
-    mv -f "$state_file.tmp" "$state_file"
+    tmp=$(mktemp "$state_file.XXXXXX")
+    awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" >"$tmp"
+    mv -f "$tmp" "$state_file"
     recent=$(wc -l <"$state_file" | tr -d ' ')
 
     detail="name=$name pid=$pid uid=$uid mem_mb=$mem_mb threshold_mb=$threshold_mb action=$action"
