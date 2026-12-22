@@ -68,7 +68,12 @@ while IFS= read -r line; do
     echo "skip $name: 未コミットの変更あり"
     continue
   }
-  mt=$(mtime "$p" "$p"/.git | sort -n | tail -1)
+  gd=$(git -C "$p" rev-parse --absolute-git-dir) || {
+    echo "skip $name: git dir を取得できない"
+    continue
+  }
+  # worktree の直下と .git だけでは、中のファイルの編集・commit で更新されない
+  mt=$(for f in "$p" "$gd"/HEAD "$gd"/index "$gd"/logs/HEAD; do [ -e "$f" ] && mtime "$f"; done | sort -n | tail -1)
   [ $((now - mt)) -ge $RECENT_SEC ] || {
     echo "skip $name: 直近に更新あり"
     continue
