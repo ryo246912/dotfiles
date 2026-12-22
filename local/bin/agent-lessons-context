@@ -73,10 +73,10 @@ repo=$(printf '%s' "$keys" | jq -r 'if length == 3 then .[2] else empty end')
 # given（自分が書いた指摘）はレビュー観点なので、review 系 skill でだけ読む
 search() {
 	local filter
-	filter=$(jq -cn --argjson keys "$1" '{scope_key: {"$in": $keys}, source: {"$in": ["received", "team"]}}')
+	filter=$(jq -cn --argjson keys "$1" '{scope_key: {"$in": $keys}, source: {"$in": ["received", "team"]}, status: "active"}')
 	# 2 回直列に呼ぶので、合計が hook の打ち切り（40 秒）に収まるようにする
-	timeout 15 basic-memory tool search-notes --type lesson --status active --filter "$filter" \
-		--project agent-lessons --page-size "$2" --json 2>/dev/null
+	timeout 15 basic-memory tool search --note-types lesson --filters "$filter" \
+		--project agent-lessons --page-size "$2" --compact --json 2>/dev/null
 }
 
 # リポジトリ固有の教訓（地図の座標の扱いなど）が広く効く教訓に押し出されないよう、別に引いて先に出す

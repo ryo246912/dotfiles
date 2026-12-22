@@ -25,7 +25,9 @@ mise run skills:sync
 
 `mise.toml` の `[bootstrap.repos]` に両リポジトリのURLとリリースタグを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。親ディレクトリの `~/Programming/private` は既存の `~/Programming/work3` の隣です。このホスト側の配置と、後述のスキルリポジトリ内のグループは別です。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
 
-1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` の全checkout（追加の `agent-lessons` を含む）を指定タグで用意します。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
+Renovate による private リポジトリのタグ更新には、手元の Git 認証とは別に [Mend の PAT・Host Rule 設定](renovate.md#private-リポジトリのタグを取得する) が必要です。
+
+1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` のcheckoutを用意します。`skills`・`skills-private` は指定タグ、参照用の `agent-lessons` は `main` の最新コミットに揃えます。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
 2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
 公開側はリポジトリ直下、非公開側では用途別の `private/` と `work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
@@ -46,7 +48,9 @@ mise run skills:config -- --editor 'code --wait'
 
 ClaudeとCodexの同じ相対パスのファイルは1件にまとめて表示します。Claude側（なければCodex側）を開き、編集後の内容をもう一方へ同じ内容でコピーします。両者の内容が異なる場合は警告を出し、編集結果で上書きします。`--list` は候補の相対パス・環境名・パス・作成元をJSON表示し、内容は出力しません。
 
-Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/`、host のプリセット（`host/presets/*.md`。skills リポジトリで配布する `dotfiles-apply.md` などは同期で上書きされるため除く）を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+
+host のプリセットは、公開 skills の checkout（`~/Programming/private/skills/skills/host/SKILL.md`）を確認できる場合だけ候補にします。確認できない場合は警告を出して host のプリセットを除外します。`mise run skills:sync` を実行してから選び直してください。他の個人設定は引き続き編集できます。
 
 個人設定はホストの各配置先で編集します。sbxではホストのスキル共有を利用する前提です。このタスクはホストの編集だけを担当し、sandboxへの接続・コピー・同期は行いません。
 
@@ -56,8 +60,6 @@ Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`co
 2. ソースと生成物をcommit・pushし、`v1.2.3` 形式の新しいタグを作成する。公開済みタグは付け替えない。
 3. RenovateがGitHubのタグを検出し、dotfiles の `mise.toml` の `ref` を更新するPRを作成する。
 4. Renovateの更新PRが自動マージされたら、`mise run skills:sync` を実行する。
-
-Renovateは `.github/renovate.json` のcustom manager（`github-tags`）で3リポジトリのタグを追跡します。これら3リポジトリはリリース待機期間を0日に設定し、タグ更新を自動マージ対象にしています。非公開リポジトリのタグを取得するには、Renovate側にもread権限が必要です。認証情報は公開設定へ記載しません。ブランチの新しいコミットだけでは更新されません。`skills:update` や独自lockfileの更新操作は不要です。公開dotfilesにはリポジトリURLとタグが載りますが、非公開スキル本文・個別のスキル名は含めません。
 
 ### Claude.ai / Codex Cloud
 
@@ -238,6 +240,8 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `last30days`
 - `modern-web-guidance`
 - [`impeccable`](#impeccableimpeccable)
+- [TasteLab と `viewport-audit`](#tastelab-と-viewport-audit)
+- [`ui-research`](#ui-research)
 - `prompt-master`
 - `desloppify`
 - [`i-have-adhd`](#i-have-adhd)
@@ -260,6 +264,31 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
 自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
 依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## TasteLab と `viewport-audit`
+
+`pr-uiux-review` は、代替案を具体化した後、動き・操作感・文言・情報密度の選好で推奨が変わる場合だけ [TasteLab](https://github.com/PostHog/tastelab) で案をすり合わせます。現 PR 案と代替案を同じ条件で比較し、提出済みの選好や文言修正を最終比較に渡します。回答がなくても指摘と暫定推奨を返します。未導入環境では画像とチャットで続行します。
+
+通常 checkout の `~/dotfiles` で `mise bootstrap dotfiles diff` と `mise bootstrap dotfiles apply` を実行し、`mise install github:PostHog/tastelab`、`mise run skills:sync`、`mise --cd "$HOME" run apm:install` で CLI とスキルを反映します。
+
+TasteLab CLI は mise、MCP は `config/sbx/mcp.yml` のホスト側 stdio サーバーとして管理します。`mise run sandbox:mcp-add` で登録後、通常の sandbox MCP 読み込み手順で利用します。Web UI はホストの `http://127.0.0.1:4179/` で開きます。port が使用中なら起動を失敗させ、別セッションの画面を使うことを防ぎます。コンテナの port 公開は不要です。ホスト権限で `project_dir` 配下のファイルを読み書きし、回答・スケッチを `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）へ保存します。どちらも sandbox のファイルシステム隔離は適用されません。信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+
+レビューの round と試作は MCP サーバー側の一時ディレクトリへ保存し、`project_dir` にそのホスト側パスを指定します。コンテナ内だけのパスは渡しません。回答・スケッチはサーバー側の `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）配下に保存されます。回答待ちの間は round の一時領域を残し、最終レポートに比較画像と選定理由を保存してから後片付けします。対象リポジトリへの設定・履歴追加は行いません。試作での選好は、実装済み画面の検証とは区別します。
+
+[viewport-audit](https://interfaces.dev/skills/viewport-audit) は APM で配布します。単体では全ルートの監査と修正を行う upstream スキルです。`pr-uiux-review` から使う場合は PR の影響画面・状態に絞り、狭幅から広幅、ブレークポイントの境界で崩れを確認し、画像・発生幅・原因を返します。自動修正・テスト追加は行いません。実機のタッチ操作は `pr-mobile-review` に残し、同じ条件の確認記録を再利用します。
+
+## `ui-research`
+
+[ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md) は、設計を決める前に他製品・OSS・アクセシビリティ指針を調べ、出典と確認方法を付けて推奨案をまとめるスキルです。既存 UI やレビューの原則だけでは操作方式を決めにくい場合に使います。
+
+```text
+/ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて    # Claude Code
+$ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて     # Codex
+```
+
+Claude Code では `name-only` で登録しているため、スキル一覧には名前だけが表示されます。必要なときに上記のように明示的に呼び出します。
+
+上流が調査後の候補として挙げる `prototype` と `animation-vocabulary` は、この構成では導入していません。案内された場合は、そのスキルの実行を前提にせず、調査結果を使って通常の実装・モック作成を依頼するか、必要なスキルの追加を別途検討します。
 
 ## `i-have-adhd`
 

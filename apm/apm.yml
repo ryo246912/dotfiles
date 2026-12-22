@@ -29,6 +29,13 @@ dependencies:
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    # 設計判断に外部事例が必要な場合の UI 調査（tag なし、lockfile の commit で pin）。
+    # 上流が次の候補として挙げる prototype / animation-vocabulary は導入しない（docs/ai-skill.md 参照）。
+    - emilkowalski/skills/skills/ui-research
+    # PR の影響画面を複数幅で確認する。レビュー時は修正を行わない（tag なし、lockfile で pin）。
+    - jakubkrehel/skills/skills/viewport-audit
+    # UI 文言の明確さ・用語の一貫性をレビューする（tag なし、lockfile の commit で pin）。
+    - batuhankarasakal/Skills/skills/ux-writing
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
     - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.26
@@ -57,7 +64,7 @@ dependencies:
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
     - vercel-labs/skills/skills/find-skills#v1.11.0
-    - mvanhorn/last30days-skill/skills/last30days#v4.10.0
+    - mvanhorn/last30days-skill/skills/last30days#v5.0.1
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.5
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
@@ -65,12 +72,12 @@ dependencies:
     - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
     - nanaism/yomiyasu/skills/yomiyasu#v3.3.0
     # Ponytail は skill ディレクトリ単位で配布する。
-    - DietrichGebert/ponytail/skills/ponytail#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-debt#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-gain#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-help#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-review#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-audit#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-debt#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-gain#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-help#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-review#v5.4.0
     # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
     # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。
     # path 末尾が `global` で配置名が skill 名にならないため、object 形式 + alias で書く。

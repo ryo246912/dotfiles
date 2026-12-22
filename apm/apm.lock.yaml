@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-19T12:03:25.403462+00:00'
+generated_at: '2026-12-21T12:51:31.510186+00:00'
 apm_version: 0.33.0
 dependencies:
 - repo_url: ayghri/i-have-adhd
@@ -94,6 +94,40 @@ dependencies:
     .claude/skills/plannotator-review/SKILL.md: sha256:a8825021da1fca8d31447081af0c20f626be462e3bb7d923fd49e5f546d7c68a
     .claude/skills/plannotator-review/agents/openai.yaml: sha256:9e928f07b26f69d78f92ce3fb2d16efc427e4daa5f640d01a19cc23131b8be24
   content_hash: sha256:91ac4f7d94e27e16a58b072d7093aa362bbcdfbf2fee813201507adaa9c4d9e4
+- repo_url: batuhankarasakal/skills
+  materialization_repo_url: batuhankarasakal/Skills
+  name: ux-writing
+  host: github.com
+  resolved_commit: 13b8cc03768e03fa30c6b4f65ff233ab5667dac5
+  version: unknown
+  virtual_path: skills/ux-writing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ux-writing
+  - .agents/skills/ux-writing/SKILL.md
+  - .agents/skills/ux-writing/agents/openai.yaml
+  - .agents/skills/ux-writing/examples/ux-writing.json
+  - .agents/skills/ux-writing/scripts/check-ux-writing.mjs
+  - .agents/skills/ux-writing/scripts/ux-writing.js
+  - .claude/skills/ux-writing
+  - .claude/skills/ux-writing/SKILL.md
+  - .claude/skills/ux-writing/agents/openai.yaml
+  - .claude/skills/ux-writing/examples/ux-writing.json
+  - .claude/skills/ux-writing/scripts/check-ux-writing.mjs
+  - .claude/skills/ux-writing/scripts/ux-writing.js
+  deployed_file_hashes:
+    .agents/skills/ux-writing/SKILL.md: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+    .agents/skills/ux-writing/agents/openai.yaml: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+    .agents/skills/ux-writing/examples/ux-writing.json: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+    .agents/skills/ux-writing/scripts/check-ux-writing.mjs: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+    .agents/skills/ux-writing/scripts/ux-writing.js: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+    .claude/skills/ux-writing/SKILL.md: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+    .claude/skills/ux-writing/agents/openai.yaml: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+    .claude/skills/ux-writing/examples/ux-writing.json: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+    .claude/skills/ux-writing/scripts/check-ux-writing.mjs: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+    .claude/skills/ux-writing/scripts/ux-writing.js: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+  content_hash: sha256:0031a6c2f16acac92dd92033da58baaf3c56e0bf71ca65fc57e922ac69b2c689
 - repo_url: cathrynlavery/diagram-design
   name: diagram-design
   host: github.com
@@ -1271,8 +1305,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail
   is_virtual: true
@@ -1290,8 +1324,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-audit
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-audit
   is_virtual: true
@@ -1309,8 +1343,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-debt
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-debt
   is_virtual: true
@@ -1328,8 +1362,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-gain
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-gain
   is_virtual: true
@@ -1347,8 +1381,8 @@ dependencies:
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-help
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-help
   is_virtual: true
@@ -1359,15 +1393,15 @@ dependencies:
   - .claude/skills/ponytail-help
   - .claude/skills/ponytail-help/SKILL.md
   deployed_file_hashes:
-    .agents/skills/ponytail-help/SKILL.md: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
-    .claude/skills/ponytail-help/SKILL.md: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
-  content_hash: sha256:4582025c3923072fb6c35b8cbd75adf4f7ce47df0eff43cc9a2a39808537fd61
+    .agents/skills/ponytail-help/SKILL.md: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
+    .claude/skills/ponytail-help/SKILL.md: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
+  content_hash: sha256:d42c5297a826c987f0b4c816c254fb132376325342dab963a0da1957d65e3ab2
 - repo_url: dietrichgebert/ponytail
   materialization_repo_url: DietrichGebert/ponytail
   name: ponytail-review
   host: github.com
-  resolved_commit: 7801d061243d7b753bad0e0b3c057cd250b11755
-  resolved_ref: v5.3.3
+  resolved_commit: 4b36f09c2754e7663f93afe1ee8b79b684e59356
+  resolved_ref: v5.4.0
   version: unknown
   virtual_path: skills/ponytail-review
   is_virtual: true
@@ -1378,9 +1412,26 @@ dependencies:
   - .claude/skills/ponytail-review
   - .claude/skills/ponytail-review/SKILL.md
   deployed_file_hashes:
-    .agents/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
-    .claude/skills/ponytail-review/SKILL.md: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
-  content_hash: sha256:800dc0c86402978e12359f701b9e0c81ba4607a0cd0027f4596d0f835a67eadc
+    .agents/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+    .claude/skills/ponytail-review/SKILL.md: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
+  content_hash: sha256:09a76b3ba054a5f343bbfd23240f1a39f44bfb6bb6fa05ee31b642b7b95fd74f
+- repo_url: emilkowalski/skills
+  name: ui-research
+  host: github.com
+  resolved_commit: 82d613b20ae1ef6e8c1951232d8f8edabf784f95
+  version: unknown
+  virtual_path: skills/ui-research
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ui-research
+  - .agents/skills/ui-research/SKILL.md
+  - .claude/skills/ui-research
+  - .claude/skills/ui-research/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ui-research/SKILL.md: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+    .claude/skills/ui-research/SKILL.md: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+  content_hash: sha256:4ec6f54d5873d9902e8a769cf81f9aacf5cdcd8c3404047406ca136127c52954
 - repo_url: fkubota/understand-mode
   name: understand
   host: github.com
@@ -2320,6 +2371,55 @@ dependencies:
     .claude/skills/modern-web-guidance/guides/webmcp/agentic-javascript-tools.md: sha256:7855c25536d863e6f989be6ced12c946ef40cd232cf59908b79f0d119bf55f10
     .claude/skills/modern-web-guidance/guides/webmcp/webmcp.md: sha256:ed20a7cb5bb400b186e234ec0f4ffa0d923ded078447777ff42499cce902afa9
   content_hash: sha256:cf232428182dfd23bd67a4c2e36090f98e9d73381d731be45494bb319904c056
+- repo_url: jakubkrehel/skills
+  name: viewport-audit
+  host: github.com
+  resolved_commit: 2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a
+  version: unknown
+  virtual_path: skills/viewport-audit
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/viewport-audit
+  - .agents/skills/viewport-audit/SKILL.md
+  - .agents/skills/viewport-audit/agents/openai.yaml
+  - .agents/skills/viewport-audit/browsers.md
+  - .agents/skills/viewport-audit/checks.md
+  - .agents/skills/viewport-audit/measure.js
+  - .agents/skills/viewport-audit/no-browser.md
+  - .agents/skills/viewport-audit/regression-test.md
+  - .agents/skills/viewport-audit/reporting.md
+  - .agents/skills/viewport-audit/sweep.mjs
+  - .claude/skills/viewport-audit
+  - .claude/skills/viewport-audit/SKILL.md
+  - .claude/skills/viewport-audit/agents/openai.yaml
+  - .claude/skills/viewport-audit/browsers.md
+  - .claude/skills/viewport-audit/checks.md
+  - .claude/skills/viewport-audit/measure.js
+  - .claude/skills/viewport-audit/no-browser.md
+  - .claude/skills/viewport-audit/regression-test.md
+  - .claude/skills/viewport-audit/reporting.md
+  - .claude/skills/viewport-audit/sweep.mjs
+  deployed_file_hashes:
+    .agents/skills/viewport-audit/SKILL.md: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+    .agents/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .agents/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .agents/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .agents/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .agents/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .agents/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .agents/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .agents/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+    .claude/skills/viewport-audit/SKILL.md: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+    .claude/skills/viewport-audit/agents/openai.yaml: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+    .claude/skills/viewport-audit/browsers.md: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+    .claude/skills/viewport-audit/checks.md: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+    .claude/skills/viewport-audit/measure.js: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+    .claude/skills/viewport-audit/no-browser.md: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+    .claude/skills/viewport-audit/regression-test.md: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+    .claude/skills/viewport-audit/reporting.md: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+    .claude/skills/viewport-audit/sweep.mjs: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
+  content_hash: sha256:1fd1c5214cb1c794483bee90f62105fbe37048b55876461c1ca1c3c416964119
 - repo_url: marekkirejczyk/skills
   name: explain-with-slides
   host: github.com
@@ -2560,8 +2660,8 @@ dependencies:
 - repo_url: mvanhorn/last30days-skill
   name: last30days
   host: github.com
-  resolved_commit: 392dc4f4fb2b1a7ff8286b4481f17276a07f262b
-  resolved_ref: v4.10.0
+  resolved_commit: 38a6cfb52081aa77c3bf9264cc254bc959d3903a
+  resolved_ref: v5.0.1
   version: unknown
   virtual_path: skills/last30days
   is_virtual: true
@@ -2612,6 +2712,7 @@ dependencies:
   - .agents/skills/last30days/scripts/lib/bounded_get.py
   - .agents/skills/last30days/scripts/lib/brief_capture.py
   - .agents/skills/last30days/scripts/lib/brightdata.py
+  - .agents/skills/last30days/scripts/lib/captions.py
   - .agents/skills/last30days/scripts/lib/categories.py
   - .agents/skills/last30days/scripts/lib/chrome_cdp.py
   - .agents/skills/last30days/scripts/lib/chrome_cookies.py
@@ -2683,7 +2784,9 @@ dependencies:
   - .agents/skills/last30days/scripts/lib/permission_preflight.py
   - .agents/skills/last30days/scripts/lib/perplexity.py
   - .agents/skills/last30days/scripts/lib/person.py
+  - .agents/skills/last30days/scripts/lib/person_background.py
   - .agents/skills/last30days/scripts/lib/person_linkedin.py
+  - .agents/skills/last30days/scripts/lib/person_privacy.py
   - .agents/skills/last30days/scripts/lib/pinterest.py
   - .agents/skills/last30days/scripts/lib/pipeline.py
   - .agents/skills/last30days/scripts/lib/planner.py
@@ -2770,6 +2873,7 @@ dependencies:
   - .agents/skills/last30days/scripts/lib/yahoo_finance.py
   - .agents/skills/last30days/scripts/lib/youtube_yt.py
   - .agents/skills/last30days/scripts/reddit_canary.py
+  - .agents/skills/last30days/scripts/run-python.sh
   - .agents/skills/last30days/scripts/setup-keychain.sh
   - .agents/skills/last30days/scripts/setup-pass.sh
   - .agents/skills/last30days/scripts/store.py
@@ -2823,6 +2927,7 @@ dependencies:
   - .claude/skills/last30days/scripts/lib/bounded_get.py
   - .claude/skills/last30days/scripts/lib/brief_capture.py
   - .claude/skills/last30days/scripts/lib/brightdata.py
+  - .claude/skills/last30days/scripts/lib/captions.py
   - .claude/skills/last30days/scripts/lib/categories.py
   - .claude/skills/last30days/scripts/lib/chrome_cdp.py
   - .claude/skills/last30days/scripts/lib/chrome_cookies.py
@@ -2894,7 +2999,9 @@ dependencies:
   - .claude/skills/last30days/scripts/lib/permission_preflight.py
   - .claude/skills/last30days/scripts/lib/perplexity.py
   - .claude/skills/last30days/scripts/lib/person.py
+  - .claude/skills/last30days/scripts/lib/person_background.py
   - .claude/skills/last30days/scripts/lib/person_linkedin.py
+  - .claude/skills/last30days/scripts/lib/person_privacy.py
   - .claude/skills/last30days/scripts/lib/pinterest.py
   - .claude/skills/last30days/scripts/lib/pipeline.py
   - .claude/skills/last30days/scripts/lib/planner.py
@@ -2981,6 +3088,7 @@ dependencies:
   - .claude/skills/last30days/scripts/lib/yahoo_finance.py
   - .claude/skills/last30days/scripts/lib/youtube_yt.py
   - .claude/skills/last30days/scripts/reddit_canary.py
+  - .claude/skills/last30days/scripts/run-python.sh
   - .claude/skills/last30days/scripts/setup-keychain.sh
   - .claude/skills/last30days/scripts/setup-pass.sh
   - .claude/skills/last30days/scripts/store.py
@@ -2990,8 +3098,8 @@ dependencies:
   - .claude/skills/last30days/scripts/watchlist.py
   - .claude/skills/last30days/scripts/x_lane_parity.py
   deployed_file_hashes:
-    .agents/skills/last30days/.skillignore: sha256:58262b7f392d8a3471449c30bb2911c5c74632ddab9fc63e9e0b28861f263c0e
-    .agents/skills/last30days/SKILL.md: sha256:3b658c1e61a30841b83cf592c83d05f16eb6cdcc0408ab73c0a63aeaa8541334
+    .agents/skills/last30days/.skillignore: sha256:7a6589540e5555ba96d0fef865ce56c0b3906b0bff2fa1b69deb7c2395016a45
+    .agents/skills/last30days/SKILL.md: sha256:1c2214251d4768b7dfca135f08293b188d42926199508156138ead0e65b138bd
     .agents/skills/last30days/agents/openai.yaml: sha256:f46e7f09d3118dee7324ac165391ccb7ffe55323d1d75304e34062017913939c
     .agents/skills/last30days/assets/aging-portrait.jpeg: sha256:92704fa189ea77fb5397c39326a2155bcfb4ca4f0baf577191a49cff5db277cc
     .agents/skills/last30days/assets/claude-code-rap.mp3: sha256:d85ef20d37a067d645bc80b7179fd09644d6c42c8c85dbdc84bb877fbd051d10
@@ -3000,9 +3108,9 @@ dependencies:
     .agents/skills/last30days/assets/swimmom-mockup.jpeg: sha256:f112cae725cc181192fb2cdcb6741d8a295b05609e50fc440d946c127681c751
     .agents/skills/last30days/references/agent-mode.md: sha256:72fd3e5772c9113a936084bbdf13e503c52231f46bfbababef90adc4e1e8118b
     .agents/skills/last30days/references/category-peers.md: sha256:a973e60f03ed242e769767b24c85c6a1fe412bc853796ada75f25eab68152bd0
-    .agents/skills/last30days/references/comparison.md: sha256:b081f6d6904e30f8ad01d3d86ce5f6030b02bc7282bbff575605cdad251e9937
-    .agents/skills/last30days/references/competitors.md: sha256:a3d971de89c5c00685b3ad86b63b8c14b35a9603ee2a3fbc3f1c55c8c3c8c7d2
-    .agents/skills/last30days/references/discovery.md: sha256:add4aa7763ec20c4249b259e7e1714e720ce0e6aa1f1c4ef1ddb1a269f549726
+    .agents/skills/last30days/references/comparison.md: sha256:cd8979d55a249e1458facfefe5f3c27d56a1fe5bd8f24c0144d765b67fba1fbe
+    .agents/skills/last30days/references/competitors.md: sha256:7012da39ca487a1550f1ed3fdfae9e3031cf945c994966eef3d4dbb8c780b3fc
+    .agents/skills/last30days/references/discovery.md: sha256:28f229c4399fc06e01f0d2a158c8281f909f95e9c14427f1b2887178242fe750
     .agents/skills/last30days/references/followups.md: sha256:8eb061d6748737e77ae98bffd2ec06a4574c6d99d6898833a450ae9112d96208
     .agents/skills/last30days/references/grok-bot-x.md: sha256:c195ee2b8419c9e9cbab9e26e253c44ef858de05f4260d714e10657ca8abd6a8
     .agents/skills/last30days/references/hiring-signals.md: sha256:cdc8b79d13ad771fc08ec78466e39f19fe79ae23e8d7c432e7a04d9e1034cf8f
@@ -3011,70 +3119,71 @@ dependencies:
     .agents/skills/last30days/references/patent-signals.md: sha256:7b6360147fd7a8670ada697c5feb144970752e043eec62236b7ba09527977191
     .agents/skills/last30days/references/recommendations.md: sha256:c32213bdb6c39689795be0727301e5773ce13bee7679f7f1dfc991347c7219e0
     .agents/skills/last30days/references/reddit-session.md: sha256:463f8a5a8883731962368952edd91a0a4c94192c9d2ca1d588a28d6ab83e0a86
-    .agents/skills/last30days/references/research-runbook.md: sha256:f0c3da08873d38a3ceeafd5c509bca92f2d38b945072c337cf47ec9b5be1d9d2
+    .agents/skills/last30days/references/research-runbook.md: sha256:362a49362361004315ff376638a47ce48408efc9219400fbc6d366ab760aaef2
     .agents/skills/last30days/references/runtime.md: sha256:a83958b94271a4566d0f0718a48625ac51329d81004db90f42eb339888521faf
     .agents/skills/last30days/references/save-html-brief.md: sha256:071505d2819b43743484832678f33c5e0a24606ba717be1748e61f32937b09e5
-    .agents/skills/last30days/references/setup-wizard.md: sha256:d323ed7d58c0b01dc70263d0bc93a42c787ec06ad7a7825cca85202962c09fcb
-    .agents/skills/last30days/references/synthesis.md: sha256:4eb4810a16d5eedcc049c676fb42a8ab40162ab16ecb4aca05e33d5925e229e7
+    .agents/skills/last30days/references/setup-wizard.md: sha256:f9d9a2791bada0ae75f54f3e705b3d3d6c57835492f554d95240af499a484ee4
+    .agents/skills/last30days/references/synthesis.md: sha256:108de6806b9d969e8723b43cf579ef9ec3b46c784d4c72a54154228dab5d1e10
     .agents/skills/last30days/scripts/box_chrome_login.py: sha256:636c75e85ee4ec98b0013618e27a28350160b0861db64cca2f603fd6d5f74d77
     .agents/skills/last30days/scripts/briefing.py: sha256:b6edcba169b8c51d34c94ced1d52ed5190d7c4ad5d30fc50eb7d19055cad80bb
-    .agents/skills/last30days/scripts/build-skill.sh: sha256:e2eaf20305613b342ff94c38f720f61549a1dc5f63221823088221894d571cf3
+    .agents/skills/last30days/scripts/build-skill.sh: sha256:c8fa1a99e6827730c46db1ee9fa1d0dad5b8035ea59d8eb9673d93723cf495fe
     .agents/skills/last30days/scripts/capture_brief_hook.py: sha256:89ca9a713ab6bec7ad1834f2b7efe791a819f9b2ee337533f9e7862d4613fd15
     .agents/skills/last30days/scripts/compare.sh: sha256:88e7100c6c6759a811521155cb4664ae8b0886eb0b455072c4df2b34a8d46c12
     .agents/skills/last30days/scripts/evaluate_search_quality.py: sha256:d06369508f5c017c50a1bb39e2efcbefea97464039e2c9c154f9284d8052930f
-    .agents/skills/last30days/scripts/last30days.py: sha256:2c62acb4948d1cccf7f10f49e525030079801ad8f380bdbeb2850896af8b70da
+    .agents/skills/last30days/scripts/last30days.py: sha256:1e2c8a65ee3992e0100ce2e0a79d65964868b3047c586ce05895703a3760e1b1
     .agents/skills/last30days/scripts/lib/__init__.py: sha256:3fb925405f898201188f9b5eea04e214ea8c8a64643397fd727f08ffeea234d9
     .agents/skills/last30days/scripts/lib/agentcookie.py: sha256:f3bd2afb73836322d5d5e391031ffb234c9078447c27971fc812e4f81e247972
-    .agents/skills/last30days/scripts/lib/amazon.py: sha256:adc763492d603cb613f6826bbbadcfd617b8adfa9ccc55df9a7b2da27a50a3ec
-    .agents/skills/last30days/scripts/lib/arxiv.py: sha256:56776e0a24bd98ff7cc176725fb182b24b9da592ad0a045338a107f5c2235fb5
+    .agents/skills/last30days/scripts/lib/amazon.py: sha256:2965ed22a49e31771eef67fefab05cc2e32b09e369cc825187c483a4c47c5701
+    .agents/skills/last30days/scripts/lib/arxiv.py: sha256:0fdc1fba55194fb0fdf76a654e8fb99f5ba051bcf2ae772c22a6667c3a1137a8
     .agents/skills/last30days/scripts/lib/auth_safety.py: sha256:e703dfa7dfead07fbe8cc30343451f2d61f3c2cb6e7de160e834a2b3609e15f5
-    .agents/skills/last30days/scripts/lib/backends.py: sha256:65da2d7d1ccc055c415b7ba94c859f9a65f115c147ca1a11f3ff5352ca59167a
+    .agents/skills/last30days/scripts/lib/backends.py: sha256:c737417928532bf74fa4dd5f172482f4286a311519983acb5a12e3c124267139
     .agents/skills/last30days/scripts/lib/bird_x.py: sha256:02815f433afd27f493d919fb21ba3ae5b768eac61706fe06fa03d45d11266da3
-    .agents/skills/last30days/scripts/lib/bluesky.py: sha256:779d7e8310a9366d85979e1676787077c3f1e481f85bc86199fe3d983948a146
+    .agents/skills/last30days/scripts/lib/bluesky.py: sha256:ced2092765e187f61e5fb0b18f4e973979f6ccc49e7c735a6489f014c76138e4
     .agents/skills/last30days/scripts/lib/bounded_get.py: sha256:9eeef821e781fba0c0fb2e9eba19a903f871636a3c79a21ff215517a36a070dc
     .agents/skills/last30days/scripts/lib/brief_capture.py: sha256:ccfc49adaecf67b9fcd35053e12227be52e91f86cca590bb84ca2eb01be66db9
     .agents/skills/last30days/scripts/lib/brightdata.py: sha256:9f3dc552a378b51c75c7fe1de10d7bca6ffac471a48f63b95275b317e802a966
+    .agents/skills/last30days/scripts/lib/captions.py: sha256:971b8c628264c0cd913f021b437c0b9579231fadfc816895b3fdaf2d183e3fae
     .agents/skills/last30days/scripts/lib/categories.py: sha256:49f6ceb48912b9395a494d392746a3495988a0605db90c4861b6ae45ef73dc36
     .agents/skills/last30days/scripts/lib/chrome_cdp.py: sha256:949dc09c57ee151785a1488e9cb8b659b0ba5f809fe6b13cb703c5b1c238ac86
     .agents/skills/last30days/scripts/lib/chrome_cookies.py: sha256:0f19b495860a23ff7ebb5a512c20b1568004052e2ccf6d53cc0232b9bf8aa431
-    .agents/skills/last30days/scripts/lib/cjk.py: sha256:92279dd6d6643b1d4e95793f23e082579c18392114ee19b27a3cdb48cb67d890
+    .agents/skills/last30days/scripts/lib/cjk.py: sha256:e19faa2b6978b4ee5af7d339b57a103b2c51975acc81a62fae979a9127e4d5a8
     .agents/skills/last30days/scripts/lib/cluster.py: sha256:e081ea2c973ea48cdadced212e4ca5155e8146351d4293774621792f68b8d0c1
     .agents/skills/last30days/scripts/lib/cluster_diversity.py: sha256:90a5a87fc5d97ddf4683c545976b0fdce1a0811d9fbcf3095f1cbef928f677ec
-    .agents/skills/last30days/scripts/lib/company_names.py: sha256:f2ff75e47826693677a328d0fff65d2e81861f019be0ef9485017c2f3aa42ec2
-    .agents/skills/last30days/scripts/lib/company_resolve.py: sha256:284b8ec3b374fd4ac010eca8e9887e3ed6dfa39b80e197b6e23e70fe919f813a
-    .agents/skills/last30days/scripts/lib/competitors.py: sha256:574d0ec4bb9c8f271b530a3c127ea76f74524df27f517b587a619c8c45e326a1
+    .agents/skills/last30days/scripts/lib/company_names.py: sha256:37fd32da20f0d660e80cb52cd10d0115fb3bf260294749949e4ebdc80084577c
+    .agents/skills/last30days/scripts/lib/company_resolve.py: sha256:21bf083777b36e80da2baa0d562b4446b77e0b28ae25dcbf55b31fec902f8dd6
+    .agents/skills/last30days/scripts/lib/competitors.py: sha256:7163ad9c8c897a9335012cf63de673ac71dde50895acecc78f04af21b57fe76b
     .agents/skills/last30days/scripts/lib/cookie_extract.py: sha256:4a6e8aa83d8739cdf69ce8ac957f2de2e67897c83701cd316e763102e92db606
     .agents/skills/last30days/scripts/lib/cookie_paths.py: sha256:dd2d36cf9335b22a4db36294995a07e4cfb36b6c4ab2a7088e739bb8d4a47857
     .agents/skills/last30days/scripts/lib/corpus.py: sha256:875bdeceddd502a4a8e7bd93a68a80307510142f7224b7ed352981b929315262
-    .agents/skills/last30days/scripts/lib/dates.py: sha256:59e82db5775674be5041cc0a19ef11e71b7d099fa3cf00c3f5170252eb556053
-    .agents/skills/last30days/scripts/lib/dedupe.py: sha256:743a177796a4513a406fea27da3f9fefb307e7ca7f90f6c3a489ddb4510e4349
-    .agents/skills/last30days/scripts/lib/deepline.py: sha256:611b3d1e02ee88575a198ce1fc055b31fafb03da2d3f353f6f811446b5da02c3
-    .agents/skills/last30days/scripts/lib/devto.py: sha256:87a56d6ef5ae34c92ba603575597286df2311447712edaa8d7e7c6db2c98a104
-    .agents/skills/last30days/scripts/lib/digg.py: sha256:e1140d93228f1c72e91cac5d40166dca736f06b96f0b5b718c86522506d08fae
-    .agents/skills/last30days/scripts/lib/discovery_handoff.py: sha256:2049b940cc818d2a18e953f1fdf224be4455aa37ba541af025dbca043d061bdd
-    .agents/skills/last30days/scripts/lib/doctor.py: sha256:1cc2eff8f7ccb54e9250e672cb7b33721db41227652f3222da6fe2882deaaf67
-    .agents/skills/last30days/scripts/lib/dripstack.py: sha256:1a9fb0c84fc811c7b2419f007b63edda19732a3ac1d7519175d0f8f3de9c4d16
-    .agents/skills/last30days/scripts/lib/employer_site.py: sha256:727c760dfed522e3c63e27a50c6189feec991553d188be81674c63cb1f9f1ddd
-    .agents/skills/last30days/scripts/lib/entity_extract.py: sha256:0a56050ad540de884451357bd9b9b30579748266eb3e4ce350ffd1cb7730ec1f
-    .agents/skills/last30days/scripts/lib/env.py: sha256:3ca444198e78de9d7866e430599c5c73bf874f3fbbd6e29c537a724880647ca2
+    .agents/skills/last30days/scripts/lib/dates.py: sha256:763db8a0c9ce628f31fabbd96e58e9eadcf7d1b7a2a9f47cfa236854a1209910
+    .agents/skills/last30days/scripts/lib/dedupe.py: sha256:3af5a83adab35df5a161757b0cd4f03dadc36c9ce35f9438431f460b53ea2c66
+    .agents/skills/last30days/scripts/lib/deepline.py: sha256:c7a327262e3aee7a4d2164a5a5c97c18d4f3b761635be676d91e08144402df49
+    .agents/skills/last30days/scripts/lib/devto.py: sha256:39995035f69171a3dd866584d04a27598b9a44f059db1046284d2762cc537e98
+    .agents/skills/last30days/scripts/lib/digg.py: sha256:e2f670ace9c71e442882566776e10ce3c8affa75e6b4d5a3ba375435b0f26eb6
+    .agents/skills/last30days/scripts/lib/discovery_handoff.py: sha256:6e5ab215efc8bbf7a5faf7fb518be3c62887e4f4f4a4984f67714399d5aeea1c
+    .agents/skills/last30days/scripts/lib/doctor.py: sha256:65ea793f0e2f645d36f481e544ba1d75e1a512431d975adc27391bdd97c6f7b9
+    .agents/skills/last30days/scripts/lib/dripstack.py: sha256:83248b01fdfc6ece6b53ea671e20169ce76133cb874c58ebec69bf49faed6230
+    .agents/skills/last30days/scripts/lib/employer_site.py: sha256:0e7da0542f662b1a0be11b5cba6fa5426dd9c585106ca300c271ad0899398849
+    .agents/skills/last30days/scripts/lib/entity_extract.py: sha256:af5256db01bc442544ee6677a9520efa9f4e07e1ca23416b2483757003c5b4f6
+    .agents/skills/last30days/scripts/lib/env.py: sha256:3de80fdacca3c65a9e6958f811f0d16d6e5215094a812d02d5c8f5de09b82765
     .agents/skills/last30days/scripts/lib/fanout.py: sha256:f4231ff42cf1f7ff47d9729422640e79d178a78fe8425822705b1a2beac97a9e
     .agents/skills/last30days/scripts/lib/feed.py: sha256:16750daf5f70e19268159a5641b254d6d0c24d730bbacfb29749a8b48ea745ae
     .agents/skills/last30days/scripts/lib/fetch_memo.py: sha256:3fca3694b5ec169c6487769374c74159d3f1856e2eb419947dbc163b7bb7d97f
-    .agents/skills/last30days/scripts/lib/freshness.py: sha256:b22b4cdb457663320c801764f308205f88a844308fd0800eb8584cf2300e84ca
-    .agents/skills/last30days/scripts/lib/fusion.py: sha256:bb0b77c317a5591729ecce7dd6e3de47f4ee0be13ef269a9960d2bf7e6188514
-    .agents/skills/last30days/scripts/lib/github.py: sha256:96b4bff02a1a9d32390596f3d1bbf0fec31a851b8759d54d68d181e4e64ed276
+    .agents/skills/last30days/scripts/lib/freshness.py: sha256:dad1903e859ef1973e837a4b6abbd23865974ff14cbb1b05ad0271a349fdee1f
+    .agents/skills/last30days/scripts/lib/fusion.py: sha256:89ab6950b48523f3728a6b57c24050243191a8d94c03c4b00e39a69777cd8301
+    .agents/skills/last30days/scripts/lib/github.py: sha256:d076a3ac628c2cc07994e8db382e3102d2beaadd18f80e84ba4dff7a947502db
     .agents/skills/last30days/scripts/lib/grok_audit.py: sha256:751b5841d58b7ebf8d780febf150ec865f6c439396f06ed3ba87a4e4548e6187
-    .agents/skills/last30days/scripts/lib/grok_x.py: sha256:33a738d4f4ca57d51bdd252ab10e49af4af739731539fa2bb4776e3a4ff38b96
-    .agents/skills/last30days/scripts/lib/grounding.py: sha256:3fe4ac01447911d94aa3ff0145f130cdc5ee26bfb1b91c723d4690ccd955fced
-    .agents/skills/last30days/scripts/lib/hackernews.py: sha256:51b387b350a3b2620d72f3d013d213192066d3455546aea6f8918783e8c86985
+    .agents/skills/last30days/scripts/lib/grok_x.py: sha256:cc1349d485c1aef1d2be2de9d9a78217c7faef205e8460fbeb421e76cdfbfa35
+    .agents/skills/last30days/scripts/lib/grounding.py: sha256:fff0958fc52a9596e2498a0f740b9a7d4572fb2f1b9746c53ef7bb1e42afe7c2
+    .agents/skills/last30days/scripts/lib/hackernews.py: sha256:f698d63355bf75ee06ceb6473dc6d164c4917829895a3b220a72a0dd2cee9b26
     .agents/skills/last30days/scripts/lib/health.py: sha256:1e92bdd078471494a7760d60a9a6108e3e16c9054f855c2e2257904fe879c5d5
     .agents/skills/last30days/scripts/lib/hiring_signals.py: sha256:e8b45db41e0fd2109234c8d7d4687f6b6a1820ea2b74f00b57efec80ce579647
-    .agents/skills/last30days/scripts/lib/hook_installer.py: sha256:7c9ca1221938910eb0944e10f683da1d49291d98fa1f7309561e01538ce18274
+    .agents/skills/last30days/scripts/lib/hook_installer.py: sha256:a3225bac840a617d306ffcd2a7039e0fb89c1595a5d37ad2dd89d9dc084264c5
     .agents/skills/last30days/scripts/lib/hosted.py: sha256:ae07069e204fe60e1607f97229418c3a656366a8cd5235bfe4bab8e4838dacf0
     .agents/skills/last30days/scripts/lib/html_publish.py: sha256:608a47a3c727d83a27f4102af8093e87575194f2c6e17f3f361f5a0a468ac461
-    .agents/skills/last30days/scripts/lib/html_render.py: sha256:df227f6b1d56b5b43ce48576244381312e721c6dfb0114a368ee884bc39f47a4
-    .agents/skills/last30days/scripts/lib/http.py: sha256:18f1b0737fc6bc1a70f7cfa0e21df91562a62f0de6b05a729d45da4a28412ad1
-    .agents/skills/last30days/scripts/lib/instagram.py: sha256:406679526b126a0b0ecd82e057a5081b944c903bdb08eb824af2b5f58038461d
+    .agents/skills/last30days/scripts/lib/html_render.py: sha256:e3b488e1cbcfbb3cf2dd0340857687477e93e7899916640dc0c9b2cee849d326
+    .agents/skills/last30days/scripts/lib/http.py: sha256:87ca9f46b85b6b8d348fe058f578c7d8d62f53ab3d16c325e4e0ef169367852f
+    .agents/skills/last30days/scripts/lib/instagram.py: sha256:71d09110c2090bcc58380c1c0e8c81bd9c96797a4d0d9dae0a1d267db6b673b1
     .agents/skills/last30days/scripts/lib/job_boards/__init__.py: sha256:c11873e231229b52ba84476318dc3cfa93ad7f2f46c5ce62da06344e95d40831
     .agents/skills/last30days/scripts/lib/job_boards/detect.py: sha256:8451fbc02b87f3fd6aa9089bd6e9d9c58ea365d1b977bdf4c33e9d0b52e7d70b
     .agents/skills/last30days/scripts/lib/job_boards/google.py: sha256:55ec27872053359e272d19cc35d3323ae4ca31598b7e72c93bb5e24239d40941
@@ -3082,48 +3191,50 @@ dependencies:
     .agents/skills/last30days/scripts/lib/job_boards/jibe.py: sha256:fc80938ece8b1dc67c23fb5a822ca75633447da7352a66c9a9cad15c045c0282
     .agents/skills/last30days/scripts/lib/job_boards/kula.py: sha256:a843c11cdfdb6302c6fb0b64334c100fe67bc04b9bf59be4d1155574bd8d9d77
     .agents/skills/last30days/scripts/lib/job_boards/oracle.py: sha256:38008976b7c5edf748935bef6688b2e610d5250ac468789f966ef539d52447dd
-    .agents/skills/last30days/scripts/lib/job_boards/phenom.py: sha256:bb53fb236b05189ed9b94f35f42ab521612bf2ddd8bd7e2dd0b8e772af987d1b
+    .agents/skills/last30days/scripts/lib/job_boards/phenom.py: sha256:7206a37132e9c22b314cf96507481f6266f6dbf641f998ea4ed450f44ab3bd65
     .agents/skills/last30days/scripts/lib/job_boards/robots.py: sha256:62dc0a03b5f451b294c604e4cece774e8ed61d1692e357d4eb1f79c014f8d7b7
     .agents/skills/last30days/scripts/lib/job_boards/sitemap.py: sha256:6c372b333770643df874f597398a6f0cf99eb7c138143a6c4745779c33774478
     .agents/skills/last30days/scripts/lib/job_boards/talentbrew.py: sha256:539337d3609c73b009e3ced34b349c4a97c5cc7fc8f3d984646c5e07f835d5d6
     .agents/skills/last30days/scripts/lib/job_boilerplate.py: sha256:9eb3766dd0aec1ce3a7c1020eb2debb6a57c47b3348ae80613c11c089f075103
-    .agents/skills/last30days/scripts/lib/jobs.py: sha256:980b66b9d16abf588eeec3743bec91ccb2ced4d968a2dd5826e949b29366c241
+    .agents/skills/last30days/scripts/lib/jobs.py: sha256:fcf6b306a460a44d39840985a50e9c3feafe44b94d1524a0127a4b0186eab0bf
     .agents/skills/last30days/scripts/lib/jobs_digest.py: sha256:be674c59818608b9a571c74c6f8c2c3764dbeaf54c6bcb9e4d458df46869abf2
     .agents/skills/last30days/scripts/lib/jobs_story.py: sha256:a75f4e5eaa3333729098ac8878d507df2f7c3412b0bd31c835f9a88c2db415fa
     .agents/skills/last30days/scripts/lib/jobs_teams.py: sha256:90ddc33995b332ad26a961a7aae44fc7f9f4b52afe920f92a585aba6cde508c5
-    .agents/skills/last30days/scripts/lib/juejin.py: sha256:f1210045d5a6f8c39d5eee7cae3675855724564dda4a74eb683c0e8dbd0c4525
+    .agents/skills/last30days/scripts/lib/juejin.py: sha256:11fe0a5b5f3b950d78bccbf7e107788209ac5ae2f9519ba1f417f9f503234f6c
     .agents/skills/last30days/scripts/lib/library.py: sha256:a82cc4dbfe7a28b5a4d3532a14141c98e4f4b82ba98031efb6bd5ac1ae623261
-    .agents/skills/last30days/scripts/lib/library_index.py: sha256:2776235a843aa0bd9bcdd4b4a5589a259efc30c36bacbb577fe627c292fd7ffc
-    .agents/skills/last30days/scripts/lib/linkedin.py: sha256:086dcbc78bdf0f3f3459b274a7d484d522a204e42528635d0e17db81f3e63b59
+    .agents/skills/last30days/scripts/lib/library_index.py: sha256:6e59e5e62a3754a09341e8bb6a1ab0ef2c144b40662da9e80cf773e2ad56e003
+    .agents/skills/last30days/scripts/lib/linkedin.py: sha256:61e4ac4744a9896c76b0e51dfc52cd1290ac3d0a8b0feca8bde99ea1396f927d
     .agents/skills/last30days/scripts/lib/log.py: sha256:89baf1f424d36685358fdd1b0aaea9fce6c722675506f3bc1a063a3c4dbf2159
     .agents/skills/last30days/scripts/lib/meta_ads.py: sha256:3f6cbeb8f729a1dfb3fca3357a069b88e55db4318014a017c655b5db9b1eeeca
-    .agents/skills/last30days/scripts/lib/news_rss.py: sha256:bd4cb0fa7ddd1a3c0714ad308637268acd4ac2361aae7db4140324bec3eee72f
-    .agents/skills/last30days/scripts/lib/normalize.py: sha256:44ee1ac42144e28e7e911a7398e1612c4f3c4a87cddd6bd64f54af32043366a5
-    .agents/skills/last30days/scripts/lib/parallel_mcp.py: sha256:c8aea39bcc5c08f24807230b595f0e8a21e6a4b3133ca1c524764911f82e01a6
+    .agents/skills/last30days/scripts/lib/news_rss.py: sha256:caab1c2967dae64f78892ddd8c83580d4089948faf468055d3633824d2f05ec9
+    .agents/skills/last30days/scripts/lib/normalize.py: sha256:c7d89c6fe2df512e99b590fda73d5fb65b91acd065026184fa942258b512c220
+    .agents/skills/last30days/scripts/lib/parallel_mcp.py: sha256:deb3c89f8383da563ec794a400c6c73f7b0445c204873f686b7361d4df45865a
     .agents/skills/last30days/scripts/lib/patent_digest.py: sha256:c2881de120175dc22c0641c4c15ff081f4e6681c7af69d563334b55eecacd693
     .agents/skills/last30days/scripts/lib/patents.py: sha256:f51fd2c8a1f7088f3fbb61583238a58dd8f70ed45e0119c0331e3bfd20d6dc9b
     .agents/skills/last30days/scripts/lib/permission_preflight.py: sha256:51ac3cda879b88e86d56ef2ab67a706a1edd4a8dea47916c8982c8eee5840e6f
     .agents/skills/last30days/scripts/lib/perplexity.py: sha256:2dd3263c9ba36d5c2a4f1d1a300c3d1ddecf72e16ccd1cf30dab74ad343209df
-    .agents/skills/last30days/scripts/lib/person.py: sha256:81a9fc494838372ee2ad2338be6d0350a05ccb7db1071324714f66c897a30edf
-    .agents/skills/last30days/scripts/lib/person_linkedin.py: sha256:d53b442e6aae7d20b5803b0fbec98c0b38d834945a7e95e2678999dc8d800c55
+    .agents/skills/last30days/scripts/lib/person.py: sha256:1f342f55be429b77205469a857069cf79fb411efffcc921544c6a3e819ff5326
+    .agents/skills/last30days/scripts/lib/person_background.py: sha256:1e40d43e453eee96d2d1532c238b370100951f1812c7a4710c1af9c4829a8653
+    .agents/skills/last30days/scripts/lib/person_linkedin.py: sha256:ba83229ee701754026fc14da9b50b4d7d26fd8ea639a118caddcf73f437dcc26
+    .agents/skills/last30days/scripts/lib/person_privacy.py: sha256:8426fd963a85c06fe8f05617f00482602e09010e89c4b6c95f958f4e2acf3d7d
     .agents/skills/last30days/scripts/lib/pinterest.py: sha256:e097c2f575b9832b7f3f5ac76ceba0306cc2d544aa9d7b3495475930f5418620
-    .agents/skills/last30days/scripts/lib/pipeline.py: sha256:898cfc6bd1d8913c6f3672668cf45227dd11f62c4df69a5f8321dcf245288d05
-    .agents/skills/last30days/scripts/lib/planner.py: sha256:a130493ce07a41429c44c09a04c61c31c1a5dafd9d89f736a5aa3dac3711dc8e
-    .agents/skills/last30days/scripts/lib/podcasts.py: sha256:da7dbdaf7ebd98d0e91678568bda2496614fd0d2097bbb56b17bd2c7911a439e
-    .agents/skills/last30days/scripts/lib/polymarket.py: sha256:2c80ee93f63798200bb5b04fb7f47cf883328bc39bb4803adf1bce709d25fc23
+    .agents/skills/last30days/scripts/lib/pipeline.py: sha256:da4ded8be01730f0d79282017baa052191ecf36b63be1a8feaf9817e9a7b10c2
+    .agents/skills/last30days/scripts/lib/planner.py: sha256:35d501cbbded719b293350ad7b30c4e9715c80b7b342686a23605ef47e389411
+    .agents/skills/last30days/scripts/lib/podcasts.py: sha256:0b5dda3702db2a4b318c90f93e5b79f9171719cbb9df3e01323a42094033ae7a
+    .agents/skills/last30days/scripts/lib/polymarket.py: sha256:356b94d8b1c0e7abb04039c5685c211e8275ef524bf3bcd8f7a3353e1b05c6cd
     .agents/skills/last30days/scripts/lib/preflight.py: sha256:0fafa53bc63a44ad4525d99d6bb37080b0693e2d45265ce36af09b4a0e9b2c9b
-    .agents/skills/last30days/scripts/lib/prescriptions.py: sha256:77cc79e689e24aa487898bf9440cb82585bcd35a7921f8db8834bed7ce8f5430
-    .agents/skills/last30days/scripts/lib/private_files.py: sha256:395eb7954172a2f31042e1a24263ea1310e1822fbda8b6c42ff92d66ea42073d
+    .agents/skills/last30days/scripts/lib/prescriptions.py: sha256:bb0de6e65fcb889c579f0675cc752a02b421acb7023deb9768fb4044937b2c44
+    .agents/skills/last30days/scripts/lib/private_files.py: sha256:87b5a9b772796cd941dbb9ddc5bfbddf1f2ad3461855c812eb94181a5981548e
     .agents/skills/last30days/scripts/lib/providers.py: sha256:6f1039b8196bcb1f38de9c927a37588c8595d61271c0093064a8eb0b88b7fe6f
     .agents/skills/last30days/scripts/lib/proxy.py: sha256:cfe2bc29f6b2f07dd81c77bcef674375e7903127a0c29ab0db342d729a60dd17
     .agents/skills/last30days/scripts/lib/public_host.py: sha256:37ad054f3a833b979f41b53c20e3ed37fbb510108ad15744cff7d209544e4e80
     .agents/skills/last30days/scripts/lib/quality_nudge.py: sha256:e87dcc9fde42b1697c01bec4e7cc623219aaab1d9c73d657c10d152feb8b80ea
     .agents/skills/last30days/scripts/lib/query.py: sha256:9177e3d20a6613724c0164b4df401b6a1876e62f288dd342b90400ead61afb56
-    .agents/skills/last30days/scripts/lib/reddit.py: sha256:e09efd3a84f740accbda55a92805047787929db1477bc2af470ed6aa02f6249a
-    .agents/skills/last30days/scripts/lib/reddit_arctic.py: sha256:205219922f02707addd5cf8af8c969e349c0df723dad4ff8a358aa42eeafe868
+    .agents/skills/last30days/scripts/lib/reddit.py: sha256:0e4f7bf772fd81d698be261a4d91f4fcd3a28cecfb0134f37116fc492b0d4950
+    .agents/skills/last30days/scripts/lib/reddit_arctic.py: sha256:e845ba93e4f9559aaf290bccad16d061a181d981cadef446ba991332ba516523
     .agents/skills/last30days/scripts/lib/reddit_discover.py: sha256:734b1856382b8410195465d1b9cc9d305f32329f4c035fc3fba50613e555552c
-    .agents/skills/last30days/scripts/lib/reddit_enrich.py: sha256:4e4e31a09cfc40c90557a7dc2c982885ed7d20df2d3d5b94167249da9123e2de
-    .agents/skills/last30days/scripts/lib/reddit_envelope.py: sha256:3094804ec48bd0c3014f665dbd655d71d58c70df4f3b489efbb2ef6349b30e4f
+    .agents/skills/last30days/scripts/lib/reddit_enrich.py: sha256:ddf1edc601d369559bdf6037760a55a07fbeea0db0b120cb5ac0c8b31ccb1e14
+    .agents/skills/last30days/scripts/lib/reddit_envelope.py: sha256:3963a8ae4fd21da3f39c3c018781106558700a0ae30a491e8b48b4bf5ea286ab
     .agents/skills/last30days/scripts/lib/reddit_health.py: sha256:f47eb299cb20e70dace69772364c8eb8022962ebf2ac1f17a7b1d405ab7e64c0
     .agents/skills/last30days/scripts/lib/reddit_hydrate.py: sha256:6e3ed7cddb4c4c7a58a50c11e241cdd2f5a690839179668486423c1e75118117
     .agents/skills/last30days/scripts/lib/reddit_keyless.py: sha256:edc7f229e09e1036ded8172d5dd53b26d343074a418a77448b601b8a8873d97c
@@ -3131,39 +3242,39 @@ dependencies:
     .agents/skills/last30days/scripts/lib/reddit_public.py: sha256:474339dedba3ae58a7db1ef420cb78aad50928c0f43821ef278fffe3904ab356
     .agents/skills/last30days/scripts/lib/reddit_refs.py: sha256:427b49375f18cd5b3dc6bd2033f6e7f8a98f6b1c2fff46f581afda991d96d37e
     .agents/skills/last30days/scripts/lib/reddit_search.py: sha256:c09a85f101583118045c442f12d2610179fd1df5d8adc14ecc22402aeaaa3d0c
-    .agents/skills/last30days/scripts/lib/reddit_session.py: sha256:da966a9ced06db82987a8bbece6633cfb84bf947dc592902fcf94816c86c3aad
+    .agents/skills/last30days/scripts/lib/reddit_session.py: sha256:88ae35d085d805f3631e7edf64fcd8fe4eaf8bab01f5337eaa4d3ef29f4e7234
     .agents/skills/last30days/scripts/lib/reddit_shreddit.py: sha256:0e9f7224d206a0b35be0a7e4e5c0d50d953c09b898d5993041416633a5754ee0
     .agents/skills/last30days/scripts/lib/registers.py: sha256:ade22de39ae86766c678baa492719e830cab60e31863f3d67d48a36dbd65c484
-    .agents/skills/last30days/scripts/lib/relevance.py: sha256:9a600fee63e73966d27d8cc486f21ff2c9260b6957439ab9f773407811a74771
-    .agents/skills/last30days/scripts/lib/render.py: sha256:e5ecf736595a13f5502e136a28318f5676560a0b5bde8353bdacfb0b6f482e65
-    .agents/skills/last30days/scripts/lib/report_checklist.py: sha256:a3fc5c53b2ed11d24aab174071331e853ed1d01788b09da3a26e9dbaeb9bcc8e
-    .agents/skills/last30days/scripts/lib/rerank.py: sha256:3780c2adf664ec3828c0e3e358658bcb8e45fe98831a716957c05c71004a71ce
-    .agents/skills/last30days/scripts/lib/resolve.py: sha256:f759714a79277fcd2ff083da5489366b6b6edf4693b3452268ac7b89748c1d59
+    .agents/skills/last30days/scripts/lib/relevance.py: sha256:a522f090bed21babb5841fafa48c9053eb8b24f4c897366db43f82cb376ba967
+    .agents/skills/last30days/scripts/lib/render.py: sha256:3325fc84232f9513862302b2dc99d94bd6641a3b152e690e8b7d13c5c09db614
+    .agents/skills/last30days/scripts/lib/report_checklist.py: sha256:a8248ec66f8617a1fd42471483ff51338a70762ef4bbac4ea87518cd32949520
+    .agents/skills/last30days/scripts/lib/rerank.py: sha256:fa80050b02e8a164ef5f64fcdd682e03bcc3a6496c16f63617f1336a67e489b4
+    .agents/skills/last30days/scripts/lib/resolve.py: sha256:4a60741f3b1c04926be18126149790357793404468b3a74b18dcc81718b6cf23
     .agents/skills/last30days/scripts/lib/rust_accel.py: sha256:86b362ee28921432d2e725cc2612ded3681ef3694dbb027e3355c6cddeb39204
     .agents/skills/last30days/scripts/lib/safari_cookies.py: sha256:6920ee3c6dac1af26f79099ce2278c1e62525c8700cde30d7e965e254f91c682
-    .agents/skills/last30days/scripts/lib/schema.py: sha256:2cfceb3850e38ee1351cebad82a9cf391ac60a3bbf60e4d7609326d9d4588887
-    .agents/skills/last30days/scripts/lib/setup_wizard.py: sha256:2444282bdde92146da7b4d42f625bb62db93ab6262b6d1b566ee33eef0f62dab
-    .agents/skills/last30days/scripts/lib/shortform_envelope.py: sha256:2b0fb8aec6b5097ec5daf9dc2d2b7c445aaa41283d63700ad5798475508b6c65
-    .agents/skills/last30days/scripts/lib/shortform_oss.py: sha256:3fb2109908b4990d081a4f6745a26636490a30dd0ce5506386bd473a8b920646
-    .agents/skills/last30days/scripts/lib/signals.py: sha256:69cca3b9d5cbca03f2172ed0f8159ae2c83f75049f0c93b79a946010443c1c1e
+    .agents/skills/last30days/scripts/lib/schema.py: sha256:50000c8983fdabfa8da3982c992934e99b301fabc50f16c456346e515b3c83ac
+    .agents/skills/last30days/scripts/lib/setup_wizard.py: sha256:6b49b4927dc416976166f63722a15f6646327d26300b1f1bb42b722e9cc17e3e
+    .agents/skills/last30days/scripts/lib/shortform_envelope.py: sha256:a543dc7b7559892456acf7b6dd6864f2250d90d1774da43f665f600765725736
+    .agents/skills/last30days/scripts/lib/shortform_oss.py: sha256:b9ce6c9e8600533e20106a1dc1cd12800cb0ce2ba81257698eb763896286813c
+    .agents/skills/last30days/scripts/lib/signals.py: sha256:46f0c5bab070ecb573d0cd62ea296a1eda17f669ebef6c7f02f68de4a6eced62
     .agents/skills/last30days/scripts/lib/skill_meta.py: sha256:41502f6cccff432fe598af5e56c8fe1672f25155f39c07c4b08358a96cd83acd
     .agents/skills/last30days/scripts/lib/snippet.py: sha256:1f6d626dc05993e5d13c367a08e42cdf5787ae7288c4e7ae7c0419a5ebae8055
     .agents/skills/last30days/scripts/lib/sqlite_snapshot.py: sha256:247b6426cd2294bec0d764f5d5a8d4f34d5488e8c814ae4ab1a03f31e4216579
-    .agents/skills/last30days/scripts/lib/stocktwits.py: sha256:50d8723132770484f8f63d5f7a4bd82f498dcf34171d65ff964c70b4e478db25
+    .agents/skills/last30days/scripts/lib/stocktwits.py: sha256:6eebd1bea0db6c9e1f500e62d98ec1a134c3fe99cf2155e06941140c68ec9581
     .agents/skills/last30days/scripts/lib/subproc.py: sha256:619457d3f326c9de4d0615a315acb3d2b7281661598d66643fd7f8cee45c732a
     .agents/skills/last30days/scripts/lib/techmeme.py: sha256:66b02f894fefe8180c284a8ebc1c274106bc2dc1606a2a1f66a7651c54e4fa73
-    .agents/skills/last30days/scripts/lib/telegram.py: sha256:80df8629eea697abf1a6032d7f4997efeb8bdb0277d24a6ccc4b646461899c4c
+    .agents/skills/last30days/scripts/lib/telegram.py: sha256:8263067bdea40804dd5afe4e8f445c422d7aa41ebcd814d9e924757375f54ef8
     .agents/skills/last30days/scripts/lib/threads.py: sha256:aeaf347887131daa0aa1902f6165f90b4987357b70343748a796a44245924ab9
-    .agents/skills/last30days/scripts/lib/tiktok.py: sha256:754198cecfc6ddc350b1d1f1680046a2ac1bc6eaa5dc1078e4b4cc6bf25bc20d
+    .agents/skills/last30days/scripts/lib/tiktok.py: sha256:5f8f949ace40e0e0b8fcc099ef5a77f273a0a3c69bcfb4b2cc1bd9726d818edc
     .agents/skills/last30days/scripts/lib/topic_shape.py: sha256:c5ed0dc374818a9925e6f76bf650438ee670191f429d0fb05647455ac79029f9
     .agents/skills/last30days/scripts/lib/transcribe.py: sha256:6b788066fedd23086c26089314a37fb996af513c32443907c817ef530edbae0d
-    .agents/skills/last30days/scripts/lib/transcript_harvest.py: sha256:60d0c37c11bbfbcd277a32704f9195d6abff2a37d8dfecb4e96fdb8bf32819d2
-    .agents/skills/last30days/scripts/lib/treg.py: sha256:1ebf0588343b6fd8f1b692d56d3c2d339bf6de1e40912098d092f1c33815750a
+    .agents/skills/last30days/scripts/lib/transcript_harvest.py: sha256:2f0f0138ade8d86cd5f3011523b054ae88b13ad6163d09cbb6c996e3dbd816f2
+    .agents/skills/last30days/scripts/lib/treg.py: sha256:f4f16b0313d6cc6187fdafba221ca8b023863200c350fb0cab1365266e30bb0a
     .agents/skills/last30days/scripts/lib/trustpilot.py: sha256:8ae1b7df2700503a633ff884402c3007bd5cd4efa78d67c281361c202787b291
     .agents/skills/last30days/scripts/lib/truthsocial.py: sha256:79da79e0cd75280a2cb1c6f0435a6d8fc2942b6991879fd295ca99955ef27f7a
-    .agents/skills/last30days/scripts/lib/ui.py: sha256:0cd7ceca5692c51b3d4662c0d47546b82583b15744a759b54334f4816494b1ee
+    .agents/skills/last30days/scripts/lib/ui.py: sha256:a731df559d88136759d06acdb26b302b40441eaab0229a9cbd39d7d584726c15
     .agents/skills/last30days/scripts/lib/usage.py: sha256:06df134f78703237947253547011c4e4a8ecc45e9be7c57a68c6d085ceaa2569
-    .agents/skills/last30days/scripts/lib/v2ex.py: sha256:d16b097624f14bff64a35f00c8e3edb5c8d4610262c25cd6ee82c6f96b46a577
+    .agents/skills/last30days/scripts/lib/v2ex.py: sha256:3677c838bad7474a4ec1caed89264f62b52209b6827c5be0a6a7e15f13c7b71d
     .agents/skills/last30days/scripts/lib/vendor/bird-search/LICENSE: sha256:62316704df7426e5a79d2827ff8aca36e9abb3a73b8e68557030749ebefec667
     .agents/skills/last30days/scripts/lib/vendor/bird-search/bird-search.mjs: sha256:f14083634af8a2d77dc26e46a03a70506ae845b066ed38125aa1903e9be17b5c
     .agents/skills/last30days/scripts/lib/vendor/bird-search/lib/cookies.js: sha256:99cbe2b9d80997d0ee4696c56fbc198b9147d802d75644293fb918922cbacbdd
@@ -3182,26 +3293,27 @@ dependencies:
     .agents/skills/last30days/scripts/lib/web_fetch_keyless.py: sha256:018eeeb80f99bbcbbb99de3fe2de6f5bf6da6446bd31a958ffa84006d32655ad
     .agents/skills/last30days/scripts/lib/web_search_keyless.py: sha256:ca8112435640beaa020c5eb1212aba0c496b9204780745b7309ce66b67002de4
     .agents/skills/last30days/scripts/lib/windows_job.py: sha256:3a7077172e393baa4bf35663ad9d6055746aa0d3677968083d6fa989fbe67d58
-    .agents/skills/last30days/scripts/lib/x_api.py: sha256:fb7245a4070ec08a78b39ad20c3bfdc3c44473924f862c783b5885ad6c6fc42e
-    .agents/skills/last30days/scripts/lib/x_envelope.py: sha256:b7bb4d0f0598322ad9ce8d3304e7896e0731f8106d7ebff36d8e45844a3c1ff6
+    .agents/skills/last30days/scripts/lib/x_api.py: sha256:01c0934529711d1be94a07974e7fae6f8e8a81a4aecd674bb5cf997b132f6b06
+    .agents/skills/last30days/scripts/lib/x_envelope.py: sha256:ef91bdf2438f7c2e584b2260180a0b23a20e3cf398e3685de375971003ec32ba
     .agents/skills/last30days/scripts/lib/x_judge.py: sha256:7ca3cad676beb86b7d462e707b27cdd43817e7fdf41eb24b0a174a1dccdfce88
     .agents/skills/last30days/scripts/lib/xai_x.py: sha256:bb693cfaed8020d282feb676022af178ac16f1f5dfe9ab32859dc8eb80282130
     .agents/skills/last30days/scripts/lib/xiaohongshu_api.py: sha256:f56fa18cb2aea0770503fb2d7496a9cb4fc6721013b304a9f6cb534b33818bef
     .agents/skills/last30days/scripts/lib/xquik.py: sha256:4da4bf9123743ca34928eb63e3e7e9137a6c124abd02f9fef15d12899c96c97f
     .agents/skills/last30days/scripts/lib/xurl_x.py: sha256:366aa929e9a437f3468228d1e672fabd440165b555dba76bd09c1e547ef07b62
     .agents/skills/last30days/scripts/lib/yahoo_finance.py: sha256:cbf8b6235a69a6f43658021ea414421f760af0c4160e6d228bf3b4372f897542
-    .agents/skills/last30days/scripts/lib/youtube_yt.py: sha256:e35cb7e4116206314022d56fbfb425f52eb145aacf308e9c705c555039800453
+    .agents/skills/last30days/scripts/lib/youtube_yt.py: sha256:6da30f390cd9dd6e3645da142442fabc81c0a1a95878aa2c75e1306223489b60
     .agents/skills/last30days/scripts/reddit_canary.py: sha256:02cd8efb31a0382452f03ae3a51665802b43b9f715fa8b87d3877991ad81fb18
+    .agents/skills/last30days/scripts/run-python.sh: sha256:0ea91a0a251e650a0ecd8e06373bb4dc0bc8f9ee54cecfcc5c1f5bef4abe2064
     .agents/skills/last30days/scripts/setup-keychain.sh: sha256:8c943496d39cb14fdd0f021c76050b1555a80b5794e6af329aa419cc279af972
     .agents/skills/last30days/scripts/setup-pass.sh: sha256:999cb7f5260d7c90eb3debc9686a7c758499754f64667e0ee6cbaf426da91617
     .agents/skills/last30days/scripts/store.py: sha256:89807c144269204c31503a8015c6bcf7efdb4123cac3eebfb7da49c989e47e3f
     .agents/skills/last30days/scripts/test-v1-vs-v2.sh: sha256:65d9c05d5c478263f8307379c234ad0f0c927900186b74633b6e1eaad6ed1e72
     .agents/skills/last30days/scripts/test_device_auth.py: sha256:98b5f350936bf1664afd0cf40a668b0ab04c3b3da28f8dbf36d52e74a7ec6a74
     .agents/skills/last30days/scripts/verify_v3.py: sha256:d154d5c670d315d48ca10073eeac0c804b23b46c8e4f60704621cdf21d078370
-    .agents/skills/last30days/scripts/watchlist.py: sha256:093853b0353dd1cb080795932e42e92c6413af2e04c2287fd94b2e3e0a7d93f2
+    .agents/skills/last30days/scripts/watchlist.py: sha256:6d8028b62831c8ab59c23ba086fd5a76ac94a2710fa02a3ffa8255d53751bd69
     .agents/skills/last30days/scripts/x_lane_parity.py: sha256:84c67104874856ebe0faa063345d4c3f042fd4ba17e8b76b15f18680ce2d1767
-    .claude/skills/last30days/.skillignore: sha256:58262b7f392d8a3471449c30bb2911c5c74632ddab9fc63e9e0b28861f263c0e
-    .claude/skills/last30days/SKILL.md: sha256:3b658c1e61a30841b83cf592c83d05f16eb6cdcc0408ab73c0a63aeaa8541334
+    .claude/skills/last30days/.skillignore: sha256:7a6589540e5555ba96d0fef865ce56c0b3906b0bff2fa1b69deb7c2395016a45
+    .claude/skills/last30days/SKILL.md: sha256:1c2214251d4768b7dfca135f08293b188d42926199508156138ead0e65b138bd
     .claude/skills/last30days/agents/openai.yaml: sha256:f46e7f09d3118dee7324ac165391ccb7ffe55323d1d75304e34062017913939c
     .claude/skills/last30days/assets/aging-portrait.jpeg: sha256:92704fa189ea77fb5397c39326a2155bcfb4ca4f0baf577191a49cff5db277cc
     .claude/skills/last30days/assets/claude-code-rap.mp3: sha256:d85ef20d37a067d645bc80b7179fd09644d6c42c8c85dbdc84bb877fbd051d10
@@ -3210,9 +3322,9 @@ dependencies:
     .claude/skills/last30days/assets/swimmom-mockup.jpeg: sha256:f112cae725cc181192fb2cdcb6741d8a295b05609e50fc440d946c127681c751
     .claude/skills/last30days/references/agent-mode.md: sha256:72fd3e5772c9113a936084bbdf13e503c52231f46bfbababef90adc4e1e8118b
     .claude/skills/last30days/references/category-peers.md: sha256:a973e60f03ed242e769767b24c85c6a1fe412bc853796ada75f25eab68152bd0
-    .claude/skills/last30days/references/comparison.md: sha256:b081f6d6904e30f8ad01d3d86ce5f6030b02bc7282bbff575605cdad251e9937
-    .claude/skills/last30days/references/competitors.md: sha256:a3d971de89c5c00685b3ad86b63b8c14b35a9603ee2a3fbc3f1c55c8c3c8c7d2
-    .claude/skills/last30days/references/discovery.md: sha256:add4aa7763ec20c4249b259e7e1714e720ce0e6aa1f1c4ef1ddb1a269f549726
+    .claude/skills/last30days/references/comparison.md: sha256:cd8979d55a249e1458facfefe5f3c27d56a1fe5bd8f24c0144d765b67fba1fbe
+    .claude/skills/last30days/references/competitors.md: sha256:7012da39ca487a1550f1ed3fdfae9e3031cf945c994966eef3d4dbb8c780b3fc
+    .claude/skills/last30days/references/discovery.md: sha256:28f229c4399fc06e01f0d2a158c8281f909f95e9c14427f1b2887178242fe750
     .claude/skills/last30days/references/followups.md: sha256:8eb061d6748737e77ae98bffd2ec06a4574c6d99d6898833a450ae9112d96208
     .claude/skills/last30days/references/grok-bot-x.md: sha256:c195ee2b8419c9e9cbab9e26e253c44ef858de05f4260d714e10657ca8abd6a8
     .claude/skills/last30days/references/hiring-signals.md: sha256:cdc8b79d13ad771fc08ec78466e39f19fe79ae23e8d7c432e7a04d9e1034cf8f
@@ -3221,70 +3333,71 @@ dependencies:
     .claude/skills/last30days/references/patent-signals.md: sha256:7b6360147fd7a8670ada697c5feb144970752e043eec62236b7ba09527977191
     .claude/skills/last30days/references/recommendations.md: sha256:c32213bdb6c39689795be0727301e5773ce13bee7679f7f1dfc991347c7219e0
     .claude/skills/last30days/references/reddit-session.md: sha256:463f8a5a8883731962368952edd91a0a4c94192c9d2ca1d588a28d6ab83e0a86
-    .claude/skills/last30days/references/research-runbook.md: sha256:f0c3da08873d38a3ceeafd5c509bca92f2d38b945072c337cf47ec9b5be1d9d2
+    .claude/skills/last30days/references/research-runbook.md: sha256:362a49362361004315ff376638a47ce48408efc9219400fbc6d366ab760aaef2
     .claude/skills/last30days/references/runtime.md: sha256:a83958b94271a4566d0f0718a48625ac51329d81004db90f42eb339888521faf
     .claude/skills/last30days/references/save-html-brief.md: sha256:071505d2819b43743484832678f33c5e0a24606ba717be1748e61f32937b09e5
-    .claude/skills/last30days/references/setup-wizard.md: sha256:d323ed7d58c0b01dc70263d0bc93a42c787ec06ad7a7825cca85202962c09fcb
-    .claude/skills/last30days/references/synthesis.md: sha256:4eb4810a16d5eedcc049c676fb42a8ab40162ab16ecb4aca05e33d5925e229e7
+    .claude/skills/last30days/references/setup-wizard.md: sha256:f9d9a2791bada0ae75f54f3e705b3d3d6c57835492f554d95240af499a484ee4
+    .claude/skills/last30days/references/synthesis.md: sha256:108de6806b9d969e8723b43cf579ef9ec3b46c784d4c72a54154228dab5d1e10
     .claude/skills/last30days/scripts/box_chrome_login.py: sha256:636c75e85ee4ec98b0013618e27a28350160b0861db64cca2f603fd6d5f74d77
     .claude/skills/last30days/scripts/briefing.py: sha256:b6edcba169b8c51d34c94ced1d52ed5190d7c4ad5d30fc50eb7d19055cad80bb
-    .claude/skills/last30days/scripts/build-skill.sh: sha256:e2eaf20305613b342ff94c38f720f61549a1dc5f63221823088221894d571cf3
+    .claude/skills/last30days/scripts/build-skill.sh: sha256:c8fa1a99e6827730c46db1ee9fa1d0dad5b8035ea59d8eb9673d93723cf495fe
     .claude/skills/last30days/scripts/capture_brief_hook.py: sha256:89ca9a713ab6bec7ad1834f2b7efe791a819f9b2ee337533f9e7862d4613fd15
     .claude/skills/last30days/scripts/compare.sh: sha256:88e7100c6c6759a811521155cb4664ae8b0886eb0b455072c4df2b34a8d46c12
     .claude/skills/last30days/scripts/evaluate_search_quality.py: sha256:d06369508f5c017c50a1bb39e2efcbefea97464039e2c9c154f9284d8052930f
-    .claude/skills/last30days/scripts/last30days.py: sha256:2c62acb4948d1cccf7f10f49e525030079801ad8f380bdbeb2850896af8b70da
+    .claude/skills/last30days/scripts/last30days.py: sha256:1e2c8a65ee3992e0100ce2e0a79d65964868b3047c586ce05895703a3760e1b1
     .claude/skills/last30days/scripts/lib/__init__.py: sha256:3fb925405f898201188f9b5eea04e214ea8c8a64643397fd727f08ffeea234d9
     .claude/skills/last30days/scripts/lib/agentcookie.py: sha256:f3bd2afb73836322d5d5e391031ffb234c9078447c27971fc812e4f81e247972
-    .claude/skills/last30days/scripts/lib/amazon.py: sha256:adc763492d603cb613f6826bbbadcfd617b8adfa9ccc55df9a7b2da27a50a3ec
-    .claude/skills/last30days/scripts/lib/arxiv.py: sha256:56776e0a24bd98ff7cc176725fb182b24b9da592ad0a045338a107f5c2235fb5
+    .claude/skills/last30days/scripts/lib/amazon.py: sha256:2965ed22a49e31771eef67fefab05cc2e32b09e369cc825187c483a4c47c5701
+    .claude/skills/last30days/scripts/lib/arxiv.py: sha256:0fdc1fba55194fb0fdf76a654e8fb99f5ba051bcf2ae772c22a6667c3a1137a8
     .claude/skills/last30days/scripts/lib/auth_safety.py: sha256:e703dfa7dfead07fbe8cc30343451f2d61f3c2cb6e7de160e834a2b3609e15f5
-    .claude/skills/last30days/scripts/lib/backends.py: sha256:65da2d7d1ccc055c415b7ba94c859f9a65f115c147ca1a11f3ff5352ca59167a
+    .claude/skills/last30days/scripts/lib/backends.py: sha256:c737417928532bf74fa4dd5f172482f4286a311519983acb5a12e3c124267139
     .claude/skills/last30days/scripts/lib/bird_x.py: sha256:02815f433afd27f493d919fb21ba3ae5b768eac61706fe06fa03d45d11266da3
-    .claude/skills/last30days/scripts/lib/bluesky.py: sha256:779d7e8310a9366d85979e1676787077c3f1e481f85bc86199fe3d983948a146
+    .claude/skills/last30days/scripts/lib/bluesky.py: sha256:ced2092765e187f61e5fb0b18f4e973979f6ccc49e7c735a6489f014c76138e4
     .claude/skills/last30days/scripts/lib/bounded_get.py: sha256:9eeef821e781fba0c0fb2e9eba19a903f871636a3c79a21ff215517a36a070dc
     .claude/skills/last30days/scripts/lib/brief_capture.py: sha256:ccfc49adaecf67b9fcd35053e12227be52e91f86cca590bb84ca2eb01be66db9
     .claude/skills/last30days/scripts/lib/brightdata.py: sha256:9f3dc552a378b51c75c7fe1de10d7bca6ffac471a48f63b95275b317e802a966
+    .claude/skills/last30days/scripts/lib/captions.py: sha256:971b8c628264c0cd913f021b437c0b9579231fadfc816895b3fdaf2d183e3fae
     .claude/skills/last30days/scripts/lib/categories.py: sha256:49f6ceb48912b9395a494d392746a3495988a0605db90c4861b6ae45ef73dc36
     .claude/skills/last30days/scripts/lib/chrome_cdp.py: sha256:949dc09c57ee151785a1488e9cb8b659b0ba5f809fe6b13cb703c5b1c238ac86
     .claude/skills/last30days/scripts/lib/chrome_cookies.py: sha256:0f19b495860a23ff7ebb5a512c20b1568004052e2ccf6d53cc0232b9bf8aa431
-    .claude/skills/last30days/scripts/lib/cjk.py: sha256:92279dd6d6643b1d4e95793f23e082579c18392114ee19b27a3cdb48cb67d890
+    .claude/skills/last30days/scripts/lib/cjk.py: sha256:e19faa2b6978b4ee5af7d339b57a103b2c51975acc81a62fae979a9127e4d5a8
     .claude/skills/last30days/scripts/lib/cluster.py: sha256:e081ea2c973ea48cdadced212e4ca5155e8146351d4293774621792f68b8d0c1
     .claude/skills/last30days/scripts/lib/cluster_diversity.py: sha256:90a5a87fc5d97ddf4683c545976b0fdce1a0811d9fbcf3095f1cbef928f677ec
-    .claude/skills/last30days/scripts/lib/company_names.py: sha256:f2ff75e47826693677a328d0fff65d2e81861f019be0ef9485017c2f3aa42ec2
-    .claude/skills/last30days/scripts/lib/company_resolve.py: sha256:284b8ec3b374fd4ac010eca8e9887e3ed6dfa39b80e197b6e23e70fe919f813a
-    .claude/skills/last30days/scripts/lib/competitors.py: sha256:574d0ec4bb9c8f271b530a3c127ea76f74524df27f517b587a619c8c45e326a1
+    .claude/skills/last30days/scripts/lib/company_names.py: sha256:37fd32da20f0d660e80cb52cd10d0115fb3bf260294749949e4ebdc80084577c
+    .claude/skills/last30days/scripts/lib/company_resolve.py: sha256:21bf083777b36e80da2baa0d562b4446b77e0b28ae25dcbf55b31fec902f8dd6
+    .claude/skills/last30days/scripts/lib/competitors.py: sha256:7163ad9c8c897a9335012cf63de673ac71dde50895acecc78f04af21b57fe76b
     .claude/skills/last30days/scripts/lib/cookie_extract.py: sha256:4a6e8aa83d8739cdf69ce8ac957f2de2e67897c83701cd316e763102e92db606
     .claude/skills/last30days/scripts/lib/cookie_paths.py: sha256:dd2d36cf9335b22a4db36294995a07e4cfb36b6c4ab2a7088e739bb8d4a47857
     .claude/skills/last30days/scripts/lib/corpus.py: sha256:875bdeceddd502a4a8e7bd93a68a80307510142f7224b7ed352981b929315262
-    .claude/skills/last30days/scripts/lib/dates.py: sha256:59e82db5775674be5041cc0a19ef11e71b7d099fa3cf00c3f5170252eb556053
-    .claude/skills/last30days/scripts/lib/dedupe.py: sha256:743a177796a4513a406fea27da3f9fefb307e7ca7f90f6c3a489ddb4510e4349
-    .claude/skills/last30days/scripts/lib/deepline.py: sha256:611b3d1e02ee88575a198ce1fc055b31fafb03da2d3f353f6f811446b5da02c3
-    .claude/skills/last30days/scripts/lib/devto.py: sha256:87a56d6ef5ae34c92ba603575597286df2311447712edaa8d7e7c6db2c98a104
-    .claude/skills/last30days/scripts/lib/digg.py: sha256:e1140d93228f1c72e91cac5d40166dca736f06b96f0b5b718c86522506d08fae
-    .claude/skills/last30days/scripts/lib/discovery_handoff.py: sha256:2049b940cc818d2a18e953f1fdf224be4455aa37ba541af025dbca043d061bdd
-    .claude/skills/last30days/scripts/lib/doctor.py: sha256:1cc2eff8f7ccb54e9250e672cb7b33721db41227652f3222da6fe2882deaaf67
-    .claude/skills/last30days/scripts/lib/dripstack.py: sha256:1a9fb0c84fc811c7b2419f007b63edda19732a3ac1d7519175d0f8f3de9c4d16
-    .claude/skills/last30days/scripts/lib/employer_site.py: sha256:727c760dfed522e3c63e27a50c6189feec991553d188be81674c63cb1f9f1ddd
-    .claude/skills/last30days/scripts/lib/entity_extract.py: sha256:0a56050ad540de884451357bd9b9b30579748266eb3e4ce350ffd1cb7730ec1f
-    .claude/skills/last30days/scripts/lib/env.py: sha256:3ca444198e78de9d7866e430599c5c73bf874f3fbbd6e29c537a724880647ca2
+    .claude/skills/last30days/scripts/lib/dates.py: sha256:763db8a0c9ce628f31fabbd96e58e9eadcf7d1b7a2a9f47cfa236854a1209910
+    .claude/skills/last30days/scripts/lib/dedupe.py: sha256:3af5a83adab35df5a161757b0cd4f03dadc36c9ce35f9438431f460b53ea2c66
+    .claude/skills/last30days/scripts/lib/deepline.py: sha256:c7a327262e3aee7a4d2164a5a5c97c18d4f3b761635be676d91e08144402df49
+    .claude/skills/last30days/scripts/lib/devto.py: sha256:39995035f69171a3dd866584d04a27598b9a44f059db1046284d2762cc537e98
+    .claude/skills/last30days/scripts/lib/digg.py: sha256:e2f670ace9c71e442882566776e10ce3c8affa75e6b4d5a3ba375435b0f26eb6
+    .claude/skills/last30days/scripts/lib/discovery_handoff.py: sha256:6e5ab215efc8bbf7a5faf7fb518be3c62887e4f4f4a4984f67714399d5aeea1c
+    .claude/skills/last30days/scripts/lib/doctor.py: sha256:65ea793f0e2f645d36f481e544ba1d75e1a512431d975adc27391bdd97c6f7b9
+    .claude/skills/last30days/scripts/lib/dripstack.py: sha256:83248b01fdfc6ece6b53ea671e20169ce76133cb874c58ebec69bf49faed6230
+    .claude/skills/last30days/scripts/lib/employer_site.py: sha256:0e7da0542f662b1a0be11b5cba6fa5426dd9c585106ca300c271ad0899398849
+    .claude/skills/last30days/scripts/lib/entity_extract.py: sha256:af5256db01bc442544ee6677a9520efa9f4e07e1ca23416b2483757003c5b4f6
+    .claude/skills/last30days/scripts/lib/env.py: sha256:3de80fdacca3c65a9e6958f811f0d16d6e5215094a812d02d5c8f5de09b82765
     .claude/skills/last30days/scripts/lib/fanout.py: sha256:f4231ff42cf1f7ff47d9729422640e79d178a78fe8425822705b1a2beac97a9e
     .claude/skills/last30days/scripts/lib/feed.py: sha256:16750daf5f70e19268159a5641b254d6d0c24d730bbacfb29749a8b48ea745ae
     .claude/skills/last30days/scripts/lib/fetch_memo.py: sha256:3fca3694b5ec169c6487769374c74159d3f1856e2eb419947dbc163b7bb7d97f
-    .claude/skills/last30days/scripts/lib/freshness.py: sha256:b22b4cdb457663320c801764f308205f88a844308fd0800eb8584cf2300e84ca
-    .claude/skills/last30days/scripts/lib/fusion.py: sha256:bb0b77c317a5591729ecce7dd6e3de47f4ee0be13ef269a9960d2bf7e6188514
-    .claude/skills/last30days/scripts/lib/github.py: sha256:96b4bff02a1a9d32390596f3d1bbf0fec31a851b8759d54d68d181e4e64ed276
+    .claude/skills/last30days/scripts/lib/freshness.py: sha256:dad1903e859ef1973e837a4b6abbd23865974ff14cbb1b05ad0271a349fdee1f
+    .claude/skills/last30days/scripts/lib/fusion.py: sha256:89ab6950b48523f3728a6b57c24050243191a8d94c03c4b00e39a69777cd8301
+    .claude/skills/last30days/scripts/lib/github.py: sha256:d076a3ac628c2cc07994e8db382e3102d2beaadd18f80e84ba4dff7a947502db
     .claude/skills/last30days/scripts/lib/grok_audit.py: sha256:751b5841d58b7ebf8d780febf150ec865f6c439396f06ed3ba87a4e4548e6187
-    .claude/skills/last30days/scripts/lib/grok_x.py: sha256:33a738d4f4ca57d51bdd252ab10e49af4af739731539fa2bb4776e3a4ff38b96
-    .claude/skills/last30days/scripts/lib/grounding.py: sha256:3fe4ac01447911d94aa3ff0145f130cdc5ee26bfb1b91c723d4690ccd955fced
-    .claude/skills/last30days/scripts/lib/hackernews.py: sha256:51b387b350a3b2620d72f3d013d213192066d3455546aea6f8918783e8c86985
+    .claude/skills/last30days/scripts/lib/grok_x.py: sha256:cc1349d485c1aef1d2be2de9d9a78217c7faef205e8460fbeb421e76cdfbfa35
+    .claude/skills/last30days/scripts/lib/grounding.py: sha256:fff0958fc52a9596e2498a0f740b9a7d4572fb2f1b9746c53ef7bb1e42afe7c2
+    .claude/skills/last30days/scripts/lib/hackernews.py: sha256:f698d63355bf75ee06ceb6473dc6d164c4917829895a3b220a72a0dd2cee9b26
     .claude/skills/last30days/scripts/lib/health.py: sha256:1e92bdd078471494a7760d60a9a6108e3e16c9054f855c2e2257904fe879c5d5
     .claude/skills/last30days/scripts/lib/hiring_signals.py: sha256:e8b45db41e0fd2109234c8d7d4687f6b6a1820ea2b74f00b57efec80ce579647
-    .claude/skills/last30days/scripts/lib/hook_installer.py: sha256:7c9ca1221938910eb0944e10f683da1d49291d98fa1f7309561e01538ce18274
+    .claude/skills/last30days/scripts/lib/hook_installer.py: sha256:a3225bac840a617d306ffcd2a7039e0fb89c1595a5d37ad2dd89d9dc084264c5
     .claude/skills/last30days/scripts/lib/hosted.py: sha256:ae07069e204fe60e1607f97229418c3a656366a8cd5235bfe4bab8e4838dacf0
     .claude/skills/last30days/scripts/lib/html_publish.py: sha256:608a47a3c727d83a27f4102af8093e87575194f2c6e17f3f361f5a0a468ac461
-    .claude/skills/last30days/scripts/lib/html_render.py: sha256:df227f6b1d56b5b43ce48576244381312e721c6dfb0114a368ee884bc39f47a4
-    .claude/skills/last30days/scripts/lib/http.py: sha256:18f1b0737fc6bc1a70f7cfa0e21df91562a62f0de6b05a729d45da4a28412ad1
-    .claude/skills/last30days/scripts/lib/instagram.py: sha256:406679526b126a0b0ecd82e057a5081b944c903bdb08eb824af2b5f58038461d
+    .claude/skills/last30days/scripts/lib/html_render.py: sha256:e3b488e1cbcfbb3cf2dd0340857687477e93e7899916640dc0c9b2cee849d326
+    .claude/skills/last30days/scripts/lib/http.py: sha256:87ca9f46b85b6b8d348fe058f578c7d8d62f53ab3d16c325e4e0ef169367852f
+    .claude/skills/last30days/scripts/lib/instagram.py: sha256:71d09110c2090bcc58380c1c0e8c81bd9c96797a4d0d9dae0a1d267db6b673b1
     .claude/skills/last30days/scripts/lib/job_boards/__init__.py: sha256:c11873e231229b52ba84476318dc3cfa93ad7f2f46c5ce62da06344e95d40831
     .claude/skills/last30days/scripts/lib/job_boards/detect.py: sha256:8451fbc02b87f3fd6aa9089bd6e9d9c58ea365d1b977bdf4c33e9d0b52e7d70b
     .claude/skills/last30days/scripts/lib/job_boards/google.py: sha256:55ec27872053359e272d19cc35d3323ae4ca31598b7e72c93bb5e24239d40941
@@ -3292,48 +3405,50 @@ dependencies:
     .claude/skills/last30days/scripts/lib/job_boards/jibe.py: sha256:fc80938ece8b1dc67c23fb5a822ca75633447da7352a66c9a9cad15c045c0282
     .claude/skills/last30days/scripts/lib/job_boards/kula.py: sha256:a843c11cdfdb6302c6fb0b64334c100fe67bc04b9bf59be4d1155574bd8d9d77
     .claude/skills/last30days/scripts/lib/job_boards/oracle.py: sha256:38008976b7c5edf748935bef6688b2e610d5250ac468789f966ef539d52447dd
-    .claude/skills/last30days/scripts/lib/job_boards/phenom.py: sha256:bb53fb236b05189ed9b94f35f42ab521612bf2ddd8bd7e2dd0b8e772af987d1b
+    .claude/skills/last30days/scripts/lib/job_boards/phenom.py: sha256:7206a37132e9c22b314cf96507481f6266f6dbf641f998ea4ed450f44ab3bd65
     .claude/skills/last30days/scripts/lib/job_boards/robots.py: sha256:62dc0a03b5f451b294c604e4cece774e8ed61d1692e357d4eb1f79c014f8d7b7
     .claude/skills/last30days/scripts/lib/job_boards/sitemap.py: sha256:6c372b333770643df874f597398a6f0cf99eb7c138143a6c4745779c33774478
     .claude/skills/last30days/scripts/lib/job_boards/talentbrew.py: sha256:539337d3609c73b009e3ced34b349c4a97c5cc7fc8f3d984646c5e07f835d5d6
     .claude/skills/last30days/scripts/lib/job_boilerplate.py: sha256:9eb3766dd0aec1ce3a7c1020eb2debb6a57c47b3348ae80613c11c089f075103
-    .claude/skills/last30days/scripts/lib/jobs.py: sha256:980b66b9d16abf588eeec3743bec91ccb2ced4d968a2dd5826e949b29366c241
+    .claude/skills/last30days/scripts/lib/jobs.py: sha256:fcf6b306a460a44d39840985a50e9c3feafe44b94d1524a0127a4b0186eab0bf
     .claude/skills/last30days/scripts/lib/jobs_digest.py: sha256:be674c59818608b9a571c74c6f8c2c3764dbeaf54c6bcb9e4d458df46869abf2
     .claude/skills/last30days/scripts/lib/jobs_story.py: sha256:a75f4e5eaa3333729098ac8878d507df2f7c3412b0bd31c835f9a88c2db415fa
     .claude/skills/last30days/scripts/lib/jobs_teams.py: sha256:90ddc33995b332ad26a961a7aae44fc7f9f4b52afe920f92a585aba6cde508c5
-    .claude/skills/last30days/scripts/lib/juejin.py: sha256:f1210045d5a6f8c39d5eee7cae3675855724564dda4a74eb683c0e8dbd0c4525
+    .claude/skills/last30days/scripts/lib/juejin.py: sha256:11fe0a5b5f3b950d78bccbf7e107788209ac5ae2f9519ba1f417f9f503234f6c
     .claude/skills/last30days/scripts/lib/library.py: sha256:a82cc4dbfe7a28b5a4d3532a14141c98e4f4b82ba98031efb6bd5ac1ae623261
-    .claude/skills/last30days/scripts/lib/library_index.py: sha256:2776235a843aa0bd9bcdd4b4a5589a259efc30c36bacbb577fe627c292fd7ffc
-    .claude/skills/last30days/scripts/lib/linkedin.py: sha256:086dcbc78bdf0f3f3459b274a7d484d522a204e42528635d0e17db81f3e63b59
+    .claude/skills/last30days/scripts/lib/library_index.py: sha256:6e59e5e62a3754a09341e8bb6a1ab0ef2c144b40662da9e80cf773e2ad56e003
+    .claude/skills/last30days/scripts/lib/linkedin.py: sha256:61e4ac4744a9896c76b0e51dfc52cd1290ac3d0a8b0feca8bde99ea1396f927d
     .claude/skills/last30days/scripts/lib/log.py: sha256:89baf1f424d36685358fdd1b0aaea9fce6c722675506f3bc1a063a3c4dbf2159
     .claude/skills/last30days/scripts/lib/meta_ads.py: sha256:3f6cbeb8f729a1dfb3fca3357a069b88e55db4318014a017c655b5db9b1eeeca
-    .claude/skills/last30days/scripts/lib/news_rss.py: sha256:bd4cb0fa7ddd1a3c0714ad308637268acd4ac2361aae7db4140324bec3eee72f
-    .claude/skills/last30days/scripts/lib/normalize.py: sha256:44ee1ac42144e28e7e911a7398e1612c4f3c4a87cddd6bd64f54af32043366a5
-    .claude/skills/last30days/scripts/lib/parallel_mcp.py: sha256:c8aea39bcc5c08f24807230b595f0e8a21e6a4b3133ca1c524764911f82e01a6
+    .claude/skills/last30days/scripts/lib/news_rss.py: sha256:caab1c2967dae64f78892ddd8c83580d4089948faf468055d3633824d2f05ec9
+    .claude/skills/last30days/scripts/lib/normalize.py: sha256:c7d89c6fe2df512e99b590fda73d5fb65b91acd065026184fa942258b512c220
+    .claude/skills/last30days/scripts/lib/parallel_mcp.py: sha256:deb3c89f8383da563ec794a400c6c73f7b0445c204873f686b7361d4df45865a
     .claude/skills/last30days/scripts/lib/patent_digest.py: sha256:c2881de120175dc22c0641c4c15ff081f4e6681c7af69d563334b55eecacd693
     .claude/skills/last30days/scripts/lib/patents.py: sha256:f51fd2c8a1f7088f3fbb61583238a58dd8f70ed45e0119c0331e3bfd20d6dc9b
     .claude/skills/last30days/scripts/lib/permission_preflight.py: sha256:51ac3cda879b88e86d56ef2ab67a706a1edd4a8dea47916c8982c8eee5840e6f
     .claude/skills/last30days/scripts/lib/perplexity.py: sha256:2dd3263c9ba36d5c2a4f1d1a300c3d1ddecf72e16ccd1cf30dab74ad343209df
-    .claude/skills/last30days/scripts/lib/person.py: sha256:81a9fc494838372ee2ad2338be6d0350a05ccb7db1071324714f66c897a30edf
-    .claude/skills/last30days/scripts/lib/person_linkedin.py: sha256:d53b442e6aae7d20b5803b0fbec98c0b38d834945a7e95e2678999dc8d800c55
+    .claude/skills/last30days/scripts/lib/person.py: sha256:1f342f55be429b77205469a857069cf79fb411efffcc921544c6a3e819ff5326
+    .claude/skills/last30days/scripts/lib/person_background.py: sha256:1e40d43e453eee96d2d1532c238b370100951f1812c7a4710c1af9c4829a8653
+    .claude/skills/last30days/scripts/lib/person_linkedin.py: sha256:ba83229ee701754026fc14da9b50b4d7d26fd8ea639a118caddcf73f437dcc26
+    .claude/skills/last30days/scripts/lib/person_privacy.py: sha256:8426fd963a85c06fe8f05617f00482602e09010e89c4b6c95f958f4e2acf3d7d
     .claude/skills/last30days/scripts/lib/pinterest.py: sha256:e097c2f575b9832b7f3f5ac76ceba0306cc2d544aa9d7b3495475930f5418620
-    .claude/skills/last30days/scripts/lib/pipeline.py: sha256:898cfc6bd1d8913c6f3672668cf45227dd11f62c4df69a5f8321dcf245288d05
-    .claude/skills/last30days/scripts/lib/planner.py: sha256:a130493ce07a41429c44c09a04c61c31c1a5dafd9d89f736a5aa3dac3711dc8e
-    .claude/skills/last30days/scripts/lib/podcasts.py: sha256:da7dbdaf7ebd98d0e91678568bda2496614fd0d2097bbb56b17bd2c7911a439e
-    .claude/skills/last30days/scripts/lib/polymarket.py: sha256:2c80ee93f63798200bb5b04fb7f47cf883328bc39bb4803adf1bce709d25fc23
+    .claude/skills/last30days/scripts/lib/pipeline.py: sha256:da4ded8be01730f0d79282017baa052191ecf36b63be1a8feaf9817e9a7b10c2
+    .claude/skills/last30days/scripts/lib/planner.py: sha256:35d501cbbded719b293350ad7b30c4e9715c80b7b342686a23605ef47e389411
+    .claude/skills/last30days/scripts/lib/podcasts.py: sha256:0b5dda3702db2a4b318c90f93e5b79f9171719cbb9df3e01323a42094033ae7a
+    .claude/skills/last30days/scripts/lib/polymarket.py: sha256:356b94d8b1c0e7abb04039c5685c211e8275ef524bf3bcd8f7a3353e1b05c6cd
     .claude/skills/last30days/scripts/lib/preflight.py: sha256:0fafa53bc63a44ad4525d99d6bb37080b0693e2d45265ce36af09b4a0e9b2c9b
-    .claude/skills/last30days/scripts/lib/prescriptions.py: sha256:77cc79e689e24aa487898bf9440cb82585bcd35a7921f8db8834bed7ce8f5430
-    .claude/skills/last30days/scripts/lib/private_files.py: sha256:395eb7954172a2f31042e1a24263ea1310e1822fbda8b6c42ff92d66ea42073d
+    .claude/skills/last30days/scripts/lib/prescriptions.py: sha256:bb0de6e65fcb889c579f0675cc752a02b421acb7023deb9768fb4044937b2c44
+    .claude/skills/last30days/scripts/lib/private_files.py: sha256:87b5a9b772796cd941dbb9ddc5bfbddf1f2ad3461855c812eb94181a5981548e
     .claude/skills/last30days/scripts/lib/providers.py: sha256:6f1039b8196bcb1f38de9c927a37588c8595d61271c0093064a8eb0b88b7fe6f
     .claude/skills/last30days/scripts/lib/proxy.py: sha256:cfe2bc29f6b2f07dd81c77bcef674375e7903127a0c29ab0db342d729a60dd17
     .claude/skills/last30days/scripts/lib/public_host.py: sha256:37ad054f3a833b979f41b53c20e3ed37fbb510108ad15744cff7d209544e4e80
     .claude/skills/last30days/scripts/lib/quality_nudge.py: sha256:e87dcc9fde42b1697c01bec4e7cc623219aaab1d9c73d657c10d152feb8b80ea
     .claude/skills/last30days/scripts/lib/query.py: sha256:9177e3d20a6613724c0164b4df401b6a1876e62f288dd342b90400ead61afb56
-    .claude/skills/last30days/scripts/lib/reddit.py: sha256:e09efd3a84f740accbda55a92805047787929db1477bc2af470ed6aa02f6249a
-    .claude/skills/last30days/scripts/lib/reddit_arctic.py: sha256:205219922f02707addd5cf8af8c969e349c0df723dad4ff8a358aa42eeafe868
+    .claude/skills/last30days/scripts/lib/reddit.py: sha256:0e4f7bf772fd81d698be261a4d91f4fcd3a28cecfb0134f37116fc492b0d4950
+    .claude/skills/last30days/scripts/lib/reddit_arctic.py: sha256:e845ba93e4f9559aaf290bccad16d061a181d981cadef446ba991332ba516523
     .claude/skills/last30days/scripts/lib/reddit_discover.py: sha256:734b1856382b8410195465d1b9cc9d305f32329f4c035fc3fba50613e555552c
-    .claude/skills/last30days/scripts/lib/reddit_enrich.py: sha256:4e4e31a09cfc40c90557a7dc2c982885ed7d20df2d3d5b94167249da9123e2de
-    .claude/skills/last30days/scripts/lib/reddit_envelope.py: sha256:3094804ec48bd0c3014f665dbd655d71d58c70df4f3b489efbb2ef6349b30e4f
+    .claude/skills/last30days/scripts/lib/reddit_enrich.py: sha256:ddf1edc601d369559bdf6037760a55a07fbeea0db0b120cb5ac0c8b31ccb1e14
+    .claude/skills/last30days/scripts/lib/reddit_envelope.py: sha256:3963a8ae4fd21da3f39c3c018781106558700a0ae30a491e8b48b4bf5ea286ab
     .claude/skills/last30days/scripts/lib/reddit_health.py: sha256:f47eb299cb20e70dace69772364c8eb8022962ebf2ac1f17a7b1d405ab7e64c0
     .claude/skills/last30days/scripts/lib/reddit_hydrate.py: sha256:6e3ed7cddb4c4c7a58a50c11e241cdd2f5a690839179668486423c1e75118117
     .claude/skills/last30days/scripts/lib/reddit_keyless.py: sha256:edc7f229e09e1036ded8172d5dd53b26d343074a418a77448b601b8a8873d97c
@@ -3341,39 +3456,39 @@ dependencies:
     .claude/skills/last30days/scripts/lib/reddit_public.py: sha256:474339dedba3ae58a7db1ef420cb78aad50928c0f43821ef278fffe3904ab356
     .claude/skills/last30days/scripts/lib/reddit_refs.py: sha256:427b49375f18cd5b3dc6bd2033f6e7f8a98f6b1c2fff46f581afda991d96d37e
     .claude/skills/last30days/scripts/lib/reddit_search.py: sha256:c09a85f101583118045c442f12d2610179fd1df5d8adc14ecc22402aeaaa3d0c
-    .claude/skills/last30days/scripts/lib/reddit_session.py: sha256:da966a9ced06db82987a8bbece6633cfb84bf947dc592902fcf94816c86c3aad
+    .claude/skills/last30days/scripts/lib/reddit_session.py: sha256:88ae35d085d805f3631e7edf64fcd8fe4eaf8bab01f5337eaa4d3ef29f4e7234
     .claude/skills/last30days/scripts/lib/reddit_shreddit.py: sha256:0e9f7224d206a0b35be0a7e4e5c0d50d953c09b898d5993041416633a5754ee0
     .claude/skills/last30days/scripts/lib/registers.py: sha256:ade22de39ae86766c678baa492719e830cab60e31863f3d67d48a36dbd65c484
-    .claude/skills/last30days/scripts/lib/relevance.py: sha256:9a600fee63e73966d27d8cc486f21ff2c9260b6957439ab9f773407811a74771
-    .claude/skills/last30days/scripts/lib/render.py: sha256:e5ecf736595a13f5502e136a28318f5676560a0b5bde8353bdacfb0b6f482e65
-    .claude/skills/last30days/scripts/lib/report_checklist.py: sha256:a3fc5c53b2ed11d24aab174071331e853ed1d01788b09da3a26e9dbaeb9bcc8e
-    .claude/skills/last30days/scripts/lib/rerank.py: sha256:3780c2adf664ec3828c0e3e358658bcb8e45fe98831a716957c05c71004a71ce
-    .claude/skills/last30days/scripts/lib/resolve.py: sha256:f759714a79277fcd2ff083da5489366b6b6edf4693b3452268ac7b89748c1d59
+    .claude/skills/last30days/scripts/lib/relevance.py: sha256:a522f090bed21babb5841fafa48c9053eb8b24f4c897366db43f82cb376ba967
+    .claude/skills/last30days/scripts/lib/render.py: sha256:3325fc84232f9513862302b2dc99d94bd6641a3b152e690e8b7d13c5c09db614
+    .claude/skills/last30days/scripts/lib/report_checklist.py: sha256:a8248ec66f8617a1fd42471483ff51338a70762ef4bbac4ea87518cd32949520
+    .claude/skills/last30days/scripts/lib/rerank.py: sha256:fa80050b02e8a164ef5f64fcdd682e03bcc3a6496c16f63617f1336a67e489b4
+    .claude/skills/last30days/scripts/lib/resolve.py: sha256:4a60741f3b1c04926be18126149790357793404468b3a74b18dcc81718b6cf23
     .claude/skills/last30days/scripts/lib/rust_accel.py: sha256:86b362ee28921432d2e725cc2612ded3681ef3694dbb027e3355c6cddeb39204
     .claude/skills/last30days/scripts/lib/safari_cookies.py: sha256:6920ee3c6dac1af26f79099ce2278c1e62525c8700cde30d7e965e254f91c682
-    .claude/skills/last30days/scripts/lib/schema.py: sha256:2cfceb3850e38ee1351cebad82a9cf391ac60a3bbf60e4d7609326d9d4588887
-    .claude/skills/last30days/scripts/lib/setup_wizard.py: sha256:2444282bdde92146da7b4d42f625bb62db93ab6262b6d1b566ee33eef0f62dab
-    .claude/skills/last30days/scripts/lib/shortform_envelope.py: sha256:2b0fb8aec6b5097ec5daf9dc2d2b7c445aaa41283d63700ad5798475508b6c65
-    .claude/skills/last30days/scripts/lib/shortform_oss.py: sha256:3fb2109908b4990d081a4f6745a26636490a30dd0ce5506386bd473a8b920646
-    .claude/skills/last30days/scripts/lib/signals.py: sha256:69cca3b9d5cbca03f2172ed0f8159ae2c83f75049f0c93b79a946010443c1c1e
+    .claude/skills/last30days/scripts/lib/schema.py: sha256:50000c8983fdabfa8da3982c992934e99b301fabc50f16c456346e515b3c83ac
+    .claude/skills/last30days/scripts/lib/setup_wizard.py: sha256:6b49b4927dc416976166f63722a15f6646327d26300b1f1bb42b722e9cc17e3e
+    .claude/skills/last30days/scripts/lib/shortform_envelope.py: sha256:a543dc7b7559892456acf7b6dd6864f2250d90d1774da43f665f600765725736
+    .claude/skills/last30days/scripts/lib/shortform_oss.py: sha256:b9ce6c9e8600533e20106a1dc1cd12800cb0ce2ba81257698eb763896286813c
+    .claude/skills/last30days/scripts/lib/signals.py: sha256:46f0c5bab070ecb573d0cd62ea296a1eda17f669ebef6c7f02f68de4a6eced62
     .claude/skills/last30days/scripts/lib/skill_meta.py: sha256:41502f6cccff432fe598af5e56c8fe1672f25155f39c07c4b08358a96cd83acd
     .claude/skills/last30days/scripts/lib/snippet.py: sha256:1f6d626dc05993e5d13c367a08e42cdf5787ae7288c4e7ae7c0419a5ebae8055
     .claude/skills/last30days/scripts/lib/sqlite_snapshot.py: sha256:247b6426cd2294bec0d764f5d5a8d4f34d5488e8c814ae4ab1a03f31e4216579
-    .claude/skills/last30days/scripts/lib/stocktwits.py: sha256:50d8723132770484f8f63d5f7a4bd82f498dcf34171d65ff964c70b4e478db25
+    .claude/skills/last30days/scripts/lib/stocktwits.py: sha256:6eebd1bea0db6c9e1f500e62d98ec1a134c3fe99cf2155e06941140c68ec9581
     .claude/skills/last30days/scripts/lib/subproc.py: sha256:619457d3f326c9de4d0615a315acb3d2b7281661598d66643fd7f8cee45c732a
     .claude/skills/last30days/scripts/lib/techmeme.py: sha256:66b02f894fefe8180c284a8ebc1c274106bc2dc1606a2a1f66a7651c54e4fa73
-    .claude/skills/last30days/scripts/lib/telegram.py: sha256:80df8629eea697abf1a6032d7f4997efeb8bdb0277d24a6ccc4b646461899c4c
+    .claude/skills/last30days/scripts/lib/telegram.py: sha256:8263067bdea40804dd5afe4e8f445c422d7aa41ebcd814d9e924757375f54ef8
     .claude/skills/last30days/scripts/lib/threads.py: sha256:aeaf347887131daa0aa1902f6165f90b4987357b70343748a796a44245924ab9
-    .claude/skills/last30days/scripts/lib/tiktok.py: sha256:754198cecfc6ddc350b1d1f1680046a2ac1bc6eaa5dc1078e4b4cc6bf25bc20d
+    .claude/skills/last30days/scripts/lib/tiktok.py: sha256:5f8f949ace40e0e0b8fcc099ef5a77f273a0a3c69bcfb4b2cc1bd9726d818edc
     .claude/skills/last30days/scripts/lib/topic_shape.py: sha256:c5ed0dc374818a9925e6f76bf650438ee670191f429d0fb05647455ac79029f9
     .claude/skills/last30days/scripts/lib/transcribe.py: sha256:6b788066fedd23086c26089314a37fb996af513c32443907c817ef530edbae0d
-    .claude/skills/last30days/scripts/lib/transcript_harvest.py: sha256:60d0c37c11bbfbcd277a32704f9195d6abff2a37d8dfecb4e96fdb8bf32819d2
-    .claude/skills/last30days/scripts/lib/treg.py: sha256:1ebf0588343b6fd8f1b692d56d3c2d339bf6de1e40912098d092f1c33815750a
+    .claude/skills/last30days/scripts/lib/transcript_harvest.py: sha256:2f0f0138ade8d86cd5f3011523b054ae88b13ad6163d09cbb6c996e3dbd816f2
+    .claude/skills/last30days/scripts/lib/treg.py: sha256:f4f16b0313d6cc6187fdafba221ca8b023863200c350fb0cab1365266e30bb0a
     .claude/skills/last30days/scripts/lib/trustpilot.py: sha256:8ae1b7df2700503a633ff884402c3007bd5cd4efa78d67c281361c202787b291
     .claude/skills/last30days/scripts/lib/truthsocial.py: sha256:79da79e0cd75280a2cb1c6f0435a6d8fc2942b6991879fd295ca99955ef27f7a
-    .claude/skills/last30days/scripts/lib/ui.py: sha256:0cd7ceca5692c51b3d4662c0d47546b82583b15744a759b54334f4816494b1ee
+    .claude/skills/last30days/scripts/lib/ui.py: sha256:a731df559d88136759d06acdb26b302b40441eaab0229a9cbd39d7d584726c15
     .claude/skills/last30days/scripts/lib/usage.py: sha256:06df134f78703237947253547011c4e4a8ecc45e9be7c57a68c6d085ceaa2569
-    .claude/skills/last30days/scripts/lib/v2ex.py: sha256:d16b097624f14bff64a35f00c8e3edb5c8d4610262c25cd6ee82c6f96b46a577
+    .claude/skills/last30days/scripts/lib/v2ex.py: sha256:3677c838bad7474a4ec1caed89264f62b52209b6827c5be0a6a7e15f13c7b71d
     .claude/skills/last30days/scripts/lib/vendor/bird-search/LICENSE: sha256:62316704df7426e5a79d2827ff8aca36e9abb3a73b8e68557030749ebefec667
     .claude/skills/last30days/scripts/lib/vendor/bird-search/bird-search.mjs: sha256:f14083634af8a2d77dc26e46a03a70506ae845b066ed38125aa1903e9be17b5c
     .claude/skills/last30days/scripts/lib/vendor/bird-search/lib/cookies.js: sha256:99cbe2b9d80997d0ee4696c56fbc198b9147d802d75644293fb918922cbacbdd
@@ -3392,25 +3507,26 @@ dependencies:
     .claude/skills/last30days/scripts/lib/web_fetch_keyless.py: sha256:018eeeb80f99bbcbbb99de3fe2de6f5bf6da6446bd31a958ffa84006d32655ad
     .claude/skills/last30days/scripts/lib/web_search_keyless.py: sha256:ca8112435640beaa020c5eb1212aba0c496b9204780745b7309ce66b67002de4
     .claude/skills/last30days/scripts/lib/windows_job.py: sha256:3a7077172e393baa4bf35663ad9d6055746aa0d3677968083d6fa989fbe67d58
-    .claude/skills/last30days/scripts/lib/x_api.py: sha256:fb7245a4070ec08a78b39ad20c3bfdc3c44473924f862c783b5885ad6c6fc42e
-    .claude/skills/last30days/scripts/lib/x_envelope.py: sha256:b7bb4d0f0598322ad9ce8d3304e7896e0731f8106d7ebff36d8e45844a3c1ff6
+    .claude/skills/last30days/scripts/lib/x_api.py: sha256:01c0934529711d1be94a07974e7fae6f8e8a81a4aecd674bb5cf997b132f6b06
+    .claude/skills/last30days/scripts/lib/x_envelope.py: sha256:ef91bdf2438f7c2e584b2260180a0b23a20e3cf398e3685de375971003ec32ba
     .claude/skills/last30days/scripts/lib/x_judge.py: sha256:7ca3cad676beb86b7d462e707b27cdd43817e7fdf41eb24b0a174a1dccdfce88
     .claude/skills/last30days/scripts/lib/xai_x.py: sha256:bb693cfaed8020d282feb676022af178ac16f1f5dfe9ab32859dc8eb80282130
     .claude/skills/last30days/scripts/lib/xiaohongshu_api.py: sha256:f56fa18cb2aea0770503fb2d7496a9cb4fc6721013b304a9f6cb534b33818bef
     .claude/skills/last30days/scripts/lib/xquik.py: sha256:4da4bf9123743ca34928eb63e3e7e9137a6c124abd02f9fef15d12899c96c97f
     .claude/skills/last30days/scripts/lib/xurl_x.py: sha256:366aa929e9a437f3468228d1e672fabd440165b555dba76bd09c1e547ef07b62
     .claude/skills/last30days/scripts/lib/yahoo_finance.py: sha256:cbf8b6235a69a6f43658021ea414421f760af0c4160e6d228bf3b4372f897542
-    .claude/skills/last30days/scripts/lib/youtube_yt.py: sha256:e35cb7e4116206314022d56fbfb425f52eb145aacf308e9c705c555039800453
+    .claude/skills/last30days/scripts/lib/youtube_yt.py: sha256:6da30f390cd9dd6e3645da142442fabc81c0a1a95878aa2c75e1306223489b60
     .claude/skills/last30days/scripts/reddit_canary.py: sha256:02cd8efb31a0382452f03ae3a51665802b43b9f715fa8b87d3877991ad81fb18
+    .claude/skills/last30days/scripts/run-python.sh: sha256:0ea91a0a251e650a0ecd8e06373bb4dc0bc8f9ee54cecfcc5c1f5bef4abe2064
     .claude/skills/last30days/scripts/setup-keychain.sh: sha256:8c943496d39cb14fdd0f021c76050b1555a80b5794e6af329aa419cc279af972
     .claude/skills/last30days/scripts/setup-pass.sh: sha256:999cb7f5260d7c90eb3debc9686a7c758499754f64667e0ee6cbaf426da91617
     .claude/skills/last30days/scripts/store.py: sha256:89807c144269204c31503a8015c6bcf7efdb4123cac3eebfb7da49c989e47e3f
     .claude/skills/last30days/scripts/test-v1-vs-v2.sh: sha256:65d9c05d5c478263f8307379c234ad0f0c927900186b74633b6e1eaad6ed1e72
     .claude/skills/last30days/scripts/test_device_auth.py: sha256:98b5f350936bf1664afd0cf40a668b0ab04c3b3da28f8dbf36d52e74a7ec6a74
     .claude/skills/last30days/scripts/verify_v3.py: sha256:d154d5c670d315d48ca10073eeac0c804b23b46c8e4f60704621cdf21d078370
-    .claude/skills/last30days/scripts/watchlist.py: sha256:093853b0353dd1cb080795932e42e92c6413af2e04c2287fd94b2e3e0a7d93f2
+    .claude/skills/last30days/scripts/watchlist.py: sha256:6d8028b62831c8ab59c23ba086fd5a76ac94a2710fa02a3ffa8255d53751bd69
     .claude/skills/last30days/scripts/x_lane_parity.py: sha256:84c67104874856ebe0faa063345d4c3f042fd4ba17e8b76b15f18680ce2d1767
-  content_hash: sha256:056ec98447bfe43b36c2c2fca6a1189ba271a8c23f88c5a84898e89204bd8fb3
+  content_hash: sha256:3cdc8135dc61961335cd36b391bfbb04784f77c9e5d050ad5bd4119efecb6d8e
 - repo_url: nanaism/yomiyasu
   name: yomiyasu
   host: github.com
@@ -8926,7 +9042,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:58262b7f392d8a3471449c30bb2911c5c74632ddab9fc63e9e0b28861f263c0e
+  content_hash: sha256:7a6589540e5555ba96d0fef865ce56c0b3906b0bff2fa1b69deb7c2395016a45
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/SKILL.md
@@ -8935,7 +9051,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3b658c1e61a30841b83cf592c83d05f16eb6cdcc0408ab73c0a63aeaa8541334
+  content_hash: sha256:1c2214251d4768b7dfca135f08293b188d42926199508156138ead0e65b138bd
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/agents/openai.yaml
@@ -9016,7 +9132,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b081f6d6904e30f8ad01d3d86ce5f6030b02bc7282bbff575605cdad251e9937
+  content_hash: sha256:cd8979d55a249e1458facfefe5f3c27d56a1fe5bd8f24c0144d765b67fba1fbe
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/references/competitors.md
@@ -9025,7 +9141,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a3d971de89c5c00685b3ad86b63b8c14b35a9603ee2a3fbc3f1c55c8c3c8c7d2
+  content_hash: sha256:7012da39ca487a1550f1ed3fdfae9e3031cf945c994966eef3d4dbb8c780b3fc
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/references/discovery.md
@@ -9034,7 +9150,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:add4aa7763ec20c4249b259e7e1714e720ce0e6aa1f1c4ef1ddb1a269f549726
+  content_hash: sha256:28f229c4399fc06e01f0d2a158c8281f909f95e9c14427f1b2887178242fe750
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/references/followups.md
@@ -9115,7 +9231,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f0c3da08873d38a3ceeafd5c509bca92f2d38b945072c337cf47ec9b5be1d9d2
+  content_hash: sha256:362a49362361004315ff376638a47ce48408efc9219400fbc6d366ab760aaef2
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/references/runtime.md
@@ -9142,7 +9258,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d323ed7d58c0b01dc70263d0bc93a42c787ec06ad7a7825cca85202962c09fcb
+  content_hash: sha256:f9d9a2791bada0ae75f54f3e705b3d3d6c57835492f554d95240af499a484ee4
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/references/synthesis.md
@@ -9151,7 +9267,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:4eb4810a16d5eedcc049c676fb42a8ab40162ab16ecb4aca05e33d5925e229e7
+  content_hash: sha256:108de6806b9d969e8723b43cf579ef9ec3b46c784d4c72a54154228dab5d1e10
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/box_chrome_login.py
@@ -9178,7 +9294,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e2eaf20305613b342ff94c38f720f61549a1dc5f63221823088221894d571cf3
+  content_hash: sha256:c8fa1a99e6827730c46db1ee9fa1d0dad5b8035ea59d8eb9673d93723cf495fe
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/capture_brief_hook.py
@@ -9214,7 +9330,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2c62acb4948d1cccf7f10f49e525030079801ad8f380bdbeb2850896af8b70da
+  content_hash: sha256:1e2c8a65ee3992e0100ce2e0a79d65964868b3047c586ce05895703a3760e1b1
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/__init__.py
@@ -9241,7 +9357,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:adc763492d603cb613f6826bbbadcfd617b8adfa9ccc55df9a7b2da27a50a3ec
+  content_hash: sha256:2965ed22a49e31771eef67fefab05cc2e32b09e369cc825187c483a4c47c5701
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/arxiv.py
@@ -9250,7 +9366,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:56776e0a24bd98ff7cc176725fb182b24b9da592ad0a045338a107f5c2235fb5
+  content_hash: sha256:0fdc1fba55194fb0fdf76a654e8fb99f5ba051bcf2ae772c22a6667c3a1137a8
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/auth_safety.py
@@ -9268,7 +9384,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:65da2d7d1ccc055c415b7ba94c859f9a65f115c147ca1a11f3ff5352ca59167a
+  content_hash: sha256:c737417928532bf74fa4dd5f172482f4286a311519983acb5a12e3c124267139
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/bird_x.py
@@ -9286,7 +9402,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:779d7e8310a9366d85979e1676787077c3f1e481f85bc86199fe3d983948a146
+  content_hash: sha256:ced2092765e187f61e5fb0b18f4e973979f6ccc49e7c735a6489f014c76138e4
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/bounded_get.py
@@ -9314,6 +9430,15 @@ deployments:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
   content_hash: sha256:9f3dc552a378b51c75c7fe1de10d7bca6ffac471a48f63b95275b317e802a966
+- kind: project-relative
+  target: claude
+  value: .claude/skills/last30days/scripts/lib/captions.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:971b8c628264c0cd913f021b437c0b9579231fadfc816895b3fdaf2d183e3fae
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/categories.py
@@ -9349,7 +9474,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:92279dd6d6643b1d4e95793f23e082579c18392114ee19b27a3cdb48cb67d890
+  content_hash: sha256:e19faa2b6978b4ee5af7d339b57a103b2c51975acc81a62fae979a9127e4d5a8
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/cluster.py
@@ -9376,7 +9501,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f2ff75e47826693677a328d0fff65d2e81861f019be0ef9485017c2f3aa42ec2
+  content_hash: sha256:37fd32da20f0d660e80cb52cd10d0115fb3bf260294749949e4ebdc80084577c
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/company_resolve.py
@@ -9385,7 +9510,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:284b8ec3b374fd4ac010eca8e9887e3ed6dfa39b80e197b6e23e70fe919f813a
+  content_hash: sha256:21bf083777b36e80da2baa0d562b4446b77e0b28ae25dcbf55b31fec902f8dd6
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/competitors.py
@@ -9394,7 +9519,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:574d0ec4bb9c8f271b530a3c127ea76f74524df27f517b587a619c8c45e326a1
+  content_hash: sha256:7163ad9c8c897a9335012cf63de673ac71dde50895acecc78f04af21b57fe76b
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/cookie_extract.py
@@ -9430,7 +9555,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:59e82db5775674be5041cc0a19ef11e71b7d099fa3cf00c3f5170252eb556053
+  content_hash: sha256:763db8a0c9ce628f31fabbd96e58e9eadcf7d1b7a2a9f47cfa236854a1209910
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/dedupe.py
@@ -9439,7 +9564,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:743a177796a4513a406fea27da3f9fefb307e7ca7f90f6c3a489ddb4510e4349
+  content_hash: sha256:3af5a83adab35df5a161757b0cd4f03dadc36c9ce35f9438431f460b53ea2c66
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/deepline.py
@@ -9448,7 +9573,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:611b3d1e02ee88575a198ce1fc055b31fafb03da2d3f353f6f811446b5da02c3
+  content_hash: sha256:c7a327262e3aee7a4d2164a5a5c97c18d4f3b761635be676d91e08144402df49
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/devto.py
@@ -9457,7 +9582,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:87a56d6ef5ae34c92ba603575597286df2311447712edaa8d7e7c6db2c98a104
+  content_hash: sha256:39995035f69171a3dd866584d04a27598b9a44f059db1046284d2762cc537e98
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/digg.py
@@ -9466,7 +9591,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e1140d93228f1c72e91cac5d40166dca736f06b96f0b5b718c86522506d08fae
+  content_hash: sha256:e2f670ace9c71e442882566776e10ce3c8affa75e6b4d5a3ba375435b0f26eb6
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/discovery_handoff.py
@@ -9475,7 +9600,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2049b940cc818d2a18e953f1fdf224be4455aa37ba541af025dbca043d061bdd
+  content_hash: sha256:6e5ab215efc8bbf7a5faf7fb518be3c62887e4f4f4a4984f67714399d5aeea1c
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/doctor.py
@@ -9484,7 +9609,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1cc2eff8f7ccb54e9250e672cb7b33721db41227652f3222da6fe2882deaaf67
+  content_hash: sha256:65ea793f0e2f645d36f481e544ba1d75e1a512431d975adc27391bdd97c6f7b9
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/dripstack.py
@@ -9493,7 +9618,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1a9fb0c84fc811c7b2419f007b63edda19732a3ac1d7519175d0f8f3de9c4d16
+  content_hash: sha256:83248b01fdfc6ece6b53ea671e20169ce76133cb874c58ebec69bf49faed6230
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/employer_site.py
@@ -9502,7 +9627,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:727c760dfed522e3c63e27a50c6189feec991553d188be81674c63cb1f9f1ddd
+  content_hash: sha256:0e7da0542f662b1a0be11b5cba6fa5426dd9c585106ca300c271ad0899398849
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/entity_extract.py
@@ -9511,7 +9636,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:0a56050ad540de884451357bd9b9b30579748266eb3e4ce350ffd1cb7730ec1f
+  content_hash: sha256:af5256db01bc442544ee6677a9520efa9f4e07e1ca23416b2483757003c5b4f6
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/env.py
@@ -9520,7 +9645,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3ca444198e78de9d7866e430599c5c73bf874f3fbbd6e29c537a724880647ca2
+  content_hash: sha256:3de80fdacca3c65a9e6958f811f0d16d6e5215094a812d02d5c8f5de09b82765
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/fanout.py
@@ -9556,7 +9681,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b22b4cdb457663320c801764f308205f88a844308fd0800eb8584cf2300e84ca
+  content_hash: sha256:dad1903e859ef1973e837a4b6abbd23865974ff14cbb1b05ad0271a349fdee1f
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/fusion.py
@@ -9565,7 +9690,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bb0b77c317a5591729ecce7dd6e3de47f4ee0be13ef269a9960d2bf7e6188514
+  content_hash: sha256:89ab6950b48523f3728a6b57c24050243191a8d94c03c4b00e39a69777cd8301
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/github.py
@@ -9574,7 +9699,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:96b4bff02a1a9d32390596f3d1bbf0fec31a851b8759d54d68d181e4e64ed276
+  content_hash: sha256:d076a3ac628c2cc07994e8db382e3102d2beaadd18f80e84ba4dff7a947502db
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/grok_audit.py
@@ -9592,7 +9717,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:33a738d4f4ca57d51bdd252ab10e49af4af739731539fa2bb4776e3a4ff38b96
+  content_hash: sha256:cc1349d485c1aef1d2be2de9d9a78217c7faef205e8460fbeb421e76cdfbfa35
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/grounding.py
@@ -9601,7 +9726,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3fe4ac01447911d94aa3ff0145f130cdc5ee26bfb1b91c723d4690ccd955fced
+  content_hash: sha256:fff0958fc52a9596e2498a0f740b9a7d4572fb2f1b9746c53ef7bb1e42afe7c2
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/hackernews.py
@@ -9610,7 +9735,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:51b387b350a3b2620d72f3d013d213192066d3455546aea6f8918783e8c86985
+  content_hash: sha256:f698d63355bf75ee06ceb6473dc6d164c4917829895a3b220a72a0dd2cee9b26
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/health.py
@@ -9637,7 +9762,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:7c9ca1221938910eb0944e10f683da1d49291d98fa1f7309561e01538ce18274
+  content_hash: sha256:a3225bac840a617d306ffcd2a7039e0fb89c1595a5d37ad2dd89d9dc084264c5
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/hosted.py
@@ -9664,7 +9789,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:df227f6b1d56b5b43ce48576244381312e721c6dfb0114a368ee884bc39f47a4
+  content_hash: sha256:e3b488e1cbcfbb3cf2dd0340857687477e93e7899916640dc0c9b2cee849d326
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/http.py
@@ -9673,7 +9798,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:18f1b0737fc6bc1a70f7cfa0e21df91562a62f0de6b05a729d45da4a28412ad1
+  content_hash: sha256:87ca9f46b85b6b8d348fe058f578c7d8d62f53ab3d16c325e4e0ef169367852f
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/instagram.py
@@ -9682,7 +9807,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:406679526b126a0b0ecd82e057a5081b944c903bdb08eb824af2b5f58038461d
+  content_hash: sha256:71d09110c2090bcc58380c1c0e8c81bd9c96797a4d0d9dae0a1d267db6b673b1
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/job_boards/__init__.py
@@ -9754,7 +9879,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bb53fb236b05189ed9b94f35f42ab521612bf2ddd8bd7e2dd0b8e772af987d1b
+  content_hash: sha256:7206a37132e9c22b314cf96507481f6266f6dbf641f998ea4ed450f44ab3bd65
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/job_boards/robots.py
@@ -9799,7 +9924,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:980b66b9d16abf588eeec3743bec91ccb2ced4d968a2dd5826e949b29366c241
+  content_hash: sha256:fcf6b306a460a44d39840985a50e9c3feafe44b94d1524a0127a4b0186eab0bf
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/jobs_digest.py
@@ -9835,7 +9960,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f1210045d5a6f8c39d5eee7cae3675855724564dda4a74eb683c0e8dbd0c4525
+  content_hash: sha256:11fe0a5b5f3b950d78bccbf7e107788209ac5ae2f9519ba1f417f9f503234f6c
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/library.py
@@ -9853,7 +9978,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2776235a843aa0bd9bcdd4b4a5589a259efc30c36bacbb577fe627c292fd7ffc
+  content_hash: sha256:6e59e5e62a3754a09341e8bb6a1ab0ef2c144b40662da9e80cf773e2ad56e003
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/linkedin.py
@@ -9862,7 +9987,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:086dcbc78bdf0f3f3459b274a7d484d522a204e42528635d0e17db81f3e63b59
+  content_hash: sha256:61e4ac4744a9896c76b0e51dfc52cd1290ac3d0a8b0feca8bde99ea1396f927d
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/log.py
@@ -9889,7 +10014,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bd4cb0fa7ddd1a3c0714ad308637268acd4ac2361aae7db4140324bec3eee72f
+  content_hash: sha256:caab1c2967dae64f78892ddd8c83580d4089948faf468055d3633824d2f05ec9
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/normalize.py
@@ -9898,7 +10023,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:44ee1ac42144e28e7e911a7398e1612c4f3c4a87cddd6bd64f54af32043366a5
+  content_hash: sha256:c7d89c6fe2df512e99b590fda73d5fb65b91acd065026184fa942258b512c220
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/parallel_mcp.py
@@ -9907,7 +10032,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:c8aea39bcc5c08f24807230b595f0e8a21e6a4b3133ca1c524764911f82e01a6
+  content_hash: sha256:deb3c89f8383da563ec794a400c6c73f7b0445c204873f686b7361d4df45865a
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/patent_digest.py
@@ -9952,7 +10077,16 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:81a9fc494838372ee2ad2338be6d0350a05ccb7db1071324714f66c897a30edf
+  content_hash: sha256:1f342f55be429b77205469a857069cf79fb411efffcc921544c6a3e819ff5326
+- kind: project-relative
+  target: claude
+  value: .claude/skills/last30days/scripts/lib/person_background.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:1e40d43e453eee96d2d1532c238b370100951f1812c7a4710c1af9c4829a8653
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/person_linkedin.py
@@ -9961,7 +10095,16 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d53b442e6aae7d20b5803b0fbec98c0b38d834945a7e95e2678999dc8d800c55
+  content_hash: sha256:ba83229ee701754026fc14da9b50b4d7d26fd8ea639a118caddcf73f437dcc26
+- kind: project-relative
+  target: claude
+  value: .claude/skills/last30days/scripts/lib/person_privacy.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:8426fd963a85c06fe8f05617f00482602e09010e89c4b6c95f958f4e2acf3d7d
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/pinterest.py
@@ -9979,7 +10122,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:898cfc6bd1d8913c6f3672668cf45227dd11f62c4df69a5f8321dcf245288d05
+  content_hash: sha256:da4ded8be01730f0d79282017baa052191ecf36b63be1a8feaf9817e9a7b10c2
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/planner.py
@@ -9988,7 +10131,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a130493ce07a41429c44c09a04c61c31c1a5dafd9d89f736a5aa3dac3711dc8e
+  content_hash: sha256:35d501cbbded719b293350ad7b30c4e9715c80b7b342686a23605ef47e389411
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/podcasts.py
@@ -9997,7 +10140,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:da7dbdaf7ebd98d0e91678568bda2496614fd0d2097bbb56b17bd2c7911a439e
+  content_hash: sha256:0b5dda3702db2a4b318c90f93e5b79f9171719cbb9df3e01323a42094033ae7a
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/polymarket.py
@@ -10006,7 +10149,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2c80ee93f63798200bb5b04fb7f47cf883328bc39bb4803adf1bce709d25fc23
+  content_hash: sha256:356b94d8b1c0e7abb04039c5685c211e8275ef524bf3bcd8f7a3353e1b05c6cd
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/preflight.py
@@ -10024,7 +10167,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:77cc79e689e24aa487898bf9440cb82585bcd35a7921f8db8834bed7ce8f5430
+  content_hash: sha256:bb0de6e65fcb889c579f0675cc752a02b421acb7023deb9768fb4044937b2c44
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/private_files.py
@@ -10033,7 +10176,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:395eb7954172a2f31042e1a24263ea1310e1822fbda8b6c42ff92d66ea42073d
+  content_hash: sha256:87b5a9b772796cd941dbb9ddc5bfbddf1f2ad3461855c812eb94181a5981548e
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/providers.py
@@ -10087,7 +10230,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e09efd3a84f740accbda55a92805047787929db1477bc2af470ed6aa02f6249a
+  content_hash: sha256:0e4f7bf772fd81d698be261a4d91f4fcd3a28cecfb0134f37116fc492b0d4950
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/reddit_arctic.py
@@ -10096,7 +10239,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:205219922f02707addd5cf8af8c969e349c0df723dad4ff8a358aa42eeafe868
+  content_hash: sha256:e845ba93e4f9559aaf290bccad16d061a181d981cadef446ba991332ba516523
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/reddit_discover.py
@@ -10114,7 +10257,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:4e4e31a09cfc40c90557a7dc2c982885ed7d20df2d3d5b94167249da9123e2de
+  content_hash: sha256:ddf1edc601d369559bdf6037760a55a07fbeea0db0b120cb5ac0c8b31ccb1e14
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/reddit_envelope.py
@@ -10123,7 +10266,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3094804ec48bd0c3014f665dbd655d71d58c70df4f3b489efbb2ef6349b30e4f
+  content_hash: sha256:3963a8ae4fd21da3f39c3c018781106558700a0ae30a491e8b48b4bf5ea286ab
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/reddit_health.py
@@ -10195,7 +10338,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:da966a9ced06db82987a8bbece6633cfb84bf947dc592902fcf94816c86c3aad
+  content_hash: sha256:88ae35d085d805f3631e7edf64fcd8fe4eaf8bab01f5337eaa4d3ef29f4e7234
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/reddit_shreddit.py
@@ -10222,7 +10365,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:9a600fee63e73966d27d8cc486f21ff2c9260b6957439ab9f773407811a74771
+  content_hash: sha256:a522f090bed21babb5841fafa48c9053eb8b24f4c897366db43f82cb376ba967
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/render.py
@@ -10231,7 +10374,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e5ecf736595a13f5502e136a28318f5676560a0b5bde8353bdacfb0b6f482e65
+  content_hash: sha256:3325fc84232f9513862302b2dc99d94bd6641a3b152e690e8b7d13c5c09db614
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/report_checklist.py
@@ -10240,7 +10383,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a3fc5c53b2ed11d24aab174071331e853ed1d01788b09da3a26e9dbaeb9bcc8e
+  content_hash: sha256:a8248ec66f8617a1fd42471483ff51338a70762ef4bbac4ea87518cd32949520
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/rerank.py
@@ -10249,7 +10392,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3780c2adf664ec3828c0e3e358658bcb8e45fe98831a716957c05c71004a71ce
+  content_hash: sha256:fa80050b02e8a164ef5f64fcdd682e03bcc3a6496c16f63617f1336a67e489b4
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/resolve.py
@@ -10258,7 +10401,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f759714a79277fcd2ff083da5489366b6b6edf4693b3452268ac7b89748c1d59
+  content_hash: sha256:4a60741f3b1c04926be18126149790357793404468b3a74b18dcc81718b6cf23
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/rust_accel.py
@@ -10285,7 +10428,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2cfceb3850e38ee1351cebad82a9cf391ac60a3bbf60e4d7609326d9d4588887
+  content_hash: sha256:50000c8983fdabfa8da3982c992934e99b301fabc50f16c456346e515b3c83ac
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/setup_wizard.py
@@ -10294,7 +10437,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2444282bdde92146da7b4d42f625bb62db93ab6262b6d1b566ee33eef0f62dab
+  content_hash: sha256:6b49b4927dc416976166f63722a15f6646327d26300b1f1bb42b722e9cc17e3e
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/shortform_envelope.py
@@ -10303,7 +10446,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2b0fb8aec6b5097ec5daf9dc2d2b7c445aaa41283d63700ad5798475508b6c65
+  content_hash: sha256:a543dc7b7559892456acf7b6dd6864f2250d90d1774da43f665f600765725736
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/shortform_oss.py
@@ -10312,7 +10455,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3fb2109908b4990d081a4f6745a26636490a30dd0ce5506386bd473a8b920646
+  content_hash: sha256:b9ce6c9e8600533e20106a1dc1cd12800cb0ce2ba81257698eb763896286813c
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/signals.py
@@ -10321,7 +10464,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:69cca3b9d5cbca03f2172ed0f8159ae2c83f75049f0c93b79a946010443c1c1e
+  content_hash: sha256:46f0c5bab070ecb573d0cd62ea296a1eda17f669ebef6c7f02f68de4a6eced62
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/skill_meta.py
@@ -10357,7 +10500,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:50d8723132770484f8f63d5f7a4bd82f498dcf34171d65ff964c70b4e478db25
+  content_hash: sha256:6eebd1bea0db6c9e1f500e62d98ec1a134c3fe99cf2155e06941140c68ec9581
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/subproc.py
@@ -10384,7 +10527,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:80df8629eea697abf1a6032d7f4997efeb8bdb0277d24a6ccc4b646461899c4c
+  content_hash: sha256:8263067bdea40804dd5afe4e8f445c422d7aa41ebcd814d9e924757375f54ef8
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/threads.py
@@ -10402,7 +10545,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:754198cecfc6ddc350b1d1f1680046a2ac1bc6eaa5dc1078e4b4cc6bf25bc20d
+  content_hash: sha256:5f8f949ace40e0e0b8fcc099ef5a77f273a0a3c69bcfb4b2cc1bd9726d818edc
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/topic_shape.py
@@ -10429,7 +10572,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:60d0c37c11bbfbcd277a32704f9195d6abff2a37d8dfecb4e96fdb8bf32819d2
+  content_hash: sha256:2f0f0138ade8d86cd5f3011523b054ae88b13ad6163d09cbb6c996e3dbd816f2
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/treg.py
@@ -10438,7 +10581,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1ebf0588343b6fd8f1b692d56d3c2d339bf6de1e40912098d092f1c33815750a
+  content_hash: sha256:f4f16b0313d6cc6187fdafba221ca8b023863200c350fb0cab1365266e30bb0a
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/trustpilot.py
@@ -10465,7 +10608,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:0cd7ceca5692c51b3d4662c0d47546b82583b15744a759b54334f4816494b1ee
+  content_hash: sha256:a731df559d88136759d06acdb26b302b40441eaab0229a9cbd39d7d584726c15
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/usage.py
@@ -10483,7 +10626,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d16b097624f14bff64a35f00c8e3edb5c8d4610262c25cd6ee82c6f96b46a577
+  content_hash: sha256:3677c838bad7474a4ec1caed89264f62b52209b6827c5be0a6a7e15f13c7b71d
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/vendor/bird-search/LICENSE
@@ -10654,7 +10797,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:fb7245a4070ec08a78b39ad20c3bfdc3c44473924f862c783b5885ad6c6fc42e
+  content_hash: sha256:01c0934529711d1be94a07974e7fae6f8e8a81a4aecd674bb5cf997b132f6b06
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/x_envelope.py
@@ -10663,7 +10806,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b7bb4d0f0598322ad9ce8d3304e7896e0731f8106d7ebff36d8e45844a3c1ff6
+  content_hash: sha256:ef91bdf2438f7c2e584b2260180a0b23a20e3cf398e3685de375971003ec32ba
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/lib/x_judge.py
@@ -10726,7 +10869,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e35cb7e4116206314022d56fbfb425f52eb145aacf308e9c705c555039800453
+  content_hash: sha256:6da30f390cd9dd6e3645da142442fabc81c0a1a95878aa2c75e1306223489b60
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/reddit_canary.py
@@ -10736,6 +10879,15 @@ deployments:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
   content_hash: sha256:02cd8efb31a0382452f03ae3a51665802b43b9f715fa8b87d3877991ad81fb18
+- kind: project-relative
+  target: claude
+  value: .claude/skills/last30days/scripts/run-python.sh
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:0ea91a0a251e650a0ecd8e06373bb4dc0bc8f9ee54cecfcc5c1f5bef4abe2064
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/setup-keychain.sh
@@ -10798,7 +10950,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:093853b0353dd1cb080795932e42e92c6413af2e04c2287fd94b2e3e0a7d93f2
+  content_hash: sha256:6d8028b62831c8ab59c23ba086fd5a76ac94a2710fa02a3ffa8255d53751bd69
 - kind: project-relative
   target: claude
   value: .claude/skills/last30days/scripts/x_lane_parity.py
@@ -12940,7 +13092,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-help
   active_owner: dietrichgebert/ponytail/skills/ponytail-help
-  content_hash: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
+  content_hash: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail-review
@@ -12958,7 +13110,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
-  content_hash: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
+  content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
 - kind: project-relative
   target: claude
   value: .claude/skills/ponytail/SKILL.md
@@ -15121,6 +15273,24 @@ deployments:
   content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
 - kind: project-relative
   target: claude
+  value: .claude/skills/ui-research
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ui-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+- kind: project-relative
+  target: claude
   value: .claude/skills/understand
   runtime: null
   scope: project
@@ -15299,6 +15469,150 @@ deployments:
   - fkubota/understand-mode/skill/understand
   active_owner: fkubota/understand-mode/skill/understand
   content_hash: sha256:ef958af2a9b801cc5286f429dcf2a1a5dd3ec7126468dad23f11e14a4c72feba
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/examples/ux-writing.json
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/scripts/check-ux-writing.mjs
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ux-writing/scripts/ux-writing.js
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
 - kind: project-relative
   target: claude
   value: .claude/skills/web-design-guidelines
@@ -19303,7 +19617,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:58262b7f392d8a3471449c30bb2911c5c74632ddab9fc63e9e0b28861f263c0e
+  content_hash: sha256:7a6589540e5555ba96d0fef865ce56c0b3906b0bff2fa1b69deb7c2395016a45
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/SKILL.md
@@ -19312,7 +19626,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3b658c1e61a30841b83cf592c83d05f16eb6cdcc0408ab73c0a63aeaa8541334
+  content_hash: sha256:1c2214251d4768b7dfca135f08293b188d42926199508156138ead0e65b138bd
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/agents/openai.yaml
@@ -19393,7 +19707,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b081f6d6904e30f8ad01d3d86ce5f6030b02bc7282bbff575605cdad251e9937
+  content_hash: sha256:cd8979d55a249e1458facfefe5f3c27d56a1fe5bd8f24c0144d765b67fba1fbe
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/references/competitors.md
@@ -19402,7 +19716,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a3d971de89c5c00685b3ad86b63b8c14b35a9603ee2a3fbc3f1c55c8c3c8c7d2
+  content_hash: sha256:7012da39ca487a1550f1ed3fdfae9e3031cf945c994966eef3d4dbb8c780b3fc
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/references/discovery.md
@@ -19411,7 +19725,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:add4aa7763ec20c4249b259e7e1714e720ce0e6aa1f1c4ef1ddb1a269f549726
+  content_hash: sha256:28f229c4399fc06e01f0d2a158c8281f909f95e9c14427f1b2887178242fe750
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/references/followups.md
@@ -19492,7 +19806,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f0c3da08873d38a3ceeafd5c509bca92f2d38b945072c337cf47ec9b5be1d9d2
+  content_hash: sha256:362a49362361004315ff376638a47ce48408efc9219400fbc6d366ab760aaef2
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/references/runtime.md
@@ -19519,7 +19833,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d323ed7d58c0b01dc70263d0bc93a42c787ec06ad7a7825cca85202962c09fcb
+  content_hash: sha256:f9d9a2791bada0ae75f54f3e705b3d3d6c57835492f554d95240af499a484ee4
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/references/synthesis.md
@@ -19528,7 +19842,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:4eb4810a16d5eedcc049c676fb42a8ab40162ab16ecb4aca05e33d5925e229e7
+  content_hash: sha256:108de6806b9d969e8723b43cf579ef9ec3b46c784d4c72a54154228dab5d1e10
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/box_chrome_login.py
@@ -19555,7 +19869,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e2eaf20305613b342ff94c38f720f61549a1dc5f63221823088221894d571cf3
+  content_hash: sha256:c8fa1a99e6827730c46db1ee9fa1d0dad5b8035ea59d8eb9673d93723cf495fe
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/capture_brief_hook.py
@@ -19591,7 +19905,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2c62acb4948d1cccf7f10f49e525030079801ad8f380bdbeb2850896af8b70da
+  content_hash: sha256:1e2c8a65ee3992e0100ce2e0a79d65964868b3047c586ce05895703a3760e1b1
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/__init__.py
@@ -19618,7 +19932,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:adc763492d603cb613f6826bbbadcfd617b8adfa9ccc55df9a7b2da27a50a3ec
+  content_hash: sha256:2965ed22a49e31771eef67fefab05cc2e32b09e369cc825187c483a4c47c5701
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/arxiv.py
@@ -19627,7 +19941,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:56776e0a24bd98ff7cc176725fb182b24b9da592ad0a045338a107f5c2235fb5
+  content_hash: sha256:0fdc1fba55194fb0fdf76a654e8fb99f5ba051bcf2ae772c22a6667c3a1137a8
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/auth_safety.py
@@ -19645,7 +19959,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:65da2d7d1ccc055c415b7ba94c859f9a65f115c147ca1a11f3ff5352ca59167a
+  content_hash: sha256:c737417928532bf74fa4dd5f172482f4286a311519983acb5a12e3c124267139
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/bird_x.py
@@ -19663,7 +19977,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:779d7e8310a9366d85979e1676787077c3f1e481f85bc86199fe3d983948a146
+  content_hash: sha256:ced2092765e187f61e5fb0b18f4e973979f6ccc49e7c735a6489f014c76138e4
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/bounded_get.py
@@ -19691,6 +20005,15 @@ deployments:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
   content_hash: sha256:9f3dc552a378b51c75c7fe1de10d7bca6ffac471a48f63b95275b317e802a966
+- kind: project-relative
+  target: codex
+  value: .agents/skills/last30days/scripts/lib/captions.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:971b8c628264c0cd913f021b437c0b9579231fadfc816895b3fdaf2d183e3fae
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/categories.py
@@ -19726,7 +20049,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:92279dd6d6643b1d4e95793f23e082579c18392114ee19b27a3cdb48cb67d890
+  content_hash: sha256:e19faa2b6978b4ee5af7d339b57a103b2c51975acc81a62fae979a9127e4d5a8
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/cluster.py
@@ -19753,7 +20076,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f2ff75e47826693677a328d0fff65d2e81861f019be0ef9485017c2f3aa42ec2
+  content_hash: sha256:37fd32da20f0d660e80cb52cd10d0115fb3bf260294749949e4ebdc80084577c
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/company_resolve.py
@@ -19762,7 +20085,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:284b8ec3b374fd4ac010eca8e9887e3ed6dfa39b80e197b6e23e70fe919f813a
+  content_hash: sha256:21bf083777b36e80da2baa0d562b4446b77e0b28ae25dcbf55b31fec902f8dd6
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/competitors.py
@@ -19771,7 +20094,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:574d0ec4bb9c8f271b530a3c127ea76f74524df27f517b587a619c8c45e326a1
+  content_hash: sha256:7163ad9c8c897a9335012cf63de673ac71dde50895acecc78f04af21b57fe76b
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/cookie_extract.py
@@ -19807,7 +20130,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:59e82db5775674be5041cc0a19ef11e71b7d099fa3cf00c3f5170252eb556053
+  content_hash: sha256:763db8a0c9ce628f31fabbd96e58e9eadcf7d1b7a2a9f47cfa236854a1209910
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/dedupe.py
@@ -19816,7 +20139,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:743a177796a4513a406fea27da3f9fefb307e7ca7f90f6c3a489ddb4510e4349
+  content_hash: sha256:3af5a83adab35df5a161757b0cd4f03dadc36c9ce35f9438431f460b53ea2c66
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/deepline.py
@@ -19825,7 +20148,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:611b3d1e02ee88575a198ce1fc055b31fafb03da2d3f353f6f811446b5da02c3
+  content_hash: sha256:c7a327262e3aee7a4d2164a5a5c97c18d4f3b761635be676d91e08144402df49
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/devto.py
@@ -19834,7 +20157,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:87a56d6ef5ae34c92ba603575597286df2311447712edaa8d7e7c6db2c98a104
+  content_hash: sha256:39995035f69171a3dd866584d04a27598b9a44f059db1046284d2762cc537e98
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/digg.py
@@ -19843,7 +20166,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e1140d93228f1c72e91cac5d40166dca736f06b96f0b5b718c86522506d08fae
+  content_hash: sha256:e2f670ace9c71e442882566776e10ce3c8affa75e6b4d5a3ba375435b0f26eb6
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/discovery_handoff.py
@@ -19852,7 +20175,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2049b940cc818d2a18e953f1fdf224be4455aa37ba541af025dbca043d061bdd
+  content_hash: sha256:6e5ab215efc8bbf7a5faf7fb518be3c62887e4f4f4a4984f67714399d5aeea1c
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/doctor.py
@@ -19861,7 +20184,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1cc2eff8f7ccb54e9250e672cb7b33721db41227652f3222da6fe2882deaaf67
+  content_hash: sha256:65ea793f0e2f645d36f481e544ba1d75e1a512431d975adc27391bdd97c6f7b9
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/dripstack.py
@@ -19870,7 +20193,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1a9fb0c84fc811c7b2419f007b63edda19732a3ac1d7519175d0f8f3de9c4d16
+  content_hash: sha256:83248b01fdfc6ece6b53ea671e20169ce76133cb874c58ebec69bf49faed6230
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/employer_site.py
@@ -19879,7 +20202,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:727c760dfed522e3c63e27a50c6189feec991553d188be81674c63cb1f9f1ddd
+  content_hash: sha256:0e7da0542f662b1a0be11b5cba6fa5426dd9c585106ca300c271ad0899398849
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/entity_extract.py
@@ -19888,7 +20211,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:0a56050ad540de884451357bd9b9b30579748266eb3e4ce350ffd1cb7730ec1f
+  content_hash: sha256:af5256db01bc442544ee6677a9520efa9f4e07e1ca23416b2483757003c5b4f6
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/env.py
@@ -19897,7 +20220,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3ca444198e78de9d7866e430599c5c73bf874f3fbbd6e29c537a724880647ca2
+  content_hash: sha256:3de80fdacca3c65a9e6958f811f0d16d6e5215094a812d02d5c8f5de09b82765
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/fanout.py
@@ -19933,7 +20256,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b22b4cdb457663320c801764f308205f88a844308fd0800eb8584cf2300e84ca
+  content_hash: sha256:dad1903e859ef1973e837a4b6abbd23865974ff14cbb1b05ad0271a349fdee1f
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/fusion.py
@@ -19942,7 +20265,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bb0b77c317a5591729ecce7dd6e3de47f4ee0be13ef269a9960d2bf7e6188514
+  content_hash: sha256:89ab6950b48523f3728a6b57c24050243191a8d94c03c4b00e39a69777cd8301
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/github.py
@@ -19951,7 +20274,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:96b4bff02a1a9d32390596f3d1bbf0fec31a851b8759d54d68d181e4e64ed276
+  content_hash: sha256:d076a3ac628c2cc07994e8db382e3102d2beaadd18f80e84ba4dff7a947502db
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/grok_audit.py
@@ -19969,7 +20292,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:33a738d4f4ca57d51bdd252ab10e49af4af739731539fa2bb4776e3a4ff38b96
+  content_hash: sha256:cc1349d485c1aef1d2be2de9d9a78217c7faef205e8460fbeb421e76cdfbfa35
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/grounding.py
@@ -19978,7 +20301,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3fe4ac01447911d94aa3ff0145f130cdc5ee26bfb1b91c723d4690ccd955fced
+  content_hash: sha256:fff0958fc52a9596e2498a0f740b9a7d4572fb2f1b9746c53ef7bb1e42afe7c2
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/hackernews.py
@@ -19987,7 +20310,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:51b387b350a3b2620d72f3d013d213192066d3455546aea6f8918783e8c86985
+  content_hash: sha256:f698d63355bf75ee06ceb6473dc6d164c4917829895a3b220a72a0dd2cee9b26
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/health.py
@@ -20014,7 +20337,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:7c9ca1221938910eb0944e10f683da1d49291d98fa1f7309561e01538ce18274
+  content_hash: sha256:a3225bac840a617d306ffcd2a7039e0fb89c1595a5d37ad2dd89d9dc084264c5
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/hosted.py
@@ -20041,7 +20364,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:df227f6b1d56b5b43ce48576244381312e721c6dfb0114a368ee884bc39f47a4
+  content_hash: sha256:e3b488e1cbcfbb3cf2dd0340857687477e93e7899916640dc0c9b2cee849d326
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/http.py
@@ -20050,7 +20373,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:18f1b0737fc6bc1a70f7cfa0e21df91562a62f0de6b05a729d45da4a28412ad1
+  content_hash: sha256:87ca9f46b85b6b8d348fe058f578c7d8d62f53ab3d16c325e4e0ef169367852f
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/instagram.py
@@ -20059,7 +20382,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:406679526b126a0b0ecd82e057a5081b944c903bdb08eb824af2b5f58038461d
+  content_hash: sha256:71d09110c2090bcc58380c1c0e8c81bd9c96797a4d0d9dae0a1d267db6b673b1
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/job_boards/__init__.py
@@ -20131,7 +20454,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bb53fb236b05189ed9b94f35f42ab521612bf2ddd8bd7e2dd0b8e772af987d1b
+  content_hash: sha256:7206a37132e9c22b314cf96507481f6266f6dbf641f998ea4ed450f44ab3bd65
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/job_boards/robots.py
@@ -20176,7 +20499,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:980b66b9d16abf588eeec3743bec91ccb2ced4d968a2dd5826e949b29366c241
+  content_hash: sha256:fcf6b306a460a44d39840985a50e9c3feafe44b94d1524a0127a4b0186eab0bf
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/jobs_digest.py
@@ -20212,7 +20535,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f1210045d5a6f8c39d5eee7cae3675855724564dda4a74eb683c0e8dbd0c4525
+  content_hash: sha256:11fe0a5b5f3b950d78bccbf7e107788209ac5ae2f9519ba1f417f9f503234f6c
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/library.py
@@ -20230,7 +20553,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2776235a843aa0bd9bcdd4b4a5589a259efc30c36bacbb577fe627c292fd7ffc
+  content_hash: sha256:6e59e5e62a3754a09341e8bb6a1ab0ef2c144b40662da9e80cf773e2ad56e003
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/linkedin.py
@@ -20239,7 +20562,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:086dcbc78bdf0f3f3459b274a7d484d522a204e42528635d0e17db81f3e63b59
+  content_hash: sha256:61e4ac4744a9896c76b0e51dfc52cd1290ac3d0a8b0feca8bde99ea1396f927d
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/log.py
@@ -20266,7 +20589,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:bd4cb0fa7ddd1a3c0714ad308637268acd4ac2361aae7db4140324bec3eee72f
+  content_hash: sha256:caab1c2967dae64f78892ddd8c83580d4089948faf468055d3633824d2f05ec9
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/normalize.py
@@ -20275,7 +20598,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:44ee1ac42144e28e7e911a7398e1612c4f3c4a87cddd6bd64f54af32043366a5
+  content_hash: sha256:c7d89c6fe2df512e99b590fda73d5fb65b91acd065026184fa942258b512c220
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/parallel_mcp.py
@@ -20284,7 +20607,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:c8aea39bcc5c08f24807230b595f0e8a21e6a4b3133ca1c524764911f82e01a6
+  content_hash: sha256:deb3c89f8383da563ec794a400c6c73f7b0445c204873f686b7361d4df45865a
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/patent_digest.py
@@ -20329,7 +20652,16 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:81a9fc494838372ee2ad2338be6d0350a05ccb7db1071324714f66c897a30edf
+  content_hash: sha256:1f342f55be429b77205469a857069cf79fb411efffcc921544c6a3e819ff5326
+- kind: project-relative
+  target: codex
+  value: .agents/skills/last30days/scripts/lib/person_background.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:1e40d43e453eee96d2d1532c238b370100951f1812c7a4710c1af9c4829a8653
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/person_linkedin.py
@@ -20338,7 +20670,16 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d53b442e6aae7d20b5803b0fbec98c0b38d834945a7e95e2678999dc8d800c55
+  content_hash: sha256:ba83229ee701754026fc14da9b50b4d7d26fd8ea639a118caddcf73f437dcc26
+- kind: project-relative
+  target: codex
+  value: .agents/skills/last30days/scripts/lib/person_privacy.py
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:8426fd963a85c06fe8f05617f00482602e09010e89c4b6c95f958f4e2acf3d7d
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/pinterest.py
@@ -20356,7 +20697,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:898cfc6bd1d8913c6f3672668cf45227dd11f62c4df69a5f8321dcf245288d05
+  content_hash: sha256:da4ded8be01730f0d79282017baa052191ecf36b63be1a8feaf9817e9a7b10c2
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/planner.py
@@ -20365,7 +20706,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a130493ce07a41429c44c09a04c61c31c1a5dafd9d89f736a5aa3dac3711dc8e
+  content_hash: sha256:35d501cbbded719b293350ad7b30c4e9715c80b7b342686a23605ef47e389411
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/podcasts.py
@@ -20374,7 +20715,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:da7dbdaf7ebd98d0e91678568bda2496614fd0d2097bbb56b17bd2c7911a439e
+  content_hash: sha256:0b5dda3702db2a4b318c90f93e5b79f9171719cbb9df3e01323a42094033ae7a
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/polymarket.py
@@ -20383,7 +20724,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2c80ee93f63798200bb5b04fb7f47cf883328bc39bb4803adf1bce709d25fc23
+  content_hash: sha256:356b94d8b1c0e7abb04039c5685c211e8275ef524bf3bcd8f7a3353e1b05c6cd
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/preflight.py
@@ -20401,7 +20742,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:77cc79e689e24aa487898bf9440cb82585bcd35a7921f8db8834bed7ce8f5430
+  content_hash: sha256:bb0de6e65fcb889c579f0675cc752a02b421acb7023deb9768fb4044937b2c44
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/private_files.py
@@ -20410,7 +20751,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:395eb7954172a2f31042e1a24263ea1310e1822fbda8b6c42ff92d66ea42073d
+  content_hash: sha256:87b5a9b772796cd941dbb9ddc5bfbddf1f2ad3461855c812eb94181a5981548e
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/providers.py
@@ -20464,7 +20805,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e09efd3a84f740accbda55a92805047787929db1477bc2af470ed6aa02f6249a
+  content_hash: sha256:0e4f7bf772fd81d698be261a4d91f4fcd3a28cecfb0134f37116fc492b0d4950
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/reddit_arctic.py
@@ -20473,7 +20814,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:205219922f02707addd5cf8af8c969e349c0df723dad4ff8a358aa42eeafe868
+  content_hash: sha256:e845ba93e4f9559aaf290bccad16d061a181d981cadef446ba991332ba516523
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/reddit_discover.py
@@ -20491,7 +20832,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:4e4e31a09cfc40c90557a7dc2c982885ed7d20df2d3d5b94167249da9123e2de
+  content_hash: sha256:ddf1edc601d369559bdf6037760a55a07fbeea0db0b120cb5ac0c8b31ccb1e14
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/reddit_envelope.py
@@ -20500,7 +20841,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3094804ec48bd0c3014f665dbd655d71d58c70df4f3b489efbb2ef6349b30e4f
+  content_hash: sha256:3963a8ae4fd21da3f39c3c018781106558700a0ae30a491e8b48b4bf5ea286ab
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/reddit_health.py
@@ -20572,7 +20913,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:da966a9ced06db82987a8bbece6633cfb84bf947dc592902fcf94816c86c3aad
+  content_hash: sha256:88ae35d085d805f3631e7edf64fcd8fe4eaf8bab01f5337eaa4d3ef29f4e7234
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/reddit_shreddit.py
@@ -20599,7 +20940,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:9a600fee63e73966d27d8cc486f21ff2c9260b6957439ab9f773407811a74771
+  content_hash: sha256:a522f090bed21babb5841fafa48c9053eb8b24f4c897366db43f82cb376ba967
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/render.py
@@ -20608,7 +20949,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e5ecf736595a13f5502e136a28318f5676560a0b5bde8353bdacfb0b6f482e65
+  content_hash: sha256:3325fc84232f9513862302b2dc99d94bd6641a3b152e690e8b7d13c5c09db614
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/report_checklist.py
@@ -20617,7 +20958,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:a3fc5c53b2ed11d24aab174071331e853ed1d01788b09da3a26e9dbaeb9bcc8e
+  content_hash: sha256:a8248ec66f8617a1fd42471483ff51338a70762ef4bbac4ea87518cd32949520
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/rerank.py
@@ -20626,7 +20967,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3780c2adf664ec3828c0e3e358658bcb8e45fe98831a716957c05c71004a71ce
+  content_hash: sha256:fa80050b02e8a164ef5f64fcdd682e03bcc3a6496c16f63617f1336a67e489b4
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/resolve.py
@@ -20635,7 +20976,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:f759714a79277fcd2ff083da5489366b6b6edf4693b3452268ac7b89748c1d59
+  content_hash: sha256:4a60741f3b1c04926be18126149790357793404468b3a74b18dcc81718b6cf23
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/rust_accel.py
@@ -20662,7 +21003,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2cfceb3850e38ee1351cebad82a9cf391ac60a3bbf60e4d7609326d9d4588887
+  content_hash: sha256:50000c8983fdabfa8da3982c992934e99b301fabc50f16c456346e515b3c83ac
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/setup_wizard.py
@@ -20671,7 +21012,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2444282bdde92146da7b4d42f625bb62db93ab6262b6d1b566ee33eef0f62dab
+  content_hash: sha256:6b49b4927dc416976166f63722a15f6646327d26300b1f1bb42b722e9cc17e3e
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/shortform_envelope.py
@@ -20680,7 +21021,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:2b0fb8aec6b5097ec5daf9dc2d2b7c445aaa41283d63700ad5798475508b6c65
+  content_hash: sha256:a543dc7b7559892456acf7b6dd6864f2250d90d1774da43f665f600765725736
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/shortform_oss.py
@@ -20689,7 +21030,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:3fb2109908b4990d081a4f6745a26636490a30dd0ce5506386bd473a8b920646
+  content_hash: sha256:b9ce6c9e8600533e20106a1dc1cd12800cb0ce2ba81257698eb763896286813c
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/signals.py
@@ -20698,7 +21039,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:69cca3b9d5cbca03f2172ed0f8159ae2c83f75049f0c93b79a946010443c1c1e
+  content_hash: sha256:46f0c5bab070ecb573d0cd62ea296a1eda17f669ebef6c7f02f68de4a6eced62
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/skill_meta.py
@@ -20734,7 +21075,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:50d8723132770484f8f63d5f7a4bd82f498dcf34171d65ff964c70b4e478db25
+  content_hash: sha256:6eebd1bea0db6c9e1f500e62d98ec1a134c3fe99cf2155e06941140c68ec9581
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/subproc.py
@@ -20761,7 +21102,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:80df8629eea697abf1a6032d7f4997efeb8bdb0277d24a6ccc4b646461899c4c
+  content_hash: sha256:8263067bdea40804dd5afe4e8f445c422d7aa41ebcd814d9e924757375f54ef8
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/threads.py
@@ -20779,7 +21120,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:754198cecfc6ddc350b1d1f1680046a2ac1bc6eaa5dc1078e4b4cc6bf25bc20d
+  content_hash: sha256:5f8f949ace40e0e0b8fcc099ef5a77f273a0a3c69bcfb4b2cc1bd9726d818edc
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/topic_shape.py
@@ -20806,7 +21147,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:60d0c37c11bbfbcd277a32704f9195d6abff2a37d8dfecb4e96fdb8bf32819d2
+  content_hash: sha256:2f0f0138ade8d86cd5f3011523b054ae88b13ad6163d09cbb6c996e3dbd816f2
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/treg.py
@@ -20815,7 +21156,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:1ebf0588343b6fd8f1b692d56d3c2d339bf6de1e40912098d092f1c33815750a
+  content_hash: sha256:f4f16b0313d6cc6187fdafba221ca8b023863200c350fb0cab1365266e30bb0a
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/trustpilot.py
@@ -20842,7 +21183,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:0cd7ceca5692c51b3d4662c0d47546b82583b15744a759b54334f4816494b1ee
+  content_hash: sha256:a731df559d88136759d06acdb26b302b40441eaab0229a9cbd39d7d584726c15
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/usage.py
@@ -20860,7 +21201,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:d16b097624f14bff64a35f00c8e3edb5c8d4610262c25cd6ee82c6f96b46a577
+  content_hash: sha256:3677c838bad7474a4ec1caed89264f62b52209b6827c5be0a6a7e15f13c7b71d
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/vendor/bird-search/LICENSE
@@ -21031,7 +21372,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:fb7245a4070ec08a78b39ad20c3bfdc3c44473924f862c783b5885ad6c6fc42e
+  content_hash: sha256:01c0934529711d1be94a07974e7fae6f8e8a81a4aecd674bb5cf997b132f6b06
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/x_envelope.py
@@ -21040,7 +21381,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:b7bb4d0f0598322ad9ce8d3304e7896e0731f8106d7ebff36d8e45844a3c1ff6
+  content_hash: sha256:ef91bdf2438f7c2e584b2260180a0b23a20e3cf398e3685de375971003ec32ba
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/lib/x_judge.py
@@ -21103,7 +21444,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:e35cb7e4116206314022d56fbfb425f52eb145aacf308e9c705c555039800453
+  content_hash: sha256:6da30f390cd9dd6e3645da142442fabc81c0a1a95878aa2c75e1306223489b60
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/reddit_canary.py
@@ -21113,6 +21454,15 @@ deployments:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
   content_hash: sha256:02cd8efb31a0382452f03ae3a51665802b43b9f715fa8b87d3877991ad81fb18
+- kind: project-relative
+  target: codex
+  value: .agents/skills/last30days/scripts/run-python.sh
+  runtime: null
+  scope: project
+  owners:
+  - mvanhorn/last30days-skill/skills/last30days
+  active_owner: mvanhorn/last30days-skill/skills/last30days
+  content_hash: sha256:0ea91a0a251e650a0ecd8e06373bb4dc0bc8f9ee54cecfcc5c1f5bef4abe2064
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/setup-keychain.sh
@@ -21175,7 +21525,7 @@ deployments:
   owners:
   - mvanhorn/last30days-skill/skills/last30days
   active_owner: mvanhorn/last30days-skill/skills/last30days
-  content_hash: sha256:093853b0353dd1cb080795932e42e92c6413af2e04c2287fd94b2e3e0a7d93f2
+  content_hash: sha256:6d8028b62831c8ab59c23ba086fd5a76ac94a2710fa02a3ffa8255d53751bd69
 - kind: project-relative
   target: codex
   value: .agents/skills/last30days/scripts/x_lane_parity.py
@@ -23317,7 +23667,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-help
   active_owner: dietrichgebert/ponytail/skills/ponytail-help
-  content_hash: sha256:86ab0ce0af70cbeeeef499d5c884873b393f87f86401dcc45553662ce2c1eff9
+  content_hash: sha256:0cabd35229312c8b19dcf1228ac83d33d6ee0f912ff560e4eea29b3d8d79a7c3
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail-review
@@ -23335,7 +23685,7 @@ deployments:
   owners:
   - dietrichgebert/ponytail/skills/ponytail-review
   active_owner: dietrichgebert/ponytail/skills/ponytail-review
-  content_hash: sha256:33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e
+  content_hash: sha256:d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da
 - kind: project-relative
   target: codex
   value: .agents/skills/ponytail/SKILL.md
@@ -25496,6 +25846,168 @@ deployments:
   - marycache/tsuzuri/skills/tsuzuri
   active_owner: marycache/tsuzuri/skills/tsuzuri
   content_hash: sha256:84a468f28a1c1c5a5f6fee95f1a042b3e9ee191f35a7f64964ca0e23dd711081
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ui-research
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ui-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - emilkowalski/skills/skills/ui-research
+  active_owner: emilkowalski/skills/skills/ui-research
+  content_hash: sha256:1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:fe26a76eecfc4115e209b818534c1788a4bc3497dac1b8bff51eb116938f7d7d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:f53743a9ee9a5f86f5bdfc0ed9c86367e22f03797c88e9308ad7b165c7329889
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/examples/ux-writing.json
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:abce207f55c8b61280de674c172f60ffe588db5370e74c977371ba447785035b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/scripts/check-ux-writing.mjs
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:df7b4ccde4e21fd9929c2484c2524ab7e54a943827a1db9dd52cb763de232c3c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ux-writing/scripts/ux-writing.js
+  runtime: null
+  scope: project
+  owners:
+  - batuhankarasakal/skills/skills/ux-writing
+  active_owner: batuhankarasakal/skills/skills/ux-writing
+  content_hash: sha256:a2064e66e4db1ff464746e50cbfce3ac4eda5bd52cab8aeff75557b1c216a278
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b31ec987ca4869bad79f28c530e0b8666b52af213d235f2f6f8229d3fcbedb9e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:edc3db6a37ec333f68c1147b0c3956bcaf54d448adbfeddf185878323106af29
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/browsers.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:6d2291cd5c4c038af476c2e98b81b73e3fcea358367130768b84f0f89a85a85f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/checks.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:d750e5cd916e0baba5bbd789588f01374803fe364f9e05c1b33356ffcd367c97
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/measure.js
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:54f993de446ecc761424b8cab14699ad9f9b51f42e52a45ba778ad21cb157618
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/no-browser.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:b21f2969e0fb4c4aec19c03d702087429330f4543b87ec847e9048d271b777c9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/regression-test.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:20daf599c574ef02f43e23c86b51faf3f0d268f8ace715993994a63815b5575b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/reporting.md
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:0255d6272507a6335cdce6d078a75b35e478bcca36f842932337cc14a64c141c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/viewport-audit/sweep.mjs
+  runtime: null
+  scope: project
+  owners:
+  - jakubkrehel/skills/skills/viewport-audit
+  active_owner: jakubkrehel/skills/skills/viewport-audit
+  content_hash: sha256:3208c7ae4a0deb9281d8d56fe1cd46caff442b139fa73d9d42049bdf6ea63c42
 - kind: project-relative
   target: codex
   value: .agents/skills/web-design-guidelines

@@ -238,7 +238,7 @@ sandbox との違い:
 - ポートは 3790 固定で、sandbox（3800〜3849）と Threebot（3600〜3699）の範囲と重ならない。
 - エージェントはホストの権限で動き、sandbox のファイル・ネットワークの制限が無い。
   `~/Programming` 以外のファイルや認証情報にも届くため、信頼できる作業だけに使う。
-- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`ports` は sandbox 専用。
+- Claude / Codex の認証はホストの既定の設定ディレクトリを使う。`login`・`codex-login`・`antigravity-login`・`ports` は sandbox 専用。
 - `--repo` との併用はできない。作業ディレクトリは `~/Programming` だけ。
 
 sandbox の T3 からホストの T3 に作業を頼むには、sandbox からホストへリンクしてから（「sandbox 同士でリンクする」の `<移動先>` に `host` を指定）、
@@ -304,6 +304,19 @@ CLI の場所を指定する場合は `/mise/data/shims/codex` を使う。
 この手順で追加するのは Codex 本体の認証。Codex から同じ MCP を使うには、
 Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は Claude に適用される。
 
+## 同じ Sandbox で Antigravity CLI にログインする
+
+ホストの Antigravity CLI（`agy`）の認証は macOS のキーチェーンにあり、Sandbox には引き継げない。
+次の操作で、対象 Sandbox に Antigravity の接続先を許可し、Sandbox 内で `agy login --no-browser` を開始する。
+
+```bash
+mise run t3:cli
+```
+
+**login → Antigravity → 対象 Sandbox** を選ぶ。
+表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+
 ## デスクトップアプリを最初に接続する
 
 1. ホストの T3 Code アプリを開く。
@@ -321,13 +334,13 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 **以降のアカウント切替はアプリの接続先環境を選ぶだけ**。
 
 `mise run t3:cli` は **操作 → 対象 Sandbox** の順で選ぶ。既定の対象は設定済みの共有環境。専用環境にはリポジトリ内で `--repo` を指定する。
-**login** を選ぶと途中で **Claude / Codex** の選択が入り、その操作に対応した Sandbox が表示される。
+**login** を選ぶと途中で **Claude / Codex / Antigravity** の選択が入り、その操作に対応した Sandbox が表示される。
 スクリプトなどから直接実行する場合は `mise run t3:cli -- --sbx work3 pair` も使える。
 
 | fzf のコマンド | 操作                                                            |
 | -------------- | --------------------------------------------------------------- |
 | pair           | PC のアプリ接続用 Address / Token / URL を発行                  |
-| login          | Claude / Codex を選んでログイン                                 |
+| login          | Claude / Codex / Antigravity を選んでログイン                   |
 | connect        | T3 Connect の初回認証（スマホ接続用）                           |
 | tailscale      | Tailscale 経由でスマホ接続用の Address / Token を発行           |
 | link           | 別マシンの Address / Token でリンク（スレッドを移す前に使う）   |
@@ -351,7 +364,7 @@ Codex 側で別途 MCP を設定する。Claude workload の MCP 自動登録は
 アクセス範囲を変更する場合は、T3 Code の Linked environments で既存リンクを解除してから **link** をやり直す。
 **links** で状態とアクセス範囲を確認する。
 Token は 10 分で切れ、1 回しか使えないため保存しない。リンクが 30 日使われずに切れたら、同じ手順でリンクし直す。
-両方のマシンで Settings → Labs → Linked environments をオンにしておく。
+Linked environments は 0.1.16 から常に有効で、Labs での有効化は不要。相手が 0.1.15 以前だとリンクを拒否されるので、先に両方を 0.1.16 以上へ上げる。
 許可する範囲は既定の候補を `full-access` にしている。`full-access` 未満でも、選んだ権限の範囲内で `Continue on another machine` によりスレッドを移せる。
 `link` は Address のホストとポートを `sbx policy allow network` で許可してからリンクする。
 別マシンの sandbox へ MagicDNS の HTTPS Address で応答することは実機で確認した（後段の「sandbox 同士でリンクする」を参照）。
@@ -426,6 +439,27 @@ Fork は元の作業先を共有するため、ファイル変更も隔離した
 そのコミットから **New worktree** で新規スレッドを作り、会話の要点を渡す。
 [Fork ボタン](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/web/src/components/chat/TimelineAssistantRows.tsx#L235-L258) ·
 [作業先の扱い](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/server/src/orchestration-v2/Orchestrator.ts#L5951-L5968)
+
+### 使用量を CLI で確認する（nightly 0.1.18 以降）
+
+nightly `0.1.18-nightly.20261219.6478` 以降は、Usage ページを開かずに残り枠・トークン数・推定コストを JSON で読める。
+読み取り専用で、プロバイダーの再取得やリセットクレジットの消費は行わない。
+コマンドは T3 サーバーが動いているマシンで実行する必要があるため、sandbox の T3 には `mise run t3:cli` から渡す。
+
+```sh
+mise run t3:cli -- --sbx work3 usage limits
+mise run t3:cli -- --sbx work3 usage tokens
+mise run t3:cli -- --sbx work3 usage cost --since 2026-12-01 --until 2026-12-19
+```
+
+- `limits` はキャッシュ済みの残り枠を読み、同じアカウントは 1 回だけ数える。取得に失敗したものは `notices` に出る。
+- `tokens`・`cost` はモデル別の日次合計。日付は UTC で、`--since`・`--until` は両端を含み、省略時は当日。
+- `cost` は API 料金で換算した推定値。`cacheSavingsUsd` は `cacheSavingsStatus` を確認してから使う。
+- 接続中のリモート環境の合算は含まれない。環境ごとに `--sbx` を変えて実行する（ホストの T3 は `--sbx host`）。
+
+この構成での実行は未確認。
+[公式ドキュメント（usage.md）](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261219.6491/docs/user/usage.md#read-usage-from-the-cli) ·
+[PR #13920](https://github.com/pingdotgg/t3code/pull/13920)
 
 ### テレメトリーを無効にする
 
@@ -927,15 +961,19 @@ v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシ
 この sandbox 構成で実際に移動を試してはいない。
 以下の基本手順と制約は、公式の [v0.1.14 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.14/docs/user/remote-access.md#continue-a-thread-on-another-machine) に基づく。
 
-前提として、移動元と移動先を Linked environments（beta）でリンクする。
+前提として、移動元と移動先を Linked environments でリンクする。
 
-1. 両方のマシンで Settings → Labs → **Linked environments** をオンにする
-   （`userdata/settings.json` の `"linkedEnvironmentsEnabled": true` でもよい）。
+1. 両方のマシンを 0.1.16 以上にする。0.1.16 から Linked environments は常に有効で、Labs のトグルは無い。
+   0.1.15 以前は Settings → Labs → **Linked environments**（`userdata/settings.json` の `"linkedEnvironmentsEnabled": true`）をオンにしないとリンクを拒否する。
+   無効にしたいときは、管理ポリシーの `limits.linkedEnvironments: false` を使う（既存リンクも止まる。旧設定 `linkedEnvironmentsEnabled` を `false` に固定したポリシーも同じ意味で効く）。
 2. 移動元で Settings → Environments → Linked environments → **Link** を選ぶ。
    CLI では `t3 environment link <address> --pairing-code <code> --access <mode>`。
    この sandbox 構成では、`mise run t3:cli` の **link** で同じリンクを行える（「デスクトップアプリを最初に接続する」の `link` の説明を参照）。
-3. リンクは一方向なので、逆向きにも移すなら **Also link … back** にチェックする。リンクは連鎖せず、30 日使わないと期限切れになる。
-4. アクセスは必要な権限に合わせて選ぶ。Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
+3. リンクは一方向なので、逆向きにも移すなら **Also link … back** にチェックする。リンクは連鎖せず（A → B と B → C があっても A から C へは届かない）、30 日使わないと期限切れになる。
+   不要なリンクは Settings → Sharing & access か **Forget** で解除する。
+4. アクセスは必要な権限に合わせて選ぶ。エージェントの権限は、リンクのアクセス権と自身のスレッドの権限を超えない。
+   Full access 未満では、自分が開始したスレッドだけを変更でき、プロジェクトの setup script は実行しない。
+   Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
 
 移し方:
 
@@ -950,20 +988,27 @@ v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシ
 
 - 会話（長い場合は直近のメッセージ）、未 push のコミット、未コミットの編集、新規ファイルが移る。50 MB を超える場合は先に push を求められる。
 - `.env` など ignore されたファイルは移らない。
-- Git LFS のファイルを含むリポジトリは移せない。v0.1.14 では、サブモジュールのあるリポジトリも移せない。
+- v0.1.14 では、Git LFS のファイルやサブモジュールを含むリポジトリは移せない（その後の変更は下記）。
 - 移動先のブランチに移動元に無いコミットがあると拒否され、どちらのマシンも変わらない。
 - Full access 未満のリンクで移したスレッドは、移動先にも接続したアプリから移すか、移動先で **Make it a normal thread** を選ぶと制限が外れる。
 - Claude Code / Codex のセッション自体が移るのかはドキュメントに記載が無い。
   会話は取り込んだ履歴として渡るため、移動先では新しいセッションで再開すると考えられるが未確認。
   重要な前提は移動後のメッセージで書き直して渡す。
 
-v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) で確認）:
+v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c2056c](https://github.com/pingdotgg/t3code/blob/1c2056c2e16238570ed01827b522ff7d8e714424/docs/user/remote-access.md#continue-a-thread-on-another-machine) と、nightly の [v0.1.17-nightly.20261218.6431 の remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/remote-access.md#continue-a-thread-on-another-machine)・[managed-policy.md](https://github.com/pingdotgg/t3code/blob/v0.1.17-nightly.20261218.6431/docs/user/managed-policy.md#other-capabilities) で確認。`0.1.18-nightly.20261219.6491` でも両文書は変わっていない。実機でのリンク作成・スレッド移動は未確認）:
 
 - サブモジュールのあるリポジトリも移動でき、移動先の worktree 設定に従ってリモートから checkout される。
   サブモジュール内の変更は先に commit・push する。移動先の設定が **Skip** で、サブモジュール内の未コミット変更や
   親リポジトリの未コミットの gitlink 変更があると移動を拒否される。親の gitlink 変更を commit するか、移動先の設定を変更する。
   移動後にサブモジュールで Git 操作を行う場合は、先に移動先で `git submodule init -- <path>` を実行する。
-- Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
+- Git LFS のファイルやサブエージェントのブランチがあるスレッドも、両方のマシンを更新すれば移せる。LFS ファイルの rename・copy・削除は先に stage し、新規・変更した LFS の内容は先に commit・push する。サブモジュール内の LFS ファイルは移せない。
+- **No project** のスレッドは、移動先の **No project** 配下の新しいフォルダへ、ファイルごと移せる（nightly `0.1.17-nightly.20261218.6412` 以降。両方のマシンを更新しておく）。
+  フォルダは 10,000 項目以内・転送 50 MiB 以内。`.gitignore` 対象・`.env` 系・`node_modules` は移らない。
+  リンク・特殊ファイル・入れ子の Git リポジトリ・コロンやバックスラッシュを含む名前があると止まり、元のスレッドはそのまま使える。
+- **No project** 以外では、Git リポジトリでないフォルダや、コミットが無いフォルダのスレッドは移動を拒否される。
+- 移動したスレッドへ送る scheduled task は元のマシンに残り、次の実行で無効になるため、移動先で作り直す。
+- nightly `0.1.17-nightly.20261218.6399` 以降は、マシン負荷の警告から、待機中の重いスレッドを直接別のマシンへ移せる。
+- nightly `0.1.18-nightly.20261219.6478` 以降は、移動時に未送信のメッセージ（composer の下書き）が移動先へ引き継がれる（[リリースノート](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18-nightly.20261219.6478)）。
 
 この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
 リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
@@ -993,8 +1038,8 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
-sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/allow-domains.<name>.txt` に `<MagicDNS名>:<公開ポート>` の形で書いておける。
-ただし、このファイルは `sandbox:setup` で全 sandbox に許可を足す。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/work3/common/common.yaml` の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。
+標準環境では `sbx-agent` がこのファイルを追加 kit として読み込み、sandbox の作成・再作成時に反映する。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
 
@@ -1028,7 +1073,7 @@ T3 Connect は、ルーターのポート開放なしでホストと他の端末
 - 解除は、アカウントメニューの T3 Connect → Deregister、または CLI ホストで
   `t3 connect unlink` / `t3 connect logout`
 - 「ペアリング URL とコードはパスワードと同じに扱い、ログやスクリーンショットに貼らない」という注意がある
-- T3 Connect 自体に beta / experimental の表示は無い（beta なのは Linked environments）
+- T3 Connect 自体に beta / experimental の表示は無い（Linked environments も 0.1.16 から常に有効になり、公式ドキュメントから beta の表記が無くなった）
 
 ### リレーの構造と通信内容の見え方
 
@@ -1429,7 +1474,25 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
   mount は sandbox ごとに別のディレクトリなので、他の sandbox の Bot のデータは見えない。
   未設定のまま Bot を使うと、`ls: cannot access '/Users/<ユーザー>/.threebot/sbx/...'` のようなエラーになる。
 
-  mount は sandbox の作成時にしか付けられません。profile に `threebot_bots: true` が保存されていない sandbox や `--no-threebot-bots` で作った sandbox には付いていないため、必要なデータを保存し、上の「設定済み sandbox を削除する」の手順で削除してから作り直します。既に `threebot_bots: true` が保存されている sandbox は再作成不要です。作り直した後は sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめます。
+  mount は sandbox の作成時にしか付けられない。profile の `threebot_bots` の値で扱いが分かれる。
+
+  | profile の `threebot_bots`      | 扱い                                                                       |
+  | ------------------------------- | -------------------------------------------------------------------------- |
+  | `true`                          | 付いている。再作成は不要                                                   |
+  | 未記録（旧 sandbox）            | `mise run sandbox:recreate` で作り直すと mount が付き、`true` が保存される |
+  | `false`（`--no-threebot-bots`） | 作り直しても付かない                                                       |
+
+  `sandbox:recreate` は実行中のセッションを終了し、sandbox 内だけにあるファイルを消す。workspace とホスト側の T3 のデータは残る。実行中の作業を終えてから行う。
+
+  `--no-threebot-bots` で作ったが `threebot_bots` が記録されていない sandbox は、旧 sandbox と区別できず、`recreate` で mount が付く。付けたくなければ、削除してから `--no-threebot-bots` 付きで作り直す。
+
+  `false` の sandbox に付けるときは、次の順で行う。
+
+  1. 必要なデータを保存する。
+  2. 上の「設定済み sandbox を削除する」の手順で削除する。
+  3. `t3:setup` で作り直す。`--threebot-bots` は `t3:setup` のオプションで、`recreate` には渡せない。共有 sandbox は `mise run t3:setup -- --sbx oauth --threebot-bots`、専用環境は対象リポジトリ内で `mise run t3:setup -- --repo --sbx oauth --threebot-bots`。
+  4. sandbox 内で `ls ~/.threebot/sbx/<sandbox 名>/bots` が見えることを確かめる。`recreate` した場合も同じ確認をする。
+
   `~/.threebot/sbx/<sandbox 名>` 全体は mount しない。同じ場所の `.vault-key` と `t3-token` が sandbox から読めてしまう。
   `t3:reset` で sandbox を削除すると、その sandbox の Threebot のサービスも削除する。データは残る。
 
