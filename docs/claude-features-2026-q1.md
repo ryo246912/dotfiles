@@ -8,8 +8,9 @@ Claudeがユーザーに代わって許可判断を行い、プロンプトに�
 
 - **設定方法:**
   ```bash
-  claude --enable-auto-mode
+  claude --permission-mode auto
   ```
+  起動引数は [公式 CLI リファレンス](https://code.claude.com/docs/en/cli-reference#cli-flags) を参照してください。
 - **特徴:**
   - 許可判断に分類器を使い、ファイル編集やテスト実行を自動化します。
   - 危険な操作を必ず防げる保証はありません。実行対象と権限を事前に確認してください。
@@ -75,14 +76,15 @@ Gmail, Slack, Notion, Figma, Asana, Google Driveなど、50以上のツールと
 セッション内でタスクを定期的に繰り返し実行します。
 
 - **自動実行の範囲:** 開始前に対象リポジトリ・PR・remote・push 先の作業ブランチと許可する操作を指定します。main への直接 push、force push、マージ、PR のクローズ、Slack 投稿などは、それぞれ明示的に依頼した場合にだけ対象にしてください。まず単発で差分と投稿先を確認し、CI・レビューの所要時間や API 制限に合わせて間隔を決めます。5分は例であり、短い間隔での重複実行・push を避けてください。停止条件と終了時刻も指定します。
-- **使用例（各スキルが導入済みで、操作範囲を確認した場合）:**
+- **スキルの前提:** `/loop` の定期実行で呼べるのは、Claude が自動呼び出しできるスキルだけです。`disable-model-invocation: true`、`skillOverrides` の `user-invocable-only` / `off`、`Skill` の deny ルールで制限されているスキルは、名前を渡してもプレーンテキストとして扱われます。対象スキルのメタデータと実効設定を確認し、必要なスキルだけに自動呼び出しを許可してください。[公式の `/loop` の説明](https://code.claude.com/docs/en/scheduled-tasks#run-a-prompt-repeatedly-with-loop) を参照してください。
+- **使用例（各スキルを別途導入し、自動呼び出しが可能で、操作範囲を確認した場合）:**
   ```bash
   /loop 5m /babysit        # 5分ごとにコードレビューに対応しPRをプッシュ
   /loop 30m /slack-feedback # 30分ごとにSlackフィードバック用にPRを作成
   /loop 1h /pr-pruner      # 1時間ごとに古いPRをクローズ
   ```
 - **特徴:**
-  - 最大7日間実行可能。
+  - 反復タスクは、v2.1.330 以降で作成したものは最大30日間、それより前の版で作成したものは最大7日間です。実行にはセッションが動いている必要があります。[公式の有効期間](https://code.claude.com/docs/en/scheduled-tasks#when-a-recurring-task-expires) を参照してください。
   - 1セッションあたり最大50タスクをサポート。
   - 他のスラッシュコマンド（スキルなど）と組み合わせてワークフローを自動化できます。
 
