@@ -86,7 +86,7 @@ launchd（system ドメイン、2 分ごと）
 
 1. ログイン中のユーザーとして `osascript` でアプリに終了を頼む（10 秒で打ち切る）
 2. 最大 10 秒、プロセスが終わるのを待つ
-3. 終わらず、同じ PID がまだ同じ実行ファイル名・uid のプロセスなら `kill -TERM` で止める
+3. 終わらず、同じ PID がまだ同じ実行ファイル名・uid のプロセスなら `kill -TERM` で止める。5 秒たっても終わらなければ起動し直さず、ログに `warn: still running after TERM` と `error: failed` を残す
 4. ログイン中のユーザーとして `open -a <アプリ名>` で起動する
 
 `osascript` からアプリへの終了の依頼には、macOS の「オートメーション」の許可が要ることがある。LaunchDaemon から動かしたときに許可を尋ねる画面が出るか、許可が無いと失敗するかは未確認。失敗しても 3 で止めてから起動するので、起動し直す動きは変わらない。失敗したときはログに `warn: quit failed` が残る。
@@ -117,16 +117,17 @@ plist の書き込みと `launchctl` に root が要るので、mise が sudo �
    sudo launchctl print system/dev.mise.mem-guard | grep -E 'state|run interval|last exit code'
    ```
 
-2. 止めずに判定だけを試す（しきい値を 1MB に下げ、動いている対象ごとに `dry-run:` の行が出ることを確かめる）
+2. 止めずに判定だけを試す（しきい値を 1MB に下げ、kill の記録は試し用のディレクトリを使う。動いている対象ごとに `dry-run:` の行が出ることを確かめる）
 
    ```sh
-   sudo env MEM_GUARD_DRY_RUN=1 \
+   sudo env MEM_GUARD_DRY_RUN=1 MEM_GUARD_STATE_DIR=/var/db/mem-guard/test \
      MEM_GUARD_TARGETS="$(printf '%s\n' 'mds root 1 kill' 'CursorUIViewService console 1 kill' 'Thaw console 1 restart:Thaw')" \
      /bin/bash -c "$(plutil -extract ProgramArguments.2 raw /Library/LaunchDaemons/dev.mise.mem-guard.plist)"
    tail /var/log/mem-guard.log
+   sudo rm -rf /var/db/mem-guard/test
    ```
 
-3. Thaw を起動し直せることを試す（しきい値を 1MB に下げて 1 回だけ動かす。Thaw が一度終わり、最大約 22 秒で起動し直す）
+3. Thaw を起動し直せることを試す（しきい値を 1MB に下げて 1 回だけ動かす。Thaw が一度終わり、最大約 25 秒で起動し直す）
 
    ```sh
    sudo env MEM_GUARD_TARGETS='Thaw console 1 restart:Thaw' MEM_GUARD_STATE_DIR=/var/db/mem-guard/test \

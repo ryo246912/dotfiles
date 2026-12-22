@@ -374,7 +374,14 @@ restart_app() {
   done
   if is_same_process "$pid" "$uid" "$name"; then
     kill -TERM "$pid"
-    sleep 2
+    for _ in 1 2 3 4 5; do
+      is_same_process "$pid" "$uid" "$name" || break
+      sleep 1
+    done
+    if is_same_process "$pid" "$uid" "$name"; then
+      log "warn: still running after TERM app=$app pid=$pid"
+      return 1
+    fi
   fi
   as_console_user open -a "$app"
 }
