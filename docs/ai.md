@@ -849,9 +849,16 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 ### TUI から変えた設定の保存先
 
 `/config`（設定の検索・変更）、`/presets`（番号付きのプロンプト・コマンド）、`/keymap`、`/statusline` などで
-保存した設定は `~/.codex/config.toml` に書き込まれます。Codex は symlink をたどって実体に書くため、
-保存先は repo の `codex/config.toml` です。保存後は `git diff codex/config.toml` で差分を確認し、
-残す設定は上の表に理由を追記してコミットします。試しに変えただけの設定は `git restore` で戻します。
+保存した設定は `~/.codex/config.toml` に書き込まれます。保存先の扱いは実行環境で異なります。
+
+- **ホスト**: mise の配置後は repo の `codex/config.toml` への symlink です。Codex はリンク先の実体を更新するため、変更は repo に残ります。
+- **`sbx-agent codex`**: ホストの設定を共有する既定構成では、リンク先の `codex/` ディレクトリを書き込み可でマウントします。TUI の保存はホストの repo にも反映されます。独自の設定ディレクトリやマウントを指定した場合は、その保存先と書き込み権限を確認してください。
+- **devcontainer**: ホストで実体化したコピーを read-only でマウントするため、TUI からは保存できません。ホストの TUI で保存するか repo のソースを編集し、ホストで `mise bootstrap dotfiles diff` / `mise bootstrap dotfiles apply` を実行した後、devcontainer を再作成してコピーを更新します。
+
+ホストや設定を共有する sandbox で保存した後は、ホストの dotfiles checkout のルートで
+`git diff -- codex/config.toml` を確認します。残す設定は上の表に理由を追記してコミットします。
+試しに変えただけの設定は `git restore -p -- codex/config.toml` で対象の差分だけを選んで戻し、
+同じファイルにある他の未コミット変更を残します。
 
 ### 接続・設定の診断
 
