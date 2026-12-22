@@ -85,7 +85,7 @@ return {
           fzf.files()
           return
         end
-        local cmd = "rg --files --hidden --no-ignore --follow --glob '!node_modules/' --glob '!.venv/' --glob '!.gradle/' --glob '!.terraform/' --glob '!.git'"
+        local cmd = "rg --files --hidden --no-ignore --follow --glob '!node_modules/' --glob '!.venv/' --glob '!.gradle/' --glob '!.terraform/' --glob '!.git' --glob '!**/.claude/worktrees/'"
         -- devcontainer と同じく、Rust/Maven の manifest がある場所の target だけ除外する。
         local manifests = vim.fn.systemlist(cmd .. " --glob '!target/' --glob Cargo.toml --glob pom.xml")
         if vim.v.shell_error > 1 then
@@ -99,7 +99,7 @@ return {
           cmd = cmd .. " --glob " .. vim.fn.shellescape(glob)
         end
         fzf.files({
-          -- gitignore・隠しファイルも含め、devcontainer で分離する生成物と Git 内部ファイルは除外する
+          -- gitignore・隠しファイルも含め、devcontainer で分離する生成物、Git 内部ファイル、Claude Code の worktree は除外する
           cmd = cmd,
         })
       end, { noremap = true, silent = true, desc = "ファイル名検索" })

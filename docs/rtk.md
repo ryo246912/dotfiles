@@ -130,7 +130,7 @@ RTK_DISABLED=1 git log -n 3
 | macOS | `~/Library/Application Support/rtk/config.toml` |
 | Linux | `~/.config/rtk/config.toml`                     |
 
-このdotfilesでは`rtk/config.toml`を元ファイルとして管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの`rtk/config.toml`を編集してください。
+このdotfilesでは`config/rtk/config.toml`を元ファイルとして管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの`config/rtk/config.toml`を編集してください。
 
 ```toml
 [hooks]
@@ -141,35 +141,3 @@ exclude_commands = ["git diff"]
 ```
 
 環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。設定変更後は既存コンテナへ再接続し、新しいターミナルでClaude Codeを起動してください。`remoteEnv`は接続ツールとその子プロセスに渡されるため、コンテナの再作成は不要です（[Dev Container仕様](https://containers.dev/implementors/json_reference/#general-devcontainerjson-properties)）。現在の設定は`rtk config`で確認できます。
-
-### 既存の設定fileからの移行（初回のみ）
-
-以前に`rtk config --create`や手動で設定fileを作った環境では、通常のapplyは既存の実ファイルと衝突して停止します。次の操作はworktreeではなく`~/dotfiles`で行ってください。
-
-1. 既存fileとrepoの`rtk/config.toml`の差分を確認します（`diff`の終了コード1は差分ありを示します）。Linuxでは次を実行します。
-
-   ```bash
-   cd ~/dotfiles
-   diff -u rtk/config.toml "$HOME/.config/rtk/config.toml"
-   ```
-
-   macOSでは`diff -u rtk/config.toml "$HOME/Library/Application Support/rtk/config.toml"`で確認します。macOSでも`~/.config/rtk/config.toml`に既存fileがある場合は、そちらも比較してください。
-
-2. 既存fileだけにある`exclude_commands`など、残したい設定をrepoの`rtk/config.toml`へ取り込みます。`suppress_hook_warning = true`は維持してください。**内容の統合前に`--force`を使うと、既存の独自設定が失われます。**
-3. 取り込んだ設定はコミットし、別作業の変更はコミットまたは退避します。`git status --short`の出力が空であることを確認し、未コミット変更がある間はapplyしないでください。取り込んだ設定も退避した場合は、移行前に復元・コミットしてください。
-4. applyはRTKのtargetを指定しても`post-dotfiles` hookを実行します。hookはツールを導入・更新し、導入済みのAPM/rulesyncがあればuser-scopeの同期も行うため、ネットワーク接続とGitHub認証が必要です。先に`gh auth status`で確認し、未認証なら`gh auth login --scopes project`を実行してください。miseのglobal設定・タスクの配置を含む[初期セットアップ](setup.md)が完了した環境で実行します。Linuxでも`rulesync:sync`は共通の`config/mise/tasks/dev.toml`に定義されています。
-5. 差分を確認してから、RTKのtargetだけを指定してリンクへ置き換えます。Linuxでは次を実行します。
-
-   ```bash
-   mise bootstrap dotfiles diff
-   mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml"
-   ```
-
-   macOSでは`mise.mac.toml`を確実に読み込むため`MISE_ENV=mac`を指定し、両方のtargetを一度に適用します。
-
-   ```bash
-   MISE_ENV=mac mise bootstrap dotfiles diff
-   MISE_ENV=mac mise bootstrap dotfiles apply --force --yes "~/.config/rtk/config.toml" "~/Library/Application Support/rtk/config.toml"
-   ```
-
-targetは宣言したキーと完全一致で指定します。`"~/.config"`だけではRTKのentryは対象になりません。移行後は通常の`mise bootstrap dotfiles apply`で更新でき、`--force`は不要です。
