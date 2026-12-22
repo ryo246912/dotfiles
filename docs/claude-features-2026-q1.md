@@ -11,9 +11,15 @@ Claudeがユーザーに代わって許可判断を行い、プロンプトに�
   claude --enable-auto-mode
   ```
 - **特徴:**
-  - 全ての操作の前に2つの安全チェックを実行します。
-  - ファイルの編集やテストの実行を自動で行います（データベースの削除などの危険な操作は行いません）。
+  - 許可判断に分類器を使い、ファイル編集やテスト実行を自動化します。
+  - 危険な操作を必ず防げる保証はありません。実行対象と権限を事前に確認してください。
 - **ユースケース:** 大規模なリファクタリングや、複数のファイルにまたがる修正など、従来なら数十回の許可クリックが必要だった作業。
+
+### 実行前の権限確認
+
+Claude Code では、リポジトリの [`claude/settings.json`](../claude/settings.json) の `permissions.deny` と、対象プロジェクトの `.claude/settings.json`・`.claude/settings.local.json`、組織の管理設定を確認します。秘密情報（`.env`、鍵、認証ファイルなど）へのアクセスと、許可済みのコマンド・MCP ツールの範囲を確認し、必要最小限にしてください。設定の適用範囲と優先順位は [公式の権限ガイド](https://code.claude.com/docs/en/permissions) を参照してください。
+
+Cowork の共有フォルダやコネクタの権限は Cowork 側で別途確認します。Claude Code の設定だけで保護されるとは考えず、作業に必要なデータだけを共有してください。
 
 ## 2. Opus 4.6
 
@@ -31,6 +37,15 @@ Claudeがユーザーに代わって許可判断を行い、プロンプトに�
   ```bash
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
   ```
+- **永続化:** 上の `export` は現在のシェルとその子プロセスだけに有効です。継続して使う場合は、リポジトリの `claude/settings.json` にある既存の `env` オブジェクトへ次のキーを追加します（既存のキーは残します）。
+  ```json
+  {
+    "env": {
+      "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    }
+  }
+  ```
+  配置済みの `~/.claude/settings.json` は直接編集しません。変更を `~/dotfiles` の checkout に反映してから、そこで `mise bootstrap dotfiles diff` を確認し、`mise bootstrap dotfiles apply` で配置します。新しく Claude Code を起動して有効化してください。公式の [Agent Teams 設定方法](https://code.claude.com/docs/en/agent-teams#enable-agent-teams) も参照してください。
 - **特徴:**
   - 複数の課題（例：認証フローの修正、ダッシュボードのレイアウト変更、CSV出力の修正など）を同時に指示できます。
   - チームメイト同士が調整し合いながら並列でコードを書き、PRを作成します。
@@ -40,6 +55,7 @@ Claudeがユーザーに代わって許可判断を行い、プロンプトに�
 
 コンピュータ上で永続的に実行され、アプリケーション、ファイル、画面にアクセスできる機能です。
 
+- **初期設定:** Claude Desktop を更新してサインインし、メッセージ入力欄で Cowork を選んでタスクを開始します。ローカルフォルダを使う場合は対象を限定し、接続サービスも必要なものだけ有効化します。画面や利用条件はプランで異なるため、[公式の開始手順](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) を確認してください。
 - **使い方:**
   - 会議中などにバックグラウンドで作業を依頼できます。
   - 例：「SlackのDMを確認して要約して」「Driveにある売上チャートを最新化して」
@@ -49,6 +65,7 @@ Claudeがユーザーに代わって許可判断を行い、プロンプトに�
 
 Gmail, Slack, Notion, Figma, Asana, Google Driveなど、50以上のツールとClaudeをワンクリックで連携させます。
 
+- **初期設定:** 設定の Connectors から利用するサービスを選び、Connect または Install を押し、接続先アカウントで認証します。要求される読み取り・書き込み権限を確認し、対象の会話で必要なコネクタを有効にしてください。組織の事前許可が必要な場合もあります。[公式の接続手順](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) を参照してください。
 - **特徴:**
   - MCP (Model Context Protocol) をベースにしていますが、ユーザーはMCPを意識せずにトグルスイッチで設定可能。
   - **Figma連携の例:** デザインのモックアップからReactコンポーネントを生成し、コードの調整内容をFigma側に書き戻す双方向のループが可能。
@@ -57,7 +74,8 @@ Gmail, Slack, Notion, Figma, Asana, Google Driveなど、50以上のツールと
 
 セッション内でタスクを定期的に繰り返し実行します。
 
-- **使用例:**
+- **自動実行の範囲:** 開始前に対象リポジトリ・PR・remote・push 先の作業ブランチと許可する操作を指定します。main への直接 push、force push、マージ、PR のクローズ、Slack 投稿などは、それぞれ明示的に依頼した場合にだけ対象にしてください。まず単発で差分と投稿先を確認し、CI・レビューの所要時間や API 制限に合わせて間隔を決めます。5分は例であり、短い間隔での重複実行・push を避けてください。停止条件と終了時刻も指定します。
+- **使用例（各スキルが導入済みで、操作範囲を確認した場合）:**
   ```bash
   /loop 5m /babysit        # 5分ごとにコードレビューに対応しPRをプッシュ
   /loop 30m /slack-feedback # 30分ごとにSlackフィードバック用にPRを作成
@@ -74,6 +92,6 @@ Gmail, Slack, Notion, Figma, Asana, Google Driveなど、50以上のツールと
 
 1. **Auto Modeをオンにする:** 許可クリックの手間を省く。
 2. **Coworkをセットアップする:** 会議中などの空き時間を活用する。
-3. **`/loop 5m /babysit` を試す:** 次のプルリクエスト作成時に自動化を体感する。
+3. **単発で動作を確認してから `/loop` を使う:** 対象 PR、push 先、許可する操作、間隔、停止条件を決める。
 
 参考記事: [I Tried All 120 Claude Releases So You Don't Have To](https://www.aibyaakash.com/p/claude-features-ranked-q1-2026)
