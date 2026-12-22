@@ -67,6 +67,7 @@
   "skillOverrides": {
     "ai-qa-review": "name-only",
     "android-debug": "name-only",
+    "ccmanager-config": "name-only",
     "chrome-capture": "name-only",
     "crit": "on",
     "crit-cli": "on",
