@@ -102,8 +102,8 @@ run         = "oxfmt --disable-nested-config --check '**/*.json'"
 
 ["lint:mise-lock"]
 description = "Check that mise.lock matches mise.toml"
-# --quiet は成功時の provenance 一覧を出さない（2026.12.7 以降）。不整合は stderr に出る。
-run = "mise lock --check --quiet"
+# --quiet は 2026.12.7 以降で provenance 一覧を抑制する。hard 下限で許容する旧版でも stdout を捨て、不整合の stderr は残す。
+run = "mise lock --check --quiet >/dev/null"
 
 ["lint:md"]
 description = "Run lint Markdown files"
