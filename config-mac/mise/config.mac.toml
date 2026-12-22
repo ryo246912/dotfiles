@@ -249,7 +249,7 @@ start_interval = 300
 stderr_path    = "~/Library/Logs/sbx-load-monitor.log"
 stdout_path    = "~/Library/Logs/sbx-load-monitor.log"
 
-# Spotlight の mds が肥大化したら止める（docs/mds-guard.md）。mds は root のプロセスなので LaunchDaemon にする。
+# Spotlight の mds が肥大化したら止める（docs/daemon.md）。mds は root のプロセスなので LaunchDaemon にする。
 # root で動かす処理をホーム配下のスクリプトにしないのは、ユーザー権限のプロセスがそれを書き換えるだけで
 # root で任意のコードを動かせてしまうため。root:wheel 0644 の plist に本文を埋め込む。
 [bootstrap.macos.launchd.daemons.mds-guard]

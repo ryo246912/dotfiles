@@ -1,4 +1,17 @@
-# Spotlight の mds の肥大化ガード（mds-guard）
+# LaunchDaemon
+
+root で定期実行する処理を、mise の `[bootstrap.macos.launchd.daemons]` で macOS の LaunchDaemon として入れる。
+入れるときは `mise bootstrap macos launchd-daemons apply` を実行する（sudo のパスワードを尋ねられる）。
+
+- 定義は `config-mac/mise/config.mac.toml` に書く。mise が `/Library/LaunchDaemons/dev.mise.<名前>.plist`（root:wheel 0644）を書き、system ドメインに読み込む。
+- root で動かす処理は plist の `args` に埋め込み、ホーム配下のスクリプトを呼ばない。ユーザー権限のプロセスがそのスクリプトを書き換えるだけで、root でコードを動かせてしまうため。
+- mise は設定から消した LaunchDaemon を片付けない。消すときは各節のアンインストール手順に従う。
+
+| 名前                    | 役割                                    |
+| ----------------------- | --------------------------------------- |
+| [mds-guard](#mds-guard) | Spotlight の `mds` が肥大化したら止める |
+
+## mds-guard
 
 Spotlight のメタデータサーバー（`mds`）の footprint が 200MB を超えたら止める LaunchDaemon。
 [インストール](#インストール)を実行し、3 日ほど動かしたら[ログ](#ログの見方)でしきい値を見直す。
@@ -7,7 +20,7 @@ Spotlight のメタデータサーバー（`mds`）の footprint が 200MB を�
 SIP が有効だと `launchctl disable system/com.apple.metadata.mds` は効かず、`mds` を止めても launchd がすぐ再起動する。
 そのため、膨らんだ時点で止めて、起動直後の状態（14MB ほど）に戻す。
 
-## 構成
+### 構成
 
 ```text
 launchd（system ドメイン、2 分ごと）
@@ -24,9 +37,8 @@ launchd（system ドメイン、2 分ごと）
 
 - ① の label は `dev.mise.mds-guard`、plist は `/Library/LaunchDaemons/dev.mise.mds-guard.plist`（root:wheel 0644）。
 - ② は RSS ではなく `top` の `MEM`（phys_footprint）で測る。RSS は swap に追い出された分を含まず、14GB に膨らんでも小さく見えるため。
-- ③ は plist に本文を埋め込む。root で動く処理をホーム配下のスクリプトにすると、ユーザー権限のプロセスがそれを書き換えるだけで root でコードを動かせてしまうため。
 
-### 監視する対象
+#### 監視する対象
 
 | プロセス         | 既定   | 理由                                                                                                                       |
 | ---------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
@@ -36,12 +48,12 @@ launchd（system ドメイン、2 分ごと）
 
 `MDS_GUARD_TARGETS` に空白区切りで並べると変えられる（16 文字以内のプロセス名）。
 
-### 暴走を防ぐ仕組み
+#### 暴走を防ぐ仕組み
 
 直近 30 分（`MDS_GUARD_WINDOW_SEC`）の kill が 3 回（`MDS_GUARD_MAX_KILLS`）に達したら、kill せずに `warn: skip` をログに残す。
 30 分より古い kill は数えないので、間隔が空けば kill を再開する。
 
-## インストール
+### インストール
 
 前提: `~/dotfiles` に本設定が入っている（`~/.config/mise/config.mac.toml` が `config-mac/mise/config.mac.toml` への symlink）。
 
@@ -52,7 +64,7 @@ mise bootstrap macos launchd-daemons apply
 
 plist の書き込みと `launchctl` に root が要るので、mise が sudo のパスワードを尋ねる。`mise bootstrap`（フル実行）でも入る。
 
-## 動作確認
+### 動作確認
 
 1. 登録されたことを確かめる
 
@@ -75,7 +87,7 @@ plist の書き込みと `launchctl` に root が要るので、mise が sudo �
    top -l 1 -stats pid,mem,command | awk '$3 == "mds" || $3 == "mds_stores"'
    ```
 
-## ログの見方
+### ログの見方
 
 1 行に 1 件、kill・スキップ・エラーだけを残す。しきい値以下のときは何も書かない。
 
@@ -98,7 +110,7 @@ grep -h ' kill ' /var/log/mds-guard.log.1 /var/log/mds-guard.log 2>/dev/null \
   | sed -E 's/.*name=([^ ]+) mem_mb=([0-9]+).*/\1 \2/' | sort -k1,1 -k2,2n
 ```
 
-## しきい値の調整
+### しきい値の調整
 
 200MB は低めの値で、普段の `mds` もここまで育つことがある。3 日ほど動かしてから、ログで次を確かめる。
 
@@ -122,7 +134,7 @@ grep -h ' kill ' /var/log/mds-guard.log.1 /var/log/mds-guard.log 2>/dev/null \
 
 `MDS_GUARD_MAX_KILLS`・`MDS_GUARD_WINDOW_SEC` も同じ `environment` に足すと変えられる。値は正の整数だけを受け付け、それ以外はログに `error:` を残して何もしない。
 
-## アンインストール
+### アンインストール
 
 mise は設定から消した LaunchDaemon を片付けないので、手で消す。
 
