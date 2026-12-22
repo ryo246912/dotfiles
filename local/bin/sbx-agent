@@ -304,6 +304,8 @@ readonly SANDBOX_POST_CREATE="${SANDBOX_SCRIPTS_DIR}/sandbox-post-create.sh"
 # crit / plannotator / tsuzuri の閲覧アプリは sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
 readonly CRIT_SANDBOX_PORT=7842
 readonly PLANNOTATOR_SANDBOX_PORT=19433
+# plannotator の live annotation の app proxy。sbx には publish せず、plannotator-browser が SSH reverse tunnel で公開する
+readonly PLANNOTATOR_LIVE_SANDBOX_PORT=19434
 readonly TSUZURI_SANDBOX_PORT=8770
 # mise run sandbox:build-template が agent ごとに作るローカル template の既定名。
 # 中身は同じで base image（FLAVOR）だけが agent に合わせてある。sbx は FLAVOR に合った
@@ -715,6 +717,7 @@ if [[ "$HOST_BRIDGE" == true ]]; then
     # SSH reverse tunnel でホストへ公開する
     add_env PLANNOTATOR_REMOTE 0
     add_env PLANNOTATOR_PORT "$PLANNOTATOR_SANDBOX_PORT"
+    add_env PLANNOTATOR_LIVE_PORT "$PLANNOTATOR_LIVE_SANDBOX_PORT"
     add_env PLANNOTATOR_BROWSER "${SANDBOX_SCRIPTS_DIR}/plannotator-browser"
     [[ -n "$HOST_SSH_KEY" ]] && add_env SBX_HOST_SSH_KEY "$HOST_SSH_KEY"
 fi

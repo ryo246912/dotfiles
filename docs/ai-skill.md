@@ -453,8 +453,9 @@ plannotator annotate 'http://localhost:8081' --app
 plannotator annotate 'http://localhost:5173/admin?tab=users' --app
 ```
 
-Plannotatorはdev serverを内部のrandom portでreverse proxyします。review起動時にeditor portと
-このlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、browserで自動的に開きます。
+Plannotatorはdev serverを内部のlive-app proxy port（`PLANNOTATOR_LIVE_PORT`の`19434`）でreverse proxyします。
+review起動時にeditor port（`19433`）とこのlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、
+browserで自動的に開きます。
 URLとCSPのoriginがcontainer内とhost側で一致するため、live iframeも表示できます。
 review中もnavigation、form操作、hot reload、WebSocketを利用できます。pen toolで要素をclickするか
 textを選択してcommentを付け、**Send Annotations**でfeedbackをagentへ戻します。
@@ -475,13 +476,15 @@ plannotator annotate 'http://localhost:8081' --static --no-jina
 host側のPlannotator URLで「接続が拒否されました」と表示される場合は、tunnelの状態とlogを確認します。
 
 ```bash
-ps -ef | grep '[s]sh.*127.0.0.1:19433'
+ps -ef | grep -E '[s]sh.*127.0.0.1:(19433|19434)'
 cat ~/.cache/plannotator-tunnels/19433.log
+cat ~/.cache/plannotator-tunnels/19434.log
 ```
 
 `plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のdevcontainerが同時に
-Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするcontainerは1つだけにしてください。
-`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
+Plannotatorを使うとeditor portの`19433`とlive-app proxy portの`19434`が衝突するため、reviewするcontainerは1つだけにしてください。
+`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`、`19434`は`PLANNOTATOR_LIVE_PORT`です（sbxは`sbx-agent`が同じ値を渡します）。
+変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
 
 ### code diffをreviewする
