@@ -94,7 +94,7 @@ launchd（system ドメイン、2 分ごと）
 
 #### 暴走を防ぐ仕組み
 
-対象ごとに、直近 30 分（`MEM_GUARD_WINDOW_SEC`）の kill が 3 回（`MEM_GUARD_MAX_KILLS`）に達したら、kill せずに `warn: skip` をログに残す。
+対象ごとに、直近 30 分（`MEM_GUARD_WINDOW_SEC`）の kill が 3 回（`MEM_GUARD_MAX_KILLS`）に達したら、kill せずに `warn: skip` をログに残す。止められずに `error: failed` になった回も数えるので、止められない対象に同じ処理を繰り返さない。
 30 分より古い kill は数えないので、間隔が空けば kill を再開する。ある対象が上限に達しても、ほかの対象は止め続ける。
 
 ### インストール

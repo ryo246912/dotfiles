@@ -417,22 +417,25 @@ while read -r pid uid name mem_mb; do
       log "dry-run: $detail"
       continue
     fi
+    # 先の対象の restart を待つ間に、この PID が終わって別のプロセスに再利用されていることがある
+    is_same_process "$pid" "$uid" "$name" || continue
     case $action in
       kill) kill -TERM "$pid" && ok=1 || ok=0 ;;
       restart:*) restart_app "$pid" "$uid" "$name" "${action#restart:}" && ok=1 || ok=0 ;;
     esac
     if [ "$ok" = 1 ]; then
       log "kill $detail"
-      tmp=$(mktemp "$state_file.XXXXXX")
-      {
-        [ ! -f "$state_file" ] || awk -v since=$((now - window_sec)) '$1 >= since' "$state_file"
-        echo "$now"
-      } >"$tmp"
-      mv -f "$tmp" "$state_file"
     else
       log "error: failed $detail"
       status=1
     fi
+    # 失敗も数えるのは、止められない対象に毎回同じ処理を繰り返さず warn: skip へ移るため
+    tmp=$(mktemp "$state_file.XXXXXX")
+    {
+      [ ! -f "$state_file" ] || awk -v since=$((now - window_sec)) '$1 >= since' "$state_file"
+      echo "$now"
+    } >"$tmp"
+    mv -f "$tmp" "$state_file"
   done
 done <<<"$candidates"
 exit "$status"
