@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# <repo>/.claude/worktrees/ のうち、PR がマージ・close 済みで作業が保全済みの worktree を依存ごと片付ける。
+# あわせてルート FS の空きが少なければ、repo 外の未使用キャッシュ（uv・npm・pnpm）を消す。
+# mise tasks にしないのは、T3 の予約タスクが sandbox の中から mount 済みの dotfiles を直接実行し、
+# sandbox には host の mise tasks が無いため。
+#
+# 使い方: cleanup-merged-worktrees [-n] [repo]   (-n は削除せず判定だけ表示。repo の既定はカレントディレクトリ)
+#
+# 片付ける条件（すべて満たすもの）:
+#   - 未コミット・追跡外の変更がない（.gitignore 対象の依存は除く）
+#   - ブランチに対応する PR が MERGED か CLOSED（tmp/pr-<番号>-fix は PR <番号> とみなす）
+#   - HEAD がその PR の最終 head か origin の既定ブランチに含まれる
+#   - 直近 6 時間に更新されていない（他セッションが使用中の可能性を避ける）
+# git worktree prune・gc・rm は使わない。host と sandbox で見えるパスが違い、
+# 別の環境で使用中の worktree まで「無い」とみなして消すため。
+set -uo pipefail
+
+DRY=0
+[ "${1:-}" = "-n" ] && {
+  DRY=1
+  shift
+}
+MIN_FREE_GB=5
+RECENT_SEC=$((6 * 3600))
+
+# 引数が linked worktree でも、worktree 一覧の先頭（元の checkout）を repo とする
+REPO=$(git -C "${1:-.}" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+[ -n "$REPO" ] || {
+  echo "git の repo ではない: ${1:-.}"
+  exit 1
+}
+cd "$REPO" || exit 1
+origin_url=$(git remote get-url origin) || {
+  echo "origin の remote が無いので中止"
+  exit 1
+}
+read -r GH_REPO BASE < <(gh repo view "$origin_url" --json nameWithOwner,defaultBranchRef --jq '"\(.nameWithOwner) \(.defaultBranchRef.name)"') || true
+[ -n "${BASE:-}" ] || {
+  echo "gh で $origin_url の既定ブランチを取得できないので中止"
+  exit 1
+}
+git fetch -q origin "$BASE" || {
+  echo "fetch に失敗したので中止"
+  exit 1
+}
+
+mtime() { stat -c %Y "$@" 2>/dev/null || stat -f %m "$@" 2>/dev/null; }
+
+now=$(date +%s)
+while IFS= read -r line; do
+  case $line in worktree\ *) p=${line#worktree } ;; *) continue ;; esac
+  case $p in "$REPO"/.claude/worktrees/?*) ;; *) continue ;; esac
+  name=${p#"$REPO"/.claude/worktrees/}
+  [ -d "$p" ] || {
+    echo "skip $name: ディレクトリが無い"
+    continue
+  }
+  b=$(git -C "$p" branch --show-current)
+  [ -n "$b" ] || {
+    echo "skip $name: detached HEAD"
+    continue
+  }
+  [ -z "$(git -C "$p" status --short)" ] || {
+    echo "skip $name: 未コミットの変更あり"
+    continue
+  }
+  mt=$(mtime "$p" "$p"/.git | sort -n | tail -1)
+  [ $((now - mt)) -ge $RECENT_SEC ] || {
+    echo "skip $name: 直近に更新あり"
+    continue
+  }
+
+  if [[ $b =~ ^tmp/pr-?([0-9]+) ]]; then
+    pr=${BASH_REMATCH[1]}
+  else
+    pr=$(gh pr list -R "$GH_REPO" --head "$b" --state all --json number --jq '.[0].number // empty' 2>/dev/null)
+  fi
+  [ -n "$pr" ] || {
+    echo "skip $name: PR が見つからない ($b)"
+    continue
+  }
+  read -r state head < <(gh pr view "$pr" -R "$GH_REPO" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"' 2>/dev/null)
+  case ${state:-} in MERGED | CLOSED) ;; *)
+    echo "skip $name: #$pr は ${state:-取得失敗}"
+    continue
+    ;;
+  esac
+  git cat-file -e "$head" 2>/dev/null || git fetch -q origin "pull/$pr/head" 2>/dev/null
+  h=$(git -C "$p" rev-parse HEAD)
+  if ! git merge-base --is-ancestor "$h" "$head" 2>/dev/null &&
+    ! git merge-base --is-ancestor "$h" "origin/$BASE"; then
+    echo "skip $name: HEAD が #$pr の最終 head にも $BASE にも含まれない"
+    continue
+  fi
+
+  if [ $DRY = 1 ]; then
+    echo "would remove $name (#$pr $state, $b)"
+    continue
+  fi
+  # host マウント上では 1 回目の clean が lstat の競合で途中終了することがある
+  git -C "$p" clean -ffdxq 2>/dev/null
+  if git -C "$p" clean -ffdxq && git worktree remove "$p"; then
+    echo "removed $name (#$pr $state, $b)"
+  else
+    echo "FAIL $name"
+    continue
+  fi
+  case $b in tmp/* | worktree-*) git branch -D "$b" >/dev/null && echo "  branch $b deleted" ;; esac
+done < <(git worktree list --porcelain)
+
+free_gb=$(df -Pk / | awk 'NR == 2 {print int($4 / 1048576)}')
+if [ "$free_gb" -lt $MIN_FREE_GB ]; then
+  echo "ルート FS の空き ${free_gb}G < ${MIN_FREE_GB}G のため repo 外のキャッシュを消す"
+  if [ $DRY = 0 ]; then
+    uv cache clean --cache-dir "$HOME/.cache/uv" 2>&1 | tail -1
+    npm cache clean --force --cache "$HOME/.npm" 2>/dev/null
+    pnpm cache delete '*' --config.cache-dir="$HOME/.cache/pnpm" >/dev/null 2>&1
+  fi
+fi
+df -h / "$REPO" | tail -2

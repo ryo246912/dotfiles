@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# 起動中の sandbox（sbx）と host の負荷を調べ、律速の処理があるときだけ T3 の webhook を叩いて AI に交通整理させる。
+# launchd（config-mac/mise/config.mac.toml の [bootstrap.macos.launchd.agents.sbx-load-monitor]）が 5 分ごとに呼ぶ。
+# mise tasks にしないのは、launchd から mise run を呼ぶと config の trust と MISE_ENV の解決に依存し、
+# 失敗しても気づけないため。PATH と MISE_ENV は launchd の zsh -c が読む ~/.zshenv から受け取る。
+#   -n: webhook を叩かず、判定結果だけを表示する
+# 詳細は docs/sbx-load-monitor.md を参照。
+set -uo pipefail
+
+DRY_RUN=0
+[[ "${1:-}" == "-n" ]] && DRY_RUN=1
+
+CONF_DIR="$HOME/.config/sbx-load-monitor"
+STATE_DIR="$HOME/.local/state/sbx-load-monitor"
+WEBHOOK_FILE="$CONF_DIR/webhook_url"
+# webhook URL を置いた PC だけで監視する
+((DRY_RUN)) || [[ -s "$WEBHOOK_FILE" ]] || exit 0
+mkdir -p "$STATE_DIR"
+LOG="$STATE_DIR/monitor.log"
+PREV_CPU="$STATE_DIR/prev_cpu.tsv"
+LAST_FIRE="$STATE_DIR/last_fire"
+
+if ! command -v sbx >/dev/null; then
+  # MISE_ENV が無いと mise の shim が sbx を解決できず、sbx ls が空になって何も検知しなくなる
+  echo "$(date '+%F %T') sbx が見つかりません (MISE_ENV=${MISE_ENV:-})" >>"$LOG"
+  exit 1
+fi
+
+NCPU=$(sysctl -n hw.ncpu)
+HOST_LOAD=$(sysctl -n vm.loadavg | awk '{print $2}')
+# host だけの高負荷は一瞬の山で起こさないよう 5 分平均で見る
+HOST_LOAD5=$(sysctl -n vm.loadavg | awk '{print $3}')
+OVERLOAD_LOAD=$((NCPU * 2))
+SWAP_PCT=$(sysctl -n vm.swapusage | awk '{gsub("M","",$3); gsub("M","",$6); if ($3 > 0) print int($6 * 100 / $3); else print 0}')
+MEM_FREE_PCT=$(memory_pressure 2>/dev/null | awk -F': ' '/free percentage/ {gsub("%","",$2); print $2}')
+SWAP_MAX_PCT=90
+MEM_FREE_MIN_PCT=15
+HANG_MIN_SEC=1800
+STALL_MIN_SEC=900
+COOLDOWN_SEC=1800
+
+# sandbox の中で実行する。重い処理の分類に当たるプロセスだけを出す
+# 出力: L <load1> <空きメモリMB> / P <category> <pid> <経過秒> <CPU秒> <cwd> <args>
+read -r -d '' REMOTE <<'EOS'
+read l1 _ < /proc/loadavg
+avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+echo "L $l1 $avail"
+ps -eo pid=,etimes=,times=,args= | while read -r pid et cpu args; do
+  # この検査スクリプト自身の引数にも分類の語が入るため除く
+  case "$args" in "bash -c read l1"*) continue ;; esac
+  case "$args" in
+    *"lefthook run pre-push"*|"git push"*) cat=push ;;
+    *"pnpm install"*|*"pnpm i "*|*"npm ci"*|*"npm install"*|*"uv sync"*|*"pip install"*) cat=install ;;
+    *vitest*|*jest*|*pytest*) cat=test ;;
+    *mypy*|*"tsc --noEmit"*|*" tsc "*) cat=typecheck ;;
+    *"next build"*|*"docker build"*|*"compose build"*|*buildx*) cat=build ;;
+    *) continue ;;
+  esac
+  cwd=$(readlink /proc/$pid/cwd 2>/dev/null || echo "?")
+  printf 'P %s %s %s %s %s %s\n' "$cat" "$pid" "$et" "$cpu" "$cwd" "${args:0:200}"
+done
+EOS
+
+samples=$(mktemp)
+trap 'rm -f "$samples"' EXIT
+# sbx exec に stdin を渡すと while read の入力を食い、最初の sandbox しか調べられない
+sbx ls 2>/dev/null | awk 'NR > 1 && /running/ {print $1}' | while read -r sb; do
+  timeout 30 sbx exec "$sb" -- bash -c "$REMOTE" </dev/null 2>/dev/null | sed "s|^|$sb |"
+done >"$samples"
+
+now=$(date +%s)
+findings=$(awk -v ncpu="$NCPU" -v host_load="$HOST_LOAD" -v over="$OVERLOAD_LOAD" \
+  -v hang="$HANG_MIN_SEC" -v stall="$STALL_MIN_SEC" -v prev="$PREV_CPU" '
+  BEGIN { while ((getline line < prev) > 0) { split(line, f, "\t"); ppid_[f[1]] = f[2]; pcpu[f[1]] = f[3] } }
+  $2 == "L" { load[$1] = $3; mem[$1] = $4; next }
+  $2 == "P" {
+    sb = $1; cat = $3; pid = $4; et = $5; cpu = $6; cwd = $7
+    # 子プロセスを 1 つの処理にまとめる。親の lefthook などは CPU を使わないため、CPU は合計で見る
+    k = sb ":" cat ":" cwd
+    if (!(k in gpid) || et > get[k]) { gpid[k] = pid; get[k] = et; gsb[k] = sb; gcat[k] = cat; gcwd[k] = cwd }
+    gcpu[k] += cpu
+  }
+  END {
+    for (k in gpid) {
+      sb = gsb[k]; cat = gcat[k]; cwd = gcwd[k]
+      print k "\t" gpid[k] "\t" gcpu[k] > "/dev/stderr"
+      if (cat == "push" || cat == "install") { busy++; busy_list = busy_list " " k }
+      if (get[k] >= hang) print "hang\t" k "\t" sb " の " cat " (" cwd ") が " int(get[k]/60) " 分続いている"
+      # 代表のプロセスが前回と同じときだけ比べる。入れ替わると合計が減り、誤って停止と判定するため
+      if (get[k] >= stall && ppid_[k] == gpid[k] && gcpu[k] - pcpu[k] < 2)
+        print "stall\t" k "\t" sb " の " cat " (" cwd ") が 5 分間ほぼ CPU を使っていない"
+      heavy_any = 1
+    }
+    if (busy >= 2) print "contention\tpush-install\tpush / install が同時に " busy " 本:" busy_list
+    if (host_load + 0 > over + 0 && heavy_any) {
+      top = ""; for (s in load) if (top == "" || load[s] + 0 > load[top] + 0) top = s
+      print "overload\t" top "\thost の load " host_load " (" ncpu " コア)。最も重い sandbox は " top " (load " load[top] ")"
+    }
+  }' "$samples" 2>"$PREV_CPU.new")
+mv "$PREV_CPU.new" "$PREV_CPU"
+
+# sandbox の外（Spotlight・VM・常駐アプリ）が律速のときも拾う。キーに上位のプロセス名を入れ、同じ原因では 30 分に 1 回だけ起こす
+host_top() {
+  ps -Aco pid=,pcpu=,rss=,comm= "$1" | head -3 |
+    awk '{ n = $4; for (i = 5; i <= NF; i++) n = n " " $i; printf "%s(pid %s, CPU %s%%, %dMB) ", n, $1, $2, $3 / 1024 }'
+}
+top_cpu=$(host_top -r)
+# RSS は swap に追い出された分を含まないため、メモリは top の footprint で並べる
+mem_rows=$(top -l 1 -o mem -n 3 -stats pid,mem,command | awk 'f { n = $3; for (i = 4; i <= NF; i++) n = n " " $i; print n "\t" $1 "\t" $2 } /^PID/ { f = 1 }')
+top_mem=$(echo "$mem_rows" | awk -F'\t' '{ printf "%s(pid %s, %s) ", $1, $2, $3 }')
+top_cpu_name=$(ps -Aco comm= -r | head -1)
+top_mem_name=$(echo "$mem_rows" | head -1 | cut -f1)
+if [[ -z "$findings" ]] && awk -v l="$HOST_LOAD5" -v o="$OVERLOAD_LOAD" 'BEGIN { exit !(l > o) }'; then
+  findings+="host-load	$top_cpu_name	host の 5 分平均 load $HOST_LOAD5 ($NCPU コア)。sandbox に重い処理は無い。CPU 上位: $top_cpu"$'\n'
+fi
+if ((SWAP_PCT >= SWAP_MAX_PCT)); then
+  findings+="host-swap	$top_mem_name	host の swap が ${SWAP_PCT}% 使用中。メモリ上位: $top_mem"$'\n'
+fi
+if [[ -n "$MEM_FREE_PCT" ]] && ((MEM_FREE_PCT < MEM_FREE_MIN_PCT)); then
+  findings+="host-mem	$top_mem_name	host の空きメモリが ${MEM_FREE_PCT}%。メモリ上位: $top_mem"$'\n'
+fi
+findings=$(echo -n "$findings" | sed '/^$/d')
+
+loads=$(awk '$2 == "L" {printf "%s load=%s 空き=%sMB; ", $1, $3, $4}' "$samples")
+echo "$(date '+%F %T') host_load=$HOST_LOAD swap=${SWAP_PCT}% mem_free=${MEM_FREE_PCT}% $loads findings=$(echo "$findings" | grep -c .)" >>"$LOG"
+
+[[ -z "$findings" ]] && exit 0
+
+signature=$(echo "$findings" | cut -f1,2 | sort | shasum | cut -c1-12)
+summary="host load=$HOST_LOAD ($NCPU コア) / $loads
+$(echo "$findings" | cut -f3)"
+
+if ((DRY_RUN)); then
+  echo "signature=$signature"
+  echo "$summary"
+  exit 0
+fi
+
+if [[ -f "$LAST_FIRE" ]]; then
+  read -r last_sig last_at <"$LAST_FIRE"
+  if [[ "$last_sig" == "$signature" ]] && ((now - last_at < COOLDOWN_SEC)); then exit 0; fi
+fi
+
+body=$(jq -n --arg s "$signature" --arg t "$summary" '{signature: $s, summary: $t}')
+# URL は秘密なので、プロセス一覧に出ないよう引数ではなく curl の設定として stdin から渡す
+if printf 'url = "%s"\n' "$(cat "$WEBHOOK_FILE")" |
+  curl -fsS -m 20 -K - -X POST -H 'Content-Type: application/json' -d "$body" >>"$LOG" 2>&1; then
+  echo "$signature $now" >"$LAST_FIRE"
+  echo "$(date '+%F %T') fired $signature" >>"$LOG"
+else
+  echo "$(date '+%F %T') webhook の送信に失敗" >>"$LOG"
+  exit 1
+fi
