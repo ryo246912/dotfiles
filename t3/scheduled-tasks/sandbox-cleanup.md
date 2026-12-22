@@ -6,7 +6,7 @@ host で `sbx ls` を実行し、起動中の sandbox を一覧にする。各 s
   | -------- | -------------- |
   | `<repo>` | `<sandbox>`    |
 
-- それ以外の sandbox では、その sandbox の / の空きを `df -h /` で見る。5G 未満のときだけ、repo 外のキャッシュ（uv・npm・pnpm）を消す。
+- それ以外の sandbox では、その sandbox の / の空きを `df -h /` で見る。5G 未満のときだけ、repo 外のキャッシュを `uv cache clean --cache-dir "$HOME/.cache/uv"`、`npm cache clean --force --cache "$HOME/.npm"`、`pnpm cache delete '*' --config.cache-dir="$HOME/.cache/pnpm"` で消す（`rm` は使わない）。
 - 停止中の sandbox は起動しない。スキップして報告する。
 - スクリプト以外の方法で worktree を消さない。git worktree prune / gc / repair、rm、repo 直下での git clean は使わない。
 - 失敗した場合は、原因を報告するだけにする。回避や手動での削除はしない。
