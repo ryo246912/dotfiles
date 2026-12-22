@@ -571,9 +571,11 @@ PR のマージ先（PR がなければ `origin`）が対象リポジトリに�
 対象は pr-fix、pr-author-all-review、lessons-harvest、pr-brief です。
 pr-lessons-review も同じヘルプを受け付けます。
 
-同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
-異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
-ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
+同期の `.git/sync.lock` はホストと全 sandbox で共有する。
+`lessons:sync` は、別の同期がロックを持っていれば最大 90 秒（`AGENT_LESSONS_SYNC_WAIT` で変更可）待ってから同期する。
+ロックの `owner` には持ち主の端末名と PID が入る。同じ端末で PID が終了しているロックと、30 分以上前のロックは、
+異常終了の残骸として `lessons:sync` が外す。
+待ち切れずに失敗した場合は、表示された持ち主の同期が終わってから再実行する。
 
 ## Basic Memory 1.1 への更新
 
