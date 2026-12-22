@@ -60,7 +60,11 @@ while IFS= read -r line; do
     echo "skip $name: detached HEAD"
     continue
   }
-  [ -z "$(git -C "$p" status --short)" ] || {
+  st=$(git -C "$p" status --short) || {
+    echo "skip $name: git status に失敗"
+    continue
+  }
+  [ -z "$st" ] || {
     echo "skip $name: 未コミットの変更あり"
     continue
   }
@@ -73,7 +77,10 @@ while IFS= read -r line; do
   if [[ $b =~ ^tmp/pr-?([0-9]+) ]]; then
     pr=${BASH_REMATCH[1]}
   else
-    pr=$(gh pr list -R "$GH_REPO" --head "$b" --state all --json number --jq '.[0].number // empty' 2>/dev/null)
+    pr=$(gh pr list -R "$GH_REPO" --head "$b" --state all --json number --jq '.[0].number // empty') || {
+      echo "skip $name: gh pr list に失敗"
+      continue
+    }
   fi
   [ -n "$pr" ] || {
     echo "skip $name: PR が見つからない ($b)"

@@ -61,10 +61,14 @@ ps -eo pid=,etimes=,times=,args= | while read -r pid et cpu args; do
 done
 EOS
 
+sbx_ls=$(sbx ls 2>&1) || {
+  echo "$(date '+%F %T') sbx ls に失敗: $sbx_ls" >>"$LOG"
+  exit 1
+}
 samples=$(mktemp)
-trap 'rm -f "$samples"' EXIT
+trap 'rm -f "$samples" "$PREV_CPU.new"' EXIT
 # sbx exec に stdin を渡すと while read の入力を食い、最初の sandbox しか調べられない
-sbx ls 2>/dev/null | awk 'NR > 1 && /running/ {print $1}' | while read -r sb; do
+awk 'NR > 1 && /running/ {print $1}' <<<"$sbx_ls" | while read -r sb; do
   timeout 30 sbx exec "$sb" -- bash -c "$REMOTE" </dev/null 2>/dev/null | sed "s|^|$sb |"
 done >"$samples"
 
@@ -97,7 +101,8 @@ findings=$(awk -v ncpu="$NCPU" -v host_load="$HOST_LOAD" -v over="$OVERLOAD_LOAD
       print "overload\t" top "\thost の load " host_load " (" ncpu " コア)。最も重い sandbox は " top " (load " load[top] ")"
     }
   }' "$samples" 2>"$PREV_CPU.new")
-mv "$PREV_CPU.new" "$PREV_CPU"
+# -n で前回値を更新すると、次の launchd 実行の比較間隔が縮んで誤って stall と判定する
+((DRY_RUN)) || mv "$PREV_CPU.new" "$PREV_CPU"
 
 # sandbox の外（Spotlight・VM・常駐アプリ）が律速のときも拾う。キーに上位のプロセス名を入れ、同じ原因では 30 分に 1 回だけ起こす
 host_top() {
