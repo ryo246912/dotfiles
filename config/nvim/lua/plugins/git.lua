@@ -643,16 +643,20 @@ return {
           open_lazygit(root, args)
           return
         end
-        local result = vim.system(vim.list_extend({ "lazygit", "--server=" .. lazygit_socket }, args), { text = true }):wait()
-        if result.code == 0 then
-          -- 依頼は lazygit の端末を前面に出さないため、引っ込めていたら出し直す
-          float_term.show_groups({ "lazygit" })
-        elseif result.code == 3 then
-          open_lazygit(root, args)
-        else
-          -- ポップアップ（コミットメッセージ入力など）を開いている間や処理中は断られる
-          vim.notify("lazygit: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
-        end
+        -- lazygit が受け付けるまで最大 5 秒ほど待つことがあるため、nvim を止めないよう終了をコールバックで受ける
+        vim.system(vim.list_extend({ "lazygit", "--server=" .. lazygit_socket }, args), { text = true }, function(result)
+          vim.schedule(function()
+            if result.code == 0 then
+              -- 依頼は lazygit の端末を前面に出さないため、引っ込めていたら出し直す
+              float_term.show_groups({ "lazygit" })
+            elseif result.code == 3 then
+              open_lazygit(root, args)
+            else
+              -- ポップアップ（コミットメッセージ入力など）を開いている間や処理中は断られる
+              vim.notify("lazygit: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
+            end
+          end)
+        end)
       end
 
       -- lazygit は保存済みのファイルの行番号で探すため、未保存の変更があれば止める
@@ -678,11 +682,11 @@ return {
 
       -- 選択した行を変えたコミットだけを lazygit で表示する（git log -L 相当）
       local function lazygit_line_history()
+        local file = current_file()
+        if not file then return end
         local first, last = vim.fn.line("v"), vim.fn.line(".")
         if first > last then first, last = last, first end
         vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
-        local file = current_file()
-        if not file then return end
         lazygit_request(file, { "--filter=" .. file, string.format("--line-range=%d,%d", first, last) })
       end
 
