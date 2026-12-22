@@ -20,7 +20,9 @@
 [bootstrap.linux.systemd.units.agentsview-push]
 description = "Push AgentsView sessions to CockroachDB"
 exec_start  = "%h/.local/bin/mise run agentsview:cockroach:push:daemon"
+start       = false
 type        = "oneshot"
+wanted_by   = []
 
 [bootstrap.linux.systemd.units.agentsview-push-timer]
 description        = "Push AgentsView sessions to CockroachDB every 15 minutes"

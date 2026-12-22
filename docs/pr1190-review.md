@@ -2,6 +2,8 @@
 
 対象: https://github.com/ryo246912/dotfiles/pull/1190
 
+以下は 2026-12-08 の記録。lock 方式の最新状態は末尾の 2026-12-22 の追記を参照。
+
 比較元 main: `ee531ed26813c16870112708b7c91edbccfb55cb`。取得時の PR head: `4399fef8cad77e60bc72aa67a5576299b7fb3591`。
 レビュー本文・会話・インラインと返信を全ページ取得し、24スレッドの内側のコメントにも次ページがないことを確認した。
 
@@ -65,3 +67,39 @@ main の Hammerspoon 削除を維持し、LaunchAgent 追加だけを残した�
 | update-all-references-on-replacement | 該当あり | zsh テンプレートの参照を現在のパスへ更新   |
 
 ログ先の前提と live lock 保持の観察を共有 agent-lessons inbox に記録。同期・index の重複起動は行わない。
+
+## 2026-12-22 の追加指摘
+
+比較元 main: `ec85c1b297af627a4c7062c1deb142519ae3c5f2`。取得時の PR head: `7c92eb17e5d66736bb72ba81ba820837eee4a28d`。
+
+| 項目 | 種類・出典                                                                                                                  | 取得時の状態           | 処置・根拠                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28   | [inline 4849548555](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548555)、CodeRabbit レビュー本文 item 1 | 未解決、bot が最終発言 | 修正した。service に `start = false` と `wanted_by = []` を指定し、docs/mise.md の設定例も同期。timer 定義は維持。                                   |
+| 29   | [inline 4849548572](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548572)、CodeRabbit レビュー本文 item 2 | 未解決、bot が最終発言 | 修正した。TTL による回収を削除し、Python 標準の `fcntl.flock` を push 自身に継承。停止中も lock を保持し、終了時に OS が解放する。                   |
+| 30   | [(本文) CodeRabbit レビュー item 3](https://github.com/ryo246912/dotfiles/pull/1190#pullrequestreview-6251682245)           | スレッドなし           | 修正した。通常取得も異常終了後の取得も同じ inode への OS lock を使用し、取得・解放時に file を削除しない。回収と通常取得を競合させる分岐自体を削除。 |
+
+旧表の項目 10、12〜18、20、25 の PID・起動時刻・hardlink・reclaim に関する説明は、現在は上記の OS lock に置き換わった。手動の `push:remote` は従来どおり別経路である。
+
+### 検証
+
+- 実際の task 本文を bash で実行し、`agentsview` だけをモックに差し替えた。実セッションの index/push は実行していない。
+- exec 後の lock 継承を確認。所有者を SIGSTOP し、mtime を古くした状態で 24 同時起動しても push は 1 件だけ。SIGCONT 後に正常終了。
+- SIGKILL 後の次の起動が成功し、lock file の inode が変わらないことを確認。失敗コード 17 の伝搬と、その後の再取得も成功。
+- 通常取得と終了を競合させる 90 起動で重複 push なし。引数・URL・明示 machine 名・host-env.map の fallback を確認。
+- `bash -n`、TOML parse、taplo、oxfmt、secretlint を実行。リポジトリへテストファイルは追加していない。
+- `mise bootstrap dotfiles diff` を確認。`~/dotfiles` は既存の keybindings.json の変更を含むため apply せず保全した。macOS と systemd user manager の実サービス起動は未検証。
+
+### 教訓照合
+
+上記 main と検証対象 head、および未コミット差分を照合した。
+
+| 本文まで読んだ教訓                            | 結果     | 対応                                                                        |
+| --------------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| bsd-gnu-command-portability                   | 該当なし | BSD/GNU の mtime 判定を削除。Python 標準の macOS/Linux 共通機構を使用。     |
+| config-sync-across-files / doc-behavior-drift | 該当あり | timer 専用設定と lock 方式を設定例・説明へ反映。                            |
+| connection-uri-and-secrets                    | 該当なし | URL は環境変数のまま継承し、argv・ログへ出さない。                          |
+| shell-failure-propagation                     | 該当なし | exec で push の失敗コードをそのまま返す。                                   |
+| update-all-references-on-replacement          | 該当あり | docs/agentsview.md の PID lock 説明を更新し、旧レビュー表の適用時点を明記。 |
+| tool-invocation-semantics                     | 該当なし | mise の公式 reference で start/wanted_by の意味を確認。                     |
+
+採用した 3 件の教訓を共有 agent-lessons inbox に記録した。

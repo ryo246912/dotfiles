@@ -174,6 +174,8 @@ stderr_path = "~/.local/state/agentsview/push.log"
 description = "..."
 exec_start = "%h/.local/bin/mise run agentsview:cockroach:push:daemon" # %h=$HOME
 type = "oneshot"
+start = false # service は timer からのみ起動
+wanted_by = []
 
 [bootstrap.linux.systemd.units.agentsview-push-timer] # timer → 上の service を叩く
 on_boot_sec = "5min"

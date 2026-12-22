@@ -949,7 +949,7 @@ fnox exec -- mise run agentsview:cockroach:push:remote -- --full --no-vectors
 
 - **fnox解決込みの自己再実行**: launchd/systemdはzsh起動を経ず`AGENTSVIEW_COCKROACH_PUSH_PG_URL`がenvに無いため、taskが`fnox exec -- mise run ...`で自身を再実行して解決する。最小PATHでも辿れるようmiseは絶対パスで叩く（`~/.config/fnox/age.txt`があればbwsは非対話で解ける）。
 - **machine名の補完**: launchd/systemdは`AGENTSVIEW_PG_MACHINE`を持たないので、`templates/zsh/.zshenv.tera`と同じく`host-env.map`から導出し、対話pushと同じmachine名に揃える（導出できなければ`hostname`）。
-- **多重起動防止**: PID + 起動時刻の identity lock（`${XDG_STATE_HOME:-$HOME/.local/state}/agentsview/push.lock`）。実行中のpushが生きていればskip、異常終了で残ったlockは奪い直す。生存中の所有者から経過時間だけでlockを奪わない。
+- **多重起動防止**: Python 3 標準の `fcntl.flock` で `${XDG_STATE_HOME:-$HOME/.local/state}/agentsview/push.flock` を排他取得する。lock の file descriptor を push 自身へ継承するため、停止中も保持し、終了時には OS が自動解放する。重複起動は skip する。file は実行後も残し、実行中には削除しない（削除すると別 inode に同時取得できる）。Python 3 が PATH に必要。
 
 定期実行には interval/timer が必要なため、共通の`[bootstrap.services]`ではなくOS別設定を使う（[mise services](https://mise.jdx.dev/bootstrap/services.html)）。定義は`config-mac/mise/config.mac.toml`（`[bootstrap.macos.launchd.agents.agentsview-push]`）と`config/mise/config.linux.toml`（service の`[bootstrap.linux.systemd.units.agentsview-push]` + timer の`[bootstrap.linux.systemd.units.agentsview-push-timer]`）。`mise bootstrap dotfiles apply`で反映後、OS別に適用する。
 
