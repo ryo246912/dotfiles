@@ -6,9 +6,10 @@ description = "Run all strict Python checks"
 description = "Run Ruff lint checks"
 run         = 'ruff check --config "${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/ruff.toml" .'
 
+# 差分全体ではなく対象ファイルと位置だけを出す。修正は fix:python で機械的に行うため、差分を読む必要がない。
 ["lint:python:format"]
 description = "Check Python formatting with Ruff"
-run         = 'ruff format --check --config "${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/ruff.toml" .'
+run         = 'ruff format --check --output-format concise --config "${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/ruff.toml" .'
 
 ["fix:python"]
 depends     = ["fix:python:format"]
