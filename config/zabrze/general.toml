@@ -40,10 +40,10 @@ name    = "aws-vault sso list-accounts --sso-session <session>"
 snippet = "aws-vault sso list-accounts --sso-session "
 trigger = "awsa"
 
+# セッション名は aws/config.example の [sso-session work] に合わせて固定し、続けてアカウント ID を入力できるようにする
 [[snippets]]
-cursor  = "👇"
-name    = "aws-vault sso list-account-roles --sso-session <session> --account-id <id>"
-snippet = "aws-vault sso list-account-roles --sso-session 👇 --account-id "
+name    = "aws-vault sso list-account-roles --sso-session work --account-id <id>"
+snippet = "aws-vault sso list-account-roles --sso-session work --account-id "
 trigger = "awsr"
 
 [[snippets]]
