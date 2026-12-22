@@ -240,7 +240,7 @@ done
 MAC_BOOTSTRAP
 '''
 
-# sbx と host の負荷監視（docs/sbx-load-monitor.md）。webhook URL を置いていない PC では何もせず終わる。
+# sbx と host の負荷監視（docs/docker-sandboxes.md の「負荷監視と worktree の片付け」）。webhook URL を置いていない PC では何もせず終わる。
 # launchd には shell の環境が無いため、zsh -c で ~/.zshenv の PATH と MISE_ENV を読ませる。
 [bootstrap.macos.launchd.agents.sbx-load-monitor]
 args           = ["-c", "exec ~/.local/bin/sbx-load-monitor"]

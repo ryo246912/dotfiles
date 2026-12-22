@@ -4,7 +4,7 @@
 # mise tasks にしないのは、launchd から mise run を呼ぶと config の trust と MISE_ENV の解決に依存し、
 # 失敗しても気づけないため。PATH と MISE_ENV は launchd の zsh -c が読む ~/.zshenv から受け取る。
 #   -n: webhook を叩かず、判定結果だけを表示する
-# 詳細は docs/sbx-load-monitor.md を参照。
+# 詳細は docs/docker-sandboxes.md の「負荷監視と worktree の片付け」を参照。
 set -uo pipefail
 
 DRY_RUN=0
