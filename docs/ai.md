@@ -712,6 +712,20 @@ Bash を実行するたびに Python のプロセスを起動しないためで�
 
 参考: [Hooks reference — How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#how-if-patterns-match-bash-commands)
 
+## 設定を変えたあとの確認（claude doctor・/status）
+
+`claude/settings.json` を手で直したときや、`mise run rulesync:generate` で hooks・permissions を生成し直したときは、次の 2 つで設定が効いているかを確かめます。
+
+1. `claude doctor` を実行し、`Invalid settings` に設定ファイルの値の誤り（型違い・選べない値）が出ていないかを見ます。セッションを起動しなくても確認できます。
+2. セッション内で `/status` を開き、壊れた agent・skill・command・output style、無視された permission 設定、どのツールにも一致しない hook の `matcher` が並んでいないかを見ます（v2.1.327 以降）。
+
+`tui` は公式の settings reference では `"fullscreen"` / `"classic"` と書かれていますが、2.1.353 の検証は `"default"` / `"fullscreen"` しか受け付けず、`"classic"` は `claude doctor` で `Invalid settings` になります。
+このため `claude/settings.json` は `"tui": "default"` のままにしています。
+`/tui classic` は 2.1.327 で追加された名前で、`/tui default` も引き続き使えます。
+
+参考: [Troubleshooting](https://code.claude.com/docs/en/troubleshooting) /
+[Settings reference — tui](https://code.claude.com/docs/en/settings-reference#tui)
+
 ## スキル
 
 スキルのコンテキスト管理、配布、各スキルの使い方は [AIスキル](ai-skill.md) にまとめています。
