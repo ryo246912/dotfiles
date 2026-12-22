@@ -249,6 +249,98 @@ start_interval = 300
 stderr_path    = "~/Library/Logs/sbx-load-monitor.log"
 stdout_path    = "~/Library/Logs/sbx-load-monitor.log"
 
+# Spotlight の mds が肥大化したら止める（docs/daemon.md）。mds は root のプロセスなので LaunchDaemon にする。
+# root で動かす処理をホーム配下のスクリプトにしないのは、ユーザー権限のプロセスがそれを書き換えるだけで
+# root で任意のコードを動かせてしまうため。root:wheel 0644 の plist に本文を埋め込む。
+[bootstrap.macos.launchd.daemons.mds-guard]
+args = [
+    "-c",
+    '''
+set -euo pipefail
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+threshold_mb=${MDS_GUARD_THRESHOLD_MB:-200}
+targets=${MDS_GUARD_TARGETS:-mds mds_stores}
+max_kills=${MDS_GUARD_MAX_KILLS:-3}
+window_sec=${MDS_GUARD_WINDOW_SEC:-1800}
+log_file=${MDS_GUARD_LOG:-/var/log/mds-guard.log}
+state_file=${MDS_GUARD_STATE:-/var/db/mds-guard/kills}
+dry_run=${MDS_GUARD_DRY_RUN:-0}
+
+log() { printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*" >>"$log_file"; }
+
+for name in threshold_mb max_kills window_sec; do
+  if ! [[ ${!name} =~ ^[1-9][0-9]*$ ]]; then
+    log "error: $name must be a positive integer: ${!name}"
+    exit 2
+  fi
+done
+for target in $targets; do
+  if ! [[ $target =~ ^[A-Za-z0-9_.-]{1,16}$ ]]; then
+    log "error: invalid target: $target"
+    exit 2
+  fi
+done
+
+if [ -f "$log_file" ] && [ "$(stat -f %z "$log_file")" -gt 1048576 ]; then
+  mv -f "$log_file" "$log_file.1"
+fi
+mkdir -p "$(dirname "$state_file")"
+touch "$state_file"
+
+# RSS は swap に追い出された分を含まないため、top の MEM（phys_footprint）で測る
+if ! snapshot=$(top -l 1 -stats pid,mem,command); then
+  log "error: top failed"
+  exit 1
+fi
+over=$(printf '%s\n' "$snapshot" | awk -v targets="$targets" -v limit="$threshold_mb" '
+  BEGIN { n = split(targets, t, " "); for (i = 1; i <= n; i++) want[t[i]] = 1 }
+  NF == 3 && ($3 in want) && $1 ~ /^[0-9]+$/ {
+    if (!match($2, /^[0-9]+[BKMGT]/)) { print $1, $3, "unparsable:" $2; next }
+    v = substr($2, 1, RLENGTH - 1) + 0; u = substr($2, RLENGTH, 1)
+    mb = (u == "B") ? v / 1048576 : (u == "K") ? v / 1024 : (u == "M") ? v : (u == "G") ? v * 1024 : v * 1048576
+    if (mb > limit) printf "%s %s %d\n", $1, $3, mb
+  }')
+[ -n "$over" ] || exit 0
+
+now=$(date +%s)
+awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" >"$state_file.tmp"
+mv -f "$state_file.tmp" "$state_file"
+recent=$(wc -l <"$state_file" | tr -d ' ')
+
+status=0
+while read -r pid name mem_mb; do
+  if [[ $mem_mb == unparsable:* ]]; then
+    log "error: cannot parse footprint pid=$pid name=$name mem=${mem_mb#unparsable:}"
+    status=1
+    continue
+  fi
+  detail="pid=$pid name=$name mem_mb=$mem_mb threshold_mb=$threshold_mb"
+  if [ "$recent" -ge "$max_kills" ]; then
+    log "warn: skip $detail (already $recent kills in ${window_sec}s)"
+    continue
+  fi
+  if [ "$dry_run" = 1 ]; then
+    log "dry-run: kill $detail"
+    continue
+  fi
+  if kill -TERM "$pid"; then
+    log "kill $detail"
+    echo "$now" >>"$state_file"
+    recent=$((recent + 1))
+  else
+    log "error: kill failed $detail"
+    status=1
+  fi
+done <<<"$over"
+exit "$status"
+''',
+]
+environment = { MDS_GUARD_THRESHOLD_MB = "200", MDS_GUARD_TARGETS = "mds mds_stores" }
+program = "/bin/bash"
+start_interval = 120
+stderr_path = "/var/log/mds-guard.log"
+stdout_path = "/var/log/mds-guard.log"
+
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
 [bootstrap.macos.dock]
