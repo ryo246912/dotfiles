@@ -78,13 +78,16 @@ def run(*cmd, timeout=None):
 
 
 def sample_sandbox(sb):
+    # 失敗時は理由の文字列を返す
     try:
-        out = run("sbx", "exec", sb, "--", "bash", "-c", REMOTE, timeout=30).stdout
+        r = run("sbx", "exec", sb, "--", "bash", "-c", REMOTE, timeout=30)
     except subprocess.TimeoutExpired:
-        return None
-    parts = out.split("\n---\n")
+        return "timeout"
+    if r.returncode != 0:
+        return f"exit {r.returncode}"
+    parts = r.stdout.split("\n---\n")
     if len(parts) != 3:
-        return None
+        return "出力形式が不正"
     head, cwd_lines, ps_lines = parts
     load1 = head.split()[0]
     mem_mb = int(re.search(r"MemAvailable:\s+(\d+)", head)[1]) // 1024
@@ -196,8 +199,9 @@ def main():
         log(f"sbx ls に失敗: {ls.stdout}{ls.stderr}")
         return 1
     running = [line.split()[0] for line in ls.stdout.splitlines()[1:] if "running" in line]
-    samples = {sb: s for sb in running if (s := sample_sandbox(sb))}
-    failed = [sb for sb in running if sb not in samples]
+    results = {sb: sample_sandbox(sb) for sb in running}
+    samples = {sb: s for sb, s in results.items() if isinstance(s, dict)}
+    failed = [f"{sb}({s})" for sb, s in results.items() if isinstance(s, str)]
 
     host_load1, host_load5, _ = os.getloadavg()
     overload = os.cpu_count() * 2
