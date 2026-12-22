@@ -719,7 +719,8 @@ Bash を実行するたびに Python のプロセスを起動しないためで�
 1. `claude doctor` を実行し、`Invalid settings` に設定ファイルの値の誤り（型違い・選べない値）が出ていないかを見ます。セッションを起動しなくても確認できます。
 2. セッション内で `/status` を開き、壊れた agent・skill・command・output style、無視された permission 設定、どのツールにも一致しない hook の `matcher` が並んでいないかを見ます（v2.1.327 以降）。
 
-`tui` は公式の settings reference では `"fullscreen"` / `"classic"` と書かれていますが、2.1.353 の検証は `"default"` / `"fullscreen"` しか受け付けず、`"classic"` は `claude doctor` で `Invalid settings` になります。
+`tui` は公式の settings reference でも 2.1.353 の検証でも `"default"` / `"fullscreen"` を受け付けます。
+classic renderer に対応する設定値は `"default"` で、`"classic"` を書くと `claude doctor` で `Invalid settings` になります。
 このため `claude/settings.json` は `"tui": "default"` のままにしています。
 `/tui classic` は 2.1.327 で追加された名前で、`/tui default` も引き続き使えます。
 
