@@ -85,11 +85,16 @@ def sample_sandbox(sb):
         return "timeout"
     if r.returncode != 0:
         return f"exit {r.returncode}"
-    parts = r.stdout.split("\n---\n")
-    if len(parts) != 3:
+    try:
+        return parse_sample(r.stdout)
+    except (ValueError, IndexError, TypeError):
         return "出力形式が不正"
-    head, cwd_lines, ps_lines = parts
+
+
+def parse_sample(out):
+    head, cwd_lines, ps_lines = out.split("\n---\n")
     load1 = head.split()[0]
+    float(load1)
     mem_mb = int(re.search(r"MemAvailable:\s+(\d+)", head)[1]) // 1024
     cwds = {}
     for line in cwd_lines.splitlines():
