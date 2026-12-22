@@ -613,9 +613,13 @@ T3 の一覧には親で絞る引数がないため、範囲の下限より古�
 ```
 
 `delegate-list` は `t3_thread_list` の既定（アーカイブ済みを含まない）で一覧を取るため、アーカイブした子は表に出ない。
-nightly `0.1.18-nightly.20261221.6559` 以降は、エージェントが `t3_thread_list` に `archived: true` を渡して
+実行先の T3 サーバー（リンク先の環境も含む）が nightly `0.1.18-nightly.20261221.6559` 以降なら、
+エージェントが `t3_thread_list` に `archived: true` を渡して
 アーカイブ済みのスレッドも探せる（行に `archivedAt` が付く）。アーカイブした子スレッドを探すときは、
 チャットで「アーカイブ済みのスレッドから探して」と頼む。`t3_thread_search` はアーカイブ済みを検索しない。
+デスクトップアプリだけでなく、実行先のサーバーの版も確認する。`archived` に未対応のサーバーは、
+`Unknown argument "archived"` として呼び出しを拒否する。この場合は実行先を対応版に更新する。
+`archived` を外して呼び直すとアーカイブ済みは含まれないため、アーカイブ検索の代わりにはならない。
 [変更 PR #61511](https://github.com/pingdotgg/t3code/pull/61511)
 
 ### アーカイブ・スレッド削除時の worktree
@@ -1169,6 +1173,9 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
   （#32098 のメンテナー発言）。有効にしたら、一覧で信頼済みの端末を確認し、不明な端末は失効させる
 - 使わない端末は失効させ、使わなくなった環境は Deregister する
 - `t3 connect --for <メールアドレス>` による「マシンの追加要求」は、アドレスを知っていれば誰でも送れる。
+  リレー側でも、同一ネットワークから同じ宛先への未承認要求の繰り返しを 24 時間単位で制限する。
+  拒否・キャンセルしてもその枠は戻らず、別ネットワークからの要求は別扱いになる。
+  この制限はリレー側への展開で有効になり、次のデスクトップ通知の停止とは別の仕組み。
   nightly `0.1.18-nightly.20261221.6574` 以降のデスクトップアプリは、追加要求を T3 Connect の通知で知らせる。
   **Review** で確認コードを表示し、自分が実行したコマンドに出たコードと一致するときだけ **Add machine** を押す。
   通知を閉じる・**Not now**・拒否のいずれかで、その端末ではそのアカウントの追加要求の通知が 24 時間止まる
@@ -1176,6 +1183,15 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
   **Settings → General → Notifications → T3 Connect join requests** をオフにする。
   [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6600/docs/user/remote-access.md) ·
   [変更 PR #61647](https://github.com/pingdotgg/t3code/pull/61647)
+- nightly `0.1.18-nightly.20261222.6614` 以降、T3 Connect を有効にしたホストは、待ち受けアドレスを指定していなければ
+  LAN と Tailscale のアドレスでも同じポートを開き、サインイン済みのデスクトップ・モバイルアプリがそこへ直接つなぐ。
+  この直接経路は平文の HTTP で、DPoP が守るのは認証情報だけで通信内容は守らない。
+  `t3-sandbox` は sandbox では `t3 serve --host 0.0.0.0`、ホスト直接では `--host 127.0.0.1` と
+  `--host` を明示して起動するため、この追加の待ち受けは開かない（`--host` か `T3CODE_HOST` の指定で無効になる）。
+  デスクトップアプリや `t3 up` のサービスで T3 Connect を有効にする場合は対象になるので、
+  信頼できないネットワークでは `T3CODE_HOST=127.0.0.1`（サービスは `service.env`）で T3 Connect だけに絞る。
+  [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6640/docs/user/background-service.md#local-network-access) ·
+  [変更 PR #62720](https://github.com/pingdotgg/t3code/pull/62720)
 - 公開するのは、権限を絞った sandbox（この構成では work3 など）の環境だけにする。
   認証情報を多く持つホスト本体は公開しない
 - 不安がある場合は T3 Connect を使わず、Tailscale や SSH で接続する
