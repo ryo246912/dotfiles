@@ -74,9 +74,9 @@ main の Hammerspoon 削除を維持し、LaunchAgent 追加だけを残した�
 
 | 項目 | 種類・出典                                                                                                                  | 取得時の状態           | 処置・根拠                                                                                                                                           |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 28   | [inline 4849548555](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548555)、CodeRabbit レビュー本文 item 1 | 未解決、bot が最終発言 | 修正した。service に `start = false` と `wanted_by = []` を指定し、docs/mise.md の設定例も同期。timer 定義は維持。                                   |
-| 29   | [inline 4849548572](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548572)、CodeRabbit レビュー本文 item 2 | 未解決、bot が最終発言 | 修正した。TTL による回収を削除し、Python 標準の `fcntl.flock` を push 自身に継承。停止中も lock を保持し、終了時に OS が解放する。                   |
-| 30   | [(本文) CodeRabbit レビュー item 3](https://github.com/ryo246912/dotfiles/pull/1190#pullrequestreview-6251682245)           | スレッドなし           | 修正した。通常取得も異常終了後の取得も同じ inode への OS lock を使用し、取得・解放時に file を削除しない。回収と通常取得を競合させる分岐自体を削除。 |
+| 29   | [inline 4849548555](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548555)、CodeRabbit レビュー本文 item 1 | 未解決、bot が最終発言 | 修正した。service に `start = false` と `wanted_by = []` を指定し、docs/mise.md の設定例も同期。timer 定義は維持。                                   |
+| 30   | [inline 4849548572](https://github.com/ryo246912/dotfiles/pull/1190#discussion_r4849548572)、CodeRabbit レビュー本文 item 2 | 未解決、bot が最終発言 | 修正した。TTL による回収を削除し、Python 標準の `fcntl.flock` を push 自身に継承。停止中も lock を保持し、終了時に OS が解放する。                   |
+| 31   | [(本文) CodeRabbit レビュー item 3](https://github.com/ryo246912/dotfiles/pull/1190#pullrequestreview-6251682245)           | スレッドなし           | 修正した。通常取得も異常終了後の取得も同じ inode への OS lock を使用し、取得・解放時に file を削除しない。回収と通常取得を競合させる分岐自体を削除。 |
 
 旧表の項目 10、12〜18、20、25 の PID・起動時刻・hardlink・reclaim に関する説明は、現在は上記の OS lock に置き換わった。手動の `push:remote` は従来どおり別経路である。
 

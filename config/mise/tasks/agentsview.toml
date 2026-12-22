@@ -114,6 +114,7 @@ from pathlib import Path
 import socket
 import sys
 from datetime import datetime
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 
 def log(message):
@@ -131,7 +132,13 @@ with lock_path.open("a") as lock:
         sys.exit(0)
     os.set_inheritable(lock.fileno(), True)
     log(f"pushing (machine={os.environ.get('AGENTSVIEW_PG_MACHINE') or socket.gethostname()})")
-    env = dict(os.environ, AGENTSVIEW_PG_URL=os.environ["AGENTSVIEW_COCKROACH_PUSH_PG_URL"])
+    # 既存値・重複を除去し、CockroachDB 向けの実行モードを一意にする。
+    parts = urlsplit(os.environ["AGENTSVIEW_COCKROACH_PUSH_PG_URL"])
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
+             if key != "default_query_exec_mode"]
+    query.append(("default_query_exec_mode", "simple_protocol"))
+    push_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+    env = dict(os.environ, AGENTSVIEW_PG_URL=push_url)
     os.execvpe("agentsview", ["agentsview", "pg", "push", "--no-vectors", *sys.argv[1:]], env)
 PYLOCK
 '''

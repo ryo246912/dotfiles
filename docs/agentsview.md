@@ -947,6 +947,8 @@ fnox exec -- mise run agentsview:cockroach:push:remote -- --full --no-vectors
 
 実体は非対話task`agentsview:cockroach:push:daemon`（`config/mise/tasks/agentsview.toml`）。pushは`agentsview:cockroach:push:remote`と同じ（fnoxで`AGENTSVIEW_COCKROACH_PUSH_PG_URL`を解決し`agentsview pg push --no-vectors`）で、daemon用に次を足している。
 
+- **接続モード**: URI の既存の `default_query_exec_mode` をすべて除き、`simple_protocol` を1件だけ指定して `AGENTSVIEW_PG_URL` に渡す。他の query parameter と percent-encode 済みの認証情報は保持し、URI を引数やログへ出さない。
+
 - **fnox解決込みの自己再実行**: launchd/systemdはzsh起動を経ず`AGENTSVIEW_COCKROACH_PUSH_PG_URL`がenvに無いため、taskが`fnox exec -- mise run ...`で自身を再実行して解決する。最小PATHでも辿れるようmiseは絶対パスで叩く（`~/.config/fnox/age.txt`があればbwsは非対話で解ける）。
 - **machine名の補完**: launchd/systemdは`AGENTSVIEW_PG_MACHINE`を持たないので、`templates/zsh/.zshenv.tera`と同じく`host-env.map`から導出し、対話pushと同じmachine名に揃える（導出できなければ`hostname`）。
 - **多重起動防止**: Python 3 標準の `fcntl.flock` で `${XDG_STATE_HOME:-$HOME/.local/state}/agentsview/push.flock` を排他取得する。lock の file descriptor を push 自身へ継承するため、停止中も保持し、終了時には OS が自動解放する。重複起動は skip する。file は実行後も残し、実行中には削除しない（削除すると別 inode に同時取得できる）。Python 3 が PATH に必要。
