@@ -19,6 +19,9 @@ basename -s <extension> <path>
 # bat : [-l:language]
 bat -l <extension>
 
+# bat : stream [-u:unbuffered, 届いた行をすぐ表示する][ex:tail -f app.log | bat -u -l log]
+bat -u -l <extension>
+
 # cat :
 bat -
 
