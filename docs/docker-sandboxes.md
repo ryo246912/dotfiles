@@ -2026,7 +2026,7 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
 ## 負荷監視と worktree の片付け
 
 sandbox（sbx）と host の負荷を launchd が 5 分ごとに調べ、律速の処理があれば T3 Code の webhook で AI を起こす。
-あわせて、T3 の予約タスクが毎時 sandbox の中で、マージ済みの worktree を片付ける。
+あわせて、T3 の予約タスクが毎時 sandbox の中で、マージ・クローズ済みの PR の worktree を片付ける。
 PC ごとに [T3 での予約タスクの登録](#2-t3-に予約タスクを登録する) と [webhook URL の配置](#3-webhook-url-を置く) が要る。
 
 ### 構成
