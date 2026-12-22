@@ -85,24 +85,33 @@ done <<< "$origin_urls"$'\n'"$push_urls"
 gitdir=$(git rev-parse --absolute-git-dir)
 lock="$gitdir/sync.lock"
 host=$(uname -n)
-wait_limit=${AGENT_LESSONS_SYNC_WAIT:-90}
+wait_limit=60
+# 30 分を超えて動き続けた同期は回収された後も解放を試みるため、所有者を時刻まで含めて照合し、他人のロックを外さない
+token="$host $$ $(date +%s)"
+lock_owner() {
+  local owner
+  owner=$(cat "$lock/owner" 2>/dev/null) || true
+  echo "${owner:-不明}"
+}
+release_lock() {
+  if [[ "$(cat "$lock/owner" 2>/dev/null)" == "$token" ]]; then
+    rm -f "$lock/owner"
+    rmdir "$lock" 2>/dev/null || true
+  fi
+}
 
 # 同じ端末のロックだけは PID で生存を確かめられる。別の端末（namespace の違う sandbox）や、所有者を書く前の
-# ロックは確かめようがないため、同期にかかる時間を十分に超えた古さで残骸とみなす。
+# ロックは確かめようがない。PID が再利用されると生きて見えるため、端末を問わず、同期にかかる時間を十分に
+# 超えた古さでも残骸とみなす。
 lock_is_stale() {
   local owner_host="" owner_pid=""
-  read -r owner_host owner_pid 2>/dev/null <"$lock/owner" || true
-  if [[ "$owner_host" == "$host" && "$owner_pid" =~ ^[0-9]+$ ]]; then
-    if ps -p "$owner_pid" >/dev/null 2>&1; then
-      return 1
-    fi
-    return 0
-  fi
-  [[ -n "$(find "$lock" -maxdepth 0 -mmin +30 2>/dev/null)" ]]
+  [[ -n "$(find "$lock" -maxdepth 0 -mmin +30 2>/dev/null)" ]] && return 0
+  read -r owner_host owner_pid _ 2>/dev/null <"$lock/owner" || true
+  [[ "$owner_host" == "$host" && "$owner_pid" =~ ^[0-9]+$ ]] && ! kill -0 "$owner_pid" 2>/dev/null
 }
 
 # 複数の待機者が同時に残骸と判断すると、片方が外した直後に別の同期が取った新しいロックまで外しうる。
-# 回収用のロックを持つ間に判定し直して、外すのを 1 人に絞る。
+# 回収用のロックを持つ間に判定し直して、外すのを 1 人に絞る。判定から外すまでに持ち主が替わった場合も外さない。
 reclaim_stale_lock() {
   if ! mkdir "$lock.reclaim" 2>/dev/null; then
     if [[ -n "$(find "$lock.reclaim" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
@@ -110,9 +119,10 @@ reclaim_stale_lock() {
     fi
     return 1
   fi
-  local reclaimed=1
-  if [[ -d "$lock" ]] && lock_is_stale; then
-    echo "warning: 異常終了で残ったロックを外します（所有者: $(cat "$lock/owner" 2>/dev/null || echo 不明)）" >&2
+  local reclaimed=1 owner
+  owner=$(lock_owner)
+  if [[ -d "$lock" ]] && lock_is_stale && [[ "$(lock_owner)" == "$owner" ]]; then
+    echo "warning: 異常終了で残ったロックを外します（所有者: $owner）" >&2
     rm -f "$lock/owner"
     rmdir "$lock" 2>/dev/null && reclaimed=0
   fi
@@ -123,19 +133,28 @@ reclaim_stale_lock() {
 deadline=$((SECONDS + wait_limit))
 announced=false
 until mkdir "$lock" 2>/dev/null; do
+  # 権限などロック以外の理由で作れないときは、待っても解消しない
+  if [[ ! -d "$lock" ]]; then
+    mkdir "$lock" && break
+    [[ -d "$lock" ]] && continue
+    echo "error: ロック $lock を作れません" >&2
+    exit 1
+  fi
   reclaim_stale_lock && continue
   if ((SECONDS >= deadline)); then
-    echo "error: 別の同期（$(cat "$lock/owner" 2>/dev/null || echo 所有者不明)）が ${wait_limit} 秒たっても終わりません。終わってから再実行してください（AGENT_LESSONS_SYNC_WAIT で待ち時間を延ばせます）" >&2
+    echo "error: 別の同期（所有者: $(lock_owner)）が ${wait_limit} 秒たっても終わりません。終わってから再実行してください。" \
+      "別の端末の異常終了で残ったロックは作成から 30 分で外れます。すぐ外すときは、ホスト・全 sandbox で同期が止まっていることを確かめてから" \
+      "rm -f \"$lock/owner\" && rmdir \"$lock\" を実行してください" >&2
     exit 1
   fi
   if [ "$announced" = false ]; then
-    echo "別の同期（$(cat "$lock/owner" 2>/dev/null || echo 所有者不明)）の終了を待っています（最大 ${wait_limit} 秒）" >&2
+    echo "別の同期（所有者: $(lock_owner)）の終了を待っています（最大 ${wait_limit} 秒）" >&2
     announced=true
   fi
   sleep 2
 done
-trap 'rm -f "$lock/owner"; rmdir "$lock"' EXIT
-printf '%s %s\n' "$host" "$$" >"$lock/owner"
+trap release_lock EXIT
+printf '%s\n' "$token" >"$lock/owner"
 
 for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
   if [ -e "$gitdir/$state" ]; then
