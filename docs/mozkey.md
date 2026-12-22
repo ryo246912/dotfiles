@@ -34,7 +34,7 @@ mise install
 mise bootstrap
 ```
 
-ログイン項目は `post-defaults` hook で設定する。
+ログイン項目は `[bootstrap.settings.macos.login_items]` で macOS defaults と一緒に設定する。
 `mise install` はツール導入のみで、brew 系や macOS 設定には `mise bootstrap` を使う。
 標準の端末単位の sudo キャッシュを前提とする。独自の sudo ポリシーでは認証回数が異なる。
 Rosetta の同意やアプリ独自の確認は、sudo 認証とは別途必要になる。
