@@ -940,7 +940,8 @@ dry-run では消える候補を実際に列挙します（`sbx prune --dry-run`
 kit が宣言する block volume は sandbox 名に属し、`sbx prune` / `sbx rm` の後も残ります。
 `sandbox:disk` と `sandbox:prune` は `sbx volume ls` で残っている volume を表示するだけで、
 自動では消しません。同じ名前で作り直すときの永続データなので、不要と判断したものだけを
-`sbx volume rm <volume名>` で個別に削除します。
+対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
+停止中の sandbox も削除が必要です。
 
 素のコマンドは次の 6 つです。何がどこを空けるかが段ごとに違うので、効果とコストを
 分けて把握しておくと選びやすくなります。

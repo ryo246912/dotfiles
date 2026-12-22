@@ -838,7 +838,7 @@ if command -v sbx >/dev/null 2>&1; then
   sbx ls || true
   echo
   # kit が宣言する block volume は sandbox 名に属し、sbx rm / sbx prune の後も残る（0.56.0 以降）。
-  echo "==> kit の block volume（sbx rm 後も残る。消すときは sbx volume rm <名前> で個別に）"
+  echo "==> kit の block volume（sbx rm 後も残る。停止中でも対応する sandbox を先に削除し、sbx volume rm <名前> で個別に削除）"
   sbx volume ls || true
 else
   echo "warn: sbx が無いため sandbox 側は省略します" >&2
@@ -913,7 +913,7 @@ main() {
     echo
     # kit の block volume は sandbox 名に属し、sbx prune / sbx rm では消えない（0.56.0 以降）。
     # 同じ名前で作り直すときの永続データなので自動では消さず、残っているものだけ見せる。
-    echo "==> 残る kit の block volume（自動では消さない。不要なら sbx volume rm <名前>）"
+    echo "==> 残る kit の block volume（自動では消さない。停止中でも対応する sandbox を先に削除し、sbx volume rm <名前>）"
     sbx volume ls || true
     echo
   fi
