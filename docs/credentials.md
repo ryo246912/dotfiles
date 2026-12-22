@@ -1,32 +1,18 @@
 # git / Docker credential
 
-fnox で管理しているのはアプリ・API用のsecretで、git自身の認証情報はgitのcredential helper
-機構に任せる方が自然なため、fnoxとは別にchezmoiで管理している。Dockerのcredential設定は
-Docker Desktopや利用環境が更新するローカル状態として扱い、dotfilesでは管理しない。
+アプリ・API の secret は fnox、Git の認証は credential helper で管理します。
+Docker の credential 設定はローカル状態として扱い、dotfiles では管理しません。
 
 ## git: `credential.helper`
 
-HTTPS 経由で git を使うときに毎回 ID/パスワードを聞かれないよう、認証情報を OS の keychain や
-メモリキャッシュに保存する仕組み。`templates/git/config.tera` の `[credential]` ブロックで
-OS ごとに設定を分けている（Tera の `{% if os() == "macos" %}` で分岐）:
-
-```text
-[credential]
-{{ if eq .chezmoi.os "darwin" }}
-  helper = osxkeychain
-{{- else }}
-  helper = manager
-  credentialStore = gpg
-{{- end }}
-```
+HTTPS 認証を繰り返さずに済むよう、`templates/git/config.tera` の `[credential]` で OS ごとに helper を設定します。
 
 | OS         | helper                                                                                              | 保存先                             | 永続化                 |
 | ---------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------- |
 | macOS      | `osxkeychain`                                                                                       | macOS Keychain（暗号化）           | 永続（再起動後も残る） |
 | WSL2/Linux | `manager`（[git-credential-manager](https://github.com/git-ecosystem/git-credential-manager), GCM） | `pass`（GPG 暗号化されたファイル） | 永続（GPG 鍵で暗号化） |
 
-このリポジトリでは chezmoi は常に WSL2（`.chezmoi.os` が `"linux"`）側で適用している（ネイティブ
-Windows での apply は想定していない）ため、`.chezmoi.os` の分岐は darwin/else の2択にしている。
+Windows は WSL2 側で適用するため、Tera の `os()` による macOS / それ以外の分岐です。
 
 WSL2/Linux には `osxkeychain` 相当の OS keychain 連携が標準に無いため、GCM +
 `pass`（GPG ベースの credential store）を使い、コミット署名に使っている既存の GPG 鍵
@@ -48,8 +34,8 @@ WSL2/Linux には `osxkeychain` 相当の OS keychain 連携が標準に無い�
 3. 非対話 TTY での pinentry は `setup-git-gpg`（`local/bin/setup-git-gpg`）と
    `config/zsh/lazy/wsl.zsh` の `GPG_TTY` export で既に設定済みなので追加対応は不要。
 
-GitHub 自体は `config.tmpl` の `pushInsteadOf` で SSH 運用に寄せているため、この
-`credential.helper` が実際に効くのは GitHub 以外の HTTPS git host（社内 GitLab 等）を使うとき。
+GitHub への push は `templates/git/config.tera` の `pushInsteadOf` で SSH 運用に寄せているため、この
+`credential.helper` は GitHub の HTTPS clone や、ほかの HTTPS git host（社内 GitLab 等）で使います。
 
 ### 動作確認
 
@@ -87,7 +73,7 @@ Docker Desktopを使わないLinux環境では、環境に応じて`docker-crede
 
 `~/.docker/config.json`にはcredential設定だけでなく、`auths`、`currentContext`、`plugins`、
 `features`などDocker DesktopやCLIが更新するマシン固有の状態も含まれる。そのため、
-`dot_docker/config.json`などのchezmoi sourceは置かず、ファイル全体をdotfiles管理の対象外とする。
+ファイル全体を dotfiles 管理の対象外とする。
 
 設定内容は次のコマンドで確認する。`auths`の各要素に`auth`が直接含まれている場合は、credential
 storeへ移行するため、利用環境に適したhelperを用意してから`docker logout`と`docker login`を

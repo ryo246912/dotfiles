@@ -12,12 +12,6 @@ bindkey -M vicmd "^[[1;3C" forward-word
 bindkey "^[[1;3D" backward-word
 bindkey -M vicmd "^[[1;3D" backward-word
 
-# option + ←→で単語毎のカーソル移動(rio)
-bindkey "^[f" forward-word
-bindkey -M vicmd "^[f" forward-word
-bindkey "^[b" backward-word
-bindkey -M vicmd "^[b" backward-word
-
 # option(alt) + shift + ←で単語毎の削除
 bindkey "^[[1;4D" backward-kill-word
 
@@ -103,4 +97,10 @@ else
   # alt + shift + p/nをhistory-search-xxxに変更
   bindkey "^[N" history-search-forward
   bindkey "^[P" history-search-backward
+fi
+
+# Sheldon のプラグイン読込後、上のキーマップ初期化が終わってから設定する。
+if (( ${+widgets[halfpipe-toggle-live-output]} )); then
+  bindkey "^S" halfpipe-toggle-live-output
+  bindkey -M viins "^S" halfpipe-toggle-live-output
 fi

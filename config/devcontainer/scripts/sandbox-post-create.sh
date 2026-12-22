@@ -16,8 +16,40 @@ log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
 scripts_dir="${HOME}/.config/devcontainer/scripts"
 
+# image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
+setup_shared_runtime() {
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
+    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    if [ ! -L "$target" ] && [ -e "$target" ]; then
+        if ! mv -T "$target" "$target.image"; then
+            log_warn "image の設定を退避できないためホスト共有をスキップしました"
+            return 1
+        fi
+    fi
+    mkdir -p "$(dirname "$target")" || return 1
+    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+
+    # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
+    # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
+    mkdir -p "$tasks" || return 1
+    for file in "$tasks"/*.toml; do
+        [ -e "$file" ] || [ -L "$file" ] || continue
+        local name="${file##*/}"
+        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+            { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
+            rm "$file" || return 1
+        fi
+    done
+    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+        [ -f "$file" ] || continue
+        ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
+    done
+    log_ok "実行時の設定・scripts・mise tasks はホストの dotfiles を参照します"
+}
+
 # ---------------------------------------------------------------------------
-# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel の土台）
+# ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
 # devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
@@ -178,6 +210,20 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
+# tsuzuri
+# ---------------------------------------------------------------------------
+# tsuzuri の閲覧アプリ（pr-tsuzuri skill）も crit と同じく、sbx-agent が調べた host port を記録する。
+setup_tsuzuri() {
+    if [[ "${SBX_TSUZURI_HOST_PORT:-}" =~ ^[0-9]+$ ]]; then
+        printf '%s\n' "$SBX_TSUZURI_HOST_PORT" >"${HOME}/.tsuzuri-host-port"
+        log_ok "tsuzuri の host port (${SBX_TSUZURI_HOST_PORT}) を ~/.tsuzuri-host-port に記録しました"
+    else
+        rm -f "${HOME}/.tsuzuri-host-port"
+        log_skip "tsuzuri の有効な host port がないため記録をスキップしました"
+    fi
+}
+
+# ---------------------------------------------------------------------------
 # AI agent の設定
 # ---------------------------------------------------------------------------
 setup_agent_configs() {
@@ -315,7 +361,7 @@ setup_agent_lessons() {
     fi
 
     if ! command -v basic-memory >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        log_skip "basic-memory / jq が無いため Basic Memory の登録をスキップしました（template をビルドしてください）"
+        log_skip "basic-memory / jq は非同期導入後に登録します"
         return 0
     fi
     # sbx exec の入出力を引き継がず、登録と索引作成を別プロセスで進める。
@@ -337,11 +383,10 @@ index_agent_lessons() {
     # 登録先はホストと同じ絶対パスにする（ホストの lessons:setup と同じ判定）
     log_ok "Basic Memory の project 登録を確認します"
     local registered
-    registered=$(basic-memory tool list-projects \
+    registered=$(basic-memory tool project-list --json \
         | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty') || registered=""
     if [ -z "$registered" ]; then
-        # 設定は lessons:setup と同じ（日本語の教訓のため embedding を使わない / 自動更新しない）
-        basic-memory config set semantic_search_enabled false || true
+        # 設定は lessons:setup と同じ（自動更新しない）
         basic-memory config set auto_update false || true
         if basic-memory project add agent-lessons "$host_lessons"; then
             log_ok "Basic Memory に project agent-lessons を登録しました"
@@ -362,11 +407,18 @@ index_agent_lessons() {
 }
 
 # バックグラウンド worker は他の初期化処理を再実行しない。
+if [ "${1:-}" = --agent-lessons-setup ]; then
+    setup_agent_lessons
+    exit $?
+fi
 if [ "${1:-}" = --agent-lessons-index ]; then
     index_agent_lessons
     exit $?
 fi
 
+setup_shared_runtime || log_warn "ホスト設定の共有に失敗しました。上のエラーを解消して sbx-agent で再アタッチしてください"
+CONTAINER_WORKSPACE="$PWD" mise -C /mise run --skip-tools sandbox:tools:install-async \
+    || log_warn "非同期ツール導入を開始できませんでした。再アタッチで再試行します"
 setup_nvim
 setup_codex_skills
 setup_agent_lessons
@@ -374,6 +426,7 @@ setup_lefthook_worktree_include
 setup_no_proxy
 setup_ssh_config
 setup_crit
+setup_tsuzuri
 setup_agent_configs
 
 # plannotator のホスト側トンネルは mac-host 経由。スクリプト自体は image に入っている。

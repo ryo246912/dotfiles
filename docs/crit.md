@@ -44,11 +44,11 @@ crit plan.md    # 特定ファイルをレビュー
 crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
 ```
 
-起動すると（コンテナ内は固定の）`http://0.0.0.0:7842` で待ち受けます。`appPort` によりホストへ
-publish されますが、host port は **`127.0.0.1::7842` として Docker に自動採番させている**ため、
-devcontainer を複数同時に起動してもポート衝突は起きません。実際に割り当てられた host port は
-`~/.crit-host-port` に記録されるので、ホストのブラウザではその番号で `http://localhost:<port>` を
-開いてレビュー・コメントします。コメントを送るとエージェントへフィードバックされ、修正ループが回ります。
+1. 上のコマンドで crit を起動します。
+2. `~/.crit-host-port` に記録された番号で、ホストのブラウザから `http://localhost:<port>` を開きます。
+3. コメントを送り、エージェントの修正を確認します。
+
+コンテナ内の待受は `0.0.0.0:7842`、ホスト側の公開ポートは Docker が自動採番します。
 
 crit は認証機能を持たないため、非 loopback の `CRIT_HOST` を指定すると、明示的な許可がない限り起動を
 拒否します。この構成では `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1` を設定して確認を省略していますが、
@@ -62,14 +62,9 @@ Docker がコンテナのポートをホストの `127.0.0.1` にだけ publish 
 
 ## ポートの自動採番と記録
 
-以前は host port を `7842` に固定していたため、devcontainer を同時に2つ以上起動すると
-`Bind for 127.0.0.1:7842 failed: port is already allocated` で衝突していた。これを避けるため、
-`appPort` の host 側は指定せず(`127.0.0.1::7842`)、Docker に自動採番させている
-（`postCreateCommand` / `postStartCommand` が実行される**前**に Docker がポートを確定するため、
-コンテナ内のスクリプトから host port 自体を選ぶことはできない）。
-
-自動採番なので、実際に割り当てられた host port はコンテナの外（ホスト側）からしか分からない。
-そこで `post-start.sh` が起動のたびに次を行う。
+複数 devcontainer の衝突を避けるため、`appPort` は `127.0.0.1::7842` として自動採番します。
+ポートは `postCreateCommand`・`postStartCommand` より前に確定するため、コンテナ内から選べません。
+`post-start.sh` は起動ごとに次を行います。
 
 1. コンテナの `$HOSTNAME`（Docker のデフォルトで short container ID と一致）を使い、
    `mac-host` へ SSH して `docker port "$HOSTNAME" 7842/tcp` を実行し、割り当てられた host port を取得
@@ -187,11 +182,11 @@ crit push --event request-changes -m "未対応の指摘があります"
 > `crit push`はremoteへ書き込む操作です。AI agentに実行させる場合も、少なくとも運用開始時は`--dry-run`の結果をuserが
 > 確認してから本番の`push`を許可してください。対象PR・file・line・comment bodyが意図どおりかを確認します。
 
-### `--viewed`: Viewedの印を同期する
+### `--viewed`: Viewedのチェックを同期する
 
-`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedの印もGitHub PRと同期します（GitHubのみ）。
-`crit push --viewed`はpending commentを投稿してからViewedの印を付けるため、Viewedの印だけを同期するoptionではありません。
-新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedの印は付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
+`--viewed`を付けると、通常のcommentの同期に加えて、fileのViewedのチェックもGitHub PRと同期します（GitHubのみ）。
+`crit push --viewed`はpending commentを投稿してからViewedのチェックを付けるため、Viewedのチェックだけを同期するoptionではありません。
+新規commentの投稿が失敗しても、既存commentの編集・削除など他の同期が1件でも成功すればViewedのチェックは付くため、出力の件数でcommentがすべて投稿されたかを確認してください。
 
 ```bash
 crit pull --viewed        # GitHubでViewedにしたfileをlocal reviewへ取り込む
@@ -199,7 +194,7 @@ crit push --viewed --dry-run
 crit push --viewed        # commentを投稿し、localでViewedにしたfileをGitHub PRでもViewedにする
 ```
 
-Viewedの印はreview fileに保存されるため、critを再起動しても残ります。印を付けた後に内容が変わったfileはpushされません。
+Viewedのチェックはreview fileに保存されるため、critを再起動しても残ります。チェックを付けた後に内容が変わったfileはpushされません。
 
 ### 推奨するPR review loop
 
@@ -244,7 +239,7 @@ Viewedの印はreview fileに保存されるため、critを再起動しても�
 通常は選んだ指摘を**未submit（PENDING）のdraft review**として投稿し、GitHubの画面からsubmitできます。
 公開指示に `submit` を使うと（`submit` 単独や開始時の `--submit` も含む）、投稿する No が決まり次第、追加の文面確認を挟まず公開します。既定の種別はCommentです。
 
-この流れは`pr-crit` skill（`config/rulesync/.rulesync/skills/pr-crit/SKILL.md`、rulesyncでglobal配布）にまとめています。
+この流れは`pr-crit` skill（[skills リポジトリの skills/pr-crit/SKILL.md](https://github.com/ryo246912/skills/blob/v1.1.2/skills/pr-crit/SKILL.md)、rulesyncでglobal配布）にまとめています。
 agentに`/pr-crit 123`（Codexでは`$pr-crit 123`）のように頼むと、以下を順に進めます。指摘の区分（must / should / imo /
 nit / Q）、本PRとの関係（◯ / △ / ☓）、投稿コメントやsubmit本文の書式は、critを使わない`pr-reviewer-all-review` skillと共通です。
 
@@ -276,7 +271,7 @@ crit stop
 ```
 
 公開を指定された場合は、入力JSONにレビュー全体の本文を `body` として追加し、検査と投稿の両方のコマンドに `--submit` を付けます。
-詳細は共通手順の[公開指定がある場合](../config/rulesync/.rulesync/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
+詳細は共通手順の[公開指定がある場合](https://github.com/ryo246912/skills/blob/main/skills/pr-reviewer-all-review/references/draft-review.md#公開指定がある場合)を参照してください。
 
 壁打ちは**Finish Reviewの往復**で行います。Finish Reviewを押すと、`crit --wait`で待っていたagentが起こされ、
 未resolveのcommentとreplyを読み、各threadへreplyしてから手順3と同じ方法で次のラウンドを開き直します。何往復でもできます。
@@ -307,7 +302,7 @@ python3 <skills>/pr-reviewer-all-review/scripts/stack_review.py map --range-file
 
 振り分けた結果からPRごとに入力JSONを作り、`post_draft_review.py`でPRごとにreviewを作ります。stackで変わっていない行だけに
 付けた指摘と、振り分け先のPRのheadで同じ行が見つからない指摘は自動で振り分けず、agentが内容に関係するPRを選んでdiffの
-外の指摘として扱います。手順の正本は`pr-reviewer-all-review`の`references/stack.md`です。
+外の指摘として扱います。手順のソースは`pr-reviewer-all-review`の`references/stack.md`です。
 
 ### pr-reviewer-all-reviewとの共通化
 

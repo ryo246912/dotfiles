@@ -13,7 +13,7 @@ mise install
 rtk --version
 ```
 
-hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
+hookは`PreToolUse`の`Bash` matcherで登録しています。ソースはrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
 
 ```json
 {
@@ -34,7 +34,21 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesync
 - hookは書き換え後のコマンドを返すだけで、permissionの判定は変えません。
 - telemetryは既定で無効です（`rtk telemetry status`で確認できます）。
 
-hookを入れたあとはClaude Codeを再起動します。
+### 同期後のhook登録確認
+
+警告の抑制はhook登録の成功を保証しません。rulesyncの同期に失敗した場合はそのエラーを解消し、同期後に、Claude Codeが読む設定にBash用のRTK hookがあることと、`rtk`が実行可能なことを確認します。
+
+```bash
+command -v rtk &&
+jq -e 'any(.hooks.PreToolUse[]?;
+  .matcher == "Bash" and any(.hooks[]?;
+    .type == "command" and (.command | contains("rtk hook claude"))))' \
+  "$HOME/.claude/settings.json"
+```
+
+`command -v`が成功し、`jq`が`true`を出して終了コード0になれば登録済みです。`false`や非0終了なら、`config/rulesync/.rulesync/hooks.json`と同期結果を確認してください。`rtk init --show`は上記のguard付きhookを検出できないため、この確認の代わりにはなりません。
+
+登録確認後はClaude Codeを再起動し、新しいセッションで`git status`を実行して`rtk gain`の利用回数が増えることを確認します。登録確認だけでは、Claude Codeによる実際の呼び出しまで保証しません。
 
 ## 何が変わるか
 
@@ -116,7 +130,7 @@ RTK_DISABLED=1 git log -n 3
 | macOS | `~/Library/Application Support/rtk/config.toml` |
 | Linux | `~/.config/rtk/config.toml`                     |
 
-既定では存在しないので、`rtk config --create`で作るか、直接書きます。このdotfilesでは設定fileをrepoで管理していません（macOSの保存先が`~/.config`配下ではないため）。
+このdotfilesでは`config/rtk/config.toml`を元ファイルとして管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの`config/rtk/config.toml`を編集してください。
 
 ```toml
 [hooks]
@@ -126,4 +140,4 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-設定fileを作らずに一時的に警告だけ止める場合は、環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。設定変更後は既存コンテナへ再接続し、新しいターミナルでClaude Codeを起動してください。`remoteEnv`は接続ツールとその子プロセスに渡されるため、コンテナの再作成は不要です（[Dev Container仕様](https://containers.dev/implementors/json_reference/#general-devcontainerjson-properties)）。現在の設定は`rtk config`で確認できます。
