@@ -2056,13 +2056,14 @@ T3 の予約タスク（毎時）
 | ------------ | ------------------------------------------------------------------------------ |
 | `contention` | push（lefthook の pre-push）・install が sandbox をまたいで 2 本以上同時に動く |
 | `hang`       | push・install・test・typecheck・build の処理が 30 分以上続く                   |
-| `stall`      | 15 分以上続く処理が、直近 5 分で CPU をほぼ使っていない                        |
+| `stall`      | 15 分以上続く処理が、子プロセスを含めて直近 5 分で CPU をほぼ使っていない      |
 | `overload`   | sandbox に重い処理があり、host の 1 分平均 load がコア数 × 2 を超える          |
 | `host-load`  | ほかの検知が無いときに、5 分平均 load がコア数 × 2 を超える                    |
 | `host-swap`  | swap 90% 以上（ほかの検知と同時でも出す）                                      |
 | `host-mem`   | 空きメモリ 15% 未満（ほかの検知と同時でも出す）                                |
 
 - webhook には `{signature, summary}` を POST する。直前に送ったものと同じ signature は 30 分間送らない（覚えるのは直前の 1 件だけ）。
+- 状態を取得できなかった sandbox は判定から外し、実行ログに `取得失敗=<名前>` と残す。
 - `-n` を付けると webhook を叩かず、判定結果を表示する（`~/.local/bin/sbx-load-monitor -n`）。
 - ファイルの置き場所
 

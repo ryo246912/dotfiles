@@ -39,7 +39,7 @@ CATEGORIES = [
     ("push", re.compile(r"lefthook run pre-push|^git push")),
     ("install", re.compile(r"pnpm install|pnpm i |npm ci|npm install|uv sync|pip install")),
     ("test", re.compile(r"vitest|jest|pytest")),
-    ("typecheck", re.compile(r"mypy|tsc --noEmit| tsc ")),
+    ("typecheck", re.compile(r"mypy|tsc --noEmit| tsc |tsgo")),
     ("build", re.compile(r"next build|docker build|compose build|buildx")),
 ]
 
@@ -50,7 +50,7 @@ grep MemAvailable /proc/meminfo
 echo ---
 find /proc -maxdepth 2 -name cwd -printf '%h %l\n' 2>/dev/null
 echo ---
-ps -eo pid=,etimes=,times=,args=
+ps -eo pid=,ppid=,etimes=,times=,args=
 """
 
 
@@ -92,28 +92,39 @@ def sample_sandbox(sb):
     for line in cwd_lines.splitlines():
         d, _, target = line.partition(" ")
         cwds[d.removeprefix("/proc/")] = target
-    procs = []
+    procs, cpu_of, children = [], {}, {}
     for line in ps_lines.splitlines():
-        pid, et, cpu, args = line.split(maxsplit=3)
+        pid, ppid, et, cpu, args = line.split(maxsplit=4)
+        cpu_of[pid] = int(cpu)
+        children.setdefault(ppid, []).append(pid)
         cat = next((c for c, pat in CATEGORIES if pat.search(args)), None)
         if cat:
-            procs.append({"cat": cat, "pid": pid, "et": int(et), "cpu": int(cpu), "cwd": cwds.get(pid, "?")})
-    return {"load1": load1, "mem_mb": mem_mb, "procs": procs}
+            procs.append({"cat": cat, "pid": pid, "et": int(et), "cwd": cwds.get(pid, "?")})
+    for p in procs:
+        tree, todo = set(), [p["pid"]]
+        while todo:
+            pid = todo.pop()
+            if pid not in tree:
+                tree.add(pid)
+                todo += children.get(pid, [])
+        p["tree"] = tree
+    return {"load1": load1, "mem_mb": mem_mb, "procs": procs, "cpu_of": cpu_of}
 
 
 def group_procs(samples):
-    # 子プロセスを 1 つの処理にまとめる。親の lefthook などは CPU を使わないため、CPU は合計で見る
+    # 子孫のプロセスまで 1 つの処理にまとめる。pre-push の lefthook は CPU を使わず、待っている pytest などが使うため
     groups = {}
     for sb, s in samples.items():
         for p in s["procs"]:
             key = f"{sb}:{p['cat']}:{p['cwd']}"
-            g = groups.setdefault(key, {"sb": sb, "cat": p["cat"], "cwd": p["cwd"], "pid": p["pid"], "et": -1, "cpu": 0, "pids": []})
+            g = groups.setdefault(key, {"sb": sb, "cat": p["cat"], "cwd": p["cwd"], "pid": p["pid"], "et": -1, "tree": set()})
             if p["et"] > g["et"]:
                 g["pid"], g["et"] = p["pid"], p["et"]
-            g["cpu"] += p["cpu"]
-            g["pids"].append(p["pid"])
+            g["tree"] |= p["tree"]
     for g in groups.values():
-        g["pids"].sort()
+        cpu_of = samples[g["sb"]]["cpu_of"]
+        g["cpu"] = sum(cpu_of[pid] for pid in g["tree"])
+        g["pids"] = sorted(g.pop("tree"))
     return groups
 
 
@@ -152,10 +163,6 @@ def top_mem():
 
 def host_findings(no_sandbox_findings, host_load5, overload):
     findings = []
-    # host だけの高負荷は一瞬の山で起こさないよう 5 分平均で見る
-    if no_sandbox_findings and host_load5 > overload:
-        name, rows = top_cpu()
-        findings.append(("host-load", name, f"host の 5 分平均 load {host_load5:.2f} ({os.cpu_count()} コア)。sandbox に重い処理は無い。CPU 上位: {rows}"))
     swap_pct = int(psutil.swap_memory().percent)
     m = re.search(r"free percentage: (\d+)%", run("memory_pressure").stdout)
     mem_free_pct = int(m[1]) if m else None
@@ -165,6 +172,10 @@ def host_findings(no_sandbox_findings, host_load5, overload):
             findings.append(("host-swap", name, f"host の swap が {swap_pct}% 使用中。メモリ上位: {rows}"))
         if mem_free_pct is not None and mem_free_pct < MEM_FREE_MIN_PCT:
             findings.append(("host-mem", name, f"host の空きメモリが {mem_free_pct}%。メモリ上位: {rows}"))
+    # host だけの高負荷は一瞬の山で起こさないよう 5 分平均で見る
+    if no_sandbox_findings and not findings and host_load5 > overload:
+        name, rows = top_cpu()
+        findings.append(("host-load", name, f"host の 5 分平均 load {host_load5:.2f} ({os.cpu_count()} コア)。sandbox に重い処理は無い。CPU 上位: {rows}"))
     return findings, swap_pct, mem_free_pct
 
 
@@ -186,6 +197,7 @@ def main():
         return 1
     running = [line.split()[0] for line in ls.stdout.splitlines()[1:] if "running" in line]
     samples = {sb: s for sb in running if (s := sample_sandbox(sb))}
+    failed = [sb for sb in running if sb not in samples]
 
     host_load1, host_load5, _ = os.getloadavg()
     overload = os.cpu_count() * 2
@@ -199,7 +211,9 @@ def main():
         write_state(PREV_CPU, {k: {"pid": g["pid"], "cpu": g["cpu"], "pids": g["pids"]} for k, g in groups.items()})
 
     loads = "".join(f"{sb} load={s['load1']} 空き={s['mem_mb']}MB; " for sb, s in samples.items())
-    log(f"host_load={host_load1:.2f} swap={swap_pct}% mem_free={mem_free_pct}% {loads}findings={len(findings)}")
+    # 取得に失敗した sandbox は判定から漏れるので、記録だけは残す
+    failed_note = f"取得失敗={','.join(failed)} " if failed else ""
+    log(f"host_load={host_load1:.2f} swap={swap_pct}% mem_free={mem_free_pct}% {loads}{failed_note}findings={len(findings)}")
     if not findings:
         return 0
 
