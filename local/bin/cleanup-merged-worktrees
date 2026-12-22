@@ -44,7 +44,10 @@ def gh_json(*args):
     r = subprocess.run(["gh", *args], capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise Skip(f"gh {args[0]} {args[1]} に失敗")
-    return json.loads(r.stdout)
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        raise Skip(f"gh {args[0]} {args[1]} の応答が JSON でない") from None
 
 
 def is_ancestor(commit, of, cwd):
@@ -66,7 +69,7 @@ def find_pr(branch, gh_repo):
 
 
 def check(p, repo, gh_repo, base):
-    """片付けてよければ (branch, HEAD, PR 番号, PR の状態) を返し、だめなら Skip を投げる"""
+    """片付けてよければ (branch, PR 番号, PR の状態) を返し、だめなら Skip を投げる"""
     if not p.is_dir():
         raise Skip("ディレクトリが無い")
     branch = git("branch", "--show-current", cwd=p)
@@ -85,9 +88,11 @@ def check(p, repo, gh_repo, base):
 
     pr = find_pr(branch, gh_repo)
     info = gh_json("pr", "view", pr, "-R", gh_repo, "--json", "state,headRefOid")
-    if info["state"] not in ("MERGED", "CLOSED"):
-        raise Skip(f"#{pr} は {info['state']}")
-    pr_head = info["headRefOid"]
+    state, pr_head = info.get("state"), info.get("headRefOid")
+    if state not in ("MERGED", "CLOSED"):
+        raise Skip(f"#{pr} は {state}")
+    if not pr_head:
+        raise Skip(f"#{pr} の head を取得できない")
     if subprocess.run(["git", "-C", str(repo), "cat-file", "-e", pr_head], capture_output=True).returncode != 0:
         git("fetch", "-q", "origin", f"pull/{pr}/head", cwd=repo, check=False)
     head = git("rev-parse", "HEAD", cwd=p)
@@ -96,7 +101,7 @@ def check(p, repo, gh_repo, base):
     # GitHub の照会中に作業が再開されていたら消さない
     if not is_clean(p) or git("rev-parse", "HEAD", cwd=p) != head:
         raise Skip("判定中に変更あり")
-    return branch, pr, info["state"]
+    return branch, pr, state
 
 
 def remove(p, repo):
@@ -136,7 +141,9 @@ def main():
         repo = Path(git("worktree", "list", "--porcelain", cwd=target[0]).splitlines()[0].removeprefix("worktree "))
         origin_url = git("remote", "get-url", "origin", cwd=repo)
         meta = gh_json("repo", "view", origin_url, "--json", "nameWithOwner,defaultBranchRef")
-        gh_repo, base = meta["nameWithOwner"], meta["defaultBranchRef"]["name"]
+        gh_repo, base = meta.get("nameWithOwner"), (meta.get("defaultBranchRef") or {}).get("name")
+        if not (gh_repo and base):
+            raise Skip(f"gh で {origin_url} の既定ブランチを取得できない")
         git("fetch", "-q", "origin", base, cwd=repo)
     except (Skip, IndexError) as e:
         print(f"中止: {e}")
