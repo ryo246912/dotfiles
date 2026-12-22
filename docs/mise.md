@@ -965,7 +965,7 @@ sandbox から codeberg へ届かない mergiraf だけ）。provenance で inst
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。
-- repo 直下の `mise.lock` は `mise run lint:mise-lock`（`mise lock --check --quiet`）で `mise.toml` と
+- repo 直下の `mise.lock` は `mise run lint:mise-lock`（`mise lock --check --quiet >/dev/null`）で `mise.toml` と
   ずれていないかを確かめる。`lint:all` と pre-push（`mise.toml`・`mise.lock`・`.mise/locks/` を
   変えたときだけ）で走る。offline・read-only で、`mise install --locked` が拒否する状態
   （lock に無い version、URL/checksum の欠けた platform entry、壊れた依存グラフ）を検出する。
