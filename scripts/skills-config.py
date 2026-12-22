@@ -40,8 +40,14 @@ def choose(rows, prompt):
     return list(dict.fromkeys(int(v) - 1 for v in value))
 
 
-def personal(relative):
+def personal(relative, source):
     parts = relative.parts
+    if parts[:2] == ("host", "presets"):
+        # Check this before generic config.md rules, including for example targets.
+        # A missing checkout cannot establish which presets skills:sync overwrites.
+        return (len(parts) == 3 and relative.suffix == ".md" and relative.name != "SKILL.md"
+                and (source / "host/SKILL.md").is_file()
+                and not (source / relative).exists())
     return (relative.name == "config.md"
             or (len(parts) == 2 and parts[0] in {"pr-author-all-review", "pr-reviewer-all-review"}
                 and relative.suffix == ".md" and relative.name != "SKILL.md")
@@ -58,6 +64,11 @@ def template_target(path):
 
 def discover(home):
     roots = [("Claude", home / ".claude/skills"), ("Codex", home / ".agents/skills")]
+    source = home / "Programming/private/skills/skills"
+    if (any((root / "host/presets").is_dir() for _, root in roots)
+            and not (source / "host/SKILL.md").is_file()):
+        print("警告: skills の checkout で host skill を確認できないため、host のプリセットを除外します。"
+              "mise run skills:sync を実行してください", file=sys.stderr)
     # Claude and Codex copies share one entry so a single edit updates both.
     grouped = {}
     for label, root in roots:
@@ -76,10 +87,10 @@ def discover(home):
                     continue
                 target = template_target(file)
                 if target:
-                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root)):
+                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root), source):
                         grouped.setdefault(str(target.relative_to(root)), {})[label] = {
                             "environment": label, "path": str(target), "template": str(file)}
-                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative):
+                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative, source):
                     grouped.setdefault(str(relative), {})[label] = {
                         "environment": label, "path": str(file), "template": None}
     return [{"relative": rel, "copies": [copies[label] for label, _ in roots if label in copies]}

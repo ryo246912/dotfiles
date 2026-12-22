@@ -64,7 +64,7 @@ dependencies:
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
     - vercel-labs/skills/skills/find-skills#v1.11.0
-    - mvanhorn/last30days-skill/skills/last30days#v4.10.0
+    - mvanhorn/last30days-skill/skills/last30days#v5.0.1
     - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.5
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
@@ -72,12 +72,12 @@ dependencies:
     - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
     - nanaism/yomiyasu/skills/yomiyasu#v3.3.0
     # Ponytail は skill ディレクトリ単位で配布する。
-    - DietrichGebert/ponytail/skills/ponytail#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-debt#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-gain#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-help#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-review#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-audit#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-debt#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-gain#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-help#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-review#v5.4.0
     # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
     # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。
     # path 末尾が `global` で配置名が skill 名にならないため、object 形式 + alias で書く。

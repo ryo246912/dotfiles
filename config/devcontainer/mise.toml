@@ -22,7 +22,7 @@ experimental    = true
 "aqua:mvdan/sh"                                             = "3.15.0"
 "aqua:neovim/neovim"                                        = "0.13.0"
 "aqua:openai/codex"                                         = "0.160.1"
-"aqua:rtk-ai/rtk"                                           = "1.3.0"
+"aqua:rtk-ai/rtk"                                           = "1.4.0"
 "aqua:secretlint/secretlint"                                = "14.1.0"
 "aqua:suzuki-shunsuke/disable-checkout-persist-credentials" = "1.0.2"
 "aqua:suzuki-shunsuke/ghalint"                              = "1.6.0"
@@ -47,8 +47,8 @@ experimental    = true
 "npm:oxfmt"                                                 = "0.83.0"
 "npm:oxlint"                                                = "1.98.0"
 "npm:pnpm"                                                  = "11.29.0"
-"npm:t3"                                                    = "0.1.17-nightly.20261217.6373"
-"pipx:basic-memory"                                         = { version = "0.24.1", uvx_args = "--prerelease=allow" }
+"npm:t3"                                                    = "0.1.18-nightly.20261220.6546"
+"pipx:basic-memory"                                         = "1.1.0"
 "pipx:desloppify"                                           = { version = "1.0", extras = "full" }
 
 [settings.pipx]
