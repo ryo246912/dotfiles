@@ -31,7 +31,8 @@ calculate_apm_hash() {
   } | hash_cmd
 }
 apm_hash=$(calculate_apm_hash)
-if [ "$(cat "$state_dir/apm-hash" 2>/dev/null)" != "$apm_hash" ]; then
+if [ "$(cat "$state_dir/apm-hash" 2>/dev/null)" != "$apm_hash" ] || \
+   [ ! -f "$HOME/.agents/skills/ponytail-task-to-pr/SKILL.md" ]; then
   echo "Running mise run apm:install..."
   if mise run apm:install; then
     calculate_apm_hash > "$state_dir/apm-hash" || exit 1
@@ -228,11 +229,13 @@ if [ ! -f "$skill/SKILL.md" ]; then
   exit 1
 fi
 # upstream や別の配置先を symlink 経由で書き換えない。
-if [ -L "$skill" ] || [ -L "$skill/agents" ] || [ -L "$policy" ]; then
+if [ -L "$HOME/.agents" ] || [ -L "$HOME/.agents/skills" ] || \
+   [ -L "$skill" ] || [ -L "$skill/agents" ] || [ -L "$policy" ]; then
   echo "error: refusing to modify a symlinked skill policy." >&2
   exit 1
 fi
 mkdir -p "$skill/agents"
+chmod 0700 "$skill/agents"
 temporary_policy=$(mktemp "$skill/agents/.openai.yaml.XXXXXX")
 trap 'rm -f "$temporary_policy"' EXIT
 if [ -f "$policy" ]; then
@@ -240,10 +243,7 @@ if [ -f "$policy" ]; then
 else
   yq --null-input '.policy.allow_implicit_invocation = false' > "$temporary_policy"
 fi
-if [ -f "$policy" ] && cmp -s "$policy" "$temporary_policy"; then
-  exit 0
-fi
-chmod 0644 "$temporary_policy"
+chmod 0600 "$temporary_policy"
 mv "$temporary_policy" "$policy"
 '''
 shell = "bash -c"
