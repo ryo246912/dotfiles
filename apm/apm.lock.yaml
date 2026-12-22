@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-23T00:24:09.818767+00:00'
+generated_at: '2026-12-24T00:25:10.267230+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -2344,6 +2344,48 @@ dependencies:
   - path: LICENSE
     source: LICENSE
     hash: sha256:ed1dfe988fc40511b4845ccd9050a143a2002fee3bedc8064c47fa342b5d8d4f
+- repo_url: kbwo/ccmanager
+  name: ccmanager-config
+  host: github.com
+  resolved_commit: 4720468ebdf316c862bd87f2400b632880a8d0f5
+  resolved_ref: v4.4.11
+  version: unknown
+  virtual_path: plugins/ccmanager-config/skills/ccmanager-config
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ccmanager-config
+  - .agents/skills/ccmanager-config/LICENSE
+  - .agents/skills/ccmanager-config/SKILL.md
+  - .agents/skills/ccmanager-config/references/config-reference.md
+  - .agents/skills/ccmanager-config/references/recipes.md
+  - .agents/skills/ccmanager-config/schema/ccmanager.schema.json
+  - .agents/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs
+  - .claude/skills/ccmanager-config
+  - .claude/skills/ccmanager-config/LICENSE
+  - .claude/skills/ccmanager-config/SKILL.md
+  - .claude/skills/ccmanager-config/references/config-reference.md
+  - .claude/skills/ccmanager-config/references/recipes.md
+  - .claude/skills/ccmanager-config/schema/ccmanager.schema.json
+  - .claude/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs
+  deployed_file_hashes:
+    .agents/skills/ccmanager-config/LICENSE: sha256:adea7b7b4f8aff5062751eb25c6423fccbc3b7bda519e916e6384aee87e6721e
+    .agents/skills/ccmanager-config/SKILL.md: sha256:cc020c8dcc7fbf8195fec7d4d5d1fadacee0ca6765578bfc83a1af6bb7c7d640
+    .agents/skills/ccmanager-config/references/config-reference.md: sha256:175fd1bad94e89360bfcb61329cab273151e5c442ca171b73a15d2795f78cf3f
+    .agents/skills/ccmanager-config/references/recipes.md: sha256:87ecee91600f5cf63fd98b5817ec2ec339abb00257c10f5e85f9ce59e11f8fb9
+    .agents/skills/ccmanager-config/schema/ccmanager.schema.json: sha256:97c1c54921d540c96f751cffe7769d29b0e9fb0f90db4e7e0a8371b1fa0a5e0f
+    .agents/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs: sha256:9dec69c0a623cbf42baf47a0a2585b92bc91f02df319a322ac906a01c77cbcf8
+    .claude/skills/ccmanager-config/LICENSE: sha256:adea7b7b4f8aff5062751eb25c6423fccbc3b7bda519e916e6384aee87e6721e
+    .claude/skills/ccmanager-config/SKILL.md: sha256:cc020c8dcc7fbf8195fec7d4d5d1fadacee0ca6765578bfc83a1af6bb7c7d640
+    .claude/skills/ccmanager-config/references/config-reference.md: sha256:175fd1bad94e89360bfcb61329cab273151e5c442ca171b73a15d2795f78cf3f
+    .claude/skills/ccmanager-config/references/recipes.md: sha256:87ecee91600f5cf63fd98b5817ec2ec339abb00257c10f5e85f9ce59e11f8fb9
+    .claude/skills/ccmanager-config/schema/ccmanager.schema.json: sha256:97c1c54921d540c96f751cffe7769d29b0e9fb0f90db4e7e0a8371b1fa0a5e0f
+    .claude/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs: sha256:9dec69c0a623cbf42baf47a0a2585b92bc91f02df319a322ac906a01c77cbcf8
+  content_hash: sha256:e7e59532cc2d875fed6e450b9f994a5505fa478d4b46961091731039de4bc059
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:adea7b7b4f8aff5062751eb25c6423fccbc3b7bda519e916e6384aee87e6721e
 - repo_url: marekkirejczyk/skills
   name: explain-with-slides
   host: github.com
@@ -5379,6 +5421,69 @@ deployments:
   - petrkindlmann/qa-skills/skills/ai-qa-review
   active_owner: petrkindlmann/qa-skills/skills/ai-qa-review
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:adea7b7b4f8aff5062751eb25c6423fccbc3b7bda519e916e6384aee87e6721e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:cc020c8dcc7fbf8195fec7d4d5d1fadacee0ca6765578bfc83a1af6bb7c7d640
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/references/config-reference.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:175fd1bad94e89360bfcb61329cab273151e5c442ca171b73a15d2795f78cf3f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/references/recipes.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:87ecee91600f5cf63fd98b5817ec2ec339abb00257c10f5e85f9ce59e11f8fb9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/schema/ccmanager.schema.json
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:97c1c54921d540c96f751cffe7769d29b0e9fb0f90db4e7e0a8371b1fa0a5e0f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:9dec69c0a623cbf42baf47a0a2585b92bc91f02df319a322ac906a01c77cbcf8
 - kind: project-relative
   target: claude
   value: .claude/skills/crit
@@ -15135,6 +15240,69 @@ deployments:
   - petrkindlmann/qa-skills/skills/ai-qa-review
   active_owner: petrkindlmann/qa-skills/skills/ai-qa-review
   content_hash: sha256:531ea6e918ad1c60b43c73c96f07677e97051f5d85afbd22f679d90443847cc5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:adea7b7b4f8aff5062751eb25c6423fccbc3b7bda519e916e6384aee87e6721e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:cc020c8dcc7fbf8195fec7d4d5d1fadacee0ca6765578bfc83a1af6bb7c7d640
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/references/config-reference.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:175fd1bad94e89360bfcb61329cab273151e5c442ca171b73a15d2795f78cf3f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/references/recipes.md
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:87ecee91600f5cf63fd98b5817ec2ec339abb00257c10f5e85f9ce59e11f8fb9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/schema/ccmanager.schema.json
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:97c1c54921d540c96f751cffe7769d29b0e9fb0f90db4e7e0a8371b1fa0a5e0f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs
+  runtime: null
+  scope: project
+  owners:
+  - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  active_owner: kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config
+  content_hash: sha256:9dec69c0a623cbf42baf47a0a2585b92bc91f02df319a322ac906a01c77cbcf8
 - kind: project-relative
   target: codex
   value: .agents/skills/crit

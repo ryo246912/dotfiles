@@ -144,6 +144,11 @@
       "groupName": "crit"
     },
     {
+      "description": "ccmanager の CLI（mise の npm:ccmanager）と ccmanager-config skill（apm/apm.yml の tag）を同じPRで更新する",
+      "matchPackageNames": ["ccmanager", "kbwo/ccmanager"],
+      "groupName": "ccmanager"
+    },
+    {
       "matchPackageNames": [
         "github:backnotprop/plannotator",
         "backnotprop/plannotator",
