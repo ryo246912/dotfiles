@@ -209,6 +209,29 @@ apm list -g -f json
 project directory で `apm run --list` を実行します（script は実行されません）。APM 0.40.3 以降、表示される
 command は概要だけで、引数は `[REDACTED]` になるため、内容は表示された file を開いて確認します。
 
+### 更新できる依存を確認する
+
+`apm outdated -g` は user scope の lockfile の各依存を upstream と比べ、新しい tag や commit があるかを
+表示します。tag に固定した依存は Renovate が更新PRを作りますが、tag のない依存（`(default)` と表示される
+branch 追従のもの）は lockFileMaintenance まで lockfile の commit のままなので、次の更新で入る差分を
+事前に確認するときに使います。`-v` で取得できた tag も表示します。
+
+```bash
+apm outdated -g
+apm outdated -g -v
+```
+
+APM 0.42 以降は `apm outdated` と `apm deps list` が `-f json` に対応し、`schema_version` を含む1つの
+JSON document を標準出力へ返します。jq などで絞り込むときに使います。
+
+```bash
+apm outdated -g -f json | jq -r '.data.packages[] | select(.status == "outdated") | .package'
+apm deps list -g -f json
+```
+
+依存の更新は Renovate のPR（tag の更新と lockFileMaintenance）で行います。ローカルで最新の commit に
+解決し直した lockfile を作る場合は、`apm update -g` ではなく worktree で `mise run apm:lock-local --update` を使います。
+
 ### 外部スキルを追加・更新する（依存として取り込む）
 
 1. `apm/apm.yml` の `dependencies.apm` を編集します。tag があれば固定し、なければ ref を省略します。
