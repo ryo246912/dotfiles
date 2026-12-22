@@ -34,6 +34,18 @@ name    = "aws-vault login <login>"
 snippet = "aws-vault login "
 trigger = "awlo"
 
+# aws-vault 7.19 の sso サブコマンド。[sso-session] でサインインし、使えるアカウント・ロールを一覧する
+[[snippets]]
+name    = "aws-vault sso list-accounts --sso-session <session>"
+snippet = "aws-vault sso list-accounts --sso-session "
+trigger = "awsa"
+
+[[snippets]]
+cursor  = "👇"
+name    = "aws-vault sso list-account-roles --sso-session <session> --account-id <id>"
+snippet = "aws-vault sso list-account-roles --sso-session 👇 --account-id "
+trigger = "awsr"
+
 [[snippets]]
 name            = "code ."
 snippet         = "code ."
