@@ -698,7 +698,7 @@ Claude の `account1` / `account2` / `work3` とは別のもの。
 この構成では、ホストから対象 sandbox を指定するラッパーを使う（work3 の例）:
 
 ```sh
-mise run t3:cli -- --sbx work3 connect --for <T3アカウントの確認済みメールアドレス>
+mise run t3:cli -- --sbx work3 connect --for 'T3アカウントの確認済みメールアドレス'
 mise run t3:cli -- --sbx work3 connect request status
 # 追加要求を取り消す場合
 mise run t3:cli -- --sbx work3 connect request cancel
