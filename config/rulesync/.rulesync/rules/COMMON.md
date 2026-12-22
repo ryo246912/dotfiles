@@ -46,7 +46,7 @@ globs:
 ## 権限チェックを通るシェル構文
 
 - 権限チェッカーに渡すコマンドは Bash 互換の構文で書き、`${(f)...}` などの zsh 専用の展開は使わない。zsh で実行する場合は両方のシェルに共通する構文を使い、Bash 専用の構文は `bash -c` 内で実行する。サブエージェントにシェル操作を任せるときも、このルールを依頼に含める。
-- 教訓検索など、作業中の全変更を対象にする一覧には、コミット済み差分に加え、未コミットの変更（staged を含む）と未追跡ファイルも含める。ステージ済みファイルだけを確認する場合などは、依頼された範囲に限定する。全変更の一覧はリポジトリルートで `{ git diff --name-only -z --merge-base "$base" && git diff --name-only -z --cached --merge-base "$base" && git ls-files -z --others --exclude-standard --full-name -- :/; }` のように NUL 区切りで取得し、出力を一時ファイルに保存し、終了状態を確認して全コマンドが成功した場合だけ利用する。一時ファイルの削除は `trap` で登録する。パイプラインを使う場合は `set -o pipefail` も有効にする。空白・改行・先頭のハイフンを含むパスを保持できる入力方式を、受け取り側の CLI が対応していることを確認して使う。`$(...)` の単語分割や、JSON を出す CLI の `xargs` による分割実行には任せない。失敗を空の一覧（全教訓に一致）として扱わない。
+- 教訓検索など、作業中の全変更を対象にする一覧には、コミット済み差分に加え、未コミットの変更（staged を含む）と未追跡ファイルも含める。ステージ済みファイルだけを確認する場合などは、依頼された範囲に限定する。全変更の一覧はリポジトリルートで `set -o pipefail; { git diff --name-only -z --merge-base "$base" && git diff --name-only -z --cached --merge-base "$base" && git ls-files -z --others --exclude-standard --full-name -- :/; } | python3 -c 'import sys; sys.stdout.buffer.writelines(p + b"\0" for p in dict.fromkeys(sys.stdin.buffer.read().split(b"\0")) if p)'` のように NUL 区切りで取得・重複除去し、出力を一時ファイルに保存し、終了状態を確認して全コマンドが成功した場合だけ利用する。一時ファイルの削除は `trap` で登録する。`--cached` は作業ツリーだけ元に戻した index 内の変更を拾うために残し、同じパスは結合後に一度だけ出力する。パイプラインを使う場合は `set -o pipefail` も有効にする。空白・改行・先頭のハイフンを含むパスを保持できる入力方式を、受け取り側の CLI が対応していることを確認して使う。`$(...)` の単語分割や、JSON を出す CLI の `xargs` による分割実行には任せない。失敗を空の一覧（全教訓に一致）として扱わない。
 
 ### zsh で実行する場合の注意
 
