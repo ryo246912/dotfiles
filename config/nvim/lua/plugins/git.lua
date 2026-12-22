@@ -619,9 +619,71 @@ return {
 
       local float_term = require("utils.float_term")
 
+      -- lazygit 0.68 の --listen で待ち受けておき、行の由来や履歴を表示する依頼を --server で送る。
+      -- 起動中の lazygit を閉じずに済むので、入力途中のコミットメッセージや読み込んだコミットが残る。
+      -- nvim ごとに別のソケットにする（同じパスで待ち受ける lazygit がいると起動に失敗する）。
+      -- Unix ソケットのパスは約 100 バイトまでなので、長すぎる環境では待ち受けずに毎回起動し直す。
+      local lazygit_socket = string.format("%s/lazygit-%d.sock", vim.fn.stdpath("run"), vim.fn.getpid())
+      if #lazygit_socket > 100 then lazygit_socket = nil end
+
       -- lazygitを指定したリポジトリをcwdとしてフローティングターミナルで開く
-      local function open_lazygit(path)
-        float_term.open("lazygit", { "lazygit" }, { cwd = path })
+      -- args: --blame などの追加引数。LAZYGIT_PAUSE_ON_ERROR で起動時のエラーを読めるようにする
+      -- （フローティングターミナルは lazygit の終了と同時に閉じるため）
+      local function open_lazygit(path, args)
+        local cmd = { "env", "LAZYGIT_PAUSE_ON_ERROR=1", "lazygit" }
+        if lazygit_socket then table.insert(cmd, "--listen=" .. lazygit_socket) end
+        vim.list_extend(cmd, args or {})
+        float_term.open("lazygit", cmd, { cwd = path })
+      end
+
+      -- 起動中の lazygit へ依頼を送り、待ち受けている lazygit がいなければ同じ引数で起動する
+      local function lazygit_request(file, args)
+        local root = vim.fs.root(file, ".git") or vim.fn.fnamemodify(file, ":h")
+        if not lazygit_socket then
+          open_lazygit(root, args)
+          return
+        end
+        local result = vim.system(vim.list_extend({ "lazygit", "--server=" .. lazygit_socket }, args), { text = true }):wait()
+        if result.code == 0 then
+          -- 依頼は lazygit の端末を前面に出さないため、引っ込めていたら出し直す
+          float_term.show_groups({ "lazygit" })
+        elseif result.code == 3 then
+          open_lazygit(root, args)
+        else
+          -- ポップアップ（コミットメッセージ入力など）を開いている間や処理中は断られる
+          vim.notify("lazygit: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
+        end
+      end
+
+      -- lazygit は保存済みのファイルの行番号で探すため、未保存の変更があれば止める
+      local function current_file()
+        local file = vim.api.nvim_buf_get_name(0)
+        if file == "" or vim.bo.buftype ~= "" then
+          vim.notify("ファイルのバッファで実行してください", vim.log.levels.WARN)
+          return nil
+        end
+        if vim.bo.modified then
+          vim.notify("未保存の変更があります。保存してから実行してください", vim.log.levels.WARN)
+          return nil
+        end
+        return file
+      end
+
+      -- カーソル行を最後に変えたコミットを lazygit で表示する（diff の行で <enter> を押すとさらに遡れる）
+      local function lazygit_blame_line()
+        local file = current_file()
+        if not file then return end
+        lazygit_request(file, { string.format("--blame=%s:%d", file, vim.fn.line(".")) })
+      end
+
+      -- 選択した行を変えたコミットだけを lazygit で表示する（git log -L 相当）
+      local function lazygit_line_history()
+        local first, last = vim.fn.line("v"), vim.fn.line(".")
+        if first > last then first, last = last, first end
+        vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+        local file = current_file()
+        if not file then return end
+        lazygit_request(file, { "--filter=" .. file, string.format("--line-range=%d,%d", first, last) })
       end
 
       local function open_lazygit_with_selection()
@@ -647,6 +709,8 @@ return {
       end
 
       keymap({ "n", "t" }, "<leader>gg", open_lazygit_with_selection, { noremap = true, silent = true, desc = "lazygit を開閉（ディレクトリ選択）" })
+      keymap("n", "<leader>gh", lazygit_blame_line, { noremap = true, silent = true, desc = "カーソル行の由来を lazygit で表示" })
+      keymap("x", "<leader>gh", lazygit_line_history, { noremap = true, silent = true, desc = "選択行の履歴を lazygit で表示" })
     end,
   },
 }
