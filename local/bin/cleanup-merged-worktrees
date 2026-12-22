@@ -1,4 +1,8 @@
-#!/usr/bin/env bash
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
 # <repo>/.claude/worktrees/ のうち、PR がマージ・close 済みで作業が保全済みの worktree を依存ごと片付ける。
 # あわせてルート FS の空きが少なければ、repo 外の未使用キャッシュ（uv・npm・pnpm）を消す。
 # mise tasks にしないのは、T3 の予約タスクが sandbox の中から mount 済みの dotfiles を直接実行し、
@@ -13,131 +17,162 @@
 #   - 直近 6 時間に更新されていない（他セッションが使用中の可能性を避ける）
 # git worktree prune・gc・rm は使わない。host と sandbox で見えるパスが違い、
 # 別の環境で使用中の worktree まで「無い」とみなして消すため。
-set -uo pipefail
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
 
-DRY=0
-[ "${1:-}" = "-n" ] && {
-  DRY=1
-  shift
-}
-MIN_FREE_GB=5
-RECENT_SEC=$((6 * 3600))
+MIN_FREE_GB = 5
+RECENT_SEC = 6 * 3600
 
-# 引数が linked worktree でも、worktree 一覧の先頭（元の checkout）を repo とする
-REPO=$(git -C "${1:-.}" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-[ -n "$REPO" ] || {
-  echo "git の repo ではない: ${1:-.}"
-  exit 1
-}
-cd "$REPO" || exit 1
-origin_url=$(git remote get-url origin) || {
-  echo "origin の remote が無いので中止"
-  exit 1
-}
-read -r GH_REPO BASE < <(gh repo view "$origin_url" --json nameWithOwner,defaultBranchRef --jq '"\(.nameWithOwner) \(.defaultBranchRef.name)"') || true
-[ -n "${BASE:-}" ] || {
-  echo "gh で $origin_url の既定ブランチを取得できないので中止"
-  exit 1
-}
-git fetch -q origin "$BASE" || {
-  echo "fetch に失敗したので中止"
-  exit 1
-}
 
-mtime() { stat -c %Y "$@" 2>/dev/null || stat -f %m "$@" 2>/dev/null; }
+class Skip(Exception):
+    pass
 
-now=$(date +%s)
-while IFS= read -r line; do
-  case $line in worktree\ *) p=${line#worktree } ;; *) continue ;; esac
-  case $p in "$REPO"/.claude/worktrees/?*) ;; *) continue ;; esac
-  name=${p#"$REPO"/.claude/worktrees/}
-  [ -d "$p" ] || {
-    echo "skip $name: ディレクトリが無い"
-    continue
-  }
-  b=$(git -C "$p" branch --show-current)
-  [ -n "$b" ] || {
-    echo "skip $name: detached HEAD"
-    continue
-  }
-  # status.showUntrackedFiles=no の設定でも追跡外のファイルを見落とさない
-  st=$(git -C "$p" status --short --untracked-files=normal) || {
-    echo "skip $name: git status に失敗"
-    continue
-  }
-  [ -z "$st" ] || {
-    echo "skip $name: 未コミットの変更あり"
-    continue
-  }
-  gd=$(git -C "$p" rev-parse --absolute-git-dir) || {
-    echo "skip $name: git dir を取得できない"
-    continue
-  }
-  # lock 済みは worktree remove が断るが、その前の clean で依存だけ消えてしまう
-  [ ! -e "$gd/locked" ] || {
-    echo "skip $name: lock されている"
-    continue
-  }
-  # worktree の直下と .git だけでは、中のファイルの編集・commit で更新されない
-  mt=$(for f in "$p" "$gd"/HEAD "$gd"/index "$gd"/logs/HEAD; do [ -e "$f" ] && mtime "$f"; done | sort -n | tail -1)
-  [ $((now - mt)) -ge $RECENT_SEC ] || {
-    echo "skip $name: 直近に更新あり"
-    continue
-  }
 
-  if [[ $b =~ ^tmp/pr-?([0-9]+) ]]; then
-    pr=${BASH_REMATCH[1]}
-  else
-    pr=$(gh pr list -R "$GH_REPO" --head "$b" --state all --json number --jq '.[0].number // empty') || {
-      echo "skip $name: gh pr list に失敗"
-      continue
-    }
-  fi
-  [ -n "$pr" ] || {
-    echo "skip $name: PR が見つからない ($b)"
-    continue
-  }
-  read -r state head < <(gh pr view "$pr" -R "$GH_REPO" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"' 2>/dev/null)
-  case ${state:-} in MERGED | CLOSED) ;; *)
-    echo "skip $name: #$pr は ${state:-取得失敗}"
-    continue
-    ;;
-  esac
-  git cat-file -e "$head" 2>/dev/null || git fetch -q origin "pull/$pr/head" 2>/dev/null
-  h=$(git -C "$p" rev-parse HEAD)
-  if ! git merge-base --is-ancestor "$h" "$head" 2>/dev/null &&
-    ! git merge-base --is-ancestor "$h" "origin/$BASE"; then
-    echo "skip $name: HEAD が #$pr の最終 head にも $BASE にも含まれない"
-    continue
-  fi
+def git(*args, cwd=None, check=True):
+    r = subprocess.run(["git", *(["-C", str(cwd)] if cwd else []), *args], capture_output=True, encoding="utf-8", errors="replace")
+    if check and r.returncode != 0:
+        raise Skip(f"git {args[0]} に失敗: {r.stderr.strip()}")
+    return r.stdout.strip()
 
-  if [ $DRY = 1 ]; then
-    echo "would remove $name (#$pr $state, $b)"
-    continue
-  fi
-  # GitHub の照会中に作業が再開されていたら消さない
-  [ -z "$(git -C "$p" status --short --untracked-files=normal)" ] && [ "$(git -C "$p" rev-parse HEAD)" = "$h" ] || {
-    echo "skip $name: 判定中に変更あり"
-    continue
-  }
-  # host マウント上では 1 回目の clean が lstat の競合で途中終了することがある
-  git -C "$p" clean -ffdxq 2>/dev/null
-  if git -C "$p" clean -ffdxq && git worktree remove "$p"; then
-    echo "removed $name (#$pr $state, $b)"
-  else
-    echo "FAIL $name"
-    continue
-  fi
-  case $b in tmp/* | worktree-*) git branch -D "$b" >/dev/null && echo "  branch $b deleted" ;; esac
-done < <(git worktree list --porcelain)
 
-free_gb=$(df -Pk / | awk 'NR == 2 {print int($4 / 1048576)}')
-if [ "$free_gb" -lt $MIN_FREE_GB ]; then
-  echo "ルート FS の空き ${free_gb}G < ${MIN_FREE_GB}G のため repo 外のキャッシュを消す"
-  if [ $DRY = 0 ]; then
-    uv cache clean --cache-dir "$HOME/.cache/uv" 2>&1 | tail -1
-    npm cache clean --force --cache "$HOME/.npm" 2>/dev/null
-    pnpm cache delete '*' --config.cache-dir="$HOME/.cache/pnpm" >/dev/null 2>&1
-  fi
-fi
-df -h / "$REPO" | tail -2
+def gh_json(*args):
+    r = subprocess.run(["gh", *args], capture_output=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise Skip(f"gh {args[0]} {args[1]} に失敗")
+    return json.loads(r.stdout)
+
+
+def is_ancestor(commit, of, cwd):
+    return subprocess.run(["git", "-C", str(cwd), "merge-base", "--is-ancestor", commit, of], capture_output=True).returncode == 0
+
+
+def is_clean(p):
+    # status.showUntrackedFiles=no の設定でも追跡外のファイルを見落とさない
+    return git("status", "--short", "--untracked-files=normal", cwd=p) == ""
+
+
+def find_pr(branch, gh_repo):
+    if m := re.match(r"tmp/pr-?(\d+)", branch):
+        return m[1]
+    prs = gh_json("pr", "list", "-R", gh_repo, "--head", branch, "--state", "all", "--json", "number")
+    if not prs:
+        raise Skip(f"PR が見つからない ({branch})")
+    return str(prs[0]["number"])
+
+
+def check(p, repo, gh_repo, base):
+    """片付けてよければ (branch, HEAD, PR 番号, PR の状態) を返し、だめなら Skip を投げる"""
+    if not p.is_dir():
+        raise Skip("ディレクトリが無い")
+    branch = git("branch", "--show-current", cwd=p)
+    if not branch:
+        raise Skip("detached HEAD")
+    if not is_clean(p):
+        raise Skip("未コミットの変更あり")
+    gd = Path(git("rev-parse", "--absolute-git-dir", cwd=p))
+    # lock 済みは worktree remove が断るが、その前の clean で依存だけ消えてしまう
+    if (gd / "locked").exists():
+        raise Skip("lock されている")
+    # worktree の直下と .git だけでは、中のファイルの編集・commit で更新されない
+    mtime = max(f.stat().st_mtime for f in (p, gd / "HEAD", gd / "index", gd / "logs/HEAD") if f.exists())
+    if time.time() - mtime < RECENT_SEC:
+        raise Skip("直近に更新あり")
+
+    pr = find_pr(branch, gh_repo)
+    info = gh_json("pr", "view", pr, "-R", gh_repo, "--json", "state,headRefOid")
+    if info["state"] not in ("MERGED", "CLOSED"):
+        raise Skip(f"#{pr} は {info['state']}")
+    pr_head = info["headRefOid"]
+    if subprocess.run(["git", "-C", str(repo), "cat-file", "-e", pr_head], capture_output=True).returncode != 0:
+        git("fetch", "-q", "origin", f"pull/{pr}/head", cwd=repo, check=False)
+    head = git("rev-parse", "HEAD", cwd=p)
+    if not is_ancestor(head, pr_head, repo) and not is_ancestor(head, f"origin/{base}", repo):
+        raise Skip(f"HEAD が #{pr} の最終 head にも {base} にも含まれない")
+    # GitHub の照会中に作業が再開されていたら消さない
+    if not is_clean(p) or git("rev-parse", "HEAD", cwd=p) != head:
+        raise Skip("判定中に変更あり")
+    return branch, pr, info["state"]
+
+
+def remove(p, repo):
+    # host マウント上では 1 回目の clean が lstat の競合で途中終了することがある
+    git("clean", "-ffdxq", cwd=p, check=False)
+    git("clean", "-ffdxq", cwd=p)
+    git("worktree", "remove", str(p), cwd=repo)
+
+
+def worktrees(repo):
+    for line in git("worktree", "list", "--porcelain", cwd=repo).splitlines():
+        if line.startswith("worktree "):
+            p = Path(line.removeprefix("worktree "))
+            if p.parent == repo / ".claude/worktrees":
+                yield p
+
+
+def clean_caches():
+    home = Path.home()
+    for cmd in (
+        ["uv", "cache", "clean", "--cache-dir", f"{home}/.cache/uv"],
+        ["npm", "cache", "clean", "--force", "--cache", f"{home}/.npm"],
+        ["pnpm", "cache", "delete", "*", f"--config.cache-dir={home}/.cache/pnpm"],
+    ):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, capture_output=True)
+
+
+def main():
+    # 子プロセスの df より先に判定結果を出す
+    sys.stdout.reconfigure(line_buffering=True)
+    args = sys.argv[1:]
+    dry = args[:1] == ["-n"]
+    target = (args[1:] if dry else args)[:1] or ["."]
+    # 引数が linked worktree でも、worktree 一覧の先頭（元の checkout）を repo とする
+    try:
+        repo = Path(git("worktree", "list", "--porcelain", cwd=target[0]).splitlines()[0].removeprefix("worktree "))
+        origin_url = git("remote", "get-url", "origin", cwd=repo)
+        meta = gh_json("repo", "view", origin_url, "--json", "nameWithOwner,defaultBranchRef")
+        gh_repo, base = meta["nameWithOwner"], meta["defaultBranchRef"]["name"]
+        git("fetch", "-q", "origin", base, cwd=repo)
+    except (Skip, IndexError) as e:
+        print(f"中止: {e}")
+        return 1
+
+    for p in worktrees(repo):
+        name = p.relative_to(repo / ".claude/worktrees")
+        try:
+            branch, pr, state = check(p, repo, gh_repo, base)
+        except Skip as e:
+            print(f"skip {name}: {e}")
+            continue
+        if dry:
+            print(f"would remove {name} (#{pr} {state}, {branch})")
+            continue
+        try:
+            remove(p, repo)
+        except Skip as e:
+            print(f"FAIL {name}: {e}")
+            continue
+        print(f"removed {name} (#{pr} {state}, {branch})")
+        if branch.startswith(("tmp/", "worktree-")):
+            try:
+                git("branch", "-D", branch, cwd=repo)
+                print(f"  branch {branch} deleted")
+            except Skip as e:
+                print(f"  {e}")
+
+    free_gb = shutil.disk_usage("/").free // 2**30
+    if free_gb < MIN_FREE_GB:
+        print(f"ルート FS の空き {free_gb}G < {MIN_FREE_GB}G のため repo 外のキャッシュを消す")
+        if not dry:
+            clean_caches()
+    subprocess.run(["df", "-h", "/", str(repo)])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

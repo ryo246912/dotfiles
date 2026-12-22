@@ -2092,6 +2092,7 @@ GitHub の repo と既定ブランチは `origin` の URL から `gh repo view` 
 `tmp/*` と `worktree-*` のブランチは worktree と一緒に消す。
 sandbox の `/` の空きが 5G 未満なら、repo 外のキャッシュ（uv・npm・pnpm）も消す。
 `-n` を付けると削除せず判定だけを表示する。
+④ も依存の無い uv の script なので、sandbox に `uv` が要る。
 
 ### PC ごとの設定
 
