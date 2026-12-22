@@ -78,6 +78,8 @@ while IFS= read -r -d '' manifest; do
 	for rule in "${manifest_rules[@]}"; do
 		pattern=${rule%%:*}
 		artifact_directory=${rule#*:}
+		# pattern は manifest 名の glob（例: requirements*.txt, *.tf）として照合するため、意図的に quote しない。
+		# shellcheck disable=SC2053
 		if [[ ${manifest_name} == ${pattern} ]]; then
 			add_target "${directory}/${artifact_directory}"
 			break

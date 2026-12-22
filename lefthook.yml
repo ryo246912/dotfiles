@@ -130,6 +130,10 @@ pre-push:
             run: mise run lint:md
             glob: "**/*.md"
             fail_text: "❌ [pre-push] markdown lint failed. Run: mise run fix:md"
+          - name: lint:shellcheck
+            run: mise run lint:shellcheck
+            glob: "**/*.sh"
+            fail_text: "❌ [pre-push] ShellCheck failed."
           - name: lint:arbitre
             run: mise run lint:arbitre
             glob: ".github/workflows/**/*.{yaml,yml}"

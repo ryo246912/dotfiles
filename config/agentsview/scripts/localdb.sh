@@ -435,7 +435,9 @@ stop_stale_serve() {
 		target="$pid"
 		if [ "$ppid" != 1 ]; then
 			grandparent="$(ps -o ppid= -p "$ppid" 2>/dev/null | tr -d ' ')"
-			if [ "$grandparent" = 1 ] && ps -o args= -p "$ppid" 2>/dev/null | grep -q 'localdb\.sh serve'; then
+			# pipefail の下で grep -q が先に終わると ps が SIGPIPE で失敗し、一致しても偽になりうるため、
+			# pipe ではなく here-string で渡す（ShellCheck SC2337）。
+			if [ "$grandparent" = 1 ] && grep -q 'localdb\.sh serve' <<<"$(ps -o args= -p "$ppid" 2>/dev/null)"; then
 				target="$ppid"
 			else
 				echo "agentsview pg push --watch（pid ${pid}）の終了を待っています..." >&2
