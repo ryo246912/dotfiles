@@ -2072,8 +2072,9 @@ T3 の予約タスク（毎時）
   | 実行ログ・前回の CPU 時間 | `~/.local/state/sbx-load-monitor/`       |
   | launchd の出力            | `~/Library/Logs/sbx-load-monitor.log`    |
 
+- ① は uv の script で、依存（psutil）は script の先頭に書いてある。初回の起動で uv が Python と依存を入れる。
 - launchd には shell の環境が無い。`MISE_ENV` が無いと mise の shim が `sbx` を解決できず、`sbx ls` が空になる。
-  そのため LaunchAgent は `/bin/zsh -c` で起動し、`~/.zshenv` が `config/zsh/host-env.map` から導く `MISE_ENV` と PATH を使う。
+  そのため LaunchAgent は `/bin/zsh -c` で起動し、`~/.zshenv` が `config/zsh/host-env.map` から導く `MISE_ENV` と PATH（`uv` を含む）を使う。
   `sbx` が見つからないときは `monitor.log` に記録して終わる。
 
 #### ④ worktree の片付けの条件
