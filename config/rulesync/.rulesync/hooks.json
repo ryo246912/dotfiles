@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "hooks": {},
+  "claudecode": {
+    "hooks": {
+      "sessionStart": [
+        {
+          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+          "timeout": 40
+        },
+        {
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
+        }
+      ],
+      "preToolUse": [
+        {
+          "matcher": "EnterPlanMode",
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator improve-context; fi",
+          "timeout": 5
+        },
+        {
+          "matcher": "Bash",
+          "command": "if command -v rtk >/dev/null 2>&1; then rtk hook claude; fi",
+          "timeout": 5
+        },
+        {
+          "matcher": "Bash",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        },
+        {
+          "matcher": "mcp__.*__wrap_up",
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "stop": [
+        {
+          "command": "f=\"$(mise where http:claude-code-japanese-guard 2>/dev/null)/hooks/japanese-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        },
+        {
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ],
+      "permissionRequest": [
+        {
+          "matcher": "ExitPlanMode",
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
+          "timeout": 345600
+        }
+      ],
+      "postToolUse": [
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "jq -j '.tool_input.file_path + \"\\u0000\"' | xargs -0 -r -- perl -lpi -e 's/[ \\t]+$//' --"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "if command -v tsgo >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".ts\") or endswith(\".tsx\"))) + \"\\u0000\"' | xargs -0 -r -- tsgo --noEmit --; fi"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "if command -v taplo >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".toml\"))) + \"\\u0000\"' | xargs -0 -r -- taplo format --check --; fi"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "if command -v shfmt >/dev/null 2>&1; then jq -j '(.tool_input.file_path | select(endswith(\".sh\"))) + \"\\u0000\"' | xargs -0 -r -- shfmt --write --; fi"
+        },
+        {
+          "matcher": "Write|Edit|MultiEdit",
+          "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 15
+        }
+      ]
+    }
+  },
+  "codexcli": {
+    "hooks": {
+      "sessionStart": [
+        {
+          "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+          "timeout": 40
+        },
+        {
+          "command": "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+          "timeout": 5
+        }
+      ],
+      "stop": [
+        {
+          "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
+          "timeout": 345600,
+          "statusMessage": "Opening plan in Plannotator"
+        }
+      ],
+      "preToolUse": [
+        {
+          "matcher": "Bash|exec_command|shell_command|shell",
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "timeout": 600
+        }
+      ]
+    }
+  },
+  "copilotcli": {
+    "hooks": {
+      "preToolUse": [
+        {
+          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
+          "timeout": 600,
+          "matcher": "bash"
+        }
+      ]
+    }
+  }
+}

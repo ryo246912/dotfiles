@@ -1,0 +1,4 @@
+[[snippets]]
+name            = "taproom(brew list)"
+snippet         = "taproom"
+trigger-pattern = "brl"
