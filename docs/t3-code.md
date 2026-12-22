@@ -435,6 +435,8 @@ PR の **Code** タブで行コメントを書いた場合は、ボタンのラ�
 元スレッドで、引き継ぎたい完了済みのエージェント回答にマウスを乗せる。
 回答末尾のコピーアイコンの隣にある枝分かれアイコン **Fork from this response** を押すと、
 その回答までの会話を引き継いだ別スレッドが開く。プロバイダーの対応状況によってはボタンが表示されない。
+0.1.17 から、入力欄で `/fork` を送っても、最後に完了したエージェント回答までの会話を引き継いだ別スレッドを開ける。
+[`/fork` の説明](https://github.com/pingdotgg/t3code/blob/v0.1.17/docs/user/composer.md)
 Fork は元の作業先を共有するため、ファイル変更も隔離したい場合は、元の変更をコミットして
 そのコミットから **New worktree** で新規スレッドを作り、会話の要点を渡す。
 [Fork ボタン](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/web/src/components/chat/TimelineAssistantRows.tsx#L235-L258) ·
@@ -574,6 +576,7 @@ skill を使わずに、チャットで頼んでもよい。たとえば次の�
 
 - 会話中の子のカード、またはスレッドの **Agents** から子のタイムラインを開ける。
   デスクトップと Web では右パネルのタブで開き、`Cmd`/`Ctrl` クリックでメイン表示になる。
+  既定の開き方は **Settings → Chat → Open subagents and side chats in** で変えられる。
 - 子スレッドには自分の入力欄がある。`pr-reviewer-all-review` の指摘候補の選択や壁打ちは、子スレッドを開いてそこで答える。
   子の承認要求は子スレッドに出て、親にも表示される。
 - 子の権限モードは親を超えない。
@@ -590,6 +593,10 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 
 - 実環境での動作確認（behavior）を同時に走らせると、localhost のポートや DB が衝突する。
   並列のレビューは `-nb` で動作確認を外し、動作確認は後から 1 件ずつ行う。
+- 子が多いとターン完了ごとに通知音とシステム通知が出る。nightly `0.1.18-nightly.20261220.6546` 以降のデスクトップ・Web では、
+  **Settings → General → Notifications → Only when a thread needs you** を有効にすると、
+  承認・質問・失敗だけを通知し、ターン完了は通知しない。Thread notifications が Off のときは選べない。
+  [変更 PR #61466](https://github.com/pingdotgg/t3code/pull/61466)
 - 終わった子スレッドは settle かアーカイブにしてサイドバーを片付ける。worktree の後始末は
   [アーカイブ・スレッド削除時の worktree](#アーカイブスレッド削除時の-worktree) を参照。
 
