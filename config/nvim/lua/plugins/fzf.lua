@@ -85,9 +85,10 @@ return {
           fzf.files()
           return
         end
-        local cmd = "rg --files --hidden --no-ignore --follow --glob '!node_modules/' --glob '!.venv/' --glob '!.gradle/' --glob '!.terraform/' --glob '!.git' --glob '!**/.claude/worktrees/'"
+        -- 除外は ripgrep 16 の -G/--glob-not で書く（-g '!…' と同じ意味で、! の付け忘れや shell の解釈を避ける）
+        local cmd = "rg --files --hidden --no-ignore --follow -G 'node_modules/' -G '.venv/' -G '.gradle/' -G '.terraform/' -G '.git' -G '**/.claude/worktrees/'"
         -- devcontainer と同じく、Rust/Maven の manifest がある場所の target だけ除外する。
-        local manifests = vim.fn.systemlist(cmd .. " --glob '!target/' --glob Cargo.toml --glob pom.xml")
+        local manifests = vim.fn.systemlist(cmd .. " -G 'target/' --glob Cargo.toml --glob pom.xml")
         if vim.v.shell_error > 1 then
           vim.notify("生成物の除外対象を取得できなかったため、target の追加除外をスキップします", vim.log.levels.WARN)
           manifests = {}
@@ -95,8 +96,8 @@ return {
         for _, manifest in ipairs(manifests) do
           local directory = manifest:match("^(.*)/[^/]+$")
           local target = directory and (directory .. "/target/") or "target/"
-          local glob = "!/" .. vim.fn.escape(target, "\\*?[]{}")
-          cmd = cmd .. " --glob " .. vim.fn.shellescape(glob)
+          local glob = "/" .. vim.fn.escape(target, "\\*?[]{}")
+          cmd = cmd .. " -G " .. vim.fn.shellescape(glob)
         end
         fzf.files({
           -- gitignore・隠しファイルも含め、devcontainer で分離する生成物、Git 内部ファイル、Claude Code の worktree は除外する

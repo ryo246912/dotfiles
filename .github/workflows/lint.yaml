@@ -44,8 +44,10 @@ jobs:
       - name: Monitor CI runtime
         uses: cicd-sensor/cicd-sensor-action@v0.0.41
 
+      # lint:file-mode が親コミット（PR では base）と比べるため、1 世代前まで取得する。
       - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Get changed files
@@ -85,6 +87,13 @@ jobs:
         id: lint-ls
         background: true
         run: mise run lint:ls
+
+      - name: file mode
+        id: lint-file-mode
+        background: true
+        run: mise run lint:file-mode
+        env:
+          FILE_MODE_BASE: HEAD^1
 
       - name: rulesync generated files
         id: lint-rulesync
