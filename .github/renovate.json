@@ -90,7 +90,12 @@
       "enabled": false
     },
     {
-      "matchPackageNames": ["github:aquaproj/aqua", "aquaproj/aqua"],
+      "matchPackageNames": [
+        "github:aquaproj/aqua",
+        "aquaproj/aqua",
+        "aqua:k1LoW/deck",
+        "k1LoW/deck"
+      ],
       "matchUpdateTypes": ["patch"],
       "enabled": false
     },
