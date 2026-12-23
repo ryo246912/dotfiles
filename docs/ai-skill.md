@@ -4,14 +4,14 @@
 
 ## 自作スキルの管理
 
-| 対象          | 正本                                                                                       | 公開範囲            |
-| ------------- | ------------------------------------------------------------------------------------------ | ------------------- |
-| 汎用スキル    | [skills](https://github.com/ryo246912/skills) の `skills/<name>/SKILL.md`                  | public              |
-| 個人用スキル  | [skills-private](https://github.com/ryo246912/skills-private) の `private/<name>/SKILL.md` | private             |
-| 業務用スキル  | 同じリポジトリの `work3/<name>/SKILL.md`                                                   | private             |
-| dotfiles 専用 | `.rulesync/skills/`                                                                        | dotfiles の公開範囲 |
+| 対象          | 正本                                                                                              | 公開範囲            |
+| ------------- | ------------------------------------------------------------------------------------------------- | ------------------- |
+| 汎用スキル    | [skills](https://github.com/ryo246912/skills) の `skills/<name>/SKILL.md`                         | public              |
+| 個人用スキル  | [skills-private](https://github.com/ryo246912/skills-private) の `skills/private/<name>/SKILL.md` | private             |
+| 業務用スキル  | 同じリポジトリの `skills/work3/<name>/SKILL.md`                                                   | private             |
+| dotfiles 専用 | `.rulesync/skills/`                                                                               | dotfiles の公開範囲 |
 
-`private/` と `work3/` は用途別の分類です。同じリポジトリの閲覧者は両方を読めます。閲覧権限を分ける必要があればリポジトリも分けます。
+`skills/private/` と `skills/work3/` は用途別の分類です。同じリポジトリの閲覧者は両方を読めます。閲覧権限を分ける必要があればリポジトリも分けます。
 添付スクリプトや資料もスキルと同じディレクトリに置き、配置済みの `~/.claude/skills`・`~/.agents/skills` を正本として編集しません。
 APM は引き続きサードパーティのスキルと tsumiki の commands を管理します。rules、hooks、permissions は dotfiles に残します。
 
@@ -30,7 +30,7 @@ Renovate による private リポジトリのタグ更新には、手元の Git 
 1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` のcheckoutを用意します。`skills`・`skills-private` は指定タグ、参照用の `agent-lessons` は `main` の最新コミットに揃えます。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
 2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
-公開側はリポジトリ直下、非公開側では用途別の `private/` と `work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
+公開側はリポジトリ直下、非公開側では用途別の `skills/private/` と `skills/work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `skills/private/`・`skills/work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
 
 通常入力なのでツール固有frontmatterを保持します。指定タグの更新時にソースと設定をレビューしてください。独自のキャッシュ、lockfile、所有ファイル台帳は持ちません。
 
