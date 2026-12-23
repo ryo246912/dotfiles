@@ -109,6 +109,8 @@ fzf のようなあいまい検索 UI でレジスタ一覧から選んでペー
 
 このdotfilesでは `nvim-neoclip.lua` を導入済み(`config/nvim/lua/plugins/neoclip.lua`)。`<leader>y` で fzf-lua 経由のヤンク履歴ピッカーを開く。`<CR>`で`"`レジスタに設定し、直接ペーストする場合はfzf内で`<C-p>`を押す。
 
+ヤンク・ペーストした範囲は一瞬ハイライトされる(nvim 0.13 の `vim.hl.hl_op` を `TextYankPost` / `TextPutPost` で呼ぶ。`config/nvim/lua/core/autocmds.lua`)。
+
 ## コメントアウトの toggle
 
 `tpope/vim-commentary` を導入済み(`config/nvim/lua/plugins/editor.lua`)。`gc` operator でコメントアウトの toggle ができる(すでにコメントアウトされていれば解除される)。
