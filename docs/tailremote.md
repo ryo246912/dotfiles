@@ -22,6 +22,9 @@ CLI は mise 経由の `tailremote` を使う。
 公式 Homebrew Cask の API は 404 のため GitHub backend を使う。
 
 配置は worktree ではなく Mac の `~/dotfiles` checkout で行う。変更をその checkout に取り込んでから実行する。
+`dotfiles apply` の post-dotfiles hook は GitHub CLI の認証確認と `mise install` も実行する。
+未ログインの場合は `gh auth login --scopes project` を求められ、認証が完了しないと apply は失敗する。
+事前に GitHub CLI の認証を済ませておく。
 
 ```sh
 cd ~/dotfiles
@@ -32,7 +35,7 @@ mise reshim
 open "$HOME/Applications/TailRemote.app"
 ```
 
-Mac 用の設定が読み込まれる通常のシェルで実行する（このリポジトリの Mac セットアップを済ませておく）。
+Apple Silicon 版の mise と、Mac 用の設定が読み込まれる通常のシェルで実行する（このリポジトリの Mac セットアップを済ませておく）。
 既存の `~/Applications/TailRemote.app` が通常のファイルやディレクトリの場合は上書きせず失敗するため、先に移動する。
 
 初回は TailRemote の画面から次を設定する。
@@ -70,10 +73,16 @@ Mac から Windows を操作する場合も Windows 側にこの設定が必要�
 
    ```powershell
    Set-Location "$HOME\Downloads"
-   Get-FileHash .\TailRemote-windows-x64-setup.exe -Algorithm SHA256
-   Get-Content .\TailRemote-windows-x64-setup.exe.sha256
-   Get-AuthenticodeSignature .\TailRemote-windows-x64-setup.exe |
-     Format-List Status, StatusMessage, SignerCertificate
+   $ErrorActionPreference = 'Stop'
+   $installer = '.\TailRemote-windows-x64-setup.exe'
+   $checksum = (Get-Content "$installer.sha256" -Raw).Trim()
+   $expected = ($checksum -split '\s+')[0]
+   if ($expected -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid SHA256 file' }
+   $actual = (Get-FileHash $installer -Algorithm SHA256).Hash
+   if ($actual -ne $expected) { throw 'SHA256 mismatch; do not install' }
+   $signature = Get-AuthenticodeSignature $installer
+   if ($signature.Status -ne 'Valid') { throw 'Invalid signature; do not install' }
+   $signature | Format-List Status, StatusMessage, SignerCertificate
    ```
 
 4. インストーラーを実行し、必要な UAC 確認を行う。公式インストーラーがアプリ用の Windows Firewall ルールと CLI の PATH を設定する。

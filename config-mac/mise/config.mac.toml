@@ -38,10 +38,13 @@ version = "0.11.0"
 [tools."github:LewisOrton/tailremote"]
 asset_pattern = "TailRemote-{{ version }}-arm64.zip"
 bin_path = "."
-os = ["macos"]
+os = ["macos/arm64"]
 postinstall = '''
 set -eu
-[ "$(uname -m)" = "arm64" ] || { echo "TailRemote requires Apple Silicon" >&2; exit 1; }
+[ "$(/usr/sbin/sysctl -n hw.optional.arm64)" = "1" ] || { echo "TailRemote requires Apple Silicon" >&2; exit 1; }
+os_version=$(/usr/bin/sw_vers -productVersion)
+os_major=${os_version%%.*}
+[ "$os_major" -ge 13 ] || { echo "TailRemote requires macOS 13 or newer" >&2; exit 1; }
 app="$MISE_TOOL_INSTALL_PATH/TailRemote.app"
 /usr/bin/codesign --verify --deep --strict "$app"
 /usr/sbin/spctl --assess --type execute "$app"
