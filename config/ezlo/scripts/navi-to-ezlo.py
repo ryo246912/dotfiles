@@ -252,7 +252,7 @@ def tokenize(text: str) -> list[Tok]:
 def single_line(template: str, multi: set[str]) -> str:
     """複数行は改行を復元して同じ zsh 内で評価し、引用や構文をそのまま保つ。
 
-    ezlo の $ 行には実改行を書けない。固定部分は ANSI-C 引用、選択値は printf %q
+    ezlo の $ 行には実改行を書けない。固定部分は ANSI-C 引用、単一選択値は printf %q、複数選択値は ${(@q)values}
     で評価前に再引用する。値の中の改行・引用・シェル構文を eval のコードにしない。
     """
     if "\n" not in template:
