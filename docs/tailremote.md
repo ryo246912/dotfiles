@@ -140,6 +140,12 @@ token 付き URL は操作権限につながるため、共有ドキュメント
 
 ## 接続できないとき
 
+インストール時の署名・Gatekeeper 評価や既存アプリとの衝突で失敗した場合は、原因を解消してから Mac で再導入する。
+
+```sh
+mise install --force github:LewisOrton/tailremote
+```
+
 - **URL が開けない**: 両端の Tailscale 接続、接続先の起動、URL のホスト名を確認する。`localhost` は操作する側の端末を指すので使わない。
 - **画面が映らない・入力できない**: `tailremote status` で権限とディスプレイを確認する。Mac は Screen Recording / Accessibility を確認する。
 - **ページは開くが映像が接続中のまま**: 制限付きの Tailscale grants / ACL や host firewall では、viewer から host への `tcp:7443` と WebRTC 用の動的 UDP（`udp:*`）を確認する。ルールの対象は必要な viewer と host に絞る。
