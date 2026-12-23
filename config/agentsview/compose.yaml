@@ -1,6 +1,6 @@
 services:
   cockroach:
-    image: cockroachdb/cockroach:v26.3.2@sha256:bc15746ef2c2493b2cfd46a76898a745587d068b1a259fff3c4447c3f3b36ea2
+    image: cockroachdb/cockroach:v26.4.3@sha256:e65ed42aecf4ff3090301a06c3bfcc1e7a079bc97878cefb844b7b811f40c764
     # local 専用の --insecure（TLS・password 認証なし）。remote は verify-full と role 別 password を使う。
     # listen-addr は指定しない。entrypoint は 0.0.0.0 を拒否するが、既定の :26257 / :8080 は全 interface に bind する。
     # store も既定の /cockroach/cockroach-data を使う（entrypoint が初回起動の判定に使う）。
