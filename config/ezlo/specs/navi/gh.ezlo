@@ -97,23 +97,23 @@ type gh__repo_url(word = arg.word, _query = arg._query)
   show line
 
 recipe "[gh] pr list search[--search:1)commithash,2)'created:<2011-01-01',3)'word in:title''word in:title,body',4)'involves:USERNAME',5)'reviewed-by:USERNAME'][--author:USERNAME][-s:open|closed|merged|all][--limit:--state all --limit 100]"
-  $ gh pr list --author "" --assignee "" --search <pr_search> --state all --limit 100 --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName --jq ' ["no","title","author","state","draft","updatedAt","createdAt","branch"], ( .[] | [.number , .title[0:50] , .author.login , .state , (if .isDraft then "◯" else "☓" end ) , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , (.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S")) , .headRefName]) | @tsv '   | column -ts $'\t'   | fzf --no-sort --header-lines=1 # <keyword>
+  $ eval $'gh pr list --author "" --assignee "" --search '"$(printf '%q' <pr_search>)"$' --state all --limit 100 \\\n  --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName \\\n  --jq \'\n    ["no","title","author","state","draft","updatedAt","createdAt","branch"],\n    ( .[] |\n    [.number\n    , .title[0:50]\n    , .author.login\n    , .state\n    , (if .isDraft then "◯" else "☓" end )\n    , (.updatedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))\n    , (.createdAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d %H:%M:%S"))\n    , .headRefName])\n    | @tsv\n  \' \\\n  | column -ts $\'\\t\' \\\n  | fzf --no-sort --header-lines=1 # '"$(printf '%q' <keyword>)"
   arg <pr_search> gh__pr_search
 
 recipe "[gh] pr view search[-s:open|closed|merged|all][--search:1)commithash,2)'created:<2011-01-01',3)'word in:title''word in:title,body',4)'involves:USERNAME',5)'reviewed-by:USERNAME']"
-  $ for no in <pr_nos>; do gh pr view $no --comments -w; done # <pr_search> <keyword>
+  $ eval $'for no in '"$(values=(<pr_nos>); printf '%s' "${(j: :)${(@q)values}}")"$'; do\n  gh pr view $no --comments -w;\ndone # '"$(printf '%q' <pr_search>)"$' '"$(printf '%q' <keyword>)"
   arg <pr_nos...> gh__pr_nos
   arg <pr_search> gh__pr_search
 
 recipe "[gh] pr view search by file [-L <start>,<end>:<file>(ex:-L 10,+10:sample.py) : select line][-L :<func>:<file>(ex: :SampleClass:sample.py) : select func]"
-  $ for commit in <commits_filter_by_file>; do gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk '{print $1}'); done # <__m___merges___first_parent> <file_option> <ls_files>
+  $ eval $'for commit in '"$(values=(<commits_filter_by_file>); printf '%s' "${(j: :)${(@q)values}}")"$'; do\n  gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk \'{print $1}\');\ndone # '"$(printf '%q' <__m___merges___first_parent>)"$' '"$(printf '%q' <file_option>)"$' '"$(printf '%q' <ls_files>)"
   arg <commits_filter_by_file...> gh__commits_filter_by_file
   arg <__m___merges___first_parent> gh____m___merges___first_parent
   arg <file_option> gh__file_option
   arg <ls_files> gh__ls_files
 
 recipe "[gh] pr view search by word [--pickaxe-regex -S:filter by word(regex) count][-G:filter by regex change line]"
-  $ for commit in <commits_filter_by_word>; do gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk '{print $1}'); done # <__m___merges___first_parent> <search_option> <regex>
+  $ eval $'for commit in '"$(values=(<commits_filter_by_word>); printf '%s' "${(j: :)${(@q)values}}")"$'; do\n  gh pr view -w $(gh pr list --state "all" --search "$commit base:master" | head -n 1 | awk \'{print $1}\');\ndone # '"$(printf '%q' <__m___merges___first_parent>)"$' '"$(printf '%q' <search_option>)"$' '"$(printf '%q' <regex>)"
   arg <commits_filter_by_word...> gh__commits_filter_by_word
   arg <__m___merges___first_parent> gh____m___merges___first_parent
   arg <search_option> gh__search_option
@@ -136,7 +136,7 @@ recipe "[gh] issues list search [owner:repository owner(ex:pytorch)][repository:
   arg <issue_search> gh__issue_search
 
 recipe "[gh] issues view search [repository:repository name(ex:pytorch/pytorch)]"
-  $ for no in <issue_nos>; do gh issue view $no --repo <repository> --comments -w; done # <issue_search> <repo_name> <keyword>
+  $ eval $'for no in '"$(values=(<issue_nos>); printf '%s' "${(j: :)${(@q)values}}")"$'; do\n  gh issue view $no --repo '"$(printf '%q' <repository>)"$' --comments -w;\ndone # '"$(printf '%q' <issue_search>)"$' '"$(printf '%q' <repo_name>)"$' '"$(printf '%q' <keyword>)"
   arg <issue_nos...> gh__issue_nos
   arg <repository> gh__repository
   arg <issue_search> gh__issue_search
@@ -195,10 +195,10 @@ recipe "[gh] open repository in the web browser[--branch:][ex.gh browse --branch
   $ gh browse --commit ''
 
 recipe "[gh] display user star"
-  $ gh api graphql -f username=<username> -f query=' query ($username: String!, $endCursor: String) { user(login: $username) { starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) { pageInfo { endCursor hasNextPage } nodes { name url description stargazerCount pushedAt languages(first:1) { nodes { name } } } } } }'   | jq -r -s ' .[] | .data.user.starredRepositories.nodes[] | [ .name, (.languages.nodes[0]?.name // "-"), (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")), .stargazerCount, .url, .description ] | @tsv'   | column -ts $'\t'   | fzf --no-sort   | awk '{print $5}'   | xargs open-cli
+  $ eval $'gh api graphql -f username='"$(printf '%q' <username>)"$' -f query=\'\n  query ($username: String!, $endCursor: String) {\n    user(login: $username) {\n      starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) {\n        pageInfo {\n          endCursor\n          hasNextPage\n        }\n        nodes {\n          name\n          url\n          description\n          stargazerCount\n          pushedAt\n          languages(first:1) {\n            nodes {\n              name\n            }\n          }\n        }\n      }\n    }\n  }\' \\\n  | jq -r -s \'\n     .[] |\n    .data.user.starredRepositories.nodes[] |\n    [\n        .name,\n        (.languages.nodes[0]?.name // "-"),\n        (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")),\n        .stargazerCount,\n        .url,\n        .description\n    ]\n  | @tsv\' \\\n  | column -ts $\'\\t\' \\\n  | fzf --no-sort \\\n  | awk \'{print $5}\' \\\n  | xargs open-cli'
 
 recipe "[gh] display user star (--paginate)"
-  $ gh api graphql --paginate -f username=<username> -f query=' query ($username: String!, $endCursor: String) { user(login: $username) { starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) { pageInfo { endCursor hasNextPage } nodes { name url description stargazerCount pushedAt languages(first:1) { nodes { name } } } } } }'   | jq -r -s ' .[] | .data.user.starredRepositories.nodes[] | [ .name, (.languages.nodes[0]?.name // "-"), (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")), .stargazerCount, .url, .description ] | @tsv'   | column -ts $'\t'   | fzf --no-sort   | awk '{print $5}'   | xargs open-cli
+  $ eval $'gh api graphql --paginate -f username='"$(printf '%q' <username>)"$' -f query=\'\n  query ($username: String!, $endCursor: String) {\n    user(login: $username) {\n      starredRepositories(first: 100, after: $endCursor, orderBy: {field: STARRED_AT, direction: DESC}) {\n        pageInfo {\n          endCursor\n          hasNextPage\n        }\n        nodes {\n          name\n          url\n          description\n          stargazerCount\n          pushedAt\n          languages(first:1) {\n            nodes {\n              name\n            }\n          }\n        }\n      }\n    }\n  }\' \\\n  | jq -r -s \'\n     .[] |\n    .data.user.starredRepositories.nodes[] |\n    [\n        .name,\n        (.languages.nodes[0]?.name // "-"),\n        (.pushedAt | strptime("%Y-%m-%dT%H:%M:%SZ") | strftime("%Y/%m/%d_%H:%M:%S")),\n        .stargazerCount,\n        .url,\n        .description\n    ]\n  | @tsv\' \\\n  | column -ts $\'\\t\' \\\n  | fzf --no-sort \\\n  | awk \'{print $5}\' \\\n  | xargs open-cli'
 
 recipe "[gh] search repo [_query|stars:>=n|stars:<n]"
   $ open-cli <repo_url> # <word> <_query>

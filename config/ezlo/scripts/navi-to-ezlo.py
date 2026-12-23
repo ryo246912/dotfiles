@@ -3,7 +3,7 @@
 # シェルの引用の走査と変数の依存解決が多く、mise tasks の shell に埋め込むと読めなくなるため Python のファイルにする。
 """Convert navi cheats into ezlo specs.
 
-usage: navi-to-ezlo.py [--check] <navi cheats dir> <output dir>
+usage: navi-to-ezlo.py [--check] [--public-only] <navi cheats dir> <output dir>
 
 cheat の `; ezlo:skip` は navi が読み飛ばす行で、次の `%` タグまでの snippet を ezlo に出さない。
 psql のプロンプトで打つ `\\l+`、SQL、JavaScript など、zsh で実行できないものに使う。
@@ -31,12 +31,9 @@ DEFAULT_DELIMITER = r"[[:space:]][[:space:]]+"
 # ezlo は値を 1 語として引用するため、シェルが複数語に分けて解釈する placeholder だけ別扱いにする
 RAW_NAME_RE = re.compile(r"(^|_)(command|cmd)\d*$|^condition$")
 HEADER = "# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。\n"
-# 行末がこれなら、次の行との間に区切りの `;` を足すと構文エラーになる
-CONTINUES_RE = re.compile(r"(?:&&|\|\||[|&;({])$|(?:^|[\s;&|({])(?:do|then|else|in)$")
 # navi は選んだ値をシェルに渡す前に `%q` で escape するが、ezlo は挿入する値を自分で引用するため、
 # 同じ escape を残すと値が二重に escape されて参照名が解決できなくなる
 ESCAPE_MAP_RE = re.compile(r"""printf\s+["']%q["']\s+"\$\(cat\)\"""")
-BLOCK_RE = re.compile(r"(?:^|\s)(?:do|then)\s*$", re.MULTILINE)
 
 
 @dataclass
@@ -246,41 +243,45 @@ def tokenize(text: str) -> list[Tok]:
                 toks.append(Tok("ch", c, "", c))
         i += 1
     if stack:
-        raise ValueError(f"引用符や括弧が閉じていません: {text[:80]!r}")
+        raise ValueError(
+            f"引用符や括弧が閉じていません（末尾の行 {text.count(chr(10)) + 1}）"
+        )
     return toks
 
 
-def flatten(lines: list[str]) -> str:
-    """複数行の snippet を 1 行にする。
+def single_line(template: str, multi: set[str]) -> str:
+    """複数行は改行を復元して同じ zsh 内で評価し、引用や構文をそのまま保つ。
 
-    引用の中の改行は空白にする（jq や graphql の本文）。引用の外の改行は、シェルの構文を壊さない場合だけ `;` にする。
-    navi の widget は改行をそのまま端末へ送るため、`done` の前などの区切りが改行で表されている。
+    ezlo の $ 行には実改行を書けない。固定部分は ANSI-C 引用、選択値は printf %q
+    で評価前に再引用する。値の中の改行・引用・シェル構文を eval のコードにしない。
     """
-    text = "\n".join(lines).strip()
-    shell_block = bool(BLOCK_RE.search(text))
-    out: list[str] = []
-    fresh = False
-    for tok in tokenize(text):
-        if tok.kind == "cont":
-            # シェルはバックスラッシュと改行だけを除去する。前後の空白は語の一部。
-            continue
-        if tok.kind == "nl":
-            while out and out[-1] in (" ", "\t"):
-                out.pop()
-            if fresh:
-                continue
-            tail = "".join(out)
-            if tok.ctx or CONTINUES_RE.search(tail):
-                out.append(" ")
+    if "\n" not in template:
+        return template
+    parts: list[str] = []
+    literal: list[str] = []
+
+    def flush() -> None:
+        if literal:
+            text = "".join(literal)
+            text = text.replace("\\", "\\\\").replace("'", "\\'")
+            text = text.replace("\n", "\\n").replace("\r", "\\r")
+            parts.append("$'" + text + "'")
+            literal.clear()
+
+    for tok in tokenize(template):
+        if tok.kind == "ph":
+            flush()
+            if tok.val in multi:
+                # 複数選択は各語を引用してから空白で結ぶ。単一選択の語との連結は変えない。
+                parts.append(
+                    f'''"$(values=(<{tok.val}>); printf '%s' "${{(j: :)${{(@q)values}}}}")"'''
+                )
             else:
-                out.append("; " if shell_block else " ")
-            fresh = True
-            continue
-        if fresh and tok.kind == "ch" and tok.val in (" ", "\t"):
-            continue
-        fresh = False
-        out.append(tok.raw)
-    return "".join(out).strip()
+                parts.append(f"\"$(printf '%q' <{tok.val}>)\"")
+        else:
+            literal.append(tok.raw)
+    flush()
+    return "eval " + "".join(parts)
 
 
 def standalone(toks: list[Tok], idx: int) -> bool:
@@ -347,8 +348,15 @@ def static_candidates(
     if not match:
         if not re.match(r"""echo -e ["']""", var.command):
             return None
+        if not validate and any(
+            tok.ctx == "" and tok.kind == "ch" and tok.val in ("|", "&", ";")
+            for tok in tokenize(var.command)
+        ):
+            return None
         if validate:
-            raise ValueError("静的候補の echo -e は単一の引用リテラルだけにしてください")
+            raise ValueError(
+                "静的候補の echo -e は単一の引用リテラルだけにしてください"
+            )
         # 探索時は不正なリテラルも残し、断片・複数語・隣接による展開要否を判定する。
         # この値を本文へ書き込む前に、必ず validate=True で読み直す。
         return var.command[len("echo -e ") :].split(r"\n")
@@ -532,8 +540,13 @@ def expand_fragments(
     static = {
         t.val: c
         for t in toks
-        if t.kind == "ph" and (c := static_candidates(defined.get(t.val), validate=False)) is not None
+        if t.kind == "ph"
+        and (c := static_candidates(defined.get(t.val), validate=False)) is not None
     }
+    if any(
+        t.kind == "ph" and t.val.startswith("_") and t.val not in static for t in toks
+    ):
+        raise ValueError("動的な断片の変数は本文へ展開できません")
     inline = {
         t.val
         for t in toks
@@ -617,6 +630,7 @@ def render_snippet(
     if deps:
         template += " # " + " ".join(f"<{arg_of[d]}>" for d in deps)
     args = []
+    multi_names: set[str] = set()
     for name in [*body_names, *deps]:
         var = defined.get(name)
         if var is None:
@@ -625,20 +639,24 @@ def render_snippet(
         # navi は引用符の中の複数選択を 1 つの文字列にまとめて渡すが、ezlo は選んだ値を別々の語にする。
         # 引用符の中でしか使わない変数は、単一選択にして 1 語のまま渡す
         multi = var.opts.multi and not all(quoted.get(name, [False]))
+        if multi:
+            multi_names.add(arg_of[name])
         dots = "..." if multi else ""
         args.append(f"  arg <{arg_of[name]}{dots}> {type_name}")
     label = f"[{snippet.tags}] {snippet.comment}"
     if extra:
         label += f" ({' '.join(extra)})"
     label = label.replace("\\", "\\\\").replace('"', '\\"')
-    return "\n".join([f'recipe "{label}"', f"  $ {template}", *args])
+    return "\n".join(
+        [f'recipe "{label}"', f"  $ {single_line(template, multi_names)}", *args]
+    )
 
 
 def render(snippets: list[Snippet], variables: dict[str, dict[str, Variable]]) -> str:
     types = Types()
     recipes: list[str] = []
     for snippet in snippets:
-        text = flatten(snippet.lines)
+        text = "\n".join(snippet.lines).strip()
         defined = variables.get(snippet.tags, {})
         for body, extra in expand_fragments(text, defined):
             recipes.append(render_snippet(snippet, body, extra, defined, types))
@@ -725,7 +743,7 @@ def output_name(path: Path) -> str:
     return path.name.removesuffix(".md").removesuffix(".cheat")
 
 
-def render_source(source: Path) -> dict[str, str]:
+def render_source(source: Path, public_only: bool = False) -> dict[str, str]:
     if not source.is_dir():
         raise ValueError(f"入力 directory がありません: {source}")
     cheats = sorted(source.glob("*.cheat")) + sorted(source.glob("*.cheat.md"))
@@ -736,12 +754,15 @@ def render_source(source: Path) -> dict[str, str]:
     parsed: dict[str, list[Snippet]] = {}
     for path in cheats:
         is_secret = output_name(path).endswith(".secret")
+        if public_only and is_secret:
+            continue
         try:
             snippets = parse_cheat(
                 path.read_text(encoding="utf-8"), private if is_secret else public
             )
         except ValueError as error:
-            raise SystemExit(f"{path}: {error}")
+            message = "非公開 cheat を解析できません" if is_secret else str(error)
+            raise SystemExit(f"{path}: {message}") from None
         parsed.setdefault(output_name(path), []).extend(snippets)
     merged = {
         tags: {**public.get(tags, {}), **private.get(tags, {})}
@@ -755,7 +776,12 @@ def render_source(source: Path) -> dict[str, str]:
         try:
             text = render(snippets, variables) if snippets else ""
         except ValueError as error:
-            raise SystemExit(f"{name}: {error}")
+            message = (
+                "非公開 cheat を変換できません"
+                if name.endswith(".secret")
+                else str(error)
+            )
+            raise SystemExit(f"{name}: {message}") from None
         if text:
             rendered[name] = text
     return rendered
@@ -766,13 +792,20 @@ def main() -> int:
     parser.add_argument(
         "--check", action="store_true", help="ezlo check に成功した出力だけを公開する"
     )
+    parser.add_argument(
+        "--public-only", action="store_true", help="公開 cheat だけを読み取り生成する"
+    )
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     source, output = args.source, args.output
     if not source.is_dir():
         parser.error(f"入力 directory がありません: {source}")
-    publish(output, lambda: render_source(source), check=args.check)
+    publish(
+        output,
+        lambda: render_source(source, public_only=args.public_only),
+        check=args.check,
+    )
     return 0
 
 

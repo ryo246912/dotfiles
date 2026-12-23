@@ -1,10 +1,10 @@
 # navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
 
 recipe "[shellscript] find : find path and exec command"
-  $ find . -maxdepth 1 | while read -r FILE; do echo "ファイル：$FILE"; done
+  $ eval $'find . -maxdepth 1 | while read -r FILE; do\n  echo "ファイル：$FILE"\ndone'
 
 recipe "[shellscript] while ~ read"
-  $ echo "a:b:c" | while IFS=':' read -r a b c; do echo $a; echo $b; echo $c; done
+  $ eval $'echo "a:b:c" | while IFS=\':\' read -r a b c; do\n  echo $a\n  echo $b\n  echo $c\ndone'
 
 recipe "[shellscript] array [${array[@]}:array][${array[*]}:string][${#array[@]}:items]"
   $ () {local array ; array=(0 1 2 3 4 5) && for i in "${array[@]}"; do echo "item:$i" ; done && for i in "${array[*]}"; do echo "string:$i" ; done && echo "item_no:${#array[@]}" }

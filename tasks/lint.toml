@@ -111,7 +111,7 @@ run = '''
 set -e
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-python3 config/ezlo/scripts/navi-to-ezlo.py config/navi/cheats "$tmp/navi"
+python3 config/ezlo/scripts/navi-to-ezlo.py --public-only config/navi/cheats "$tmp/navi"
 if ! diff -r -x '*.secret.ezlo' config/ezlo/specs/navi "$tmp/navi"; then
   echo "config/ezlo/specs/navi が navi の cheat と一致しません。mise run ezlo:sync を実行してコミットしてください" >&2
   exit 1
