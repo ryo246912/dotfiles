@@ -131,6 +131,7 @@ description = "shebang と実行権限が食い違う mode 変更を検査する
 run = '''
 #!/usr/bin/env python3
 import os
+import shlex
 import subprocess
 import sys
 
@@ -140,18 +141,22 @@ def git(*args):
 
 
 base = os.environ.get("FILE_MODE_BASE") or git("merge-base", "origin/main", "HEAD").decode().strip()
-fields = git("diff", "--raw", "--no-renames", "-z", base, "HEAD").split(b"\0")
+fields = iter(git("diff", "--raw", "-M", "-z", base, "HEAD").split(b"\0")[:-1])
 errors = []
-for meta, path in zip(fields[::2], fields[1::2]):
-    old_mode, new_mode = meta.split()[:2]
+for meta in fields:
+    old_mode, new_mode, _, _, status = meta.split()
+    path = next(fields)
+    if status[:1] in (b"R", b"C"):
+        path = next(fields)
     if (old_mode.lstrip(b":"), new_mode) not in {(b"100644", b"100755"), (b"100755", b"100644")}:
         continue
     name = path.decode()
+    quoted = shlex.quote(name)
     shebang = git("cat-file", "blob", f"HEAD:{name}")[:2] == b"#!"
     if new_mode == b"100644" and shebang:
-        errors.append(f"{name}: shebang があるのに実行権限が外れました。戻す: git update-index --chmod=+x -- {name}")
+        errors.append(f"{name}: shebang があるのに実行権限が外れました。戻す: git update-index --chmod=+x -- {quoted}")
     elif new_mode == b"100755" and not shebang:
-        errors.append(f"{name}: shebang が無いのに実行権限が付きました。外す: git update-index --chmod=-x -- {name}")
+        errors.append(f"{name}: shebang が無いのに実行権限が付きました。外す: git update-index --chmod=-x -- {quoted}")
 if errors:
     sys.exit("\n".join(errors))
 '''
