@@ -71,7 +71,8 @@ Mac から Windows を操作する場合も Windows 側にこの設定が必要�
 
 1. [Tailscale for Windows](https://tailscale.com/download/windows) を導入し、Mac と同じ tailnet に参加する。
 2. [TailRemote の公式リリース](https://github.com/LewisOrton/tailremote/releases/latest) から `TailRemote-windows-x64-setup.exe` と対応する `.sha256` を同じフォルダにダウンロードする。
-3. PowerShell で SHA256 と Authenticode 署名を確認する。ハッシュが不一致、または署名が `Valid` でない場合は実行しない。
+3. PowerShell で SHA256 と Authenticode 署名を確認する。ハッシュが不一致、署名が `Valid` でない、または署名者が想定する発行元でない場合は実行しない。
+   [公式 v2.4.0 の導入案内](https://github.com/LewisOrton/tailremote/blob/v2.4.0/SKILL.md) の Windows 発行元は `Shanghai Resu Information Technology Co., Ltd.`。
 
    ```powershell
    Set-Location "$HOME\Downloads"
@@ -84,8 +85,15 @@ Mac から Windows を操作する場合も Windows 側にこの設定が必要�
    if ($actual -ne $expected) { throw 'SHA256 mismatch; do not install' }
    $signature = Get-AuthenticodeSignature $installer
    if ($signature.Status -ne 'Valid') { throw 'Invalid signature; do not install' }
+   $publisher = $signature.SignerCertificate.GetNameInfo(
+     [System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+   if ($publisher -ne 'Shanghai Resu Information Technology Co., Ltd.') {
+     throw 'Unexpected publisher; do not install'
+   }
    $signature | Format-List Status, StatusMessage, SignerCertificate
    ```
+
+   更新時に発行元が変わっても、確認を通すためだけに期待値を変更しない。公式のリリース案内で変更の根拠を確認してから導入を再開する。
 
 4. インストーラーを実行し、必要な UAC 確認を行う。公式インストーラーがアプリ用の Windows Firewall ルールと CLI の PATH を設定する。
 5. TailRemote を開いて URL を確認する。CLI は新しい PowerShell を開き直して使う。
