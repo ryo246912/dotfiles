@@ -187,7 +187,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 
 公開の自作 skill（`skills` リポジトリの `skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
-非公開 skill の正本は `skills-private` の `private/`・`work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
+非公開 skill の正本は `skills-private` の `skills/private/`・`skills/work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
 
 ## 生成コマンド
 

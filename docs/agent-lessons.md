@@ -561,7 +561,7 @@ agent-lessons-sync
 
 ### リポジトリ別の追加レビュー
 
-公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/work3/<skill>/SKILL.md` として管理します。
+公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/skills/work3/<skill>/SKILL.md` として管理します。
 既存の追加レビュー表を使う場合は配布先の `pr-author-all-review/` に個人設定として置けますが、dotfiles はそのファイルを同期しません。
 新しい端末でも再現したい手順は非公開スキルへ切り出してください。
 PR のマージ先（PR がなければ `origin`）が対象リポジトリに一致し、かつ関連ファイルが変わった行だけを実行します。
