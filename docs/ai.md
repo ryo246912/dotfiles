@@ -626,7 +626,7 @@ Codex CLI・Copilot CLI には登録していません。
   途中報告も、ターンの終わりに日本語で出し直させます。
 - `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` hook に登録しています。ツール呼び出しの前の
   途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えず、
-  出し直しは上の `Stop` hook に任せます。判定は japanese-guard の `is_english` をそのまま使います。
+  出し直しは上の `Stop` hook に任せます。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 
 ## 応答と文書の日本語を書き直させる（docs-style）
 
