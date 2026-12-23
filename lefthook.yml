@@ -72,6 +72,17 @@ post-merge:
       # 自動では付けない（全エントリのライブ編集を巻き込むため）。移行は target を絞って
       # 1回だけ手動で流す（docs/setup.md の手順と同じコマンド）。
       fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
+    # dotfiles-apply が配置した initialize.sh を使うため、その後に実行する。--yes を付けないため
+    # setup-token と sandbox の作成/再作成は行わない。sbx は macOS 専用（Linux では mise の
+    # shim だけがあり実行に失敗する）ため、macOS 以外と sbx を実行できない環境では skip する。
+    - &sandbox-setup
+      name: sandbox-setup
+      skip:
+        - run: test -n "${AI_AGENT:-}" || [ "$(uname -s)" != Darwin ] || ! sbx --help >/dev/null 2>&1
+      # sbx の背景色判定（OSC 11 / DA1）が lefthook の出力経由で端末に届くと、
+      # 応答が hook 終了後のシェル入力に残る。自動 setup では色の問い合わせを止める。
+      run: NO_COLOR=1 mise run sandbox:setup
+      fail_text: "❌ [git hook] sandbox:setup failed. 表示されたエラーを解消して mise run sandbox:setup を再実行してください"
     - &lefthook-install
       name: lefthook-install
       run: |
@@ -89,6 +100,7 @@ post-checkout:
       skip: *skip-ai-agent
       run: MISE_HISTORY_ENABLED=0 DOTFILES_SKIP_TOOLS_INSTALL=1 mise bootstrap dotfiles apply --yes
       fail_text: *dotfiles-apply-fail-text
+    - *sandbox-setup
     - *lefthook-install
 
 pre-push:
@@ -99,6 +111,9 @@ pre-push:
       group:
         parallel: true
         jobs:
+          - name: lint:file-mode
+            run: mise run lint:file-mode
+            fail_text: "❌ [pre-push] file mode check failed."
           - name: lint:toml
             run: mise run lint:toml
             glob: "**/*.toml"
@@ -115,10 +130,10 @@ pre-push:
             run: mise run lint:md
             glob: "**/*.md"
             fail_text: "❌ [pre-push] markdown lint failed. Run: mise run fix:md"
-          - name: lint:jactionlint
-            run: mise run lint:jactionlint
+          - name: lint:arbitre
+            run: mise run lint:arbitre
             glob: ".github/workflows/**/*.{yaml,yml}"
-            fail_text: "❌ [pre-push] jactionlint failed."
+            fail_text: "❌ [pre-push] arbitre failed."
           - name: lint:ghalint
             run: mise run lint:ghalint
             glob: ".github/workflows/**/*.{yaml,yml}"
@@ -127,10 +142,10 @@ pre-push:
             run: mise run lint:zizmor
             glob: ".github/workflows/**/*.{yaml,yml}"
             fail_text: "❌ [pre-push] zizmor failed."
-          - name: lint:pinact
-            run: mise run lint:pinact
-            glob: ".github/workflows/**/*.{yaml,yml}"
-            fail_text: "❌ [pre-push] pinact check failed. Run: mise run fix:pinact"
+          - name: lint:action-pins
+            run: mise run lint:action-pins
+            glob: ".github/workflows/**"
+            fail_text: "❌ [pre-push] Actions dependency pins check failed. Run: mise run fix:action-pins"
           - name: lint:dockerfile-pin
             run: mise run lint:dockerfile-pin
             glob: "**/{Dockerfile*,docker-compose*.{yml,yaml},compose*.{yml,yaml}}"

@@ -37,7 +37,7 @@ if ! git -C "$dir" ls-remote --exit-code origin refs/heads/main >/dev/null; then
 fi
 
 # 同名のクラウド project が複数の workspace にあると行が増えるので、ローカルの登録先だけを見る
-registered=$(basic-memory tool list-projects | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
+registered=$(basic-memory tool project-list --json | jq -r '[.projects[]? | select(.name == "agent-lessons") | .local_path // empty] | first // empty')
 if [ -z "$registered" ]; then
   basic-memory project add agent-lessons "$dir"
 elif [ "$(realpath "$registered")" != "$(realpath "$dir")" ]; then
@@ -45,9 +45,6 @@ elif [ "$(realpath "$registered")" != "$(realpath "$dir")" ]; then
   exit 1
 fi
 
-# 教訓は日本語で書くため、英語専用の既定 embedding model（bge-small-en）は使わず、メタデータと全文検索で引く。
-# 初回の model ダウンロードも不要になる。この設定は project ごとではなく Basic Memory 全体に効く。
-basic-memory config set semantic_search_enabled false
 # バージョンは mise で固定しているため、Basic Memory 自身の自動更新は止める。
 basic-memory config set auto_update false
 basic-memory reindex --search -p agent-lessons
@@ -82,15 +79,86 @@ done <<< "$origin_urls"$'\n'"$push_urls"
 
 # agent-lessons-context の裏の pull と同じロックを、git add より前に取る。取らないと、そちらの rebase 中の index を
 # 触ったり、下の rebase --abort で中止したりする。ロックは clone の .git 内に置く（sandbox とホストで共有するのは
-# clone だけで、$HOME 配下の state は共有しない）。namespace をまたぐ PID の生存確認はできないため、
-# 残ったロックは自動回収せず、実行中の同期が無いことを確認してから手動で消す。
+# clone だけで、$HOME 配下の state は共有しない）。sandbox は VM なので flock は VM をまたいで効かず、mkdir を使う。
+# 複数のエージェントが続けて記録すると同期が重なるため、すぐ失敗せずに待つ。待ち時間の既定は、エージェントの
+# Bash の打ち切り（2 分）に同期本体と合わせて収まる長さにする。
 gitdir=$(git rev-parse --absolute-git-dir)
 lock="$gitdir/sync.lock"
-if ! mkdir "$lock" 2>/dev/null; then
-  echo "error: 別の同期が進行中です（$lock）。ホスト・全 sandbox で同期が動いていないことを確認し、異常終了の残骸なら rmdir \"$lock\" で除去して再実行してください" >&2
-  exit 1
-fi
-trap 'rmdir "$lock"' EXIT
+# sbx の hostname は sandbox 名を 63 文字で切り詰めるため VM どうしで重なりうる。VM ごとに異なる boot_id を足して見分ける
+host="$(uname -n)/$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)"
+wait_limit=60
+# 30 分を超えて動き続けた同期は回収された後も解放を試みるため、所有者を時刻まで含めて照合し、他人のロックを外さない
+token="$host $$ $(date +%s)"
+lock_owner() {
+  local owner
+  owner=$(cat "$lock/owner" 2>/dev/null) || true
+  echo "${owner:-不明}"
+}
+# 所有者を書く前に終わった場合も外す。所有者の無いロックは PID で確かめられず、30 分すべての同期を止めるため
+release_lock() {
+  local owner
+  owner=$(cat "$lock/owner" 2>/dev/null) || true
+  if [[ -z "$owner" || "$owner" == "$token" ]]; then
+    rm -f "$lock/owner"
+    rmdir "$lock" 2>/dev/null || true
+  fi
+}
+
+# 同じ端末のロックだけは PID で生存を確かめられる。別の端末（namespace の違う sandbox）や、所有者を書く前の
+# ロックは確かめようがない。PID が再利用されると生きて見えるため、端末を問わず、同期にかかる時間を十分に
+# 超えた古さでも残骸とみなす。
+lock_is_stale() {
+  local owner_host="" owner_pid=""
+  [[ -n "$(find "$lock" -maxdepth 0 -mmin +30 2>/dev/null)" ]] && return 0
+  read -r owner_host owner_pid _ 2>/dev/null <"$lock/owner" || true
+  [[ "$owner_host" == "$host" && "$owner_pid" =~ ^[0-9]+$ ]] && ! kill -0 "$owner_pid" 2>/dev/null
+}
+
+# 複数の待機者が同時に残骸と判断すると、片方が外した直後に別の同期が取った新しいロックまで外しうる。
+# 回収用のロックを持つ間に判定し直して、外すのを 1 人に絞る。判定から外すまでに持ち主が替わった場合も外さない。
+reclaim_stale_lock() {
+  if ! mkdir "$lock.reclaim" 2>/dev/null; then
+    if [[ -n "$(find "$lock.reclaim" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+      rmdir "$lock.reclaim" 2>/dev/null || true
+    fi
+    return 1
+  fi
+  local reclaimed=1 owner
+  owner=$(lock_owner)
+  if [[ -d "$lock" ]] && lock_is_stale && [[ "$(lock_owner)" == "$owner" ]]; then
+    echo "warning: 異常終了で残ったロックを外します（所有者: $owner）" >&2
+    rm -f "$lock/owner"
+    rmdir "$lock" 2>/dev/null && reclaimed=0
+  fi
+  rmdir "$lock.reclaim"
+  return "$reclaimed"
+}
+
+deadline=$((SECONDS + wait_limit))
+announced=false
+until mkdir "$lock" 2>/dev/null; do
+  # 権限などロック以外の理由で作れないときは、待っても解消しない
+  if [[ ! -d "$lock" ]]; then
+    mkdir "$lock" && break
+    [[ -d "$lock" ]] && continue
+    echo "error: ロック $lock を作れません" >&2
+    exit 1
+  fi
+  reclaim_stale_lock && continue
+  if ((SECONDS >= deadline)); then
+    echo "error: 別の同期（所有者: $(lock_owner)）が ${wait_limit} 秒たっても終わりません。終わってから再実行してください。" \
+      "別の端末の異常終了で残ったロックは作成から 30 分で外れます。すぐ外すときは、ホスト・全 sandbox で同期が止まっていることを確かめてから" \
+      "rm -f \"$lock/owner\" && rmdir \"$lock\" を実行してください" >&2
+    exit 1
+  fi
+  if [ "$announced" = false ]; then
+    echo "別の同期（所有者: $(lock_owner)）の終了を待っています（最大 ${wait_limit} 秒）" >&2
+    announced=true
+  fi
+  sleep 2
+done
+trap release_lock EXIT
+printf '%s\n' "$token" >"$lock/owner"
 
 for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
   if [ -e "$gitdir/$state" ]; then
@@ -160,6 +228,9 @@ if [ "$verifier_found" = false ]; then
 fi
 
 git push --quiet origin HEAD:refs/heads/main
+# 索引は端末ごとに持ち clone の Git 操作と競合しないため、数分かかる reindex の前に外して他の同期を待たせない
+release_lock
+trap - EXIT
 basic-memory reindex --search -p agent-lessons
 '''
 shell = "bash -c"
