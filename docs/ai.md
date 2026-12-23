@@ -621,23 +621,34 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` と `PostToolUseFailure` hook に登録しています。
+  rulesync（50.0.0）は Claude Code の `PostToolUseFailure` を生成しないため、こちらは `claude/settings.json` に直接書いています。ツール呼び出しの前の
+  途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えません。
+  英字 250 文字未満の 1 行の途中報告は上の `Stop` hook も出し直させませんが、しきい値（`JAPANESE_GUARD_MIN_LATIN_MID_LONG`）は
+  既定のままにしています。下げると、日本語の最終回答の後に前置きだけを書き直した応答がもう 1 通出るためです。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 
-## 英語の術語を無理に和訳した語を書き直させる（yomiyasu）
+## 応答と文書の日本語を書き直させる（docs-style）
 
-`claude/yomiyasu-stop-hook.py` を Claude Code の `Stop` hook に登録しています。最後の応答を
-[yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
-「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+`claude/docs-style-hook.py` を Claude Code の `Stop` hook と、`Write` / `Edit` / `MultiEdit` の `PostToolUse` hook に登録しています。
+
+- `Stop`: 最後の応答を [yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
+  「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+- `PostToolUse`: `Write` / `Edit` / `MultiEdit` で `*.md` / `*.markdown` / `*.html` / `*.htm` を書いたら、ファイル全体を同じ lint に通し、
+  書いた行に訳語があれば直させます。HTML はタグと `script` / `style` / `pre` / `code` を外した本文を渡します。Bash のリダイレクトで
+  書いたファイルと、`script` の中の文字列から描画する本文は対象外です。あわせてファイルごとに 1 回（セッション単位）、[i-have-adhd](ai-skill.md#i-have-adhd) の書き方を文書向けにした
+  チェックリスト（冒頭に結論と次の行動、6 項目以上の箇条書き、文章でつないだ手順、あいまいな量や時間、前置きと締め）を返します。
+  Claude は該当箇所を書き出してから、違反があれば `Edit` で直します。
 
 - 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
 - コードブロックとインラインコードの中は lint が対象外にします。
 - 語の一覧は dotfiles の `config/yomiyasu/words/` の `flag.txt`（「使わない語<TAB>使う語」で指摘を足す）と `allow.txt`（候補から外す）を
-  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答から効き、apply はいりません。
+  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答と書き込みから効き、apply はいりません。
   `--words` を渡すと yomiyasu はリポジトリの `.yomiyasu-words/` を探さないため、hook ではリポジトリごとの一覧は使いません。
 - 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
   追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
   `~/.claude` のものを使うので、再実行するまでも動きます。
 - sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
-- skill が未導入のときは何もせず通します。止めたくないときは `YOMIYASU_STOP_HOOK_DISABLE=1` を付けて起動します。
+- yomiyasu の skill が未導入のときは語の lint を飛ばし、チェックリストだけを返します。すべて止めたいときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル
 
@@ -772,6 +783,9 @@ cclens-failures() {
 ```
 
 ## ブラウザ操作（Chrome DevTools MCP と Playwright）
+
+エージェントが試す手段の優先順は、共通ルール（`COMMON.md`）の「ブラウザ操作の手段」に従い、Claude in Chrome、
+yab browser、Chrome DevTools MCP、Playwright MCP の順です。最後の 2 つはどちらも使える場合、下の使い分けの指針（調査は Chrome DevTools MCP、画面操作は Playwright MCP）に従います。
 
 ブラウザを操作させる手段として、Chrome DevTools MCP と Playwright MCP（テストは `dev-webtest` skill が使う
 playwright-cli）を用途で使い分けます。両方の MCP を常に読み込むとツール定義でコンテキストを多く使い、

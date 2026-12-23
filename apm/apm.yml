@@ -25,10 +25,23 @@ dependencies:
     - petrkindlmann/qa-skills/skills/ai-qa-review#v3.6.0
     - supabase/agent-skills/skills/supabase-postgres-best-practices#v0.1.9
     # PostgreSQL の診断・レビュー・変更検証スキル 5 種。tag がないため Renovate の APM lockFileMaintenance で更新する。
-    - soudai/postgresql-use-improve-agents-skill
+    # リポジトリ全体を指定しないのは、Claude Code plugin 形式のため APM 0.38+ が Claude 向けに native plugin
+    # として扱い、plugin.json の displayName を理由に配布を保留（park）するため。skill ごとに指定すると通常の skill として配布される。
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-config-tuning
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-performance-diagnostics
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-schema-review
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-security-review
+    - soudai/postgresql-use-improve-agents-skill/skills/postgres-workload-validation
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
     - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    # 設計判断に外部事例が必要な場合の UI 調査（tag なし、lockfile の commit で pin）。
+    # 上流が次の候補として挙げる prototype / animation-vocabulary は導入しない（docs/ai-skill.md 参照）。
+    - emilkowalski/skills/skills/ui-research
+    # PR の影響画面を複数幅で確認する。レビュー時は修正を行わない（tag なし、lockfile で pin）。
+    - jakubkrehel/skills/skills/viewport-audit
+    # UI 文言の明確さ・用語の一貫性をレビューする（tag なし、lockfile の commit で pin）。
+    - batuhankarasakal/Skills/skills/ux-writing
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
     - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.26
@@ -50,27 +63,35 @@ dependencies:
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
-    - classmethod/tsumiki
+    # claude を targets から外すのは、APM 0.38+ が Claude 向けには native plugin（~/.agents/plugins/ +
+    # settings.json の enabledPlugins）として配布し、その marketplace 名が project scope（Renovate）と
+    # user scope（apm install -g）で異なるため、Renovate が作った lockfile で apm install -g が失敗するから。
+    # skills: ["*"] で通常の skill に戻せるのは project scope だけで、user scope では配布が保留される。
+    # Claude Code へは apm:sync-commands が skill を ~/.claude/skills/ へコピーし、command を rulesync 経由で配布する。
+    - git: classmethod/tsumiki
+      targets:
+        - codex
+        - cursor
     - ctxrs/ctx/skills/ctx#v2.7.1
     - mattpocock/skills/skills/productivity/grill-me#v1.2.3
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
     - cathrynlavery/diagram-design/skills/diagram-design
-    - vercel-labs/skills/skills/find-skills#v1.9.1
-    - mvanhorn/last30days-skill/skills/last30days#v4.6.0
-    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.4
+    - vercel-labs/skills/skills/find-skills#v1.11.0
+    - mvanhorn/last30days-skill/skills/last30days#v5.0.1
+    - GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.5
     # AI tool向けのprompt生成・改善skill（tag なし、lockfileのcommitでpin）。
     - nidhinjs/prompt-master
     # 日本語の執筆・推敲。書いた文章のレビューと閲覧アプリの起動は pr-tsuzuri skill で行う。
     - MaryCache/tsuzuri/skills/tsuzuri#v1.0.0
     - nanaism/yomiyasu/skills/yomiyasu#v3.3.0
     # Ponytail は skill ディレクトリ単位で配布する。
-    - DietrichGebert/ponytail/skills/ponytail#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-audit#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-debt#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-gain#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-help#v5.3.3
-    - DietrichGebert/ponytail/skills/ponytail-review#v5.3.3
+    - DietrichGebert/ponytail/skills/ponytail#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-audit#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-debt#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-gain#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-help#v5.4.0
+    - DietrichGebert/ponytail/skills/ponytail-review#v5.4.0
     # desloppify は CLI（mise の pipx:desloppify）に同梱された SKILL.md を配布する。skill は CLI と
     # 対で更新される（古いと CLI が警告する）ため、ref は mise の version と揃える。
     # path 末尾が `global` で配置名が skill 名にならないため、object 形式 + alias で書く。
@@ -84,6 +105,8 @@ dependencies:
     # Marek Kirejczyk の2スキルを個別に配布する（tag なし）。
     - marekkirejczyk/skills/skills/explain-with-slides
     - marekkirejczyk/skills/skills/refactor-tests
+    # skill は APM、SessionStart での自動有効化は rulesync で管理する。
+    - ayghri/i-have-adhd/skills/i-have-adhd#v0.5.0
   # MCP サーバはここに書かない。apm install は --only apm で MCP を各 agent に登録しないため、
   # ここに書くと lockfile に載らず apm install --frozen（apm:ci）が失敗する。
   # sandbox で使う MCP は config/sbx/mcp.yml（同じ dependencies.mcp の書式）で管理する。

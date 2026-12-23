@@ -82,8 +82,16 @@
     MISE_ENV=mac mise bootstrap dotfiles apply --yes
     mise trust ~/.config/mise/config.mac.toml
     ```
+  - 管理者認証は、Mozkey の導入・更新など権限が必要な処理でのみ行う。
+    Mozkey はインストーラーの実行前に `sudo -v` で認証を準備する。
+    同じ対話端末では他ツールの sudo も有効な認証を再利用するため、期限内のパスワード入力は1回でよい。
+    有効時間を30分へ延ばす方法は [Mozkey の手順](mozkey.md#認証の有効時間を30分にする) を参照。
+    認証のキャンセルや配置エラーで失敗したら
+    [Mozkey の復旧手順](mozkey.md#導入更新) を実行してから、この配置手順を再実行する。
+    ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
-    1. `[bootstrap.packages]` の導入（brew/brew-cask）
+    1. `pre-packages` で Homebrew を準備し、`[bootstrap.packages]` の導入後に
+       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入
@@ -394,13 +402,13 @@
   - 雛形をコピーしてプレースホルダを書き換える（コピー先は gitignore 済みかリポジトリ外）。
     git の非公開設定ファイルは上の「git」で用意済み
 
-    | 用途                         | 雛形                                         | コピー先                                         | 対象             |
-    | ---------------------------- | -------------------------------------------- | ------------------------------------------------ | ---------------- |
-    | AWS の SSO・aws-vault 設定   | `~/.aws/config.example`                      | `~/.aws/config`                                  | work2 / work3    |
-    | sandbox の許可ドメイン       | `config/sbx/allow-domains.work3.txt.example` | `config/sbx/allow-domains.work3.txt`             | work3            |
-    | sandbox から使う MCP サーバ  | `config/sbx/mcp.<role>.yml.example`          | `config/sbx/mcp.<role>.yml`                      | work2 / work3    |
-    | Alembic の切替前検査（任意） | `config/git/work3.example/`                  | `~/.config/git/work3/`                           | work3            |
-    | 仕事用の環境変数など         | なし                                         | `~/.zshrc.secret` / `~/.zprofile.secret`（任意） | 必要なホストのみ |
+    | 用途                         | 雛形                                               | コピー先                                         | 対象                 |
+    | ---------------------------- | -------------------------------------------------- | ------------------------------------------------ | -------------------- |
+    | AWS の SSO・aws-vault 設定   | `~/.aws/config.example`                            | `~/.aws/config`                                  | work2 / work3        |
+    | sandbox の許可ドメイン       | `config/sbx/kits/work3/common/common.yaml.example` | `config/sbx/kits/work3/common/common.yaml`       | 標準環境の全 sandbox |
+    | sandbox から使う MCP サーバ  | `config/sbx/mcp.<role>.yml.example`                | `config/sbx/mcp.<role>.yml`                      | work2 / work3        |
+    | Alembic の切替前検査（任意） | `config/git/work3.example/`                        | `~/.config/git/work3/`                           | work3                |
+    | 仕事用の環境変数など         | なし                                               | `~/.zshrc.secret` / `~/.zprofile.secret`（任意） | 必要なホストのみ     |
 
   - Alembic の切替前検査（Git 2.36 以上）では、雛形の `config` と `guard` をコピーする。`config` の URL を対象リポジトリで `git config --get remote.origin.url` が返す1件に置き換え、`guard` に実際のパスと、Compose の DB サービス名（`dbService`）、DB ユーザー（`dbUser`）、DB 名（`dbName`）を設定する。既存の個人設定に `git()` があれば削除し、`mise bootstrap dotfiles apply` 後に対話型 zsh を起動する。検査は直接の `git checkout` / `git switch` で有効になり、`ALEMBIC_GUARD=0` で省略できる。
 
@@ -422,14 +430,16 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp allow-domains.work3.txt.example allow-domains.work3.txt
+    cp kits/work3/common/common.yaml.example kits/work3/common/common.yaml
     cp mcp.work3.yml.example mcp.work3.yml
-    nvim allow-domains.work3.txt mcp.work3.yml
-    mise run sandbox:setup
+    nvim kits/work3/common/common.yaml mcp.work3.yml
     mise run sandbox:mcp-add
+    # 許可ドメインは次の sandbox 作成時に反映。
+    # 既存の sandbox は、内部だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終了する。
+    # 作成引数が記録済みなら mise run sandbox:recreate <sandbox-name> で再作成する。
     ```
 
-    work2（MCP だけ。許可ドメインを足すなら `allow-domains.work2.txt` を作り、`sandbox:setup` も実行する）:
+    work2（MCP の設定。上記の追加 kit は work3 以外の sandbox にも適用される）:
 
     ```sh
     cd ~/dotfiles/config/sbx
@@ -438,7 +448,7 @@
     mise run sandbox:mcp-add
     ```
 
-    - `allow-domains.*.txt`: `sbx policy log <sandbox>` でブロックされたドメインを見て足す
+    - `kits/work3/common/common.yaml`: `sbx policy log <sandbox>` でブロックされたドメインを見て `config.runtime.allow` に足し、sandbox を再作成する
     - `mcp.<role>.yml` の `xxx`: AWS のプロファイル名、work3 リポジトリのパス、社内サービスの URL
 
   - `~/.zshrc.secret` / `~/.zprofile.secret`: 雛形なし。リポジトリに置けないトークンや環境変数を書く（zsh 起動時に読まれる）
@@ -453,13 +463,6 @@
 
   ```sh
   MISE_ENV=mac mise bootstrap macos defaults apply
-  ```
-
-- [ ] mac 個別セットアップ（sudo のパスワード入力・Rosetta の同意を求められるので対話端末で実行する。
-      `bootstrap:mac-brew`/`bootstrap:mac-packages` は `raw = true` で TTY を受け取る）
-
-  ```sh
-  mise run bootstrap:mac
   ```
 
 - [ ] karabiner-elements
@@ -530,22 +533,22 @@
 雛形がある場合はコピー先が未作成ならコピーし、コピー先でプレースホルダーを実際の値に置き換えます。
 既存の設定を引き継ぐ場合は、不足項目だけ追記します。
 
-| 用途                                     | 雛形                                                                                                 | コピー先・設定内容                                                                                                                                                                                                    |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CodeRabbit の端末設定                    | `config/git/config.secret.sample`                                                                    | `~/.config/git/config.secret` に端末の値を設定する。[初期設定](#初期設定)を参照                                                                                                                                       |
-| 仕事用 Git の署名                        | `config/git/config.work.secret.sample` / `config/git/config.work3.secret.sample`                     | 利用するロールの `~/.config/git/config.work.secret` / `config.work3.secret` にメールアドレスと署名鍵を設定する。[初期設定](#初期設定)を参照                                                                           |
-| AWS の SSO・aws-vault                    | `aws/config.example`（配置後は `~/.aws/config.example`）                                             | work2 / work3 の `~/.aws/config` に SSO セッション、アカウント、ロールとプロファイルを設定する。[初期設定](#初期設定)を参照                                                                                           |
-| Sandbox の許可ドメイン                   | `config/sbx/allow-domains.work3.txt.example`                                                         | 同じディレクトリの `allow-domains.work3.txt` に必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                                  |
-| Sandbox の MCP サーバー                  | `config/sbx/mcp.work2.yml.example` / `config/sbx/mcp.work3.yml.example`                              | 同じディレクトリの `mcp.work2.yml` / `mcp.work3.yml` に社内 URL、リポジトリパスなどを設定する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                            |
-| Alembic の切替前検査                     | `config/git/work3.example/`                                                                          | `~/.config/git/work3/` に `config` と `guard` をコピーし、対象リポジトリの URL、パス、DB の接続先を設定する。[初期設定](#初期設定)を参照                                                                              |
-| 仕事用のシェル環境変数                   | なし                                                                                                 | 必要に応じて `~/.zshrc.secret` / `~/.zprofile.secret` を作る。[初期設定](#初期設定)を参照                                                                                                                             |
-| 仕事用のレビュー教訓の収集対象           | `config/agent-lessons/targets.work.yml.example`                                                      | `~/.config/agent-lessons/targets.work.yml` にリポジトリとチーム収集の有無を設定する。[収集対象の設定](agent-lessons.md#収集対象targetsyml-と-targetsnameyml)を参照                                                    |
-| 作者向けレビューのリポジトリ別追加段階   | `config/rulesync/.rulesync/skills/pr-author-all-review/work3.md.example`                             | 同じディレクトリの `work3.md` に対象リポジトリ、スキル、変更ファイルの条件を記入し、Rulesync で配布する。[リポジトリ別の追加レビュー](agent-lessons.md#リポジトリ別の追加レビュー)を参照                              |
-| PR の動作確認環境                        | `config/rulesync/.rulesync/skills/pr-behavior-review/config.example.md`                              | 初回実行時にスキルが `config.md` を作る。使うリポジトリの接続先、画面、テストデータなどを設定する。[動作確認スキルの設定手順](../config/rulesync/.rulesync/skills/pr-behavior-review/SKILL.md#入力と設定の補完)を参照 |
-| multi-worktree                           | `config/multi-worktree/config.toml.sample`（配置後は `~/.config/multi-worktree/config.toml.sample`） | `~/.config/multi-worktree/config.toml` にリポジトリと worktree の設定を記入する。[基本セットアップ](multi-worktree.md#基本セットアップ)を参照                                                                         |
-| Vicinae の個人・仕事用ショートカット     | `templates/vicinae/vicinae.secret.yaml.sample`                                                       | 同じディレクトリの `vicinae.secret.yaml` に URL やメールアドレスを設定する。[追加設定](#追加設定)を参照                                                                                                               |
-| navi の非公開チートシート                | `config/navi/template.cheat.md`                                                                      | 必要に応じて `config/navi/cheats/<名前>.secret.cheat.md` を作り、個人・仕事用のコマンドを記入する                                                                                                                     |
-| Claude Code のプロジェクト別ローカル設定 | なし                                                                                                 | 必要に応じて対象プロジェクトの `.claude/settings.local.json` でスキル表示などを設定する。[スキル設定](ai-skill.md)を参照                                                                                              |
+| 用途                                     | 雛形                                                                                                 | コピー先・設定内容                                                                                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CodeRabbit の端末設定                    | `config/git/config.secret.sample`                                                                    | `~/.config/git/config.secret` に端末の値を設定する。[初期設定](#初期設定)を参照                                                                                                                    |
+| 仕事用 Git の署名                        | `config/git/config.work.secret.sample` / `config/git/config.work3.secret.sample`                     | 利用するロールの `~/.config/git/config.work.secret` / `config.work3.secret` にメールアドレスと署名鍵を設定する。[初期設定](#初期設定)を参照                                                        |
+| AWS の SSO・aws-vault                    | `aws/config.example`（配置後は `~/.aws/config.example`）                                             | work2 / work3 の `~/.aws/config` に SSO セッション、アカウント、ロールとプロファイルを設定する。[初期設定](#初期設定)を参照                                                                        |
+| Sandbox の許可ドメイン                   | `config/sbx/kits/work3/common/common.yaml.example`                                                   | 同じディレクトリの `common.yaml` にコピーし、必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                 |
+| Sandbox の MCP サーバー                  | `config/sbx/mcp.work2.yml.example` / `config/sbx/mcp.work3.yml.example`                              | 同じディレクトリの `mcp.work2.yml` / `mcp.work3.yml` に社内 URL、リポジトリパスなどを設定する。[Sandbox の設定](docker-sandboxes.md)を参照                                                         |
+| Alembic の切替前検査                     | `config/git/work3.example/`                                                                          | `~/.config/git/work3/` に `config` と `guard` をコピーし、対象リポジトリの URL、パス、DB の接続先を設定する。[初期設定](#初期設定)を参照                                                           |
+| 仕事用のシェル環境変数                   | なし                                                                                                 | 必要に応じて `~/.zshrc.secret` / `~/.zprofile.secret` を作る。[初期設定](#初期設定)を参照                                                                                                          |
+| 仕事用のレビュー教訓の収集対象           | `config/agent-lessons/targets.work.yml.example`                                                      | `~/.config/agent-lessons/targets.work.yml` にリポジトリとチーム収集の有無を設定する。[収集対象の設定](agent-lessons.md#収集対象targetsyml-と-targetsnameyml)を参照                                 |
+| 作者向けレビューのリポジトリ別追加段階   | `ryo246912/skills-private` の `work3/<skill>/SKILL.md`（dotfiles 外）                                | 非公開スキルとして業務別の手順を管理する。[スキルリポジトリの管理](ai-skill.md#自作スキルの管理)を参照                                                                                             |
+| PR の動作確認環境                        | `skills` リポジトリの `skills/pr-behavior-review/config.example.md`                                  | 初回実行時に配布先へ `config.md` を作る。個人設定は同期対象外。[動作確認スキルの設定手順](https://github.com/ryo246912/skills/blob/main/skills/pr-behavior-review/SKILL.md#入力と設定の補完)を参照 |
+| multi-worktree                           | `config/multi-worktree/config.toml.sample`（配置後は `~/.config/multi-worktree/config.toml.sample`） | `~/.config/multi-worktree/config.toml` にリポジトリと worktree の設定を記入する。[基本セットアップ](multi-worktree.md#基本セットアップ)を参照                                                      |
+| Vicinae の個人・仕事用ショートカット     | `templates/vicinae/vicinae.secret.yaml.sample`                                                       | 同じディレクトリの `vicinae.secret.yaml` に URL やメールアドレスを設定する。[追加設定](#追加設定)を参照                                                                                            |
+| navi の非公開チートシート                | `config/navi/template.cheat.md`                                                                      | 必要に応じて `config/navi/cheats/<名前>.secret.cheat.md` を作り、個人・仕事用のコマンドを記入する                                                                                                  |
+| Claude Code のプロジェクト別ローカル設定 | なし                                                                                                 | 必要に応じて対象プロジェクトの `.claude/settings.local.json` でスキル表示などを設定する。[スキル設定](ai-skill.md)を参照                                                                           |
 
 ### 追加設定
 
@@ -554,6 +557,7 @@
     - [ ] 「TouchIDとパスワード」→指紋追加
   - [ ] Dock
     - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.macos.dock]` で管理している
+    - yab と T3 Code (Nightly) は bootstrap の Cask 導入で配置される。yab は公式 tap の `brew-cask:yetanotherbrowser/tap/yab` で管理する。
     - [ ] 適用して Dock を再起動する
 
       ```sh
