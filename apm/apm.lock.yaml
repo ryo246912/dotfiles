@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-23T00:24:09.818767+00:00'
+generated_at: '2026-12-23T06:20:46.815992+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -1122,27 +1122,27 @@ dependencies:
     source: LICENSE
     hash: sha256:1b5a3284715e75230a4d0b36ecd7199799546e5dc5a84b5728b4196107cadd17
 - repo_url: ctxrs/ctx
-  name: ctx-agent-history-search
+  name: ctx
   host: github.com
-  resolved_commit: 8ee759ab1efc0cad4d7b6d05027a7fe7e7f0d0a7
-  resolved_ref: v0.25.0
+  resolved_commit: ba0052855d72cfc4b4496ad3c39ca0767c2ab98b
+  resolved_ref: v2.7.1
   version: unknown
-  virtual_path: skills/ctx-agent-history-search
+  virtual_path: skills/ctx
   is_virtual: true
   package_type: claude_skill
   deployed_files:
-  - .agents/skills/ctx-agent-history-search
-  - .agents/skills/ctx-agent-history-search/LICENSE
-  - .agents/skills/ctx-agent-history-search/SKILL.md
-  - .claude/skills/ctx-agent-history-search
-  - .claude/skills/ctx-agent-history-search/LICENSE
-  - .claude/skills/ctx-agent-history-search/SKILL.md
+  - .agents/skills/ctx
+  - .agents/skills/ctx/LICENSE
+  - .agents/skills/ctx/SKILL.md
+  - .claude/skills/ctx
+  - .claude/skills/ctx/LICENSE
+  - .claude/skills/ctx/SKILL.md
   deployed_file_hashes:
-    .agents/skills/ctx-agent-history-search/LICENSE: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
-    .agents/skills/ctx-agent-history-search/SKILL.md: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
-    .claude/skills/ctx-agent-history-search/LICENSE: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
-    .claude/skills/ctx-agent-history-search/SKILL.md: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
-  content_hash: sha256:ebb14b3a85815b85689bd840bccad6294a56b793927d57b91b3e188e700ca46c
+    .agents/skills/ctx/LICENSE: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
+    .agents/skills/ctx/SKILL.md: sha256:76f1fc36a011a719bbf9789418e5dd1287a0d6de7603b6240a068f5ad23fc682
+    .claude/skills/ctx/LICENSE: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
+    .claude/skills/ctx/SKILL.md: sha256:76f1fc36a011a719bbf9789418e5dd1287a0d6de7603b6240a068f5ad23fc682
+  content_hash: sha256:0b76e711dd3af1d80bd50d8380cf24240e6eb9360da5eca4528b99c523f679f2
   carried_licenses:
   - path: LICENSE
     source: LICENSE
@@ -5435,31 +5435,31 @@ deployments:
   content_hash: sha256:a587ea95d8cb510e344eecbb3053607778fbfad9249bb72887b2aa09fae2bd7a
 - kind: project-relative
   target: claude
-  value: .claude/skills/ctx-agent-history-search
+  value: .claude/skills/ctx
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
   content_hash: null
 - kind: project-relative
   target: claude
-  value: .claude/skills/ctx-agent-history-search/LICENSE
+  value: .claude/skills/ctx/LICENSE
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
   content_hash: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
 - kind: project-relative
   target: claude
-  value: .claude/skills/ctx-agent-history-search/SKILL.md
+  value: .claude/skills/ctx/SKILL.md
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
-  content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
+  content_hash: sha256:76f1fc36a011a719bbf9789418e5dd1287a0d6de7603b6240a068f5ad23fc682
 - kind: project-relative
   target: claude
   value: .claude/skills/design-artifact
@@ -15191,31 +15191,31 @@ deployments:
   content_hash: sha256:a587ea95d8cb510e344eecbb3053607778fbfad9249bb72887b2aa09fae2bd7a
 - kind: project-relative
   target: codex
-  value: .agents/skills/ctx-agent-history-search
+  value: .agents/skills/ctx
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
   content_hash: null
 - kind: project-relative
   target: codex
-  value: .agents/skills/ctx-agent-history-search/LICENSE
+  value: .agents/skills/ctx/LICENSE
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
   content_hash: sha256:c1b9df1275e769f3dbab000d1e457a2d4b0f28eb5da6c77e48dc37eeba202ed7
 - kind: project-relative
   target: codex
-  value: .agents/skills/ctx-agent-history-search/SKILL.md
+  value: .agents/skills/ctx/SKILL.md
   runtime: null
   scope: project
   owners:
-  - ctxrs/ctx/skills/ctx-agent-history-search
-  active_owner: ctxrs/ctx/skills/ctx-agent-history-search
-  content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+  - ctxrs/ctx/skills/ctx
+  active_owner: ctxrs/ctx/skills/ctx
+  content_hash: sha256:76f1fc36a011a719bbf9789418e5dd1287a0d6de7603b6240a068f5ad23fc682
 - kind: project-relative
   target: codex
   value: .agents/skills/design-artifact
