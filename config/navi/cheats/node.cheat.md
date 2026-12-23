@@ -34,6 +34,15 @@ npm prune
 
 # npx for pnpm
 pnpm dlx <package>
+
+# pnpm : list installed packages marked deprecated by the registry
+pnpm audit deprecations
+
+# pnpm : list installed packages that do not support the current Node.js/platform
+pnpm audit engines
+
+# pnpm : show the version ranges direct dependents declare for a package
+pnpm why --ranges <package>
 ```
 
 ```sh
