@@ -1,1 +1,3 @@
+#:schema https://worktrunk.dev/schema/user-config.json
+# worktrunk 0.83 から公開された JSON Schema で、Taplo などのエディタがキーの補完と誤記の検出をする
 worktree-path = "{{ repo_path }}/../worktrees/{{ repo }}-{{ branch | sanitize }}"
