@@ -34,6 +34,7 @@ WRAPPERS = {
     "time",
     "timeout",
     "command",
+    "builtin",
     "exec",
     "xargs",
     "stdbuf",
@@ -144,12 +145,14 @@ def is_root_search(words, root_cwd):
     name = os.path.basename(words[0])
     if name in WRAPPERS:
         rest = [
-            i for i, w in enumerate(words) if os.path.basename(w) in SEARCHERS | SHELLS
+            i
+            for i, w in enumerate(words)
+            if os.path.basename(w) in SEARCHERS | SHELLS | {"eval"}
         ]
         return bool(rest) and is_root_search(words[rest[0] :], root_cwd)
     args = words[1:]
     if name == "eval":
-        return blocks(" ".join(args), root_cwd)
+        return blocks(" ".join(args[1:] if args[:1] == ["--"] else args), root_cwd)
     if name in SHELLS:
         for i, arg in enumerate(args[:-1]):
             if arg.startswith("-") and not arg.startswith("--") and "c" in arg:
@@ -168,7 +171,7 @@ def is_root_search(words, root_cwd):
     if name in ("find", "gfind"):
         paths, options = [], iter(args)
         for arg in options:
-            if arg in FIND_OPTIONS or re.fullmatch(r"-O\d*", arg):
+            if arg in FIND_OPTIONS or arg == "--" or re.fullmatch(r"-O\d*", arg):
                 continue
             if arg == "-D":
                 next(options, None)
