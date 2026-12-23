@@ -47,6 +47,7 @@ globs:
 
 - Claude Code では Bash の作業ディレクトリが呼び出しをまたいで保持されるため、毎回 `cd <dir> && ...` を前置せず、現在地を確認してから実行する。別ディレクトリのコマンドは絶対パスか `git -C <dir>` / `pnpm -C <dir>` などで指定する。Codex CLI など、呼び出しごとに作業ディレクトリを指定するツールでは `workdir` を明示する
 - パスは推測しない。Glob / `git ls-files` で実在を確認してから Read / Edit する
+- `find /`・`bfs /`・`fd ... /` のようなルートからのファイル全体検索をしない。ディスク全体を走査して I/O を占有し、同じマシンの sandbox や install が極端に遅くなるため。リポジトリ配下は `git ls-files` / `git grep`、ライブラリや実行ファイルは `ldconfig -p`・`pkg-config`・`mise where`・`which` などで場所を確かめ、ディレクトリを絞って探す（Claude Code・Codex CLI・Copilot CLI では PreToolUse hook がこの検索を拒否する）
 - Edit が失敗したら、同じ `old_string` を再試行せず、Read し直して現在の内容から指定する
 - 呼べるツールは、このセッションの一覧にあるものだけ。Claude Code で遅延ロードされるツールは ToolSearch で先に読み込む（他のツールでは対象外）
 - コマンドが無い（command not found）場合は、同じ呼び出しを繰り返さず `mise ls` / `which` で確認し、無いことをユーザーに報告する
