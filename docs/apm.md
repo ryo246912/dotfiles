@@ -132,7 +132,7 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
   0.37.0〜0.39.1 では読めないため、mise・`constraints.apm`・lockfile の version は必ず同じPRで揃えます。
   APM は解決結果が変わらない限り既存の lockfile を書き直さないため、`apm:lock-local` を実行しても `apm_version`
   は古いままです（0.41.0 → 0.42.0 では内容が変わらず、Renovate が書き換えた `apm_version` をそのまま使い、
-  `apm install --frozen` が成功することを確認した）。
+  `apm install --frozen` が成功することを確認した。0.42.0 → 1.0.0 も同様に内容は変わらない）。
   このタスクは一時ディレクトリで project scope の `apm install` を実行するだけで、`~/.apm` には触れないため、
   feature ブランチの worktree でも現在の checkout の `apm/apm.yml` から lockfile を作れます。
 - **project scope の生成物を commit しない**: `apm install` は `apm/` 配下に `.claude/`・`.agents/`・
@@ -206,8 +206,9 @@ apm list -g -f json
 から削除されるため、JSON を処理するときは `lock_target` を使います。
 
 `apm list` は `apm.yml` の scripts を表示しなくなりました。scripts の一覧だけを確認する場合は、対象の
-project directory で `apm run --list` を実行します（script は実行されません）。APM 0.40.3 以降、表示される
-command は概要だけで、引数は `[REDACTED]` になるため、内容は表示された file を開いて確認します。
+project directory で `apm run --list` を実行します（script は実行されません）。APM 1.0.0 以降は
+`pnpm run build` のような単語だけの command はそのまま表示し、option とその値を含む部分は `[REDACTED]` に
+伏せます。伏せられた部分は `apm.yml` を開いて確認します。
 
 ### 更新できる依存を確認する
 
@@ -227,6 +228,14 @@ JSON document を標準出力へ返します。jq などで絞り込むときに
 ```bash
 apm outdated -g -f json | jq -r '.data.packages[] | select(.status == "outdated") | .package'
 apm deps list -g -f json
+```
+
+APM 1.0.0 以降の `apm update -g --dry-run` は、更新される依存ごとに新旧の commit と、追加・削除・変更される
+skill・agent・instruction・prompt・hook・MCP server を表示します。lockfile と配置先は変更しないため、
+lockFileMaintenance で何が変わるかを事前に確認するときに使います。
+
+```bash
+apm update -g --dry-run
 ```
 
 依存の更新は Renovate のPR（tag の更新と lockFileMaintenance）で行います。ローカルで最新の commit に
