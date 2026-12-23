@@ -139,8 +139,10 @@ def launch_binding(pid, records, processes):
             if len(owned) == 1 and children == [root] and owner in processes:
                 births = {str(item): process_birth(item) for item in {pid, root, owner}}
                 created = owned[0].get("createdAt")
+                # Date.now() floors to milliseconds; only a birth in the next
+                # millisecond proves this is an older row.
                 if (any(value is None for value in births.values()) or type(created) is not int
-                        or created * 1000 < births[str(root)]):
+                        or births[str(root)] >= (created + 1) * 1000):
                     return None
                 return {"session": owned[0], "births": births, "identities": {
                     str(item): list(processes[item]) for item in {pid, root, owner}}}
@@ -303,20 +305,29 @@ def live_sessions(include_launches=True):
         if not isinstance(binding, dict) or not isinstance(binding.get("identities"), dict):
             continue
         identities = binding["identities"]
+        record = binding.get("session")
+        if not isinstance(record, dict):
+            continue
         births = binding.get("births")
         if (not isinstance(births, dict) or set(births) != set(identities)
                 or any(not pid.isdecimal() or type(birth) is not int
                        or process_birth(int(pid)) != birth for pid, birth in births.items())):
             continue
-        if not identities or any(not pid.isdecimal() or list(processes.get(int(pid), ())) != info
-                                 for pid, info in identities.items()):
+        # The manager can be reparented without changing identity. Keep the
+        # launch's parent links pinned, but only its start time for the owner.
+        if not identities or any(
+            not pid.isdecimal() or int(pid) not in processes
+            or not isinstance(info, list) or len(info) != 2
+            or processes[int(pid)][1] != info[1]
+            or (pid != str(record.get("ownerPid")) and processes[int(pid)][0] != info[0])
+            for pid, info in identities.items()
+        ):
             continue
-        record = binding.get("session")
         for row in rows:
             # Names may change; immutable registry fields must still identify
             # the original session, never a replacement in the same directory.
             fields = ("id", "ownerPid", "createdAt", "worktreePath", "presetId")
-            if (isinstance(record, dict) and all(row.get(key) == record.get(key) for key in fields)
+            if (all(row.get(key) == record.get(key) for key in fields)
                     and launch.get("worktree") == os.path.realpath(row["worktreePath"])
                     and launch.get("preset") == row.get("presetId")
                     and all(isinstance(launch.get(key), str) for key in ("sandbox", "script"))):
