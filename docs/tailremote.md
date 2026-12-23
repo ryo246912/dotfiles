@@ -61,6 +61,8 @@ tailremote display add --width 1920 --height 1080 --hidpi
 
 更新は `~/dotfiles` で変更を取り込んで配置し、`mise install github:LewisOrton/tailremote` を実行する。
 アプリを終了してから導入し、導入後に開き直す。バージョン管理は mise にそろえる。
+Mac ではアプリ内の Update ボタンや `tailremote update` を使わない。
+アプリのリンク先は mise のバージョン別ディレクトリなので、内蔵 updater で更新すると固定したバージョンの中身が書き換わる。
 
 ## Windows への導入
 
