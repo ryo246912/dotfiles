@@ -45,13 +45,8 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 
 
 def is_root(word):
-    return word.startswith("/") and os.path.normpath(word) in (
-        "/",
-        "//",
-        "/*",
-        "//*",
-        "/.*",
-        "//.*",
+    return word.startswith("/") and bool(
+        re.fullmatch(r"//?(\.?\*+)?", os.path.normpath(word))
     )
 
 
@@ -203,6 +198,7 @@ def blocks(command, root_cwd=False):
     if any(blocks(body, root_cwd) for body in scripts + subs):
         return True
     try:
+        text = re.sub(r"\$(?=['\"])", "", text)
         lexer = shlex.shlex(text, posix=True, punctuation_chars=PUNCTUATION)
         lexer.whitespace = " \t\r"
         lexer.whitespace_split = True
@@ -210,21 +206,26 @@ def blocks(command, root_cwd=False):
         tokens = list(lexer)
     except ValueError:
         return False
-    words, herestring = [], False
+    words, inputs, redirect = [], [], None
     for token in tokens + [";"]:
         punctuation = bool(token) and all(c in PUNCTUATION for c in token)
-        if (
-            herestring
-            and not punctuation
-            and any(os.path.basename(w) in SHELLS for w in words)
-            and blocks(token, root_cwd)
-        ):
-            return True
-        herestring = token == "<<<"
-        if herestring:
+        if redirect and not punctuation:
+            if redirect == "<<<":
+                inputs.append(token)
+            redirect = None
+            continue
+        redirect = None
+        if punctuation and set(token) <= set("<>&") and set(token) & set("<>"):
+            if words and words[-1].isdigit():
+                words.pop()
+            redirect = token
             continue
         if punctuation or token in KEYWORDS:
             if is_root_search(words, root_cwd):
+                return True
+            if any(os.path.basename(w) in SHELLS for w in words) and any(
+                blocks(i, root_cwd) for i in inputs
+            ):
                 return True
             if words[:1] == ["cd"]:
                 rest = words[1:]
@@ -232,7 +233,7 @@ def blocks(command, root_cwd=False):
                     if rest.pop(0) == "--":
                         break
                 root_cwd = bool(rest) and is_root(rest[0])
-            words = []
+            words, inputs = [], []
         else:
             words.append(token)
     return False
