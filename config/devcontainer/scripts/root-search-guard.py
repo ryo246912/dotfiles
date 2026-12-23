@@ -37,7 +37,7 @@ WRAPPERS = {
 }
 KEYWORDS = {"$", "{", "}", "!", "if", "elif", "then", "else", "while", "until", "do"}
 PUNCTUATION = ";&|()<>\n`"
-HEREDOC = re.compile(r"<<(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 
 
 def is_root(word):
@@ -47,35 +47,81 @@ def is_root(word):
 
 
 def strip_heredocs(text):
-    lines, ends = [], []
+    lines, body, ends = [], [], []
     for line in text.split("\n"):
-        if ends:
-            if (line.lstrip("\t") if ends[0][0] else line) == ends[0][1]:
-                ends.pop(0)
+        if not ends:
+            lines.append(line)
+            ends = [(m.group(1) == "-", m.group(3)) for m in HEREDOC.finditer(line)]
             continue
-        lines.append(line)
-        ends = [(m.group(1) == "-", m.group(3)) for m in HEREDOC.finditer(line)]
-    return "\n".join(lines)
+        body.append(line)
+        if (line.lstrip("\t") if ends[0][0] else line) == ends[0][1]:
+            ends.pop(0)
+            body = []
+    # 終端行が無いものは <<EOF に見えた別の文字列なので、本文として捨てずに検査する。
+    return "\n".join(lines + body)
 
 
-def substitutions(token):
-    i = 0
-    while i < len(token):
-        if token.startswith("$(", i):
-            depth, j = 1, i + 2
-            while j < len(token) and depth:
-                depth += {"(": 1, ")": -1}.get(token[j], 0)
-                j += 1
-            yield token[i + 2 : j - 1]
-            i = j
-        elif token[i] == "`":
-            j = token.find("`", i + 1)
-            if j < 0:
-                return
-            yield token[i + 1 : j]
-            i = j + 1
-        else:
+def closing_paren(text, start):
+    depth, quote, i = 1, None, start
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\" and quote == '"':
+                i += 1
+            elif c == quote:
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if not depth:
+                return i
+        i += 1
+    return len(text)
+
+
+def scan(text):
+    out, subs, quote, word_start, i = [], [], None, True, 0
+    while i < len(text):
+        c = text[i]
+        if quote == "'":
+            out.append(c)
+            quote = None if c == "'" else quote
             i += 1
+            continue
+        if c == "\\" and i + 1 < len(text):
+            if text[i + 1] != "\n":
+                out.append(text[i : i + 2])
+            word_start = False
+            i += 2
+            continue
+        if c == "#" and quote is None and word_start:
+            while i < len(text) and text[i] != "\n":
+                i += 1
+            continue
+        if text.startswith("$(", i) and not text.startswith("$((", i):
+            end = closing_paren(text, i + 2)
+            subs.append(text[i + 2 : end])
+            out.append(text[i : end + 1])
+            i, word_start = end + 1, False
+            continue
+        if c == "`":
+            end = text.find("`", i + 1)
+            end = len(text) if end < 0 else end
+            subs.append(text[i + 1 : end])
+            out.append(text[i : end + 1])
+            i, word_start = end + 1, False
+            continue
+        if c == '"':
+            quote = None if quote == '"' else '"'
+        elif c == "'" and quote is None:
+            quote = "'"
+        out.append(c)
+        word_start = quote is None and (c.isspace() or c in ";&|()<>")
+        i += 1
+    return "".join(out), subs
 
 
 def is_root_search(words, root_cwd):
@@ -110,12 +156,14 @@ def is_root_search(words, root_cwd):
 
 
 def blocks(command, root_cwd=False):
+    text, subs = scan(strip_heredocs(command))
+    if any(blocks(body, root_cwd) for body in subs):
+        return True
     try:
-        lexer = shlex.shlex(
-            strip_heredocs(command), posix=True, punctuation_chars=PUNCTUATION
-        )
+        lexer = shlex.shlex(text, posix=True, punctuation_chars=PUNCTUATION)
         lexer.whitespace = " \t\r"
         lexer.whitespace_split = True
+        lexer.commenters = ""
         tokens = list(lexer)
     except ValueError:
         return False
@@ -127,8 +175,6 @@ def blocks(command, root_cwd=False):
             if words[:1] == ["cd"]:
                 root_cwd = len(words) > 1 and is_root(words[1])
             words = []
-        elif any(blocks(body, root_cwd) for body in substitutions(token)):
-            return True
         else:
             words.append(token)
     return False
