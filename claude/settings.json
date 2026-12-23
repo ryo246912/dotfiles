@@ -214,6 +214,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [

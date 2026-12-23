@@ -149,11 +149,21 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                                                                                                                                  |
-| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、docs-style（yomiyasu、文書向けの i-have-adhd チェックリスト）、CodeRabbit レビュー、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、CodeRabbit レビュー等                                                                                                             |
-| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                                                                                   |
+`config/devcontainer/scripts/root-search-guard.py`（配置先は `~/.config/devcontainer/scripts/root-search-guard.py`）も
+Claude Code・Codex CLI・Copilot CLI の `preToolUse` に登録しています。`find /`・`bfs /`・`fd ... /` のような
+ルートからのファイル全体検索を実行前に拒否し、`git ls-files` などで範囲を絞って探すよう理由を返します。
+`sudo`・`timeout`・`xargs` などの前置き、`if`・`while` の条件、`bash -c`・`bash <<<`・`eval`・`$(...)`・`find -exec`・`fd -x` で実行するコマンドも見ます。
+`cd /` の後や作業ディレクトリが `/` のときは、相対パスや起点を省いた検索も拒否します。
+`EOF` のような識別子を区切りにしたヒアドキュメントの本文は、shell に渡すときと、区切りを引用符で囲まないときの `$(...)` だけを見ます。
+そのため `<<'EOF'` で渡す PR 本文やコミットメッセージに `find /` と書いても止まりません。
+Claude Code では Grep・Glob ツールの `path` が `/` のときと、Glob の `pattern` が `/**/`・`/*/` で始まるときも拒否します。
+ルートを探す必要があるときは、hook が効かない端末で人が実行してください。
+
+| ブロック           | 生成先                                | 内容                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、docs-style（yomiyasu、文書向けの i-have-adhd チェックリスト）、ルートからの全体検索の拒否、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、ルートからの全体検索の拒否、CodeRabbit レビュー等                                                                                                             |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | ルートからの全体検索の拒否、CodeRabbit レビュー                                                                                                                                                                   |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は
