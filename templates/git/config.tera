@@ -55,7 +55,8 @@
   syntax-theme = base16
   navigate = true
   line-numbers = true
-  side-by-side = true
+  # delta 0.21 から幅を指定でき、端末が 140 桁未満（tmux の分割ペインなど）では unified 表示にする
+  side-by-side = 140
 [interactive]
   diffFilter = delta --color-only
 [rerere]

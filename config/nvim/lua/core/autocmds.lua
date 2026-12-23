@@ -12,6 +12,18 @@ if vim.fn.has('unix') == 1 and vim.fn.system('uname -r'):find('microsoft') and v
   })
 end
 
+-- ヤンク・ペーストした範囲を一瞬ハイライトして、操作した範囲を確かめられるようにする
+-- （nvim 0.13 の vim.hl.hl_op と TextPutPost。古い nvim では何もしない）
+if vim.hl and vim.hl.hl_op then
+  local hl_op_group = vim.api.nvim_create_augroup('HighlightOperator', { clear = true })
+  vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+    group = hl_op_group,
+    callback = function()
+      vim.hl.hl_op({ timeout = 200 })
+    end,
+  })
+end
+
 -- nvim起動時にneo-treeを自動で開き、カーソルをエディタ側に移動
 local neotree_open_group = vim.api.nvim_create_augroup('NeoTreeOpen', { clear = true })
 vim.api.nvim_create_autocmd('VimEnter', {

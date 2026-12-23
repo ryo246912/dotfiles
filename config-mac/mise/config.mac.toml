@@ -14,6 +14,25 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
 "http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' }
 
+# 公式 Cask がないため macOS の公式リリースを使い、アプリをランチャーからも開けるようにする。
+[tools."github:tobi/disktree"]
+bin_path = "disktree.app/Contents/MacOS"
+os = ["macos"]
+platforms.macos-arm64 = { asset_pattern = "disktree-*-aarch64-macos.zip" }
+platforms.macos-x64 = { asset_pattern = "disktree-*-x86_64-macos.zip" }
+postinstall = '''
+set -eu
+mkdir -p "$HOME/Applications"
+app="$HOME/Applications/disktree.app"
+if [ -e "$app" ] && [ ! -L "$app" ]; then
+  echo "error: $app already exists; move it before installing disktree with mise" >&2
+  exit 1
+fi
+ln -sfn "$MISE_TOOL_INSTALL_PATH/disktree.app" "$app"
+'''
+strip_components = 0
+version = "0.11.0"
+
 # sudo が必要なインストーラーの実行前に認証し、他の導入処理とも端末の認証キャッシュを共有する。
 [tools."github:koyasi777/mozkey"]
 asset_pattern = "Mozkey_v{{ version }}_macos_universal.pkg"
@@ -61,7 +80,6 @@ version = "1.4.0"
 # 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
 # command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
 # 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
-"brew-cask:arc"               = "latest" # 1.158.1,84367
 "brew-cask:battery"           = "latest" # 1.4.0
 "brew-cask:bitwarden"         = "latest" # 2026.7.0
 "brew-cask:capso"             = "latest" # 1.2.7
@@ -86,16 +104,19 @@ version = "1.4.0"
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest"
 "brew-cask:slack"                             = "latest" # 4.51.180
 "brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
-"brew-cask:t3-code@nightly"                   = "latest" # 0.1.17-nightly.20261217.6360
+"brew-cask:t3-code@nightly"                   = "latest" # 0.1.18-nightly.20261220.6533
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う。Renovate の API 照会対象外なのでバージョン注記は付けない
-"brew-cask:thaw-app/tap/thaw@2"   = "latest"
-"brew-cask:thebrowsercompany-dia" = "latest" # 1.42.1,84365
-"brew-cask:vicinae"               = "latest" # 0.28.2
-"brew-cask:visual-studio-code"    = "latest" # 1.106.3
+"brew-cask:thaw-app/tap/thaw@2" = "latest"
+"brew-cask:vicinae"             = "latest" # 0.28.2
+"brew-cask:visual-studio-code"  = "latest" # 1.106.3
+
+# 公式 tap。mise 2026.12.8 の Mac で app・command_wrapper の実導入を確認済み。
+"brew-cask:yetanotherbrowser/tap/yab" = "latest"
 
 [bootstrap.brew.taps]
-"kamillobinski/thock" = "https://github.com/kamillobinski/homebrew-thock.git"
-"ryan-helou/tap"      = "https://github.com/ryan-helou/homebrew-tap.git"
+"kamillobinski/thock"   = "https://github.com/kamillobinski/homebrew-thock.git"
+"ryan-helou/tap"        = "https://github.com/ryan-helou/homebrew-tap.git"
+"yetanotherbrowser/tap" = "https://github.com/yetanotherbrowser/homebrew-tap.git"
 
 # 標準の packages で扱えない既存の導入処理も mise bootstrap から実行する。
 [bootstrap.hooks.pre-packages]
@@ -186,21 +207,6 @@ case "${HOST_ENV:-}" in
   ;;
 esac
 
-# figma: cask 定義が auto_updates を使っており mise の brew-cask シムが未対応。
-# work ホスト限定のため config.work2.toml の [bootstrap.packages] には置かず、この hook に寄せている
-case "${HOST_ENV:-}" in
-*work*)
-  if ! brew list --cask figma &>/dev/null; then
-    brew install --cask figma
-  else
-    echo "figma is already installed"
-  fi
-  ;;
-*)
-  echo "figma is work-only; skipping (HOST_ENV=${HOST_ENV:-unset})"
-  ;;
-esac
-
 # opencode-bar: 独自 tap（opgginc/tap）が Homebrew API メタデータ（api/cask/opencode-bar.json）
 # を公開しておらず、brew-cask 経由だと `mise bootstrap packages apply` が 404 で中断する
 if ! brew list --cask opencode-bar &>/dev/null; then
@@ -234,6 +240,222 @@ done
 MAC_BOOTSTRAP
 '''
 
+# sbx と host の負荷監視（docs/docker-sandboxes.md の「負荷監視と worktree の片付け」）。webhook URL を置いていない PC では何もせず終わる。
+# launchd には shell の環境が無いため、zsh -c で ~/.zshenv の PATH と MISE_ENV を読ませる。
+[bootstrap.macos.launchd.agents.sbx-load-monitor]
+args           = ["-c", "exec ~/.local/bin/sbx-load-monitor"]
+program        = "/bin/zsh"
+start_interval = 300
+stderr_path    = "~/Library/Logs/sbx-load-monitor.log"
+stdout_path    = "~/Library/Logs/sbx-load-monitor.log"
+
+# メモリが膨らみ続けるプロセスを止める（docs/daemon.md の mem-guard）。mds は root のプロセスなので LaunchDaemon にする。
+# root で動かす処理をホーム配下のスクリプトにしないのは、ユーザー権限のプロセスがそれを書き換えるだけで
+# root で任意のコードを動かせてしまうため。root:wheel 0644 の plist に本文と対象の一覧を埋め込む。
+# ユーザーのプロセス用に LaunchAgent を分けないのは、同じ処理を 2 か所に埋め込むことになるため。
+[bootstrap.macos.launchd.daemons.mem-guard]
+args = [
+    "-c",
+    '''
+set -euo pipefail
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+targets=${MEM_GUARD_TARGETS:?}
+max_kills=${MEM_GUARD_MAX_KILLS:-3}
+window_sec=${MEM_GUARD_WINDOW_SEC:-1800}
+log_file=${MEM_GUARD_LOG:-/var/log/mem-guard.log}
+state_dir=${MEM_GUARD_STATE_DIR:-/var/db/mem-guard}
+dry_run=${MEM_GUARD_DRY_RUN:-0}
+
+log() { printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*" >>"$log_file"; }
+is_count() { [[ $1 =~ ^[1-9][0-9]*$ ]]; }
+
+for name in max_kills window_sec; do
+  if ! is_count "${!name}"; then
+    log "error: $name must be a positive integer: ${!name}"
+    exit 2
+  fi
+done
+
+if [ -f "$log_file" ] && [ "$(stat -f %z "$log_file")" -gt 1048576 ]; then
+  mv -f "$log_file" "$log_file.1"
+fi
+mkdir -p "$state_dir"
+
+read -r console_user console_uid <<<"$(stat -f '%Su %u' /dev/console)"
+if ! [[ ${console_uid:-} =~ ^[0-9]+$ ]]; then
+  log "error: cannot get the console user"
+  exit 1
+fi
+
+# 1 行 1 対象: <実行ファイル名> <root|console> <しきい値MB> <kill|restart:アプリ名>
+rules=()
+seen=" "
+while read -r name owner threshold_mb action; do
+  [[ -z $name || $name == \#* ]] && continue
+  if ! [[ $name =~ ^[A-Za-z0-9_.-]+$ ]] || ! is_count "${threshold_mb:-}"; then
+    log "error: invalid target: $name $owner $threshold_mb $action"
+    exit 2
+  fi
+  case $owner in
+    root) uid=0 ;;
+    console) uid=$console_uid ;;
+    *) log "error: owner must be root or console: $name $owner"; exit 2 ;;
+  esac
+  case $action in
+    kill) ;;
+    restart:*)
+      if [ "$owner" != console ] || ! [[ ${action#restart:} =~ ^[A-Za-z0-9\ ._-]+$ ]]; then
+        log "error: restart needs owner console and an app name: $name $owner $action"
+        exit 2
+      fi
+      ;;
+    *) log "error: action must be kill or restart:<app>: $name $action"; exit 2 ;;
+  esac
+  if [[ $seen == *" $name/$owner "* ]]; then
+    log "error: duplicate target: $name $owner"
+    exit 2
+  fi
+  seen+="$name/$owner "
+  # ログイン画面ではコンソールの所有者が root になり、ユーザーのプロセスが無いので対象から外す
+  if [ "$owner" = console ] && [ "$console_uid" = 0 ]; then
+    continue
+  fi
+  rules+=("$name $uid $threshold_mb $action")
+done <<<"$targets"
+# 要素数の展開を使わないのは、mise がこの値を Tera で描画し、その書き方をコメントの開始と読むため
+[ -n "${rules[*]:-}" ] || exit 0
+
+# RSS は swap に追い出された分を含まないため、top の MEM（phys_footprint）で測る。
+# top の COMMAND は 16 文字で切れるので、名前と所有者は ps の実行ファイルのパスから取る
+if ! mem=$(top -l 1 -stats pid,mem); then
+  log "error: top failed"
+  exit 1
+fi
+if ! procs=$(ps -axo pid=,uid=,comm=); then
+  log "error: ps failed"
+  exit 1
+fi
+names=$(printf '%s\n' "${rules[@]}" | awk '{ printf "%s ", $1 }')
+if ! candidates=$(awk -v names="$names" '
+  BEGIN { n = split(names, t, " "); for (i = 1; i <= n; i++) want[t[i]] = 1 }
+  FNR == NR { if ($1 ~ /^[0-9]+$/) mb[$1] = $2; next }
+  {
+    pid = $1; uid = $2; sub(/^[ ]*[0-9]+[ ]+[0-9]+[ ]+/, ""); sub(/.*\//, "")
+    if (!($0 in want) || !(pid in mb)) next
+    if (!match(mb[pid], /^[0-9]+([.][0-9]+)?[BKMGT]/)) { print pid, uid, $0, "unparsable:" mb[pid]; next }
+    v = substr(mb[pid], 1, RLENGTH - 1) + 0; u = substr(mb[pid], RLENGTH, 1)
+    printf "%s %s %s %d\n", pid, uid, $0, (u == "B") ? v / 1048576 : (u == "K") ? v / 1024 : (u == "M") ? v : (u == "G") ? v * 1024 : v * 1048576
+  }' <(printf '%s\n' "$mem") <(printf '%s\n' "$procs")); then
+  log "error: awk failed"
+  exit 1
+fi
+[ -n "$candidates" ] || exit 0
+
+as_console_user() {
+  if [ "$(id -u)" = "$console_uid" ]; then
+    "$@"
+  else
+    launchctl asuser "$console_uid" sudo -u "$console_user" "$@"
+  fi
+}
+
+is_same_process() {
+  local info
+  info=$(ps -o uid=,comm= -p "$1") || return 1
+  [[ $info =~ ^\ *([0-9]+)\ +(.*)$ ]] && [ "${BASH_REMATCH[1]}" = "$2" ] && [ "${BASH_REMATCH[2]##*/}" = "$3" ]
+}
+
+restart_app() {
+  local pid=$1 uid=$2 name=$3 app=$4
+  if ! as_console_user osascript -e 'on run argv' -e 'with timeout of 10 seconds' \
+    -e 'quit application (item 1 of argv)' -e 'end timeout' -e 'end run' "$app"; then
+    log "warn: quit failed, sending TERM app=$app pid=$pid"
+  fi
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  if is_same_process "$pid" "$uid" "$name"; then
+    kill -TERM "$pid"
+    for _ in 1 2 3 4 5; do
+      is_same_process "$pid" "$uid" "$name" || break
+      sleep 1
+    done
+    if is_same_process "$pid" "$uid" "$name"; then
+      log "warn: still running after TERM app=$app pid=$pid"
+      return 1
+    fi
+  fi
+  as_console_user open -a "$app"
+}
+
+now=$(date +%s)
+status=0
+while read -r pid uid name mem_mb; do
+  for rule in "${rules[@]}"; do
+    read -r r_name r_uid threshold_mb action <<<"$rule"
+    [ "$r_name" = "$name" ] && [ "$r_uid" = "$uid" ] || continue
+    if [[ $mem_mb == unparsable:* ]]; then
+      log "error: cannot parse footprint pid=$pid name=$name mem=${mem_mb#unparsable:}"
+      status=1
+      continue
+    fi
+    [ "$mem_mb" -gt "$threshold_mb" ] || continue
+
+    state_file="$state_dir/$name.$uid.kills"
+    recent=0
+    if [ -f "$state_file" ]; then
+      recent=$(awk -v since=$((now - window_sec)) '$1 >= since' "$state_file" | wc -l | tr -d ' ')
+    fi
+
+    detail="name=$name pid=$pid uid=$uid mem_mb=$mem_mb threshold_mb=$threshold_mb action=$action"
+    if [ "$recent" -ge "$max_kills" ]; then
+      log "warn: skip $detail (already $recent kills in ${window_sec}s)"
+      continue
+    fi
+    if [ "$dry_run" = 1 ]; then
+      log "dry-run: $detail"
+      continue
+    fi
+    # 先の対象の restart を待つ間に、この PID が終わって別のプロセスに再利用されていることがある
+    is_same_process "$pid" "$uid" "$name" || continue
+    case $action in
+      kill) kill -TERM "$pid" && ok=1 || ok=0 ;;
+      restart:*) restart_app "$pid" "$uid" "$name" "${action#restart:}" && ok=1 || ok=0 ;;
+    esac
+    if [ "$ok" = 1 ]; then
+      log "kill $detail"
+    else
+      log "error: failed $detail"
+      status=1
+    fi
+    # 失敗も数えるのは、止められない対象に毎回同じ処理を繰り返さず warn: skip へ移るため
+    tmp=$(mktemp "$state_file.XXXXXX")
+    {
+      [ ! -f "$state_file" ] || awk -v since=$((now - window_sec)) '$1 >= since' "$state_file"
+      echo "$now"
+    } >"$tmp"
+    mv -f "$tmp" "$state_file"
+  done
+done <<<"$candidates"
+exit "$status"
+''',
+]
+program = "/bin/bash"
+start_interval = 120
+stderr_path = "/var/log/mem-guard.log"
+stdout_path = "/var/log/mem-guard.log"
+
+# 1 行 1 対象: <実行ファイル名> <実行ユーザー（root か console）> <しきい値MB> <止めたあとの動き（kill か restart:アプリ名）>
+# console はログイン中のユーザー。restart は osascript で終了させてから open -a で起動し直す。
+[bootstrap.macos.launchd.daemons.mem-guard.environment]
+MEM_GUARD_TARGETS = """
+mds                 root    200  kill
+mds_stores          root    200  kill
+CursorUIViewService console 1024 kill
+Thaw                console 1024 restart:Thaw
+"""
+
 # macOS defaults（`mise bootstrap macos defaults apply` で適用。）
 # Dock は起動時にしか設定を読まないため、適用後に `killall Dock` で再起動する。
 [bootstrap.macos.dock]
@@ -244,7 +466,8 @@ autohide = true
 # Keychain Access は macOS 15 以降 CoreServices/Applications に移っている。
 apps = [
     "/System/Applications/Apps.app",
-    "/Applications/Arc.app",
+    "/Applications/yab.app",
+    "/Applications/T3 Code (Nightly).app",
     "/Applications/Obsidian.app",
     "/Applications/Ghostty.app",
     "/Applications/Slack.app",

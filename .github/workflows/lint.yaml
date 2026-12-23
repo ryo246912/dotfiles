@@ -14,6 +14,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Renovate を含む bot の PR でも、lockfile の完全性と provenance を検証する。
+  actions-lock:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          install_args: "github:github/gh-actions-lock"
+      - name: Verify workflow lockfile
+        run: gh-actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   lint:
     if: ${{ ! endsWith(github.actor, '[bot]')}}
     runs-on: ubuntu-26.04
@@ -24,15 +42,17 @@ jobs:
     steps:
       # eBPF は VM runner が必要。checkout 前に登録し、全 lint とその後処理を監視する。
       - name: Monitor CI runtime
-        uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+        uses: cicd-sensor/cicd-sensor-action@v0.0.41
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # lint:file-mode が親コミット（PR では base）と比べるため、1 世代前まで取得する。
+      - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Get changed files
         id: changed-files
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        uses: tj-actions/changed-files@v47.0.6
         with:
           files_yaml: |
             json:
@@ -46,8 +66,8 @@ jobs:
               - "**/*.toml"
             actions:
               - ".github/workflows/*"
-              - ".github/jactionlint.yaml"
-              - ".github/jactionlint.yml"
+              - ".github/arbitre.yaml"
+              - ".github/arbitre.yml"
             dockerfile:
               - "**/Dockerfile*"
               - "**/docker-compose*.yml"
@@ -57,9 +77,9 @@ jobs:
             secret:
               - "**/*"
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/jactionlint aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:suzuki-shunsuke/pinact aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
@@ -68,10 +88,22 @@ jobs:
         background: true
         run: mise run lint:ls
 
+      - name: file mode
+        id: lint-file-mode
+        background: true
+        run: mise run lint:file-mode
+        env:
+          FILE_MODE_BASE: HEAD^1
+
       - name: rulesync generated files
         id: lint-rulesync
         background: true
         run: mise run lint:rulesync
+
+      - name: Locked public skills
+        id: lint-skills
+        background: true
+        run: mise run lint:skills
 
       - name: oxfmt (json)
         id: lint-json
@@ -97,11 +129,11 @@ jobs:
         background: true
         run: mise run lint:toml
 
-      - name: jactionlint
-        id: lint-jactionlint
+      - name: arbitre
+        id: lint-arbitre
         if: steps.changed-files.outputs.actions_any_changed == 'true'
         background: true
-        run: mise run lint:jactionlint
+        run: mise run lint:arbitre
 
       - name: ghalint
         id: lint-ghalint
@@ -118,14 +150,6 @@ jobs:
         run: mise run lint:zizmor
         env:
           GH_TOKEN: ${{ github.token }}
-
-      - name: pinact
-        id: lint-pinact
-        if: steps.changed-files.outputs.actions_any_changed == 'true'
-        background: true
-        run: mise run lint:pinact
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
 
       - name: dockerfile-pin
         id: lint-dockerfile-pin

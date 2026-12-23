@@ -621,6 +621,11 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` と `PostToolUseFailure` hook に登録しています。
+  rulesync（50.0.0）は Claude Code の `PostToolUseFailure` を生成しないため、こちらは `claude/settings.json` に直接書いています。ツール呼び出しの前の
+  途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えません。
+  英字 250 文字未満の 1 行の途中報告は上の `Stop` hook も出し直させませんが、しきい値（`JAPANESE_GUARD_MIN_LATIN_MID_LONG`）は
+  既定のままにしています。下げると、日本語の最終回答の後に前置きだけを書き直した応答がもう 1 通出るためです。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 
 ## 応答と文書の日本語を書き直させる（docs-style）
 
@@ -778,6 +783,9 @@ cclens-failures() {
 ```
 
 ## ブラウザ操作（Chrome DevTools MCP と Playwright）
+
+エージェントが試す手段の優先順は、共通ルール（`COMMON.md`）の「ブラウザ操作の手段」に従い、Claude in Chrome、
+yab browser、Chrome DevTools MCP、Playwright MCP の順です。最後の 2 つはどちらも使える場合、下の使い分けの指針（調査は Chrome DevTools MCP、画面操作は Playwright MCP）に従います。
 
 ブラウザを操作させる手段として、Chrome DevTools MCP と Playwright MCP（テストは `dev-webtest` skill が使う
 playwright-cli）を用途で使い分けます。両方の MCP を常に読み込むとツール定義でコンテキストを多く使い、

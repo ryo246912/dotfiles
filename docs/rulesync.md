@@ -26,8 +26,7 @@ worktree では apply・グローバル生成を実行しないでください�
     `~/.config/rulesync/.rulesync/` に残っていても削除はされない）
   - `rulesync.jsonc` の `"global": true` により、`~/.config/rulesync` から実行しても出力は
     カレントディレクトリではなく実際の `$HOME` 配下（`~/.claude/skills/...` 等）に書き込まれる
-  - ここに自作 skill（`memo` / `planning` / `pr-reviewer-all-review` 等、`config/rulesync/.rulesync/skills/`）や
-    共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
+  - ここには共通ルール（`config/rulesync/.rulesync/rules/COMMON.md`）、hooks
     （`config/rulesync/.rulesync/hooks.json`）、permissions
     （`config/rulesync/.rulesync/permissions.jsonc`）が入っている
 
@@ -66,7 +65,7 @@ CI でも毎回実行するため、ソース・設定・生成物の更新漏�
 | プロジェクト単位の skill 生成物    | `.claude/skills/`, `.agents/skills/`                                            | する     | 初回 clone とクラウド環境で生成前から dotfiles 専用 skill を使うため                                                              |
 | プロジェクト単位の hooks 生成物    | `.claude/settings.json`, `.codex/hooks.json`                                    | する     | 新しい clone やクラウド環境では rulesync を実行する前に AI のセッションが始まり、生成物がないと SessionStart フックが動かないから |
 | グローバル配布用の rulesync 設定   | `config/rulesync/rulesync.jsonc`                                                | する     | `[dotfiles]` で `~/.config/rulesync/rulesync.jsonc` へ配布する入力だから                                                          |
-| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, `.../skills/*/SKILL.md`            | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
+| グローバル配布用の rulesync source | `config/rulesync/.rulesync/rules/COMMON.md`, hooks, permissions                 | する     | `[dotfiles]` で `~/.config/rulesync/.rulesync/` へ配布するソースだから                                                            |
 | グローバル生成物                   | `~/.claude/`, `~/.codex/`, `~/.agents/`, `~/.copilot/` 配下へ生成されるファイル | しない   | `rulesync generate` で実ホームへ再生成される出力だから                                                                            |
 | hooks の所有記録                   | 各 hooks ファイルと同じディレクトリの `.rulesync-hooks-lock.json`               | しない   | 配布先で生成・更新される管理用の記録だから                                                                                        |
 
@@ -178,13 +177,17 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   （ワークスペース外の読み取りや一時ディレクトリへの書き込みが拒否される）ため、`:root` の読み取りと
   `:tmpdir` / `:slash_tmp` への書き込みを許可して従来相当にしている。承認は従来どおりユーザーが行う
   （`approvals_reviewer = "user"`。rulesync の既定は `auto_review`）。
+  Codex は `.env*`・`**/secrets/**` のような glob で書き込みだけを拒否できないため、edit の deny は読み取りも拒否する。
+  rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
+  実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
   コメントは保持されない。
 
 ## skill のコンテキストへの載せ方
 
-自作 skill（`config/rulesync/.rulesync/skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
+公開の自作 skill（`skills` リポジトリの `skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
+非公開 skill の正本は `skills-private` の `private/`・`work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
 
 ## 生成コマンド
 
@@ -192,7 +195,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 mise --cd "$HOME" run rulesync:generate
 ```
 
-`config/mise/tasks/dev.toml` で以下の2ステップを実行します。
+`rulesync:generate` は内部で `skills:sync` を呼び、固定版の自作スキルを同期してから、`config/mise/tasks/dev.toml` で以下の2ステップを実行します。`skills:sync` が失敗した場合（非公開リポジトリの取得時にGit認証が使えない場合など）は、後続のプロジェクト単位・グローバルの生成を実行せず、タスク全体が失敗します。
 
 1. **プロジェクト単位**: dotfiles リポジトリの checkout を `DOTFILES_DIR`（既定 `~/dotfiles`。
    別の場所に clone している場合は export で上書きする）として解決する。task 側は
@@ -217,6 +220,13 @@ mise --cd "$HOME" run rulesync:generate
   呼び出した → プロジェクト単位なら `cd ~/dotfiles`（`DOTFILES_DIR`）、グローバルなら
   `cd ~/.config/rulesync` してから実行する
 
+### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
+
+rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
+`~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
+グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
+
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`
 
 `rulesync.jsonc` に古い `baseDirs` フィールドが残っている場合に出る警告です。このリポジトリの
@@ -235,23 +245,12 @@ Codex で同じ skill が重複して見える場合があります。tsumiki �
 ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを確認してから削除する
 ```
 
-### 自作 skill を消しても配布先に残る
+### 自作 skill の同期と削除
 
-`config/rulesync/.rulesync/skills/` から skill を消しても、`delete: false` のため `~/.claude/skills/` と
-`~/.agents/skills/` の生成物は残ります。手動で削除してください。
-
-```bash
-rm -rf ~/.claude/skills/<name> ~/.agents/skills/<name>
-```
-
-`delete: true` にはしません。`--delete` は出力先のうち `.rulesync/` から生成されなかったファイルを消すため、
-同じ `~/.claude/skills/`・`~/.agents/skills/` に APM が置いた外部 skill まで消えてしまいます。
-
-レビュースキルの改名後は、次の順で旧名の `pr-reviewer-comment` と `pr-reviewer-comment-crit` を片付けます。
-
-1. 以前のコピーが `~/.config/rulesync/.rulesync/skills/` に残っていれば、旧名のディレクトリを削除します。ローカル設定を追加していた場合は先に退避します。
-2. Rulesync で再配布し、新しい `pr-reviewer-all-review` と `pr-crit` が生成されたことを確認します。
-3. `~/.claude/skills/` と `~/.agents/skills/` に残った旧名のディレクトリを削除します。
+自作 skill は [スキルリポジトリの管理](ai-skill.md#自作スキルの管理)に従い、`mise run skills:sync` で配置します。
+更新は `mise.toml` の `[bootstrap.repos]` のリリースタグを変更し、`mise run skills:sync` を実行します。独自のlockfileや所有ファイル台帳は使いません。
+配布元と同名のファイルは手編集があっても上書きされるため、`SKILL.md` などの変更は正本へ反映してください。`delete: false` により、追加した `config.md` などの個人設定や、生成対象外のAPMスキルは削除しません。ソースから削除したスキルも配置先に残るため、個人設定を確認・退避してから手動で削除します。
+`rulesync generate --delete` は使いません。
 
 ### プロジェクト単位の `.codex/config.toml` について
 
