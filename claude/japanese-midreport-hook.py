@@ -111,7 +111,16 @@ def load_guard():
     if spec is None or spec.loader is None:
         return None
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as e:  # noqa: BLE001
+        # japanese-guard の更新で読み込めなくなっても、ツール呼び出しのたびにエラーで止めないよう警告だけ出す。
+        print(
+            f"japanese-midreport: {path} を読み込めません（{e!r}）。"
+            "claude/japanese-midreport-hook.py を japanese-guard の現在の版に合わせてください。",
+            file=sys.stderr,
+        )
+        return None
     return module
 
 
