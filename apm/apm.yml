@@ -72,7 +72,7 @@ dependencies:
       targets:
         - codex
         - cursor
-    - ctxrs/ctx/skills/ctx-agent-history-search#v0.25.0
+    - ctxrs/ctx/skills/ctx-agent-history-search#v2.7.1
     - mattpocock/skills/skills/productivity/grill-me#v1.2.3
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
     - mattpocock/skills/skills/productivity/grilling#v1.2.3
