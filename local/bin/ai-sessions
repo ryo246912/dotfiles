@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import curses
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -22,6 +23,7 @@ STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state
 REGISTRY = Path.home() / ".config/ccmanager/sessions.json"
 TOKEN = re.compile(r"[a-f0-9]{32}")
 MAX_TAIL = 256 * 1024
+MAX_PREVIEW = 1024 * 1024
 HOOK_STATES = {"busy", "idle", "waiting_input", "pending_auto_approval"}
 
 
@@ -89,13 +91,72 @@ def record_state():
 
 
 def process_tree():
-    output = subprocess.check_output(["ps", "-axo", "pid=,ppid="], text=True)
-    return dict(tuple(map(int, line.split())) for line in output.splitlines() if line.strip())
+    output = subprocess.check_output(["ps", "-axo", "pid=,ppid=,lstart="], text=True)
+    return {int(pid): (int(parent), started) for pid, parent, started in
+            (line.split(None, 2) for line in output.splitlines() if line.strip())}
+
+
+def process_birth(pid):
+    # sbx runs on macOS. Use the kernel timestamp, not ps's second-resolution
+    # lstart: a replaced PID or an older registry row can share that second.
+    # Layout: apple-oss-distributions/xnu, bsd/sys/proc_info.h (proc_bsdinfo).
+    if sys.platform != "darwin":
+        return None
+    class BSDInfo(ctypes.Structure):
+        _fields_ = [("ids", ctypes.c_uint32 * 12), ("comm", ctypes.c_char * 16),
+                    ("name", ctypes.c_char * 32), ("details", ctypes.c_uint32 * 6),
+                    ("seconds", ctypes.c_uint64), ("microseconds", ctypes.c_uint64)]
+    try:
+        library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        library.proc_pidinfo.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64,
+                                         ctypes.c_void_p, ctypes.c_int]
+        library.proc_pidinfo.restype = ctypes.c_int
+        info = BSDInfo()
+        if library.proc_pidinfo(pid, 3, 0, ctypes.byref(info), ctypes.sizeof(info)) != ctypes.sizeof(info):
+            return None
+        return info.seconds * 1000000 + info.microseconds
+    except (OSError, AttributeError):
+        return None
+
+
+def registry_records():
+    records = read_json(REGISTRY).get("sessions", [])
+    return records if isinstance(records, list) else []
+
+
+def launch_binding(pid, records, processes):
+    # Bind once, at launch. The registry does not expose a PTY PID, so only a
+    # manager with one registry session and one direct child proves identity.
+    # Extra sessions or even transient hook children deliberately fail closed.
+    root = pid
+    seen = set()
+    while root in processes and root not in seen:
+        seen.add(root)
+        owner = processes[root][0]
+        owned = [row for row in records if isinstance(row, dict) and row.get("ownerPid") == owner]
+        if owned:
+            children = [child for child, info in processes.items() if info[0] == owner]
+            if len(owned) == 1 and children == [root] and owner in processes:
+                births = {str(item): process_birth(item) for item in {pid, root, owner}}
+                created = owned[0].get("createdAt")
+                if (any(value is None for value in births.values()) or type(created) is not int
+                        or created * 1000 < births[str(root)]):
+                    return None
+                return {"session": owned[0], "births": births, "identities": {
+                    str(item): list(processes[item]) for item in {pid, root, owner}}}
+            return None
+        root = owner
+    return None
 
 
 def register(args):
+    before = registry_records()
+    processes = process_tree()
+    binding = launch_binding(args.pid, before, processes)
+    if before != registry_records():
+        binding = None
     write_json(STATE_DIR / "launches" / args.token, {
-        "pid": args.pid, "preset": args.preset, "worktree": os.path.realpath(args.worktree),
+        "binding": binding, "pid": args.pid, "preset": args.preset, "worktree": os.path.realpath(args.worktree),
         "sandbox": args.sandbox, "script": str(Path(__file__).resolve()),
     })
 
@@ -110,7 +171,8 @@ def agent_hook():
         return
     try:
         payload = json.load(sys.stdin)
-        if not isinstance(payload, dict) or not payload.get("session_id"):
+        if (not isinstance(payload, dict) or payload.get("agent_id")
+                or not isinstance(payload.get("session_id"), str) or not payload["session_id"]):
             return
         path = sandbox_marker(token)
         previous = read_json(path)
@@ -184,28 +246,46 @@ def fetch_preview(token, launch, full):
     if full:
         command.append("--full")
     try:
-        result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True,
-                                text=True, check=True, timeout=4)
-        data = json.loads(result.stdout)
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError, subprocess.SubprocessError):
+        if not preview_is_current(token, launch):
+            return {}
+        # Spool output to disk, then read only a bounded response into memory.
+        with tempfile.TemporaryFile() as output:
+            subprocess.run(command, stdin=subprocess.DEVNULL, stdout=output,
+                           stderr=subprocess.DEVNULL, check=True, timeout=4)
+            output.seek(0)
+            response = output.read(MAX_PREVIEW + 1)
+        if len(response) > MAX_PREVIEW:
+            return {}
+        data = json.loads(response)
+        if (not isinstance(data, dict) or not isinstance(data.get("prompt"), str)
+                or not isinstance(data.get("messages"), list) or len(data["messages"]) > 16
+                or len(data["prompt"]) > 5000
+                or any(not isinstance(message, list) or len(message) != 2
+                       or message[0] not in ("user", "assistant")
+                       or not isinstance(message[1], str) or len(message[1]) > 5000
+                       for message in data["messages"])):
+            return {}
+        return data if preview_is_current(token, launch) else {}
+    except (OSError, ValueError, UnicodeError, RecursionError, subprocess.SubprocessError):
         return {}
 
 
+def preview_is_current(token, launch):
+    return any(row["launch"] == (token, launch) for row in live_sessions())
+
+
 def live_sessions(include_launches=True):
+    records = registry_records()
     processes = process_tree()
-    records = read_json(REGISTRY).get("sessions", [])
-    if not isinstance(records, list):
-        return []
+    stable = records == registry_records() if include_launches else False
     rows = []
-    groups = {}
     for record in records:
         if not isinstance(record, dict) or not all(
             isinstance(record.get(field), str) for field in ("id", "worktreePath")
         ):
             continue
         owner = record.get("ownerPid")
-        if not isinstance(owner, int) or owner not in processes:
+        if type(owner) is not int or owner not in processes:
             continue
         path = os.path.realpath(record["worktreePath"])
         state = read_json(session_state_path(record["id"]))
@@ -213,28 +293,38 @@ def live_sessions(include_launches=True):
                "presetName": state.get("presetName") or record.get("presetId") or "default",
                "state": state.get("state", "unknown"), "launch": None}
         rows.append(row)
-        groups.setdefault((owner, path, record.get("presetId")), []).append(row)
-    launches = {}
-    launch_files = (STATE_DIR / "launches").glob("*") if include_launches else ()
+    candidates = {}
+    launch_files = (STATE_DIR / "launches").glob("*") if stable else ()
     for file in launch_files:
         if not TOKEN.fullmatch(file.name):
             continue
         launch = read_json(file)
-        pid = launch.get("pid")
-        if not isinstance(pid, int) or pid not in processes:
+        binding = launch.get("binding")
+        if not isinstance(binding, dict) or not isinstance(binding.get("identities"), dict):
             continue
-        parent = processes[pid]
-        while parent > 1:
-            key = (parent, launch.get("worktree"), launch.get("preset"))
-            if key in groups:
-                launches.setdefault(key, []).append((file.name, launch))
-                break
-            parent = processes.get(parent, 0)
-    # A preset/worktree may have multiple active children under one CCManager.
-    # The public status hook offers no child PID to disambiguate those sessions.
-    for key, candidates in launches.items():
-        if len(candidates) == 1 and len(groups[key]) == 1:
-            groups[key][0]["launch"] = candidates[0]
+        identities = binding["identities"]
+        births = binding.get("births")
+        if (not isinstance(births, dict) or set(births) != set(identities)
+                or any(not pid.isdecimal() or type(birth) is not int
+                       or process_birth(int(pid)) != birth for pid, birth in births.items())):
+            continue
+        if not identities or any(not pid.isdecimal() or list(processes.get(int(pid), ())) != info
+                                 for pid, info in identities.items()):
+            continue
+        record = binding.get("session")
+        for row in rows:
+            # Names may change; immutable registry fields must still identify
+            # the original session, never a replacement in the same directory.
+            fields = ("id", "ownerPid", "createdAt", "worktreePath", "presetId")
+            if (isinstance(record, dict) and all(row.get(key) == record.get(key) for key in fields)
+                    and launch.get("worktree") == os.path.realpath(row["worktreePath"])
+                    and launch.get("preset") == row.get("presetId")
+                    and all(isinstance(launch.get(key), str) for key in ("sandbox", "script"))):
+                candidates.setdefault(row["id"], []).append((file.name, launch))
+    for row in rows:
+        matches = candidates.get(row["id"], [])
+        if len(matches) == 1:
+            row["launch"] = matches[0]
     return sorted(rows, key=lambda row: (STATES.get(row["state"], STATES["unknown"])[1] or 4,
                                         row["branch"], row["id"]))
 
@@ -288,6 +378,7 @@ def show(screen):
     screen.timeout(200)
     rows, cache, pending = [], {}, {}
     selected = None
+    preview_open = True
     index, waiting, editing, query, scroll = 0, False, False, "", 0
     refresh_at = 0
     with ThreadPoolExecutor(max_workers=4) as executor:
@@ -320,7 +411,7 @@ def show(screen):
             if focused != selected:
                 scroll = 0
             selected = focused
-            requests = [(selected_row["launch"], True)] if selected_row and selected_row["launch"] else []
+            requests = [(selected_row["launch"], True)] if preview_open and selected_row and selected_row["launch"] else []
             requests.extend((launch, False) for launch in sorted(
                 (row["launch"] for row in rows if row["launch"]),
                 key=lambda launch: cache.get((launch[0], False), (-10, {}))[0]))
@@ -349,9 +440,9 @@ def show(screen):
             if not visible:
                 put(screen, 2, "該当するセッションがありません")
             y = max(1, min(limit, len(visible))) + 3
-            put(screen, y, "会話プレビュー", curses.A_BOLD)
+            put(screen, y, "会話プレビュー" if preview_open else "会話プレビュー（閉じています）", curses.A_BOLD)
             messages = []
-            if selected_row and selected_row["launch"]:
+            if preview_open and selected_row and selected_row["launch"]:
                 token = selected_row["launch"][0]
                 data = cache.get((token, True), (0, {}))[1]
                 for role, content in data.get("messages", []):
@@ -366,12 +457,12 @@ def show(screen):
             for line in messages[max(0, end - room):end] if room else []:
                 y += 1
                 put(screen, y, line)
-            if not messages:
+            if preview_open and not messages:
                 detail = ("会話ログをまだ取得できません" if selected_row and selected_row["launch"]
                           else "このセッションの会話を一意に特定できません")
                 put(screen, y + 1, detail)
             footer = f"/ {query}_" if editing else (
-                "↑↓ 選択  PgUp/PgDn スクロール  / 検索  "
+                "↑↓ 選択  Enter 会話の開閉  PgUp/PgDn スクロール  / 検索  "
                 f"w {'入力待ちのみ' if waiting else '全件'}  Esc 閉じる"
             )
             put(screen, height - 1, footer)
@@ -392,6 +483,9 @@ def show(screen):
             elif key in ("j", "k", curses.KEY_DOWN, curses.KEY_UP):
                 index = max(0, min(len(visible) - 1, index + (1 if key in ("j", curses.KEY_DOWN) else -1)))
                 selected = visible[index][0]["id"] if visible else None
+                scroll = 0
+            elif key in ("\n", "\r", curses.KEY_ENTER):
+                preview_open = not preview_open
                 scroll = 0
             elif key == curses.KEY_PPAGE:
                 scroll += 8
@@ -426,11 +520,10 @@ def main():
         curses.wrapper(show)
     elif args.command == "summary":
         rows = live_sessions(include_launches=False)
-        if rows:
-            print("AI " + " ".join(
+        print(("AI " + " ".join(
                 f"{STATES[state][0].split()[0]}{sum(row['state'] == state for row in rows)}"
                 for state in ("waiting_input", "busy", "idle", "unknown")
-            ))
+        )) if rows else "", flush=True)
     elif args.command == "record-state":
         record_state()
     elif args.command == "register":

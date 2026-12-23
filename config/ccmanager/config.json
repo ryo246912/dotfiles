@@ -162,12 +162,12 @@
         "command": "zsh",
         "args": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
+          "AI_SESSIONS_PRESET=sbx-work3-2 exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
           "sbx-agent"
         ],
         "fallbackArgs": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
+          "AI_SESSIONS_PRESET=sbx-work3-2 exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
           "sbx-agent"
         ],
         "detectionStrategy": "claude"
