@@ -621,6 +621,9 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+- `claude/settings.json` の `env` で `JAPANESE_GUARD_MIN_LATIN_MID_LONG` を `25` にしています。既定（250）では
+  ツール呼び出しの前の 1 行の途中報告を見ないため、英語の途中報告がそのまま残ります。英字 25 文字以上の 1 行の
+  途中報告も、ターンの終わりに日本語で出し直させます。
 
 ## 応答と文書の日本語を書き直させる（docs-style）
 
