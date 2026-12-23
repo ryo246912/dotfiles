@@ -624,7 +624,8 @@ Codex CLI・Copilot CLI には登録していません。
 - `claude/settings.json` の `env` で `JAPANESE_GUARD_MIN_LATIN_MID_LONG` を `25` にしています。既定（250）では
   ツール呼び出しの前の 1 行の途中報告を見ないため、英語の途中報告がそのまま残ります。英字 25 文字以上の 1 行の
   途中報告も、ターンの終わりに日本語で出し直させます。
-- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` hook に登録しています。ツール呼び出しの前の
+- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` と `PostToolUseFailure` hook に登録しています。
+  rulesync（50.0.0）は Claude Code の `PostToolUseFailure` を生成しないため、こちらは `claude/settings.json` に直接書いています。ツール呼び出しの前の
   途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えず、
   出し直しは上の `Stop` hook に任せます。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 

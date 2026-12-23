@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ツール呼び出しの直前に書いた途中報告が英語なら、以降の報告を日本語で書くよう Claude に伝える PostToolUse hook。
+# ツール呼び出しの直前に書いた途中報告が英語なら、以降の報告を日本語で書くよう Claude に伝える PostToolUse / PostToolUseFailure hook。
 # japanese-guard の Stop hook はターンの終わりにしか差し戻せず、ターン中は英語の途中報告が続くため、ツール呼び出しの
 # たびに検査する。画面に出た報告は書き換えられないので、ここでは書き直させず、次の報告から日本語に戻させる。
 # hook は標準入力の JSON を読み、ツール呼び出しのたびに動くので、起動の遅い mise tasks ではなくスクリプトにする。
@@ -12,6 +12,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 CONTEXT = (
@@ -21,34 +22,75 @@ CONTEXT = (
     "この報告を今すぐ書き直す必要はありません。"
 )
 REQUIRED = ("DISABLED", "head", "is_mid_report_english")
+TAIL_BYTES = 256 * 1024
+WAIT_SECONDS = 1
 
 
-def report_before(path: str, tool_use_id: str) -> list[str]:
+def scan(lines: list[bytes], tool_use_id: str) -> tuple[list[str], bool] | None:
     # 1 つの応答は content のブロックごとに別のエントリとして記録されるので、エントリをまたいで直前のツール呼び出しからの本文を集める。
+    # 戻り値の bool は、範囲内で区切り（直前のツール呼び出しかユーザーの発言）を見つけたか。
     pending: list[str] = []
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        for line in f:
-            try:
-                entry = json.loads(line)
-            except ValueError:
+    bounded = False
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("type") == "user":
+            pending = []
+            bounded = True
+            continue
+        if entry.get("type") != "assistant":
+            continue
+        for block in entry.get("message", {}).get("content") or []:
+            if not isinstance(block, dict):
                 continue
-            if not isinstance(entry, dict) or entry.get("type") != "assistant":
-                continue
-            for block in entry.get("message", {}).get("content") or []:
-                if not isinstance(block, dict):
-                    continue
-                if block.get("type") == "tool_use":
-                    if block.get("id") == tool_use_id:
-                        return pending
-                    pending = []
-                elif block.get("type") == "text":
-                    pending.append(block.get("text") or "")
-                elif (
-                    block.get("type") == "thinking"
-                    and entry.get("thinkingDisplay") == "updates"
-                ):
-                    pending.append(block.get("thinking") or "")
-    return []
+            if block.get("type") == "tool_use":
+                if block.get("id") == tool_use_id:
+                    return pending, bounded
+                pending = []
+                bounded = True
+            elif block.get("type") == "text":
+                pending.append(block.get("text") or "")
+            elif (
+                block.get("type") == "thinking"
+                and entry.get("thinkingDisplay") == "updates"
+            ):
+                pending.append(block.get("thinking") or "")
+    return None
+
+
+def report_before(path: str, tool_use_id: str) -> list[str] | None:
+    # 対象のツール呼び出しは末尾付近にあるので、長い transcript を毎回先頭から読まないよう末尾から読む範囲を広げる。
+    with open(path, "rb") as f:
+        size = f.seek(0, 2)
+        window = TAIL_BYTES
+        while True:
+            offset = max(size - window, 0)
+            f.seek(offset)
+            lines = f.read().splitlines()
+            if offset:
+                lines = lines[1:]
+            found = scan(lines, tool_use_id)
+            if found is not None and (found[1] or not offset):
+                return found[0]
+            if not offset:
+                return None
+            window *= 4
+
+
+def wait_report(path: str, tool_use_id: str, wait: float) -> list[str]:
+    # transcript への書き込みは hook の起動と非同期なので、対象のツール呼び出しが記録されるまで少し待つ。
+    deadline = time.monotonic() + wait
+    while True:
+        texts = report_before(path, tool_use_id)
+        if texts is not None:
+            return texts
+        if time.monotonic() >= deadline:
+            return []
+        time.sleep(0.1)
 
 
 def load_guard():
@@ -80,12 +122,18 @@ def main() -> int:
         return 0
     if not isinstance(payload, dict):
         return 0
-    path = payload.get("transcript_path")
+    path = payload.get("agent_transcript_path") or payload.get("transcript_path")
     tool_use_id = payload.get("tool_use_id")
     if not path or not tool_use_id:
         return 0
+    # subagent のツール呼び出しは親の transcript に載らないことがあり、待つとツール呼び出しのたびに遅れるので待たない。
+    wait = (
+        0
+        if payload.get("agent_id") and not payload.get("agent_transcript_path")
+        else WAIT_SECONDS
+    )
     try:
-        texts = [t for t in report_before(path, tool_use_id) if t.strip()]
+        texts = [t for t in wait_report(path, tool_use_id, wait) if t.strip()]
     except OSError:
         return 0
     if not texts:
@@ -113,7 +161,7 @@ def main() -> int:
         json.dumps(
             {
                 "hookSpecificOutput": {
-                    "hookEventName": "PostToolUse",
+                    "hookEventName": payload.get("hook_event_name") or "PostToolUse",
                     "additionalContext": CONTEXT.format(quoted=quoted),
                 }
             }
