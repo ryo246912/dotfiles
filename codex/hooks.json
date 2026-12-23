@@ -12,6 +12,11 @@
             "type": "command",
             "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
             "timeout": 40
+          },
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
+            "timeout": 5
           }
         ]
       }
@@ -37,6 +42,11 @@
       {
         "matcher": "Bash|exec_command|shell_command|shell",
         "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 5
+          },
           {
             "type": "command",
             "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",

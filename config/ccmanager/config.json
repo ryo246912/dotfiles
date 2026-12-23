@@ -67,6 +67,16 @@
         "detectionStrategy": "claude"
       },
       {
+        "id": "11",
+        "name": "Claude Work3-2",
+        "command": "sh",
+        "args": [
+          "-c",
+          "CLAUDE_CONFIG_DIR=\"$HOME/.claude-work3-2\" exec claude --dangerously-skip-permissions"
+        ],
+        "detectionStrategy": "claude"
+      },
+      {
         "id": "codex",
         "name": "Codex",
         "command": "codex",
@@ -142,6 +152,22 @@
         "fallbackArgs": [
           "-c",
           "AI_SESSIONS_PRESET=sbx-work3 exec sbx-agent claude --config-dir \"$HOME/.claude-work3\" --claude-account work3 --name-prefix w3 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "detectionStrategy": "claude"
+      },
+      {
+        "id": "sbx-work3-2",
+        "name": "Claude Work3-2 (Docker Sandbox)",
+        "command": "zsh",
+        "args": [
+          "-c",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "fallbackArgs": [
+          "-c",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
           "sbx-agent"
         ],
         "detectionStrategy": "claude"

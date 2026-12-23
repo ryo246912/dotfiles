@@ -109,6 +109,11 @@
         "**/fnox.local.toml": "deny",
         "~/.ssh/id_rsa": "deny",
         "~/.ssh/id_ed25519": "deny",
+        // Codex は書き込みだけの拒否を非末尾の glob では表せず、edit の deny が読み取りも塞ぐ。
+        // rulesync v45+ の doctor --strict が変換警告を出すため、実際に効く読み取り拒否を read 側にも明記する。
+        ".env*": "deny",
+        "**/.env*": "deny",
+        "**/secrets/**": "deny",
       },
       "edit": {
         ":tmpdir": "allow",
