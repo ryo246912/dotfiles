@@ -93,6 +93,11 @@ def wait_report(path: str, tool_use_id: str, wait: float) -> list[str]:
         time.sleep(0.1)
 
 
+def warn(message: str) -> None:
+    # 終了コード 0 の stderr は debug ログにしか出ず、判定が止まっても気づけないため、systemMessage でユーザーに見せる。
+    print(json.dumps({"systemMessage": "japanese-midreport: " + message}))
+
+
 def load_guard():
     try:
         root = subprocess.run(
@@ -115,10 +120,9 @@ def load_guard():
         spec.loader.exec_module(module)
     except Exception as e:  # noqa: BLE001
         # japanese-guard の更新で読み込めなくなっても、ツール呼び出しのたびにエラーで止めないよう警告だけ出す。
-        print(
-            f"japanese-midreport: {path} を読み込めません（{e!r}）。"
-            "claude/japanese-midreport-hook.py を japanese-guard の現在の版に合わせてください。",
-            file=sys.stderr,
+        warn(
+            f"{path} を読み込めません（{e!r}）。"
+            "claude/japanese-midreport-hook.py を japanese-guard の現在の版に合わせてください。"
         )
         return None
     return module
@@ -154,10 +158,9 @@ def main() -> int:
     if missing:
         # japanese-guard は main ブランチを追うため、更新で内部の関数名が変わることがある。毎回のツール呼び出しを
         # エラーで止めないよう、警告だけ出して通す。
-        print(
-            f"japanese-midreport: japanese-guard に {', '.join(missing)} がありません。"
-            "claude/japanese-midreport-hook.py を japanese-guard の現在の関数に合わせてください。",
-            file=sys.stderr,
+        warn(
+            f"japanese-guard に {', '.join(missing)} がありません。"
+            "claude/japanese-midreport-hook.py を japanese-guard の現在の関数に合わせてください。"
         )
         return 0
     if guard.DISABLED:
