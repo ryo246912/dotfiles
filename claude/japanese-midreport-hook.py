@@ -22,34 +22,31 @@ CONTEXT = (
 )
 
 
-def read_entries(path: str) -> list[dict]:
-    entries = []
+def report_before(path: str, tool_use_id: str) -> list[str]:
+    # 1 つの応答は content のブロックごとに別のエントリとして記録されるので、エントリをまたいで直前のツール呼び出しからの本文を集める。
+    pending: list[str] = []
     with open(path, encoding="utf-8", errors="ignore") as f:
         for line in f:
             try:
-                entries.append(json.loads(line))
+                entry = json.loads(line)
             except ValueError:
                 continue
-    return entries
-
-
-def report_before(entries: list[dict], tool_use_id: str) -> list[str]:
-    # 1 つの応答は content のブロックごとに別のエントリとして記録されるので、エントリをまたいで直前のツール呼び出しからの本文を集める。
-    pending: list[str] = []
-    for entry in entries:
-        if entry.get("type") != "assistant":
-            continue
-        for block in entry.get("message", {}).get("content") or []:
-            if not isinstance(block, dict):
+            if not isinstance(entry, dict) or entry.get("type") != "assistant":
                 continue
-            if block.get("type") == "tool_use":
-                if block.get("id") == tool_use_id:
-                    return pending
-                pending = []
-            elif block.get("type") == "text":
-                pending.append(block.get("text") or "")
-            elif block.get("type") == "thinking" and entry.get("thinkingDisplay") == "updates":
-                pending.append(block.get("thinking") or "")
+            for block in entry.get("message", {}).get("content") or []:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "tool_use":
+                    if block.get("id") == tool_use_id:
+                        return pending
+                    pending = []
+                elif block.get("type") == "text":
+                    pending.append(block.get("text") or "")
+                elif (
+                    block.get("type") == "thinking"
+                    and entry.get("thinkingDisplay") == "updates"
+                ):
+                    pending.append(block.get("thinking") or "")
     return []
 
 
@@ -87,7 +84,7 @@ def main() -> int:
     if not path or not tool_use_id:
         return 0
     try:
-        texts = [t for t in report_before(read_entries(path), tool_use_id) if t.strip()]
+        texts = [t for t in report_before(path, tool_use_id) if t.strip()]
     except OSError:
         return 0
     if not texts:
