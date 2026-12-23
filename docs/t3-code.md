@@ -607,7 +607,7 @@ T3 の一覧には親で絞る引数がないため、範囲の下限より古�
 
 ```text
 /delegate-list                                   # 直近 7 日
-/delegate-list -d 30d                            # 直近 30 日
+/delegate-list -d 30                             # 直近 30 日
 /delegate-list --since 2026-12-10 --until 2026-12-15   # 12-10 0:00〜12-15 24:00（JST）に作った子
 /delegate-list -a                                # 自動のサブエージェントも含める
 ```
