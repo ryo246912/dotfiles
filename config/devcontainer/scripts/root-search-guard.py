@@ -9,6 +9,7 @@ import os
 import re
 import shlex
 import sys
+from itertools import takewhile
 
 REASON = (
     "root-search-guard: ルート（/）からのファイル全体検索（find / bfs / fd）は禁止しています。"
@@ -20,7 +21,9 @@ REASON = (
 SEARCHERS = {"find", "gfind", "bfs", "fd", "fdfind"}
 FIND_EXEC = {"-exec", "-execdir", "-ok", "-okdir"}
 FD_EXEC = {"-x", "--exec", "-X", "--exec-batch"}
+FIND_OPTIONS = {"-H", "-L", "-P"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
+SHELL_LINE = re.compile(r"(?:^|[\s;&|(])(?:\S*/)?(?:bash|sh|zsh|dash)(?:\s|$)")
 WRAPPERS = {
     "sudo",
     "doas",
@@ -47,18 +50,25 @@ def is_root(word):
 
 
 def strip_heredocs(text):
-    lines, body, ends = [], [], []
+    lines, body, ends, scripts, expanded = [], [], [], [], []
     for line in text.split("\n"):
         if not ends:
             lines.append(line)
-            ends = [(m.group(1) == "-", m.group(3)) for m in HEREDOC.finditer(line)]
+            shell = bool(SHELL_LINE.search(line))
+            ends = [
+                (m.group(1) == "-", m.group(3), shell, not m.group(2))
+                for m in HEREDOC.finditer(line)
+            ]
             continue
-        body.append(line)
-        if (line.lstrip("\t") if ends[0][0] else line) == ends[0][1]:
+        dash, end, shell, unquoted = ends[0]
+        if (line.lstrip("\t") if dash else line) == end:
+            (scripts if shell else expanded if unquoted else []).append("\n".join(body))
             ends.pop(0)
             body = []
+            continue
+        body.append(line)
     # 終端行が無いものは <<EOF に見えた別の文字列なので、本文として捨てずに検査する。
-    return "\n".join(lines + body)
+    return "\n".join(lines + body), scripts, expanded
 
 
 def closing_paren(text, start):
@@ -82,7 +92,7 @@ def closing_paren(text, start):
     return len(text)
 
 
-def scan(text):
+def scan(text, heredoc=False):
     out, subs, quote, word_start, i = [], [], None, True, 0
     while i < len(text):
         c = text[i]
@@ -97,7 +107,7 @@ def scan(text):
             word_start = False
             i += 2
             continue
-        if c == "#" and quote is None and word_start:
+        if c == "#" and quote is None and word_start and not heredoc:
             while i < len(text) and text[i] != "\n":
                 i += 1
             continue
@@ -114,7 +124,9 @@ def scan(text):
             out.append(text[i : end + 1])
             i, word_start = end + 1, False
             continue
-        if c == '"':
+        if heredoc:
+            pass
+        elif c == '"':
             quote = None if quote == '"' else '"'
         elif c == "'" and quote is None:
             quote = "'"
@@ -136,6 +148,8 @@ def is_root_search(words, root_cwd):
         ]
         return bool(rest) and is_root_search(words[rest[0] :], root_cwd)
     args = words[1:]
+    if name == "eval":
+        return blocks(" ".join(args), root_cwd)
     if name in SHELLS:
         for i, arg in enumerate(args[:-1]):
             if arg.startswith("-") and not arg.startswith("--") and "c" in arg:
@@ -144,10 +158,29 @@ def is_root_search(words, root_cwd):
     if name not in SEARCHERS:
         return False
     stops = FD_EXEC if name.startswith("fd") else FIND_EXEC
+    for i, arg in enumerate(args):
+        if arg in stops:
+            command = list(takewhile(lambda w: w not in (";", "+"), args[i + 1 :]))
+            if is_root_search(command, root_cwd):
+                return True
+            args = args[:i]
+            break
+    if name in ("find", "gfind"):
+        paths, options = [], iter(args)
+        for arg in options:
+            if arg in FIND_OPTIONS or re.fullmatch(r"-O\d*", arg):
+                continue
+            if arg == "-D":
+                next(options, None)
+                continue
+            if arg.startswith("-") or arg in ("(", "!"):
+                break
+            paths.append(arg)
+        return any(is_root(p) for p in paths) or (
+            root_cwd and not any(p.startswith("/") for p in paths)
+        )
     absolute = False
     for arg in args:
-        if arg in stops:
-            break
         value = arg.split("=", 1)[1] if arg.startswith("--") and "=" in arg else arg
         if is_root(value):
             return True
@@ -156,8 +189,10 @@ def is_root_search(words, root_cwd):
 
 
 def blocks(command, root_cwd=False):
-    text, subs = scan(strip_heredocs(command))
-    if any(blocks(body, root_cwd) for body in subs):
+    text, scripts, expanded = strip_heredocs(command)
+    text, subs = scan(text)
+    subs += [sub for body in expanded for sub in scan(body, heredoc=True)[1]]
+    if any(blocks(body, root_cwd) for body in scripts + subs):
         return True
     try:
         lexer = shlex.shlex(text, posix=True, punctuation_chars=PUNCTUATION)
@@ -173,7 +208,11 @@ def blocks(command, root_cwd=False):
             if is_root_search(words, root_cwd):
                 return True
             if words[:1] == ["cd"]:
-                root_cwd = len(words) > 1 and is_root(words[1])
+                rest = words[1:]
+                while rest and rest[0].startswith("-") and rest[0] != "-":
+                    if rest.pop(0) == "--":
+                        break
+                root_cwd = bool(rest) and is_root(rest[0])
             words = []
         else:
             words.append(token)
