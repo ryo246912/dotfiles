@@ -423,7 +423,7 @@ def show(screen):
             height, width = screen.getmaxyx()
             counts = [f"{STATES[state][0]} {sum(row['state'] == state for row in rows)}"
                       for state in ("waiting_input", "busy", "idle", "unknown")]
-            put(screen, 0, "AI セッション  " + "  ".join(counts), curses.A_BOLD)
+            put(screen, 0, "AI セッション（状態は推定）  " + "  ".join(counts), curses.A_BOLD)
             preset_width = max(10, min(26, width // 4))
             name_width = max(10, min(22, width // 5))
             put(screen, 1, "  " + column("状態", 12) + column("エージェント", preset_width)
@@ -520,7 +520,7 @@ def main():
         curses.wrapper(show)
     elif args.command == "summary":
         rows = live_sessions(include_launches=False)
-        print(("AI " + " ".join(
+        print(("AI推定 " + " ".join(
                 f"{STATES[state][0].split()[0]}{sum(row['state'] == state for row in rows)}"
                 for state in ("waiting_input", "busy", "idle", "unknown")
         )) if rows else "", flush=True)
