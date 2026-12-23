@@ -45,8 +45,13 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 
 
 def is_root(word):
-    return word in ("/*", "/.*") or (
-        word.startswith("/") and os.path.normpath(word) in ("/", "//")
+    return word.startswith("/") and os.path.normpath(word) in (
+        "/",
+        "//",
+        "/*",
+        "//*",
+        "/.*",
+        "//.*",
     )
 
 
@@ -205,9 +210,20 @@ def blocks(command, root_cwd=False):
         tokens = list(lexer)
     except ValueError:
         return False
-    words = []
+    words, herestring = [], False
     for token in tokens + [";"]:
-        if (token and all(c in PUNCTUATION for c in token)) or token in KEYWORDS:
+        punctuation = bool(token) and all(c in PUNCTUATION for c in token)
+        if (
+            herestring
+            and not punctuation
+            and any(os.path.basename(w) in SHELLS for w in words)
+            and blocks(token, root_cwd)
+        ):
+            return True
+        herestring = token == "<<<"
+        if herestring:
+            continue
+        if punctuation or token in KEYWORDS:
             if is_root_search(words, root_cwd):
                 return True
             if words[:1] == ["cd"]:

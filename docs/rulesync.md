@@ -152,7 +152,7 @@ hook は API key の環境変数やファイルを読みません。
 `config/devcontainer/scripts/root-search-guard.py`（配置先は `~/.config/devcontainer/scripts/root-search-guard.py`）も
 Claude Code・Codex CLI・Copilot CLI の `preToolUse` に登録しています。`find /`・`bfs /`・`fd ... /` のような
 ルートからのファイル全体検索を実行前に拒否し、`git ls-files` などで範囲を絞って探すよう理由を返します。
-`sudo`・`timeout`・`xargs` などの前置き、`if`・`while` の条件、`bash -c`・`eval`・`$(...)`・`find -exec`・`fd -x` で実行するコマンドも見ます。
+`sudo`・`timeout`・`xargs` などの前置き、`if`・`while` の条件、`bash -c`・`bash <<<`・`eval`・`$(...)`・`find -exec`・`fd -x` で実行するコマンドも見ます。
 `cd /` の後や作業ディレクトリが `/` のときは、相対パスや起点を省いた検索も拒否します。
 `EOF` のような識別子を区切りにしたヒアドキュメントの本文は、shell に渡すときと、区切りを引用符で囲まないときの `$(...)` だけを見ます。
 そのため `<<'EOF'` で渡す PR 本文やコミットメッセージに `find /` と書いても止まりません。
