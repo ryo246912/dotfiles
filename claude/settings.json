@@ -4,8 +4,7 @@
   "env": {
     "DISABLE_AUTOUPDATER": "1",
     "AI_AGENT": "1",
-    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash",
-    "JAPANESE_GUARD_MIN_LATIN_MID_LONG": "25"
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
   },
   "permissions": {
     "deny": [
