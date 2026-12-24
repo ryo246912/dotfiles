@@ -74,6 +74,7 @@ jobs:
               - "**/docker-compose*.yaml"
               - "**/compose*.yml"
               - "**/compose*.yaml"
+            # ShellCheck は *.sh のみ。拡張子なし・.bash・.zsh 等は対象外（docs/lint.md）。
             shell:
               - "**/*.sh"
             secret:

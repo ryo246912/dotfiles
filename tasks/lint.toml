@@ -1,6 +1,7 @@
 ["lint:all"]
 # 独立したlint:shellタスクをリポジトリ全体の既定値へ含めないよう明示的に列挙する。
-# shellの検査をhookで強制するのはAI用devcontainerだけとする。
+# lint:shell（shfmt）のhookでの強制はAI用devcontainerだけとする。
+# lint:shellcheck は lint:all・リポジトリの pre-push・CI で実行する。
 depends = [
     "lint:rulesync",
     "lint:ls",
@@ -122,8 +123,8 @@ run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-col
 shell = "bash -c"
 
 ["lint:shellcheck"]
-description = "Run ShellCheck on git-tracked shell scripts"
-# 0.12 の --files-from=- で、引数の展開に頼らず git 管理下の *.sh だけを渡す（.zsh 等は対象外）。
+description = "Run ShellCheck on git-tracked *.sh files"
+# 0.12 の --files-from=- で、引数の展開に頼らず git 管理下の *.sh だけを渡す（拡張子なし・.bash・.zsh 等は対象外）。
 # pipefail で git ls-files の失敗を「対象 0 件で成功」と扱わないよう、bash で実行する。
 run   = "set -o pipefail; git ls-files '*.sh' | shellcheck --files-from=-"
 shell = "bash -c"
