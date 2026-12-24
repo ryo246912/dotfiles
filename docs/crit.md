@@ -12,17 +12,17 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 
 ## 構成
 
-| 項目         | 設定                                                                  | 場所                                                        |
-| ------------ | --------------------------------------------------------------------- | ----------------------------------------------------------- |
-| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version）    | `config/devcontainer/mise.toml` / `config/mise/config.toml` |
-| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（コンテナ内は固定）            | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
-| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                                | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
-| ポート公開   | `appPort: 127.0.0.1::7842` でホストへ publish（host port は自動採番） | `config/devcontainer/devcontainer.json`                     |
-| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                              | `config/devcontainer/devcontainer.json`                     |
-| 動作設定     | `~/.config/crit/config.json` を生成（`no_open` / `agent_cmd`）        | `config/devcontainer/scripts/post-create.sh`                |
-| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録                | `config/devcontainer/scripts/post-start.sh`                 |
+| 項目         | 設定                                                                               | 場所                                                        |
+| ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version）                 | `config/devcontainer/mise.toml` / `config/mise/config.toml` |
+| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（コンテナ内は固定）                         | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
+| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                                             | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
+| ポート公開   | `appPort: 127.0.0.1::7842` でホストへ publish（host port は自動採番）              | `config/devcontainer/devcontainer.json`                     |
+| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                                           | `config/devcontainer/devcontainer.json`                     |
+| 動作設定     | `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` を生成（`no_open` / `agent_cmd`） | `config/devcontainer/scripts/post-create.sh`                |
+| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録                             | `config/devcontainer/scripts/post-start.sh`                 |
 
-`${XDG_CONFIG_HOME:-~/.config}/crit/config.json` の内容（従来の `~/.crit.config.json` があるコンテナでは生成しない）:
+`${XDG_CONFIG_HOME:-~/.config}/crit/config.json` の内容（既存ファイルは保持し、`~/.crit/` がある場合は `~/.crit.config.json` に生成）:
 
 ```json
 {
@@ -44,13 +44,16 @@ v0.25.0 は XDG に対応し、新規インストールでは設定を
 
 このリポジトリの devcontainer / sbx は、新しいコンテナで設定を XDG 側の
 `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` に生成します。`~/.crit` も作らないので、
-レビュー・セッションも `~/.local/state/crit/` に保存されます。従来の `~/.crit.config.json` が既にある
-コンテナでは何も生成せず、従来の保存先を使い続けます。保存先を自動で移動する処理はありません。
-手で XDG へ移す場合は、`no_open` / `agent_cmd` を含む設定ファイルごと移してください。
+レビュー・セッションも `${XDG_STATE_HOME:-~/.local/state}/crit/` に保存されます。
+既存の設定ファイルは保持します。XDG の設定ファイルが無く `~/.crit/` がある場合は、
+`~/.crit.config.json` を生成し、crit と同じ保存先を選びます。
+ここでの XDG 表記は絶対パスを指定した場合です。未設定・空・相対パスは既定の保存先を使います。
 
 ラッパーが `--wait` 用に記録する状態は `${XDG_STATE_HOME:-~/.local/state}/crit-wrapper/detach-client` に
 置きます。crit は `~/.crit` が存在すると従来の保存先を使うインストールとみなすため、crit 本体の保存先の外に
-分けています。`~/.crit-host-port` は従来どおり使います。
+分けています。指定先が symlink や `..` の解決後に `~/.crit` 配下となる場合は、
+既定の `~/.local/state/crit-wrapper/` を使います。既定先も `~/.crit` 配下なら保存せずエラーにします。
+`~/.crit-host-port` は従来どおり使います。
 
 - Finish Review は既定でプロンプトをクリップボードへコピーしなくなりました。待機中の agent への返却は
   継続するので、`--detach` / `--wait` のレビュー往復はそのまま使えます。手動コピーは終了ダイアログの

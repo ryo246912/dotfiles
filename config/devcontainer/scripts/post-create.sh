@@ -143,18 +143,23 @@ case "${XDG_CONFIG_HOME:-}" in
 /*) crit_config="${XDG_CONFIG_HOME}/crit/config.json" ;;
 *) crit_config="${HOME}/.config/crit/config.json" ;;
 esac
-if [ -f "$crit_config" ]; then
+# upstream と同じく、設定が未作成でも既存の state root があれば従来の設定先を選ぶ。
+if [ ! -e "$crit_config" ] && [ ! -L "$crit_config" ] &&
+	{ [ -e "${HOME}/.crit" ] || [ -e "${HOME}/.crit.config.json" ] || [ -L "${HOME}/.crit.config.json" ]; }; then
+	crit_config="${HOME}/.crit.config.json"
+fi
+if [ -e "$crit_config" ] || [ -L "$crit_config" ]; then
 	echo "ℹ️ ${crit_config} は既に存在します"
-elif [ -f ~/.crit.config.json ]; then
-	echo "ℹ️ ~/.crit.config.json（従来の保存先）が既に存在します"
 else
 	mkdir -p "$(dirname "$crit_config")"
-	cat >"$crit_config" <<'EOF'
+	(
+		set -C
+		cat >"$crit_config" <<'EOF'
 {
   "no_open": true,
   "agent_cmd": "claude --dangerously-skip-permissions -p"
 }
 EOF
+	)
 	echo "✓ ${crit_config} を生成しました"
 fi
-
