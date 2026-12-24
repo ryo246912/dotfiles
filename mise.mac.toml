@@ -13,8 +13,8 @@ _.file = "templates/vicinae/vicinae.secret.yaml"
 "~/.config/mise/tasks/bootstrap-mac.toml"         = { source = "config-mac/mise/tasks/bootstrap-mac.toml", mode = "symlink" }
 "~/.config/taproom"                               = { source = "config-mac/taproom", mode = "symlink-each" }
 "~/.config/vicinae"                               = { source = "config-mac/vicinae", mode = "symlink-each" }
-"~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", template = "tera" }
-"~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", template = "tera" }
+"~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template" }
+"~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template" }
 "~/Library/Application Support/rtk/config.toml"   = { source = "config/rtk/config.toml", mode = "symlink" }
 
 [dotfiles."~/.config"]

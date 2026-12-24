@@ -504,7 +504,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 [dotfiles]
 "~/.zshrc" = { source = "config/zsh/.zshrc", mode = "copy" }
 "~/.config/starship.toml" = { source = "config/starship.toml", mode = "copy" }
-"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template" }
 ```
 
 `source` は相対パスの場合、**その `[dotfiles]` を定義している設定ファイル自身のディレクトリ**
@@ -518,7 +518,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `symlink`      | source へのシンボリックリンクを作成（デフォルト）。ディレクトリ全体も可                            |
 | `symlink-each` | ディレクトリ内の各ファイルを個別に symlink（対象ディレクトリの他ファイルは触らない）               |
 | `copy`         | source の内容をコピー。**パーミッションビット（実行属性・0600 等）も source からそのまま引き継ぐ** |
-| `template`     | `template = "tera"` を付けてテンプレートエンジンでレンダリング                                     |
+| `template`     | Tera テンプレートとしてレンダリング                                                                |
 
 パーミッションを変えたい実行可能スクリプトや秘密ファイルは、TOML 側に特別なキーを
 書く必要はなく、**source ファイル自体に `chmod` しておけば `copy`/`template` が
