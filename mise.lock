@@ -321,7 +321,7 @@ backend = "npm:oxfmt"
 specifiers = ["0.83.0"]
 
 [[tools."npm:oxlint"]]
-version = "1.98.0"
-aube = { path = ".mise/locks/npm-oxlint/1.98.0", digest = "sha256:08176e56ebd471454848065d9995e8c78ff6a1bf3f29c7db5e4f08be3f73daf5" }
+version = "1.99.0"
+aube = { path = ".mise/locks/npm-oxlint/1.99.0", digest = "sha256:e8d4a2be6465c6862b93baff1bc3416bbfd1253af9fb9e0876c93be2a519e3f2" }
 backend = "npm:oxlint"
-specifiers = ["1.98.0"]
+specifiers = ["1.99.0"]
