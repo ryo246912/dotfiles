@@ -829,3 +829,47 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 - `--user-data-dir` を普段のプロファイルと分けておくと、そのプロファイルでログインした状態のまま調査できます。
 - 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/sbx/mcp.work2.yml.example` を参考に
   `chrome-devtools-2` / `chrome-devtools-3` を追加します。
+
+## Codex CLI の設定
+
+`codex/config.toml`（`~/.codex/config.toml` に symlink-each で配置）のうち、rulesync が生成しないキーは手で編集します。
+rulesync の generate はコメントを保持しないため、設定の理由はここに書きます（permissions の生成は
+[docs/rulesync.md](./rulesync.md#hooks-と-permissionsグローバル) を参照）。
+
+| キー                                  | 理由                                                                                                                                                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/devcontainer/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う                                  |
+| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は devcontainer / sbx sandbox と共有している                                                                     |
+| `web_search = "live"`                 | 既定の `cached`（OpenAI が事前に取得したインデックスの結果）では、リリース直後の情報や障害報告など鮮度が要る調査で古い結果を返すため。取得したページはプロンプトインジェクションの経路になり得るので、内容は資料として扱う |
+| `[analytics] enabled = false`         | OpenAI への利用統計の送信を止める。`[feedback]`（`/feedback` での送信）は使うときに明示的に送るものなので、既定のままにしている                                                                                            |
+
+設定キーの検証は、一時的な `CODEX_HOME` に `codex/config.toml` をコピーして `codex exec --strict-config` で行います
+（未知のキーがあると起動前にエラーになる）。
+
+### TUI から変えた設定の保存先
+
+`/config`（設定の検索・変更）、`/presets`（番号付きのプロンプト・コマンド）、`/keymap`、`/statusline` などで
+保存した設定は `~/.codex/config.toml` に書き込まれます。保存先の扱いは実行環境で異なります。
+
+- **ホスト**: mise の配置後は repo の `codex/config.toml` への symlink です。Codex はリンク先の実体を更新するため、変更は repo に残ります。
+- **`sbx-agent codex`**: ホストの設定を共有する既定構成では、リンク先の `codex/` ディレクトリを書き込み可でマウントします。TUI の保存はホストの repo にも反映されます。sandbox 内で変えた `config.toml` / `hooks.json` の hooks や MCP 起動コマンドは、次にホストで Codex を起動したときにも実行されるため、起動前にホストの checkout で `git diff -- codex/config.toml codex/hooks.json` を確認してください。独自の設定ディレクトリやマウントを指定した場合は、その保存先と書き込み権限を確認してください。
+- **devcontainer**: ホストで実体化したコピーを read-only でマウントするため、TUI からは保存できません。ホストの TUI で保存するか repo のソースを編集し、ホストで `mise bootstrap dotfiles diff` / `mise bootstrap dotfiles apply` を実行した後、devcontainer を再作成してコピーを更新します。
+
+ホストや設定を共有する sandbox で保存した後は、ホストの dotfiles checkout のルートで
+`git diff -- codex/config.toml` を確認します。残す設定は上の表に理由を追記してコミットします。
+試しに変えただけの設定は `git restore -p -- codex/config.toml` で対象の差分だけを選んで戻し、
+同じファイルにある他の未コミット変更を残します。
+
+### 接続・設定の診断
+
+起動しない、応答が返らないなどの問題は `codex doctor` で切り分けます。設定の読み込み・認証・
+sandbox・接続先・Responses WebSocket をまとめて確認できます。
+
+```bash
+codex doctor --summary        # グループごとの結果と件数だけ表示する
+codex doctor --network-only   # 設定・proxy などの network 環境・provider への HTTP・WebSocket だけ確認する
+```
+
+sbx sandbox や devcontainer の proxy・firewall が原因かを見るときは `--network-only` を使います。
+WebSocket が失敗しても、HTTPS へのフォールバックで動く場合は警告（⚠）になります。
+設定に未知のキーがあると `config` の行も警告になります。
