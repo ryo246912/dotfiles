@@ -1549,15 +1549,15 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### postCreateCommand（`post-create.sh`）
 
-| devcontainer でやっていたこと                                                                     | sandbox                                                                                 |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `include.path` / `core.excludesfile` / credential helper / `insteadOf` / `gc.worktreePruneExpire` | ✅ `GIT_CONFIG_*` で注入                                                                |
-| 各リポジトリへの `lefthook-local.yml` 配置と `lefthook install`                                   | ❌ sbx では自動配置・インストールしない                                                 |
-| `~/.claude.json` のコピー                                                                         | ✅ 同上                                                                                 |
-| crit の設定ファイル（`~/.config/crit/config.json`）の生成                                         | ✅ 同上                                                                                 |
-| コミット署名（専用鍵 + `allowed_signers`）                                                        | ✅ ssh-agent forwarding で署名し、ホストの `allowed_signers` をマウントして検証もできる |
-| `~/.claude-account2` / `-work3` への symlink 共有                                                 | ⚠️ 不要。`CLAUDE_CONFIG_DIR` がホストのディレクトリを直接指すため共有される             |
-| `mount-container-only-dirs.sh`（`node_modules` / `.venv` / `target` の分離）                      | ❌ 使わない（mount できないため。worktree は sandbox 用と割り切る）                     |
+| devcontainer でやっていたこと                                                                     | sandbox                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `include.path` / `core.excludesfile` / credential helper / `insteadOf` / `gc.worktreePruneExpire` | ✅ `GIT_CONFIG_*` で注入                                                                                                                        |
+| 各リポジトリへの `lefthook-local.yml` 配置と `lefthook install`                                   | ❌ sbx では自動配置・インストールしない                                                                                                         |
+| `~/.claude.json` のコピー                                                                         | ✅ 同上                                                                                                                                         |
+| crit の設定ファイルの生成                                                                         | ✅ `${XDG_CONFIG_HOME:-~/.config}/crit/config.json`（既存設定を保持。XDG 設定がなく `~/.crit/` または従来の設定があれば `~/.crit.config.json`） |
+| コミット署名（専用鍵 + `allowed_signers`）                                                        | ✅ ssh-agent forwarding で署名し、ホストの `allowed_signers` をマウントして検証もできる                                                         |
+| `~/.claude-account2` / `-work3` への symlink 共有                                                 | ⚠️ 不要。`CLAUDE_CONFIG_DIR` がホストのディレクトリを直接指すため共有される                                                                     |
+| `mount-container-only-dirs.sh`（`node_modules` / `.venv` / `target` の分離）                      | ❌ 使わない（mount できないため。worktree は sandbox 用と割り切る）                                                                             |
 
 ### postStartCommand（`post-start.sh`）
 
