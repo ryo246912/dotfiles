@@ -34,6 +34,7 @@ experimental    = true
 "core:go"                                                   = "1.27.5"
 "core:node"                                                 = "24.23.0"
 "core:python"                                               = "3.14.7"
+"github:ast-grep/ast-grep"                                  = { version = "0.51.4", filter_bins = "ast-grep" }
 "github:backnotprop/plannotator"                            = "0.29.26"
 "github:betterleaks/betterleaks"                            = "2.0.3"
 "github:github/copilot-cli"                                 = "1.0.88"
