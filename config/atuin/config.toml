@@ -2,7 +2,7 @@ style = "compact"
 
 filter_mode_shell_up_key_binding = "host"
 
-# daemon が持つメモリ上の index から検索する fuzzy（fzf 構文は fuzzy と同じ）。
+# daemon が持つメモリ上の index から検索する fuzzy（fzf ベースの構文だが、`|` による OR は未対応）。
 # daemon は下の [daemon] で有効・自動起動にしている。daemon に問い合わせられないときは
 # 通常の fuzzy に自動で戻る（18.20.0〜）。atuin search を非対話で使うときは fuzzy と同じ動き。
 search_mode = "daemon-fuzzy"
