@@ -66,7 +66,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:rossmacarthur/sheldon"                                = "0.8.6"
 "aqua:rtk-ai/rtk"                                           = "1.4.0"
 "aqua:samwho/spacer"                                        = "0.5.0"
-"aqua:secretlint/secretlint"                                = "14.1.0"
+"aqua:secretlint/secretlint"                                = "15.1.0"
 "aqua:sharkdp/bat"                                          = "0.27.0"
 "aqua:sigstore/cosign"                                      = "3.1.1"
 "aqua:sinclairtarget/git-who"                               = "1.3"
@@ -92,12 +92,13 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "core:python"                                               = "3.15.3"
 "core:rust"                                                 = "1.94.1"
 "github:Morantron/tmux-fingers"                             = { version = "2.7.1", bin = "tmux-fingers" }
-"github:Ryooooooga/zabrze"                                  = "0.7.3"
+"github:Ryooooooga/zabrze"                                  = "0.7.4"
 "github:SoCkEt7/Livediff"                                   = "3.4.0"
 "github:affromero/gitpane"                                  = "0.17.1"
 "github:akavel/up"                                          = "0.4"
 "github:aquaproj/aqua"                                      = "2.66.1"
 "github:arl/gitmux"                                         = "0.11.5"
+"github:ast-grep/ast-grep"                                  = { version = "0.51.4", filter_bins = "ast-grep" }
 "github:backnotprop/plannotator"                            = "0.29.26"
 "github:betterleaks/betterleaks"                            = "2.0.3"
 "github:cesarferreira/rip"                                  = { version = "0.7.0", bin = "rip" }
@@ -185,7 +186,7 @@ version                             = "0.1.0"
 filter_bins    = "cicd-sensorctl"
 os             = ["linux", "macos"]
 rename_exe     = { "cicd-sensorctl-*" = "cicd-sensorctl" }
-version        = "0.0.49"
+version        = "0.0.50"
 version_prefix = "releases/v"
 # cross-platform lock 時も実行ホストの OS/arch を参照しないよう、asset 名を明示する。
 platforms.linux-arm64.asset_pattern = "cicd-sensor_*_linux_arm64.tar.gz"
