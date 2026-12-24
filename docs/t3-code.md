@@ -32,7 +32,7 @@ T3 アプリから接続済みの環境で **Add Project** を選び、SBX 内�
 
 ```text
 T3 Code アプリ
-  │ PC はローカル公開ポート、スマホは T3 Connect または Tailscale（tailnet 内の HTTPS）
+  │ PC はローカル公開ポート、スマホは T3 Connect または明示的に追加した Tailscale HTTPS 経路
   └─ Mac（ホスト）
       ├─ 127.0.0.1:3800 → programming-oauth-t3
       │                     └─ T3 サーバー :3773（OAuth の認証・履歴）
@@ -75,11 +75,13 @@ T3 Code アプリ
 
 ### スマホからの接続経路
 
-| 経路       | 条件                                                                                               | 備考                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| T3 Connect | sbx 0.55.0-rc4 以降、T3 の接続先への TCP 443、`feature.udp-egress` の有効化、QUIC・UDP 7844 の許可 | スマホ側に VPN は不要。出先でも使える。通信内容は T3・Cloudflare に見られうる。             |
-| Tailscale  | Mac とスマホの Tailscale、MagicDNS・HTTPS 証明書                                                   | 通信は端末間で暗号化される。機密を含む作業や、T3 Connect が使えないときはこちら。手順は後述 |
+| 経路                             | 条件                                                                                               | 備考                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| T3 Connect                       | sbx 0.55.0-rc4 以降、T3 の接続先への TCP 443、`feature.udp-egress` の有効化、QUIC・UDP 7844 の許可 | スマホ側に VPN は不要。出先でも使える。通信内容は T3・Cloudflare に見られうる。             |
+| Tailscale（明示的な HTTPS 経路） | Mac とスマホの Tailscale、MagicDNS・HTTPS 証明書                                                   | 通信は端末間で暗号化される。機密を含む作業や、T3 Connect が使えないときはこちら。手順は後述 |
 
+図と表の Tailscale は、後述の手順で HTTPS Address を明示的に追加する経路を指す。
+T3 Connect が自動選択する LAN / Tailscale 上の HTTP 直接接続は含まない（「T3 Connect の安全性」を参照）。
 どちらもサーバーは同じで、経路だけが違う。接続の準備は「スマホ・別の PC のアプリから接続する」と
 「Tailscale で接続する場合」、通信内容の見え方は「T3 Connect の安全性」を参照する。
 
@@ -827,7 +829,8 @@ T3 Connect の標準上限は 3 環境。同じ T3 Connect アカウントでは
 
 ### Tailscale で接続する場合
 
-T3 Connect を使わない経路。通信は Tailscale の暗号化経路で端末間を結ぶので、T3 や Cloudflare の中継を通らず、
+`tailscale serve` で公開した HTTPS Address をアプリへ明示的に追加し、T3 Connect を使わず接続する経路。
+T3 Connect が自動選択する HTTP 直接接続とは別の設定である。通信は Tailscale の暗号化経路で端末間を結ぶので、T3 や Cloudflare の中継を通らず、
 sbx の DNS 制限（SRV / TXT）も受けない。機密を含む作業や、T3 Connect が使えない場合（sbx が 0.55.0-rc4 未満、
 `feature.udp-egress` が無効など）はこちらを使う。通信内容の見え方は「T3 Connect の安全性」を参照する。
 T3 Connect の登録は不要で、T3 Connect の接続枠（標準で 3 環境）も使わない。
@@ -1189,7 +1192,9 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
   `t3-sandbox` は sandbox では `t3 serve --host 0.0.0.0`、ホスト直接では `--host 127.0.0.1` と
   `--host` を明示して起動するため、この追加の待ち受けは開かない（`--host` か `T3CODE_HOST` の指定で無効になる）。
   デスクトップアプリや `t3 up` のサービスで T3 Connect を有効にする場合は対象になるので、
-  信頼できないネットワークでは `T3CODE_HOST=127.0.0.1`（サービスは `service.env`）で T3 Connect だけに絞る。
+  信頼できないネットワークでは `T3CODE_HOST=127.0.0.1` を設定する。稼働中の `t3 up` サービスでは
+  `service.env` を編集した後に `t3 service restart` を実行して反映し、T3 Connect だけに絞る。
+  編集だけでは、再起動まで既存の直接待ち受けが残る。
   [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6640/docs/user/background-service.md#local-network-access) ·
   [変更 PR #62720](https://github.com/pingdotgg/t3code/pull/62720)
 - 公開するのは、権限を絞った sandbox（この構成では work3 など）の環境だけにする。
