@@ -176,13 +176,6 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    ```
 2. Bitwarden の Web Vault → **Secrets Manager** → **Machine accounts** で新規 machine account を
    作成し、そこから access token を発行する（有効期限は要件に応じて設定。無期限も可）。
-   有効期限を付けた場合は、手順 3 で保存したあとに期限を `expires` として記録しておく。
-   `fnox check` が期限の 14 日前から警告し（`--strict` ではこの警告でも exit 1）、`fnox list` の Expires 列にも
-   表示される:
-
-   ```sh
-   FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global BWS_ACCESS_TOKEN --expires 2027-12-31
-   ```
 
 3. 発行したトークンを age で暗号化して保存する（この1回だけ hidden prompt に平文を入力する。
    トークンをコマンド引数にそのまま渡すと shell history や `ps` に残るため避ける）。
@@ -194,6 +187,14 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
 
    ```sh
    FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global --provider age BWS_ACCESS_TOKEN
+   ```
+
+   有効期限を付けた場合は、保存したトークンの期限を `expires` として記録しておく。
+   `fnox check` が期限の 14 日前から警告し（`--strict` ではこの警告でも exit 1）、`fnox list` の Expires 列にも
+   表示される:
+
+   ```sh
+   FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global BWS_ACCESS_TOKEN --expires 2027-12-31
    ```
 
    書き込んだら `git diff` で追加された ciphertext 行だけの差分になっているか確認してから
