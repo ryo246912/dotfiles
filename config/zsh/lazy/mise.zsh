@@ -48,7 +48,15 @@ __generate_and_load_completion() {
             # 今は mise 自身の __complete_word__ を呼ぶ）。mise 本体が更新されたら作り直す。
             # `mise` は上で function に置き換えているため、実体の path は $commands から引く。
             if [[ ! -s "$completion_file" || "${commands[mise]}" -nt "$completion_file" ]]; then
-                mise completion zsh > "$completion_file" 2>/dev/null
+                local completion_tmp
+                if completion_tmp=$(command mktemp "${completion_file}.XXXXXX") &&
+                    mise completion zsh > "$completion_tmp" 2>/dev/null &&
+                    [[ -s "$completion_tmp" ]] &&
+                    command mv -f -- "$completion_tmp" "$completion_file"; then
+                    :
+                else
+                    [[ -n "$completion_tmp" ]] && command rm -f -- "$completion_tmp"
+                fi
             fi
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
