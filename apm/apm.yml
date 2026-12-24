@@ -34,7 +34,7 @@ dependencies:
     - soudai/postgresql-use-improve-agents-skill/skills/postgres-workload-validation
     - vercel-labs/agent-skills/skills/web-design-guidelines
     # pr-uiux-review の画面レビューで使う公式スキル。skill リリースタグに固定する。
-    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.11.1
+    - pbakaus/impeccable/plugin/skills/impeccable#skill-v4.13.20
     # 設計判断に外部事例が必要な場合の UI 調査（tag なし、lockfile の commit で pin）。
     # 上流が次の候補として挙げる prototype / animation-vocabulary は導入しない（docs/ai-skill.md 参照）。
     - emilkowalski/skills/skills/ui-research
