@@ -24,7 +24,11 @@ def main():
         check=True,
     )
     status = json.loads(result.stdout)
+    if not isinstance(status, dict):
+        raise TypeError("invalid status report")
     status = status.get("dotfiles", status)
+    if not isinstance(status, dict):
+        raise TypeError("invalid dotfiles report")
     selected = []
     show_private = os.environ.get("DOTFILES_SHOW_SENSITIVE_DIFF") == "1"
     for entry in status["files"] + status.get("edits", []):
