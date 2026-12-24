@@ -39,7 +39,9 @@ def main():
             raise TypeError("missing target")
         private = os.path.normpath(os.path.expanduser(target)) in PRIVATE_TARGETS
         if private and action == "apply-auto":
-            print(f"保留: {target}（Vicinae 終了後に mise run bootstrap:dotfiles:apply）", flush=True)
+            print(
+                f"保留: {target}（Vicinae 終了後に mise run bootstrap:dotfiles:apply）", flush=True
+            )
             continue
         if action == "diff" and private and not show_private:
             changed = entry["state"] != "applied"
