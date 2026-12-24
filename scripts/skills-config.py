@@ -4,15 +4,16 @@
 Personal-file filtering, template creation and interactive selection are kept in
 Python because embedding them in a mise shell task would obscure these checks.
 """
+
 import argparse
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 
 def choose(rows, prompt):
@@ -23,16 +24,22 @@ def choose(rows, prompt):
     if shutil.which("fzf"):
         # JSON encoding keeps filenames with control characters on one line.
         labels = [f"{i}\t{json.dumps(row, ensure_ascii=False)}" for i, row in enumerate(rows)]
-        result = subprocess.run(["fzf", "--multi", "--delimiter=\t", "--with-nth=2..",
-                                 "--prompt=" + prompt + "> "], input="\n".join(labels),
-                                capture_output=True, text=True)
+        result = subprocess.run(
+            ["fzf", "--multi", "--delimiter=\t", "--with-nth=2..", "--prompt=" + prompt + "> "],
+            input="\n".join(labels),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         if result.returncode in (1, 130):
             raise SystemExit(0)
         result.check_returncode()
         return [int(line.split("\t", 1)[0]) for line in result.stdout.splitlines()]
     for i, row in enumerate(rows, 1):
         print(f"{i}: {json.dumps(row, ensure_ascii=False)}")
-    value = input(prompt + "（番号をカンマか空白で複数指定可、空欄で終了）: ").replace(",", " ").split()
+    value = (
+        input(prompt + "（番号をカンマか空白で複数指定可、空欄で終了）: ").replace(",", " ").split()
+    )
     if not value:
         raise SystemExit(0)
     if not all(v.isdecimal() and 1 <= int(v) <= len(rows) for v in value):
@@ -45,13 +52,23 @@ def personal(relative, source):
     if parts[:2] == ("host", "presets"):
         # Check this before generic config.md rules, including for example targets.
         # A missing checkout cannot establish which presets skills:sync overwrites.
-        return (len(parts) == 3 and relative.suffix == ".md" and relative.name != "SKILL.md"
-                and (source / "host/SKILL.md").is_file()
-                and not (source / relative).exists())
-    return (relative.name == "config.md"
-            or (len(parts) == 2 and parts[0] in {"pr-author-all-review", "pr-reviewer-all-review"}
-                and relative.suffix == ".md" and relative.name != "SKILL.md")
-            or (len(parts) > 2 and parts[:2] == ("pr-behavior-review", "lessons")))
+        return (
+            len(parts) == 3
+            and relative.suffix == ".md"
+            and relative.name != "SKILL.md"
+            and (source / "host/SKILL.md").is_file()
+            and not (source / relative).exists()
+        )
+    return (
+        relative.name == "config.md"
+        or (
+            len(parts) == 2
+            and parts[0] in {"pr-author-all-review", "pr-reviewer-all-review"}
+            and relative.suffix == ".md"
+            and relative.name != "SKILL.md"
+        )
+        or (len(parts) > 2 and parts[:2] == ("pr-behavior-review", "lessons"))
+    )
 
 
 def template_target(path):
@@ -65,10 +82,15 @@ def template_target(path):
 def discover(home):
     roots = [("Claude", home / ".claude/skills"), ("Codex", home / ".agents/skills")]
     source = home / "Programming/private/skills/skills"
-    if (any((root / "host/presets").is_dir() for _, root in roots)
-            and not (source / "host/SKILL.md").is_file()):
-        print("警告: skills の checkout で host skill を確認できないため、host のプリセットを除外します。"
-              "mise run skills:sync を実行してください", file=sys.stderr)
+    if (
+        any((root / "host/presets").is_dir() for _, root in roots)
+        and not (source / "host/SKILL.md").is_file()
+    ):
+        print(
+            "警告: skills の checkout で host skill を確認できないため、host のプリセットを除外します。"
+            "mise run skills:sync を実行してください",
+            file=sys.stderr,
+        )
     # Claude and Codex copies share one entry so a single edit updates both.
     grouped = {}
     for label, root in roots:
@@ -76,25 +98,51 @@ def discover(home):
             continue
         for directory, dirs, files in os.walk(root, followlinks=False):
             current = Path(directory)
-            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in {"__pycache__", "node_modules"}
-                             and not (current / d).is_symlink())
+            dirs[:] = sorted(
+                d
+                for d in dirs
+                if not d.startswith(".")
+                and d not in {"__pycache__", "node_modules"}
+                and not (current / d).is_symlink()
+            )
             for name in sorted(files):
                 file = current / name
                 relative = file.relative_to(root)
-                if len(relative.parts) < 2 or file.is_symlink() or not file.is_file() or name.startswith("."):
+                if (
+                    len(relative.parts) < 2
+                    or file.is_symlink()
+                    or not file.is_file()
+                    or name.startswith(".")
+                ):
                     continue
                 if not (root / relative.parts[0] / "SKILL.md").is_file():
                     continue
                 target = template_target(file)
                 if target:
-                    if not target.exists() and not target.is_symlink() and personal(target.relative_to(root), source):
+                    if (
+                        not target.exists()
+                        and not target.is_symlink()
+                        and personal(target.relative_to(root), source)
+                    ):
                         grouped.setdefault(str(target.relative_to(root)), {})[label] = {
-                            "environment": label, "path": str(target), "template": str(file)}
-                elif name != "SKILL.md" and file.suffix not in {".pyc", ".example"} and personal(relative, source):
+                            "environment": label,
+                            "path": str(target),
+                            "template": str(file),
+                        }
+                elif (
+                    name != "SKILL.md"
+                    and file.suffix not in {".pyc", ".example"}
+                    and personal(relative, source)
+                ):
                     grouped.setdefault(str(relative), {})[label] = {
-                        "environment": label, "path": str(file), "template": None}
-    return [{"relative": rel, "copies": [copies[label] for label, _ in roots if label in copies]}
-            for rel, copies in sorted(grouped.items())]
+                        "environment": label,
+                        "path": str(file),
+                        "template": None,
+                    }
+    return [
+        {"relative": rel, "copies": [copies[label] for label, _ in roots if label in copies]}
+        for rel, copies in sorted(grouped.items())
+    ]
 
 
 def write_copy(source, copy):
@@ -134,8 +182,13 @@ def edit(row, editor):
     primary = existing[0] if existing else copies[0]
     if primary["template"]:
         write_copy(Path(primary["template"]), primary)
-    elif any(Path(c["path"]).read_bytes() != Path(primary["path"]).read_bytes() for c in existing[1:]):
-        print("警告: Claude と Codex で内容が異なります。編集後の内容で両方を揃えます", file=sys.stderr)
+    elif any(
+        Path(c["path"]).read_bytes() != Path(primary["path"]).read_bytes() for c in existing[1:]
+    ):
+        print(
+            "警告: Claude と Codex で内容が異なります。編集後の内容で両方を揃えます",
+            file=sys.stderr,
+        )
     subprocess.run([*command, primary["path"]], check=True)
     for copy in copies:
         if copy is not primary:
@@ -144,7 +197,9 @@ def edit(row, editor):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--list", action="store_true", help="候補のパスをJSONで表示（内容は読まない）")
+    parser.add_argument(
+        "--list", action="store_true", help="候補のパスをJSONで表示（内容は読まない）"
+    )
     parser.add_argument("--editor", help="エディタのコマンド（既定 VISUAL / EDITOR / vi）")
     args = parser.parse_args()
     home = Path.home()
@@ -152,8 +207,11 @@ def main():
     if args.list:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
-    labels = [f"{r['relative']}  [{'+'.join(c['environment'] for c in r['copies'])}]"
-              + (" [exampleから作成]" if any(c["template"] for c in r["copies"]) else "") for r in rows]
+    labels = [
+        f"{r['relative']}  [{'+'.join(c['environment'] for c in r['copies'])}]"
+        + (" [exampleから作成]" if any(c["template"] for c in r["copies"]) else "")
+        for r in rows
+    ]
     selected = [rows[i] for i in choose(labels, "個人設定")]
     editor = args.editor or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
     for row in selected:

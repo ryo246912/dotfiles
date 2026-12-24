@@ -54,10 +54,7 @@ def scan(lines: list[bytes], tool_use_id: str) -> tuple[list[str], bool] | None:
                 bounded = True
             elif block.get("type") == "text":
                 pending.append(block.get("text") or "")
-            elif (
-                block.get("type") == "thinking"
-                and entry.get("thinkingDisplay") == "updates"
-            ):
+            elif block.get("type") == "thinking" and entry.get("thinkingDisplay") == "updates":
                 pending.append(block.get("thinking") or "")
     return None
 
@@ -141,9 +138,7 @@ def main() -> int:
         return 0
     # subagent のツール呼び出しは親の transcript に載らないことがあり、待つとツール呼び出しのたびに遅れるので待たない。
     wait = (
-        0
-        if payload.get("agent_id") and not payload.get("agent_transcript_path")
-        else WAIT_SECONDS
+        0 if payload.get("agent_id") and not payload.get("agent_transcript_path") else WAIT_SECONDS
     )
     try:
         texts = [t for t in wait_report(path, tool_use_id, wait) if t.strip()]
