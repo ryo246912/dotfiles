@@ -197,7 +197,7 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global BWS_ACCESS_TOKEN --expires 2027-12-31
    ```
 
-   書き込んだら `git diff` で追加された ciphertext 行だけの差分になっているか確認してから
+   書き込んだら `git diff` で追加された ciphertext 行と、期限を記録した場合の `expires` メタデータだけの差分になっているか確認してから
    commit・push し、`mise bootstrap dotfiles apply` してください。
 
 4. 動作確認:
