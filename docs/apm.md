@@ -290,8 +290,9 @@ Claude Code 向け skill のコピーは行われないため、`mise run apm:in
 Codexにはskillとして配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
 （理由は「Renovate が lockfile を生成する仕組みと制約」を参照）。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
 `$tsumiki-init-tech-stack` のように呼び出します。Codexのcustom prompt（`/prompts:...`）には依存しません。
-`mise bootstrap` の `[bootstrap.hooks.final]` は `~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
-前回の成功時と比較し、変更がない場合はこの install・command 同期・command生成をスキップします。
+`mise bootstrap` の post-dotfiles / post-tools hook が呼ぶ `apm:sync` は、`~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
+前回の成功時と比較します。変更がなく、配布先の `ponytail-task-to-pr/SKILL.md` も存在する場合は、
+install・command 同期・command生成をスキップします。呼び出し制限の policy は毎回適用します。
 手動の `mise --cd "$HOME" run apm:install` はこの判定に関係なく常に実行できます。
 同期時は source directory 側の `apm/apm.lock.yaml` を `0644` に正規化するため、APM が user scope の
 lockfile を `0600` で生成しても、その後の `mise bootstrap dotfiles apply` で mode 差分は表示されません。
