@@ -937,11 +937,14 @@ dry-run では消える候補を実際に列挙します（`sbx prune --dry-run`
 `docker buildx du`）。実行時にどれかの削除が失敗した場合は、残りを続けたうえで
 **最後に非ゼロで終了**します。
 
-kit が宣言する block volume は sandbox 名に属し、`sbx prune` / `sbx rm` の後も残ります。
+ローカルの v3 kit が `volume@1` で宣言する block volume は sandbox 名に属し、
+`sbx prune` / `sbx rm` の後も残ります。旧形式（v1/v2）の kit volume は sandbox とともに削除されます。
+同じローカル環境で同名の sandbox を作り直すと、kit が同じマウントパスと互換性のある
+`size`・`mode`・`tmpfs` 設定を宣言している場合に再接続できます。設定が競合すると sandbox の作成は拒否されます。
+詳細は [公式の kit データ保持手順](https://docs.docker.com/sandboxes-cli/use-kits/#keep-kit-data-when-recreating-a-sandbox)を参照してください。
 `sandbox:disk` と `sandbox:prune` は `sbx volume ls` で残っている volume を表示するだけで、
-自動では消しません。同じ名前で作り直すときの永続データなので、不要と判断したものだけを
-対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
-停止中の sandbox も削除が必要です。
+自動では消しません。不要と判断したものだけを、対応する sandbox を先に削除してから、
+`sbx volume rm <volume名>` で個別に削除します。停止中の sandbox も削除が必要です。
 
 素のコマンドは次の 6 つです。何がどこを空けるかが段ごとに違うので、効果とコストを
 分けて把握しておくと選びやすくなります。
@@ -1995,8 +1998,9 @@ host command / credential の保護を含みます。詳細は
 必要な認証情報の保存先と再設定手段も確認し、自動復元の対象外で退避が必要なものは
 安全な保存先へ退避してから再作成してください。
 
-kit が宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
-同じ名前で作り直すときの永続データなので、`sandbox:prune` で sandbox を消しても
+ローカルの v3 kit が `volume@1` で宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
+旧形式の kit volume は sandbox とともに削除されます。再接続の条件は「ディスクを空ける（image layer の prune）」節を参照してください。
+この永続データは、`sandbox:prune` で sandbox を消しても
 回収されません。標準のローカル kit は block volume を宣言していませんが、独自 kit を
 使っている場合は `mise run sandbox:disk`（`sbx volume ls`）で確認してください。不要になった volume は
 対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
