@@ -1444,14 +1444,14 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 `sbx exec` で `scripts/sandbox-post-create.sh` を実行します
 （`sbx exec -d` は 0.45.0 で非対応になったので前景で実行します）。
 
-| 処理                          | 内容                                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                           |
-| `~/.crit.config.json` の生成  | `no_open` / `agent_cmd`（devcontainer と同じ内容）                                           |
-| `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                       |
-| `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                      |
-| NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記） |
-| `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                             |
+| 処理                          | 内容                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `~/.config/ssh/config` の生成 | `mac-host` → `host.docker.internal`。鍵は 600 でコピーしてから使う                                                             |
+| crit の設定ファイルの生成     | `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` に `no_open` / `agent_cmd`（既存設定を保持。`~/.crit/` があれば従来の設定先） |
+| `~/.crit-host-port` の記録    | `SBX_CRIT_HOST_PORT` が数字なら記録し、空や `-` なら古い記録を削除する                                                         |
+| `~/.tsuzuri-host-port` の記録 | `SBX_TSUZURI_HOST_PORT` を同じ扱いで記録する（pr-tsuzuri skill が使う）                                                        |
+| NO_PROXY にローカル宛てを追加 | `/etc/sandbox-persistent.sh` に `0.0.0.0` / `localhost` / `127.0.0.1` / `::1` を足す（下記）                                   |
+| `~/.claude.json` のコピー     | ホストの `~/.claude.json` をマウント元からコピー                                                                               |
 
 > [!NOTE]
 > sbx は `HTTP(S)_PROXY` を sandbox のプロキシに向けますが、既定の `NO_PROXY` には `0.0.0.0` が
@@ -1549,15 +1549,15 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### postCreateCommand（`post-create.sh`）
 
-| devcontainer でやっていたこと                                                                     | sandbox                                                                                 |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `include.path` / `core.excludesfile` / credential helper / `insteadOf` / `gc.worktreePruneExpire` | ✅ `GIT_CONFIG_*` で注入                                                                |
-| 各リポジトリへの `lefthook-local.yml` 配置と `lefthook install`                                   | ❌ sbx では自動配置・インストールしない                                                 |
-| `~/.claude.json` のコピー                                                                         | ✅ 同上                                                                                 |
-| `~/.crit.config.json` の生成                                                                      | ✅ 同上                                                                                 |
-| コミット署名（専用鍵 + `allowed_signers`）                                                        | ✅ ssh-agent forwarding で署名し、ホストの `allowed_signers` をマウントして検証もできる |
-| `~/.claude-account2` / `-work3` への symlink 共有                                                 | ⚠️ 不要。`CLAUDE_CONFIG_DIR` がホストのディレクトリを直接指すため共有される             |
-| `mount-container-only-dirs.sh`（`node_modules` / `.venv` / `target` の分離）                      | ❌ 使わない（mount できないため。worktree は sandbox 用と割り切る）                     |
+| devcontainer でやっていたこと                                                                     | sandbox                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `include.path` / `core.excludesfile` / credential helper / `insteadOf` / `gc.worktreePruneExpire` | ✅ `GIT_CONFIG_*` で注入                                                                                                                        |
+| 各リポジトリへの `lefthook-local.yml` 配置と `lefthook install`                                   | ❌ sbx では自動配置・インストールしない                                                                                                         |
+| `~/.claude.json` のコピー                                                                         | ✅ 同上                                                                                                                                         |
+| crit の設定ファイルの生成                                                                         | ✅ `${XDG_CONFIG_HOME:-~/.config}/crit/config.json`（既存設定を保持。XDG 設定がなく `~/.crit/` または従来の設定があれば `~/.crit.config.json`） |
+| コミット署名（専用鍵 + `allowed_signers`）                                                        | ✅ ssh-agent forwarding で署名し、ホストの `allowed_signers` をマウントして検証もできる                                                         |
+| `~/.claude-account2` / `-work3` への symlink 共有                                                 | ⚠️ 不要。`CLAUDE_CONFIG_DIR` がホストのディレクトリを直接指すため共有される                                                                     |
+| `mount-container-only-dirs.sh`（`node_modules` / `.venv` / `target` の分離）                      | ❌ 使わない（mount できないため。worktree は sandbox 用と割り切る）                                                                             |
 
 ### postStartCommand（`post-start.sh`）
 
