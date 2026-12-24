@@ -588,3 +588,8 @@ devcontainerでは`AI_AGENT`を設定し、ホストで`INSTALL_LOCAL_LEFTHOOK=1
 
 リポジトリに Lefthook の主設定があれば、AI 用設定はローカル設定として読み込まれる。
 既存のローカル設定がある場合は、メッセージを表示して配置をスキップする。
+
+Python のジョブ（`mise run lint:python`）は `.py` に加えて `.md` の変更でも動く。Ruff の `ruff format` は
+Markdown 内の `python` コードブロックも整形対象にするため。ジョブは `ruff check` と `ruff format --check` で
+リポジトリ全体を検査するので、`.md` だけの変更でも無関係な既存の Python 違反で失敗することがある。
+整形の指摘はファイルと位置だけを出すので、`mise run fix:python` で直す。

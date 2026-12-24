@@ -85,7 +85,9 @@ def binding():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
+    parser.add_argument(
+        "accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)"
+    )
     parser.add_argument("--workspace", default=os.environ.get("MISE_ORIGINAL_CWD", os.getcwd()))
     parser.add_argument(
         "-y",
