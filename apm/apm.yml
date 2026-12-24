@@ -88,9 +88,6 @@ dependencies:
     # Ponytail は skill ディレクトリ単位で配布する。
     - DietrichGebert/ponytail/skills/ponytail#v5.4.0
     - DietrichGebert/ponytail/skills/ponytail-audit#v5.4.0
-    - DietrichGebert/ponytail/skills/ponytail-debt#v5.4.0
-    - DietrichGebert/ponytail/skills/ponytail-gain#v5.4.0
-    - DietrichGebert/ponytail/skills/ponytail-help#v5.4.0
     - DietrichGebert/ponytail/skills/ponytail-review#v5.4.0
     # task から PR 作成・ponytail-review の反復までを行う。GitHub へ push・投稿するため明示呼び出しだけにする。
     # Claude は skillOverrides、Codex は apm:skill-policy が agents/openai.yaml に policy を重ねる。

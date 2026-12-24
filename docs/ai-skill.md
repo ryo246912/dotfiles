@@ -232,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの6 skill
+- Ponytailの4 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
@@ -718,9 +718,6 @@ data lossを防ぐerror handlingは省略しません。
 | `ponytail`            | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる                                    |
 | `ponytail-review`     | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す                               |
 | `ponytail-audit`      | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する                                        |
-| `ponytail-debt`       | source内の`ponytail:` commentを収集し、意図的に先送りした制約と改善条件を一覧化する                           |
-| `ponytail-gain`       | 公開benchmarkに基づくcode量、cost、処理時間への影響をscoreboardで表示する                                     |
-| `ponytail-help`       | mode、skill、command、無効化方法をquick referenceとして表示する                                               |
 | `ponytail-task-to-pr` | taskからbranch・実装・PR作成まで進め、新しい`ponytail-review` agentのreviewと修正を指摘が無くなるまで繰り返す |
 
 ### 使い方
@@ -743,7 +740,7 @@ correctness、security、performanceのreviewを置き換えないため、必�
 $ponytail-review を使って、現在のdiffから削除できるabstractionを探してください。
 ```
 
-APM は7つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
+APM は4つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
 `ponytail-task-to-pr` はbranchのpush、PRの作成、reviewコメントの投稿・resolveまでGitHubへ書き込むため、
 Claude Codeでは`skillOverrides`を`user-invocable-only`にしています（upstreamも`disable-model-invocation: true`）。
 Codexでは`apm:skill-policy`が`~/.agents/skills/ponytail-task-to-pr/agents/openai.yaml`に
