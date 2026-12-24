@@ -527,6 +527,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 `permissions = "0600"` を指定する。
 
 ```toml
+[dotfiles]
 "~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
 ```
 
