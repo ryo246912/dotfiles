@@ -26,6 +26,7 @@ USER root
 
 # curl / ca-certificates / git は base image に入っているが、下の mise のインストールや
 # git 操作に必須なので、別のバージョンでビルドしても困らないよう明示しておく。
+# libatomic1 は Node.js 25 以降の公式 Linux バイナリが必要とする。
 #
 # apt のパッケージリストとダウンロード済み .deb は BuildKit の cache mount に置く。
 # image の layer には残らないので apt-get clean / rm -rf /var/lib/apt/lists/* は不要で、
@@ -41,6 +42,7 @@ RUN \
     ca-certificates \
     curl \
     git \
+    libatomic1 \
     passwd \
     rsync \
     zsh
