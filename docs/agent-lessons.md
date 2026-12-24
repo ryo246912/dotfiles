@@ -549,6 +549,7 @@ agent-lessons-sync
 - **昇格を PR にする理由。** 提案をファイルに溜めて人が見に行く方式は回らなかった。PR なら普段の通知で届き、
   diff で確認できる
 - **教訓を項目単位で更新する理由。** LLM にファイル全体を書き直させると、根拠や細部が少しずつ失われる
+- `basic-memory` は依存する onnxruntime（fastembed 経由）に Python 3.15 の wheel が無く、既定の Python のままでは入らないため、mise の設定で `python = "3.14"` を付けて専用の Python で入れている。onnxruntime が cp315 の wheel を出したら外す
 
 ## 作者向けレビューの実行
 
