@@ -455,6 +455,10 @@ bootstrap と Git hook の制約:
    `post-dotfiles`・`post-tools` の APM/rulesync 同期もこの形で呼ぶ。タスク内からの呼び出しは実行コンテキストを引き継ぐ。
 
 `post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
+`post-checkout` / `post-merge` は `bootstrap:dotfiles:apply-auto` を使い、Vicinae の shortcuts / snippets は
+停止後の手動 apply まで保留します。通常の差分確認には `mise run bootstrap:dotfiles:diff` を使うと、
+この2ファイルの内容を表示せず変更有無だけを確認できます。内容表示の明示指定と停止・適用の手順は
+[Vicinae の Shortcuts / Snippets](raycast.md#shortcuts--snippets共有分--pc-ごとの分) を参照してください。
 `post-checkout` は `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを省きます。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
