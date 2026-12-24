@@ -232,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの6 skill
+- Ponytailの3 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
@@ -739,7 +739,7 @@ correctness、security、performanceのreviewを置き換えないため、必�
 $ponytail-review を使って、現在のdiffから削除できるabstractionを探してください。
 ```
 
-APM は6つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
+APM は3つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。
 Ponytail の起動・モード切替用の hooks は配布しません。
 
