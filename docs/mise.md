@@ -17,7 +17,7 @@
 4. `[dotfiles]` — dotfile 配置
 5. `[bootstrap.mise_shell_activate]` — シェル activation
 6. `[bootstrap.macos.defaults]`（および friendly section の `[bootstrap.macos.finder]` 等）— macOS defaults
-7. `[bootstrap.macos.launchd.agents]` — macOS LaunchAgent
+7. `[bootstrap.macos.launchd.agents]`・`[bootstrap.macos.launchd.daemons]` — macOS LaunchAgent・LaunchDaemon（LaunchDaemon は sudo が要る）
 8. `[bootstrap.linux.systemd.units]` — Linux systemd user unit
 9. `[bootstrap.user]` — ログインシェル（`chsh`）
 10. `[tools]` — mise 管理ツール（`mise install` 相当）

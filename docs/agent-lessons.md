@@ -561,7 +561,7 @@ agent-lessons-sync
 
 ### リポジトリ別の追加レビュー
 
-公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/work3/<skill>/SKILL.md` として管理します。
+公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/skills/work3/<skill>/SKILL.md` として管理します。
 既存の追加レビュー表を使う場合は配布先の `pr-author-all-review/` に個人設定として置けますが、dotfiles はそのファイルを同期しません。
 新しい端末でも再現したい手順は非公開スキルへ切り出してください。
 PR のマージ先（PR がなければ `origin`）が対象リポジトリに一致し、かつ関連ファイルが変わった行だけを実行します。
@@ -571,9 +571,15 @@ PR のマージ先（PR がなければ `origin`）が対象リポジトリに�
 対象は pr-fix、pr-author-all-review、lessons-harvest、pr-brief です。
 pr-lessons-review も同じヘルプを受け付けます。
 
-同期の `.git/sync.lock` はホストと全 sandbox で共有し、自動では回収しない。
-異常終了で残った場合は、ホスト・全 sandbox の同期が停止していることを確認してから、
-ホストで `rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
+同期の `.git/sync.lock` は、ホストと共有 clone を渡した sandbox で共有する。
+`lessons:sync` は、別の同期がロックを持っていれば最大 60 秒待ってから同期する。
+ロックは commit から push までの同期本体の間だけ持ち、数分かかる Basic Memory の再インデックスは外してから行う。
+ロックの `owner` には持ち主の端末名（Linux では boot_id も）と PID が入る。同じ端末で PID が終了しているロックと、30 分以上前のロックは、
+異常終了の残骸として `lessons:sync` が外す。
+30 分を超えて動いている同期（push が固まったものなど）も外されるため、その同期と次の同期が並行することがある。
+待ち切れずに失敗した場合は、表示された持ち主の同期が終わってから再実行する。
+別の端末の異常終了で残った 30 分未満のロックをすぐ外すときは、ホスト・全 sandbox で同期が止まっていることを確かめてから、
+ホストで `rm -f ~/.local/share/agent-lessons/.git/sync.lock/owner && rmdir ~/.local/share/agent-lessons/.git/sync.lock` を実行する。
 
 ## Basic Memory 1.1 への更新
 

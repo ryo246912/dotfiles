@@ -149,11 +149,21 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-| ブロック           | 生成先                                | 内容                                                                                                                                                                                  |
-| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、docs-style（yomiyasu、文書向けの i-have-adhd チェックリスト）、CodeRabbit レビュー、編集後の formatter / type check 等 |
-| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、CodeRabbit レビュー等                                                                                                             |
-| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | CodeRabbit レビュー                                                                                                                                                                   |
+`config/devcontainer/scripts/root-search-guard.py`（配置先は `~/.config/devcontainer/scripts/root-search-guard.py`）も
+Claude Code・Codex CLI・Copilot CLI の `preToolUse` に登録しています。`find /`・`bfs /`・`fd ... /` のような
+ルートからのファイル全体検索を実行前に拒否し、`git ls-files` などで範囲を絞って探すよう理由を返します。
+`sudo`・`timeout`・`xargs` などの前置き、`if`・`while` の条件、`bash -c`・`bash <<<`・`eval`・`$(...)`・`find -exec`・`fd -x` で実行するコマンドも見ます。
+`cd /` の後や作業ディレクトリが `/` のときは、相対パスや起点を省いた検索も拒否します。
+`EOF` のような識別子を区切りにしたヒアドキュメントの本文は、shell に渡すときと、区切りを引用符で囲まないときの `$(...)` だけを見ます。
+そのため `<<'EOF'` で渡す PR 本文やコミットメッセージに `find /` と書いても止まりません。
+Claude Code では Grep・Glob ツールの `path` が `/` のときと、Glob の `pattern` が `/**/`・`/*/` で始まるときも拒否します。
+ルートを探す必要があるときは、hook が効かない端末で人が実行してください。
+
+| ブロック           | 生成先                                | 内容                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claudecode.hooks` | `~/.claude/settings.json`             | i-have-adhd（SessionStart）、plannotator、rtk、japanese-guard、docs-style（yomiyasu、文書向けの i-have-adhd チェックリスト）、ルートからの全体検索の拒否、CodeRabbit レビュー、編集後の formatter / type check 等 |
+| `codexcli.hooks`   | `~/.codex/hooks.json`                 | i-have-adhd（SessionStart）、plannotator（`Stop`）、ルートからの全体検索の拒否、CodeRabbit レビュー等                                                                                                             |
+| `copilotcli.hooks` | `~/.copilot/hooks/copilot-hooks.json` | ルートからの全体検索の拒否、CodeRabbit レビュー                                                                                                                                                                   |
 
 `rulesync.jsonc` の `"preserveUnownedHooks": true` により、手動設定などで追加した hooks は generate 後も残る。
 rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-lock.json` に記録され、source から消した hooks は
@@ -177,6 +187,9 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   （ワークスペース外の読み取りや一時ディレクトリへの書き込みが拒否される）ため、`:root` の読み取りと
   `:tmpdir` / `:slash_tmp` への書き込みを許可して従来相当にしている。承認は従来どおりユーザーが行う
   （`approvals_reviewer = "user"`。rulesync の既定は `auto_review`）。
+  Codex は `.env*`・`**/secrets/**` のような glob で書き込みだけを拒否できないため、edit の deny は読み取りも拒否する。
+  rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
+  実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
   コメントは保持されない。
 
@@ -184,7 +197,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
 
 公開の自作 skill（`skills` リポジトリの `skills/`）を足したら、`claude/settings.json` の `skillOverrides` にも追加します
 （[`docs/ai-skill.md` の「skill のコンテキスト管理」](ai-skill.md#skill-のコンテキスト管理)）。
-非公開 skill の正本は `skills-private` の `private/`・`work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
+非公開 skill の正本は `skills-private` の `skills/private/`・`skills/work3/` です。名前も非公開にする場合、公開の `claude/settings.json` には追加せず、非公開側で設定を管理します。
 
 ## 生成コマンド
 
@@ -216,6 +229,13 @@ mise --cd "$HOME" run rulesync:generate
 - `mise run rulesync:generate` 以外の方法（直接 `rulesync generate` をどこかのディレクトリで実行）で
   呼び出した → プロジェクト単位なら `cd ~/dotfiles`（`DOTFILES_DIR`）、グローバルなら
   `cd ~/.config/rulesync` してから実行する
+
+### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
+
+rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
+`~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
+グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
 
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`
 

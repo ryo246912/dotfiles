@@ -1,0 +1,257 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["psutil"]
+# ///
+# 起動中の sandbox（sbx）と host の負荷を調べ、律速の処理があるときだけ T3 の webhook を叩いて AI に交通整理させる。
+# launchd（config-mac/mise/config.mac.toml の [bootstrap.macos.launchd.agents.sbx-load-monitor]）が 5 分ごとに呼ぶ。
+# mise tasks にしないのは、launchd から mise run を呼ぶと config の trust と MISE_ENV の解決に依存し、
+# 失敗しても気づけないため。PATH と MISE_ENV は launchd の zsh -c が読む ~/.zshenv から受け取る。
+#   -n: webhook を叩かず、判定結果だけを表示する
+# 詳細は docs/docker-sandboxes.md の「負荷監視と worktree の片付け」を参照。
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import psutil
+
+CONF_DIR = Path.home() / ".config/sbx-load-monitor"
+STATE_DIR = Path.home() / ".local/state/sbx-load-monitor"
+WEBHOOK_FILE = CONF_DIR / "webhook_url"
+LOG = STATE_DIR / "monitor.log"
+PREV_CPU = STATE_DIR / "prev_cpu.json"
+LAST_FIRE = STATE_DIR / "last_fire.json"
+
+SWAP_MAX_PCT = 90
+MEM_FREE_MIN_PCT = 15
+HANG_MIN_SEC = 1800
+STALL_MIN_SEC = 900
+COOLDOWN_SEC = 1800
+
+CATEGORIES = [
+    ("push", re.compile(r"lefthook run pre-push|^git push")),
+    ("install", re.compile(r"pnpm install|pnpm i |npm ci|npm install|uv sync|pip install")),
+    ("test", re.compile(r"vitest|jest|pytest")),
+    ("typecheck", re.compile(r"mypy|tsc --noEmit| tsc |tsgo")),
+    ("build", re.compile(r"next build|docker build|compose build|buildx")),
+]
+
+# sandbox に Python があるとは限らないので、中では生の値を出すだけにして分類は host で行う
+REMOTE = r"""
+cat /proc/loadavg
+grep MemAvailable /proc/meminfo
+echo ---
+find /proc -maxdepth 2 -name cwd -printf '%h %l\n' 2>/dev/null
+echo ---
+ps -eo pid=,ppid=,etimes=,times=,args=
+"""
+
+
+def log(msg):
+    with LOG.open("a") as f:
+        f.write(f"{time.strftime('%F %T')} {msg}\n")
+
+
+def read_state(path):
+    # 壊れた状態ファイルで以後の実行がすべて落ちないよう、読めなければ前回値なしとして扱う
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def write_state(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data))
+    tmp.replace(path)
+
+
+def run(*cmd, timeout=None):
+    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+
+def sample_sandbox(sb):
+    # 失敗時は理由の文字列を返す
+    try:
+        r = run("sbx", "exec", sb, "--", "bash", "-c", REMOTE, timeout=30)
+    except subprocess.TimeoutExpired:
+        return "timeout"
+    if r.returncode != 0:
+        return f"exit {r.returncode}"
+    try:
+        return parse_sample(r.stdout)
+    except (ValueError, IndexError, TypeError):
+        return "出力形式が不正"
+
+
+def parse_sample(out):
+    head, cwd_lines, ps_lines = out.split("\n---\n")
+    load1 = head.split()[0]
+    float(load1)
+    mem_mb = int(re.search(r"MemAvailable:\s+(\d+)", head)[1]) // 1024
+    cwds = {}
+    for line in cwd_lines.splitlines():
+        d, _, target = line.partition(" ")
+        cwds[d.removeprefix("/proc/")] = target
+    procs, cpu_of, children = [], {}, {}
+    for line in ps_lines.splitlines():
+        pid, ppid, et, cpu, args = line.split(maxsplit=4)
+        cpu_of[pid] = int(cpu)
+        children.setdefault(ppid, []).append(pid)
+        cat = next((c for c, pat in CATEGORIES if pat.search(args)), None)
+        if cat:
+            procs.append({"cat": cat, "pid": pid, "et": int(et), "cwd": cwds.get(pid, "?")})
+    for p in procs:
+        tree, todo = set(), [p["pid"]]
+        while todo:
+            pid = todo.pop()
+            if pid not in tree:
+                tree.add(pid)
+                todo += children.get(pid, [])
+        p["tree"] = tree
+    return {"load1": load1, "mem_mb": mem_mb, "procs": procs, "cpu_of": cpu_of}
+
+
+def group_procs(samples):
+    # 子孫のプロセスまで 1 つの処理にまとめる。pre-push の lefthook は CPU を使わず、待っている pytest などが使うため
+    groups = {}
+    for sb, s in samples.items():
+        for p in s["procs"]:
+            key = f"{sb}:{p['cat']}:{p['cwd']}"
+            g = groups.setdefault(key, {"sb": sb, "cat": p["cat"], "cwd": p["cwd"], "pid": p["pid"], "et": -1, "tree": set()})
+            if p["et"] > g["et"]:
+                g["pid"], g["et"] = p["pid"], p["et"]
+            g["tree"] |= p["tree"]
+    for g in groups.values():
+        cpu_of = samples[g["sb"]]["cpu_of"]
+        g["cpu"] = sum(cpu_of[pid] for pid in g["tree"])
+        g["pids"] = sorted(g.pop("tree"))
+    return groups
+
+
+def sandbox_findings(groups, prev, samples, host_load1, overload):
+    findings = []
+    busy = [k for k, g in groups.items() if g["cat"] in ("push", "install")]
+    for k, g in groups.items():
+        what = f"{g['sb']} の {g['cat']} ({g['cwd']})"
+        if g["et"] >= HANG_MIN_SEC:
+            findings.append(("hang", k, f"{what} が {g['et'] // 60} 分続いている"))
+        # 前回と同じプロセスの集まりのときだけ比べる。worker が入れ替わると合計が減り、誤って停止と判定するため
+        p = prev.get(k)
+        if g["et"] >= STALL_MIN_SEC and p and p["pid"] == g["pid"] and p["pids"] == g["pids"] and g["cpu"] - p["cpu"] < 2:
+            findings.append(("stall", k, f"{what} が 5 分間ほぼ CPU を使っていない"))
+    if len(busy) >= 2:
+        findings.append(("contention", "push-install", f"push / install が同時に {len(busy)} 本: {' '.join(busy)}"))
+    if groups and host_load1 > overload:
+        top = max(samples, key=lambda sb: float(samples[sb]["load1"]))
+        findings.append(("overload", top, f"host の load {host_load1:.2f} ({os.cpu_count()} コア)。最も重い sandbox は {top} (load {samples[top]['load1']})"))
+    return findings
+
+
+def top_cpu():
+    rows = run("ps", "-Aco", "pid=,pcpu=,rss=,comm=", "-r").stdout.splitlines()[:3]
+    rows = [r.split(maxsplit=3) for r in rows]
+    return rows[0][3], " ".join(f"{c}(pid {pid}, CPU {cpu}%, {int(rss) // 1024}MB)" for pid, cpu, rss, c in rows)
+
+
+def top_mem():
+    # RSS は swap に追い出された分を含まないため、メモリは top の footprint で並べる
+    out = run("top", "-l", "1", "-o", "mem", "-n", "3", "-stats", "pid,mem,command").stdout
+    rows = [r.split(maxsplit=2) for r in out.split("\nPID", 1)[1].splitlines()[1:] if r.strip()]
+    rows = [(pid, mem, c.strip()) for pid, mem, c in rows]
+    return rows[0][2], " ".join(f"{c}(pid {pid}, {mem})" for pid, mem, c in rows)
+
+
+def host_findings(no_sandbox_findings, host_load5, overload):
+    findings = []
+    swap_pct = int(psutil.swap_memory().percent)
+    m = re.search(r"free percentage: (\d+)%", run("memory_pressure").stdout)
+    mem_free_pct = int(m[1]) if m else None
+    if swap_pct >= SWAP_MAX_PCT or (mem_free_pct is not None and mem_free_pct < MEM_FREE_MIN_PCT):
+        name, rows = top_mem()
+        if swap_pct >= SWAP_MAX_PCT:
+            findings.append(("host-swap", name, f"host の swap が {swap_pct}% 使用中。メモリ上位: {rows}"))
+        if mem_free_pct is not None and mem_free_pct < MEM_FREE_MIN_PCT:
+            findings.append(("host-mem", name, f"host の空きメモリが {mem_free_pct}%。メモリ上位: {rows}"))
+    # host だけの高負荷は一瞬の山で起こさないよう 5 分平均で見る
+    if no_sandbox_findings and not findings and host_load5 > overload:
+        name, rows = top_cpu()
+        findings.append(("host-load", name, f"host の 5 分平均 load {host_load5:.2f} ({os.cpu_count()} コア)。sandbox に重い処理は無い。CPU 上位: {rows}"))
+    return findings, swap_pct, mem_free_pct
+
+
+def main():
+    dry_run = sys.argv[1:] == ["-n"]
+    # webhook URL を置いた PC だけで監視する
+    webhook = WEBHOOK_FILE.read_text().strip() if WEBHOOK_FILE.exists() else ""
+    if not dry_run and not webhook:
+        return 0
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not shutil.which("sbx"):
+        # MISE_ENV が無いと mise の shim が sbx を解決できず、sbx ls が空になって何も検知しなくなる
+        log(f"sbx が見つかりません (MISE_ENV={os.environ.get('MISE_ENV', '')})")
+        return 1
+    ls = run("sbx", "ls")
+    if ls.returncode != 0:
+        log(f"sbx ls に失敗: {ls.stdout}{ls.stderr}")
+        return 1
+    running = [line.split()[0] for line in ls.stdout.splitlines()[1:] if "running" in line]
+    results = {sb: sample_sandbox(sb) for sb in running}
+    samples = {sb: s for sb, s in results.items() if isinstance(s, dict)}
+    failed = [f"{sb}({s})" for sb, s in results.items() if isinstance(s, str)]
+
+    host_load1, host_load5, _ = os.getloadavg()
+    overload = os.cpu_count() * 2
+    groups = group_procs(samples)
+    prev = read_state(PREV_CPU)
+    findings = sandbox_findings(groups, prev, samples, host_load1, overload)
+    more, swap_pct, mem_free_pct = host_findings(not findings, host_load5, overload)
+    findings += more
+    # -n で前回値を更新すると、次の launchd 実行の比較間隔が縮んで誤って stall と判定する
+    if not dry_run:
+        write_state(PREV_CPU, {k: {"pid": g["pid"], "cpu": g["cpu"], "pids": g["pids"]} for k, g in groups.items()})
+
+    loads = "".join(f"{sb} load={s['load1']} 空き={s['mem_mb']}MB; " for sb, s in samples.items())
+    # 取得に失敗した sandbox は判定から漏れるので、記録だけは残す
+    failed_note = f"取得失敗={','.join(failed)} " if failed else ""
+    log(f"host_load={host_load1:.2f} swap={swap_pct}% mem_free={mem_free_pct}% {loads}{failed_note}findings={len(findings)}")
+    if not findings:
+        return 0
+
+    keys = sorted(f"{kind}\t{key}" for kind, key, _ in findings)
+    signature = hashlib.sha1("\n".join(keys).encode()).hexdigest()[:12]
+    summary = "\n".join([f"host load={host_load1:.2f} ({os.cpu_count()} コア) / {loads}"] + [msg for *_, msg in findings])
+    if dry_run:
+        print(f"signature={signature}\n{summary}")
+        return 0
+
+    now = int(time.time())
+    last = read_state(LAST_FIRE)
+    if last.get("signature") == signature and now - last.get("at", 0) < COOLDOWN_SEC:
+        return 0
+    req = urllib.request.Request(
+        webhook,
+        data=json.dumps({"signature": signature, "summary": summary}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        urllib.request.urlopen(req, timeout=20).close()
+    except OSError as e:
+        log(f"webhook の送信に失敗: {e}")
+        return 1
+    write_state(LAST_FIRE, {"signature": signature, "at": now})
+    log(f"fired {signature}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
