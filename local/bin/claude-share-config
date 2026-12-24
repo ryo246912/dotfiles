@@ -21,7 +21,7 @@ set -euo pipefail
 # claude/ にファイルを足したら、mise bootstrap dotfiles apply で ~/.claude に配置してから再実行する。
 # それ以外に共有したい ~/.claude 配下の実行時データ（dotfiles 管理外。ディレクトリに限る）は下に列挙する。
 # 認証情報（.credentials.json）や履歴などアカウント固有のものは含めないこと。
-# rules は rulesync が ~/.claude/rules に生成するユーザールール。Claude Code 2.1.347 から
+# rules はユーザールール用ディレクトリ（現在の rulesync のルールは root: true なので空）。Claude Code 2.1.347 から
 # CLAUDE_CONFIG_DIR を指定すると ~/.claude の指示を読まなくなったため、追加アカウントにも共有する。
 EXTRA_SHARED_ENTRIES=(projects agents skills plugins rules)
 
@@ -127,8 +127,8 @@ for name in "${accounts[@]}"; do
             echo "ℹ️ .claude-${name}/${entry} は既に存在するのでスキップしました"
             # アカウント独自の CLAUDE.md がある場合は、~/.claude の指示を import するよう案内する
             if [[ "$entry" == "CLAUDE.md" && ! -L "${account_dir}/${entry}" ]] &&
-                ! grep -qF '@~/.claude/CLAUDE.md' "${account_dir}/${entry}" 2>/dev/null; then
-                echo "⚠️ ~/.claude の指示を読むには .claude-${name}/CLAUDE.md に @~/.claude/CLAUDE.md を追記してください" >&2
+                ! grep -qF '@../.claude/CLAUDE.md' "${account_dir}/${entry}" 2>/dev/null; then
+                echo "⚠️ ~/.claude の指示を読むには .claude-${name}/CLAUDE.md に @../.claude/CLAUDE.md を追記してください" >&2
             fi
         elif [[ ! -e "${CLAUDE_DIR}/${entry}" ]]; then
             echo "ℹ️ ~/.claude/${entry} が無いので .claude-${name}/${entry} の共有はスキップしました"
