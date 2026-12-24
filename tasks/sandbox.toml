@@ -836,6 +836,10 @@ if command -v sbx >/dev/null 2>&1; then
   echo
   echo "==> sandbox 本体（それぞれが root 20GB + docker data 10GB の上限を持つ）"
   sbx ls || true
+  echo
+  # local v3 kit の volume@1 block volume は sandbox 名に属し、sbx rm / sbx prune の後も残る。
+  echo "==> local v3 kit の volume@1 block volume（sbx rm 後も残る。停止中でも対応する sandbox を先に削除し、sbx volume rm <名前> で個別に削除）"
+  sbx volume ls || true
 else
   echo "warn: sbx が無いため sandbox 側は省略します" >&2
 fi
@@ -906,6 +910,11 @@ main() {
     echo "==> 停止済み sandbox"
     sbx prune --dry-run || true
     run_or_show sbx prune --force
+    echo
+    # local v3 kit の volume@1 block volume は sandbox 名に属し、sbx prune / sbx rm では消えない。
+    # 同名・同じパスと互換の size/mode/tmpfs 設定で再接続する永続データなので、自動では消さない。
+    echo "==> 残る local v3 kit の volume@1 block volume（自動では消さない。停止中でも対応する sandbox を先に削除し、sbx volume rm <名前>）"
+    sbx volume ls || true
     echo
   fi
 

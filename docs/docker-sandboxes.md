@@ -42,7 +42,7 @@ Claude の token 登録・初期設定・組織 ID 確認の Python 処理も、
 | `sandbox:mcp-auth`          | 登録済み MCP の OAuth をホストでやり直す（`sbx mcp auth`。名前を省略すると fzf で複数選択）                                                                                              | トークンが切れたとき                       |
 | `sandbox:recreate`          | sandbox を fzf で複数選択し、作成時と同じ `sbx-agent` の引数で作り直す（`--new --setup-only`。workspace 外のデータは消えるため実行前に確認する。`--yes` で省略、引数で名前も指定できる） | マウント・template・ホスト設定を変えたとき |
 | `sandbox:template-rm`       | template を fzf で複数選択して削除する（引数で tag を指定することもできる）                                                                                                              | 随時                                       |
-| `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox）。読み取り専用                                                                                           | 容量が気になったとき                       |
+| `sandbox:disk`              | ディスク使用量の内訳を表示する（ホストの Docker / sbx の template / 各 sandbox / kit の block volume）。読み取り専用                                                                     | 容量が気になったとき                       |
 | `sandbox:prune`             | ディスクを回収する。既定は dry-run で `--yes` で実行（`--template` / `--build-cache` / `--all` で対象を広げる）                                                                          | 容量が足りないとき                         |
 
 ## 既存 sandbox を更新・再作成する
@@ -267,7 +267,7 @@ Apple Silicon / Windows 11 のみ対応のため）。
 
 ```bash
 # config-mac/mise/config.mac.toml の [tools] に以下が入っている
-#   "github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
+#   "github:docker/sbx-releases" = { version = "0.57.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 mise install
 sbx version
 ```
@@ -936,6 +936,15 @@ mise run sandbox:prune --yes --all              # --template + --build-cache
 dry-run では消える候補を実際に列挙します（`sbx prune --dry-run`・`docker image ls`・
 `docker buildx du`）。実行時にどれかの削除が失敗した場合は、残りを続けたうえで
 **最後に非ゼロで終了**します。
+
+ローカルの v3 kit が `volume@1` で宣言する block volume は sandbox 名に属し、
+`sbx prune` / `sbx rm` の後も残ります。旧形式（v1/v2）の kit volume は sandbox とともに削除されます。
+同じローカル環境で同名の sandbox を作り直すと、kit が同じマウントパスと互換性のある
+`size`・`mode`・`tmpfs` 設定を宣言している場合に再接続できます。設定が競合すると sandbox の作成は拒否されます。
+詳細は [公式の kit データ保持手順](https://docs.docker.com/sandboxes-cli/use-kits/#keep-kit-data-when-recreating-a-sandbox)を参照してください。
+`sandbox:disk` と `sandbox:prune` は `sbx volume ls` で残っている volume を表示するだけで、
+自動では消しません。不要と判断したものだけを、対応する sandbox を先に削除してから、
+`sbx volume rm <volume名>` で個別に削除します。停止中の sandbox も削除が必要です。
 
 素のコマンドは次の 6 つです。何がどこを空けるかが段ごとに違うので、効果とコストを
 分けて把握しておくと選びやすくなります。
@@ -1977,6 +1986,70 @@ fnox の実行ファイル・設定・provider の依存先も書き込み可能
 host command / credential の保護を含みます。詳細は
 [0.50.0](https://github.com/docker/sbx-releases/releases/tag/v0.50.0) と
 [0.50.1](https://github.com/docker/sbx-releases/releases/tag/v0.50.1) を参照してください。
+
+### sbx 0.56.0 への更新
+
+`sbx kit add` は非推奨です。このリポジトリは `sbxenv.yaml` と runtime overlay の
+`kits` を `sbx env create` に渡すため、変更は不要です。kit の追加・変更は環境定義を
+更新し、元の `sbx-agent <agent名> ...` の起動引数に `--new` を付けて再作成します。
+作成時の呼び出し記録がある場合は `mise run sandbox:recreate <sandbox名>` も使えます。
+再作成は既存 sandbox を削除します。先に作業を終了し、sandbox 内だけのファイル、
+未 push のコミット、必要な会話ログと作業ファイルを sandbox の外へ退避してください。
+必要な認証情報の保存先と再設定手段も確認し、自動復元の対象外で退避が必要なものは
+安全な保存先へ退避してから再作成してください。
+
+ローカルの v3 kit が `volume@1` で宣言する block volume は sandbox 名に紐付き、`sbx rm` 後も残ります。
+旧形式の kit volume は sandbox とともに削除されます。再接続の条件は「ディスクを空ける（image layer の prune）」節を参照してください。
+この永続データは、`sandbox:prune` で sandbox を消しても
+回収されません。標準のローカル kit は block volume を宣言していませんが、独自 kit を
+使っている場合は `mise run sandbox:disk`（`sbx volume ls`）で確認してください。不要になった volume は
+対応する sandbox を先に削除してから、`sbx volume rm <volume名>` で個別に削除します。
+削除したデータは復元できないため、不要と判断したものだけを対象にしてください。
+詳細は [volume rm の公式 CLI リファレンス](https://docs.docker.com/reference/cli/sbx/volume/rm/)を参照してください。
+
+sandbox のタイムゾーンはホストのタイムゾーン名を使うようになり、夏時間の切り替えにも
+追従します。既存 sandbox の非 TTY の `sbx exec` に反映するには再作成が必要です。
+これはスリープ後の時計ずれとは別で、時計ずれには従来どおり stop / run を使います。
+
+`WORKSPACE_DIR`・`SANDBOX_NAME`・`SANDBOX_ID`・`IS_SANDBOX` は sbx が設定し、
+kit や `--env` の同名の値は無視されます。kit からは `${{ kit.env.NAME }}` で参照できます。
+現在の runtime overlay はこれらを上書きしていないため、ラッパーの変更は不要です。
+
+`sbx mcp add --sandbox-identity-headers` を明示すると、MCP gateway が
+`X-SBX-Sandbox-ID` / `X-SBX-Sandbox-Name` を送信します。受信サーバが識別に使う場合だけ
+`mcp*.yml` の `sbx_options` に追加します。標準の MCP 定義には追加しません。
+新しい `secret.allowPlaintextHTTP` は平文 HTTP への credential 注入を許可する設定です。
+このリポジトリでは有効にせず、既定の HTTPS 限定を維持します。
+
+詳細は [0.56.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.56.0)を参照してください。
+
+### sbx 0.57.0 への更新
+
+0.57.0 で環境変数 `SBX_NO_TELEMETRY` は廃止されました。telemetry を止めるには
+`sbx settings set telemetry.disabled true` で保存し、デーモンを再起動します。
+このリポジトリは環境変数を使わず、`mise run sandbox:sbx-settings` がこの設定を保存して
+デーモンを再起動します。未実行の Mac では、更新前か直後に一度実行してください。
+公式は、環境変数だけで無効にしていた場合、設定を保存するまでコマンドが失敗しうるとしています。
+
+ローカル sandbox は、sbx の認証情報 bindings ディレクトリ `~/.config/sbx` と重なる新しいマウントを拒否します。
+read-only や、`~/.config` 全体のような親ディレクトリのマウントも対象です。
+`sbx-agent` は `~/.config/git`・`~/.config/nvim` のように個別のディレクトリだけを渡すため、
+変更は不要です。`--mount` や `SBX_AGENT_MOUNTS` で追加するときも `~/.config` 全体は渡さないでください。
+
+kit 形式 v1 / v2 は非推奨になりました。このリポジトリの kit（common / CodeRabbit /
+Claude subscription）は v3 に移行済みです。
+
+デーモン起動時に sandbox のネットワークが見つからない場合、その sandbox は使えない状態で
+`sbx ls` に残ります。コンテナのファイルシステムが残っていれば、`sbx rm` の前に
+`sbx template save <sandbox名> <tag>` で template として退避できます。退避した template から
+作るときは `--pull never` を付けます。template に入るのはコンテナのファイルシステムだけなので、
+ホストのマウントや volume のデータは別に退避してください。
+
+同じポートへの `sbx port publish` の繰り返しは、自動割り当て済みの host port を再利用するようになりました。
+`sbx-agent` の再公開処理は公開済みのポートを先に確認するため、そのまま使えます。
+クラウド sandbox 向けの `--type`（サイズ指定）と `--ttl none` は、このリポジトリでは使っていません。
+
+詳細は [0.57.0 のリリースノート](https://github.com/docker/sbx-releases/releases/tag/v0.57.0)を参照してください。
 
 ### kits（v3）
 
