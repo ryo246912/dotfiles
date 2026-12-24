@@ -185,7 +185,7 @@ version                             = "0.1.0"
 filter_bins    = "cicd-sensorctl"
 os             = ["linux", "macos"]
 rename_exe     = { "cicd-sensorctl-*" = "cicd-sensorctl" }
-version        = "0.0.49"
+version        = "0.0.50"
 version_prefix = "releases/v"
 # cross-platform lock 時も実行ホストの OS/arch を参照しないよう、asset 名を明示する。
 platforms.linux-arm64.asset_pattern = "cicd-sensor_*_linux_arm64.tar.gz"
