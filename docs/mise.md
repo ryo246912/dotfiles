@@ -895,6 +895,12 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
   hookでは、使わないtoolの未登録警告がnestedな`mise run`の回数だけ繰り返されるため、
   `MISE_LOG_LEVEL=error`も設定してmise自身のWARNだけを抑制している。この設定は
   `apm install`やrulesync taskがstderrへ出す警告・エラーには影響しない。
+- task の `usage`（引数定義の KDL）は、mise に内蔵された usage のライブラリが読む。`flag "--update" help "..."`
+  のように `=` を落とすと、mise はエラーにせず help を黙って捨てる（`mise run <task> --help` に説明が出ない）。
+  `mise run lint:mise-usage` は、`tasks/`・`config/mise/tasks/`・`config-mac/mise/tasks/`・
+  `config/devcontainer/tasks/` の task ごとの spec を `mise tasks --usage` で出力し、`usage lint` で検査する
+  （info を含む指摘が1件でもあれば失敗。pre-push でも実行する）。ここで使う usage CLI は repo の `mise.toml` で
+  入れる。mise の補完（`mise completion zsh`）は usage CLI を使わない。
 
 ## mise にない機能: chezmoi `modify_`（既存内容への部分マージ）
 
