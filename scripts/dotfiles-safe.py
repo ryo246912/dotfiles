@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # 差分 task・対話適用・Git hook で同じ対象判定を共有するため、mise task 内への重複を避ける。
 """Vicinae の秘密値を差分から隠し、自動適用では一覧の更新を保留する。"""
 
@@ -6,7 +5,6 @@ import json
 import os
 import subprocess
 import sys
-
 
 PRIVATE_TARGETS = {
     os.path.expanduser(f"~/.local/share/vicinae/{kind}/{kind}.json")
@@ -26,6 +24,7 @@ def main():
         check=True,
     )
     status = json.loads(result.stdout)
+    status = status.get("dotfiles", status)
     selected = []
     show_private = os.environ.get("DOTFILES_SHOW_SENSITIVE_DIFF") == "1"
     for entry in status["files"] + status.get("edits", []):
@@ -33,7 +32,7 @@ def main():
             continue
         target = entry.get("target", entry.get("path"))
         if not isinstance(target, str):
-            raise ValueError("missing target")
+            raise TypeError("missing target")
         private = os.path.normpath(os.path.expanduser(target)) in PRIVATE_TARGETS
         if private and action == "apply-auto":
             print(f"保留: {target}（Vicinae 終了後に mise run bootstrap:dotfiles:apply）", flush=True)
@@ -59,7 +58,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (subprocess.CalledProcessError, ValueError, KeyError, OSError):
+    except (subprocess.CalledProcessError, ValueError, TypeError, KeyError, OSError):
         print(
             "error: dotfiles の状態取得または処理に失敗しました"
             "（秘密値保護のため詳細は非表示。mise bootstrap dotfiles status で対象の状態を確認）",
