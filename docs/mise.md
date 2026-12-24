@@ -520,10 +520,15 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `copy`         | source の内容をコピー。**パーミッションビット（実行属性・0600 等）も source からそのまま引き継ぐ** |
 | `template`     | Tera テンプレートとしてレンダリング                                                                |
 
-パーミッションを変えたい実行可能スクリプトや秘密ファイルは、TOML 側に特別なキーを
-書く必要はなく、**source ファイル自体に `chmod` しておけば `copy`/`template` が
+実行可能スクリプトは、**source ファイル自体に `chmod` しておけば `copy`/`template` が
 そのまま反映する**（これは実機で `chmod 755`/`chmod 600` した source を copy させて
-確認済み）。
+確認済み）。ただし Git は `0600` などの読み取り権限を記録できず、checkout した source は
+`0644` になる。秘密の値を埋め込むテンプレートなど、所有者だけに読ませたい配置先には
+`permissions = "0600"` を指定する。
+
+```toml
+"~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
+```
 
 ### ディレクトリ単位で宣言する（ブランケットコピー）
 
