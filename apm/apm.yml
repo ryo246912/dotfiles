@@ -62,6 +62,9 @@ dependencies:
     # crit（tomasz-tomczyk/crit プラグイン）。
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
     - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
+    # ccmanager の config.json（presets・hooks・auto approval など）を編集・レビューする公式 skill。
+    # スキーマと validator を同梱する。CLI（mise の npm:ccmanager）と同じ tag に pin し、Renovate で同一PRにまとめる。
+    - kbwo/ccmanager/plugins/ccmanager-config/skills/ccmanager-config#v4.4.11
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
     # claude を targets から外すのは、APM 0.38+ が Claude 向けには native plugin（~/.agents/plugins/ +
     # settings.json の enabledPlugins）として配布し、その marketplace 名が project scope（Renovate）と

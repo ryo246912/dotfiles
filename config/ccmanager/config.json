@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/kbwo/ccmanager/main/plugins/ccmanager-config/skills/ccmanager-config/schema/ccmanager.schema.json",
   "shortcuts": {
     "returnToMenu": {
       "ctrl": true,
@@ -25,9 +26,6 @@
     "sortByLastSession": true,
     "autoUseDefaultBranch": false,
     "includeRemoteBranches": true
-  },
-  "command": {
-    "command": "claude"
   },
   "commandPresets": {
     "presets": [

@@ -17,6 +17,32 @@ zabrze の snippet で起動します。
 
 multi-worktree との組み合わせは [`docs/multi-worktree.md`](multi-worktree.md) の「ccmanager との統合」を参照してください。
 
+## 設定の変更を反映する
+
+`config/ccmanager/config.json` を編集して `mise bootstrap dotfiles apply` したあとは、起動中の ccmanager を再起動しなくても
+メニューの Configuration（multi-project では `C`、単一 project では `C` Global Configuration）から
+**Reload Config from Disk** を選ぶと読み直せます。別の ccmanager から変更した設定も同じ操作で取り込めます。
+
+## 設定を編集・検証する
+
+ccmanager は不正な JSON や未知のキーを黙って無視するため、設定ミスが「機能が効かない」ようにしか見えません。
+
+- `config.json` の `$schema` に upstream の JSON Schema を指定しているので、エディタで補完と検証が効きます
+  （upstream の `main` を参照するため、新しいキーは CLI の更新より先に入ることがあります）
+- AI エージェントには公式の `ccmanager-config` skill（`apm/apm.yml` で配布）を使わせます。preset・status hook・
+  worktree hook・auto approval などの設定例と validator を同梱しており、変更後に次のコマンドで検証します
+
+  ```bash
+  node ~/.claude/skills/ccmanager-config/scripts/validate-ccmanager-config.mjs config/ccmanager/config.json
+  ```
+
+## worktree の作成と再起動
+
+- リポジトリの root に `.worktreeinclude` があると、ccmanager が作る worktree へ該当する gitignored ファイルをコピーします。
+  `lefthook-worktree-include`（post-checkout）と同じ規約で、既にあるファイルは上書きしないため二重にコピーされても問題ありません
+- 終了時に開いていたセッションは `~/.config/ccmanager/sessions.json` に記録され、次回起動時に Restore で同じ preset を起動し直せます
+  （会話や画面の内容は戻りません）
+
 ## 同じ worktree で複数セッションを立ち上げる
 
 メニューで worktree を Enter で選ぶと、その worktree で動いているセッションがあれば最初の1つにアタッチします。
