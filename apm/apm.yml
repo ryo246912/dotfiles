@@ -60,8 +60,8 @@ dependencies:
       targets:
         - claude
     # crit（tomasz-tomczyk/crit プラグイン）。
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.24.0
-    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.24.0
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit#v0.25.1
+    - tomasz-tomczyk/crit/integrations/claude-code/skills/crit-cli#v0.25.1
     # tsumiki はリポジトリ全体を plugin package として取り込み、skills 14種と commands を配布する（tag なし）。
     # claude を targets から外すのは、APM 0.38+ が Claude 向けには native plugin（~/.agents/plugins/ +
     # settings.json の enabledPlugins）として配布し、その marketplace 名が project scope（Renovate）と
