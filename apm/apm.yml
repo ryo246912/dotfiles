@@ -73,9 +73,9 @@ dependencies:
         - codex
         - cursor
     - ctxrs/ctx/skills/ctx-agent-history-search#v0.25.0
-    - mattpocock/skills/skills/productivity/grill-me#v1.2.3
+    - mattpocock/skills/skills/productivity/grill-me#v1.3.2
     # grill-me が呼び出す interview loop。本体と同じ tag に pin する（Renovate で同一PRにまとめる）。
-    - mattpocock/skills/skills/productivity/grilling#v1.2.3
+    - mattpocock/skills/skills/productivity/grilling#v1.3.2
     - cathrynlavery/diagram-design/skills/diagram-design
     - vercel-labs/skills/skills/find-skills#v1.11.0
     - mvanhorn/last30days-skill/skills/last30days#v5.0.1
