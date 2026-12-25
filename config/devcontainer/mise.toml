@@ -32,7 +32,7 @@ experimental    = true
 "aqua:zizmorcore/zizmor"                                    = "1.33.1"
 "core:bun"                                                  = "1.4.2"
 "core:go"                                                   = "1.27.5"
-"core:node"                                                 = "24.23.0"
+"core:node"                                                 = "26.15.1"
 "core:python"                                               = "3.14.7"
 "github:ast-grep/ast-grep"                                  = { version = "0.51.4", filter_bins = "ast-grep" }
 "github:backnotprop/plannotator"                            = "0.29.26"
