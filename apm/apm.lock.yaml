@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-23T00:24:09.818767+00:00'
+generated_at: '2026-12-25T09:16:56.813357+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -5220,8 +5220,8 @@ dependencies:
 - repo_url: vercel-labs/skills
   name: find-skills
   host: github.com
-  resolved_commit: 5a6667828c196eb777dd1dc55189464b6f08a333
-  resolved_ref: v1.11.0
+  resolved_commit: 248fea646fa7fdc2ebee05b7c083550047bc884b
+  resolved_ref: v1.12.2
   version: unknown
   virtual_path: skills/find-skills
   is_virtual: true
@@ -5235,10 +5235,10 @@ dependencies:
   - .claude/skills/find-skills/SKILL.md
   deployed_file_hashes:
     .agents/skills/find-skills/LICENSE: sha256:661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca
-    .agents/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+    .agents/skills/find-skills/SKILL.md: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
     .claude/skills/find-skills/LICENSE: sha256:661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca
-    .claude/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
-  content_hash: sha256:aeacfcbfeb7855c5b15790e996fb6b62dc72d4c920947f6b46764e25eb6bd855
+    .claude/skills/find-skills/SKILL.md: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
+  content_hash: sha256:f6dfaadbffcfe6783df51eabb87942e95b957f6e22a024112b11736ec576a6c3
   carried_licenses:
   - path: LICENSE
     source: LICENSE
@@ -6899,7 +6899,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+  content_hash: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
 - kind: project-relative
   target: claude
   value: .claude/skills/grill-me
@@ -17249,7 +17249,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+  content_hash: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
 - kind: project-relative
   target: codex
   value: .agents/skills/grill-me
