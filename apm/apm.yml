@@ -44,9 +44,9 @@ dependencies:
     - batuhankarasakal/Skills/skills/ux-writing
     - vercel-labs/agent-skills/skills/react-best-practices
     # Plannotatorのreview / annotate / last launcher skills。
-    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.26
-    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.26
-    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.26
+    - backnotprop/plannotator/apps/skills/core/plannotator-review#v0.29.51
+    - backnotprop/plannotator/apps/skills/core/plannotator-annotate#v0.29.51
+    - backnotprop/plannotator/apps/skills/core/plannotator-last#v0.29.51
     # Effective HTMLのartifact作成skills（tag なし）。
     - plannotator/effective-html/skills/html
     - plannotator/effective-html/skills/design-artifact
