@@ -389,6 +389,22 @@ T3 サーバーも provider も terminal も sbx 内で動く。ホストの Loc
 追加プロジェクトはアプリの Add Project で clone できる。T3 データ領域内の projects など、
 sandbox に渡したディレクトリへ保存する。ホストの任意の別ディレクトリは見えない。
 
+### 設定を全環境へそろえる（nightly 20261224 以降）
+
+ホスト・共有環境・専用環境など複数の環境をつないでいると、環境ごとに設定値がずれることがある。
+nightly `0.1.18-nightly.20261224.6717` 以降は、Settings で値の横のレイヤーメニューを開くと
+環境ごとの値が並び、各値の **Apply to all** でその値を接続中のすべての環境（プロジェクト選択中はすべての checkout）へ書き込める。
+
+- モデルは、そのモデルを持つ環境にだけ保存される。持たない環境は元の値のままで、トーストに名前が出る。
+- `0.1.18-nightly.20261224.6733` 以降は、Settings → Sharing & access のスイッチ（Require approval・Managed tunnel・
+  Preview tunnel・Agent activity・Hold webhooks）も、表示中の範囲のすべての環境をまとめて切り替える。
+  環境ごとに値が違うときはスイッチがオフで「Mixed」と表示され、i ボタンで環境ごとの値を確認できる。
+- `0.1.18-nightly.20261223.6701` 以降は、各環境の端末アクセスを 1 か所で一覧でき、なくした端末をまとめて失効できる。
+
+エージェントの `t3_environment_preferences_update` は従来どおり 1 環境ずつ書き込む。この構成での実行は未確認。
+[PR #63539](https://github.com/pingdotgg/t3code/pull/63539) ·
+[PR #64400](https://github.com/pingdotgg/t3code/pull/64400)
+
 ### PR 作成時の push フックの承認
 
 T3 Code v0.1.13 以降、**Full access** 未満（Plan モードを含む）のスレッドで T3 の PR 作成ツールが
@@ -454,6 +470,8 @@ mise run t3:cli -- --sbx work3 usage tokens
 mise run t3:cli -- --sbx work3 usage cost --since 2026-12-01 --until 2026-12-19
 ```
 
+- nightly `0.1.18-nightly.20261224.6746` 以降は GitHub Copilot が SDK 経由の組み込み provider になり、
+  Usage に Copilot のトークン数と API 費用の履歴も出る。
 - `limits` はキャッシュ済みの残り枠を読み、同じアカウントは 1 回だけ数える。取得に失敗したものは `notices` に出る。
 - `tokens`・`cost` はモデル別の日次合計。日付は UTC で、`--since`・`--until` は両端を含み、省略時は当日。
 - `cost` は API 料金で換算した推定値。`cacheSavingsUsd` は `cacheSavingsStatus` を確認してから使う。
@@ -594,6 +612,12 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
   並列のレビューは `-nb` で動作確認を外し、動作確認は後から 1 件ずつ行う。
 - 終わった子スレッドは settle かアーカイブにしてサイドバーを片付ける。worktree の後始末は
   [アーカイブ・スレッド削除時の worktree](#アーカイブスレッド削除時の-worktree) を参照。
+- マージ時の自動 settle が有効なら、PR がマージ・close されたスレッドはそのターンの終わりに settle される。nightly `0.1.18-nightly.20261224.6746` 以降は、
+  作業や質問が残っているときに `t3_thread_organize` の `unsettle` で開いたままにするよう、
+  マージ・close の通知と `pull_request_merge` の結果がエージェントに指示する。
+  `gh pr merge` でマージした場合や、エージェントがマージを知らない場合はこの指示が出ない。
+  「マージしてから、デプロイ前に確認して」のような依頼は `pull_request_merge` でマージさせる
+  （[PR #64594](https://github.com/pingdotgg/t3code/pull/64594)）。
 
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
