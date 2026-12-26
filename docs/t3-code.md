@@ -1330,6 +1330,20 @@ mise run t3bot:up -- --sbx oauth
 | `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
 | `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
+Threebot 0.1.56 からは、読み取り専用の診断 `threebot doctor` が使える。sbx ごとの Threebot は `THREEBOT_HOME` を
+付けて実行すると、その sbx の `.env`（`PORT`・`T3_URL`）を読み、gateway の応答、T3 への接続、Node の版、ディスク、
+外部公開の状態（パスワード無しで公開していないか）を確かめる。
+
+```bash
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor          # oauth は対象の sbx 名
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor --json   # スクリプトから見るとき
+```
+
+`t3-sandbox` は sbx ごとの名前（`local.t3-sandbox.<sandbox 名>`）でサービスを登録する。
+`doctor` の「Background service」は既定名 `threebot.service` の unit ファイルだけを確認し、sbx 用サービスの状態は表示しない。
+既定名の unit ファイルが無い場合は未登録と表示される。
+サービスの状態は `mise run t3bot:service -- status` で確かめる。
+
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。

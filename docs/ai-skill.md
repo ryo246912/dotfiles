@@ -232,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの3 skill
+- Ponytailの4 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
@@ -713,11 +713,12 @@ Ponytailは、YAGNI、standard library、native platform機能、既存dependenc
 選ぶcoding workflowです。短いcodeを目的化するのではなく、security、accessibility、trust boundaryのvalidation、
 data lossを防ぐerror handlingは省略しません。
 
-| skill             | 用途                                                                            |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `ponytail`        | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる      |
-| `ponytail-review` | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す |
-| `ponytail-audit`  | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する          |
+| skill                 | 用途                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ponytail`            | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる                                    |
+| `ponytail-review`     | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す                               |
+| `ponytail-audit`      | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する                                        |
+| `ponytail-task-to-pr` | taskからbranch・実装・PR作成まで進め、新しい`ponytail-review` agentのreviewと修正を指摘が無くなるまで繰り返す |
 
 ### 使い方
 
@@ -739,7 +740,14 @@ correctness、security、performanceのreviewを置き換えないため、必�
 $ponytail-review を使って、現在のdiffから削除できるabstractionを探してください。
 ```
 
-APM は3つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
+APM は4つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
+`ponytail-task-to-pr` はbranchのpush、PRの作成、reviewコメントの投稿・resolveまでGitHubへ書き込むため、
+Claude Codeでは`skillOverrides`を`user-invocable-only`にしています（upstreamも`disable-model-invocation: true`）。
+Codexでは`apm:skill-policy`が`~/.agents/skills/ponytail-task-to-pr/agents/openai.yaml`に
+`policy.allow_implicit_invocation: false`を設定し、`$ponytail-task-to-pr`で明示したときだけ呼び出せるようにします。
+この設定は`apm:install` / `apm:ci` / `apm:sync`の末尾で適用し、upstreamの本文やlockfileは変更しません。
+`/ponytail-task-to-pr <issue URL・ticket・文章>`で始め、計画の確認に答えてから進めます。開いているPRのURLを渡すと、
+そのPRの続きからreviewを回します。このリポジトリでは、PRの作成・本文の書き方をリポジトリの`CLAUDE.md`と`docs/`に従わせます。
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。
 Ponytail の起動・モード切替用の hooks は配布しません。
 
@@ -932,6 +940,15 @@ Claude Code では既定で `name-only` にしており、スキル一覧に名�
 ```bash
 npx -y modern-web-guidance@latest search "animate a dialog modal backdrop"
 npx -y modern-web-guidance@latest retrieve "animate-to-from-top-layer"
+```
+
+`search` で合うものが無いときは、分類の一覧から探します（1.0.4 から skill もこの順で探します）。
+既存の画面に古い書き方が残っていないかは `legacy-scan` で調べ、見つかった項目ごとに `retrieve` で置き換え方を読みます。
+
+```bash
+npx -y modern-web-guidance@latest list --categories      # 分類の一覧
+npx -y modern-web-guidance@latest list -c ui-components  # その分類のガイド
+npx -y modern-web-guidance@latest legacy-scan src --json  # 置き換えられる古い実装を探す
 ```
 
 [Modern Web Guidance の公式ドキュメント](https://developer.chrome.com/docs/modern-web-guidance)

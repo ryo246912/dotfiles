@@ -171,6 +171,14 @@ Renovate は `apm/` で project scope の `apm install`（`-g` なし）を実�
 新しい配置へ移行する場合は、旧生成物を手動で確認・整理してから state をバックアップして退避し、再実行します。
 退避後の初回同期は既存の同名 skill directory を引き継ぐため、ユーザー作成物を含まないことを先に確認してください。
 
+## 配布後の Codex 呼び出し制限
+
+`mise run apm:install` / `apm:ci` / `apm:sync` は `apm:skill-policy` を実行し、
+`ponytail-task-to-pr` の `agents/openai.yaml` に `policy.allow_implicit_invocation: false` を設定します。
+upstream に同ファイルがある場合は、ほかの設定を保持してこの値だけを変更します。
+APM の直接実行ではこの制限を適用しないため、配布には mise task を使います。
+lockfile は upstream の配布物を記録し、このローカル方針は mise task で管理します。
+
 ## ディレクトリ構成
 
 - `apm/apm.yml` → `~/.apm/apm.yml`: user scope の APM マニフェスト（`targets` / `dependencies`）。
@@ -282,8 +290,9 @@ Claude Code 向け skill のコピーは行われないため、`mise run apm:in
 Codexにはskillとして配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
 （理由は「Renovate が lockfile を生成する仕組みと制約」を参照）。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
 `$tsumiki-init-tech-stack` のように呼び出します。Codexのcustom prompt（`/prompts:...`）には依存しません。
-`mise bootstrap` の `[bootstrap.hooks.final]` は `~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
-前回の成功時と比較し、変更がない場合はこの install・command 同期・command生成をスキップします。
+`mise bootstrap` の post-dotfiles / post-tools hook が呼ぶ `apm:sync` は、`~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
+前回の成功時と比較します。変更がなく、配布先の `ponytail-task-to-pr/SKILL.md` も存在する場合は、
+install・command 同期・command生成をスキップします。呼び出し制限の policy は毎回適用します。
 手動の `mise --cd "$HOME" run apm:install` はこの判定に関係なく常に実行できます。
 同期時は source directory 側の `apm/apm.lock.yaml` を `0644` に正規化するため、APM が user scope の
 lockfile を `0600` で生成しても、その後の `mise bootstrap dotfiles apply` で mode 差分は表示されません。

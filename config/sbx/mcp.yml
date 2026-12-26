@@ -38,22 +38,40 @@ dependencies:
       registry: false
       transport: http
       url: https://iconmcp.com/mcp
+    # CONTEXT7_EXPERIMENTAL=1 で get-upgrade-guide（版間の破壊的変更・移行手順）、diff-code（2 つの tag 間の
+    # ソース差分）、grep-code / glob-code / read-code / find-symbol（公開 GitHub repo のソース確認）も出す。
+    # submit-docs-feedback（ライブラリ ID・評価・コメント・任意の検索文や問題分類を Context7 へ送信）も公開する。
+    # 送信は依頼されたときだけ行い、秘密情報・個人情報・非公開コードは含めない。全実験機能が対象なので更新時に tools/list を再確認する。
+    # args を変えずに env で渡すのは、Renovate の版更新 PR と同じ行を書き換えないため。
     - name: context7
       registry: false
       transport: stdio
       command: npx
       args: ["-y", "@upstash/context7-mcp@4.9.12"]
+      env:
+        CONTEXT7_EXPERIMENTAL: "1"
     # ホストで起動している Chrome（--remote-debugging-port=9222）に CDP で接続する
     # （--browser-url が Playwright MCP の --cdp-endpoint に相当する）
+    # --idle-timeout: 30 分 tool を呼ばなければ CDP 接続だけ切り、次の呼び出しで繋ぎ直す（Chrome は閉じない）。
+    # Chrome を再起動・profile を切り替えた後も、古い接続を握ったまま失敗し続けないようにする。
     - name: chrome-devtools
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "chrome-devtools-mcp@1.17.0", "--browser-url=http://localhost:9222"]
+      args:
+        [
+          "-y",
+          "chrome-devtools-mcp@1.17.0",
+          "--browser-url=http://localhost:9222",
+          "--idle-timeout=30m",
+        ]
     # chrome-devtools と同じ Chrome（9222）に CDP で接続する。画面操作はこちら、コンソール・ネットワークの
     # 調査は chrome-devtools と使い分ける（docs/ai.md の「ブラウザ操作」参照）
+    # --caps=network: browser_route（API の応答の差し替え・遮断・転送）と browser_network_state_set（オフライン）を足し、
+    # エラー応答やオフライン時の画面をサーバを変えずに再現できるようにする。
     - name: playwright
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@playwright/mcp@0.0.88", "--cdp-endpoint=http://localhost:9222"]
+      args:
+        ["-y", "@playwright/mcp@0.0.88", "--cdp-endpoint=http://localhost:9222", "--caps=network"]
