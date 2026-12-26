@@ -179,7 +179,7 @@ platforms.linux-x64.asset_pattern   = "tastelab-linux-x64.tar.gz"
 platforms.macos-arm64.asset_pattern = "tastelab-darwin-arm64.tar.gz"
 platforms.macos-x64.asset_pattern   = "tastelab-darwin-x64.tar.gz"
 rename_exe                          = { "tastelab-*" = "tastelab" }
-version                             = "0.1.0"
+version                             = "0.2.1"
 
 # Linux は agent/manager 同梱、macOS は ctl 専用 archive。PATH にはローカル操作用 ctl だけを出す。
 [tools."github:cicd-sensor/cicd-sensor"]
