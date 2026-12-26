@@ -33,6 +33,34 @@ ln -sfn "$MISE_TOOL_INSTALL_PATH/disktree.app" "$app"
 strip_components = 0
 version = "0.11.0"
 
+# 公式 Homebrew Cask がないため公式 ZIP を使う。更新は Renovate の mise manager で追跡する。
+# Apple Silicon / macOS 13 以降。権限・端末固有の接続設定は GUI で管理する（docs/tailremote.md）。
+[tools."github:LewisOrton/tailremote"]
+asset_pattern = "TailRemote-{{ version }}-arm64.zip"
+bin_path = "."
+os = ["macos/arm64"]
+postinstall = '''
+set -eu
+[ "$(/usr/sbin/sysctl -n hw.optional.arm64)" = "1" ] || { echo "TailRemote requires Apple Silicon" >&2; exit 1; }
+os_version=$(/usr/bin/sw_vers -productVersion)
+os_major=${os_version%%.*}
+[ "$os_major" -ge 13 ] || { echo "TailRemote requires macOS 13 or newer" >&2; exit 1; }
+app="$MISE_TOOL_INSTALL_PATH/TailRemote.app"
+/usr/bin/codesign --verify --deep --strict "$app"
+/usr/sbin/spctl --assess --type execute "$app"
+mkdir -p "$HOME/Applications"
+link="$HOME/Applications/TailRemote.app"
+if [ -e "$link" ] && [ ! -L "$link" ]; then
+  echo "error: $link already exists; move it before installing TailRemote with mise" >&2
+  exit 1
+fi
+ln -sfn "$app" "$link"
+# CLI の名前を公式の tailremote にそろえる。
+ln -sfn TailRemote.app/Contents/MacOS/TailRemote "$MISE_TOOL_INSTALL_PATH/tailremote"
+'''
+strip_components = 0
+version = "2.4.0"
+
 # sudo が必要なインストーラーの実行前に認証し、他の導入処理とも端末の認証キャッシュを共有する。
 [tools."github:koyasi777/mozkey"]
 asset_pattern = "Mozkey_v{{ version }}_macos_universal.pkg"
