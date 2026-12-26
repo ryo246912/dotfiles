@@ -82,3 +82,9 @@ apply  = ["defer"]
 github = "diverdale/colored-man-pages-plus"
 rev    = "e866ae557b71398ba61e19725220163eabba486f" # renovate: branch=main
 apply  = ["defer"]
+
+# タグが無いため rev(コミットハッシュ) で固定する。
+[plugins.zsh-halfpipe]
+github = "raimo/zsh-halfpipe"
+rev    = "8ac76fd341878606d4e3303cdb3402564af446e0" # renovate: branch=main
+apply  = ["defer"]
