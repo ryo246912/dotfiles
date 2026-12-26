@@ -46,7 +46,7 @@ jobs:
         id: agent
         # 失敗を retry job に任せ、retry 前の失敗で run 全体を failure にしない
         continue-on-error: true
-        uses: pullfrog/pullfrog@v0.1.98
+        uses: pullfrog/pullfrog@v0.1.198
         with: &agent-with
           prompt: ${{ inputs.prompt }}
           # Router 残高なし・キーなしでも動く OpenCode Zen の無料モデル
@@ -120,6 +120,6 @@ jobs:
           enable-debug: true
       - *checkout
       - name: Run agent
-        uses: pullfrog/pullfrog@v0.1.98
+        uses: pullfrog/pullfrog@v0.1.198
         with: *agent-with
         env: *agent-env
