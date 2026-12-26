@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""List live CCManager sessions and preview registered sandbox conversations."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import contextlib
+import curses
+import ctypes
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+
+STATES = {"waiting_input": ("🟡 waiting", 1), "busy": ("🟢 busy", 2),
+          "idle": ("🔴 idle", 3), "unknown": ("⚪ unknown", 0)}
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "ai-sessions"
+REGISTRY = Path.home() / ".config/ccmanager/sessions.json"
+TOKEN = re.compile(r"[a-f0-9]{32}")
+MAX_TAIL = 256 * 1024
+MAX_PREVIEW = 1024 * 1024
+HOOK_STATES = {"busy", "idle", "waiting_input", "pending_auto_approval"}
+
+
+def read_json(path):
+    try:
+        data = json.loads(path.read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, UnicodeError, ValueError):
+        return {}
+
+
+def write_json(path, data):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            json.dump(data, file, ensure_ascii=True)
+            file.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def session_state_path(session_id):
+    return STATE_DIR / "states" / hashlib.sha256(session_id.encode()).hexdigest()
+
+
+@contextlib.contextmanager
+def locked(path):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def record_state():
+    env = os.environ
+    session_id = env.get("CCMANAGER_SESSION_ID")
+    state = env.get("CCMANAGER_NEW_STATE")
+    if not session_id or state not in HOOK_STATES:
+        return
+    previous = env.get("CCMANAGER_OLD_STATE")
+    if previous not in HOOK_STATES:
+        return
+    path = session_state_path(session_id)
+    with locked(path):
+        saved = read_json(path)
+        # Each transition removes one unit from its source and adds it to its
+        # destination. Addition commutes, including cycles and delayed hooks.
+        # All four hooks must be enabled; new CCManager sessions start busy.
+        balances = saved.get("balances", {saved.get("state", "busy"): 1})
+        if (not isinstance(balances, dict) or set(balances) - HOOK_STATES
+                or any(type(value) is not int for value in balances.values())):
+            balances = {"busy": 1}
+        balances[previous] = balances.get(previous, 0) - 1
+        balances[state] = balances.get(state, 0) + 1
+        occupied = [key for key, value in balances.items() if value == 1]
+        current = (occupied[0] if len(occupied) == 1
+                   and all(value in (0, 1) for value in balances.values()) else "unknown")
+        write_json(path, {
+            "state": current if current in STATES else "unknown", "balances": balances,
+            "branch": env.get("CCMANAGER_WORKTREE_BRANCH"),
+            "presetName": env.get("CCMANAGER_PRESET_NAME"),
+        })
+
+
+def process_tree():
+    output = subprocess.check_output(["ps", "-axo", "pid=,ppid=,lstart="], text=True)
+    return {int(pid): (int(parent), started) for pid, parent, started in
+            (line.split(None, 2) for line in output.splitlines() if line.strip())}
+
+
+def process_birth(pid):
+    # sbx runs on macOS. Use the kernel timestamp, not ps's second-resolution
+    # lstart: a replaced PID or an older registry row can share that second.
+    # Layout: apple-oss-distributions/xnu, bsd/sys/proc_info.h (proc_bsdinfo).
+    if sys.platform != "darwin":
+        return None
+    class BSDInfo(ctypes.Structure):
+        _fields_ = [("ids", ctypes.c_uint32 * 12), ("comm", ctypes.c_char * 16),
+                    ("name", ctypes.c_char * 32), ("details", ctypes.c_uint32 * 6),
+                    ("seconds", ctypes.c_uint64), ("microseconds", ctypes.c_uint64)]
+    try:
+        library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        library.proc_pidinfo.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64,
+                                         ctypes.c_void_p, ctypes.c_int]
+        library.proc_pidinfo.restype = ctypes.c_int
+        info = BSDInfo()
+        if library.proc_pidinfo(pid, 3, 0, ctypes.byref(info), ctypes.sizeof(info)) != ctypes.sizeof(info):
+            return None
+        return info.seconds * 1000000 + info.microseconds
+    except (OSError, AttributeError):
+        return None
+
+
+def registry_records():
+    records = read_json(REGISTRY).get("sessions", [])
+    return records if isinstance(records, list) else []
+
+
+def launch_binding(pid, records, processes):
+    # Bind once, at launch. The registry does not expose a PTY PID, so only a
+    # manager with one registry session and one direct child proves identity.
+    # Extra sessions or even transient hook children deliberately fail closed.
+    root = pid
+    seen = set()
+    while root in processes and root not in seen:
+        seen.add(root)
+        owner = processes[root][0]
+        owned = [row for row in records if isinstance(row, dict) and row.get("ownerPid") == owner]
+        if owned:
+            children = [child for child, info in processes.items() if info[0] == owner]
+            if len(owned) == 1 and children == [root] and owner in processes:
+                births = {str(item): process_birth(item) for item in {pid, root, owner}}
+                created = owned[0].get("createdAt")
+                # Date.now() floors to milliseconds; only a birth in the next
+                # millisecond proves this is an older row.
+                if (any(value is None for value in births.values()) or type(created) is not int
+                        or births[str(root)] >= (created + 1) * 1000):
+                    return None
+                return {"session": owned[0], "births": births, "identities": {
+                    str(item): list(processes[item]) for item in {pid, root, owner}}}
+            return None
+        root = owner
+    return None
+
+
+def register(args):
+    before = registry_records()
+    processes = process_tree()
+    binding = launch_binding(args.pid, before, processes)
+    if before != registry_records():
+        binding = None
+    write_json(STATE_DIR / "launches" / args.token, {
+        "binding": binding, "pid": args.pid, "preset": args.preset, "worktree": os.path.realpath(args.worktree),
+        "sandbox": args.sandbox, "script": str(Path(__file__).resolve()),
+    })
+
+
+def sandbox_marker(token):
+    return Path("/tmp") / f"ai-sessions-{os.getuid()}" / token
+
+
+def agent_hook():
+    token = os.environ.get("AI_SESSIONS_TOKEN", "")
+    if not TOKEN.fullmatch(token):
+        return
+    try:
+        payload = json.load(sys.stdin)
+        if (not isinstance(payload, dict) or payload.get("agent_id")
+                or not isinstance(payload.get("session_id"), str) or not payload["session_id"]):
+            return
+        path = sandbox_marker(token)
+        previous = read_json(path)
+        same_session = previous.get("id") == payload["session_id"]
+        prompt = payload.get("prompt")
+        transcript = payload.get("transcript_path")
+        write_json(path, {
+            "id": payload["session_id"],
+            "path": transcript if isinstance(transcript, str) and transcript else
+                    previous.get("path") if same_session else None,
+            "prompt": prompt[:4000] if isinstance(prompt, str) else
+                      previous.get("prompt") if same_session else None,
+        })
+    except (OSError, ValueError):
+        return
+
+
+def transcript_messages(path):
+    if not isinstance(path, str) or not Path(path).is_absolute():
+        return []
+    try:
+        if not Path(path).is_file():
+            return []
+        with open(path, "rb") as file:
+            file.seek(0, os.SEEK_END)
+            offset = max(0, file.tell() - MAX_TAIL)
+            file.seek(offset)
+            if offset:
+                file.readline(MAX_TAIL)
+            lines = file.read(MAX_TAIL).splitlines()
+    except OSError:
+        return []
+    messages = []
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(entry, dict):
+            continue
+        message = entry.get("message") if entry.get("type") in {"user", "assistant"} else None
+        if entry.get("type") == "response_item":
+            payload = entry.get("payload")
+            if isinstance(payload, dict) and payload.get("type") == "message":
+                message = payload
+        if not isinstance(message, dict) or message.get("role") not in {"user", "assistant"}:
+            continue
+        content = message.get("content")
+        if isinstance(content, list):
+            content = "\n".join(block["text"] for block in content if isinstance(block, dict)
+                                and block.get("type") in {"text", "input_text", "output_text"}
+                                and isinstance(block.get("text"), str))
+        if (isinstance(content, str) and content.strip()
+                and not content.lstrip().startswith(("<environment_context>", "<user_instructions>", "# AGENTS.md"))):
+            messages.append((message["role"], content[-5000:]))
+    return messages[-16:]
+
+
+def agent_preview(token, full):
+    marker = read_json(sandbox_marker(token))
+    prompt = marker.get("prompt")
+    messages = transcript_messages(marker.get("path")) if full or not prompt else []
+    if not prompt:
+        prompt = next((content for role, content in reversed(messages) if role == "user"), "")
+    print(json.dumps({"prompt": prompt, "messages": messages if full else []}))
+
+
+def fetch_preview(token, launch, full):
+    command = ["sbx", "--no-input", "exec", "-u", "agent", launch["sandbox"], "python3", launch["script"],
+               "agent-preview", token]
+    if full:
+        command.append("--full")
+    try:
+        if not preview_is_current(token, launch):
+            return {}
+        # Spool output to disk, then read only a bounded response into memory.
+        with tempfile.TemporaryFile() as output:
+            subprocess.run(command, stdin=subprocess.DEVNULL, stdout=output,
+                           stderr=subprocess.DEVNULL, check=True, timeout=4)
+            output.seek(0)
+            response = output.read(MAX_PREVIEW + 1)
+        if len(response) > MAX_PREVIEW:
+            return {}
+        data = json.loads(response)
+        if (not isinstance(data, dict) or not isinstance(data.get("prompt"), str)
+                or not isinstance(data.get("messages"), list) or len(data["messages"]) > 16
+                or len(data["prompt"]) > 5000
+                or any(not isinstance(message, list) or len(message) != 2
+                       or message[0] not in ("user", "assistant")
+                       or not isinstance(message[1], str) or len(message[1]) > 5000
+                       for message in data["messages"])):
+            return {}
+        return data if preview_is_current(token, launch) else {}
+    except (OSError, ValueError, UnicodeError, RecursionError, subprocess.SubprocessError):
+        return {}
+
+
+def preview_is_current(token, launch):
+    return any(row["launch"] == (token, launch) for row in live_sessions())
+
+
+def live_sessions(include_launches=True):
+    records = registry_records()
+    processes = process_tree()
+    stable = records == registry_records() if include_launches else False
+    rows = []
+    for record in records:
+        if not isinstance(record, dict) or not all(
+            isinstance(record.get(field), str) for field in ("id", "worktreePath")
+        ):
+            continue
+        owner = record.get("ownerPid")
+        if type(owner) is not int or owner not in processes:
+            continue
+        path = os.path.realpath(record["worktreePath"])
+        state = read_json(session_state_path(record["id"]))
+        row = {**record, "branch": state.get("branch") or Path(path).name,
+               "presetName": state.get("presetName") or record.get("presetId") or "default",
+               "state": state.get("state", "unknown"), "launch": None}
+        rows.append(row)
+    candidates = {}
+    launch_files = (STATE_DIR / "launches").glob("*") if stable else ()
+    for file in launch_files:
+        if not TOKEN.fullmatch(file.name):
+            continue
+        launch = read_json(file)
+        binding = launch.get("binding")
+        if not isinstance(binding, dict) or not isinstance(binding.get("identities"), dict):
+            continue
+        identities = binding["identities"]
+        record = binding.get("session")
+        if not isinstance(record, dict):
+            continue
+        births = binding.get("births")
+        if (not isinstance(births, dict) or set(births) != set(identities)
+                or any(not pid.isdecimal() or type(birth) is not int
+                       or process_birth(int(pid)) != birth for pid, birth in births.items())):
+            continue
+        # The manager can be reparented without changing identity. Keep the
+        # launch's parent links pinned, but only its start time for the owner.
+        if not identities or any(
+            not pid.isdecimal() or int(pid) not in processes
+            or not isinstance(info, list) or len(info) != 2
+            or processes[int(pid)][1] != info[1]
+            or (pid != str(record.get("ownerPid")) and processes[int(pid)][0] != info[0])
+            for pid, info in identities.items()
+        ):
+            continue
+        for row in rows:
+            # Names may change; immutable registry fields must still identify
+            # the original session, never a replacement in the same directory.
+            fields = ("id", "ownerPid", "createdAt", "worktreePath", "presetId")
+            if (all(row.get(key) == record.get(key) for key in fields)
+                    and launch.get("worktree") == os.path.realpath(row["worktreePath"])
+                    and launch.get("preset") == row.get("presetId")
+                    and all(isinstance(launch.get(key), str) for key in ("sandbox", "script"))):
+                candidates.setdefault(row["id"], []).append((file.name, launch))
+    for row in rows:
+        matches = candidates.get(row["id"], [])
+        if len(matches) == 1:
+            row["launch"] = matches[0]
+    return sorted(rows, key=lambda row: (STATES.get(row["state"], STATES["unknown"])[1] or 4,
+                                        row["branch"], row["id"]))
+
+
+def clean(text):
+    return "".join(char for char in str(text) if not unicodedata.category(char).startswith("C"))
+
+
+def cells(text):
+    return sum(0 if unicodedata.combining(char) else
+               2 if unicodedata.east_asian_width(char) in {"W", "F"} else 1 for char in text)
+
+
+def chunks(text, width):
+    line = ""
+    occupied = 0
+    for char in clean(text):
+        size = cells(char)
+        if occupied + size > width and line:
+            yield line
+            line, occupied = "", 0
+        line += char
+        occupied += size
+    yield line
+
+
+def column(text, width):
+    clipped = next(chunks(text, width - 2))
+    return clipped + " " * (width - cells(clipped))
+
+
+def put(screen, y, text, attr=0):
+    height, width = screen.getmaxyx()
+    if 0 <= y < height and width > 2:
+        try:
+            screen.addstr(y, 0, next(chunks(text, width - 1)), attr)
+        except curses.error:
+            pass
+
+
+def show(screen):
+    has_colors = curses.has_colors()
+    if has_colors:
+        curses.use_default_colors()
+        for index, color in enumerate((curses.COLOR_YELLOW, curses.COLOR_GREEN, curses.COLOR_RED), 1):
+            curses.init_pair(index, color, -1)
+    try:
+        curses.curs_set(0)
+    except curses.error:
+        pass
+    screen.timeout(200)
+    rows, cache, pending = [], {}, {}
+    selected = None
+    preview_open = True
+    index, waiting, editing, query, scroll = 0, False, False, "", 0
+    refresh_at = 0
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        while True:
+            now = time.monotonic()
+            if now >= refresh_at:
+                rows = live_sessions()
+                active = {row["launch"][0] for row in rows if row["launch"]}
+                cache = {key: value for key, value in cache.items() if key[0] in active}
+                refresh_at = now + 1
+            for key, task in list(pending.items()):
+                if task.done():
+                    cache[key] = (now, task.result())
+                    del pending[key]
+            visible = []
+            for row in rows:
+                token = row["launch"][0] if row["launch"] else ""
+                hint = cache.get((token, False), (0, {}))[1].get("prompt") or ""
+                name = row.get("sessionName") or row["branch"]
+                hint = " ".join(hint.split())
+                label = " ".join((row["presetName"], name, hint))
+                if (not waiting or row["state"] == "waiting_input") and query.casefold() in (
+                    label + " " + row["branch"] + " " + row["worktreePath"]
+                ).casefold():
+                    visible.append((row, name, hint))
+            index = next((i for i, (row, _, _) in enumerate(visible) if row["id"] == selected),
+                         min(index, max(0, len(visible) - 1)))
+            selected_row = visible[index][0] if visible else None
+            focused = selected_row["id"] if selected_row else None
+            if focused != selected:
+                scroll = 0
+            selected = focused
+            requests = [(selected_row["launch"], True)] if preview_open and selected_row and selected_row["launch"] else []
+            requests.extend((launch, False) for launch in sorted(
+                (row["launch"] for row in rows if row["launch"]),
+                key=lambda launch: cache.get((launch[0], False), (-10, {}))[0]))
+            for (token, launch), full in requests:
+                key = (token, full)
+                if len(pending) < 4 and key not in pending and now - cache.get(key, (-10, {}))[0] >= 3:
+                    pending[key] = executor.submit(fetch_preview, token, launch, full)
+            screen.erase()
+            height, width = screen.getmaxyx()
+            counts = [f"{STATES[state][0]} {sum(row['state'] == state for row in rows)}"
+                      for state in ("waiting_input", "busy", "idle", "unknown")]
+            put(screen, 0, "AI セッション（状態は推定）  " + "  ".join(counts), curses.A_BOLD)
+            preset_width = max(10, min(26, width // 4))
+            name_width = max(10, min(22, width // 5))
+            put(screen, 1, "  " + column("状態", 12) + column("エージェント", preset_width)
+                + column("セッション名", name_width) + "直近のプロンプト", curses.A_BOLD)
+            limit = max(1, (height - 5) // 2)
+            start = max(0, index - limit + 1)
+            for i, (row, name, hint) in enumerate(visible[start:start + limit], start):
+                state, color = STATES.get(row["state"], STATES["unknown"])
+                attr = curses.color_pair(color) if has_colors else 0
+                if i == index:
+                    attr |= curses.A_REVERSE
+                put(screen, 2 + i - start, ("› " if i == index else "  ") + column(state, 12)
+                    + column(row["presetName"], preset_width) + column(name, name_width) + hint, attr)
+            if not visible:
+                put(screen, 2, "該当するセッションがありません")
+            y = max(1, min(limit, len(visible))) + 3
+            put(screen, y, "会話プレビュー" if preview_open else "会話プレビュー（閉じています）", curses.A_BOLD)
+            messages = []
+            if preview_open and selected_row and selected_row["launch"]:
+                token = selected_row["launch"][0]
+                data = cache.get((token, True), (0, {}))[1]
+                for role, content in data.get("messages", []):
+                    prefix = "You: " if role == "user" else "AI: "
+                    for line in (prefix + content).splitlines():
+                        messages.extend(chunks(line, max(1, width - 2)))
+                if not messages and data.get("prompt"):
+                    messages = list(chunks("You: " + data["prompt"], max(1, width - 2)))
+            room = max(0, height - y - 2)
+            scroll = min(scroll, max(0, len(messages) - room))
+            end = len(messages) - scroll
+            for line in messages[max(0, end - room):end] if room else []:
+                y += 1
+                put(screen, y, line)
+            if preview_open and not messages:
+                detail = ("会話ログをまだ取得できません" if selected_row and selected_row["launch"]
+                          else "このセッションの会話を一意に特定できません")
+                put(screen, y + 1, detail)
+            footer = f"/ {query}_" if editing else (
+                "↑↓ 選択  Enter 会話の開閉  PgUp/PgDn スクロール  / 検索  "
+                f"w {'入力待ちのみ' if waiting else '全件'}  Esc 閉じる"
+            )
+            put(screen, height - 1, footer)
+            screen.refresh()
+            try:
+                key = screen.get_wch()
+            except curses.error:
+                continue
+            if editing:
+                if key in ("\n", "\r", "\x1b"):
+                    editing = False
+                elif key in ("\b", "\x7f", curses.KEY_BACKSPACE):
+                    query = query[:-1]
+                elif isinstance(key, str) and key.isprintable():
+                    query += key
+            elif key in ("q", "\x1b"):
+                return
+            elif key in ("j", "k", curses.KEY_DOWN, curses.KEY_UP):
+                index = max(0, min(len(visible) - 1, index + (1 if key in ("j", curses.KEY_DOWN) else -1)))
+                selected = visible[index][0]["id"] if visible else None
+                scroll = 0
+            elif key in ("\n", "\r", curses.KEY_ENTER):
+                preview_open = not preview_open
+                scroll = 0
+            elif key == curses.KEY_PPAGE:
+                scroll += 8
+            elif key == curses.KEY_NPAGE:
+                scroll = max(0, scroll - 8)
+            elif key == "/":
+                editing, query = True, ""
+            elif key == "w":
+                waiting = not waiting
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("show")
+    commands.add_parser("summary")
+    commands.add_parser("record-state")
+    commands.add_parser("agent-hook")
+    registration = commands.add_parser("register")
+    registration.add_argument("token")
+    registration.add_argument("pid", type=int)
+    registration.add_argument("preset")
+    registration.add_argument("worktree")
+    registration.add_argument("sandbox")
+    reader = commands.add_parser("agent-preview")
+    reader.add_argument("token")
+    reader.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    if hasattr(args, "token") and not TOKEN.fullmatch(args.token):
+        parser.error("invalid launch token")
+    if args.command == "show":
+        curses.wrapper(show)
+    elif args.command == "summary":
+        rows = live_sessions(include_launches=False)
+        print(("AI推定 " + " ".join(
+                f"{STATES[state][0].split()[0]}{sum(row['state'] == state for row in rows)}"
+                for state in ("waiting_input", "busy", "idle", "unknown")
+        )) if rows else "", flush=True)
+    elif args.command == "record-state":
+        record_state()
+    elif args.command == "register":
+        register(args)
+    elif args.command == "agent-hook":
+        agent_hook()
+    else:
+        agent_preview(args.token, args.full)
+
+
+if __name__ == "__main__":
+    main()
