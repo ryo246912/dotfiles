@@ -35,7 +35,7 @@ services:
   # するため）。network_modeがcockroach containerのnetnsを指すので、client側からは
   # 127.0.0.1:26257がlocal clusterになる（hostへpublishしたportではない）。
   pgtools:
-    image: postgres:19@sha256:bb6e70add742cd868fb62cb3b2f67d1dd2bdd2b65a521e778420748753687c60
+    image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     entrypoint: ["true"]
     network_mode: "service:cockroach"
     profiles:
