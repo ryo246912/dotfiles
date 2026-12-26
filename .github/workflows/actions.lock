@@ -6,11 +6,11 @@ workflows:
     '.github/workflows/deploy-atuin.yaml':
         - 'actions/checkout@v7.0.1'
         - 'cicd-sensor/cicd-sensor-action@v0.0.42'
-        - 'jdx/mise-action@v5.5.0'
+        - 'jdx/mise-action@v5.6.2'
     '.github/workflows/lint.yaml':
         - 'actions/checkout@v7.0.1'
         - 'cicd-sensor/cicd-sensor-action@v0.0.42'
-        - 'jdx/mise-action@v5.5.0'
+        - 'jdx/mise-action@v5.6.2'
         - 'tj-actions/changed-files@v47.0.6'
     '.github/workflows/pullfrog.yml':
         - 'actions/checkout@v7.0.1'
@@ -27,9 +27,9 @@ dependencies:
         commit: 'sha1-a3012dd223e148a4d941e5fe456d275c9127746c'
         owner_id: 282334600
         repo_id: 1231431279
-    'jdx/mise-action@v5.5.0':
-        ref: 'v5.5.0'
-        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+    'jdx/mise-action@v5.6.2':
+        ref: 'v5.6.2'
+        commit: 'sha1-409a78585f16b1cb5a75497118d8054c35839b01'
         owner_id: 216188
         repo_id: 738284564
     'pullfrog/pullfrog@v0.1.98':

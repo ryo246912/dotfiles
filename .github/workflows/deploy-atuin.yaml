@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@v5.5.0
+      - uses: jdx/mise-action@v5.6.2
         with:
           # 本番デプロイでは他のワークフローが書いた mise キャッシュを復元しない（mise-action README の Release workflows 推奨）。
           cache: false
