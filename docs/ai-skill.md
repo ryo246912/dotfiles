@@ -481,8 +481,8 @@ cat ~/.cache/plannotator-tunnels/19433.log
 cat ~/.cache/plannotator-tunnels/19434.log
 ```
 
-`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のdevcontainerが同時に
-Plannotatorを使うとeditor portの`19433`とlive-app proxy portの`19434`が衝突するため、reviewするcontainerは1つだけにしてください。
+`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。同じmac-hostへ接続するdevcontainer / sbxは、
+editor portの`19433`とlive-app proxy portの`19434`を共有するため、同時にreviewする環境は1つだけにしてください。
 `19433`は`devcontainer.json`の`PLANNOTATOR_PORT`、`19434`は`PLANNOTATOR_LIVE_PORT`です（sbxは`sbx-agent`が同じ値を渡します）。
 変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
