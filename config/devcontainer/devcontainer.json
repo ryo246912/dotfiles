@@ -54,6 +54,8 @@
     // local modeでdev serverのlive annotationを有効にし、UIは起動時にSSH reverse tunnelでhostへ公開する。
     "PLANNOTATOR_REMOTE": "0",
     "PLANNOTATOR_PORT": "19433",
+    // live annotationのapp proxy portも固定し、editor portと同じくSSH reverse tunnelで同じ番号のままhostへ公開する。
+    "PLANNOTATOR_LIVE_PORT": "19434",
     "PLANNOTATOR_BROWSER": "/home/vscode/.config/devcontainer/scripts/plannotator-browser",
     // version はmiseで固定しRenovateで上げるため、Plannotatorの自動の更新通知とGitHubへの問い合わせを止める（明示的な`plannotator update`は止まらない）
     "PLANNOTATOR_UPDATE_CHECK": "0",

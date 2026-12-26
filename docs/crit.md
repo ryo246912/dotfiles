@@ -482,6 +482,11 @@ PR patchと未解決inline threadのimportまでです。localで付けたcommen
 - GitHub PR / GitLab MRはauthenticated CLIでdiff、metadata、checks、description、full discussion、inline threadを取得します。
 - review先をagent sessionとplatformから選べ、GitHub / GitLabへinline / general reviewまたはapproveを投稿できます。
 
+v0.29.27 の Inbox の New review → Local では、Branch からローカル branch / worktree を選べます。
+checkout 中の branch は Uncommitted / Last commit / Whole branch、未 checkout の branch は
+Last commit / Whole branch を選べます。Whole branch の比較先も指定でき、worktree のコメント・draft は
+main checkout と分けて保存されます。
+
 #### プラスアルファ
 
 - PR Overviewでdescription、checks、discussionをまとめて確認し、bot、resolved / outdated、author、textでfilterできます。
@@ -493,6 +498,10 @@ PR patchと未解決inline threadのimportまでです。localで付けたcommen
 
 #### 注意点
 
+- v0.29.27 では Settings → Agents の **Start new sessions with full permissions** が Codex / OpenCode /
+  Oh My Pi / Mistral Vibe にも適用されます。以前から on の場合、更新後に起動する Codex は承認と sandbox が
+  無効になります。起動前に設定を確認してください。未設定なら従来どおりで、T3 Code / Orca はそれぞれの設定を使います。
+  Inbox のツールだけを確認なしで使う変更とは別の設定です。
 - 既存GitHub / GitLab discussionの取得と新しいplatform reviewの投稿は確認できましたが、critのように「既存threadへのreply、edit、
   delete、resolutionをpull / pushする」と明記された同期commandは確認できませんでした。既存thread中心の運用では事前検証が必要です。
 - installerはhook、skill、agent別設定まで扱います。多agent対応は強みですが、binary単体のdifit / critより導入範囲が広くなります。
@@ -508,7 +517,8 @@ PR patchと未解決inline threadのimportまでです。localで付けたcommen
 公式情報: [README](https://github.com/backnotprop/plannotator/blob/main/README.md)、
 [Code Review documentation](https://github.com/backnotprop/plannotator/blob/main/apps/marketing/src/content/docs/commands/code-review.md)、
 [Codex integration](https://github.com/backnotprop/plannotator/blob/main/apps/codex/README.md)、
-[v0.26.8](https://github.com/backnotprop/plannotator/releases/tag/v0.26.8)
+[v0.26.8](https://github.com/backnotprop/plannotator/releases/tag/v0.26.8)、
+[v0.29.27](https://github.com/backnotprop/plannotator/releases/tag/v0.29.27)
 
 ### 推奨する運用
 

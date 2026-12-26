@@ -382,6 +382,9 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
   Plannotator用のslash command fileを別途管理しません。
 - Claude Codeのplan review hookはRulesyncのglobal hook、Codexのplan review hookは`~/.codex/hooks.json`で
   設定します。どちらもplan終了時にCLIを呼び、Plannotatorが未インストールのhostでは何もせず終了します。
+  Claude Codeのterminal CLIから開いたplan reviewでは、Approveメニュー末尾の**Decide in Claude Code instead**で
+  承認せずにPlannotatorを閉じ、Claude Code自身のplan dialogで決められます（書いたcommentは送られません）。
+  T3 Code、desktop appのCode tab、`claude -p`、VS Code、Inboxが起動したsessionでは表示されません。
 - code、HTML、agent responseのreviewはhookでは自動起動せず、次のskillを明示的に呼び出します。
 
 ### HTML artifactを作成してreviewする
@@ -450,8 +453,9 @@ plannotator annotate 'http://localhost:8081' --app
 plannotator annotate 'http://localhost:5173/admin?tab=users' --app
 ```
 
-Plannotatorはdev serverを内部のrandom portでreverse proxyします。review起動時にeditor portと
-このlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、browserで自動的に開きます。
+Plannotatorはdev serverを内部のlive-app proxy port（`PLANNOTATOR_LIVE_PORT`の`19434`）でreverse proxyします。
+review起動時にeditor port（`19433`）とこのlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、
+browserで自動的に開きます。
 URLとCSPのoriginがcontainer内とhost側で一致するため、live iframeも表示できます。
 review中もnavigation、form操作、hot reload、WebSocketを利用できます。pen toolで要素をclickするか
 textを選択してcommentを付け、**Send Annotations**でfeedbackをagentへ戻します。
@@ -472,13 +476,15 @@ plannotator annotate 'http://localhost:8081' --static --no-jina
 host側のPlannotator URLで「接続が拒否されました」と表示される場合は、tunnelの状態とlogを確認します。
 
 ```bash
-ps -ef | grep '[s]sh.*127.0.0.1:19433'
+ps -ef | grep -E '[s]sh.*127.0.0.1:(19433|19434)'
 cat ~/.cache/plannotator-tunnels/19433.log
+cat ~/.cache/plannotator-tunnels/19434.log
 ```
 
-`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のdevcontainerが同時に
-Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするcontainerは1つだけにしてください。
-`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
+`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。同じmac-hostへ接続するdevcontainer / sbxは、
+editor portの`19433`とlive-app proxy portの`19434`を共有するため、同時にreviewする環境は1つだけにしてください。
+`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`、`19434`は`PLANNOTATOR_LIVE_PORT`です（sbxは`sbx-agent`が同じ値を渡します）。
+変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
 
 ### code diffをreviewする
