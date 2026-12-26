@@ -42,8 +42,7 @@ lefthook install
 [[watch_files]]
 patterns = ["lefthook.yml"]
 run = '''
-root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-cd "$root" || exit 0
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 [ -f "${LEFTHOOK_CONFIG:-lefthook.yml}" ] || exit 0
 lefthook install
 '''
@@ -59,6 +58,7 @@ lefthook install
 # MISE_LOG_LEVEL=error は未登録 tool の警告を隠す（task 自身の stderr は残る）。
 # post-merge の MISE_HISTORY_ENABLED=0 は checkpoint だけを止め、この hook は実行する。
 [bootstrap.hooks.post-dotfiles]
+description = "ツールを導入して APM / rulesync を同期する"
 run = """
 set -e
 if [ "${DOTFILES_SKIP_TOOLS_INSTALL:-}" != 1 ]; then
@@ -75,13 +75,17 @@ fi
 
 # 2) pre-tools: scripts/bootstrap-tools-install.sh で gh 認証後にツールを導入する。
 # bootstrap hook は `mise install` 単体では動かない。
-# hook の export は親へ戻らないため、GITHUB_TOKEN を使う install は子プロセス内で行う。
+# token は global config の github.credential_command（gh auth token）で mise が gh から取る。
+# global scope を repo 直下より先に install しないと、両方が宣言する tool の entry が global の
+# lockfile に入らないため、native tools フェーズに任せず hook で順に install する（docs/mise.md）。
 # 続く native tools フェーズでも install が走るが、2回目は導入済みの確認だけになる。
 [bootstrap.hooks.pre-tools]
-run = "bash scripts/bootstrap-tools-install.sh"
+description = "gh を導入・認証し、ツールを導入する"
+run         = "bash scripts/bootstrap-tools-install.sh"
 
 # 3) post-tools: 新規環境など、post-dotfiles時点でtoolが未導入だった場合にも同期する。
 [bootstrap.hooks.post-tools]
+description = "APM / rulesync を同期する"
 run = """
 set -e
 export MISE_LOCKED=1 MISE_LOG_LEVEL=error

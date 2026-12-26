@@ -91,7 +91,7 @@
     ログアウト・再ログインと入力ソースの有効化も同ページに従う。
   - 続けて `mise bootstrap` 本体を実行する:
     1. `pre-packages` で Homebrew を準備し、`[bootstrap.packages]` の導入後に
-       `post-packages` で特殊な cask を導入する。ログイン項目は `post-defaults` で設定する。
+       `post-packages` で特殊な cask を導入する。ログイン項目は macOS defaults と一緒に設定する。
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
     3. `[bootstrap.hooks.pre-tools]`
     4. `[tools]` の導入
@@ -556,7 +556,7 @@
   - [ ] 指紋認証
     - [ ] 「TouchIDとパスワード」→指紋追加
   - [ ] Dock
-    - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.macos.dock]` で管理している
+    - 自動的に隠す設定と並び順は `config-mac/mise/config.mac.toml` の `[bootstrap.settings.macos.dock]` で管理している
     - yab と T3 Code (Nightly) は bootstrap の Cask 導入で配置される。yab は公式 tap の `brew-cask:yetanotherbrowser/tap/yab` で管理する。
     - [ ] 適用して Dock を再起動する
 
@@ -869,7 +869,9 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
   成功し、以後 `--yes` を付けずに呼んでもtrustエラーが出ない）。
   `config/mise/config.toml` 側で宣言している `trusted_config_paths` は、
   （dotfiles配置後に）この trust 状態を明示的な設定としても持たせるためのもので、
-  初回セットアップの成立自体には不要。
+  初回セットアップの成立自体には不要。`~/dotfiles` の linked worktree（gwq・worktrunk が作る
+  `../worktrees/...`）は、mise が main checkout の trust を共有するので `trusted_config_paths` に
+  列挙しない（`paranoid` に `config` を入れるとこの共有は無効になる）。
   直後の `mise` は `mise.run` インストーラで入れた最新版なので、`min_version` の
   更新は初回は不要（`min_version` は `{ soft, hard }` の表形式で、mise は config を読む際に
   `hard` 未満だと実行を拒否し、`soft` 未満だと警告だけ出す。新規インストール直後は両方とも満たしている）。
@@ -897,7 +899,7 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
     mise trust ~/.config/mise/config.linux.toml
     ```
     ファイル配置に続けて `[bootstrap.hooks.post-dotfiles]` が
-    gh 導入（未ログインなら `gh auth login --scopes 'project'` のプロンプト）→ `GITHUB_TOKEN=$(gh auth token) mise install`
+    gh 導入（未ログインなら `gh auth login --scopes 'project'` のプロンプト）→ `mise install`（token は `github.credential_command` で gh から取る）
     → APM の user-scope dependencies・rulesync generate まで実行する（`mise install` は 2回目以降の apply でも毎回実行する）。
     このコマンドで `config/` 等の各ファイルへのシンボリックリンクが `~/.config` に張られる
     （`~/.config` は symlink-each と track の両方で宣言している。詳細は [docs/mise.md](./mise.md) の
@@ -918,7 +920,7 @@ do shell script "/Applications/Claude.app/Contents/MacOS/Claude --user-data-dir=
     `~/.config/mise/config.linux.toml` を正しく読める:
     1. `[bootstrap.packages]` の導入（apt。sudo プロンプトが出る）
     2. `[dotfiles]` の再適用（既に適用済みなので通常は no-op）
-    3. `[bootstrap.hooks.pre-tools]`: gh 導入（`mise install aqua:cli/cli`）→ 未ログインなら `gh auth login --scopes 'project'` のプロンプトが出るので対話でログイン → `GITHUB_TOKEN=$(gh auth token) mise install`（初回の `dotfiles apply` で導入済みなら差分のみ）
+    3. `[bootstrap.hooks.pre-tools]`: gh 導入（`mise install aqua:cli/cli`）→ 未ログインなら `gh auth login --scopes 'project'` のプロンプトが出るので対話でログイン → `mise install`（初回の `dotfiles apply` で導入済みなら差分のみ）
     4. `[bootstrap.hooks.post-tools]`: APM の user-scope dependencies・rulesync generate を差分があるときだけ実行
 
     ```sh

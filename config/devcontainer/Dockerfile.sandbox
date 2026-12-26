@@ -57,12 +57,13 @@ RUN usermod --shell /usr/bin/zsh agent \
       '[ -r /etc/sandbox-persistent.sh ] && . /etc/sandbox-persistent.sh' \
       >> /etc/zsh/zshenv
 
-# mise を全ユーザーから使える場所へ入れる
-# 版を固定しないと、この layer の cache が古い mise を残し続ける。2026.12.8 未満は、
-# MISE_DATA_DIR を変えたときに PATH 上の /mise/data/shims へ戻って再帰する（jdx/mise#16695）。
+# mise を全ユーザーから使える場所へ入れる。
+# 2026.12.8 未満は MISE_DATA_DIR 変更時に古い shim へ戻り再帰するため、版と layer cache を固定する。
 # renovate: datasource=github-releases depName=jdx/mise
 ARG INSTALL_MISE_VERSION=v2026.12.15
-RUN curl https://mise.run | MISE_VERSION="$INSTALL_MISE_VERSION" MISE_INSTALL_PATH=/usr/local/bin/mise sh
+RUN curl -fsSL https://mise.run -o /tmp/mise-install.sh \
+    && MISE_VERSION="$INSTALL_MISE_VERSION" MISE_INSTALL_PATH=/usr/local/bin/mise sh /tmp/mise-install.sh \
+    && rm -f /tmp/mise-install.sh
 
 # data dir と config dir は分ける。同一にすると cache mount からの rsync が
 # COPY した config.toml / tasks を上書きしてしまう。
@@ -155,6 +156,9 @@ COPY claude/mcp-policy.sandbox.json /etc/claude-code/managed-settings.d/50-mcp.j
 # mise の trust は実行ユーザーごとに記録されるため、root で trust しても agent では効かない。
 # 代わりに trusted path を env で宣言する（sbx-agent は workspace を足した値を --env で渡す）。
 ENV MISE_TRUSTED_CONFIG_PATHS=/mise
+# workspace の外に clone したリポジトリなど、未 trust の設定がある場所で agent が shim 経由でツールを
+# 起動しても失敗させない。その設定は読まずに警告だけ出して続ける（mise 2026.12.2 以降）。
+ENV MISE_SHIMS_UNTRUSTED_CONFIG=skip
 
 USER agent
 WORKDIR ${AGENT_HOME}/workspace
