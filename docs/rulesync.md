@@ -262,6 +262,14 @@ ls ~/.codex/skills/   # ~/.agents/skills/ に同名の skill があることを�
 配布元と同名のファイルは手編集があっても上書きされるため、`SKILL.md` などの変更は正本へ反映してください。`delete: false` により、追加した `config.md` などの個人設定や、生成対象外のAPMスキルは削除しません。ソースから削除したスキルも配置先に残るため、個人設定を確認・退避してから手動で削除します。
 `rulesync generate --delete` は使いません。
 
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` は、生成前に
+`~/.config/rulesync/.rulesync/skills/` の旧ディレクトリに残る mise 管理のリンク切れと空ディレクトリを掃除します。
+対象は `config/rulesync/.rulesync/skills/` の同じ相対位置を指す、この dotfiles 由来のリンク切れだけです。
+手動のファイル、`SKILL.md` のあるディレクトリ、管理外のリンクは保持します。
+旧名の下に手元のファイルが残っている場合は、内容を確認し、必要な変更を上記のスキルリポジトリの正本へ反映してください。
+`SKILL.md` のない旧ディレクトリが残ると、対象パスを警告します。そのままでは生成が `SKILL.md not found` で停止します。
+残るファイルや管理外リンクを skills ディレクトリの外へ退避し、空になった旧ディレクトリを `rmdir` で削除してから、生成タスクを再実行してください。
+
 ### プロジェクト単位の `.codex/config.toml` について
 
 以前は Codex CLI の hooks を有効化するため `.codex/config.toml` に `[features] hooks = true` が生成されていましたが、
