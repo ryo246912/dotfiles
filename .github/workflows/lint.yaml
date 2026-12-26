@@ -74,12 +74,15 @@ jobs:
               - "**/docker-compose*.yaml"
               - "**/compose*.yml"
               - "**/compose*.yaml"
+            # ShellCheck は *.sh のみ。拡張子なし・.bash・.zsh 等は対象外（docs/lint.md）。
+            shell:
+              - "**/*.sh"
             secret:
               - "**/*"
 
       - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:koalaman/shellcheck aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
@@ -156,6 +159,12 @@ jobs:
         if: steps.changed-files.outputs.dockerfile_any_changed == 'true'
         background: true
         run: mise run lint:dockerfile-pin
+
+      - name: shellcheck
+        id: lint-shellcheck
+        if: steps.changed-files.outputs.shell_any_changed == 'true'
+        background: true
+        run: mise run lint:shellcheck
 
       - name: secretlint
         id: lint-secret

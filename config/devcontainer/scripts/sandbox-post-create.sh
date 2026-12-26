@@ -195,8 +195,10 @@ setup_crit() {
   "agent_cmd": "claude --dangerously-skip-permissions -p"
 }
 EOF
+        # shellcheck disable=SC2088 # 表示用の文字列で、パスとして展開しない
         log_ok "~/.crit.config.json を生成しました"
     else
+        # shellcheck disable=SC2088 # 表示用の文字列で、パスとして展開しない
         log_skip "~/.crit.config.json は既に存在します"
     fi
 

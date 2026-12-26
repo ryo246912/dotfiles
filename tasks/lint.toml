@@ -1,6 +1,7 @@
 ["lint:all"]
 # 独立したlint:shellタスクをリポジトリ全体の既定値へ含めないよう明示的に列挙する。
-# shellの検査をhookで強制するのはAI用devcontainerだけとする。
+# lint:shell（shfmt）のhookでの強制はAI用devcontainerだけとする。
+# lint:shellcheck は lint:all・リポジトリの pre-push・CI で実行する。
 depends = [
     "lint:rulesync",
     "lint:ls",
@@ -10,6 +11,7 @@ depends = [
     "lint:yaml",
     "lint:json",
     "lint:md",
+    "lint:shellcheck",
     "lint:secret",
     "lint:git-secrets",
     "lint:betterleaks:staged",
@@ -118,6 +120,13 @@ description = "Run betterleaks detect"
 # -v は v2 で検証（検出した認証情報をプロバイダーへ送信）を意味するため付けない。
 # pipefail で git diff の失敗を空の差分扱いにしないよう、bash で実行する。
 run   = "set -o pipefail; git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact"
+shell = "bash -c"
+
+["lint:shellcheck"]
+description = "Run ShellCheck on git-tracked *.sh files"
+# 0.12 の --files-from=- で、引数の展開に頼らず git 管理下の *.sh だけを渡す（拡張子なし・.bash・.zsh 等は対象外）。
+# pipefail で git ls-files の失敗を「対象 0 件で成功」と扱わないよう、bash で実行する。
+run   = "set -o pipefail; git ls-files '*.sh' | shellcheck --files-from=-"
 shell = "bash -c"
 
 ["lint:shell"]

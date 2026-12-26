@@ -62,7 +62,7 @@ _ssh_key_lock_publish() {
 	if [ "$(cat "${lock}/pid" 2>/dev/null || true)" = "$$" ]; then
 		return 0
 	fi
-	rm -rf "${lock}/$(basename "$tmp")" 2>/dev/null
+	rm -rf "${lock:?}/$(basename "$tmp")" 2>/dev/null
 	return 1
 }
 
@@ -103,8 +103,8 @@ _ssh_key_lock_try_steal() {
 # 可能性があるため)、pid ファイルが無い状態が何回か(0.5秒相当)続いて初めて孤児と
 # みなして奪取する。放置すると誰も永久に取得できなくなるため、これも必ず処理する。
 _ssh_key_lock_acquire() {
-	local lock="$1" i pid no_pid_streak=0
-	for i in $(seq 1 50); do
+	local lock="$1" pid no_pid_streak=0
+	for _ in $(seq 1 50); do
 		if _ssh_key_lock_publish "$lock"; then
 			return 0
 		fi
@@ -271,11 +271,11 @@ materialize_config() {
 		[ -n "$rel" ] || continue
 		rel="${rel#./}"
 		if [ ! -e "${tmp}/${rel}" ]; then
-			rm -rf "${dst}/${rel}"
+			rm -rf "${dst:?}/${rel}"
 		elif [ -d "${tmp}/${rel}" ] && [ ! -d "${dst}/${rel}" ]; then
-			rm -rf "${dst}/${rel}"
+			rm -rf "${dst:?}/${rel}"
 		elif [ ! -d "${tmp}/${rel}" ] && [ -d "${dst}/${rel}" ]; then
-			rm -rf "${dst}/${rel}"
+			rm -rf "${dst:?}/${rel}"
 		fi
 	done
 

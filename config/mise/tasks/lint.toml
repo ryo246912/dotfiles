@@ -98,6 +98,13 @@ description = "Run betterleaks"
 dir         = "{{cwd}}"
 run         = "betterleaks git . --redact"
 
+["lint:shellcheck"]
+description = "Run ShellCheck on git-tracked *.sh files"
+dir         = "{{cwd}}"
+# 0.12 の --files-from=- で、git 管理下の *.sh だけを渡す（拡張子なし・.bash・.zsh 等は対象外）。
+run   = "set -o pipefail; git ls-files '*.sh' | shellcheck --files-from=-"
+shell = "bash -c"
+
 ["lint:shell"]
 description = "Check shell script formatting with shfmt"
 dir         = "{{cwd}}"
