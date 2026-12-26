@@ -1,0 +1,19 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[Python] delete .pyc files"
+  $ find . -name \*.pyc -delete;
+
+recipe "[Python] http server"
+  $ python -m http.server 8888
+
+recipe "[Python] pyenv display current version & installed versions"
+  $ pyenv versions
+
+recipe "[Python] pyenv installable versions"
+  $ pyenv install --list | less -iRMW --use-color
+
+recipe "[Python] pyenv install version"
+  $ pyenv install <version>
+
+recipe "[Python] uvx"
+  $ uvx <libs>

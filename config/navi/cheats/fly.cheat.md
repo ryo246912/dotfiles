@@ -2,7 +2,7 @@
 % fly
 
 # auth login
-flyctl auth signup
+flyctl auth login
 
 # display apps list
 flyctl apps list

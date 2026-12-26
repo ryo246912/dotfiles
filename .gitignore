@@ -33,6 +33,9 @@ config/sbx/mcp.*.yml
 config/agent-lessons/targets.*.yml
 # コミットしたくない固有名詞を含む navi チートシート（例: <name>.secret.cheat.md）
 config/navi/cheats/*.secret.cheat.md
+config/navi/cheats/*.secret.cheat
+# 上の cheat から ezlo:sync で生成した spec
+config/ezlo/specs/navi/*.secret.ezlo
 
 ## APM: Renovate の apm manager が lockfile 更新時に apm/ で実行する project scope の
 ## `apm install` の生成物（.claude/・.agents/・apm_modules/ など）を PR に含めない。
@@ -51,3 +54,6 @@ mcp.json
 # mcp.json 自体が存在しない。上の `mcp.json` ignore に対する !negation は実質使っていないが、
 # 該当パスに mcp.json を置いたときに ignore されないよう残している
 # （旧 dot_config/.../mcp.json.tmpl・templates/rulesync/mcp.json.tera 時代の名残）。
+
+# ezlo の検証前の一時出力と atomic exchange 後の旧出力（配置側でも除外）
+config/ezlo/specs/.ezlo-sync/

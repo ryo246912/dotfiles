@@ -1,0 +1,10 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[network] global ip address"
+  $ curl ifconfig.me
+
+recipe "[network] dig"
+  $ dig <domain>
+
+recipe "[network] whois : display domain - DNS server"
+  $ whois <domain> | grep -i 'name server'

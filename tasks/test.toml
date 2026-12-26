@@ -1,0 +1,3 @@
+["test:ezlo"]
+description = "Check the generated ezlo specs"
+run         = "ezlo check config/ezlo/specs/navi/*.ezlo"

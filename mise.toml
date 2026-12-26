@@ -140,7 +140,7 @@ mise --cd "$HOME" run rulesync:sync
 # extensions/hostRuntimeModules.ts で確認）。exclude は3ファイルとも揃えること。
 # rtk/config.toml は個別エントリで配るため、重複配置を避けて除外する。
 [dotfiles."~/.config"]
-exclude = ["hunk/extensions", "rtk/config.toml"]
+exclude = ["ezlo/scripts", "ezlo/specs/.ezlo-sync", "hunk/extensions", "rtk/config.toml"]
 mode    = "symlink-each"
 source  = "config"
 
