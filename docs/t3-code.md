@@ -32,7 +32,7 @@ T3 アプリから接続済みの環境で **Add Project** を選び、SBX 内�
 
 ```text
 T3 Code アプリ
-  │ PC はローカル公開ポート、スマホは T3 Connect または Tailscale（tailnet 内の HTTPS）
+  │ PC はローカル公開ポート、スマホは T3 Connect または明示的に追加した Tailscale HTTPS 経路
   └─ Mac（ホスト）
       ├─ 127.0.0.1:3800 → programming-oauth-t3
       │                     └─ T3 サーバー :3773（OAuth の認証・履歴）
@@ -75,11 +75,13 @@ T3 Code アプリ
 
 ### スマホからの接続経路
 
-| 経路       | 条件                                                                                               | 備考                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| T3 Connect | sbx 0.55.0-rc4 以降、T3 の接続先への TCP 443、`feature.udp-egress` の有効化、QUIC・UDP 7844 の許可 | スマホ側に VPN は不要。出先でも使える。通信内容は T3・Cloudflare に見られうる。             |
-| Tailscale  | Mac とスマホの Tailscale、MagicDNS・HTTPS 証明書                                                   | 通信は端末間で暗号化される。機密を含む作業や、T3 Connect が使えないときはこちら。手順は後述 |
+| 経路                             | 条件                                                                                               | 備考                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| T3 Connect                       | sbx 0.55.0-rc4 以降、T3 の接続先への TCP 443、`feature.udp-egress` の有効化、QUIC・UDP 7844 の許可 | スマホ側に VPN は不要。出先でも使える。通信内容は T3・Cloudflare に見られうる。             |
+| Tailscale（明示的な HTTPS 経路） | Mac とスマホの Tailscale、MagicDNS・HTTPS 証明書                                                   | 通信は端末間で暗号化される。機密を含む作業や、T3 Connect が使えないときはこちら。手順は後述 |
 
+図と表の Tailscale は、後述の手順で HTTPS Address を明示的に追加する経路を指す。
+T3 Connect が自動選択する LAN / Tailscale 上の HTTP 直接接続は含まない（「T3 Connect の安全性」を参照）。
 どちらもサーバーは同じで、経路だけが違う。接続の準備は「スマホ・別の PC のアプリから接続する」と
 「Tailscale で接続する場合」、通信内容の見え方は「T3 Connect の安全性」を参照する。
 
@@ -113,6 +115,13 @@ macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 `t3 --version` も初回は実行ファイルを取得する。この Linux 検証環境では取得が応答待ちになり、版確認が完了しなかった。応答がない場合は Ctrl-C で中断して取得先への接続を調べ、CLI の版確認は未完了として扱う（アプリの About はアプリ自身の版だけを示す）。
 sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
 T3 の sandbox は、T3 内で Codex・Copilot を使う場合も `sbx-agent claude` で作るため、`mise run sandbox:build-template claude` で `sbx-agent:claude` を更新する。
+nightly `0.1.18-nightly.20261225.6761` 以降は、Copilot も **Settings → Providers** の **Sign in**・**Change account**・**Sign out** でサインインを管理できる。
+スマホなど別の端末からはデバイスコードで承認する。`gh` のログインを使っている間は **Sign out** は出ない。
+sandbox のようにシステムのキーチェーンがない Linux では、T3 が確認したうえで Copilot がログインを
+`~/.copilot/config.json`（`COPILOT_HOME` を指定した場合はその下）に暗号化せずに保存する。
+この方法で保存したログインは **Sign out** で消せないため、サインアウトするときはそのファイルから削除する。この構成での実行は未確認。
+[GitHub Copilot](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261225.6774/docs/user/providers-copilot.md#sign-in-and-out) ·
+[PR #65087](https://github.com/pingdotgg/t3code/pull/65087)
 再作成前に、ホスト側の `${XDG_STATE_HOME:-$HOME/.local/state}/sbx-agent/<sandbox-name>.sh` をエディターで開き、作成時の環境変数を確認する。
 T3 専用の再作成処理はこの記録を再生せず、profile と現在のシェル環境から作り直す。
 `SBX_AGENT_MOUNTS`・`SBX_AGENT_TEMPLATE`・`SBX_AGENT_STATIC_MCP`・`SBX_AGENT_SIGNING_KEY` は、記録の値を同じシェルへ `export` で復元し、元が未設定なら `unset` する。
@@ -387,6 +396,22 @@ T3 サーバーも provider も terminal も sbx 内で動く。ホストの Loc
 追加プロジェクトはアプリの Add Project で clone できる。T3 データ領域内の projects など、
 sandbox に渡したディレクトリへ保存する。ホストの任意の別ディレクトリは見えない。
 
+### 設定を全環境へそろえる（nightly 20261224 以降）
+
+ホスト・共有環境・専用環境など複数の環境をつないでいると、環境ごとに設定値がずれることがある。
+nightly `0.1.18-nightly.20261224.6717` 以降は、Settings で値の横のレイヤーメニューを開くと
+環境ごとの値が並び、各値の **Apply to all** でその値を接続中のすべての環境（プロジェクト選択中はすべての checkout）へ書き込める。
+
+- モデルは、そのモデルを持つ環境にだけ保存される。持たない環境は元の値のままで、トーストに名前が出る。
+- `0.1.18-nightly.20261224.6733` 以降は、Settings → Sharing & access のスイッチ（Require approval・Managed tunnel・
+  Preview tunnel・Agent activity・Hold webhooks）も、表示中の範囲のすべての環境をまとめて切り替える。
+  環境ごとに値が違うときはスイッチがオフで「Mixed」と表示され、i ボタンで環境ごとの値を確認できる。
+- `0.1.18-nightly.20261223.6701` 以降は、各環境の端末アクセスを 1 か所で一覧でき、なくした端末をまとめて失効できる。
+
+エージェントの `t3_environment_preferences_update` は従来どおり 1 環境ずつ書き込む。この構成での実行は未確認。
+[PR #63539](https://github.com/pingdotgg/t3code/pull/63539) ·
+[PR #64400](https://github.com/pingdotgg/t3code/pull/64400)
+
 ### PR 作成時の push フックの承認
 
 T3 Code v0.1.13 以降、**Full access** 未満（Plan モードを含む）のスレッドで T3 の PR 作成ツールが
@@ -452,6 +477,8 @@ mise run t3:cli -- --sbx work3 usage tokens
 mise run t3:cli -- --sbx work3 usage cost --since 2026-12-01 --until 2026-12-19
 ```
 
+- nightly `0.1.18-nightly.20261224.6746` 以降は GitHub Copilot が SDK 経由の組み込み provider になり、
+  Usage に Copilot のトークン数と API 費用の履歴も出る。
 - `limits` はキャッシュ済みの残り枠を読み、同じアカウントは 1 回だけ数える。取得に失敗したものは `notices` に出る。
 - `tokens`・`cost` はモデル別の日次合計。日付は UTC で、`--since`・`--until` は両端を含み、省略時は当日。
 - `cost` は API 料金で換算した推定値。`cacheSavingsUsd` は `cacheSavingsStatus` を確認してから使う。
@@ -578,6 +605,8 @@ skill を使わずに、チャットで頼んでもよい。たとえば次の�
   子の承認要求は子スレッドに出て、親にも表示される。
 - 子の権限モードは親を超えない。
 - 親で **Stop** を押すと子も止まる。親をアーカイブする前に、子の完了を待つか取り消す。
+  nightly `0.1.18-nightly.20261225.6761` 以降は、`t3_thread_interrupt` を `stop` なしで呼んでターンだけ中断した場合、
+  作業中の子は止まらず動き続ける（[PR #64737](https://github.com/pingdotgg/t3code/pull/64737)）。子も止めるときは **Stop** を使う。
 - 子は T3 の PR 監視（`watch_pull_request`）を使えない。`pr-author-all-review` や `pr-fix` のように `gh` で CI や再レビューを確認しながら待つ skill は、子でもそのまま動く。
   T3 の監視で起こしてほしい場合は、親か通常のスレッドで行う。
 
@@ -585,6 +614,9 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。
 候補の選択を待つ `pr-reviewer-all-review` には向かないため、`delegate_task` を使う。
 `t3_thread_launch` / `create_threads` は独立したトップレベルのスレッドを作るだけで、結果は親に戻らない。
+Codex が `spawn_agent` のサブエージェントを動かしたまま返信を終えると、スレッドに Waiting の行が残る。
+nightly `0.1.18-nightly.20261225.6774` 以降は、その行の **Stop** でサブエージェントと実行中のコマンドが止まる
+（[PR #64782](https://github.com/pingdotgg/t3code/pull/64782)）。
 
 並列で動かすときの注意。
 
@@ -592,6 +624,12 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
   並列のレビューは `-nb` で動作確認を外し、動作確認は後から 1 件ずつ行う。
 - 終わった子スレッドは settle かアーカイブにしてサイドバーを片付ける。worktree の後始末は
   [アーカイブ・スレッド削除時の worktree](#アーカイブスレッド削除時の-worktree) を参照。
+- マージ時の自動 settle が有効なら、PR がマージ・close されたスレッドはそのターンの終わりに settle される。nightly `0.1.18-nightly.20261224.6746` 以降は、
+  作業や質問が残っているときに `t3_thread_organize` の `unsettle` で開いたままにするよう、
+  マージ・close の通知と `pull_request_merge` の結果がエージェントに指示する。
+  `gh pr merge` でマージした場合や、エージェントがマージを知らない場合はこの指示が出ない。
+  「マージしてから、デプロイ前に確認して」のような依頼は `pull_request_merge` でマージさせる
+  （[PR #64594](https://github.com/pingdotgg/t3code/pull/64594)）。
 
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
@@ -612,6 +650,16 @@ T3 の一覧には親で絞る引数がないため、範囲の下限より古�
 /delegate-list -a                                # 自動のサブエージェントも含める
 ```
 
+`delegate-list` は `t3_thread_list` の既定（アーカイブ済みを含まない）で一覧を取るため、アーカイブした子は表に出ない。
+実行先の T3 サーバー（リンク先の環境も含む）が nightly `0.1.18-nightly.20261221.6559` 以降なら、
+エージェントが `t3_thread_list` に `archived: true` を渡して
+アーカイブ済みのスレッドも探せる（行に `archivedAt` が付く）。アーカイブした子スレッドを探すときは、
+チャットで「アーカイブ済みのスレッドから探して」と頼む。`t3_thread_search` はアーカイブ済みを検索しない。
+デスクトップアプリだけでなく、実行先のサーバーの版も確認する。`archived` に未対応のサーバーは、
+`Unknown argument "archived"` として呼び出しを拒否する。この場合は実行先を対応版に更新する。
+`archived` を外して呼び直すとアーカイブ済みは含まれないため、アーカイブ検索の代わりにはならない。
+[変更 PR #61511](https://github.com/pingdotgg/t3code/pull/61511)
+
 ### アーカイブ・スレッド削除時の worktree
 
 T3 Code v0.1.11 の実装では、**アーカイブしただけでは worktree は消えない**。
@@ -627,6 +675,16 @@ PR のマージ、アーカイブ済みまたは完了済みで基準ブラン�
 アーカイブ操作自体はクリーンアップを起動しない。サーバー起動時と以後おおむね 1 時間おきに実行され、
 関連設定の変更やストレージ設定からの手動実行でも起動できる。
 [クリーンアップの起動条件](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/server/src/storageCleanup.ts#L1949-L2021)
+
+nightly `0.1.18-nightly.20261225.6761` 以降は、条件を満たしたのにローカル変更があるため残す worktree
+（**Keep worktrees with local changes**）からも、再インストール・再ビルドで戻せるものだけを消して容量を空ける。
+対象は Git が無視している `node_modules` と、`CACHEDIR.TAG` の付いたフォルダ（Cargo の `target` など）。
+未コミットの変更・未追跡のファイル・`.env` などのほかの無視ファイルは残る。**Any local files** を選んだ場合は `node_modules` だけを消す。
+空く量が 50 MB 未満なら消さないため、pnpm のストアとハードリンクを共有する `node_modules` はほぼ残る。
+消した後にスレッドへ戻っても setup スクリプトは再実行されず、スレッドに通知が出るので、必要なら依存を入れ直す。
+`0.1.18-nightly.20261225.6774` 以降は、ディスクが満杯でも worktree を削除できる。
+[PR #64547](https://github.com/pingdotgg/t3code/pull/64547) ·
+[PR #65276](https://github.com/pingdotgg/t3code/pull/65276)
 
 **スレッドを削除したとき**は、削除時の自動クリーンアップ設定によって変わる。
 
@@ -817,7 +875,8 @@ T3 Connect の標準上限は 3 環境。同じ T3 Connect アカウントでは
 
 ### Tailscale で接続する場合
 
-T3 Connect を使わない経路。通信は Tailscale の暗号化経路で端末間を結ぶので、T3 や Cloudflare の中継を通らず、
+`tailscale serve` で公開した HTTPS Address をアプリへ明示的に追加し、T3 Connect を使わず接続する経路。
+T3 Connect が自動選択する HTTP 直接接続とは別の設定である。通信は Tailscale の暗号化経路で端末間を結ぶので、T3 や Cloudflare の中継を通らず、
 sbx の DNS 制限（SRV / TXT）も受けない。機密を含む作業や、T3 Connect が使えない場合（sbx が 0.55.0-rc4 未満、
 `feature.udp-egress` が無効など）はこちらを使う。通信内容の見え方は「T3 Connect の安全性」を参照する。
 T3 Connect の登録は不要で、T3 Connect の接続枠（標準で 3 環境）も使わない。
@@ -1162,6 +1221,28 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
 - 承認を有効にする前に接続した端末は、有効にした後も信頼済みのまま残る
   （#32098 のメンテナー発言）。有効にしたら、一覧で信頼済みの端末を確認し、不明な端末は失効させる
 - 使わない端末は失効させ、使わなくなった環境は Deregister する
+- `t3 connect --for <メールアドレス>` による「マシンの追加要求」は、アドレスを知っていれば誰でも送れる。
+  リレー側でも、同一ネットワークから同じ宛先への未承認要求の繰り返しを 24 時間単位で制限する。
+  拒否・キャンセルしてもその枠は戻らず、別ネットワークからの要求は別扱いになる。
+  この制限はリレー側への展開で有効になり、次のデスクトップ通知の停止とは別の仕組み。
+  nightly `0.1.18-nightly.20261221.6574` 以降のデスクトップアプリは、追加要求を T3 Connect の通知で知らせる。
+  **Review** で確認コードを表示し、自分が実行したコマンドに出たコードと一致するときだけ **Add machine** を押す。
+  通知を閉じる・**Not now**・拒否のいずれかで、その端末ではそのアカウントの追加要求の通知が 24 時間止まる
+  （要求自体は T3 Connect の一覧に残る）。通知が不要なら
+  **Settings → General → Notifications → T3 Connect join requests** をオフにする。
+  [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6600/docs/user/remote-access.md) ·
+  [変更 PR #61647](https://github.com/pingdotgg/t3code/pull/61647)
+- nightly `0.1.18-nightly.20261222.6614` 以降、T3 Connect を有効にしたホストは、待ち受けアドレスを指定していなければ
+  LAN と Tailscale のアドレスでも同じポートを開き、サインイン済みのデスクトップ・モバイルアプリがそこへ直接つなぐ。
+  この直接経路は平文の HTTP で、DPoP が守るのは認証情報だけで通信内容は守らない。
+  `t3-sandbox` は sandbox では `t3 serve --host 0.0.0.0`、ホスト直接では `--host 127.0.0.1` と
+  `--host` を明示して起動するため、この追加の待ち受けは開かない（`--host` か `T3CODE_HOST` の指定で無効になる）。
+  デスクトップアプリや `t3 up` のサービスで T3 Connect を有効にする場合は対象になるので、
+  信頼できないネットワークでは `T3CODE_HOST=127.0.0.1` を設定する。稼働中の `t3 up` サービスでは
+  `service.env` を編集した後に `t3 service restart` を実行して反映し、T3 Connect だけに絞る。
+  編集だけでは、再起動まで既存の直接待ち受けが残る。
+  [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6640/docs/user/background-service.md#local-network-access) ·
+  [変更 PR #62720](https://github.com/pingdotgg/t3code/pull/62720)
 - 公開するのは、権限を絞った sandbox（この構成では work3 など）の環境だけにする。
   認証情報を多く持つホスト本体は公開しない
 - 不安がある場合は T3 Connect を使わず、Tailscale や SSH で接続する
