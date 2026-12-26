@@ -7,14 +7,18 @@ description = "[dotfiles] の現在の状態を確認する（read-only）"
 run         = "mise bootstrap dotfiles status"
 
 ["bootstrap:dotfiles:diff"]
-description = "[dotfiles] の差分を delta で表示する"
+description = "[dotfiles] の差分を delta で表示する（Vicinae の内容は非表示）"
 # 単一ファイルの entry（template 等）は行単位の unified diff が出るが、
 # ディレクトリ単位の entry（"~/.config" 等のブランケット copy）は
 # 「内容が異なる」旨の1行のみで、ファイル単位の中身までは出ない
 # （mise 2026.9.3 で実機確認済み）。ディレクトリ entry の中身まで見たい場合は
 # `diff -ru <source> <target> | delta` のように直接比較すること。
-run   = "set -o pipefail; mise bootstrap dotfiles diff | delta"
+run   = "set -o pipefail; python3 scripts/dotfiles-safe.py diff | delta"
 shell = "bash -c"
+
+["bootstrap:dotfiles:apply-auto"]
+description = "Git hook 用に適用する（Vicinae の一覧は手動適用まで保留）"
+run         = "python3 scripts/dotfiles-safe.py apply-auto"
 
 # apply 系 task は MISE_HISTORY_ENABLED=0 で実行する。history が有効だと apply は
 # 前後に protective checkpoint を取るため history の operation lock を取りに行くが、
@@ -67,7 +71,7 @@ selected=()
 # 次の行を answer として食ってしまう）。
 while IFS= read -r target <&3; do
   echo "=== $target ==="
-  if ! mise bootstrap dotfiles diff "$target" | delta; then
+  if ! python3 scripts/dotfiles-safe.py diff "$target" | delta; then
     echo "warning: diff に失敗したため skip します: $target" >&2
     continue
   fi

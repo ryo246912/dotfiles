@@ -49,6 +49,11 @@ shortcuts・snippets は `~/.local/share/vicinae/{shortcuts,snippets}/*.json` �
   そのため項目を増やすときはテンプレートに枠を足し、値だけを YAML に書く
 - GUI での追加・編集と利用回数（`openCount`）は次の apply で上書きされる。変更はテンプレートに書く
 - Vicinae を終了してから apply し、apply 後に起動し直す（起動時にしか読まず、起動中は shortcuts を利用のたびにメモリ上の一覧で書き戻すため）
+- Git の post-checkout / post-merge は、この2ファイルを常に保留する。Vicinae を終了してから
+  `mise run bootstrap:dotfiles:apply` を実行し、起動し直す。GUI だけで追加した項目は事前にテンプレートへ取り込む
+- `mise run bootstrap:dotfiles:diff` と `mise run bootstrap:dotfiles:apply-interactive` は、この2ファイルの変更有無だけを表示する。
+  内容を確認するときだけ、記録・画面共有のない端末で `DOTFILES_SHOW_SENSITIVE_DIFF=1 mise run bootstrap:dotfiles:diff` を実行する。
+  生の `mise bootstrap dotfiles diff` は秘密値を含む内容を出力するので、通常は上記 task を使う
 
 初回は apply の前に、既存の JSON にあってテンプレートに無いもの（apply で消えるもの）を確認し、必要ならテンプレートに枠を足す。
 

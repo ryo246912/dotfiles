@@ -455,6 +455,10 @@ bootstrap と Git hook の制約:
    `post-dotfiles`・`post-tools` の APM/rulesync 同期もこの形で呼ぶ。タスク内からの呼び出しは実行コンテキストを引き継ぐ。
 
 `post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
+`post-checkout` / `post-merge` は `bootstrap:dotfiles:apply-auto` を使い、Vicinae の shortcuts / snippets は
+停止後の手動 apply まで保留します。通常の差分確認には `mise run bootstrap:dotfiles:diff` を使うと、
+この2ファイルの内容を表示せず変更有無だけを確認できます。内容表示の明示指定と停止・適用の手順は
+[Vicinae の Shortcuts / Snippets](raycast.md#shortcuts--snippets共有分--pc-ごとの分) を参照してください。
 `post-checkout` は `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを省きます。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
@@ -504,7 +508,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 [dotfiles]
 "~/.zshrc" = { source = "config/zsh/.zshrc", mode = "copy" }
 "~/.config/starship.toml" = { source = "config/starship.toml", mode = "copy" }
-"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template" }
 ```
 
 `source` は相対パスの場合、**その `[dotfiles]` を定義している設定ファイル自身のディレクトリ**
@@ -518,12 +522,18 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `symlink`      | source へのシンボリックリンクを作成（デフォルト）。ディレクトリ全体も可                            |
 | `symlink-each` | ディレクトリ内の各ファイルを個別に symlink（対象ディレクトリの他ファイルは触らない）               |
 | `copy`         | source の内容をコピー。**パーミッションビット（実行属性・0600 等）も source からそのまま引き継ぐ** |
-| `template`     | `template = "tera"` を付けてテンプレートエンジンでレンダリング                                     |
+| `template`     | Tera テンプレートとしてレンダリング                                                                |
 
-パーミッションを変えたい実行可能スクリプトや秘密ファイルは、TOML 側に特別なキーを
-書く必要はなく、**source ファイル自体に `chmod` しておけば `copy`/`template` が
+実行可能スクリプトは、**source ファイル自体に `chmod` しておけば `copy`/`template` が
 そのまま反映する**（これは実機で `chmod 755`/`chmod 600` した source を copy させて
-確認済み）。
+確認済み）。ただし Git が記録するのは実行属性だけで、`0600` などの読み取り権限は保持しない
+（checkout 後の権限は umask で決まる）。秘密の値を埋め込むテンプレートなど、所有者だけに読ませたい配置先には
+`permissions = "0600"` を指定する。
+
+```toml
+[dotfiles]
+"~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
+```
 
 ### ディレクトリ単位で宣言する（ブランケットコピー）
 

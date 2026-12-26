@@ -119,15 +119,15 @@ mise --cd "$HOME" run rulesync:sync
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
 "~/.claude"                                  = { source = "claude", mode = "symlink-each" }
 "~/.codex"                                   = { source = "codex", mode = "symlink-each" }
-"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
-"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
+"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template" }
+"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template" }
 "~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
-"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
+"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template" }
 "~/.config/rtk/config.toml"                  = { source = "config/rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
-"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template" }
 
 # T3 Code のテーマは copy で配る。T3 はテーマを O_NOFOLLOW で開くため symlink だと読み込まれない
 # （T3 Code 0.1.13 の readThemeFileGuarded で確認）。keybindings.json は T3 がリンク先の実体を
