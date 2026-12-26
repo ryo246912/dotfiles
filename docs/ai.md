@@ -11,6 +11,16 @@ devcontainer の initialize でも同じコマンドを実行するので、一�
 claude-share-config
 ```
 
+Claude Code 2.1.347 から、`CLAUDE_CONFIG_DIR` を指定すると `~/.claude` の `CLAUDE.md` と `rules/`（ユーザールール用ディレクトリ）を読まなくなりました。
+この構成では rulesync が共通ルールを `~/.claude/CLAUDE.md` に生成し、`rules/` は現在空です。
+`claude-share-config` は追加アカウントの `CLAUDE.md` と `rules` も `../.claude/` への symlink で共有するので、更新後に一度再実行してください。
+
+- 公式の案内は各アカウントの `CLAUDE.md` に `@~/.claude/CLAUDE.md` を書く方法ですが、sbx では `~` が sandbox のホームになり解決できないため、相対 symlink にしています。
+- アカウントに独自の `CLAUDE.md` が既にあるときは上書きせず警告を出すので、その `CLAUDE.md` に `@../.claude/CLAUDE.md` を追記します。import は記載したファイルからの相対パスで解決されるため、ホストと sbx の両方で使えます。
+- 共有した `CLAUDE.md` は rulesync の生成物です。追加アカウントの `/memory` で編集すると `~/.claude/CLAUDE.md` が変わり、次の `rulesync:generate` で上書きされます。
+
+参考: [Claude Code changelog 2.1.347](https://github.com/anthropics/claude-code/releases/tag/v2.1.347)
+
 ```bash
 # account2 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-account2 claude --dangerously-skip-permissions
@@ -43,6 +53,15 @@ devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontai
 
 multi-worktree の task root では `--config` を省略します（task root に生成された
 `.devcontainer/devcontainer.json` が使われます）。
+
+### 内蔵 Bash sandbox を有効にする場合
+
+Claude Code 2.1.341 以降、内蔵 Bash sandbox を有効にすると、保存済みの SSH・クラウド資格情報は既定で読めません。
+必要なパスだけ `sandbox.filesystem.allowRead` で許可します。`sandbox.credentials.preset: "none"` は
+標準の資格情報の遮断全体を解除するため、このリポジトリの共通設定には追加していません。
+現在の共通設定では内蔵 sandbox を有効にしておらず、この変更による設定追加は不要です。
+内蔵 sandbox の設定は、sbx の mount・secret 注入とは別です。
+詳細は公式の [sandbox.credentials.preset](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-preset) を参照してください。
 
 ## セッションを分岐する（fork）
 
@@ -268,7 +287,8 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - セッションは別プロセスなので、増やしすぎるとメモリが枯渇します（`possibly low memory` で失敗する）。
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
-- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。`claude update` で更新します。
+- `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。
+  `DISABLE_UPDATES` で `claude update` は使えないため、`config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げて更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -283,28 +303,29 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
 | レベル   | 使いどころ                                                                               |
 | -------- | ---------------------------------------------------------------------------------------- |
 | `low`    | 結果をすぐ自分で見る軽いやりとり（ブレスト・小さなリネーム）                             |
-| `medium` | 範囲がはっきりした日常の作業。Opus 5.5・Sonnet 5.5・Haiku 5.5 の既定                     |
+| `medium` | 範囲がはっきりした日常の作業。Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5 の既定           |
 | `high`   | 検証が大事・エッジケースがありそうな作業（バグ修正など）。上記以外の対応モデルの既定     |
 | `xhigh`  | さらに深く考える。トークン消費も増える                                                   |
 | `max`    | 放っておいて解かせたい難問。考えすぎて効率が落ちることもある。**そのセッション限り**有効 |
 
-- Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.1 などは 5 段階すべて、Opus 4.6 / Sonnet 4.6 は `xhigh` 無しの 4 段階。
+- Opus 5.5 以降 / Sonnet 5.5 以降 / Haiku 5.5 / Fable 5.1 などは 5 段階すべて、Opus 4.6 / Sonnet 4.6 は `xhigh` 無しの 4 段階。
   非対応のレベルを指定すると、それ以下で一番高いレベルで動きます（Opus 4.6 の `xhigh` → `high`）。
 - effort 非対応のモデル（Haiku 4.5 など）では設定は無視され、ステータスラインにも表示されません。
 
 ### 変え方
 
-| 方法                                        | 例                                    | 範囲                                                                     |
-| ------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------ |
-| `/effort <level>`                           | `/effort high`                        | そのモデルの既定として保存。Claude の作業中でも打てる                    |
-| `/effort`（引数なし）                       | スライダーで `←` / `→`                | `Enter` で既定として保存、`s` でこのセッションだけ                       |
-| `/effort auto`                              |                                       | 保存したレベルを消してモデルの既定に戻す                                 |
-| `/model` のピッカー                         | モデルを選びつつ `←` / `→`            | `/effort` のスライダーと同じ                                             |
-| `--effort` フラグ                           | `claude --effort xhigh`               | 起動したセッションだけ                                                   |
-| `CLAUDE_CODE_EFFORT_LEVEL` 環境変数         | `CLAUDE_CODE_EFFORT_LEVEL=low claude` | その環境から起動したセッション。`max` もここなら保存される               |
-| settings の `effortLevel` / `modelSettings` | `"effortLevel": "high"`               | `modelSettings` はモデルごと、`effortLevel` はそれ以外の既定。`max` 不可 |
-| skill / subagent の frontmatter の `effort` | `effort: low`                         | その skill / subagent が動いている間だけ（環境変数には負ける）           |
-| Remote Control の effort コントロール       | スマホ・ブラウザから選ぶ              | そのセッションだけ                                                       |
+| 方法                                          | 例                                    | 範囲                                                                             |
+| --------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| `/effort <level>`                             | `/effort high`                        | そのモデルの既定として保存。Claude の作業中でも打てる                            |
+| `/effort`（引数なし）                         | スライダーで `←` / `→`                | `Enter` で既定として保存、`s` でこのセッションだけ                               |
+| `/effort auto`                                |                                       | 保存したレベルを消してモデルの既定に戻す                                         |
+| `/model` のピッカー                           | モデルを選びつつ `←` / `→`            | `/effort` のスライダーと同じ                                                     |
+| `Shift+↑` / `Shift+↓`（`Ctrl+X` → `=` / `-`） | 入力欄で 1 段ずつ上げ下げ             | そのセッションだけ。Apple Terminal などで `Shift+↑` が届かないときは `Ctrl+X` 版 |
+| `--effort` フラグ                             | `claude --effort xhigh`               | 起動したセッションだけ                                                           |
+| `CLAUDE_CODE_EFFORT_LEVEL` 環境変数           | `CLAUDE_CODE_EFFORT_LEVEL=low claude` | その環境から起動したセッション。`max` もここなら保存される                       |
+| settings の `effortLevel` / `modelSettings`   | `"effortLevel": "high"`               | `modelSettings` はモデルごと、`effortLevel` はそれ以外の既定。`max` 不可         |
+| skill / subagent の frontmatter の `effort`   | `effort: low`                         | その skill / subagent が動いている間だけ（環境変数には負ける）                   |
+| Remote Control の effort コントロール         | スマホ・ブラウザから選ぶ              | そのセッションだけ                                                               |
 
 優先順位は「環境変数・`--effort`・セッション中の `/effort`」→「保存したモデルごとの値・`effortLevel`」→
 「モデルの既定」です。1 ターンだけ深く考えさせたいなら、effort を変えずにプロンプトへ `ultrathink`
@@ -314,12 +335,15 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
 > `/effort <level>` は既定として**保存**されます。このリポジトリでは `~/.claude/settings.json` が
 > `claude/settings.json` への symlink なので、保存すると `claude/settings.json` に `modelSettings` の差分が出ます。
 > 一時的に変えたいだけなら `/effort` のスライダーで `s`（このセッションだけ）を使うか、`--effort` で起動します。
-> また Opus 5.5 は、ユーザー設定の最上位 `effortLevel` を無視します（プロジェクト設定などの `effortLevel` は効く）。
+> また Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5・Fable 5.2 以降は、ユーザー設定の最上位 `effortLevel` を無視します（プロジェクト設定などの `effortLevel` は効く）。
 
 - `/effort ultracode`（`--effort ultracode`）は effort レベルではなく、動的な workflow を組み立てるモードの on/off です。
   `--effort ultracode` は `xhigh` で始めて ultracode を on にします。
 - cache への影響は [モデルと effort の切り替え方](#モデルと-effort-の切り替え方) を参照
-  （Opus 5.5・Sonnet 5.5・Haiku 5.5・Fable 5.1 では `/effort` で cache は壊れない）。
+  （Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5・Fable 5.1 以降では `/effort` で cache は壊れない）。
+- v2.1.354 から `opus` は Opus 5.6、`sonnet` は Sonnet 5.6 を指し、サブスクリプションの既定モデルも Opus 5.6 です。
+  Opus 5.5 / Sonnet 5.5 に保存した effort や auto-compact の値（`modelSettings`）は 5.6 に引き継がれず、5.6 は `medium` から始まります。
+  5.6 でも変えたいときは `/effort` や `/autocompact` で設定し直します。5.5 に戻すなら `/model claude-opus-5-5` です。
 
 参考: [Model configuration — Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level)
 
@@ -331,7 +355,6 @@ Claude Code はメッセージを送るたびに会話全体をモデルへ再�
 会話全体を最初から処理し直します。ステータスラインには cache の残り時間を表示し、
 cold になったら次のメッセージで再キャッシュされるトークン数を表示します。
 あわせて、git branch・モデルと effort・コンテキストの残り・session id・rate limit（5h / weekly）の残りを表示します。
-subagent が動いているときは、agent panel の各行にも model と effort を表示します（[subagent の行](#subagent-の行)）。
 
 `claude/statusline.sh`（`~/.claude/statusline.sh` に配置）が描画します。
 `claude/settings.json` の `statusLine.refreshInterval: 30` で、カウントダウンを
@@ -396,20 +419,12 @@ subagent のリクエストはこの統計に含まれません。
 
 ### subagent の行
 
-agent panel（プロンプト下の subagent 一覧）の各行は、`claude/subagent-statusline.sh`
-（`settings.json` の `subagentStatusLine`）が描画します。既定の行に、subagent の model と effort を足しています。
+agent panel（プロンプト下の subagent 一覧）の各行は Claude Code 既定の表示です。
+`subagentStatusLine` は Claude Code v2.1.323 で廃止され、行に model と effort を足す自作スクリプトは使えなくなりました。
+以前の `claude/subagent-statusline.sh` を配置済みの環境では、参照先の無い symlink が残ります。
 
-```text
-reviewer · Reading files · haiku-5-5 low · 12k tokens
-Explore · Find callers of login · 800 tokens
-```
-
-- effort は subagent 定義の frontmatter（`effort: low` など）か、呼び出し時に指定された値です。
-  未指定のときは表示しません（セッションの effort を引き継ぐ）。数値（トークン予算）のときは `8k tok` のように表示します。
-- model は解決されるまで表示しません。色は effort はメインのステータスラインと同じ、model は紫です。
-- `claude/` に新しく追加したファイルなので、初回は `mise bootstrap dotfiles apply` で `~/.claude` へ symlink を作成します。
-
-参考: [Customize your status line — Subagent status lines](https://code.claude.com/docs/en/statusline#subagent-status-lines)
+- `~/.claude/subagent-statusline.sh`: `~/.claude` は `symlink-each` なので、`mise bootstrap dotfiles apply` で参照先の無い symlink が削除されます。
+- `~/.claude-*/subagent-statusline.sh`: `claude-share-config` で追加アカウントに張った共有 symlink は mise の管理外なので、手動で削除してください。
 
 ### cache を長持ちさせるための注意
 
@@ -508,7 +523,7 @@ Claude Code はメッセージのたびに会話全体を送るので、1 ター
 
 ### 長いラリーで使いすぎる原因
 
-Opus 5.5・Sonnet 5.5・Haiku 5.5 などは**既定で 1M コンテキスト**で動き、auto-compact は
+Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5 などは**既定で 1M コンテキスト**で動き、auto-compact は
 **約 967K トークンまで発動しません**。つまり何もしなければ、同じタスクを続ける限り会話は
 数十万トークンまで膨らみ続け、その全体を毎ターン（毎ツール呼び出し）読み直します。
 
@@ -561,13 +576,13 @@ auto-compact は作業の途中で発動します。区切りがついた時点�
 
 ### モデルと effort の切り替え方
 
-| 操作               | cache への影響（サブスクリプション / API キー）                                           |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `/effort` の変更   | Opus 5.5・Sonnet 5.5・Haiku 5.5・Fable 5.1 では**壊れない**。それ以外のモデルでは作り直し |
-| `/model` の変更    | **作り直し**（会話全体を書き込み直す）                                                    |
-| `opusplan`         | plan mode の出入りのたびにモデルが変わるので、そのたびに作り直し                          |
-| fast mode を入れる | 最初の 1 回だけ作り直し（以降の on / off は維持）                                         |
-| 権限モードの変更   | 壊れない（`opusplan` を除く）                                                             |
+| 操作               | cache への影響（サブスクリプション / API キー）                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `/effort` の変更   | Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5・Fable 5.1 以降では**壊れない**。それ以外のモデルでは作り直し |
+| `/model` の変更    | **作り直し**（会話全体を書き込み直す）                                                                  |
+| `opusplan`         | plan mode の出入りのたびにモデルが変わるので、そのたびに作り直し                                        |
+| fast mode を入れる | 最初の 1 回だけ作り直し（以降の on / off は維持）                                                       |
+| 権限モードの変更   | 壊れない（`opusplan` を除く）                                                                           |
 
 使い分けは次のとおりです。
 
@@ -649,6 +664,73 @@ Codex CLI・Copilot CLI には登録していません。
   `~/.claude` のものを使うので、再実行するまでも動きます。
 - sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
 - yomiyasu の skill が未導入のときは語の lint を飛ばし、チェックリストだけを返します。すべて止めたいときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
+
+## 応答言語と commit の attribution
+
+`claude/settings.json` の `language: "japanese"` で、応答とセッションタイトルを日本語にしています。
+共通ルール（`COMMON.md`）の「日本語で回答」を、rule を読み込む前の応答やセッションタイトルにも効かせるためです。
+
+commit・PR に付く `Co-Authored-By` などの attribution は Claude Code の既定のままです。
+以前あった `git.includeCoAuthor` は Claude Code に存在しないキーで、効いていなかったので削除しました。
+消したい場合は `attribution` を使います（`includeCoAuthoredBy` は v2.0.62 から非推奨）。
+
+```json
+{
+  "attribution": false
+}
+```
+
+参考: [Settings reference — language](https://code.claude.com/docs/en/settings-reference#language) /
+[Settings reference — attribution](https://code.claude.com/docs/en/settings-reference#attribution)
+
+## スマホへのプッシュ通知（Remote Control）
+
+`claude/settings.json` の `remoteControlAtStartup: true` で Remote Control に接続し、Claude アプリ（iOS / Android）へプッシュ通知を送ります。
+通知の種類は 2 つで、両方とも有効にしています。
+
+| 設定                      | `/config` の表示           | 通知するとき                                               |
+| ------------------------- | -------------------------- | ---------------------------------------------------------- |
+| `agentPushNotifEnabled`   | Push when Claude decides   | 長い作業が終わったときなど、Claude が判断したとき          |
+| `inputNeededNotifEnabled` | Push when actions required | 許可の確認や質問（AskUserQuestion など）で手が止まったとき |
+
+`--dangerously-skip-permissions` で起動していても質問では止まるので、席を外しているときに気付けるよう `inputNeededNotifEnabled` も有効にしています。
+通知を受け取るには、Claude アプリに Claude Code と同じアカウント・組織でサインインし、OS の通知を許可します。
+Remote Control に接続していないセッションでは通知は届きません。
+
+参考: [Remote Control — Mobile push notifications](https://code.claude.com/docs/en/remote-control#mobile-push-notifications)
+
+## 自動更新の無効化
+
+Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
+`DISABLE_AUTOUPDATER` は自動更新だけを止め、`claude update` / `claude install` による手動更新は止めません。
+`DISABLE_UPDATES` は両方を止めるので、mise が固定したバージョン以外に入れ替わりません。
+更新するときは `config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げます。
+
+参考: [Environment variables](https://code.claude.com/docs/en/env-vars)
+
+## CodeRabbit hook の起動条件
+
+Claude Code の CodeRabbit レビュー hook は、ハンドラーの `if` で `git push`・`git -C <path> push`・`gh pr create` に絞って起動します。
+Bash を実行するたびに Python のプロセスを起動しないためです。
+`if` の照合はベストエフォートなので、`$()` を含むコマンドや push を引数に含む一部の git コマンドでも起動しますが、対象外なら hook 側ですぐ終了します。
+設定のソースと注意点は [rulesync — hooks](rulesync.md#hooksconfigrulesyncrulesynchooksjson) を参照してください。
+
+参考: [Hooks reference — How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#how-if-patterns-match-bash-commands)
+
+## 設定を変えたあとの確認（claude doctor・/status）
+
+`claude/settings.json` を手で直したときや、`mise run rulesync:generate` で hooks・permissions を生成し直したときは、次の 2 つで設定が効いているかを確かめます。
+
+1. `claude doctor` を実行し、`Invalid settings` に設定ファイルの値の誤り（型違い・選べない値）が出ていないかを見ます。セッションを起動しなくても確認できます。
+2. セッション内で `/status` を開き、壊れた agent・skill・command・output style、無視された permission 設定、どのツールにも一致しない hook の `matcher` が並んでいないかを見ます（v2.1.327 以降）。
+
+`tui` は公式の settings reference でも 2.1.353 の検証でも `"default"` / `"fullscreen"` を受け付けます。
+classic renderer に対応する設定値は `"default"` で、`"classic"` を書くと `claude doctor` で `Invalid settings` になります。
+このため `claude/settings.json` は `"tui": "default"` のままにしています。
+`/tui classic` は 2.1.327 で追加された名前で、`/tui default` も引き続き使えます。
+
+参考: [Troubleshooting](https://code.claude.com/docs/en/troubleshooting) /
+[Settings reference — tui](https://code.claude.com/docs/en/settings-reference#tui)
 
 ## スキル
 

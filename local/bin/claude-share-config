@@ -21,7 +21,15 @@ set -euo pipefail
 # claude/ にファイルを足したら、mise bootstrap dotfiles apply で ~/.claude に配置してから再実行する。
 # それ以外に共有したい ~/.claude 配下の実行時データ（dotfiles 管理外。ディレクトリに限る）は下に列挙する。
 # 認証情報（.credentials.json）や履歴などアカウント固有のものは含めないこと。
-EXTRA_SHARED_ENTRIES=(projects agents skills plugins)
+# rules はユーザールール用ディレクトリ（現在の rulesync のルールは root: true なので空）。Claude Code 2.1.347 から
+# CLAUDE_CONFIG_DIR を指定すると ~/.claude の指示を読まなくなったため、追加アカウントにも共有する。
+EXTRA_SHARED_ENTRIES=(projects agents skills plugins rules)
+
+# dotfiles 管理外で共有するファイル。~/.claude/CLAUDE.md は rulesync が生成するユーザー指示で、
+# 上と同じ理由で追加アカウントから symlink で共有する（公式の案内は各アカウントの CLAUDE.md に
+# @~/.claude/CLAUDE.md を書く方法だが、sbx では ~ が sandbox のホームになり解決できないため、
+# 相対 symlink にしている）。共有元が無いうちは作らない。
+EXTRA_SHARED_FILES=(CLAUDE.md)
 
 # 引数なしで作成するアカウント
 DEFAULT_ACCOUNTS=(account2 work3 work3-2)
@@ -54,7 +62,7 @@ list_entries() {
             # 書き込み可で sandbox にマウントしてしまうため）
             [[ -e "$file" && ! -L "$file" ]] || continue
             name="${file##*/}"
-            for extra in "${EXTRA_SHARED_ENTRIES[@]}"; do
+            for extra in "${EXTRA_SHARED_FILES[@]}" "${EXTRA_SHARED_ENTRIES[@]}"; do
                 [[ "$name" == "$extra" ]] && continue 2
             done
             echo "$name"
@@ -62,7 +70,7 @@ list_entries() {
     else
         echo "⚠️ dotfiles の claude/ が見つからないため、${DOTFILES_CLAUDE_DIR} 配下の共有はスキップしました" >&2
     fi
-    printf '%s\n' "${EXTRA_SHARED_ENTRIES[@]}"
+    printf '%s\n' "${EXTRA_SHARED_FILES[@]}" "${EXTRA_SHARED_ENTRIES[@]}"
 }
 
 if [[ "${1:-}" == "--list-entries" ]]; then
@@ -117,6 +125,11 @@ for name in "${accounts[@]}"; do
         fi
         if [[ -L "${account_dir}/${entry}" || -e "${account_dir}/${entry}" ]]; then
             echo "ℹ️ .claude-${name}/${entry} は既に存在するのでスキップしました"
+            # アカウント独自の CLAUDE.md がある場合は、~/.claude の指示を import するよう案内する
+            if [[ "$entry" == "CLAUDE.md" && ! -L "${account_dir}/${entry}" ]] &&
+                ! grep -qF '@../.claude/CLAUDE.md' "${account_dir}/${entry}" 2>/dev/null; then
+                echo "⚠️ ~/.claude の指示を読むには .claude-${name}/CLAUDE.md に @../.claude/CLAUDE.md を追記してください" >&2
+            fi
         elif [[ ! -e "${CLAUDE_DIR}/${entry}" ]]; then
             echo "ℹ️ ~/.claude/${entry} が無いので .claude-${name}/${entry} の共有はスキップしました"
         else
