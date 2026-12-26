@@ -68,6 +68,11 @@ dir         = "{{cwd}}"
 hide        = true
 run         = "oxfmt --disable-nested-config --check '**/*.md'"
 
+["lint:md-links"]
+description = "Check Markdown links with mlc"
+dir         = "{{cwd}}"
+run         = 'python3 "$HOME/.local/bin/mlc-markdown-links"'
+
 ["lint:secret"]
 description = "Run secretlint"
 dir         = "{{cwd}}"
