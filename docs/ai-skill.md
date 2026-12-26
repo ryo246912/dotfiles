@@ -271,7 +271,7 @@ Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~
 
 通常 checkout の `~/dotfiles` で `mise bootstrap dotfiles diff` と `mise bootstrap dotfiles apply` を実行し、`mise install github:PostHog/tastelab`、`mise run skills:sync`、`mise --cd "$HOME" run apm:install` で CLI とスキルを反映します。
 
-TasteLab CLI は mise、MCP は `config/sbx/mcp.yml` のホスト側 stdio サーバーとして管理します。`mise run sandbox:mcp-add` で登録後、通常の sandbox MCP 読み込み手順で利用します。Web UI はホストの `http://127.0.0.1:4179/` で開きます。port が使用中なら起動を失敗させ、別セッションの画面を使うことを防ぎます。コンテナの port 公開は不要です。ホスト権限で `project_dir` 配下のファイルを読み書きし、回答・スケッチを `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）へ保存します。どちらも sandbox のファイルシステム隔離は適用されません。信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+TasteLab CLI は mise、MCP は `config/sbx/mcp.yml` のホスト側 stdio サーバーとして管理します。`mise run sandbox:mcp-add` で登録後、通常の sandbox MCP 読み込み手順で利用します。Web UI はホストの `http://127.0.0.1:4179/` で開きます。port が使用中なら起動を失敗させ、別セッションの画面を使うことを防ぎます。コンテナの port 公開は不要です。ホスト権限で `project_dir` 配下のファイルを読み書きし、回答・スケッチを `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）へ保存します。どちらも sandbox のファイルシステム隔離は適用されません。0.2.1 から入った 1 日 1 回の新版確認と通知、`tastelab update` による自己更新は使いません。版は mise と Renovate で管理するため、MCP サーバーには `TASTELAB_NO_UPDATE_CHECK=1` を渡して新版確認を止めています。信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
 
 レビューの round と試作は MCP サーバー側の一時ディレクトリへ保存し、`project_dir` にそのホスト側パスを指定します。コンテナ内だけのパスは渡しません。回答・スケッチはサーバー側の `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）配下に保存されます。回答待ちの間は round の一時領域を残し、最終レポートに比較画像と選定理由を保存してから後片付けします。対象リポジトリへの設定・履歴追加は行いません。試作での選好は、実装済み画面の検証とは区別します。
 
