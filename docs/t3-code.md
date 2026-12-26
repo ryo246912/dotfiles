@@ -517,7 +517,8 @@ mise bootstrap dotfiles apply --force ~/.t3/userdata/keybindings.json
 
 `compact-sidebar` は T3 Code 標準の配色（ライトとダーク）に、サイドバーのスレッド行を 2 行に詰める CSS を足したテーマ。
 1 行目にステータスとタイトル、2 行目にホスト名・ブランチ・差分を出し、プロジェクトはアイコンだけにする。
-CSS は T3 Code 0.1.13 のサイドバーの DOM 構造に依存するため、更新後に崩れたら見直す。
+プロジェクトの grouping 内の行も、余白と行の高さをほかの行にそろえる。
+CSS は T3 Code のサイドバー行の DOM 構造（`sidebar-row-card` と grouping 内の `sidebar-row-folder`）に依存するため、更新後に崩れたら見直す。
 
 ### 1 つのスレッドから PR ごとに子スレッドへ任せる（delegate_task）
 
