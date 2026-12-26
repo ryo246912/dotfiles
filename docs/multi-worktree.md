@@ -155,6 +155,10 @@ multi-worktree recreate feat/add-auth
 - `.git/` が欠けていれば再作成します
 - `.devcontainer/devcontainer.json` と `.claude/settings.local.json` は current config で毎回再生成します
 
+`recreate`、`status`、`sync`、`cd`、`dev`、`exec`、`open`、`remove` は、タスク名を省略すると fzf で選択できます。
+一覧のタスク状態をプレビューし、Esc でキャンセルできます。fzf が未導入の場合はエラーを表示します。
+明示的なタスク名や `main` を渡した場合は選択画面を開きません。
+
 2. **タスク一覧を表示**
 
 ```bash
