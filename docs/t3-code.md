@@ -115,6 +115,13 @@ macOS のアプリも mise の `[bootstrap.packages]` で管理する。
 `t3 --version` も初回は実行ファイルを取得する。この Linux 検証環境では取得が応答待ちになり、版確認が完了しなかった。応答がない場合は Ctrl-C で中断して取得先への接続を調べ、CLI の版確認は未完了として扱う（アプリの About はアプリ自身の版だけを示す）。
 sandbox の mise 設定は template の `/mise/config.toml` に組み込まれるため、既存 sandbox で `mise install` するだけでは更新されない。
 T3 の sandbox は、T3 内で Codex・Copilot を使う場合も `sbx-agent claude` で作るため、`mise run sandbox:build-template claude` で `sbx-agent:claude` を更新する。
+nightly `0.1.18-nightly.20261225.6761` 以降は、Copilot も **Settings → Providers** の **Sign in**・**Change account**・**Sign out** でサインインを管理できる。
+スマホなど別の端末からはデバイスコードで承認する。`gh` のログインを使っている間は **Sign out** は出ない。
+sandbox のようにシステムのキーチェーンがない Linux では、T3 が確認したうえで Copilot がログインを
+`~/.copilot/config.json`（`COPILOT_HOME` を指定した場合はその下）に暗号化せずに保存する。
+この方法で保存したログインは **Sign out** で消せないため、サインアウトするときはそのファイルから削除する。この構成での実行は未確認。
+[GitHub Copilot](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261225.6774/docs/user/providers-copilot.md#sign-in-and-out) ·
+[PR #65087](https://github.com/pingdotgg/t3code/pull/65087)
 再作成前に、ホスト側の `${XDG_STATE_HOME:-$HOME/.local/state}/sbx-agent/<sandbox-name>.sh` をエディターで開き、作成時の環境変数を確認する。
 T3 専用の再作成処理はこの記録を再生せず、profile と現在のシェル環境から作り直す。
 `SBX_AGENT_MOUNTS`・`SBX_AGENT_TEMPLATE`・`SBX_AGENT_STATIC_MCP`・`SBX_AGENT_SIGNING_KEY` は、記録の値を同じシェルへ `export` で復元し、元が未設定なら `unset` する。
@@ -598,6 +605,8 @@ skill を使わずに、チャットで頼んでもよい。たとえば次の�
   子の承認要求は子スレッドに出て、親にも表示される。
 - 子の権限モードは親を超えない。
 - 親で **Stop** を押すと子も止まる。親をアーカイブする前に、子の完了を待つか取り消す。
+  nightly `0.1.18-nightly.20261225.6761` 以降は、`t3_thread_interrupt` を `stop` なしで呼んでターンだけ中断した場合、
+  作業中の子は止まらず動き続ける（[PR #64737](https://github.com/pingdotgg/t3code/pull/64737)）。子も止めるときは **Stop** を使う。
 - 子は T3 の PR 監視（`watch_pull_request`）を使えない。`pr-author-all-review` や `pr-fix` のように `gh` で CI や再レビューを確認しながら待つ skill は、子でもそのまま動く。
   T3 の監視で起こしてほしい場合は、親か通常のスレッドで行う。
 
@@ -605,6 +614,9 @@ Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブ
 ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。
 候補の選択を待つ `pr-reviewer-all-review` には向かないため、`delegate_task` を使う。
 `t3_thread_launch` / `create_threads` は独立したトップレベルのスレッドを作るだけで、結果は親に戻らない。
+Codex が `spawn_agent` のサブエージェントを動かしたまま返信を終えると、スレッドに Waiting の行が残る。
+nightly `0.1.18-nightly.20261225.6774` 以降は、その行の **Stop** でサブエージェントと実行中のコマンドが止まる
+（[PR #64782](https://github.com/pingdotgg/t3code/pull/64782)）。
 
 並列で動かすときの注意。
 
@@ -663,6 +675,16 @@ PR のマージ、アーカイブ済みまたは完了済みで基準ブラン�
 アーカイブ操作自体はクリーンアップを起動しない。サーバー起動時と以後おおむね 1 時間おきに実行され、
 関連設定の変更やストレージ設定からの手動実行でも起動できる。
 [クリーンアップの起動条件](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/server/src/storageCleanup.ts#L1949-L2021)
+
+nightly `0.1.18-nightly.20261225.6761` 以降は、条件を満たしたのにローカル変更があるため残す worktree
+（**Keep worktrees with local changes**）からも、再インストール・再ビルドで戻せるものだけを消して容量を空ける。
+対象は Git が無視している `node_modules` と、`CACHEDIR.TAG` の付いたフォルダ（Cargo の `target` など）。
+未コミットの変更・未追跡のファイル・`.env` などのほかの無視ファイルは残る。**Any local files** を選んだ場合は `node_modules` だけを消す。
+空く量が 50 MB 未満なら消さないため、pnpm のストアとハードリンクを共有する `node_modules` はほぼ残る。
+消した後にスレッドへ戻っても setup スクリプトは再実行されず、スレッドに通知が出るので、必要なら依存を入れ直す。
+`0.1.18-nightly.20261225.6774` 以降は、ディスクが満杯でも worktree を削除できる。
+[PR #64547](https://github.com/pingdotgg/t3code/pull/64547) ·
+[PR #65276](https://github.com/pingdotgg/t3code/pull/65276)
 
 **スレッドを削除したとき**は、削除時の自動クリーンアップ設定によって変わる。
 
