@@ -51,8 +51,9 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 ただし、プロジェクト単位の `CLAUDE.md` と `AGENTS.md` は、初回 clone やクラウド環境で
 生成前から指示を参照できるよう、実ファイルを Git 管理します。ソースは `.rulesync/rules/CLAUDE.md` です。
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
-`mise run lint:rulesync` は一時ディレクトリで再生成し、`CLAUDE.md`・`AGENTS.md`・
+`mise run lint:rulesync` は一時ディレクトリで `rulesync generate --strict` を実行して再生成し、`CLAUDE.md`・`AGENTS.md`・
 `.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
+`--strict`（rulesync v53.1.0 以降）は、`rulesync.jsonc` で指定した target が指定した feature を生成できずに skip したとき終了コード 1 にします。
 続けてプロジェクト単位（リポジトリ直下）とグローバル（`config/rulesync/`）の両方で `rulesync doctor --strict` を実行し、
 設定の問題（`$schema` の欠落、Codex が切り詰める大きさの `AGENTS.md` など）を warning 以上で失敗させます。
 CI でも毎回実行するため、ソース・設定・生成物の更新漏れを検知できます。
@@ -214,6 +215,8 @@ mise --cd "$HOME" run rulesync:generate
    `$DOTFILES_DIR/mise.toml` の有無で本物の checkout か検証したうえで、`rulesync.jsonc` と
    `.rulesync/` が両方ある場合だけ `cd` して実行する。
 2. **グローバル**: `~/.config/rulesync` に `rulesync.jsonc` と `.rulesync/` が両方ある場合だけ `cd` して実行する。
+
+どちらのステップも `rulesync generate --strict` で実行します。指定した target が指定した feature を生成できなかった場合、生成できたファイルは書き込んだうえで失敗します。
 
 どちらかのスコープが未初期化でも、もう片方の生成を止めないように warning を出して skip します。
 
