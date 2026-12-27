@@ -8,7 +8,7 @@
 
 [settings]
 trusted_config_paths = [
-    "~/Programming/repo/worktrees",
+    "~/Programming/private/worktrees",
 ]
 
 [bootstrap.packages]
