@@ -34,6 +34,12 @@ mise settings <key>=<value>
 # display config
 mise config get
 
+# remove a key or table from the highest-precedence config [ex:mise config unset settings.experimental]
+mise config unset <key>
+
+# show trusted config files (configs that only select tools show "(trust not needed)")
+mise trust --show
+
 # display config list[ex:mise shell node@20]
 mise config
 ```

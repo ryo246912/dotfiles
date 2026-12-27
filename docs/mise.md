@@ -83,6 +83,20 @@ mise bootstrap packages use <manager>:<package>
 `--path config-mac/mise/config.mac.toml` を明示するか、素直に
 `~/dotfiles/config-mac/mise/config.mac.toml` を直接編集する方が確実。
 
+#### 共通設定のエントリを特定の PC だけで外す
+
+共通の設定（`config.mac.toml` など）が宣言したパッケージを、ある PC だけで入れたくない場合は、
+その PC の `~/.config/mise/config.local.toml`（repo に置かない実ファイル。global の `config.toml` より
+優先される）で同じキーに `skip = true` を書く（mise 2026.12.16 以降）。`state = "absent"` と違って何もアンインストールせず、
+その PC の apply・status の対象から外れるだけになる。packages のほか files・directories・repos・
+services・launchd agent/daemon などのエントリにも使える。
+
+```toml
+# ~/.config/mise/config.local.toml
+[bootstrap.packages]
+"brew-cask:dbeaver-community" = { skip = true }
+```
+
 ```sh
 # 状態確認（read-only。何も変更しない）
 mise bootstrap packages status
@@ -663,6 +677,12 @@ mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（devcontai
 ホスト）では `mise.linux.toml` について「2027.6.0 から自動で読み込む」警告が mise の実行のたびに出るため、
 既定になる挙動を先に有効にした。macOS の OS 名は `macos` なので `mise.mac.toml` は今まで通り `MISE_ENV=mac`
 で読まれる。project の `auto_env = true` は global の `config.linux.toml` なども読み込ませる。
+mise 2026.12.16 からは distro 系統（`/etc/os-release` から判定。Ubuntu・Debian は `debian`）と WSL の
+`config.debian.toml`・`config.arch.toml`・`config.fedora.toml`・`config.alpine.toml`・`config.suse.toml`・
+`config.wsl.toml`（と同名の `mise.<名前>.toml`・lockfile）も読む。優先度は
+`unix` < `linux` < distro < `wsl` < `linux-x64` の順。devcontainer・sbx は Debian 系なので、
+Debian 系の Linux だけ・WSL だけに効かせたい設定はこれらのファイルに置ける（本リポジトリには今は無い）。
+これらの名前は auto_env の予約名なので、別の用途の設定ファイルに付けない。
 `config.mac.toml` やロール別の設定は引き続き `MISE_ENV` で選ぶ。
 
 実際に読み込まれた設定ファイル・ツール・タスク・lockfile は `mise status`（2026.12.11 以降。read-only）で
@@ -682,7 +702,8 @@ mise bootstrap dotfiles status --missing   # 未同期なら exit 1（CI 向け�
 # 差分を表示
 mise bootstrap dotfiles diff
 
-# 適用（デフォルトは衝突を拒否する。--force で強制上書き）
+# 適用（デフォルトは衝突を拒否する。--force で強制上書き。2026.12.16 以降、--force で置き換えた
+# 既存のファイル・ディレクトリは state ディレクトリの dotfiles-backups/<時刻>/ へ退避される）
 mise bootstrap dotfiles apply
 mise bootstrap dotfiles apply --dry-run
 mise bootstrap dotfiles apply --force --yes
