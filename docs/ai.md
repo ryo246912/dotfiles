@@ -849,3 +849,8 @@ codex doctor --network-only   # 設定・proxy などの network 環境・provid
 sbx sandbox や devcontainer の proxy・firewall が原因かを見るときは `--network-only` を使います。
 WebSocket が失敗しても、HTTPS へのフォールバックで動く場合は警告（⚠）になります。
 設定に未知のキーがあると `config` の行も警告になります。
+
+TUI が落ちた・固まったときは `~/.codex/log/tui/` のログを見ます（v0.180.0 以降、起動ごとに自動で書かれる）。
+1 回の起動につき最新 2 ファイル（各 1 MiB まで）を残し、72 時間使われていない起動のログは次の起動時に消えるため、
+`log_dir` などの設定は足していません。`RUST_LOG=off` でも止まりません。`/feedback` でログを含めて送ると、
+直近の起動のログも `tui-logs.txt` として添付されます。
