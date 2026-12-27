@@ -688,7 +688,7 @@
   - work1/work2ロールは`~/work/worktrees`のまま（対象外）
 
     ```sh
-    mkdir -p ~/Programming/repo/repos ~/Programming/repo/worktrees
+    mkdir -p ~/Programming/private/repos ~/Programming/private/worktrees
     mkdir -p ~/Programming/work3/repos ~/Programming/work3/worktrees
     ```
 
