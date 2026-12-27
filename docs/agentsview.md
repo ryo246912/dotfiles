@@ -1330,6 +1330,32 @@ agentsview report activity --preset week --project <project> --branch <branch>
 
 出典: [v0.52.0](https://github.com/kenn-io/agentsview/releases/tag/v0.52.0)
 
+### v0.53 の file history・session 単位の削除
+
+dotfiles の設定ファイルを、どの session が読んだか・編集したかを local archive から引けます。
+Git 管理外のファイル（`~/.codex/config.toml` など）も対象で、server を止めていても動きます。
+Codex と Claude の session だけが対象で、path は書かれたとおりに照合します（symlink は解決しません）。
+
+```sh
+# 編集・書き込みに成功した call だけを、新しい順に 20 件
+agentsview file history config/mise/config.toml --writes-only
+agentsview file history ~/.codex/config.toml --since 2026-12-01 --json
+
+# 名前を指定した session だけを削除する（先に --dry-run で対象を確認する）
+agentsview session prune --id <session-id> --dry-run
+
+# folder の project key を調べ、session list・search の --project-key に渡す（--project とは併用不可、--branch とは併用できる）
+agentsview project resolve .
+agentsview session list --project-key <key> --branch <branch>
+```
+
+local archive は更新後の初回起動で data version 230〜238 の再解析を行い、data version 233 以降は旧版の
+AgentsView が archive を変更できなくなります。更新後に旧版へ戻す場合は archive の backup から戻します。
+PostgreSQL mirror の keyword 検索には full-text index が追加されましたが、CockroachDB への push での挙動は未確認です。
+Cloud Run は 0.39.0 のままなので、この版の画面・API の変更は local の viewer だけに反映されます。
+
+出典: [v0.53.0](https://github.com/kenn-io/agentsview/releases/tag/v0.53.0)
+
 ### API で全端末の数字を取る
 
 Cloud Run上のAPIはWeb UIと同じく全端末分を返す。bearer tokenはfnox経由で渡し、shellやhistoryへ出さない。headerは`printf`（shell組み込み）からstdin経由で`curl -H @-`へ渡し、process一覧（`ps`）にtokenが出ないようにする（`-H @-`はcurl 7.55.0以降が必要。macOS同梱のcurlならCatalina以降）。
