@@ -686,6 +686,14 @@ nightly `0.1.18-nightly.20261225.6761` 以降は、条件を満たしたのに�
 [PR #64547](https://github.com/pingdotgg/t3code/pull/64547) ·
 [PR #65276](https://github.com/pingdotgg/t3code/pull/65276)
 
+Git の操作が途中で止まっている worktree は、条件を満たしても消さない。従来の rebase・merge・bisect に加え、
+nightly `0.1.19-nightly.20261226.6833` 以降は cherry-pick・revert（複数コミットの cherry-pick を含む）と、
+サブモジュール内で止まっている rebase・cherry-pick・bisect も対象になる。
+サブモジュールで `git rebase --autostash` が止まると、未コミットの編集は autostash にしか残らないため、
+旧版ではクリーンアップでその編集を失うことがあった。reftable を使うリポジトリで 1 コミットだけの cherry-pick・revert が
+止まっている場合はまだ検出されない（編集は失われず、途中の状態だけが消える）。この構成での実行は未確認。
+[PR #65736](https://github.com/pingdotgg/t3code/pull/65736)
+
 **スレッドを削除したとき**は、削除時の自動クリーンアップ設定によって変わる。
 
 - **オフ（初期設定）**。専用の worktree で、UI が確認ダイアログを出せて削除権限もある場合は、
