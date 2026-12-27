@@ -232,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの3 skill
+- Ponytailの4 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`

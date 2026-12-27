@@ -479,14 +479,22 @@ python3 ~/.claude/skills/lessons-harvest/scripts/lessons_query.py --index
 # 手で編集したあと・他の端末の変更を取り込むとき
 agent-lessons-sync
 
-# 教訓が SessionStart に出ない・検索に引っかからないとき（basic-memory doctor。固定版 1.1.0、読み取り専用）
+# 教訓が SessionStart に出ない・検索に引っかからないとき（basic-memory doctor。固定版 1.1.0、元 DB は読み取り専用）
 mise run lessons:doctor
 ```
 
-`lessons:doctor` は agent-lessons の project について、ディレクトリの有無、索引の追いつき具合、検索の行の重複・欠け、
-保存に失敗したノートを調べ、直し方のコマンド（`basic-memory reindex --search --full -p agent-lessons` など）を出す。
-エラーがあれば終了コード 1 で終わる。全 project と、一時 home での動作確認（self-test）まで見るときは
-`basic-memory doctor` を直接実行する。
+`lessons:doctor` はローカルの設定と SQLite DB（WAL を含む）を一時ディレクトリへコピーし、そのコピーで
+`basic-memory doctor --local --project agent-lessons --skip-self-test` を実行する。元 DB は読み取り専用接続で開く。
+コピーでも起動時の project 同期を無効にし、診断前に設定にない project や検索行が削除されるのを防ぐ。
+project のディレクトリは元の場所を参照して有無などを調べるが、ノートの書き込み・再索引は行わない。
+診断後は一時コピーを削除する。対象はローカル SQLite のみで、設定や DB が無い場合は失敗する。
+
+agent-lessons のディレクトリの有無、索引の追いつき具合、検索の行の重複・欠け、保存に失敗したノートを調べ、
+直し方のコマンド（`basic-memory reindex --search --full -p agent-lessons` など）を出す。
+診断の出力と終了コードをそのまま返し、エラーがあれば終了コード 1 で終わる。
+`basic-memory doctor` の直接実行は、`--skip-self-test` を付けても起動時に全 project の DB 登録を設定と同期する。
+全ローカル project と self-test を直接調べる場合は、この同期による削除・更新を伴うことを理解して実行する。
+クラウド project の診断は未対応で、スキップとして表示される。
 
 教訓はただの Markdown なので、エディタで直接直してもよい（そのあと `agent-lessons-sync`）。
 
