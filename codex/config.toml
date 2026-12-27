@@ -32,3 +32,5 @@ glob_scan_max_depth = 8
 "**/fnox.local.toml" = "deny"
 "**/secrets/**"      = "deny"
 "fnox.local.toml"    = "deny"
+id_ed25519           = "deny"
+id_rsa               = "deny"
