@@ -1,6 +1,7 @@
 # MEMO: taplo.tomlのreloadには、拡張機能の再起動が必要
-# .git 内の他ツールの作業ディレクトリと mise の lockfile 置き場は、git 管理外でも taplo が走査してしまうため除外する。
-exclude = [".git/**", "config/mise/.mise/locks/**"]
+# Git・ツールの作業領域とローカルの plan は、gitignore を読まない taplo の走査から除外する。
+# config/taplo/config.toml のグローバル設定にも同じ除外を適用する。
+exclude = ["**/.git/**", "**/.claude/worktrees/**", "**/.mise/locks/**", "plan/**"]
 
 # array_auto_expand: mise の [tools] で配列を持つインラインテーブル（trust_policy_excludes 等）が
 # 複数行に展開されて揃えが崩れるのを防ぐ。
