@@ -671,7 +671,7 @@
 
   - [ ] 既存の Vicinae に shortcuts / snippets があれば、テンプレートに無いもの（apply で上書きされて消えるもの）を
         確認し、必要ならテンプレートに枠を足す（確認コマンドは `docs/raycast.md`）
-  - [ ] Vicinae を終了してから apply し、Vicinae を起動し直す（Vicinae は起動時にしか読まない）
+  - [ ] Vicinae を終了してから `mise run bootstrap:dotfiles:vicinae:apply` を実行し、Vicinae を起動し直す（Vicinae は起動時にしか読まない）
 
     ```sh
     osascript -e 'tell application "Vicinae" to quit'

@@ -1,0 +1,11 @@
+# vicinae の shortcuts/snippets は ~/.local/share 配下のデータファイルだが、共有してよい分を
+# templates/vicinae/*.json.tera から生成する。秘密の値・PC ごとの値（vicinae.secret.yaml、下の [vars] で
+# 読み込む）は git 管理外。GUI での変更と利用回数は apply で上書きされる（docs/raycast.md 参照）。
+# mise.mac.toml に置かないのは、Git hook の自動 apply と通常の diff から外すため。起動中の Vicinae は
+# 一覧をメモリから書き戻し、diff は秘密の値を伏せない。bootstrap:dotfiles:vicinae:* task で扱う。
+[vars]
+_.file = "templates/vicinae/vicinae.secret.yaml"
+
+[dotfiles]
+"~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", permissions = "0600" }
+"~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
