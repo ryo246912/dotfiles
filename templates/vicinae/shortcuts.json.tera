@@ -1,6 +1,6 @@
 {#- Vicinae の shortcuts（~/.local/share/vicinae/shortcuts/shortcuts.json）。
     仕事の URL や個人を特定できる ID を含むものは枠だけを書き、値は git 管理外の
-    templates/vicinae/vicinae.secret.yaml（mise.vicinae.toml の [vars] で読み込む。雛形は *.sample）に置く。
+    templates/vicinae/vicinae.secret.yaml（mise.mac.toml の [vars] で読み込む。雛形は *.sample）に置く。
     GUI での追加・編集と利用回数（openCount）は次の apply で消えるため、変更はこのファイルに書く。
     apply 後は Vicinae を再起動する（起動時にしか読まず、起動中はメモリ上の一覧で書き戻すため）。 -#}
 [

@@ -455,9 +455,6 @@ bootstrap と Git hook の制約:
    `post-dotfiles`・`post-tools` の APM/rulesync 同期もこの形で呼ぶ。タスク内からの呼び出しは実行コンテキストを引き継ぐ。
 
 `post-merge` の自動 apply は更新されたツールも導入します（`AI_AGENT` 設定時は job を skip）。
-Vicinae の shortcuts / snippets は `mise.vicinae.toml` に置き、`MISE_ENV` に `vicinae` を足したときだけ読み込みます。
-そのため Git hook の自動 apply と通常の diff・apply はこの2ファイルを扱いません。差分の確認と適用の手順は
-[Vicinae の Shortcuts / Snippets](raycast.md#shortcuts--snippets共有分--pc-ごとの分) を参照してください。
 `post-checkout` は `DOTFILES_SKIP_TOOLS_INSTALL=1` で install だけを省きます。
 mise の self-update は bootstrap hook ではなく `lefthook.yml` の `post-merge` で行います。
 
@@ -530,7 +527,6 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 `permissions = "0600"` を指定する。
 
 ```toml
-# mise.vicinae.toml
 [dotfiles]
 "~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
 ```
@@ -575,7 +571,7 @@ root に固定する書き方は mise 2026.9.15 以降でしか効かないた�
   ディレクトリ単位でまとめて宣言してよい。今後そのディレクトリにファイルを追加しても
   `[dotfiles]` 側の追記が不要になる。
   本リポジトリでは mise 自体の tool/config pin（`config-mac/mise`）と
-  vicinae を `mise.mac.toml`（shortcuts・snippets は `mise.vicinae.toml`）、autohotkey を `mise.linux.toml` で宣言している。
+  vicinae を `mise.mac.toml`、autohotkey を `mise.linux.toml` で宣言している。
   （一時期は track mode の `~/.config` へ pre-dotfiles hook で「無いものだけ」seed する
   運用にしていたが、`config/` の更新が既存ファイルへ反映されないため、`config/` の
   各ファイルへ symlink-each でリンクを張る双方向の構成に変えた。）
@@ -644,7 +640,6 @@ chezmoi の `.chezmoiignore` OS 条件分岐に相当する「このファイル
 mise.toml        # 共通（全 OS で配る）
 mise.mac.toml     # MISE_ENV に "mac" を含むときだけ追加で読まれる
 mise.linux.toml   # MISE_ENV に "linux" を含むときだけ追加で読まれる
-mise.vicinae.toml # MISE_ENV に "vicinae" を足したときだけ読まれる（docs/raycast.md 参照）
 ```
 
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが

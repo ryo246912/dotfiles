@@ -1,6 +1,6 @@
 {#- Vicinae の snippets（~/.local/share/vicinae/snippets/snippets.json）。
     公開してよいものだけをここに書く。メールアドレスなどの値は git 管理外の
-    templates/vicinae/vicinae.secret.yaml（mise.vicinae.toml の [vars] で読み込む。雛形は *.sample）に置き、
+    templates/vicinae/vicinae.secret.yaml（mise.mac.toml の [vars] で読み込む。雛形は *.sample）に置き、
     {{ vars.<key> | json_encode }} で埋める。PC ごとに要る・要らないが分かれるものは枠を作って
     {% if vars.<key> is defined %} で囲み、値を書いた PC でだけ出す。
     GUI での追加・編集は次の apply で消えるため、変更はこのファイルに書く。

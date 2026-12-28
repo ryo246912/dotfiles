@@ -27,27 +27,6 @@ shell = "bash -c"
 description = "[dotfiles] を適用する"
 run         = "MISE_HISTORY_ENABLED=0 mise bootstrap dotfiles apply"
 
-# `-E vicinae` は MISE_ENV を置き換えて mac などの環境が外れるため、MISE_ENV に足す。
-["bootstrap:dotfiles:vicinae:diff"]
-description = "Vicinae の shortcuts/snippets の差分を表示する（秘密の値を含む）"
-run         = 'set -o pipefail; MISE_ENV="${MISE_ENV:+$MISE_ENV,}vicinae" mise bootstrap dotfiles diff ~/.local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/snippets/snippets.json | delta'
-shell       = "bash -c"
-
-["bootstrap:dotfiles:vicinae:apply"]
-description = "Vicinae の shortcuts/snippets を適用する（Vicinae を終了してから実行）"
-# 起動中の Vicinae はメモリ上の一覧で書き戻し、適用した内容が消えるため止める。
-run = '''
-set -eu
-# 起動状態を確かめられない（macOS 以外・osascript の失敗）ときも止めるため、代入で失敗を拾う。
-running=$(osascript -e 'application "Vicinae" is running')
-if [ "$running" != false ]; then
-  echo "error: Vicinae を終了してから実行してください（osascript -e 'tell application \"Vicinae\" to quit'）" >&2
-  exit 1
-fi
-MISE_HISTORY_ENABLED=0 DOTFILES_SKIP_TOOLS_INSTALL=1 MISE_ENV="${MISE_ENV:+$MISE_ENV,}vicinae" \
-  mise bootstrap dotfiles apply ~/.local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/snippets/snippets.json
-'''
-
 # GITHUB_TOKEN 付きの mise install（GitHub API の rate limit 回避）。dotfiles apply の
 # post-dotfiles hook・mise bootstrap の pre-tools hook と同じスクリプトで、gh の導入・ログインも行う。
 ["bootstrap:tools:install"]
