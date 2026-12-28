@@ -380,8 +380,8 @@ Linked environments は 0.1.16 から常に有効で、Labs での有効化は�
 この確認は個別の接続構成での結果であり、任意の sandbox で許可追加だけで名前解決・接続できることを保証するものではない。
 nightly `0.1.19-nightly.20261227.6859` 以降は、`10.x`・`172.16-31.x`・`192.168.x` の IP を直接書いた `http://` Address でもリンクできる。ホスト名や公開 IP への `http://` は引き続き拒否され、loopback と Tailscale の扱いは変わらない。
 ただし Token と通信が LAN 上を平文で流れるため、この dotfiles では引き続き Tailscale の HTTPS Address を使う。
-HTTPS の Address も提示されている場合は平文 HTTP にフォールバックせず、HTTPS で結んだ既存リンクを解除しない限り LAN の HTTP で上書きもされない。
-sandbox の T3 サーバーはプロキシ経由で通信するため、LAN の HTTP Address でリンクできるかは確認していない。
+HTTPS・Tailscale・T3 Connect の Address も提示されている場合は LAN の平文 HTTP にフォールバックせず、これらの経路で結んだ既存リンクを解除しない限り LAN の HTTP で上書きもされない。
+sandbox の T3 サーバーはプロキシ経由で通信する。LAN の HTTP Address での接続とプロキシ除外設定は未検証のため、この dotfiles の sandbox では使わず、Tailscale の HTTPS Address を使う。
 リンク後にスレッドを移す手順と制約は「スレッドを別のマシンへ移す（v0.1.14 以降）」を参照。
 
 ## 普段の操作
@@ -408,7 +408,9 @@ nightly `0.1.18-nightly.20261224.6717` 以降は、Settings で値の横のレ�
 
 - モデルは、そのモデルを持つ環境にだけ保存される。持たない環境は元の値のままで、トーストに名前が出る。
 - `0.1.18-nightly.20261224.6733` 以降は、Settings → Sharing & access のスイッチ（Require approval・Managed tunnel・
-  Preview tunnel・Agent activity・Hold webhooks）も、表示中の範囲のすべての環境をまとめて切り替える。
+  Preview tunnel・Agent activity・Hold webhooks）も、表示中の範囲の更新可能な環境をまとめて切り替える。
+  オフライン、ポリシーによるロック、対応版未満、権限不足の環境は更新されない。保存に失敗した環境は通知に表示され、
+  **Try again** で失敗した環境だけ再試行できる。オフラインなどで対象外だった環境は、接続や権限などの条件を整えてから設定し直す。
   環境ごとに値が違うときはスイッチがオフで「Mixed」と表示され、i ボタンで環境ごとの値を確認できる。
 - `0.1.18-nightly.20261223.6701` 以降は、各環境の端末アクセスを 1 か所で一覧でき、なくした端末をまとめて失効できる。
 
@@ -557,7 +559,10 @@ PR ごとの作業を子スレッドへ任せられる。エージェントが T
 子スレッドが作られる。子スレッドは親の会話履歴を持たず、`task` に書いた依頼文だけを受け取って始まる。
 差分の読み込みや専門レビューは子のコンテキストで行われ、親には子の最終結果の要約だけが戻る。
 このため、PR が増えても親のコンテキストは重くなりにくい。
-nightly `0.1.19-nightly.20261227.6859` 以降は、親が結果を読む前に T3 サーバーが再起動しても、子の結果は失われない。
+nightly `0.1.19-nightly.20261227.6859` 以降は、Claude・Codex のように結果の受信確認に対応する provider では、
+親が結果を読む前に T3 サーバーが再起動しても、未受信の子の結果を再送する。
+Pi・OpenCode・ACP では送信直後から最初の応答までの短い間に再起動すると、結果を失う場合が残る。
+受信済みの記録を保存する前の再起動では、結果が重複して届くこともある。
 
 ```text
 司令塔スレッド
@@ -692,11 +697,11 @@ nightly `0.1.18-nightly.20261225.6761` 以降は、条件を満たしたのに�
 [PR #65276](https://github.com/pingdotgg/t3code/pull/65276)
 
 Git の操作が途中で止まっている worktree は、条件を満たしても消さない。従来の rebase・merge・bisect に加え、
-nightly `0.1.19-nightly.20261226.6833` 以降は cherry-pick・revert（複数コミットの cherry-pick を含む）と、
-サブモジュール内で止まっている rebase・cherry-pick・bisect も対象になる。
+nightly `0.1.19-nightly.20261226.6833` 以降は cherry-pick・revert（`sequencer` に残る複数コミットの cherry-pick・revert を含む）と、
+サブモジュール内で止まっている rebase・merge・cherry-pick・revert・bisect も対象になる。
 サブモジュールで `git rebase --autostash` が止まると、未コミットの編集は autostash にしか残らないため、
 旧版ではクリーンアップでその編集を失うことがあった。reftable を使うリポジトリで 1 コミットだけの cherry-pick・revert が
-止まっている場合はまだ検出されない（編集は失われず、途中の状態だけが消える）。この構成での実行は未確認。
+止まっている場合も、`CHERRY_PICK_HEAD`・`REVERT_HEAD` の ref を調べて保護する。この構成での実行は未確認。
 [PR #65736](https://github.com/pingdotgg/t3code/pull/65736)
 
 **スレッドを削除したとき**は、削除時の自動クリーンアップ設定によって変わる。
