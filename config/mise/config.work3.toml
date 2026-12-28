@@ -4,7 +4,7 @@
 "aqua:biomejs/biome"              = "1.9.4"
 "aqua:keidarcy/e1s"               = "2.1.0"
 "aqua:lusingander/stu"            = "0.8.0"
-"aqua:mas-cli/mas"                = "7.0.0"
+"aqua:mas-cli/mas"                = { version = "7.0.0", os = ["macos"] }
 "aqua:pre-commit/pre-commit"      = "4.7.0"
 "github:ByteNess/aws-vault"       = "7.19.2"
 "github:Genymobile/scrcpy"        = "5.1"
