@@ -72,6 +72,14 @@ post-merge:
       # 自動では付けない（全エントリのライブ編集を巻き込むため）。移行は target を絞って
       # 1回だけ手動で流す（docs/setup.md の手順と同じコマンド）。
       fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
+    # hook は起動中の Vicinae を止めずに shortcuts/snippets を書き換えるため、再起動を促す
+    # （docs/raycast.md 参照）。
+    - name: vicinae-notice
+      skip: &skip-not-darwin
+        - run: test -n "${AI_AGENT:-}" || [ "$(uname -s)" != Darwin ]
+      run: |
+        git diff --quiet ORIG_HEAD HEAD -- templates/vicinae && exit 0
+        echo "⚠️ Vicinae の shortcuts/snippets を更新しました。Vicinae を再起動してください（再起動前に shortcuts を使ったら、Vicinae を終了して mise bootstrap dotfiles apply をやり直す）" >&2
     # dotfiles-apply が配置した initialize.sh を使うため、その後に実行する。--yes を付けないため
     # setup-token と sandbox の作成/再作成は行わない。sbx は macOS 専用（Linux では mise の
     # shim だけがあり実行に失敗する）ため、macOS 以外と sbx を実行できない環境では skip する。
@@ -100,6 +108,13 @@ post-checkout:
       skip: *skip-ai-agent
       run: MISE_HISTORY_ENABLED=0 DOTFILES_SKIP_TOOLS_INSTALL=1 mise bootstrap dotfiles apply --yes
       fail_text: *dotfiles-apply-fail-text
+    - name: vicinae-notice
+      skip: *skip-not-darwin
+      # clone・worktree 作成では直前の HEAD が 0 埋めになり比較できない。
+      run: |
+        git rev-parse -q --verify "{1}^0" >/dev/null || exit 0
+        git diff --quiet {1} HEAD -- templates/vicinae && exit 0
+        echo "⚠️ Vicinae の shortcuts/snippets を更新しました。Vicinae を再起動してください（再起動前に shortcuts を使ったら、Vicinae を終了して mise bootstrap dotfiles apply をやり直す）" >&2
     - *sandbox-setup
     - *lefthook-install
 

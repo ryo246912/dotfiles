@@ -38,20 +38,19 @@ cache、Extension 本体などは設定ファイルとは別であり、秘密�
 ### Shortcuts / Snippets（共有分 + PC ごとの分）
 
 shortcuts・snippets は `~/.local/share/vicinae/{shortcuts,snippets}/*.json` に保存され、`imports` のような分割の
-仕組みがない。`templates/vicinae/{shortcuts,snippets}.json.tera` に書き、mise の template で生成する（`mise.vicinae.toml`）。
+仕組みがない。`templates/vicinae/{shortcuts,snippets}.json.tera` に書き、mise の template で生成する（`mise.mac.toml`）。
 
 - メールアドレスや、個人・仕事を特定できる URL（amazon のほしい物リスト・食べログ・仕事のリポジトリ）は
   テンプレートに枠だけ置き、値を git 管理外の `templates/vicinae/vicinae.secret.yaml`（雛形は `*.sample`）に書く。
-  `mise.vicinae.toml` の `[vars]` で読み込み、テンプレートから `{{ vars.<key> | json_encode }}` で埋める
+  `mise.mac.toml` の `[vars]` で読み込み、テンプレートから `{{ vars.<key> | json_encode }}` で埋める
 - PC ごとに要る・要らないが分かれるもの（仕事用など）は枠を `{% if vars.<key> is defined %}` で囲み、
   値を書いた PC でだけ出す。名前も公開したくないものは名前ごと YAML に置く
 - `[vars]` で読めるのは文字列・数値・真偽値だけ（リストは不可）で、拡張子は `.yaml` にする（`.yml` は dotenv として読まれて失敗する）。
   そのため項目を増やすときはテンプレートに枠を足し、値だけを YAML に書く
 - GUI での追加・編集と利用回数（`openCount`）は次の apply で上書きされる。変更はテンプレートに書く
 - Vicinae を終了してから apply し、apply 後に起動し直す（起動時にしか読まず、起動中は shortcuts を利用のたびにメモリ上の一覧で書き戻すため）
-- `mise.vicinae.toml` は `MISE_ENV` に `vicinae` を足したときだけ読まれる。Git hook の自動 apply と通常の
-  `mise bootstrap dotfiles diff`・`apply` はこの2ファイルを扱わない。差分は秘密の値を含むので、記録・画面共有のない端末で
-  `mise run bootstrap:dotfiles:vicinae:diff` で確認し、Vicinae を終了して `mise run bootstrap:dotfiles:vicinae:apply` で適用する
+  - Git hook（post-merge・post-checkout）の apply は Vicinae を止めずに書き換える。`templates/vicinae` が変わったときは再起動を促すので、すぐ再起動する。
+    再起動前に shortcuts を使った場合は、Vicinae を終了して `mise bootstrap dotfiles apply` をやり直す
 
 初回は apply の前に、既存の JSON にあってテンプレートに無いもの（apply で消えるもの）を確認し、必要ならテンプレートに枠を足す。
 
