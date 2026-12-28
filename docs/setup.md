@@ -675,7 +675,7 @@
 
     ```sh
     osascript -e 'tell application "Vicinae" to quit'
-    mise run bootstrap:dotfiles:apply
+    mise run bootstrap:dotfiles:vicinae:apply
     open -a Vicinae
     ```
 

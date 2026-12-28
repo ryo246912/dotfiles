@@ -530,6 +530,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 `permissions = "0600"` を指定する。
 
 ```toml
+# mise.vicinae.toml
 [dotfiles]
 "~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
 ```
@@ -643,6 +644,7 @@ chezmoi の `.chezmoiignore` OS 条件分岐に相当する「このファイル
 mise.toml        # 共通（全 OS で配る）
 mise.mac.toml     # MISE_ENV に "mac" を含むときだけ追加で読まれる
 mise.linux.toml   # MISE_ENV に "linux" を含むときだけ追加で読まれる
+mise.vicinae.toml # MISE_ENV に "vicinae" を足したときだけ読まれる（docs/raycast.md 参照）
 ```
 
 同一ファイル内で OS ごとに**内容の一部だけ**変えたい場合（1ファイルは常に配るが
