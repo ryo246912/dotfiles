@@ -568,8 +568,8 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --targets claudecode --features commands --simulate-commands
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --targets codexcli --features skills
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets claudecode --features commands --simulate-commands
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets codexcli --features skills
 '''
 shell = "bash -c"
 

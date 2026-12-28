@@ -109,7 +109,9 @@
         "**/fnox.local.toml": "deny",
         // rulesync v53 以降の doctor --strict は、共通 read にある鍵ファイル名が codexcli に引き継がれないと警告するため再掲する。
         "id_rsa": "deny",
+        "**/id_rsa": "deny",
         "id_ed25519": "deny",
+        "**/id_ed25519": "deny",
         "~/.ssh/id_rsa": "deny",
         "~/.ssh/id_ed25519": "deny",
         // Codex は書き込みだけの拒否を非末尾の glob では表せず、edit の deny が読み取りも塞ぐ。

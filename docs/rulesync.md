@@ -193,7 +193,7 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
   実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
   rulesync v53.0.0 以降の `doctor --strict` は、共通 `read` の項目が codexcli の `read` に無いことも同じ警告で失敗させるため、
-  共通側の `id_rsa`・`id_ed25519` も codexcli の `read` に再掲している（`config.toml` のワークスペース直下の deny に2行増える）。
+  共通側の `id_rsa`・`id_ed25519` も codexcli の `read` に再掲し、`**/id_rsa`・`**/id_ed25519` でワークスペース内のサブディレクトリも読み取り拒否にしている。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
   コメントは保持されない。
 
