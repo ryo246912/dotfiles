@@ -51,8 +51,10 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 ただし、プロジェクト単位の `CLAUDE.md` と `AGENTS.md` は、初回 clone やクラウド環境で
 生成前から指示を参照できるよう、実ファイルを Git 管理します。ソースは `.rulesync/rules/CLAUDE.md` です。
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
-`mise run lint:rulesync` は一時ディレクトリで再生成し、`CLAUDE.md`・`AGENTS.md`・
+`mise run lint:rulesync` は一時ディレクトリで `rulesync generate --strict` を実行して再生成し、`CLAUDE.md`・`AGENTS.md`・
 `.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
+`--strict`（rulesync v53.1.0 以降）は、`rulesync.jsonc` で指定した target が指定した feature を生成できずに skip したとき終了コード 1 にします。
+rulesync v54.0.0 以降は、既定の target・feature は「指定した」に数えず、出力先（`outputRoots`）の無い target も失敗にします。
 続けてプロジェクト単位（リポジトリ直下）とグローバル（`config/rulesync/`）の両方で `rulesync doctor --strict` を実行し、
 設定の問題（`$schema` の欠落、Codex が切り詰める大きさの `AGENTS.md` など）を warning 以上で失敗させます。
 CI でも毎回実行するため、ソース・設定・生成物の更新漏れを検知できます。
@@ -190,6 +192,8 @@ rulesync が書いた hooks は各 hooks ファイルの隣の `.rulesync-hooks-
   Codex は `.env*`・`**/secrets/**` のような glob で書き込みだけを拒否できないため、edit の deny は読み取りも拒否する。
   rulesync v45 以降の `doctor --strict` はこれを `permissions/conversion-warning` として失敗させるため、
   実際に効く読み取り拒否を codexcli の `read` 側にも書いている（生成される `config.toml` は変わらない）。
+  rulesync v53.0.0 以降の `doctor --strict` は、共通 `read` の項目が codexcli の `read` に無いことも同じ警告で失敗させるため、
+  共通側の `id_rsa`・`id_ed25519` も codexcli の `read` に再掲し、`**/id_rsa`・`**/id_ed25519` でワークスペース内のサブディレクトリも読み取り拒否にしている。
 - `~/.codex/config.toml` のその他のキー（`shell_environment_policy` 等）は rulesync が保持するが、
   コメントは保持されない。
 
@@ -212,6 +216,9 @@ mise --cd "$HOME" run rulesync:generate
    `$DOTFILES_DIR/mise.toml` の有無で本物の checkout か検証したうえで、`rulesync.jsonc` と
    `.rulesync/` が両方ある場合だけ `cd` して実行する。
 2. **グローバル**: `~/.config/rulesync` に `rulesync.jsonc` と `.rulesync/` が両方ある場合だけ `cd` して実行する。
+
+どちらのステップも `rulesync generate --strict` で実行します。指定した target が指定した feature を生成できなかった場合、生成できたファイルは書き込んだうえで失敗します。
+rulesync v54.0.0 以降は `--strict` が無くても、安全に更新できないファイル（マーカーが壊れた `AGENTS.md` など）への書き込みを拒否したとき、残りを生成したうえで終了コード 1 になります。
 
 どちらかのスコープが未初期化でも、もう片方の生成を止めないように warning を出して skip します。
 
