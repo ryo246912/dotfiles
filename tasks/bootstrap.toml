@@ -38,7 +38,9 @@ description = "Vicinae の shortcuts/snippets を適用する（Vicinae を終�
 # 起動中の Vicinae はメモリ上の一覧で書き戻し、適用した内容が消えるため止める。
 run = '''
 set -eu
-if [ "$(osascript -e 'application "Vicinae" is running')" = true ]; then
+# 起動状態を確かめられない（macOS 以外・osascript の失敗）ときも止めるため、代入で失敗を拾う。
+running=$(osascript -e 'application "Vicinae" is running')
+if [ "$running" != false ]; then
   echo "error: Vicinae を終了してから実行してください（osascript -e 'tell application \"Vicinae\" to quit'）" >&2
   exit 1
 fi
