@@ -2089,20 +2089,20 @@ T3 の予約タスク（毎時）
 ② の AI は、次の操作だけをユーザーに確かめずに行う。それ以外のプロセスは止めず、止める候補とコマンド案を報告する。
 sandbox の停止・再起動（`sbx stop` など）は対処の案に挙げない。
 
-| 対象                                                            | 操作                                                                                                                                          |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| sandbox をまたいで重なった push                                 | 最初の 1 本を残し、残りの `git push`・pre-push とそれが起動したテスト・lint を止める。push したスレッドに `LEFTHOOK=0` での push し直しを頼む |
-| 10 分以上続く push（`slow-push`）                               | 重なりの有無にかかわらず、上と同じように止めて `LEFTHOOK=0` で push し直させる                                                                |
-| 重なった pnpm install / uv sync / docker build                  | 止めずに、後から始めたスレッドに待機を頼む                                                                                                    |
-| host で 2 時間以上動いている `next-server`                      | `kill`、残れば `kill -9`。sandbox の中の dev server は止めない                                                                                |
-| sandbox のハング（`sbx-hang`・`t3-down`・`t3-service-missing`） | 下の手順で復旧する                                                                                                                            |
+| 対象                                                            | 操作                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| sandbox をまたいで重なった push                                 | 最初の 1 本を残し、残りの `git push`・pre-push とそれが起動したテスト・lint を止める。push したスレッドに `LEFTHOOK=0` での push し直しと、そのあと CI の同じジョブの確認を頼む。スレッドが見つからない・送れないときは、元の remote とブランチを控えられた場合だけ sandbox の中で自分で `LEFTHOOK=0 git push` する（force push はしない） |
+| 10 分以上続く push（`slow-push`）                               | 重なりの有無にかかわらず、上と同じように止めて `LEFTHOOK=0` で push し直させる                                                                                                                                                                                                                                                             |
+| 重なった pnpm install / uv sync / docker build                  | 止めずに、後から始めたスレッドに待機を頼む                                                                                                                                                                                                                                                                                                 |
+| host で 2 時間以上動いている `next-server`                      | `kill`、残れば `kill -9`。sandbox の中の dev server は止めない                                                                                                                                                                                                                                                                             |
+| sandbox のハング（`sbx-hang`・`t3-down`・`t3-service-missing`） | 下の手順で復旧する                                                                                                                                                                                                                                                                                                                         |
 
 ハングの復旧手順:
 
 1. `sbx exec`・T3 への `curl`・`launchctl list local.t3-sandbox.<名前>` をやり直し、通れば何もしない
-2. `sbx exec` が返らないときだけ、`lsof -p` でその sandbox を開いている `docker-docklet` を 1 本に絞って TERM し、10 秒で止まらなければ KILL する。絞れなければ止めずに報告する
-3. `mise -C ~ run t3:cli -- --sbx <account> restart-server` で T3 サーバーを起動し直す
-4. T3 が 200 を返し、launchd に登録されたことを確かめる。だめなら `~/.local/state/t3-sandbox/logs/<名前>.log` の末尾を添えて報告する
+2. `sbx exec` が返らないときだけ、`ps -axo pid,etime,args | grep '[d]ocker-docklet'` の各 PID に `lsof -p <PID> | grep -F 't3-sandbox/<名前>'` を実行し、その sandbox を開いている docklet を 1 本に絞って TERM する。10 秒で止まらなければ KILL し、`sbx ls` で `stopped` になったことを確かめる。絞れなければ止めずに報告する
+3. T3 サーバーを起動し直す。共有 sandbox は `mise -C ~ run t3:cli -- --sbx <account> restart-server`、リポジトリ専用 sandbox は launchd の plist の `--repository` にあるリポジトリで `mise run t3:cli -- --repo --sbx <account> restart-server` を使う。account は sandbox 名の prefix（`a1`→`account1` など）から決める
+4. 15 秒ほど待ち、T3 が 200 を返し、launchd に登録されたことを確かめる。だめなら `${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/logs/<名前>.log` の末尾を添えて報告する
 
 `sbx-daemon-hang` は、sbx デーモンや VM を止めずに状況を報告するだけにする。
 交通整理のタスクを登録した T3 自身が固まると、webhook を受けられず復旧できない。タスクは監視対象の sandbox とは別の T3（host の T3 など）に登録する。
