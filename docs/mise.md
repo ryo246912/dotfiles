@@ -46,7 +46,7 @@
   mas CLI は `[tools]` の `aqua:mas-cli/mas` で入るが、bootstrap は packages フェーズを tools
   フェーズより先に実行するため、新しい Mac の初回は `mas:` が skipped になる。初回の後に次を行う。
   1. App Store.app で Apple アカウントにサインインする
-  2. Spotlight の索引を無効にしている場合は、`/Applications` だけを索引する。mas は Spotlight で
+  2. Spotlight の索引を無効にしている場合は、範囲を絞って有効にする。mas は Spotlight で
      導入済みのアプリを探すため、索引が無効だと mise が `mas list found no apps` で止まる。
      Spotlight の除外はコマンドで設定する公式の手段がないため、システム設定で行う。
      1. 「システム設定」→「Spotlight」→「検索のプライバシー」に `/Users`・`/opt/homebrew`・
