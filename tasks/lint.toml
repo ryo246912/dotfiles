@@ -186,7 +186,7 @@ check_dir="$(mktemp -d)"
 trap 'rm -rf "$check_dir"' EXIT
 cp rulesync.jsonc "$check_dir/"
 cp -R .rulesync "$check_dir/"
-(cd "$check_dir" && rulesync generate)
+(cd "$check_dir" && rulesync generate --strict)
 
 status=0
 for file in CLAUDE.md AGENTS.md .claude/settings.json .codex/hooks.json; do

@@ -35,7 +35,7 @@ jobs:
       agent-outcome: ${{ steps.agent.outcome }}
     steps:
       - name: Monitor CI runtime
-        uses: cicd-sensor/cicd-sensor-action@v0.0.41
+        uses: cicd-sensor/cicd-sensor-action@v0.0.42
       - &checkout
         name: Checkout code
         uses: actions/checkout@v7.0.1
@@ -112,7 +112,7 @@ jobs:
     permissions: *permissions
     steps:
       - name: Monitor CI runtime
-        uses: cicd-sensor/cicd-sensor-action@v0.0.41
+        uses: cicd-sensor/cicd-sensor-action@v0.0.42
         # 通常実行の HTML/attestation と名前が重ならないよう、retry は raw log を保存する。
         with:
           enable-html-report: false

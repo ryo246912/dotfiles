@@ -306,6 +306,7 @@ end
 return {
   {
     "folke/edgy.nvim",
+    commit = "8bfd2808994a988c975694122f68624b8a219f5f", -- renovate: branch=main
     event = "VeryLazy",
     init = function()
       vim.opt.laststatus = 3

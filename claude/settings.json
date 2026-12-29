@@ -116,9 +116,6 @@
     "plannotator-review": "name-only",
     "ponytail": "name-only",
     "ponytail-audit": "user-invocable-only",
-    "ponytail-debt": "user-invocable-only",
-    "ponytail-gain": "user-invocable-only",
-    "ponytail-help": "user-invocable-only",
     "ponytail-review": "name-only",
     "pr-author-all-review": "name-only",
     "pr-behavior-review": "name-only",
@@ -214,6 +211,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
@@ -267,6 +274,26 @@
           {
             "type": "command",
             "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/docs-style-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/japanese-midreport-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/japanese-midreport-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/japanese-midreport-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/japanese-midreport-hook.py\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/japanese-midreport-hook.py\"; [ -x \"$f\" ] || f=\"$HOME/.claude/japanese-midreport-hook.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 15
           }
         ]

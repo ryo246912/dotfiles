@@ -27,6 +27,9 @@ dependencies:
       transport: stdio
       command: tastelab
       args: ["mcp", "--port", "4179", "--strict-port"]
+      # 0.2.1 から 1 日 1 回 GitHub の新版確認と通知をする。版は mise と Renovate で管理するので止める。
+      env:
+        TASTELAB_NO_UPDATE_CHECK: "1"
     - name: deepwiki
       registry: false
       transport: http
