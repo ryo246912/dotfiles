@@ -35,6 +35,14 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 - T3のsandboxにはそのclient資格情報だけを渡す。Relayのowner-token、DB、鍵はマウントしない。
 - Relayは依頼内容を読める。暗号化DBであってもエンドツーエンド暗号化ではない。
 
+## T3 sandboxへの配置
+
+`muse:cli` はコンテナ用の `config/devcontainer/tasks/muse.toml` を正本とし、
+ホスト側の `config/mise/tasks/muse.toml` は同じファイルへのリンクにする。
+sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
+新しいimageにはCohallも含む。既存imageはCohall 0.16.7を実行環境へ導入し、
+`mise tasks ls` に `muse:cli` が出ることを確認してからペアリングする。
+
 ## Macに配置する
 
 メインの `~/dotfiles` checkoutで実行する。worktreeからapplyしない。
@@ -126,7 +134,9 @@ mise --cd "$HOME" run muse:cli -- bots
 sandboxの場合もRelayへのネットワーク到達性が必要。接続できなければホスト経由の経路を確認し、
 公開インターネットへRelayを開放して回避しない。
 `join` を使用するので、Cohallが管理外のエージェント設定やskillを自動生成することはない。
-dotfilesの `muse-request` スキルがCodexとClaudeに配置される。必要なら新しいT3スレッドで読み込む。
+スキル本体は skills リポジトリの `skills/muse/SKILL.md` で管理する。
+`muse` を含むskillsのリリースを導入し、既存の `mise run skills:sync` でCodex・Claudeへ同期する。
+Claudeでは `/muse`、Codexでは `$muse` と呼べる。必要なら新しいT3スレッドで読み込む。
 
 ## 日常操作
 
@@ -135,9 +145,12 @@ mise run muse:cli                      # 操作メニュー
 mise run muse:cli -- bots              # 宛先一覧
 mise run muse:cli -- ask '@完全な宛先' '調査してほしい質問'
 mise run muse:cli -- status <task-id>  # 回答・進捗
+mise run muse:cli -- answer <task-id> --request-id <question-id> --message "回答"
 mise run muse:cli -- cancel <task-id>  # 中止
 mise run muse:cli -- doctor            # 接続診断
 ```
+
+`status` が `needs_input` なら、その応答の質問IDを `answer --request-id` に指定して回答し、同じtaskのstatusを再確認する。
 
 メニューの質問入力は1行。複数行の質問はCLIの引用した引数で渡す。
 エージェントから実行するときは操作名を指定し、メニュー入力待ちを作らない。
@@ -166,7 +179,7 @@ Instagram連携の確認は別途「Museに自分の最新リールの再生数�
 Cohall 0.16.7の導入とCLIオプションを確認済み。TOML・Bash構文、miseでのタスク検出と
 引数転送、質問の引用文字・改行の保持、15分期限、不正引数の拒否、非TTYでのメニュー起動拒否、
 スキルの形式を検証済み。送信処理はスタブによる確認で、Museとの通信試験ではない。
-`mise bootstrap dotfiles diff` とスキル配置のdry-runも確認済み。
+`mise bootstrap dotfiles diff` と配置予定の確認も実施済み。
 現在のLinux環境からMacはunreachableで、Macのメインcheckoutでのapplyは未実行。
 Macの常駐化、Tailscale policy、MuseのWatcher、ペアリング、実際のecho往復は
 各環境へのアクセスが揃ってから確認する。セットアップ済みとは扱わない。

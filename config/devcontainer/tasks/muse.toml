@@ -1,0 +1,53 @@
+# 日常操作だけをまとめる。導入・ペアリングは docs/muse.md を参照。
+["muse:cli"]
+description = "Select a Muse operation, or pass ask/bots/status/doctor/inbox/answer/cancel"
+dir = "{{cwd}}"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}"
+usage() {
+  echo 'Usage: mise run muse:cli -- ask "@full-bot-target" "question"'
+  echo '       mise run muse:cli -- bots|doctor|inbox'
+  echo '       mise run muse:cli -- status|cancel <task-id>'
+  echo '       mise run muse:cli -- answer <task-id> --request-id <id> --message "answer"'
+}
+if [[ $# == 0 ]]; then
+  [[ -t 0 && -t 1 ]] || { usage >&2; exit 2; }
+  PS3='Muse operation: '
+  select operation in ask bots status doctor inbox cancel quit; do
+    case "${operation:-}" in
+      quit) exit 0 ;;
+      ask)
+        cohall bots
+        read -r -p 'Full bot target: ' target
+        read -r -p 'Question: ' question
+        set -- ask "$target" "$question"
+        break ;;
+      status|cancel)
+        read -r -p 'Task ID: ' task_id
+        set -- "$operation" "$task_id"
+        break ;;
+      bots|doctor|inbox) set -- "$operation"; break ;;
+    esac
+  done
+  [[ $# != 0 ]] || exit 0
+fi
+operation=$1
+shift
+case "$operation" in
+  -h|--help|help) usage; exit 0 ;;
+  ask)
+    [[ $# == 2 && $1 == @?* && -n $2 ]] || { usage >&2; exit 2; }
+    [[ -f "$COHALL_CONFIG" ]] || { echo 'Client is not paired. See docs/muse.md.' >&2; exit 1; }
+    deadline=$(node -e 'process.stdout.write(new Date(Date.now()+900000).toISOString())')
+    request_id=$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')
+    printf 'Cohall request ID: %s\n' "$request_id" >&2
+    exec cohall send "$1" --prompt "$2" --no-wait --deadline "$deadline" --request-id "$request_id"
+    ;;
+  bots|doctor|inbox|status|cancel|answer) exec cohall "$operation" "$@" ;;
+  *) usage >&2; exit 2 ;;
+esac
+'''
