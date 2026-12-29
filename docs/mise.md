@@ -764,7 +764,8 @@ history の恩恵が薄いため対象外）に採用した。名前だけで選
     ため、そちらには書かないこと。
 - **track には source からの配置が無い。** 追跡対象が存在しない場合は
   「存在するようになったら追跡する」だけで待機し、内容を生成してはくれない
-  （`mise bootstrap dotfiles track` を実行しても同様）。本リポジトリでは
+  （`mise bootstrap dotfiles track` を実行しても同様）。history-watch は 2026.12.18 から
+  存在しない追跡対象を 1 分ごとに確かめるため、作成時のファイルイベントを取りこぼしても約 1 分で保存される。本リポジトリでは
   `"~/.config"` を track に加えて `{ source = "config", mode = "symlink-each" }` でも
   宣言し（`mise.toml`、OS 別 exclude は `mise.mac.toml`/`mise.linux.toml`）、
   `~/.config` 配下に `config/` の各ファイルへのシンボリックリンクを張っている。

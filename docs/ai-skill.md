@@ -211,11 +211,35 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 方針:
 
-- `claude/settings.json` には今 `enabledPlugins` を書いていない（global で有効な plugin は無い）。どのプロジェクトでも使う plugin ができたら、ここで `true` にする。
+- どのプロジェクトでも使う plugin は `claude/settings.json` の `enabledPlugins` で `true` にし、marketplace も
+  `extraKnownMarketplaces` に書く。今は mise の plugin（`mise@mise`、下記）だけ。
 - 特定のプロジェクトでだけ使う plugin（例: Expo のリポジトリの `expo-deployment`）は、global には書かず、
   そのリポジトリの `.claude/settings.json`（チームで共有する）か `.claude/settings.local.json`（自分だけ）で `true` にする。
 - `enabledPlugins` は有効・無効を切り替えるだけで、plugin を入れてはくれない。plugin を使う端末ごとに
   `/plugin install <plugin>@<marketplace>`（他の marketplace なら先に `/plugin marketplace add`）で入れておく。
+
+#### mise の plugin（`mise@mise`）
+
+mise 2026.12.18 で公式の Claude Code plugin が出ました。Claude Code の Bash ツールは非対話シェルで動き、
+`mise activate` が走らないため、shim の無いツールや project の `[env]` が見えません。この plugin の
+SessionStart hook は `$CLAUDE_ENV_FILE` に `mise hook-env` を足し、Bash コマンドのたびに、そのコマンドを
+始めたディレクトリの mise のツールと `[env]` を読み込みます（`cd` で別の project に移れば次のコマンドから
+そちらに切り替わる）。あわせて、入っている mise に同梱の skill を読ませる短い skill も入ります。
+
+- marketplace（`extraKnownMarketplaces`）と `enabledPlugins` は `claude/settings.json` に書いてある。plugin 本体は
+  jdx/mise リポジトリの `packaging/claude-code/mise` から取るため、端末ごとに一度次を実行し、新しいセッションを始める
+  （`claude plugin install` だけだと、marketplace が未登録で `Plugin "mise" not found` になる）。
+
+  ```sh
+  claude plugin marketplace add https://mise.jdx.dev/claude-code/marketplace.json
+  claude plugin install mise@mise
+  ```
+
+- `claude plugin install` は `~/.claude/settings.json`（このリポジトリの `claude/settings.json` への symlink）を
+  書き直し、トップレベルのキーを Claude Code の順に並べ替える。値は変わらないので、差分は並び順だけなら戻してよい。
+- 使うのは PATH 上の mise で、mise が無いと何もしない。ツールの導入（`mise install`）と `mise trust` はしない。
+- 自動更新は既定で無効。`claude plugin update mise@mise` で更新する。
+- 公式の手順: [Coding agents](https://mise.jdx.dev/agents.html)
 
 ### 関連リンク
 
