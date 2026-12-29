@@ -28,7 +28,7 @@ includes = ["tasks/*.toml"]
 "github:github/gh-actions-lock"  = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.83.0"
-"npm:oxlint"                     = "1.98.0"
+"npm:oxlint"                     = "1.99.0"
 
 [hooks]
 postinstall = """
