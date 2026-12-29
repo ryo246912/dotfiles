@@ -49,8 +49,6 @@ shortcuts・snippets は `~/.local/share/vicinae/{shortcuts,snippets}/*.json` �
   そのため項目を増やすときはテンプレートに枠を足し、値だけを YAML に書く
 - GUI での追加・編集と利用回数（`openCount`）は次の apply で上書きされる。変更はテンプレートに書く
 - Vicinae を終了してから apply し、apply 後に起動し直す（起動時にしか読まず、起動中は shortcuts を利用のたびにメモリ上の一覧で書き戻すため）
-  - Git hook（post-merge・post-checkout）の apply は Vicinae を止めずに書き換える。apply の前後で shortcuts/snippets の生成結果が変わったときは再起動を促すので、すぐ再起動する。
-    再起動前に shortcuts を使った場合は、Vicinae を終了して `mise bootstrap dotfiles apply` をやり直す
 
 初回は apply の前に、既存の JSON にあってテンプレートに無いもの（apply で消えるもの）を確認し、必要ならテンプレートに枠を足す。
 
