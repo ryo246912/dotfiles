@@ -1098,7 +1098,8 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 - nightly `0.1.17-nightly.20261218.6399` 以降は、マシン負荷の警告から、待機中の重いスレッドを直接別のマシンへ移せる。
 - nightly `0.1.18-nightly.20261219.6478` 以降は、移動時に未送信のメッセージ（composer の下書き）が移動先へ引き継がれる（[リリースノート](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18-nightly.20261219.6478)）。
 - nightly `0.1.19-nightly.20261228.6939` 以降は、メッセージに付けたレビューコメント・ターミナルの抜粋・ページの注釈も移動先に残り、
-  移動先のエージェントにも渡る。画像・ファイルの添付は従来どおり移らない（[PR #67681](https://github.com/pingdotgg/t3code/pull/67681)）。
+  移動先のエージェントにも渡る。両方のマシンを更新しておく（移動先が古いと、これらは渡らずにスレッドだけが移る）。
+  画像・ファイルの添付は従来どおり移らない（[PR #67681](https://github.com/pingdotgg/t3code/pull/67681)）。
 
 この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
 リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
