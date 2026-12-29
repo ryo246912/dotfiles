@@ -1,6 +1,6 @@
 # 日常操作だけをまとめる。導入・ペアリングは docs/muse.md を参照。
 ["muse:cli"]
-description = "Select a Muse operation, or pass ask/bots/status/doctor/inbox/answer/cancel"
+description = "Select a Muse operation, or pass ask/retry/bots/status/doctor/inbox/answer/cancel"
 dir = "{{cwd}}"
 raw = true
 run = '''
@@ -10,6 +10,7 @@ umask 077
 export COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}"
 usage() {
   echo 'Usage: mise run muse:cli -- ask "@full-bot-target" "question"'
+  echo '       mise run muse:cli -- retry "@full-bot-target" "same question" <request-id> <original-deadline>'
   echo '       mise run muse:cli -- bots|doctor|inbox'
   echo '       mise run muse:cli -- status|cancel <task-id>'
   echo '       mise run muse:cli -- answer <task-id> --request-id <id> --message "answer"'
@@ -39,12 +40,21 @@ operation=$1
 shift
 case "$operation" in
   -h|--help|help) usage; exit 0 ;;
-  ask)
-    [[ $# == 2 && $1 == @?* && -n $2 ]] || { usage >&2; exit 2; }
+  ask|retry)
+    if [[ "$operation" == ask ]]; then
+      [[ $# == 2 ]] || { usage >&2; exit 2; }
+      deadline=$(node -e 'process.stdout.write(new Date(Date.now()+900000).toISOString())')
+      request_id=$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')
+    else
+      [[ $# == 4 ]] || { usage >&2; exit 2; }
+      request_id=$3
+      deadline=$4
+      [[ "$request_id" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ ]] || { usage >&2; exit 2; }
+      node -e 'const d=process.argv[1]; process.exit(/Z$/.test(d) && Number.isFinite(Date.parse(d)) ? 0 : 2)' "$deadline"
+    fi
+    [[ $1 == @?* && -n $2 ]] || { usage >&2; exit 2; }
     [[ -f "$COHALL_CONFIG" ]] || { echo 'Client is not paired. See docs/muse.md.' >&2; exit 1; }
-    deadline=$(node -e 'process.stdout.write(new Date(Date.now()+900000).toISOString())')
-    request_id=$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')
-    printf 'Cohall request ID: %s\n' "$request_id" >&2
+    printf 'Cohall request ID: %s\nCohall deadline: %s\n' "$request_id" "$deadline" >&2
     exec cohall send "$1" --prompt "$2" --no-wait --deadline "$deadline" --request-id "$request_id"
     ;;
   bots|doctor|inbox|status|cancel|answer) exec cohall "$operation" "$@" ;;

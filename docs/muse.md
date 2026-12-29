@@ -85,7 +85,7 @@ Museへ次のプロンプトを渡す。Relayの実アドレスは指定し、�
 
 ```text
 Cohallの受信専用Workerとして接続してください。既存の接続は再利用してください。
-公式仕様: https://github.com/AksharP5/cohall/blob/main/docs/muse.md#send-work-to-muse
+公式仕様: https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md#send-work-to-muse
 Node 24以上と @akshar5/cohall@0.16.7 を使ってください。
 Tailscaleコネクターで、指定したRelayのHTTPSポートだけに接続できることを確認してください。
 接続時のタグと広いACLの有無も確認してください。
@@ -138,6 +138,10 @@ sandboxの場合もRelayへのネットワーク到達性が必要。接続で�
 `muse` を含むskillsのリリースを導入し、既存の `mise run skills:sync` でCodex・Claudeへ同期する。
 Claudeでは `/muse`、Codexでは `$muse` と呼べる。必要なら新しいT3スレッドで読み込む。
 
+sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json` に保存する。
+再作成でこのファイルを失った場合は、古いclientをRelay側の `cohall sessions` で確認・失効させ、
+新しいsandboxでclient-onlyのペアリングをやり直す。旧資格情報が残っているかを確認してから判断する。
+
 ## 日常操作
 
 ```bash
@@ -168,6 +172,15 @@ mise --cd "$HOME" run muse:cli -- status <返されたtask-id>
 15分後のUTC期限とrequest IDが自動で付く。CLI終了コードだけで成功を判定せず、
 `status: completed` と返信の完全一致を確認する。タイムアウトや送信結果不明時は
 同じtaskを確認し、`muse:cli -- ask` を再実行して二重依頼を作らない。
+タスクIDを受け取れなかった場合、送信前に表示されたrequest IDとdeadline、元と完全に同じ宛先・質問を使う:
+
+```bash
+mise run muse:cli -- retry '@元の宛先' '元の質問' <元のrequest-id> <元のdeadline>
+```
+
+同じclient資格情報で実行する。Cohallのrequest IDによる重複排除を利用し、deadlineも延長しない。
+元の値が不明、資格情報を交換済み、またはRelayが依頼を削除済みの場合は新しいIDで再送せず、
+Muse側の実行状況を確認する。`retry` は元の内容を復元・保存する機能ではない。
 キャンセルは `muse:cli -- cancel <task-id>`。Muse自身の作業停止も必要な場合がある。
 
 往復成功後はT3で「Museに○○を調べてもらって」と依頼する。
@@ -184,6 +197,6 @@ Cohall 0.16.7の導入とCLIオプションを確認済み。TOML・Bash構文�
 Macの常駐化、Tailscale policy、MuseのWatcher、ペアリング、実際のecho往復は
 各環境へのアクセスが揃ってから確認する。セットアップ済みとは扱わない。
 
-仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/main/docs/muse.md)、
-[導入](https://github.com/AksharP5/cohall/blob/main/docs/install.md)、
-[アクセス制限](https://github.com/AksharP5/cohall/blob/main/docs/security.md)。
+仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md)、
+[導入](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/install.md)、
+[アクセス制限](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/security.md)。
