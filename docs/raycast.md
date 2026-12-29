@@ -24,8 +24,8 @@ Vicinae も [Raycast API 互換レイヤー](https://docs.vicinae.com/extensions
 設定・ショートカット・ランチャー項目・ウィンドウ管理は `~/.config/tinycast/settings.json` に書き出せる。
 **Settings → Backup → Settings File** をオンにすると有効になり、symlink は追従して維持される。
 このリポジトリでは `config-mac/tinycast/settings.json` を配る。詳細と Vicinae との比較は
-[`docs/tinycast-vs-vicinae.md`](tinycast-vs-vicinae.md)。ノート・スニペット・custom commands の内容と
-権限に関わる設定はこのファイルに入らず、次の `.tinycast` archive が対象になる。
+[`docs/tinycast-vs-vicinae.md`](tinycast-vs-vicinae.md)。ノート・スニペット・custom commands の内容はこのファイルに入らず、次の `.tinycast` archive が対象になる。
+権限付与に関わる設定はこのファイルにも archive にも入らず、アプリ側で再設定が必要になる。
 
 Tinycast の **Settings → Backup** は、選択した Settings & Shortcuts、Clipboard History、Snippets、
 Notes、Launcher Learning を 1 個の `.tinycast` archive に出力する。内部は JSON、JSONL、Markdown
