@@ -221,7 +221,7 @@ tagsファイルがあると以下が使える
 - 他のプラグインの `dependencies` にだけ書くプラグインは、`lua/plugins/deps.lua` に `lazy = true` を付けて固定する。`dependencies` 側には名前だけを書く
 - lazy.nvim 自身の版は `config/nvim/init.lua` の `lazy_tag` に書く。初回の clone と spec の `tag` の両方がこの値を使う
 - どちらも書かないプラグインは、`:Lazy update` のたびにブランチの最新へ進み、マシンごとに版がずれる。意図して止めているもの(`nvim-treesitter` など)は、`-- renovate:` を付けずに `commit` を書き、理由をコメントに残す
-- Renovate の PR をマージしたら、`mise bootstrap dotfiles apply` のあと `:Lazy update` を実行して、書かれたコミットに切り替える
+- Renovate の PR をマージしたら、`mise bootstrap dotfiles apply` のあと Neovim を起動し直してから `:Lazy update` を実行して書かれたコミットに切り替え、終わったらもう一度起動し直す。`init.lua` の `lazy_tag` は起動中に読み直されず、読み込み済みのプラグインは更新後も古いコードのまま動くため、更新の前と後の両方で起動し直す
 
 ブランチを追う更新は、Renovate がコミットの日時を取得できないため `minimumReleaseAge` を待たずに作られる。プラグインの更新は 1 つの PR にまとまる。
 
@@ -242,8 +242,8 @@ tagsファイルがあると以下が使える
 
 ### 直し方
 
-- 更新して直る場合: 対象プラグインの Renovate の PR をマージする。急ぐときは、プラグイン定義の `commit` を本家の新しいコミットに書き換えて PR にする。どちらも `mise bootstrap dotfiles apply` のあと `:Lazy update` でそのコミットに切り替える
-- 更新で壊れた場合: プラグイン定義の `commit` / `tag` のうち書いてある方を更新前の値に戻し、`:Lazy update <プラグイン名>` で戻す。Renovate の PR が原因なら、その PR を revert する
+- 更新して直る場合: 対象プラグインの Renovate の PR をマージする。急ぐときは、プラグイン定義の `commit` を本家の新しいコミットに書き換えて PR にする。どちらも上と同じく、apply のあと起動し直して `:Lazy update` を実行し、終わったらもう一度起動し直す
+- 更新で壊れた場合: プラグイン定義の `commit` / `tag` のうち書いてある方を更新前の値に戻し、同じ手順で `:Lazy update <プラグイン名>` を実行する。Renovate の PR が原因なら、その PR を revert する
 - 本家で直っていない場合: 自分の設定側で、エラーになる呼び出し方を避ける(引数やオプションを変える、対象のバッファを絞るなど)
 
 ### プラグインを更新・再インストールできないとき
