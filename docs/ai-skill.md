@@ -321,13 +321,13 @@ skill はアプリをセッションから切り離して起動し、ブラウ�
 初回起動時と、lockfile の commit が更新されて取得済みのものと一致しなくなったときに、APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 Python は既存の mise 管理のものを使用します。
 
-devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
+Docker Sandboxes（sbx）では、crit と同じく sandbox の 8770 を mac の loopback へ公開し、
 host port は自動で割り当てます。割り当てられた port は `~/.tsuzuri-host-port` に記録され
-（devcontainer は `post-start.sh`、sbx は `sbx-agent` と `sandbox-post-create.sh`）、skill はその port の URL を出します。
+（`sbx-agent` と `sandbox-post-create.sh` が行います）、skill はその port の URL を出します。
 閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
 Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
 公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
-既存の devcontainer は作り直すと port が公開されます。sbx は `mise run sandbox:build-template` で template を作り直してから
+既存の sandbox は `mise run sandbox:build-template` で template を作り直してから
 `mise run sandbox:recreate` で作り直すと、port の公開と記録の両方が入ります。作り直すと sandbox 内だけのデータは消えるので、
 事前に退避します。作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
@@ -372,8 +372,8 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 
 ### 導入構成
 
-- Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
-  devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
+- Plannotator CLIはhostとsbxの両方でmise toolとしてインストールします。
+  sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
   あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
   （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
@@ -424,7 +424,7 @@ plannotator annotate path/to/artifact.html
 
 ### 開発中のfrontendをreviewする
 
-devcontainer内でfrontendのdev serverを起動します。Expo Webの例では次を実行します。
+sbx内でfrontendのdev serverを起動します。Expo Webの例では次を実行します。
 
 ```bash
 npx expo start --web --host lan
@@ -476,9 +476,9 @@ ps -ef | grep '[s]sh.*127.0.0.1:19433'
 cat ~/.cache/plannotator-tunnels/19433.log
 ```
 
-`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のdevcontainerが同時に
-Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするcontainerは1つだけにしてください。
-`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
+`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のsandboxが同時に
+Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするsandboxは1つだけにしてください。
+`19433`は`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
 
 ### code diffをreviewする
@@ -522,7 +522,7 @@ $plannotator-last
 $crit を使って、現在のgit diffをreviewできるようにしてください。
 ```
 
-devcontainerでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
+sbxでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
 修正し、再reviewできます。CLIの構成、PR commentのpull / push、tool比較は[`docs/crit.md`](crit.md)を参照してください。
 
 ## Tsumiki skills

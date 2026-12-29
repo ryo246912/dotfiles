@@ -18,54 +18,15 @@ repos = [
 base_dir = "../worktrees"
 worktree_prefix = "multi-worktree"
 
-# グループ別 devcontainer 設定（オプション）
-# exec サブコマンドで使用する devcontainer のオプション設定
-[groups.default.devcontainer]
-# devcontainer up コマンドのオプション（配列形式）
-up_opts = [
-    "--workspace-folder",
-    ".",
-    "--config",
-    "$HOME/.config/devcontainer/devcontainer.json",
-]
-# devcontainer exec コマンドのオプション（配列形式）
-exec_opts = [
-    "--workspace-folder",
-    ".",
-    "--config",
-    "$HOME/.config/devcontainer/devcontainer.json",
-]
-
-[groups.work.devcontainer]
-# devcontainer up コマンドのオプション（配列形式）
-up_opts = [
-    "--workspace-folder",
-    ".",
-    "--config",
-    "$HOME/.config/devcontainer/devcontainer.json",
-]
-# devcontainer exec コマンドのオプション（配列形式）
-exec_opts = [
-    "--workspace-folder",
-    ".",
-    "--config",
-    "$HOME/.config/devcontainer/devcontainer.json",
-]
-
 # 全グループ共通の設定
 [settings]
 # デフォルトで使用するグループ名
 default_group = "default"
 
-# devcontainer 共通設定（backend = "devcontainer" のときに使う）
-[settings.devcontainer]
-# コンテナが既に起動している場合、devcontainer up をスキップするか
-skip_up_if_running = true
-
 # Docker Sandboxes (sbx) 共通設定
 # 詳細は docs/docker-sandboxes.md を参照
 [settings.sandbox]
-# dev サブコマンドの既定バックエンド（"sbx" | "devcontainer"）
+# dev サブコマンドの既定バックエンド（"sbx"）
 backend = "sbx"
 # agent 名を省略したときに起動する agent
 default_agent = "claude"
@@ -97,11 +58,3 @@ skills = "readonly"
 extra_workspaces = [
   "~/.coderabbit",
 ]
-
-# devcontainer backend の dev サブコマンドで使用するコマンド一覧
-# `multi-worktree dev <task> --devcontainer` でコマンドを省略した場合、fzf で選択できる
-[dev_commands]
-claude1 = "claude --dangerously-skip-permissions"
-claude2 = 'CLAUDE_CONFIG_DIR=$HOME/.claude-account2 claude --dangerously-skip-permissions'
-copilot = "copilot --yolo"
-codex = "codex --yolo"

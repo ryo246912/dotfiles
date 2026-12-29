@@ -1569,7 +1569,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.16**。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
-- ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
+- ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox image へ Fleet を導入しない。
 
 `config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 

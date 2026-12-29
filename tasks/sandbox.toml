@@ -1,5 +1,5 @@
 ["sandbox:build-template"]
-description = "Build the Docker Sandboxes template with the devcontainer toolchain and load it into sbx"
+description = "Build the Docker Sandboxes template with the sandbox toolchain and load it into sbx"
 run = '''
 set -eu
 
@@ -7,7 +7,7 @@ set -eu
 # 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
 
-# devcontainer と同じツール群（~/.config/devcontainer/mise.toml）を入れた sandbox template を
+# ツール群（~/.config/devcontainer/mise.toml）を入れた sandbox template を
 # ビルドして sbx の image store へ読み込む。詳細は docs/docker-sandboxes.md 参照。
 #
 # sbx が使う Docker daemon はホストの daemon と image store を共有しないため、
@@ -236,8 +236,8 @@ main() {
 
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
 
-  # devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
-  # 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
+  # マウント元の作成と mac-host 用 SSH 鍵の生成を行う。
+  # 鍵をホストの authorized_keys へ登録する手順は docs/docker-sandboxes.md 参照。
   initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
   # ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
   # マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。

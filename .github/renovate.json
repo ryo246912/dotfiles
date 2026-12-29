@@ -12,9 +12,6 @@
       "config/devcontainer/mise.toml"
     ]
   },
-  "devcontainer": {
-    "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
-  },
   "constraints": {
     "apm": "1.0.0"
   },
@@ -312,13 +309,6 @@
         "image\\s*=\\s*\"(?<depName>ghcr\\.io/kenn-io/agentsview):(?<currentValue>v?[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["npm:@devcontainers/cli\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "devcontainers/cli",
-      "datasourceTemplate": "github-tags"
     },
     {
       "customType": "regex",

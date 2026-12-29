@@ -2,13 +2,12 @@
 
 マルチリポジトリ × git worktree 管理ツール
 
-複数のリポジトリに対して、タスク単位で git worktree を一括作成し、共通の親ディレクトリにまとめて Docker Sandboxes（または devcontainer）で扱う仕組みを提供します。
+複数のリポジトリに対して、タスク単位で git worktree を一括作成し、共通の親ディレクトリにまとめて Docker Sandboxes で扱う仕組みを提供します。
 
 ## 特徴
 
 - **タスク単位でのマルチリポジトリ管理**: 複数のリポジトリに対して同じブランチ名で worktree を一括作成
-- **Docker Sandboxes 統合**: `multi-worktree dev <task> [agent]` で task root を workspace にした microVM を起動（既定バックエンド）
-- **devcontainer 自動生成**: タスクごとに devcontainer.json を自動生成し、すべてのリポジトリを一括マウント（`--devcontainer` 経路）
+- **Docker Sandboxes 統合**: `multi-worktree dev <task> [agent]` で task root を workspace にした microVM を起動
 - **グループ管理**: 用途別にリポジトリをグループ化して管理可能
 
 ## インストール
@@ -20,7 +19,7 @@
 - `config/multi-worktree/config.toml.sample` - 設定ファイルのサンプル
 - `config/multi-worktree/completion.bash` - Bash 補完スクリプト
 - `config/multi-worktree/_multi-worktree` - Zsh 補完スクリプト
-- `docs/docker-sandboxes.md` - Docker Sandboxes の使い方と devcontainer 比較
+- `docs/docker-sandboxes.md` - Docker Sandboxes の使い方
 
 ### 基本セットアップ
 
@@ -56,12 +55,6 @@ autoload -Uz compinit && compinit
 - タスク名の補完（`multi-worktree remove <Tab>` で既存のタスク名を表示）
 - オプションの補完（`--group=` の補完）
 - Zsh では各サブコマンドの説明も表示されます
-
-### devcontainer からホストへの通知設定（macOS のみ）
-
-devcontainer 内から macOS ホストへ SSH 経由で通知を送るための初回セットアップが必要です。
-この仕組みは `multi-worktree` 固有ではなく、この base template から起動する devcontainer 共通の
-ものなので、手順とトラブルシューティングは [docs/devcontainer.md](./devcontainer.md) にまとめています。
 
 ## 設定ファイル
 
@@ -106,7 +99,7 @@ extra_workspaces = ["~/.coderabbit"]
 
 #### `[settings.sandbox]`
 
-- `backend`: `dev` サブコマンドの既定バックエンド（`sbx` | `devcontainer`、デフォルト: `sbx`）
+- `backend`: `dev` サブコマンドのバックエンド（`sbx`、デフォルト: `sbx`）
 - `default_agent`: `multi-worktree dev <task>` で agent を省略したときのデフォルト
 - `name_prefix`: sandbox 名の接頭辞（sandbox 名は `<prefix>-<task>-<agent>`）
 - `skills`: 共有 skills store の扱い（`off` | `readonly` | `readwrite`、デフォルト: `readonly`）
@@ -139,9 +132,7 @@ multi-worktree create feat/add-auth
 ├── .git/                    # synthetic git repository (ブランチ: multi-worktree-feat/add-auth)
 ├── .claude/
 ├── repo-a/                   # repo-a の worktree (ブランチ: feat/add-auth)
-├── repo-b/                   # repo-b の worktree (ブランチ: feat/add-auth)
-└── .devcontainer/
-    └── devcontainer.json     # 自動生成された設定
+└── repo-b/                   # repo-b の worktree (ブランチ: feat/add-auth)
 ```
 
 設定を変えたあとや、一部ディレクトリ・設定ファイルだけ欠けたときは、既存 path を壊さず不足分を補充しつつ、task 設定を current config で再生成できます。
@@ -153,7 +144,7 @@ multi-worktree recreate feat/add-auth
 - 既存の repo worktree directory はそのまま残ります
 - まだ存在しない repo worktree だけ current config をもとに追加します
 - `.git/` が欠けていれば再作成します
-- `.devcontainer/devcontainer.json` と `.claude/settings.local.json` は current config で毎回再生成します
+- `.claude/settings.local.json` は current config で毎回再生成します
 
 2. **タスク一覧を表示**
 
@@ -194,11 +185,7 @@ multi-worktree dev feat/add-auth
 multi-worktree dev feat/add-auth claude
 ```
 
-task root を workspace にした sandbox を作成してアタッチします。devcontainer で実行したい場合は `--devcontainer` を付けます。
-
-```bash
-multi-worktree dev feat/add-auth --devcontainer ccmanager
-```
+task root を workspace にした sandbox を作成してアタッチします。
 
 7. **各リポジトリのステータスを確認**
 
@@ -236,7 +223,7 @@ multi-worktree remove feat/new-feature
 
 1. 各リポジトリのデフォルトブランチを fetch
 2. 指定されたタスク名でブランチを作成し、worktree を追加
-3. タスクディレクトリに `devcontainer.json` を自動生成
+3. タスクディレクトリに `.claude/settings.local.json` を自動生成
 
 **例:**
 
@@ -254,7 +241,7 @@ multi-worktree create fix/login-bug --group=work
 1. 既存 task があればその group、なければ `--group` またはデフォルト group を使います
 2. 各リポジトリについて、存在しない worktree path だけを追加します
 3. task root の `.git/` が欠けていれば再作成します
-4. `.devcontainer/devcontainer.json` と `.claude/settings.local.json` は current config で上書き再生成します
+4. `.claude/settings.local.json` は current config で上書き再生成します
 5. 既存の repo worktree directory はそのまま保持します
 
 **例:**
@@ -331,7 +318,6 @@ sbx の呼び出し自体は `local/bin/sbx-agent` に委譲しており、ccman
 - `--template=REF`: sandbox template の OCI 参照
 - `--new`: 既存 sandbox を削除してから作り直す（workspace や env は作成時にしか確定しないため）
 - `--rm`: agent セッション終了時に sandbox を削除する
-- `--devcontainer`: devcontainer backend に切り替える
 
 **設定項目:**
 
@@ -347,32 +333,6 @@ multi-worktree dev feat/add-auth claude --branch=auto # branch mode
 multi-worktree dev feat/add-auth --new                # sandbox を削除して作り直す
 multi-worktree dev feat/add-auth --rm                 # 終了時に sandbox を削除
 ```
-
-### `dev <task-name> --devcontainer [command]`
-
-指定したタスクを devcontainer backend で実行します。
-
-**動作:**
-
-1. worktree ディレクトリに移動
-2. コンテナが起動していない場合、`devcontainer up` を実行
-3. `devcontainer exec` でコマンドを実行
-
-**設定項目:**
-
-- `[groups.<group>.devcontainer].up_opts`: `devcontainer up` のオプション
-- `[groups.<group>.devcontainer].exec_opts`: `devcontainer exec` のオプション
-- `[settings.devcontainer].skip_up_if_running`: コンテナ起動済みの場合に `up` をスキップ（デフォルト: true）
-
-**例:**
-
-```bash
-multi-worktree dev feat/add-auth --devcontainer claude
-multi-worktree dev feat/add-auth --devcontainer ccmanager
-multi-worktree dev feat/add-auth --devcontainer bash
-```
-
-コマンドを省略すると `[dev_commands]` から fzf で選択できます。
 
 ### `exec <task-name> [repo] <command> [args...]`
 
@@ -460,11 +420,6 @@ ccmanager
 CCMANAGER_MULTI_PROJECT_ROOT=/path/to/worktrees ccmanager --multi-project
 ```
 
-devcontainer で起動する `ccmcm` は `--config` を指定しません。ccmanager は選んだ task root を cwd に
-して `devcontainer up` / `exec` を実行するので、task root に生成された
-`.devcontainer/devcontainer.json` が使われます。task root で `ccmc` を使うと base template で起動し、
-配下 repo の `.git` が mount されません。
-
 - 起動ディレクトリは任意です
 - `CCMANAGER_MULTI_PROJECT_ROOT` には group ごとの `base_dir` を指定します
 - multi-project mode では `.ccmanager.json` は使われず、global config のみ使われます
@@ -486,22 +441,12 @@ CCMANAGER_MULTI_PROJECT_ROOT=~/dev/worktrees ccmanager --multi-project
 
 このコマンドは `~/dev/repo-a` や `~/dev/repo-b` の中で実行する必要はなく、任意のディレクトリから起動できます。
 
-### devcontainer との統合
-
-生成される `devcontainer.json` には以下の設定が含まれます：
-
-- 各リポジトリの worktree をマウント
-- 実体リポジトリの `.git`（common git dir）だけを、ホストと同じ絶対パスにマウント
-- Git、GitHub CLI、Claude の設定をマウント（devcontainer 経路のみ。sandbox 経路は `~/.config/gh` を渡しません）
-- 環境変数 `CCMANAGER_WORKTREE_PATH`, `CCMANAGER_WORKTREE_BRANCH` を設定
-
 ### Docker Sandboxes との統合
 
 - `multi-worktree dev <task> [agent]` で task root をそのまま sandbox の primary workspace に渡します
 - sandbox 名は `<prefix>-<task>-<agent>`。同名 sandbox があれば再利用（`--new` で作り直し）します
 - `[settings.sandbox].extra_workspaces`・ホストの git / aws / nvim 設定・agent の設定ディレクトリ・各 worktree の common git dir を追加 workspace としてマウントします（`~/.config/gh` は渡さず、GitHub 認証は `sbx secret` で行います）
 - sbx はホストと同じ絶対パスにマウントするため、`--env` で `CLAUDE_CONFIG_DIR` / `CODEX_HOME` と `GIT_CONFIG_*` を明示します
-- devcontainer でできていたことの再現状況は [docs/docker-sandboxes.md](./docker-sandboxes.md#devcontainer-との機能対応表) を参照してください（ツールチェインとホスト連携スクリプトは `mise run sandbox:build-template` でビルドした template 側で再現しています）
 - `.claude/settings.local.json` の通知 hook は `mac-host` が無い環境では no-op になるため、sandbox でも安全側で使えます
 - 詳細は [docs/docker-sandboxes.md](./docker-sandboxes.md) を参照してください
 
@@ -536,7 +481,7 @@ multi-worktree recreate feat/add-auth
 
 ### Docker Sandboxes CLI が見つからない
 
-`multi-worktree dev <task>` が「sbx コマンドが見つかりません」で失敗する場合は `mise install`（`config-mac/mise/config.mac.toml` の `github:docker/sbx-releases`）で導入し、`sbx login` でサインインしてください。sandbox を使わず従来どおり devcontainer で動かす場合は `multi-worktree dev <task> --devcontainer <command>` を使うか、`[settings.sandbox].backend` を `"devcontainer"` にします。
+`multi-worktree dev <task>` が「sbx コマンドが見つかりません」で失敗する場合は `mise install`（`config-mac/mise/config.mac.toml` の `github:docker/sbx-releases`）で導入し、`sbx login` でサインインしてください。
 
 ### worktree の削除に失敗する
 

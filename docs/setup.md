@@ -642,7 +642,6 @@
 
   - アカウント（例: `~/.claude-work4`）を追加するとき
     - [`local/bin/claude-share-config`](../local/bin/claude-share-config) の`DEFAULT_ACCOUNTS`に`work4`を足し、`claude-share-config`を実行する（ディレクトリ作成とsymlink共有をまとめて行う）
-    - devcontainerで使う場合は[`config/devcontainer/devcontainer.json`](../config/devcontainer/devcontainer.json)の`mounts`に`~/.claude-work4`のbind mountを足す
     - ccmanagerのpresetで使う場合は[`config/ccmanager/config.json`](../config/ccmanager/config.json)に`CLAUDE_CONFIG_DIR="$HOME/.claude-work4"`のpresetを足す
 
 - [ ] Vicinae の shortcuts / snippets（詳細は [`docs/raycast.md`](raycast.md)）

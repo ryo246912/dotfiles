@@ -5,7 +5,7 @@ set -uo pipefail
 # sandbox 内で `sbx exec` から実行される（sbx には postCreateCommand が無いため、
 # sbx-agent が sandbox へアタッチするたびに呼ぶ。全処理が冪等）。
 #
-# devcontainer の post-create.sh / post-start.sh のうち、sandbox 側で意味のある処理を行う。
+# git / SSH / agent 設定など、sandbox 側で必要な処理を行う。
 # git 設定は sbx-agent が GIT_CONFIG_* で注入済みなのでここでは触らない。
 #
 # 失敗しても sandbox の起動は止めない（個々の処理を best-effort で進める）。
@@ -51,9 +51,9 @@ setup_shared_runtime() {
 # ---------------------------------------------------------------------------
 # ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
-# devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
+# `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
-# 鍵は devcontainer 専用鍵（ホストの ~/.ssh/id_docker_devcontainer）をホストから read-only で
+# 鍵は sandbox 専用鍵（ホストの ~/.ssh/id_docker_devcontainer）をホストから read-only で
 # マウントしているものを使う（個人鍵はマウントしない）。sbx はホストと同じ絶対パスに
 # マウントするため、そのパスは SBX_HOST_SSH_KEY で渡される。
 # 注意: 接続設定は ~/.config/ssh/config に書く。crit / host-tmux /
@@ -185,8 +185,7 @@ SH
 # ---------------------------------------------------------------------------
 # crit
 # ---------------------------------------------------------------------------
-# devcontainer では post-start.sh が `docker port` で host port を調べていたが、sandbox では
-# ホスト側の sbx-agent が `sbx ports` で調べて SBX_CRIT_HOST_PORT として渡す。
+# host port はホスト側の sbx-agent が `sbx ports` で調べて SBX_CRIT_HOST_PORT として渡す。
 setup_crit() {
     if [ ! -f "${HOME}/.crit.config.json" ]; then
         cat >"${HOME}/.crit.config.json" <<'EOF'
@@ -242,7 +241,7 @@ setup_agent_configs() {
 
     # CLAUDE_CONFIG_DIR はホストのパスを指す（sbx-agent が --env で設定）。
     # そのディレクトリ配下の projects / settings.json などはホストと共有されるため、
-    # devcontainer のような account2/work3 への symlink 共有は不要。
+    # account2/work3 への symlink 共有は不要。
 }
 
 # ---------------------------------------------------------------------------

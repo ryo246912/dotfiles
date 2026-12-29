@@ -28,7 +28,7 @@ vim.opt.rtp:prepend(lazypath)
 -- setup lazy.nvim
 -- プラグインの版は spec の commit / tag で固定し、Renovate で更新する（docs/vim.md）。
 -- lockfile はリポジトリで管理しないが lazy.nvim が必ず書き出すため、read-only でマウントされることがある
--- 設定ディレクトリ（devcontainer / Docker Sandboxes）を避けて state dir に置く
+-- 設定ディレクトリ（Docker Sandboxes）を避けて state dir に置く
 require("lazy").setup({
   lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
   spec = {

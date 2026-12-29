@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # Docker Sandboxes 用のカスタム template。
-# devcontainer の Dockerfile と同じツール群（このディレクトリの mise.toml）を sandbox の
+# このディレクトリの mise.toml のツール群を sandbox の
 # Linux microVM 側に入れる。ホストの mise で入れたツールは macOS バイナリなので
 # sandbox（Linux）では一切使えないため、こちらで別に入れ直す必要がある。
 #
@@ -10,9 +10,8 @@
 # コンテキスト外の symlink を辿れず COPY が "not found" で失敗する:
 #   mise run sandbox:build-template
 #
-# devcontainer との対応:
-#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml は devcontainer と共有する。
-#     devcontainer が bind mount していたのと同じ `~/.config/devcontainer` 配下へ COPY するので、
+# 配置:
+#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml を `~/.config/devcontainer` 配下へ COPY するので、
 #     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` がそのまま解決する。
 #   - base image は v3 の公開 workload (docker.io/sbx/<agent>:latest)。
 #     VARIANT で agent を切り替え、ツール群入りの template を agent ごとに作る。
@@ -45,7 +44,7 @@ RUN \
     rsync \
     zsh
 
-# 既定シェルを zsh にする（devcontainer と同じ）。
+# 既定シェルを zsh にする。
 # sbx は /etc/sandbox-persistent.sh を bash 起動時に source する作りなので、
 # zsh でも同じ内容を読むよう /etc/zsh/zshenv からも source する。
 ENV SHELL=/usr/bin/zsh
@@ -140,7 +139,7 @@ RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry \
     && chown -R agent:agent /mise/cache
 
 # tasks と設定ツリーは install の後に COPY する（上記の理由でキャッシュを守るため）。
-# devcontainer が bind mount していたのと同じ ~/.config/devcontainer 配下へ置くので、
+# ~/.config/devcontainer 配下へ置くので、
 # tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/... がそのまま解決する。
 COPY --chown=agent:agent tasks /mise/tasks
 COPY --chown=agent:agent . ${AGENT_HOME}/.config/devcontainer

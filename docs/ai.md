@@ -5,7 +5,6 @@
 ### ホスト
 
 初回は `~/.claude` の設定を各アカウントへ共有する symlink を作ります。
-devcontainer の initialize でも同じコマンドを実行するので、一度 devcontainer を起動していれば不要です。
 
 ```bash
 claude-share-config
@@ -21,28 +20,6 @@ CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
 # work3-2 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
 ```
-
-### devcontainer
-
-`devcontainer exec` の `--` 以降がコンテナ内で実行されます。先に `dcup` で起動しておきます。
-`~/.claude-account2`・`~/.claude-work3`・`~/.claude-work3-2` は base template でコンテナへ mount しています。
-
-```bash
-# account2 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-account2 claude --dangerously-skip-permissions
-
-# work3 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3 claude --dangerously-skip-permissions
-
-# work3-2 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3-2 claude --dangerously-skip-permissions
-```
-
-multi-worktree の task root では `--config` を省略します（task root に生成された
-`.devcontainer/devcontainer.json` が使われます）。
 
 ## セッションを分岐する（fork）
 
@@ -610,9 +587,9 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
-- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+- Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
-  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  既存の sandbox で有効にするには、`mise run sandbox:build-template` の後に
   `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
   作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。

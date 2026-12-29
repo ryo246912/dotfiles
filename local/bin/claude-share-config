@@ -3,7 +3,7 @@
 # claude-share-config: 追加アカウント（~/.claude-<name>）から ~/.claude の設定を symlink で共有する
 #
 # 共有する entry（dotfiles の claude/ 配下は自動）とアカウントの一覧はこのスクリプトだけで管理する。
-# ホスト（docs/setup.md）・devcontainer の initialize.sh・sbx-agent はここを参照するので、
+# ホスト（docs/setup.md）・sandbox の initialize.sh・sbx-agent はここを参照するので、
 # claude/ にファイルを足したときは dotfiles apply 後に再実行するだけでよい。
 #
 # Usage:
