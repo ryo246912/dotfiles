@@ -52,7 +52,7 @@
 1. 実機（macOS 26・Apple silicon）で `~/dotfiles` の checkout を使い、`mise bootstrap packages apply brew-cask:tinycast` を実行する
 2. `mise bootstrap dotfiles apply` で `~/.config/tinycast/settings.json` を配置する
 3. Vicinae を終了し、Tinycast を起動して **Settings → Backup → Settings File** をオンにし、Import を選ぶ
-4. アプリが書き出した `settings.json` のうち、Git に残したいキーだけを `config-mac/tinycast/settings.json` へ戻す
+4. `~/.config/tinycast/settings.json` は `~/dotfiles/config-mac/tinycast/settings.json` への symlink なので、アプリの書き出しはソースを直接書き換える。`git -C ~/dotfiles diff config-mac/tinycast/settings.json` で差分を確認し、残すキーだけをコミットして、不要な差分は `git checkout` で戻す
 
 ## 参考資料
 

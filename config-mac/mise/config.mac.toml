@@ -107,9 +107,10 @@ version = "1.4.0"
 "brew-cask:t3-code@nightly"                   = "latest" # 0.1.17-nightly.20261217.6360
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う。Renovate の API 照会対象外なのでバージョン注記は付けない
 "brew-cask:thaw-app/tap/thaw@2" = "latest"
-"brew-cask:tinycast"            = "latest" # 0.23.0
-"brew-cask:vicinae"             = "latest" # 0.28.2
-"brew-cask:visual-studio-code"  = "latest" # 1.106.3
+# Apple Silicon・macOS 26 以降専用。このリポジトリの Mac は Apple Silicon 前提で、Intel 向けの分岐は持たない
+"brew-cask:tinycast"           = "latest" # 0.23.0
+"brew-cask:vicinae"            = "latest" # 0.28.2
+"brew-cask:visual-studio-code" = "latest" # 1.106.3
 
 # 公式 tap。mise 2026.12.8 の Mac で app・command_wrapper の実導入を確認済み。
 "brew-cask:yetanotherbrowser/tap/yab" = "latest"
