@@ -388,7 +388,8 @@
     ```
 
   - 動作確認してからコミットして push する。fnox は bws の secret を読むときに `config/fnox/config.toml` の
-    `BWS_ACCESS_TOKEN` を age から復号して使う（環境変数に古い値があっても設定側が優先される）ので、export は不要
+    `BWS_ACCESS_TOKEN` を age から復号して使う（環境変数 `BWS_ACCESS_TOKEN` に古い値があっても設定側が優先される。
+    ただし `FNOX_BWS_ACCESS_TOKEN` を export している場合はそちらが優先される）ので、export は不要
 
     ```sh
     fnox get CZ_OPENAI_API_KEY >/dev/null && echo ok  # bws から読めるか
