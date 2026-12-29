@@ -50,7 +50,9 @@
      導入済みのアプリを探すため、索引が無効だと mise が `mas list found no apps` で止まる。
      Spotlight の除外はコマンドで設定する公式の手段がないため、システム設定で行う。
      1. 「システム設定」→「Spotlight」→「検索のプライバシー」に `/Users`・`/opt/homebrew`・
-        `/Library` を追加する。`/Applications` や内蔵ディスク全体が登録済みなら削除する
+        `/Library` を追加する。`/Applications` や内蔵ディスク全体が登録済みなら削除する。
+        除外した場所のファイルは Spotlight で検索できなくなる。ホームに検索したいフォルダが
+        あれば、`/Users` ではなく、それ以外のフォルダを個別に追加する
      2. `sudo mdutil -i on /System/Volumes/Data` で索引を有効にする
      3. App Store アプリが `/Applications` にあれば、数分待って `mas list` に出ることを確認する
   3. そのアカウントでアプリを入手したことがなければ、無料アプリは `mas get <App Store ID>` で
