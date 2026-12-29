@@ -2100,7 +2100,7 @@ sandbox の停止・再起動（`sbx stop` など）は対処の案に挙げな�
 ハングの復旧手順:
 
 1. `sbx exec`・T3 への `curl`・`launchctl list local.t3-sandbox.<名前>` をやり直し、通れば何もしない
-2. `sbx exec` が返らないときだけ、`ps -axo pid,etime,args | grep '[d]ocker-docklet'` の各 PID に `lsof -p <PID> | grep -F 't3-sandbox/<名前>'` を実行し、その sandbox を開いている docklet を 1 本に絞って TERM する。10 秒で止まらなければ KILL し、`sbx ls` で `stopped` になったことを確かめる。絞れなければ止めずに報告する
+2. `sbx exec` が返らないときだけ、`ps -axo pid,etime,args | grep '[d]ocker-docklet'` の各 PID に `lsof -p <PID> | grep -F 't3-sandbox/<名前>'` を実行し、その sandbox を開いている docklet を 1 本に絞って TERM する。10 秒で止まらなければ KILL し、`timeout 30 sbx ls` で `stopped` になったことを確かめる（返らなければそれ以上止めずに報告する）。絞れなければ止めずに報告する
 3. T3 サーバーを起動し直す。共有 sandbox は `mise -C ~ run t3:cli -- --sbx <account> restart-server`、リポジトリ専用 sandbox は launchd の plist の `--repository` にあるリポジトリで `mise run t3:cli -- --repo --sbx <account> restart-server` を使う。account は sandbox 名の prefix（`a1`→`account1` など）から決める
 4. 15 秒ほど待ち、T3 が 200 を返し、launchd に登録されたことを確かめる。だめなら `${XDG_STATE_HOME:-$HOME/.local/state}/t3-sandbox/logs/<名前>.log` の末尾を添えて報告する
 
