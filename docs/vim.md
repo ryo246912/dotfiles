@@ -214,7 +214,7 @@ tagsファイルがあると以下が使える
 
 ## プラグインの版を管理する
 
-プラグインの版は、`config/nvim/lua/plugins/*.lua` の各プラグイン定義に書いた `commit` / `tag` で固定し、Renovate の PR で更新する。`lazy-lock.json` は使わない(state dir に書き出されるだけ)。
+プラグインの版は、`config/nvim/lua/plugins/*.lua` の各プラグイン定義に書いた `commit` / `tag` で固定し、Renovate の PR で更新する。`lazy-lock.json` はリポジトリで管理せず、state dir に置く。版の正本は spec で、lockfile は起動時の自動インストールと `:Lazy restore` が読むだけ。
 
 - ブランチを追う: 名前の次の行に `commit = "<40 桁の SHA>", -- renovate: branch=<ブランチ>` を書く。Renovate がそのブランチの最新コミットに書き換える
 - リリースを追う: 名前の次の行に `tag = "<タグ>",` を書く。Renovate が新しいタグに書き換える
