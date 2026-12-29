@@ -10,6 +10,9 @@ return {
     end,
     -- utils.pdf が .pdf を開いたときに lazy.load する
     lazy = true,
+    -- rockspec の magick rock は processor = "magick_cli" では使わない。
+    -- 既定の build = "rockspec" のままだと luarocks / Lua 5.1 が無い環境で更新のたびに build が失敗する
+    build = false,
     init = function()
       if #vim.api.nvim_list_uis() == 0 then
         return
