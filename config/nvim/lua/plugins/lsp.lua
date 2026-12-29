@@ -1,12 +1,14 @@
 return {
   {
     "williamboman/mason.nvim",
+    commit = "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d", -- renovate: branch=main
     config = function()
       require("mason").setup()
     end,
   },
   {
     "williamboman/mason-lspconfig.nvim",
+    commit = "761d376b5fbe6b21f659432ffadc1205c660176c", -- renovate: branch=main
     dependencies = {
       "williamboman/mason.nvim",
       "neovim/nvim-lspconfig",
