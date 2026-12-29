@@ -36,6 +36,8 @@ require("lazy").setup({
   install = {
     colorscheme = { "tokyonight", "habamax" },
   },
+  -- spec の commit / tag と実際のコミットのずれ（apply 後の :Lazy update 忘れ）を :Lazy の画面に出す
+  checker = { enabled = true, notify = false },
   change_detection = {
     notify = false,
   },
