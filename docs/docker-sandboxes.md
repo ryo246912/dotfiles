@@ -251,8 +251,8 @@ Settings > Resources > Advanced の Disk usage で見られます。
   `sbx rm` で片付けます。ディスクは sandbox 単位で増えるので、ここが一番効きます。
   現状確認は `mise run sandbox:disk`、回収は `mise run sandbox:prune`
   （[ディスクを空ける](#ディスクを空けるimage-layer-の-prune)参照）。
-- **負荷と worktree は自動で見張る。** 複数の sandbox で push・install が重なったときや host の swap が
-  逼迫したときに T3 の AI を起こす監視と、マージ・クローズ済み PR の worktree の毎時の片付けを
+- **負荷と worktree は自動で見張る。** 複数の sandbox で push・install が重なったときや、push が長引いたとき、
+  host の swap が逼迫したとき、sandbox や T3 サーバーが固まったときに T3 の AI を起こす監視と、マージ・クローズ済み PR の worktree の毎時の片付けを
   [負荷監視と worktree の片付け](#負荷監視と-worktree-の片付け) で設定できます。
 - **ディスクが厳しいなら devcontainer を使う。** `multi-worktree dev --devcontainer` で
   従来経路に戻せます。隔離より資源効率を優先する場面では素直にこちらです。
@@ -2025,7 +2025,7 @@ v3 は全 workload / mixin を v3 で揃える必要があり、v2 と混在で�
 
 ## 負荷監視と worktree の片付け
 
-sandbox（sbx）と host の負荷を launchd が 5 分ごとに調べ、律速の処理があれば T3 Code の webhook で AI を起こす。
+sandbox（sbx）と host の負荷、sandbox と T3 サーバーのハングを launchd が 5 分ごとに調べ、異常があれば T3 Code の webhook で AI を起こす。
 あわせて、T3 の予約タスクが毎時 sandbox の中で、マージ・クローズ済みの PR の worktree を片付ける。
 PC ごとに [T3 での予約タスクの登録](#2-t3-に予約タスクを登録する) と [webhook URL の配置](#3-webhook-url-を置く) が要る。
 
@@ -2034,7 +2034,7 @@ PC ごとに [T3 での予約タスクの登録](#2-t3-に予約タスクを登�
 ```text
 launchd（5 分ごと）
   └─ ① sbx-load-monitor ── 異常あり ──▶ ② T3 の webhook タスク「sbx・host 負荷の交通整理」
-                                           └─ スレッドに待機を頼む・止める候補を報告する
+                                           └─ push を止める・ハングを復旧する・止める候補を報告する
 T3 の予約タスク（毎時）
   └─ ③「sandbox 片付け（毎時）」── sbx exec ──▶ ④ cleanup-merged-worktrees <repo>
 ```
@@ -2052,18 +2052,24 @@ T3 の予約タスク（毎時）
 
 #### ① 負荷監視が検知するもの
 
-| 種類         | 条件                                                                           |
-| ------------ | ------------------------------------------------------------------------------ |
-| `contention` | push（lefthook の pre-push）・install が sandbox をまたいで 2 本以上同時に動く |
-| `hang`       | push・install・test・typecheck・build の処理が 30 分以上続く                   |
-| `stall`      | 15 分以上続く処理が、子プロセスを含めて直近 5 分で CPU をほぼ使っていない      |
-| `overload`   | sandbox に重い処理があり、host の 1 分平均 load がコア数 × 2 を超える          |
-| `host-load`  | ほかの検知が無いときに、5 分平均 load がコア数 × 2 を超える                    |
-| `host-swap`  | swap 90% 以上（ほかの検知と同時でも出す）                                      |
-| `host-mem`   | 空きメモリ 15% 未満（ほかの検知と同時でも出す）                                |
+| 種類                 | 条件                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `contention`         | push（lefthook の pre-push）・install が sandbox をまたいで 2 本以上同時に動く                             |
+| `hang`               | push・install・test・typecheck・build の処理が 30 分以上続く                                               |
+| `stall`              | 15 分以上続く処理が、子プロセスを含めて直近 5 分で CPU をほぼ使っていない                                  |
+| `overload`           | sandbox に重い処理があり、host の 1 分平均 load がコア数 × 2 を超える                                      |
+| `host-load`          | ほかの検知が無いときに、5 分平均 load がコア数 × 2 を超える                                                |
+| `host-swap`          | swap 90% 以上（ほかの検知と同時でも出す）                                                                  |
+| `host-mem`           | 空きメモリ 15% 未満（ほかの検知と同時でも出す）                                                            |
+| `slow-push`          | push（`git push` と lefthook の pre-push）が 10 分以上続く                                                 |
+| `sbx-hang`           | `sbx ls` で running の sandbox で、`sbx exec` が 30 秒で返らない                                           |
+| `t3-down`            | running の sandbox の T3 サーバー（`127.0.0.1:<port>->3773`）が 10 秒で応答しない                          |
+| `t3-service-missing` | `~/Library/LaunchAgents/local.t3-sandbox.<名前>.plist` があるのに、launchd にその label が登録されていない |
+| `sbx-daemon-hang`    | `sbx ls` 自体が 30 秒で返らない（ほかの判定をせずに送る）                                                  |
 
 - webhook には `{signature, summary}` を POST する。直前に送ったものと同じ signature は 30 分間送らない（覚えるのは直前の 1 件だけ）。
 - 状態を取得できなかった sandbox は判定から外し、実行ログに `取得失敗=<名前>(<理由>)` と残す。理由は `timeout`・`exit <終了コード>`・`出力形式が不正` のいずれか。
+- `t3-down` は HTTP のエラー応答（4xx・5xx）も応答なしとして扱う。
 - `-n` を付けると webhook を叩かず、判定結果を表示する（`~/.local/bin/sbx-load-monitor -n`）。
 - ファイルの置き場所
 
@@ -2077,6 +2083,28 @@ T3 の予約タスク（毎時）
 - launchd には shell の環境が無い。`MISE_ENV` が無いと mise の shim が `sbx` を解決できず、`sbx ls` が空になる。
   そのため LaunchAgent は `/bin/zsh -c` で起動し、`~/.zshenv` が `config/zsh/host-env.map` から導く `MISE_ENV` と PATH（`uv` を含む）を使う。
   `sbx` が見つからないときは `monitor.log` に記録して終わる。
+
+#### ② 交通整理が許可なく行う操作
+
+② の AI は、次の操作だけをユーザーに確かめずに行う。それ以外のプロセスは止めず、止める候補とコマンド案を報告する。
+sandbox の停止・再起動（`sbx stop` など）は対処の案に挙げない。
+
+| 対象                                                            | 操作                                                                                                                                          |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| sandbox をまたいで重なった push                                 | 最初の 1 本を残し、残りの `git push`・pre-push とそれが起動したテスト・lint を止める。push したスレッドに `LEFTHOOK=0` での push し直しを頼む |
+| 10 分以上続く push（`slow-push`）                               | 重なりの有無にかかわらず、上と同じように止めて `LEFTHOOK=0` で push し直させる                                                                |
+| 重なった pnpm install / uv sync / docker build                  | 止めずに、後から始めたスレッドに待機を頼む                                                                                                    |
+| host で 2 時間以上動いている `next-server`                      | `kill`、残れば `kill -9`。sandbox の中の dev server は止めない                                                                                |
+| sandbox のハング（`sbx-hang`・`t3-down`・`t3-service-missing`） | 下の手順で復旧する                                                                                                                            |
+
+ハングの復旧手順:
+
+1. `sbx exec`・T3 への `curl`・`launchctl list local.t3-sandbox.<名前>` をやり直し、通れば何もしない
+2. `sbx exec` が返らないときだけ、`lsof -p` でその sandbox を開いている `docker-docklet` を 1 本に絞って TERM し、10 秒で止まらなければ KILL する。絞れなければ止めずに報告する
+3. `mise -C ~ run t3:cli -- --sbx <account> restart-server` で T3 サーバーを起動し直す
+4. T3 が 200 を返し、launchd に登録されたことを確かめる。だめなら `~/.local/state/t3-sandbox/logs/<名前>.log` の末尾を添えて報告する
+
+`sbx-daemon-hang` は、sbx デーモンや VM を止めずに状況を報告するだけにする。
 
 #### ④ worktree の片付けの条件
 
