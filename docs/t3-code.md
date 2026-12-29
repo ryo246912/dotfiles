@@ -364,6 +364,9 @@ template に agy が入っていない既存の Sandbox では、ログインの
 サービスの再登録・起動の順に行う。ホストの `sbx exec` 接続だけでなく、sandbox 内の T3 プロセスも終了させる。
 同じアカウント内の実行中の作業は中断するため、終了してから選ぶ。
 保存済みのコード・履歴・認証情報は保持し、sandbox 自体は削除しない。
+nightly `0.1.19-nightly.20261228.6911` 以降は、Settings の **Continue threads after server updates** がオンなら、
+再起動で中断した `/compact` をやり直し、その後ろにキューで待っていたメッセージも順に送る（Stop で止めたものは止めたまま）。
+以前は **Resume** を押すまで待ったままだった（[PR #67005](https://github.com/pingdotgg/t3code/pull/67005)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
@@ -399,6 +402,9 @@ T3 サーバーも provider も terminal も sbx 内で動く。ホストの Loc
 
 追加プロジェクトはアプリの Add Project で clone できる。T3 データ領域内の projects など、
 sandbox に渡したディレクトリへ保存する。ホストの任意の別ディレクトリは見えない。
+nightly `0.1.19-nightly.20261228.6939` 以降は、GitHub などでコピーした `git clone <URL>` や `gh repo clone <owner>/<repo>` の
+コマンドをそのまま Add project に貼り付けても clone できる
+（[PR #67569](https://github.com/pingdotgg/t3code/pull/67569) · [PR #67682](https://github.com/pingdotgg/t3code/pull/67682)）。
 
 ### 設定を全環境へそろえる（nightly 20261224 以降）
 
@@ -891,6 +897,11 @@ PC・sandbox・T3 サーバーは起動した状態を維持する。
 T3 Connect の標準上限は 3 環境。同じ T3 Connect アカウントでは、全リポジトリの環境を合わせて
 モバイルから使う環境を 3 つまで選ぶ。PC のローカル接続は T3 Connect の枠を使わない。
 
+T3 Connect で急につながらなくなったら、sandbox やネットワーク設定を疑う前に https://status.t3.codes で
+T3 Connect 側の障害が出ていないか確認する（nightly `0.1.19-nightly.20261228.6911` で案内が入った）。
+Slack やフィードリーダー向けのフィードもある
+（[PR #67424](https://github.com/pingdotgg/t3code/pull/67424) · [PR #67667](https://github.com/pingdotgg/t3code/pull/67667)）。
+
 ### Tailscale で接続する場合
 
 `tailscale serve` で公開した HTTPS Address をアプリへ明示的に追加し、T3 Connect を使わず接続する経路。
@@ -1086,6 +1097,8 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 - 移動したスレッドへ送る scheduled task は元のマシンに残り、次の実行で無効になるため、移動先で作り直す。
 - nightly `0.1.17-nightly.20261218.6399` 以降は、マシン負荷の警告から、待機中の重いスレッドを直接別のマシンへ移せる。
 - nightly `0.1.18-nightly.20261219.6478` 以降は、移動時に未送信のメッセージ（composer の下書き）が移動先へ引き継がれる（[リリースノート](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18-nightly.20261219.6478)）。
+- nightly `0.1.19-nightly.20261228.6939` 以降は、メッセージに付けたレビューコメント・ターミナルの抜粋・ページの注釈も移動先に残り、
+  移動先のエージェントにも渡る。画像・ファイルの添付は従来どおり移らない（[PR #67681](https://github.com/pingdotgg/t3code/pull/67681)）。
 
 この sandbox 構成では、T3 サーバーが sandbox 内で動き、Tailscale は sandbox の公開ポートを tailnet に出しているだけ。
 リンクの `<address>` には、`tailscale` が表示する `https://<MagicDNS名>:<公開ポート>` を使う。
@@ -1238,7 +1251,13 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
   無効のまま端末を失効しても、同じアカウントで再接続できると考えられる（推測）ため、失効だけに頼らない
 - 承認を有効にする前に接続した端末は、有効にした後も信頼済みのまま残る
   （#32098 のメンテナー発言）。有効にしたら、一覧で信頼済みの端末を確認し、不明な端末は失効させる
-- 使わない端末は失効させ、使わなくなった環境は Deregister する
+- 使わない端末は失効させ、使わなくなった環境は Deregister する。
+  nightly `0.1.19-nightly.20261228.6952` より前は、T3 Connect から外したマシンへ他の端末がつなぎ続けたり、
+  `t3 connect` / `t3 up` でリンクしたマシンが再起動で自分を登録し直したりした。6952 以降は、各端末が次にアカウントの一覧を
+  読んだときに外したマシンの T3 Connect 経路を捨て、再起動では既存リンクの更新だけを行う（外したマシンは「削除済み」になる）。
+  戻すときは `t3 connect link`（この構成では `mise run t3:cli` の **connect**）でリンクし直す。
+  古い端末やホストは従来の動きのままなので、外すマシンと使い続ける端末を 6952 以降にしてから外す
+  （[PR #66790](https://github.com/pingdotgg/t3code/pull/66790)）
 - `t3 connect --for <メールアドレス>` による「マシンの追加要求」は、アドレスを知っていれば誰でも送れる。
   リレー側でも、同一ネットワークから同じ宛先への未承認要求の繰り返しを 24 時間単位で制限する。
   拒否・キャンセルしてもその枠は戻らず、別ネットワークからの要求は別扱いになる。
