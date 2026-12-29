@@ -39,9 +39,10 @@ worktree では apply・グローバル生成を実行しないでください�
 tsumiki は例外的に、APM が取得した plugin package の `commands/` を
 `mise run apm:sync-commands` で `~/.config/rulesync/.rulesync/commands/` へ同期します。APM は
 command namespace と Codex commands に対応しないためです。Claude Code向けには各ファイルを
-`tsumiki-<name>.md`へ変換し、`/tsumiki-<name>`として利用できるようにします。Codex向けには同じ内容を
-Agent Skillへ変換するため、`$tsumiki-<name>`として利用できます。deprecatedなCodex custom promptの
-`/prompts:...`形式には依存しません。同期対象はmise task内のPython `command_sources`で宣言し、他の外部packageも
+`tsumiki-<name>.md`へ変換し、`/tsumiki-<name>`として利用できるようにします。Codex向けには、rulesync v56.0.0以降がcommandを
+`~/.agents/skills/tsumiki-<name>/`のskillとして生成するため、`$tsumiki-<name>`として利用できます。この skill は
+`disable-model-invocation: true`と`agents/openai.yaml`の`allow_implicit_invocation: false`を持ち、Codexが自動では選ばず
+ユーザーが呼び出したときだけ使います。Codexで廃止されたcustom prompt（`/prompts:...`）には依存しません。同期対象はmise task内のPython `command_sources`で宣言し、他の外部packageも
 module path・namespace・APMが生成したnamespaceなしcommandの削除先を追加して配布できます。sourceの同期と生成は
 `mise run apm:install` がまとめて実行します。
 
