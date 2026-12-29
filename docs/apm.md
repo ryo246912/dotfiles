@@ -282,9 +282,6 @@ Claude Code 向け skill のコピーは行われないため、`mise run apm:in
 Codexにはrulesync v56+がcommandから生成するskill（ユーザーが呼び出したときだけ使う）として配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
 （理由は「Renovate が lockfile を生成する仕組みと制約」を参照）。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
 `$tsumiki-init-tech-stack` のように呼び出します（Codexが自動では選びません）。Codexで廃止されたcustom prompt（`/prompts:...`）には依存しません。
-rulesync v56 へ上げた直後は、`mise --cd "$HOME" run apm:install` を1回実行して、以前の `apm:sync-commands` が Codex 向けに変換して置いた
-`~/.config/rulesync/.rulesync/skills/tsumiki-*` を削除してください。残っている間は、同名の skill が command より優先され、
-rulesync が `Skipping command ... a rulesync skill with the same name` と warning を出して従来の skill を書きます。
 `mise bootstrap` の `[bootstrap.hooks.final]` は `~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
 前回の成功時と比較し、変更がない場合はこの install・command 同期・command生成をスキップします。
 手動の `mise --cd "$HOME" run apm:install` はこの判定に関係なく常に実行できます。
