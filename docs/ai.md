@@ -284,7 +284,7 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
 | `xhigh`  | さらに深く考える。トークン消費も増える                                                   |
 | `max`    | 放っておいて解かせたい難問。考えすぎて効率が落ちることもある。**そのセッション限り**有効 |
 
-- Opus 5.5 以降 / Sonnet 5.5 以降 / Haiku 5.5 / Fable 5.1 などは 5 段階すべて、Opus 4.6 / Sonnet 4.6 は `xhigh` 無しの 4 段階。
+- Fable / Opus 4.7 以降 / Sonnet 5 以降 / Haiku 5.5 は 5 段階すべて、Opus 4.6 / Sonnet 4.6 は `xhigh` 無しの 4 段階。
   非対応のレベルを指定すると、それ以下で一番高いレベルで動きます（Opus 4.6 の `xhigh` → `high`）。
 - effort 非対応のモデル（Haiku 4.5 など）では設定は無視され、ステータスラインにも表示されません。
 
@@ -303,6 +303,10 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
 | skill / subagent の frontmatter の `effort`   | `effort: low`                         | その skill / subagent が動いている間だけ（環境変数には負ける）                   |
 | Remote Control の effort コントロール         | スマホ・ブラウザから選ぶ              | そのセッションだけ                                                               |
 
+`Shift+↑` / `Shift+↓` は接続先によって使える条件が違います。subscription・API key は v2.1.311 以降（`Ctrl+X` 版は v2.1.323 以降）、
+cloud provider は v2.1.354 以降で、Fable 5.1 以降か Opus / Sonnet / Haiku 5.5 以降のときだけ（`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` を設定すると不可）、
+Claude apps gateway では使えません。
+
 優先順位は「環境変数・`--effort`・セッション中の `/effort`」→「保存したモデルごとの値・`effortLevel`」→
 「モデルの既定」です。1 ターンだけ深く考えさせたいなら、effort を変えずにプロンプトへ `ultrathink`
 を入れます（API に送る effort は変わらない。「think hard」などはキーワードとして扱われません）。
@@ -319,7 +323,7 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
   （Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5・Fable 5.1 以降では `/effort` で cache は壊れない）。
 - v2.1.354 から `opus` は Opus 5.6、`sonnet` は Sonnet 5.6 を指し、サブスクリプションの既定モデルも Opus 5.6 です。
   Opus 5.5 / Sonnet 5.5 に保存した effort や auto-compact の値（`modelSettings`）は 5.6 に引き継がれず、5.6 は `medium` から始まります。
-  5.6 でも変えたいときは `/effort` や `/autocompact` で設定し直します。5.5 に戻すなら `/model claude-opus-5-5` です。
+  5.6 でも変えたいときは `/effort` や `/autocompact` で設定し直します。Opus 5.5 に戻すなら `/model claude-opus-5-5` です。alias のまま 5.5 に固定するなら、`ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_SONNET_MODEL` にフルのモデル名を設定します。
 
 参考: [Model configuration — Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level)
 
@@ -499,8 +503,8 @@ Claude Code はメッセージのたびに会話全体を送るので、1 ター
 
 ### 長いラリーで使いすぎる原因
 
-Opus 5.5 以降・Sonnet 5.5 以降・Haiku 5.5 などは**既定で 1M コンテキスト**で動き、auto-compact は
-**約 967K トークンまで発動しません**。つまり何もしなければ、同じタスクを続ける限り会話は
+Fable・Opus 4.7 以降・Sonnet 5 以降・Haiku 5.5 は**既定で 1M コンテキスト**で動きます。auto-compact は既定（`auto`）では
+約 367K で発動し、`/autocompact 1M` にすると**約 967K トークンまで発動しません**。つまり何もしなければ、同じタスクを続ける限り会話は
 数十万トークンまで膨らみ続け、その全体を毎ターン（毎ツール呼び出し）読み直します。
 
 | 会話の長さ | 1 ターンで読む量（cache hit 時の課金換算） |
