@@ -1,10 +1,6 @@
--- lazy.nvim 自身と、他のプラグインの dependencies にだけ書くプラグインの版をここで固定する。
+-- 他のプラグインの dependencies にだけ書くプラグインの版をここで固定する。
 -- dependencies 側に書くと同じプラグインを複数のファイルで固定することになるため
 return {
-  {
-    "folke/lazy.nvim",
-    tag = "v11.17.6",
-  },
   {
     "nvim-lua/plenary.nvim",
     commit = "74b06c6c75e4eeb3108ec01852001636d85a932b", -- renovate: branch=master

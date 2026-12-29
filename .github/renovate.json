@@ -420,10 +420,11 @@
     },
     {
       "customType": "regex",
-      "description": "Neovim のプラグイン定義で tag を固定し、新しいタグへ更新する",
-      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua"],
+      "description": "Neovim のプラグイン定義と lazy.nvim 自身の tag を固定し、新しいタグへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua", "config/nvim/init.lua"],
       "matchStrings": [
-        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*tag = \"(?<currentValue>[^\"]+)\""
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*tag = \"(?<currentValue>[^\"]+)\"",
+        "local lazy_tag = \"(?<currentValue>[^\"]+)\"[ \\t]*--[ \\t]*renovate: depName=(?<depName>\\S+)"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"

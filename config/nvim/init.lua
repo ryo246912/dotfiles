@@ -10,6 +10,8 @@ require("core.abbreviations")
 require("core.terraform_docs").setup()
 
 -- bootstrap lazy.nvim
+-- 初回の clone も spec と同じタグにするため、版はここだけに書く
+local lazy_tag = "v11.17.6" -- renovate: depName=folke/lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
   vim.fn.system({
@@ -17,7 +19,7 @@ if not vim.loop.fs_stat(lazypath) then
     "clone",
     "--filter=blob:none",
     "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable", -- latest stable release
+    "--branch=" .. lazy_tag,
     lazypath,
   })
 end
@@ -30,6 +32,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
   lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
   spec = {
+    { "folke/lazy.nvim", tag = lazy_tag },
     { import = "plugins" },
   },
   -- configure lazy.nvim options
