@@ -2067,7 +2067,7 @@ T3 の予約タスク（毎時）
 | `t3-service-missing` | `~/Library/LaunchAgents/local.t3-sandbox.<名前>.plist` があるのに、launchd にその label が登録されていない |
 | `sbx-daemon-hang`    | `sbx ls` 自体が 30 秒で返らない（ほかの判定をせずに送る）                                                  |
 
-- webhook には `{signature, summary}` を POST する。直前に送ったものと同じ signature は 30 分間送らない（覚えるのは直前の 1 件だけ）。
+- webhook には `{signature, summary}` を POST する。summary の 2 行目以降は検知 1 件ごとに `[<種類>] <内容>` の形。直前に送ったものと同じ signature は 30 分間送らない（覚えるのは直前の 1 件だけ）。
 - 状態を取得できなかった sandbox は判定から外し、実行ログに `取得失敗=<名前>(<理由>)` と残す。理由は `timeout`・`exit <終了コード>`・`出力形式が不正` のいずれか。
 - `t3-down` は HTTP のエラー応答（4xx・5xx）も応答なしとして扱う。
 - `-n` を付けると webhook を叩かず、判定結果を表示する（`~/.local/bin/sbx-load-monitor -n`）。
@@ -2105,6 +2105,7 @@ sandbox の停止・再起動（`sbx stop` など）は対処の案に挙げな�
 4. T3 が 200 を返し、launchd に登録されたことを確かめる。だめなら `~/.local/state/t3-sandbox/logs/<名前>.log` の末尾を添えて報告する
 
 `sbx-daemon-hang` は、sbx デーモンや VM を止めずに状況を報告するだけにする。
+交通整理のタスクを登録した T3 自身が固まると、webhook を受けられず復旧できない。タスクは監視対象の sandbox とは別の T3（host の T3 など）に登録する。
 
 #### ④ worktree の片付けの条件
 
