@@ -35,6 +35,9 @@ return {
   {
     "vim-jp/vimdoc-ja",
     lazy = true,
+    -- lazy.nvim の helptags が追跡対象の doc/tags-ja を書き換え、次の更新で local changes として止まるため戻す。
+    -- lazy.nvim が自動で戻すのは doc/tags だけ
+    build = "git checkout -- doc/tags-ja",
   },
   {
     "chrishrb/gx.nvim",
