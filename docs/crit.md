@@ -10,15 +10,15 @@
 
 ## 構成
 
-| 項目         | 設定                                                                | 場所                                                        |
-| ------------ | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version）  | `config/devcontainer/mise.toml` / `config/mise/config.toml` |
-| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）          | `local/bin/sbx-agent`                                       |
-| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                              | `local/bin/sbx-agent`                                       |
-| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）        | `local/bin/sbx-agent`                                       |
-| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                            | `local/bin/sbx-agent`                                       |
-| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）             | `config/devcontainer/scripts/sandbox-post-create.sh`        |
-| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録              | `local/bin/sbx-agent` / `sandbox-post-create.sh`            |
+| 項目         | 設定                                                               | 場所                                                        |
+| ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version） | `config/devcontainer/mise.toml` / `config/mise/config.toml` |
+| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）         | `local/bin/sbx-agent`                                       |
+| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                             | `local/bin/sbx-agent`                                       |
+| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）       | `local/bin/sbx-agent`                                       |
+| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                           | `local/bin/sbx-agent`                                       |
+| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）            | `config/devcontainer/scripts/sandbox-post-create.sh`        |
+| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録             | `local/bin/sbx-agent` / `sandbox-post-create.sh`            |
 
 `~/.crit.config.json` の内容:
 
@@ -202,7 +202,7 @@ Viewedのチェックはreview fileに保存されるため、critを再起動�
 | 症状                      | 確認すること                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | PRを自動検出できない      | `gh pr view`を実行できるbranchか確認する。難しければPR番号を明示する                           |
-| `gh`の認証error           | sandbox内で`gh auth status`を確認し、必要なら`gh auth login`する                          |
+| `gh`の認証error           | sandbox内で`gh auth status`を確認し、必要なら`gh auth login`する                               |
 | pull後にcommentが見えない | 対象repository / branch / active review sessionが同じか`crit status`で確認してから`crit`を開く |
 | push先や内容が不安        | `crit push --dry-run [PR番号]`を実行し、投稿先とpostable commentを確認する                     |
 | `request-changes`が失敗   | `--message`を必ず指定する                                                                      |

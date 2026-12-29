@@ -1524,12 +1524,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args:
-        [
-          "-y",
-          "chrome-devtools-mcp@1.10.1",
-          "--browser-url=http://localhost:9222",
-        ]
+      args: ["-y", "chrome-devtools-mcp@1.10.1", "--browser-url=http://localhost:9222"]
 ```
 
 - stdio サーバはパッケージを `args` の `<package>@<version>` で固定します。Renovate が `npx` は npm、
