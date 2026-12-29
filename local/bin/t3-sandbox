@@ -486,20 +486,29 @@ def stop_sandbox(profile):
 def stop_then_restore(stop, restore):
     # A caller's timeout sends SIGTERM; without this the stopped service would
     # stay down because Python exits without running the restore.
-    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    previous = {number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGINT)}
+
+    def restore_uninterrupted():
+        # A second interrupt here would leave the service down again.
+        for number in previous:
+            signal.signal(number, signal.SIG_IGN)
+        restore()
+
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
         try:
             stop()
         except BaseException:
             # Keep the stop failure as the reported cause.
             try:
-                restore()
-            except subprocess.CalledProcessError as error:
+                restore_uninterrupted()
+            except Exception as error:
                 print(f"t3: 自動起動を戻せませんでした: {error}", file=sys.stderr)
             raise
-        restore()
+        restore_uninterrupted()
     finally:
-        signal.signal(signal.SIGTERM, previous)
+        for number, handler in previous.items():
+            signal.signal(number, handler)
 
 
 def service_path(label):
