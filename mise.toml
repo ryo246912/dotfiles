@@ -115,9 +115,11 @@ mise --cd "$HOME" run rulesync:sync
 # target は宣言したキーまたは解決後の絶対パスとの完全一致で指定する（前方一致ではない）。
 # full bootstrap のフラグ名は --force-dotfiles。移行後の通常 apply に force は不要。
 [dotfiles]
+"~/.agents/skills/muse-request"              = { source = "local/share/muse/skills/muse-request", mode = "symlink" }
 "~/.apm"                                     = { source = "apm", mode = "symlink-each" }
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
 "~/.claude"                                  = { source = "claude", mode = "symlink-each" }
+"~/.claude/skills/muse-request"              = { source = "local/share/muse/skills/muse-request", mode = "symlink" }
 "~/.codex"                                   = { source = "codex", mode = "symlink-each" }
 "~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template" }
 "~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template" }
