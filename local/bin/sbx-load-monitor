@@ -262,7 +262,7 @@ def fire(webhook, dry_run, findings, header):
 
     keys = sorted(f"{kind}\t{key}" for kind, key, _ in findings)
     signature = hashlib.sha1("\n".join(keys).encode()).hexdigest()[:12]
-    summary = "\n".join([header] + [msg for *_, msg in findings])
+    summary = "\n".join([header] + [f"[{kind}] {msg}" for kind, _, msg in findings])
     if dry_run:
         print(f"signature={signature}\n{summary}")
         return 0
