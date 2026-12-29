@@ -1502,17 +1502,17 @@ crit の割り当てが反映されるまで短時間再試行し、crit と tsu
 
 ### Dockerfile / features
 
-| devcontainer でやっていたこと                                    | sandbox                                                                                                                                               |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| docker-in-docker feature                                         | ✅ 標準で sandbox 専用 docker daemon を持つ                                                                                                           |
-| DinD データを `${devcontainerId}` スコープの named volume に分離 | ✅ 不要。sandbox ごとに独立（`sbx rm` で消える）                                                                                                      |
-| mise + 各種ツール（lint 群 / 言語処理系 / crit / plannotator）   | ✅ `Dockerfile.sandbox` が同じ `mise.toml` で入れる                                                                                                   |
-| mise cache mount によるリビルド高速化                            | ✅ 同じ BuildKit cache mount 方式                                                                                                                     |
-| `crit` ラッパーを mise shim より前の PATH に置く                 | ✅ `ENV PATH=~/.config/devcontainer/scripts:/mise/data/shims:$PATH`                                                                                   |
-| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 通常はホストのソースを参照（設定共有なしでは image の COPY）                                                                                       |
-| claude / codex / copilot の CLI                                  | ✅ mise で入れる（base image には claude しか無いため。バージョンは `config/devcontainer/mise.toml`）                                                 |
-| nvim（設定をホストと共有）                                       | ✅ `aqua:neovim/neovim` を同じ `mise.toml` に追加し、`~/.config/nvim` を `:ro` で渡して symlink（lockfile は `AI_AGENT=1` のとき state dir へ逃がす） |
-| 公開 workload の Linux + zsh を既定シェルに                      | ✅ `usermod --shell /usr/bin/zsh agent`。`/etc/zsh/zshenv` から `/etc/sandbox-persistent.sh` も読む                                                   |
+| devcontainer でやっていたこと                                    | sandbox                                                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| docker-in-docker feature                                         | ✅ 標準で sandbox 専用 docker daemon を持つ                                                                                     |
+| DinD データを `${devcontainerId}` スコープの named volume に分離 | ✅ 不要。sandbox ごとに独立（`sbx rm` で消える）                                                                                |
+| mise + 各種ツール（lint 群 / 言語処理系 / crit / plannotator）   | ✅ `Dockerfile.sandbox` が同じ `mise.toml` で入れる                                                                             |
+| mise cache mount によるリビルド高速化                            | ✅ 同じ BuildKit cache mount 方式                                                                                               |
+| `crit` ラッパーを mise shim より前の PATH に置く                 | ✅ `ENV PATH=~/.config/devcontainer/scripts:/mise/data/shims:$PATH`                                                             |
+| `tasks/` / `lint/` を `~/.config/devcontainer` 配下に置く        | ✅ 通常はホストのソースを参照（設定共有なしでは image の COPY）                                                                 |
+| claude / codex / copilot の CLI                                  | ✅ mise で入れる（base image には claude しか無いため。バージョンは `config/devcontainer/mise.toml`）                           |
+| nvim（設定をホストと共有）                                       | ✅ `aqua:neovim/neovim` を同じ `mise.toml` に追加し、`~/.config/nvim` を `:ro` で渡して symlink（lockfile は state dir に置く） |
+| 公開 workload の Linux + zsh を既定シェルに                      | ✅ `usermod --shell /usr/bin/zsh agent`。`/etc/zsh/zshenv` から `/etc/sandbox-persistent.sh` も読む                             |
 
 ### mounts
 

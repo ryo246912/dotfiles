@@ -1,6 +1,7 @@
 return {
   {
     "sindrets/diffview.nvim",
+    commit = "4516612fe98ff56ae0415a259ff6361a89419b0a", -- renovate: branch=main
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       require("diffview").setup({
@@ -202,6 +203,7 @@ return {
   },
   {
     "lewis6991/gitsigns.nvim",
+    commit = "af9d944f1975414b5642cc189fb80af65f04d547", -- renovate: branch=main
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local function get_github_base_url(repo_dir, callback)
@@ -604,6 +606,7 @@ return {
   },
   {
     "tpope/vim-fugitive",
+    commit = "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0", -- renovate: branch=master
     config = function()
       local keymap = vim.keymap.set
 
@@ -613,6 +616,7 @@ return {
   },
   {
     "kdheepak/lazygit.nvim",
+    commit = "8557434b285217fd0e284da252638567cebb3240", -- renovate: branch=main
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       local keymap = vim.keymap.set
