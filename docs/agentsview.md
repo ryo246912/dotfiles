@@ -1334,10 +1334,10 @@ agentsview report activity --preset week --project <project> --branch <branch>
 
 dotfiles の設定ファイルを、どの session が読んだか・編集したかを local archive から引けます。
 Git 管理外のファイル（`~/.codex/config.toml` など）も対象で、server を止めていても動きます。
-Codex と Claude の session だけが対象で、path は書かれたとおりに照合します（symlink は解決しません）。
+tool call に path を記録する agent の session が対象で、path は書かれたとおりに照合します（symlink は解決しません）。
 
 ```sh
-# 編集・書き込みに成功した call だけを、新しい順に 20 件
+# 失敗と記録されていない編集・書き込みの call だけを、新しい順に 20 件（実際にファイルが変わったとは限らない）
 agentsview file history config/mise/config.toml --writes-only
 agentsview file history ~/.codex/config.toml --since 2026-12-01 --json
 
