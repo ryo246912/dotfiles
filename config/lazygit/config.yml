@@ -66,7 +66,7 @@ gui:
   splitDiff: "always"
 git:
   # 先頭の delta を既定で使い、`|` で lazygit 組み込みの renderer（0.69）に切り替えられるようにする。
-  # 組み込みは行番号・ファイル名・hunk の位置をクリックするとエディタ（os.editAtLine）でその場所を開ける。
+  # 組み込みはファイル名のクリックで os.edit、行番号・hunk の位置のクリックで os.editAtLine を使ってエディタで開ける。
   diffRenderers:
     - command: delta --paging=never --no-gitconfig
     - type: builtin
