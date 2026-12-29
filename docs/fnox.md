@@ -70,6 +70,22 @@ secret とも値をそろえる必要があるため、fnox から単独で書�
 新しく bws の secret を追加するときも `read_only = true` を付けてください。fnox から値を書き込みたい場合は、
 その secret の `read_only` を外してから行います。
 
+### `BWS_ACCESS_TOKEN` をシェルに出さない（`env = false`）
+
+bws provider の access token（`BWS_ACCESS_TOKEN`）は `config/fnox/config.toml` に age で暗号化して置いています。
+fnox は bws の secret を読む前にこの設定側の token を復号して使います（1.55.0 以降は `fnox get` / `exec` /
+`export` / `check` / `ci-redact` に加え、`fnox activate` が呼ぶ `hook-env` でも同じ）。環境変数に別の
+`BWS_ACCESS_TOKEN` があっても設定側が優先され、設定側を解決できないときだけ環境変数の値が使われます
+（`FNOX_BWS_ACCESS_TOKEN` を export している場合はそちらが優先）。
+
+そのため shell 起動時に token を手で export する必要はなく、`BWS_ACCESS_TOKEN` には `env = false` を付けて
+シェルや `fnox exec` で起動したコマンドに machine account の token を渡さないようにしています。
+`bws` CLI を直接使うなど token そのものが必要なときは、そのコマンドにだけ渡します:
+
+```sh
+BWS_ACCESS_TOKEN="$(fnox get BWS_ACCESS_TOKEN)" bws secret list
+```
+
 ## グローバル設定と work profile の分割
 
 `config/fnox/config.toml`（グローバル）から、`config.work.toml`（共通 work profile）を import しています。mise が `config.toml` + `config.work2.toml` のように役割ごとにファイルを
@@ -113,6 +129,11 @@ exit 1 になります。値を解決するのは `if_missing = "error"` の sec
 secret 側の `if_missing = "ignore"` / `"warn"` に関係なく `exec` / `export` / `get` が失敗します。
 このリポジトリの provider（`age` / `bitwarden` / `bitwarden-sm`）は設定値を直接書いているので影響しません。
 provider の設定値を secret から読む構成を足すときは、その secret を必ず設定するか `default` を付けてください。
+
+1.55.0 で、macOS の `fnox proxy run --sandbox` が Keychain を既定で遮断するようになり、
+daemon は provider の読み込みに失敗したときの `default` 値をキャッシュしなくなりました。
+`bitwarden`（`bw`）provider の読み込みは fnox プロセスをまたいで 1 つずつ実行されます。
+このリポジトリは proxy / daemon を使わず、`bitwarden` provider を参照する secret も無いので影響しません。
 
 `fnox exec` の出力マスクは `--redact` / `redact_exec = true` / `FNOX_EXEC_REDACT=1` で
 明示的に有効化する機能です。既定では既存の出力を変えません。

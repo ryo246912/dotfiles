@@ -387,12 +387,10 @@
     mise bootstrap dotfiles apply
     ```
 
-  - 動作確認してからコミットして push する。今のシェルには `BWS_ACCESS_TOKEN` が未設定（作り直したときは古い値）
-    なので、age から復号した値を export してから bws の secret を読む（新しいシェルでは
-    `config/zsh/lazy/mise.zsh` が自動で export する）
+  - 動作確認してからコミットして push する。fnox は bws の secret を読むときに `config/fnox/config.toml` の
+    `BWS_ACCESS_TOKEN` を age から復号して使う（環境変数に古い値があっても設定側が優先される）ので、export は不要
 
     ```sh
-    export BWS_ACCESS_TOKEN="$(fnox get BWS_ACCESS_TOKEN)"
     fnox get CZ_OPENAI_API_KEY >/dev/null && echo ok  # bws から読めるか
     ```
 
