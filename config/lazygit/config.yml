@@ -65,8 +65,13 @@ gui:
   nerdFontsVersion: "2"
   splitDiff: "always"
 git:
+  # 先頭の delta を既定で使い、`|` で lazygit 組み込みの renderer（0.69）に切り替えられるようにする。
+  # 組み込みはファイル名のクリックで os.edit、行番号・hunk の位置のクリックで os.editAtLine を使ってエディタで開ける。
   diffRenderers:
     - command: delta --paging=never --no-gitconfig
+    - type: builtin
+      lineNumbers: true
+      name: builtin
   overrideGpg: true
 # lazygit のバージョンは mise（Renovate）で固定している。
 # 0.67 から更新確認が実際に動き、リリース版のバイナリは書き込める場所なら上書き更新するため、
