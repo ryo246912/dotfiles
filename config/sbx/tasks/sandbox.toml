@@ -112,7 +112,7 @@ done
 # Basic Memory の導入前に初期化をスキップした sandbox も、再アタッチなしで登録する。
 if [ -n "${SBX_HOST_AGENT_LESSONS:-}" ] &&
     mise which basic-memory >/dev/null 2>&1 && mise which jq >/dev/null 2>&1; then
-    bash "$HOME/.config/devcontainer/scripts/sandbox-post-create.sh" --agent-lessons-setup || install_status=1
+    bash "$HOME/.config/sbx/scripts/sandbox-post-create.sh" --agent-lessons-setup || install_status=1
 fi
 
 # Lefthook 自体も非同期導入するため、任意の hook 設定は導入完了後に行う。
@@ -135,7 +135,7 @@ if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ] && mise which lefthook >/dev/null 2>&1
         repo_roots+=("$workspace_root")
     fi
     for repo_root in "${repo_roots[@]}"; do
-        if ! bash "$HOME/.config/devcontainer/scripts/install-local-lefthook.sh" "$repo_root"; then
+        if ! bash "$HOME/.config/sbx/scripts/install-local-lefthook.sh" "$repo_root"; then
             echo "Container tools: hook setup failed in $repo_root; retry by restarting or reattaching" >&2
             install_status=1
         fi

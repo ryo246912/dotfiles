@@ -129,7 +129,7 @@ resolve_symlink() {
 
 # 候補が「この dotfiles リポジトリ」かどうかを判定する。
 # mise.toml と .git があるだけでは、同じ構成の別プロジェクトを誤認する
-# （config/devcontainer のように mise.toml を持つサブディレクトリも引っかかる）。
+# （config/sbx のように mise.toml を持つサブディレクトリも引っかかる）。
 # このリポジトリは mise.toml の [dotfiles] で配置先を宣言しているので、それを目印にする。
 looks_like_dotfiles_repo() {
     [[ -f "$1/mise.toml" && -e "$1/.git" ]] || return 1
@@ -298,8 +298,8 @@ for _spec in ${STATIC_MCP[@]+"${STATIC_MCP[@]}"}; do REPLAY_ARGS+=(--static-mcp 
 [[ "$HOST_BRIDGE" == false ]] && REPLAY_ARGS+=(--no-host-bridge)
 
 # sandbox 内の固定パス・固定ポート
-# scripts は Dockerfile.sandbox が image 内の agent ホーム配下へ COPY している
-readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/devcontainer/scripts"
+# scripts は Dockerfile が image 内の agent ホーム配下へ COPY している
+readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/sbx/scripts"
 readonly SANDBOX_POST_CREATE="${SANDBOX_SCRIPTS_DIR}/sandbox-post-create.sh"
 # crit / plannotator / tsuzuri の閲覧アプリは sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
 readonly CRIT_SANDBOX_PORT=7842
@@ -958,7 +958,7 @@ run_post_create() {
     local rc=0 shared_dotfiles=""
     [[ "$MOUNT_CONFIG" != true ]] || shared_dotfiles="${dotfiles_repo:-}"
     sbx exec --env "SBX_HOST_DOTFILES=$shared_dotfiles" --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
-        bash -lc 'script="$1"; [ -x "$script" ] || exit 97; shared="${SBX_HOST_DOTFILES:-}/config/devcontainer/scripts/sandbox-post-create.sh";
+        bash -lc 'script="$1"; [ -x "$script" ] || exit 97; shared="${SBX_HOST_DOTFILES:-}/config/sbx/scripts/sandbox-post-create.sh";
             if [ -n "${SBX_HOST_DOTFILES:-}" ] && [ -x "$shared" ]; then script="$shared"; fi;
             [ -x "$script" ] || exit 97; exec "$script"' bash "$SANDBOX_POST_CREATE" || rc=$?
     if [[ $rc -ne 0 ]]; then

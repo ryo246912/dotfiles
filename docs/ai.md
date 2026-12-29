@@ -587,7 +587,7 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
-- Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+- Docker Sandboxes（sbx）は image に入れた `config/sbx/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
   既存の sandbox で有効にするには、`mise run sandbox:build-template` の後に
   `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。

@@ -303,7 +303,7 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=Fals
 
 
 def template_tool_version(tool):
-    manifest = Path(__file__).resolve().parents[2] / "config/devcontainer/mise.toml"
+    manifest = Path(__file__).resolve().parents[2] / "config/sbx/mise.toml"
     with manifest.open("rb") as file:
         version = tomllib.load(file)["tools"].get(tool)
     if not isinstance(version, str):

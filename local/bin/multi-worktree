@@ -55,6 +55,7 @@ Usage: multi-worktree <subcommand> [options]
   sync <task-name> --all [repo...]      worktreeの内容をメインworktreeにrsyncで完全同期
   cd <task-name> [repo]                  worktreeディレクトリに移動（repo指定時はそのリポジトリへ）
   dev <task-name> [agent]                Docker Sandboxes でAIエージェントを起動（既定）
+  dev <task-name> --devcontainer <cmd>   devcontainerでコマンドを実行
   exec <task-name> [<repo>] <command>   worktreeでコマンド実行（repo省略時はroot、指定時はそのリポジトリ）
   exec main [--group=GROUP] <repo> <command>  メインworktreeの指定リポジトリディレクトリでコマンド実行
   open <task-name>                       VSCodeでworktreeを開く
@@ -65,6 +66,7 @@ Usage: multi-worktree <subcommand> [options]
   --default-branch   各リポジトリのデフォルトブランチを checkout（createコマンドのみ）
   --group=GROUP      使用するリポジトリグループ（create/status mainコマンド、デフォルト: default）
   --force            git worktree remove失敗時も強制削除（removeコマンドのみ）
+  --devcontainer     dev サブコマンドで devcontainer backend を使う
   --sbx[=AGENT]      dev サブコマンドで Docker Sandboxes backend を使う（既定）
   --name NAME        sandbox 名を明示指定（dev の sandbox backend のみ）
   --branch BRANCH    sandbox を branch mode で起動（auto で自動命名、dev のみ）
@@ -93,6 +95,7 @@ Usage: multi-worktree <subcommand> [options]
   multi-worktree dev feat/add-auth codex -- --continue  # agent に引数を pass-through
   multi-worktree dev feat/add-auth claude --branch=auto # sandbox の branch mode で起動
   multi-worktree dev feat/add-auth --new                # sandbox を作り直す
+  multi-worktree dev feat/add-auth --devcontainer ccmanager  # devcontainer で実行
   multi-worktree exec feat/add-auth npm install
   multi-worktree exec feat/add-auth repo1 npm install
   multi-worktree exec feat/add-auth repo1 make build
@@ -146,6 +149,12 @@ check_config() {
         log_info "default_agent = \"claude\""
         log_info "name_prefix = \"mw\""
         log_info "skills = \"readonly\""
+        log_info ""
+        log_info "[dev_commands]"
+        log_info "claude = \"claude --dangerously-skip-permissions\""
+        log_info "claude_a2 = 'env CLAUDE_CONFIG_DIR=\$HOME/.claude-account2 claude --dangerously-skip-permissions'"
+        log_info "copilot = \"copilot --yolo\""
+        log_info "codex = \"codex --yolo\""
         log_info "TOML"
         return 1
     fi
@@ -597,11 +606,111 @@ resolve_task_group() {
     get_default_group
 }
 
+# devcontainer up オプションの取得
+get_devcontainer_up_opts() {
+    local group="$1"
+    local in_group=false
+    local in_devcontainer=false
+    local opts=""
+
+    while IFS= read -r line; do
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ -z "${line// /}" ]] && continue
+
+        if [[ "$line" =~ ^\[groups\.$group\] ]]; then
+            in_group=true
+            continue
+        elif [[ "$line" =~ ^\[groups\.$group\.devcontainer\] ]]; then
+            in_devcontainer=true
+            continue
+        elif [[ "$line" =~ ^\[.*\] ]]; then
+            in_group=false
+            in_devcontainer=false
+            continue
+        fi
+
+        if [[ "$in_devcontainer" == true ]] && [[ "$line" =~ ^[[:space:]]*up_opts[[:space:]]*= ]]; then
+            opts=$(echo "$line" | sed -E 's/^[[:space:]]*up_opts[[:space:]]*=[[:space:]]*//' | \
+                   sed 's/\[//g' | sed 's/\]//g' | sed 's/"//g' | sed "s/'//g" | sed 's/,/ /g')
+            break
+        fi
+    done < "$CONFIG_FILE"
+
+    if [[ -z "$opts" ]]; then
+        opts="--workspace-folder ."
+    fi
+
+    echo "$opts"
+}
+
+# devcontainer exec オプションの取得
+get_devcontainer_exec_opts() {
+    local group="$1"
+    local in_devcontainer=false
+    local opts=""
+
+    while IFS= read -r line; do
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ -z "${line// /}" ]] && continue
+
+        if [[ "$line" =~ ^\[groups\.$group\.devcontainer\] ]]; then
+            in_devcontainer=true
+            continue
+        elif [[ "$line" =~ ^\[.*\] ]]; then
+            in_devcontainer=false
+            continue
+        fi
+
+        if [[ "$in_devcontainer" == true ]] && [[ "$line" =~ ^[[:space:]]*exec_opts[[:space:]]*= ]]; then
+            opts=$(echo "$line" | sed -E 's/^[[:space:]]*exec_opts[[:space:]]*=[[:space:]]*//' | \
+                   sed 's/\[//g' | sed 's/\]//g' | sed 's/"//g' | sed "s/'//g" | sed 's/,/ /g')
+            break
+        fi
+    done < "$CONFIG_FILE"
+
+    if [[ -z "$opts" ]]; then
+        opts="--workspace-folder ."
+    fi
+
+    echo "$opts"
+}
+
+# skip_up_if_running 設定の取得
+get_devcontainer_skip_up_if_running() {
+    local in_settings=false
+    local value=""
+
+    while IFS= read -r line; do
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ -z "${line// /}" ]] && continue
+
+        if [[ "$line" =~ ^\[settings\.devcontainer\] ]]; then
+            in_settings=true
+            continue
+        elif [[ "$line" =~ ^\[.*\] ]]; then
+            in_settings=false
+            continue
+        fi
+
+        if [[ "$in_settings" == true ]] && [[ "$line" =~ ^[[:space:]]*skip_up_if_running[[:space:]]*= ]]; then
+            value=$(echo "$line" | sed -E 's/^[[:space:]]*skip_up_if_running[[:space:]]*=[[:space:]]*//' | \
+                    sed 's/"//g' | sed "s/'//g")
+            break
+        fi
+    done < "$CONFIG_FILE"
+
+    if [[ -z "$value" ]]; then
+        echo "true"
+    else
+        echo "$value"
+    fi
+}
+
 # ---------------------------------------------------------------------------
 # Docker Sandboxes (sbx) 連携
 # ---------------------------------------------------------------------------
 # 設定は [settings.sandbox] セクションから読み込む。
-#   backend          = "sbx"                    dev サブコマンドの既定バックエンド
+#   backend          = "sbx" | "devcontainer"  dev サブコマンドの既定バックエンド
 #   default_agent    = "claude"                 agent 省略時に使う agent
 #   name_prefix      = "mw"                     sandbox 名の接頭辞
 #   template         = ""                       sandbox template の OCI 参照
@@ -746,7 +855,8 @@ build_sandbox_name() {
 # worktree が参照する common git dir（実体リポジトリの .git）を列挙する
 # linked worktree の .git file は common git dir を絶対パスで参照するため、これを
 # 追加 workspace として渡さないと sandbox 内で git が解決できない。sbx はホストと
-# 同じ絶対パスにマウントするので揃う（docs/docker-sandboxes.md 参照）。
+# 同じ絶対パスにマウントするので、devcontainer 側の mount と同じ考え方で揃う
+# （docs/devcontainer.md「workspace と Git metadata の mount 範囲」参照）。
 collect_worktree_git_dirs() {
     local task_root_dir="$1"
     local entry repo_name common_git_dir
@@ -762,7 +872,7 @@ collect_worktree_git_dirs() {
         # （log_warn 自体は stdout に出力する実装のため）
         # relative-paths 形式の worktree は絶対パス mount では解決できない
         if grep -q '^gitdir: [^/]' "${entry}/.git" 2>/dev/null; then
-            log_warn "[$repo_name] worktree が relative-paths 形式のため、sandbox 内で git が使えません。絶対パスの worktree に作り直してください" >&2
+            log_warn "[$repo_name] worktree が relative-paths 形式のため、sandbox 内で git が使えません。docs/devcontainer.md の移行手順で絶対パスに戻してください" >&2
             continue
         fi
 
@@ -783,6 +893,34 @@ collect_worktree_git_dirs() {
 
     [[ ${#dirs[@]} -gt 0 ]] && printf '%s\n' "${dirs[@]}"
     return 0
+}
+
+# [dev_commands] セクションからコマンド一覧を読み込む
+# 出力形式: name\tcommand (TSV)
+get_dev_commands() {
+    local in_section=false
+
+    while IFS= read -r line; do
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ -z "${line// /}" ]] && continue
+
+        if [[ "$line" =~ ^\[dev_commands\] ]]; then
+            in_section=true
+            continue
+        elif [[ "$line" =~ ^\[.*\] ]]; then
+            in_section=false
+            continue
+        fi
+
+        if [[ "$in_section" == true ]]; then
+            # key = "value" または key = 'value' 形式をパース
+            if [[ "$line" =~ ^[[:space:]]*([^[:space:]=]+)[[:space:]]*=[[:space:]]*\"(.*)\"[[:space:]]*$ ]]; then
+                printf '%s\t%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+            elif [[ "$line" =~ ^[[:space:]]*([^[:space:]=]+)[[:space:]]*=[[:space:]]*\'(.*)\'[[:space:]]*$ ]]; then
+                printf '%s\t%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+            fi
+        fi
+    done < "$CONFIG_FILE"
 }
 
 # グループ内の全リポジトリを並列で fetch する
@@ -981,6 +1119,7 @@ cmd_create() {
 
     log_info "完了: 成功 $success_count / 失敗 $fail_count"
 
+    # devcontainer.json の生成
     if [[ $success_count -gt 0 ]]; then
         log_info "task root の synthetic git repository を初期化中..."
         ensure_task_root_git_project "$task_name" "$worktree_base_dir"
@@ -992,6 +1131,109 @@ cmd_create() {
     else
         log_warn "一部の worktree の作成に失敗しました"
     fi
+}
+
+# devcontainer.json の生成
+generate_devcontainer() {
+    local task_name="$1"
+    local worktree_base_dir="$2"
+    shift 2
+    local repos=("$@")
+
+    # worktree_base_dir を絶対パスに変換
+    if command -v realpath &>/dev/null; then
+        worktree_base_dir=$(realpath "$worktree_base_dir")
+    else
+        # realpathが利用できない場合、cdで絶対パスを取得
+        worktree_base_dir=$(cd "$worktree_base_dir" && pwd)
+    fi
+
+    local devcontainer_dir="${worktree_base_dir}/.devcontainer"
+    mkdir -p "$devcontainer_dir"
+
+    local devcontainer_file="${devcontainer_dir}/devcontainer.json"
+
+    # タスク名から / を - に変換
+    local task_dir_name=$(echo "$task_name" | sed 's/\//-/g')
+    local worktree_name="multi-worktree-${task_dir_name}"
+
+    # ベーステンプレートのパス
+    local base_template="$HOME/.config/devcontainer/devcontainer.json"
+
+    if [[ ! -f "$base_template" ]]; then
+        log_error "ベーステンプレートが見つかりません: $base_template"
+        log_info "chezmoi apply を実行してベーステンプレートを配置してください"
+        return 1
+    fi
+
+    # マウント設定を生成（JSON配列形式）
+    local worktree_mounts="["
+    local first=true
+
+    for repo in "${repos[@]}"; do
+        # チルダ展開と環境変数展開
+        repo="${repo/#\~/$HOME}"
+        repo="${repo//\$HOME/$HOME}"
+        [[ ! -d "$repo" ]] && continue
+
+        local repo_name=$(basename "$repo")
+        local worktree_path="${worktree_base_dir}/${repo_name}"
+
+        [[ ! -d "$worktree_path" ]] && continue
+
+        # 絶対パスに変換（realpathが利用可能な場合はそれを使用）
+        if command -v realpath &>/dev/null; then
+            worktree_path=$(realpath "$worktree_path")
+        else
+            # realpathが利用できない場合、cdで絶対パスを取得
+            worktree_path=$(cd "$worktree_path" && pwd)
+        fi
+
+        if [[ "$first" == true ]]; then
+            first=false
+        else
+            worktree_mounts+=","
+        fi
+
+        # worktree のマウント
+        worktree_mounts+="\"type=bind,source=${worktree_path},target=/workspaces/${worktree_name}/${repo_name}\""
+
+        # 実体リポジトリの common git dir（.git）だけを、ホストと同じ絶対パスにマウントする。
+        # worktree の .git file は common git dir 配下を絶対パスで参照するため、同じパスに
+        # mount すればコンテナ内でも git が使え、実体リポジトリの working tree や兄弟
+        # ディレクトリは見えない。
+        # relative-paths 形式の repo は古い git では rev-parse 自体が失敗するため、先に確認する
+        if grep -q '^gitdir: [^/]' "${worktree_path}/.git" 2>/dev/null; then
+            log_warn "[$repo_name] worktree が relative-paths 形式のため、コンテナ内で git が使えません。docs/devcontainer.md の移行手順で絶対パスに戻してください"
+        fi
+        local common_git_dir
+        if ! common_git_dir=$(git -C "$worktree_path" rev-parse --path-format=absolute --git-common-dir); then
+            log_warn "[$repo_name] common git dir を取得できないため .git を mount しません: $worktree_path"
+            continue
+        fi
+        worktree_mounts+=",\"type=bind,source=${common_git_dir},target=${common_git_dir}\""
+    done
+
+    worktree_mounts+="]"
+
+    # jq を使ってベーステンプレートを読み込み、マウント設定を追加
+    # JSONCのコメントを除去してからjqでパース
+    if command -v jq &>/dev/null; then
+        # // で始まる行コメントを除去（文字列内の // は保護）
+        grep -v '^\s*//' "$base_template" | sed 's|^[[:space:]]*//.*||' | \
+        jq --argjson new_mounts "$worktree_mounts" \
+           --arg workspace_folder "/workspaces/${worktree_name}" \
+           --arg task_name "$task_name" \
+           '.mounts += $new_mounts |
+            .workspaceFolder = $workspace_folder |
+            .name = "Multi-worktree: " + $task_name' \
+           > "$devcontainer_file"
+    else
+        log_error "jq コマンドが見つかりません。インストールしてください: mise install jq"
+        return 1
+    fi
+
+    log_success "devcontainer.json を生成しました: $devcontainer_file"
 }
 
 write_claude_settings_file() {
@@ -1041,7 +1283,15 @@ ensure_task_support_files() {
     shift 3
     local repos=("$@")
 
+    local devcontainer_file="${task_root_dir}/.devcontainer/devcontainer.json"
     local claude_settings_file="${task_root_dir}/.claude/settings.local.json"
+
+    if [[ "$overwrite_existing" == "true" ]] || [[ ! -e "$devcontainer_file" ]]; then
+        log_info "devcontainer.json を生成中..."
+        generate_devcontainer "$task_name" "$task_root_dir" "${repos[@]}"
+    else
+        log_info "既存の devcontainer.json を保持します: $devcontainer_file"
+    fi
 
     if [[ "$overwrite_existing" == "true" ]] || [[ ! -e "$claude_settings_file" ]]; then
         write_claude_settings_file "$task_root_dir"
@@ -1292,8 +1542,14 @@ cmd_list() {
                 # リポジトリ数をカウント
                 local repo_count=$(find "$dir" -mindepth 1 -maxdepth 1 -type d ! -name ".*" | wc -l | tr -d ' ')
 
-                # TSV形式で出力: <task-name>\t<group>\t<path>\t<repo-count> repos
-                echo -e "${task_name}\t${group}\t${dir}\t${repo_count} repos"
+                # devcontainer の有無を確認
+                local has_devcontainer=""
+                if [[ -f "$dir/.devcontainer/devcontainer.json" ]]; then
+                    has_devcontainer="devcontainer"
+                fi
+
+                # TSV形式で出力: <task-name>\t<group>\t<path>\t<repo-count> repos\t[devcontainer]
+                echo -e "${task_name}\t${group}\t${dir}\t${repo_count} repos\t${has_devcontainer}"
             fi
         done
     done
@@ -1556,9 +1812,120 @@ cmd_dev_sandbox() {
 }
 
 
+# dev サブコマンド（devcontainer backend）
+cmd_dev_devcontainer() {
+    local task_name="$1"
+    shift
+
+    if [[ $# -eq 0 ]]; then
+        # 設定ファイルの [dev_commands] から fzf で選択
+        local dev_cmds
+        dev_cmds=$(get_dev_commands)
+
+        if [[ -z "$dev_cmds" ]]; then
+            log_error "実行するコマンドを指定してください（設定ファイルに [dev_commands] を追加するか、引数で直接指定）"
+            return 1
+        fi
+
+        local selected
+        selected=$(echo "$dev_cmds" | fzf \
+            --header="実行するコマンドを選択" \
+            --delimiter=$'\t' \
+            --with-nth=1,2 \
+            --preview="echo 'コマンド: {2}'" \
+            --preview-window="bottom:3")
+
+        if [[ -z "$selected" ]]; then
+            log_warn "選択がキャンセルされました"
+            return 0
+        fi
+
+        local selected_cmd
+        selected_cmd=$(echo "$selected" | cut -f2)
+
+        # 選択されたコマンドを positional parameters に設定
+        read -ra _cmd_args <<< "$selected_cmd"
+        set -- "${_cmd_args[@]}"
+    fi
+
+    local command="$*"
+
+    local worktree_base_dir=$(find_worktree_dir "$task_name")
+
+    if [[ -z "$worktree_base_dir" ]] || [[ ! -d "$worktree_base_dir" ]]; then
+        log_error "タスク '$task_name' の worktree が見つかりません"
+        return 1
+    fi
+
+    local group=$(find_group_by_task "$task_name")
+
+    if [[ -z "$group" ]]; then
+        log_error "タスク '$task_name' のグループが見つかりません"
+        return 1
+    fi
+
+    log_info "タスク '$task_name' で devcontainer を起動します"
+
+    # 設定の読み込み
+    local up_opts=$(get_devcontainer_up_opts "$group")
+    local exec_opts=$(get_devcontainer_exec_opts "$group")
+    local skip_up=$(get_devcontainer_skip_up_if_running)
+
+    # worktree ディレクトリに移動
+    cd "$worktree_base_dir" || return 1
+
+    # devcontainer が起動しているかチェック
+    local is_running=false
+    if [[ "$skip_up" == "true" ]]; then
+        # コンテナが起動しているかチェック（簡易版）
+        local container_name=$(basename "$worktree_base_dir")
+        if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "$container_name"; then
+            is_running=true
+            log_info "devcontainer は既に起動しています"
+        fi
+    fi
+
+    # devcontainer up の実行
+    if [[ "$is_running" == "false" ]]; then
+        log_info "devcontainer を起動中..."
+
+        # オプションを配列として解析して安全に実行
+        local -a up_args
+        read -ra up_args <<< "$up_opts"
+
+        # devcontainer.json の remoteEnv.GH_TOKEN (${localEnv:GH_TOKEN}) 用に
+        # このコマンドの実行時だけ GH_TOKEN を渡す（シェル起動時に常時exportはしない）
+        local gh_token=""
+        command -v gh >/dev/null 2>&1 && gh_token=$(gh auth token 2>/dev/null)
+        GH_TOKEN="$gh_token" devcontainer up "${up_args[@]}"
+
+        if [[ $? -ne 0 ]]; then
+            log_error "devcontainer の起動に失敗しました"
+            return 1
+        fi
+    fi
+
+    # devcontainer exec の実行
+    log_info "コマンドを実行中: $command"
+
+    # オプションを配列として解析して安全に実行
+    local -a exec_args
+    read -ra exec_args <<< "$exec_opts"
+    devcontainer exec "${exec_args[@]}" "$@"
+
+    local exit_code=$?
+
+    if [[ $exit_code -ne 0 ]]; then
+        log_error "コマンドの実行に失敗しました (終了コード: $exit_code)"
+        return $exit_code
+    fi
+
+    log_success "コマンドが正常に完了しました"
+}
+
 # dev サブコマンド
 # 既定のバックエンドは Docker Sandboxes。[settings.sandbox].backend または
-# --sbx で指定する。
+# --devcontainer / --sbx で切り替える。
 cmd_dev() {
     local task_name="$1"
     shift
@@ -1574,6 +1941,9 @@ cmd_dev() {
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
+            --devcontainer)
+                backend="devcontainer"
+                ;;
             --sbx)
                 backend="sbx"
                 ;;
@@ -1644,6 +2014,9 @@ cmd_dev() {
     [[ -z "$backend" ]] && backend=$(get_sandbox_backend)
 
     case "$backend" in
+        devcontainer)
+            cmd_dev_devcontainer "$task_name" ${passthrough_args[@]+"${passthrough_args[@]}"}
+            ;;
         sbx | sandbox)
             # sandbox backend では最初の位置引数を agent 名として扱う
             if [[ -z "$sandbox_agent" ]] && [[ ${#passthrough_args[@]} -gt 0 ]]; then
@@ -1655,7 +2028,7 @@ cmd_dev() {
                 ${passthrough_args[@]+"${passthrough_args[@]}"}
             ;;
         *)
-            log_error "未知の backend です: $backend (sbx を指定してください)"
+            log_error "未知の backend です: $backend (sbx または devcontainer を指定してください)"
             return 1
             ;;
     esac
@@ -2056,7 +2429,7 @@ cmd_remove() {
         log_info "[$repo_name] git worktree prune を実行しました"
     done
 
-    # git worktree remove で削除されない残存ファイルを削除
+    # .devcontainer ディレクトリなど、git worktree remove で削除されない残存ファイルを削除
     if [[ -d "$worktree_base_dir" ]]; then
         # 空でないディレクトリが残っている場合のみ削除
         if [[ -n "$(ls -A "$worktree_base_dir" 2>/dev/null)" ]]; then

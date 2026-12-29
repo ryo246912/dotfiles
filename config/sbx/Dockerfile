@@ -5,14 +5,14 @@
 # Linux microVM 側に入れる。ホストの mise で入れたツールは macOS バイナリなので
 # sandbox（Linux）では一切使えないため、こちらで別に入れ直す必要がある。
 #
-# build context は dotfiles リポジトリ側のこのディレクトリ（config/devcontainer）。
-# 配置先（~/.config/devcontainer）を使うと、実体ファイルでない場合に BuildKit が
+# build context は dotfiles リポジトリ側のこのディレクトリ（config/sbx）。
+# 配置先（~/.config/sbx）を使うと、実体ファイルでない場合に BuildKit が
 # コンテキスト外の symlink を辿れず COPY が "not found" で失敗する:
 #   mise run sandbox:build-template
 #
 # 配置:
-#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml を `~/.config/devcontainer` 配下へ COPY するので、
-#     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` がそのまま解決する。
+#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml を `~/.config/sbx` 配下へ COPY するので、
+#     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/...` がそのまま解決する。
 #   - base image は v3 の公開 workload (docker.io/sbx/<agent>:latest)。
 #     VARIANT で agent を切り替え、ツール群入りの template を agent ごとに作る。
 #     公開 workload の agent ユーザー・Docker 起動ラベルを継承する。
@@ -71,7 +71,7 @@ ENV MISE_DATA_DIR=/mise/data \
     MISE_CACHE_DIR=/mise/cache
 # agent セッションは sbx が起動するため、PATH は image 側で確定させる。
 # crit ラッパー（scripts/crit）を mise shim より前に置く（docs/crit.md 参照）。
-ENV PATH=${AGENT_HOME}/.config/devcontainer/scripts:/mise/data/shims:$PATH
+ENV PATH=${AGENT_HOME}/.config/sbx/scripts:/mise/data/shims:$PATH
 
 RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGENT_HOME}/.config"
 
@@ -139,10 +139,10 @@ RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry \
     && chown -R agent:agent /mise/cache
 
 # tasks と設定ツリーは install の後に COPY する（上記の理由でキャッシュを守るため）。
-# ~/.config/devcontainer 配下へ置くので、
-# tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/... がそのまま解決する。
+# ~/.config/sbx 配下へ置くので、
+# tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/... がそのまま解決する。
 COPY --chown=agent:agent tasks /mise/tasks
-COPY --chown=agent:agent . ${AGENT_HOME}/.config/devcontainer
+COPY --chown=agent:agent . ${AGENT_HOME}/.config/sbx
 
 # sandbox 内の Claude Code に、エージェント自身の設定（共有している ~/.claude.json など）にある
 # stdio サーバ（npx / uvx）を読み込ませない。sandbox で使う MCP はホストに登録した sbx mcp で、

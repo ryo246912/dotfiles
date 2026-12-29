@@ -904,7 +904,7 @@ dry-run では消える候補を実際に列挙します（`sbx prune --dry-run`
 
 > [!NOTE]
 > `docker image rm sbx-agent:<agent>` と `docker builder prune` の違いが効きます。
-> `Dockerfile.sandbox` は mise のインストール済みツールを
+> `Dockerfile` は mise のインストール済みツールを
 > `RUN --mount=type=cache,id=sandbox-mise-cache` で持っており、これは **image ではなく
 > BuildKit の build cache 側**にあります。つまり image を消しても再ダウンロードは起きず、
 > 素の `docker builder prune` を打つと全ツールを取り直すことになります。
@@ -1020,15 +1020,15 @@ sandbox 内では symlink のリンク先（リポジトリのパス）が存在
 `DOTFILES_DIR` を export してください）。
 
 追加マウントを省略するのは **workspace がリポジトリ root そのものだったときだけ**です。
-サブディレクトリ（`~/dotfiles/config/devcontainer` など）を workspace にした場合は
+サブディレクトリ（`~/dotfiles/config/sbx` など）を workspace にした場合は
 root が sandbox から見えないため、`~/.config` 配下の symlink を解決するには
 リポジトリの追加マウントが必要になります。
 
 > [!NOTE]
 > 同じ理由で、Docker の build context も「配置先」ではなく**リポジトリ側**を使います。
-> BuildKit はコンテキストの外を指す symlink を辿らないため、`~/.config/devcontainer` を
+> BuildKit はコンテキストの外を指す symlink を辿らないため、`~/.config/sbx` を
 > context にすると `COPY mise.toml` が `"/mise.toml": not found` で失敗します。
-> `mise run sandbox:build-template` はリポジトリの `config/devcontainer` を context にします。
+> `mise run sandbox:build-template` はリポジトリの `config/sbx` を context にします。
 
 ## clone mode（`--clone`）とは
 
@@ -1231,7 +1231,7 @@ workspace としてマウントしたディレクトリは「ファイルが見�
 
 ### このリポジトリの template
 
-`config/devcontainer/Dockerfile.sandbox` が、`config/devcontainer/mise.toml` を使って
+`config/sbx/Dockerfile` が、`config/sbx/mise.toml` を使って
 sandbox 用の image をビルドします。**agent ごとに、中身は同じで base image だけが違う template**
 （既定では `sbx-agent:claude` / `sbx-agent:codex`。`sbx-agent:copilot` は指定時のみ。下記）を作り、`sbx-agent` が
 agent に合ったものを自動で選びます。ccmanager などから agent を切り替える側は何も意識しません。
@@ -1262,20 +1262,20 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
 
 やっていること:
 
-0. build context は **dotfiles リポジトリの `config/devcontainer/`**（配置先の
-   `~/.config/devcontainer` ではない）。配置先が実体ファイルでない場合、BuildKit は
+0. build context は **dotfiles リポジトリの `config/sbx/`**（配置先の
+   `~/.config/sbx` ではない）。配置先が実体ファイルでない場合、BuildKit は
    コンテキスト外を指す symlink を辿らず `COPY` が "not found" で失敗するため
 1. `FROM docker.io/sbx/${VARIANT}:latest`（上の表。非 root の `agent` ユーザーを含む公開 v3 workload）。
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
-2. mise を `/usr/local/bin` に入れ、`config/devcontainer/mise.toml` を `/mise/config.toml` へ COPY
+2. mise を `/usr/local/bin` に入れ、`config/sbx/mise.toml` を `/mise/config.toml` へ COPY
 3. `sandbox:tools:install-image` で8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit）を入れる。
    BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
    未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
    残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
 4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を
-   **`~/.config/devcontainer` 配下**（sandbox 内では `/home/agent/.config/devcontainer`）へ COPY。
-   こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` が
+   **`~/.config/sbx` 配下**（sandbox 内では `/home/agent/.config/sbx`）へ COPY。
+   こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/...` が
    パスの書き換え無しでそのまま解決します
 5. `scripts/` を PATH の先頭に置き、`crit` ラッパーが mise shim より先に来るようにする
 6. ビルドした image を `docker image save` → `sbx template load` で sbx の image store へ入れる
@@ -1284,7 +1284,7 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    インストール済みツールは cache mount に残るので、次回のビルドも差分だけで済みます）
 
 **Claude Code / Codex は image に、Copilot は非同期で導入します**。バージョンはすべて
-`config/devcontainer/mise.toml` で管理します。base image 自体の agent は継承されますが、
+`config/sbx/mise.toml` で管理します。base image 自体の agent は継承されますが、
 mise の shim が base image の `~/.local/bin` より前にあるため、導入後は mise 側が使われます。
 特定のツールを外したいときは `--build-arg DISABLE_TOOLS=<tool>,...` で除外できます。
 この除外は image 内に保持され、起動後の非同期導入でも適用されます。
@@ -1309,10 +1309,10 @@ template を渡すときは **`--pull missing` を付けます**。`sbx create` 
 `never` ではなく `missing` なのは、`SBX_AGENT_TEMPLATE` にレジストリ上の参照を指定した場合に
 取得できなくなるのを避けるためです（ローカルに有れば引きません）。
 
-`Dockerfile.sandbox` や `config/devcontainer/mise.toml` のツール・mise 設定を変えたら **template を再ビルドし、sandbox を作り直す**必要があります。
+`Dockerfile` や `config/sbx/mise.toml` のツール・mise 設定を変えたら **template を再ビルドし、sandbox を作り直す**必要があります。
 
-通常の `sbx-agent` は、マウント済みのホスト dotfiles を使い、`~/.config/devcontainer` を
-`config/devcontainer` への symlink に切り替えます。image のコピーは `.config/devcontainer.image` に退避します。
+通常の `sbx-agent` は、マウント済みのホスト dotfiles を使い、`~/.config/sbx` を
+`config/sbx` への symlink に切り替えます。image のコピーは `.config/sbx.image` に退避します。
 `scripts/`、`lint/`、`lefthook-local.yml` など既存ファイルの変更は、そのまま sandbox に届きます。
 `tasks/*.toml` と `config/mise/tasks/lessons.toml` も `/mise/tasks` からホストのソースを参照するため、
 タスク本体の編集に再ビルド・再作成は不要です。タスクファイルの追加・削除は次回のアタッチ時に反映します。
@@ -1409,7 +1409,7 @@ sandbox にしかない JS は `yab exec - < FILE.js` で渡してください�
 ホストで実行されるため、`--access full` はホストのファイル・ターミナルへのアクセスになります。
 サインイン・承認が必要な場合はホストの Yab で対応します。
 
-このラッパーは通常、ホスト共有の `config/devcontainer/scripts/` から利用します。
+このラッパーは通常、ホスト共有の `config/sbx/scripts/` から利用します。
 既存の sbx は、ホストの dotfiles checkout がマウント済みなら、ソース更新後に `sbx-agent` で再アタッチすると共有へ切り替わります。
 未マウントなら、先にホストで `sbx mount <sandbox名> ~/dotfiles:ro` を実行してください（別の checkout はその絶対パスを使います）。
 ツールチェイン導入済みの sandbox なら、ラッパーの追加・更新に template 再ビルドや sandbox 再作成は不要です。
@@ -1451,7 +1451,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 > 組み込みコマンドで、extension が入っていればそちらが優先されます（同名の alias は
 > `already a gh command or extension` で作れません）。
 >
-> - バージョンは `config/devcontainer/mise.toml` で固定し、Renovate が追従します。
+> - バージョンは `config/sbx/mise.toml` で固定し、Renovate が追従します。
 >   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。sandbox で
 >   `~/.config/gh` を mount していなくても導入後のものが見えます。
@@ -1486,8 +1486,8 @@ sandbox は `~/.claude` や `~/.claude.json` をホストと共有するため�
 `claude mcp add` したサーバ（`npx mcp-remote https://mcp.notion.com/mcp` など）が sandbox 内でも
 起動し、network policy でブロックされたり、OAuth の認可が VM 内で完結せずに失敗したりします。
 
-そこで template（`Dockerfile.sandbox`）に Claude Code の managed settings の drop-in
-（`/etc/claude-code/managed-settings.d/50-mcp.json`、中身は `config/devcontainer/claude/mcp-policy.sandbox.json`）
+そこで template（`Dockerfile`）に Claude Code の managed settings の drop-in
+（`/etc/claude-code/managed-settings.d/50-mcp.json`、中身は `config/sbx/claude/mcp-policy.sandbox.json`）
 を置いています。
 
 ```json
@@ -2046,7 +2046,7 @@ T3 Code の予約タスク（スレッドから頼むなら `schedule_task`）�
   信頼境界を分けたい場合は `--skills=off`。
 - 生成物（`node_modules` / `.venv` / `target`）は worktree に書かれる。worktree は sandbox、main の
   チェックアウトはホストと持ち主を分けて運用する（[詳細](#生成物node_modules-等の扱い)）。
-- `config/devcontainer/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えたら、
+- `config/sbx/mise.toml` のツール・mise 設定や Dockerfile など image の内容を変えたら、
   `mise run sandbox:build-template` で template を作り直す。通常の scripts / tasks / lint の編集はホスト共有から反映される。
 
 ## トラブルシューティング
@@ -2124,7 +2124,7 @@ T3 Code の予約タスク（スレッドから頼むなら `schedule_task`）�
 > `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` の**環境変数**で
 > 注入しており、`GIT_CONFIG_GLOBAL` とは独立に適用されるためです。
 
-delta のある表示を sandbox でも使いたい場合は、`config/devcontainer/mise.toml` に
+delta のある表示を sandbox でも使いたい場合は、`config/sbx/mise.toml` に
 `"aqua:dandavison/delta"` を追加して template を作り直し、上記の無効化を外してください。
 
 #### `credential.helper` も同じ問題を持つ
@@ -2181,7 +2181,7 @@ input/output error
 4. それでも直らなければ仮想ディスクの破損を疑う（Troubleshoot > Clean / Purge data）
 
 > [!WARNING]
-> `docker builder prune` でも空きますが、`Dockerfile.sandbox` が使っている
+> `docker builder prune` でも空きますが、`Dockerfile` が使っている
 > **mise のインストール済みツールの cache mount も消えます**。
 > 次回のビルドは初回と同じフルインストール（数百秒）になります。
 
@@ -2261,7 +2261,7 @@ CLI の失敗時は hook が理由を stderr に出し、push / PR 作成は続�
 ## Antigravity CLI
 
 Antigravity CLI（`agy`）は Copilot などと同じく、起動後に非同期で導入します。
-バージョンは `config/devcontainer/mise.toml` で管理し、通信先の `antigravity.google` /
+バージョンは `config/sbx/mise.toml` で管理し、通信先の `antigravity.google` /
 `antigravity.goog` は `kits/antigravity/antigravity.yaml` で許可します。
 モデル API（`*.googleapis.com`）は Balanced preset で許可されています。
 

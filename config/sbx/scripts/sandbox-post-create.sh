@@ -14,13 +14,13 @@ log_ok() { printf '✓ %s\n' "$1"; }
 log_skip() { printf 'ℹ️ %s\n' "$1"; }
 log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
-scripts_dir="${HOME}/.config/devcontainer/scripts"
+scripts_dir="${HOME}/.config/sbx/scripts"
 
 # image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
 setup_shared_runtime() {
-    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/sbx"
     local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
-    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    [ -n "$repo" ] && [ -d "$repo/config/sbx/tasks" ] || return 0
     if [ ! -L "$target" ] && [ -e "$target" ]; then
         if ! mv -T "$target" "$target.image"; then
             log_warn "image の設定を退避できないためホスト共有をスキップしました"
@@ -28,7 +28,7 @@ setup_shared_runtime() {
         fi
     fi
     mkdir -p "$(dirname "$target")" || return 1
-    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+    ln -sfnT "$repo/config/sbx" "$target" || return 1
 
     # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
     # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
@@ -36,12 +36,12 @@ setup_shared_runtime() {
     for file in "$tasks"/*.toml; do
         [ -e "$file" ] || [ -L "$file" ] || continue
         local name="${file##*/}"
-        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+        if [ ! -f "$repo/config/sbx/tasks/$name" ] &&
             { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
             rm "$file" || return 1
         fi
     done
-    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+    for file in "$repo"/config/sbx/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
         [ -f "$file" ] || continue
         ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
     done

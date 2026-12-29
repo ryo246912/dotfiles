@@ -87,7 +87,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で nightly の具体的なバージョンに固定する。Renovate の `followTag: "nightly"` で nightly タグを追跡し、ホストと sandbox を同じ PR で更新する。nightly は頻繁に更新されるため、T3 CLI とアプリの Cask に限り、通常の公開後 3 日の待機を適用しない。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/sbx/mise.toml`）で nightly の具体的なバージョンに固定する。Renovate の `followTag: "nightly"` で nightly タグを追跡し、ホストと sandbox を同じ PR で更新する。nightly は頻繁に更新されるため、T3 CLI とアプリの Cask に限り、通常の公開後 3 日の待機を適用しない。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
@@ -315,7 +315,7 @@ mise run t3:cli
 
 **login → Antigravity → 対象 Sandbox** を選ぶ。
 表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
-template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/sbx/mise.toml` と同じ版を mise で導入する。
 
 ## デスクトップアプリを最初に接続する
 

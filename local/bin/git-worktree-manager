@@ -125,13 +125,16 @@ append_multi_worktree_candidates() {
 		return 1
 	fi
 
-	while IFS=$'\t' read -r task_name group task_path repo_count; do
+	while IFS=$'\t' read -r task_name group task_path repo_count devcontainer; do
 		[[ -z "$task_name" ]] && continue
 
 		local group_name="${group:-default}"
 		local display_name="${task_name} group=${group_name}"
 		local repo_summary="${repo_count:-0 repos}"
 		local info="${repo_summary}"
+		if [[ -n "${devcontainer:-}" ]]; then
+			info="${info} / ${devcontainer}"
+		fi
 		info="${info} / ${task_path}"
 
 		append_candidate "$(printf 'multi\t%s\t%s\t%s\t%s' "$display_name" "$task_path" "$info" "$task_name")"
@@ -481,7 +484,7 @@ is_git_repo() {
 }
 
 # multi-worktree list の出力を取得（TSV形式）
-# 出力: <task-name>\t<group>\t<path>\t<repo-count> repos
+# 出力: <task-name>\t<group>\t<path>\t<repo-count> repos\t[devcontainer]
 get_multi_worktree_tasks() {
 	if ! command -v multi-worktree &>/dev/null; then
 		return 1
