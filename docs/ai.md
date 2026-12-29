@@ -303,7 +303,7 @@ effort は、1 回の応答でどれだけ深く考えるか（thinking にど�
 | skill / subagent の frontmatter の `effort`   | `effort: low`                         | その skill / subagent が動いている間だけ（環境変数には負ける）                   |
 | Remote Control の effort コントロール         | スマホ・ブラウザから選ぶ              | そのセッションだけ                                                               |
 
-`Shift+↑` / `Shift+↓` は接続先によって使える条件が違います。subscription・API key は v2.1.311 以降（`Ctrl+X` 版は v2.1.323 以降）、
+`Shift+↑` / `Shift+↓` は接続先によって使える条件が違います。subscription・API key は v2.1.311 以降（`Ctrl+X` 版は v2.1.323 以降）で feature flag を取得できるセッションだけ（`DISABLE_TELEMETRY`・`DO_NOT_TRACK`・`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`・`CLAUDE_CODE_DISABLE_FEATURE_FLAGS` のどれかを設定すると不可）、
 cloud provider は v2.1.354 以降で、Fable 5.1 以降か Opus / Sonnet / Haiku 5.5 以降のときだけ（`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` を設定すると不可）、
 Claude apps gateway では使えません。
 
