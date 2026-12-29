@@ -40,11 +40,11 @@
 3. **設定の開始手順**: 新しい Mac で Tinycast を入れたら、**Settings → Backup → Settings File** を手でオンにする必要がある。オンにしたときに既存ファイルがあると Import / Replace を聞かれるので、Import を選ぶ
 4. **起動 shortcut**: 現行の Vicinae と同じ `option+space` を、この dotfiles の `config-mac/tinycast/settings.json` に入れてある。両方を同時に起動すると競合するので、試すときはどちらかを止める
 
-## この PR で入れたもの
+## この dotfiles の Tinycast 構成
 
 - `config-mac/tinycast/settings.json`: 起動 shortcut と言語だけの最小の設定。他のキーは、アプリがファイルを書き出したあとで追加していく
 - `mise.mac.toml`: `~/.config/tinycast` へ `symlink-each` で配置
-- `config-mac/mise/config.mac.toml`: `brew-cask:tinycast`（**未検証**: この環境に brew がなく、`mise bootstrap packages apply brew-cask:tinycast` は未実行）
+- `config-mac/mise/config.mac.toml`: `brew-cask:tinycast`
 - `.oxfmtrc.json`: アプリが書き換えるため整形の対象から外す（Vicinae と同じ扱い）
 
 ## 試す手順
