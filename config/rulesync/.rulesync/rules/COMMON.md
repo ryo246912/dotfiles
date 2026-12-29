@@ -54,6 +54,7 @@ globs:
 
 - Claude Code では Bash の作業ディレクトリが呼び出しをまたいで保持されるため、毎回 `cd <dir> && ...` を前置せず、現在地を確認してから実行する。別ディレクトリのコマンドは絶対パスか `git -C <dir>` / `pnpm -C <dir>` などで指定する。Codex CLI など、呼び出しごとに作業ディレクトリを指定するツールでは `workdir` を明示する
 - パスは推測しない。Glob / `git ls-files` で実在を確認してから Read / Edit する
+- 関数・クラス・import・呼び出しなどコードの構造を検索・置換するときは、`grep -A` や `sed -n '/^def x/,/^def /p'`、使い捨ての `ast` スクリプトではなく `ast-grep`（`ast-grep run -l <言語> -p '<パターン>'`、置換は `-r` を付けて `--update-all` の前に差分を確認する）を使う。文字列やコメントの中の一致を拾わず、関数の中身をまとめて取り出せるため。`.github` などの隠しディレクトリは既定で走査しないため、含めるときは `--no-ignore hidden` を付ける。`ast-grep` は拡張子で言語を判定するため、未対応の言語や拡張子のないスクリプト（`local/bin/*` など）は対象から漏れる。これらと `ast-grep` が無い環境では `git grep` で補う（未追跡のファイルも含めるときは `git grep --untracked`）
 - `find /`・`bfs /`・`fd ... /` のようなルートからのファイル全体検索をしない。ディスク全体を走査して I/O を占有し、同じマシンの sandbox や install が極端に遅くなるため。リポジトリ配下は `git ls-files` / `git grep`、ライブラリや実行ファイルは `ldconfig -p`・`pkg-config`・`mise where`・`which` などで場所を確かめ、ディレクトリを絞って探す（Claude Code・Codex CLI・Copilot CLI では PreToolUse hook がこの検索を拒否する）
 - Edit が失敗したら、同じ `old_string` を再試行せず、Read し直して現在の内容から指定する
 - 呼べるツールは、このセッションの一覧にあるものだけ。Claude Code で遅延ロードされるツールは ToolSearch で先に読み込む（他のツールでは対象外）

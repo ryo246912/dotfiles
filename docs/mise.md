@@ -42,6 +42,14 @@
   ```
   `mise bootstrap packages apply` はこれらの hook を実行しない。既存の例外を標準の
   `[bootstrap.packages]` へ移す際は、対象 Mac の mise で導入を確認する。
+- cask の無い App Store 専用アプリ（work3 の WireGuard など）は `mas:<App Store ID>` で導入する。
+  mas CLI は `[tools]` の `aqua:mas-cli/mas` で入るが、bootstrap は packages フェーズを tools
+  フェーズより先に実行するため、新しい Mac の初回は `mas:` が skipped になる。初回の後に次を行う。
+  1. App Store.app で Apple アカウントにサインインする
+  2. そのアカウントでアプリを入手したことがなければ、無料アプリは `mas get <App Store ID>` で
+     入手し、有料アプリは App Store.app で購入する（mise が使う `mas install` は入手済みの
+     アプリしか入れない）
+  3. `mise bootstrap` をもう一度実行する
 
 ### コマンド
 
