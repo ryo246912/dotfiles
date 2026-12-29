@@ -32,8 +32,10 @@ LAST_FIRE = STATE_DIR / "last_fire.json"
 SWAP_MAX_PCT = 90
 MEM_FREE_MIN_PCT = 15
 HANG_MIN_SEC = 1800
+SLOW_PUSH_SEC = 600
 STALL_MIN_SEC = 900
 COOLDOWN_SEC = 1800
+SBX_TIMEOUT_SEC = 30
 
 CATEGORIES = [
     ("push", re.compile(r"lefthook run pre-push|^git push")),
@@ -80,7 +82,7 @@ def run(*cmd, timeout=None):
 def sample_sandbox(sb):
     # 失敗時は理由の文字列を返す
     try:
-        r = run("sbx", "exec", sb, "--", "bash", "-c", REMOTE, timeout=30)
+        r = run("sbx", "exec", sb, "--", "bash", "-c", REMOTE, timeout=SBX_TIMEOUT_SEC)
     except subprocess.TimeoutExpired:
         return "timeout"
     if r.returncode != 0:
@@ -143,6 +145,8 @@ def sandbox_findings(groups, prev, samples, host_load1, overload):
         what = f"{g['sb']} の {g['cat']} ({g['cwd']})"
         if g["et"] >= HANG_MIN_SEC:
             findings.append(("hang", k, f"{what} が {g['et'] // 60} 分続いている"))
+        if g["cat"] == "push" and g["et"] >= SLOW_PUSH_SEC:
+            findings.append(("slow-push", k, f"{what} が {g['et'] // 60} 分続いている。pre-push を止めて LEFTHOOK=0 で push し直す対象"))
         # 前回と同じプロセスの集まりのときだけ比べる。worker が入れ替わると合計が減り、誤って停止と判定するため
         p = prev.get(k)
         if g["et"] >= STALL_MIN_SEC and p and p["pid"] == g["pid"] and p["pids"] == g["pids"] and g["cpu"] - p["cpu"] < 2:
@@ -152,6 +156,27 @@ def sandbox_findings(groups, prev, samples, host_load1, overload):
     if groups and host_load1 > overload:
         top = max(samples, key=lambda sb: float(samples[sb]["load1"]))
         findings.append(("overload", top, f"host の load {host_load1:.2f} ({os.cpu_count()} コア)。最も重い sandbox は {top} (load {samples[top]['load1']})"))
+    return findings
+
+
+def t3_findings(ls_lines, results):
+    # auto-stop の途中で sbx デーモンが固まると、running のまま exec が返らず、T3 の launchd サービスも外れたまま残る
+    findings = []
+    for line in ls_lines:
+        sb = line.split()[0]
+        running = "running" in line
+        if running and results.get(sb) == "timeout":
+            findings.append(("sbx-hang", sb, f"{sb} は running だが sbx exec が {SBX_TIMEOUT_SEC} 秒で返らない"))
+        label = f"local.t3-sandbox.{sb}"
+        plist = Path.home() / f"Library/LaunchAgents/{label}.plist"
+        if plist.exists() and run("launchctl", "list", label).returncode != 0:
+            findings.append(("t3-service-missing", sb, f"{sb} の T3 の launchd サービス {label} が登録されていない"))
+        m = re.search(r":(\d+)->3773/", line)
+        if running and m:
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{m[1]}/", timeout=10).close()
+            except OSError as e:
+                findings.append(("t3-down", sb, f"{sb} の T3 サーバー 127.0.0.1:{m[1]} が応答しない ({e})"))
     return findings
 
 
@@ -199,11 +224,16 @@ def main():
         # MISE_ENV が無いと mise の shim が sbx を解決できず、sbx ls が空になって何も検知しなくなる
         log(f"sbx が見つかりません (MISE_ENV={os.environ.get('MISE_ENV', '')})")
         return 1
-    ls = run("sbx", "ls")
+    try:
+        ls = run("sbx", "ls", timeout=SBX_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired:
+        # デーモンごと固まると何も取れないので、ほかの判定を飛ばして交通整理を起こす
+        return fire(webhook, dry_run, [("sbx-daemon-hang", "sbx", f"sbx ls が {SBX_TIMEOUT_SEC} 秒で返らない。sbx デーモンが固まっている")], "sbx ls timeout")
     if ls.returncode != 0:
         log(f"sbx ls に失敗: {ls.stdout}{ls.stderr}")
         return 1
-    running = [line.split()[0] for line in ls.stdout.splitlines()[1:] if "running" in line]
+    ls_lines = [line for line in ls.stdout.splitlines()[1:] if line.strip()]
+    running = [line.split()[0] for line in ls_lines if "running" in line]
     results = {sb: sample_sandbox(sb) for sb in running}
     samples = {sb: s for sb, s in results.items() if isinstance(s, dict)}
     failed = [f"{sb}({s})" for sb, s in results.items() if isinstance(s, str)]
@@ -214,7 +244,7 @@ def main():
     prev = read_state(PREV_CPU)
     findings = sandbox_findings(groups, prev, samples, host_load1, overload)
     more, swap_pct, mem_free_pct = host_findings(not findings, host_load5, overload)
-    findings += more
+    findings += more + t3_findings(ls_lines, results)
     # -n で前回値を更新すると、次の launchd 実行の比較間隔が縮んで誤って stall と判定する
     if not dry_run:
         write_state(PREV_CPU, {k: {"pid": g["pid"], "cpu": g["cpu"], "pids": g["pids"]} for k, g in groups.items()})
@@ -223,12 +253,16 @@ def main():
     # 取得に失敗した sandbox は判定から漏れるので、記録だけは残す
     failed_note = f"取得失敗={','.join(failed)} " if failed else ""
     log(f"host_load={host_load1:.2f} swap={swap_pct}% mem_free={mem_free_pct}% {loads}{failed_note}findings={len(findings)}")
+    return fire(webhook, dry_run, findings, f"host load={host_load1:.2f} ({os.cpu_count()} コア) / {loads}")
+
+
+def fire(webhook, dry_run, findings, header):
     if not findings:
         return 0
 
     keys = sorted(f"{kind}\t{key}" for kind, key, _ in findings)
     signature = hashlib.sha1("\n".join(keys).encode()).hexdigest()[:12]
-    summary = "\n".join([f"host load={host_load1:.2f} ({os.cpu_count()} コア) / {loads}"] + [msg for *_, msg in findings])
+    summary = "\n".join([header] + [msg for *_, msg in findings])
     if dry_run:
         print(f"signature={signature}\n{summary}")
         return 0
