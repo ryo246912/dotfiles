@@ -55,6 +55,13 @@ post-merge:
         EOF
           exit 1
         fi
+    # ファイル単位の checkout は HEAD が動かず、HEAD へ戻す checkout は作業ツリーとも差が出ないため、
+    # templates/vicinae の差分ではなく apply 前後の生成結果で判定する。
+    - &vicinae-snapshot
+      name: vicinae-snapshot
+      skip: &skip-not-darwin
+        - run: test -n "${AI_AGENT:-}" || [ "$(uname -s)" != Darwin ]
+      run: cat ~/.local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/snippets/snippets.json 2>/dev/null | shasum -a 256 > "$(git rev-parse --git-path vicinae-notice.sum)"
     - name: dotfiles-apply
       skip: &skip-ai-agent
         - run: test -n "${AI_AGENT:-}"
@@ -74,11 +81,16 @@ post-merge:
       fail_text: &dotfiles-apply-fail-text '❌ [git hook] dotfiles apply failed. 既存の実ファイルとの conflict なら: mise bootstrap dotfiles apply --force --yes "~/.config" "~/.local" "~/.aws" "~/.t3/userdata/keybindings.json" （先に配置先だけにある編集を repo へ取り込むこと。docs/mise.md 参照）。gh 未ログインなら: gh auth login --scopes project'
     # hook は起動中の Vicinae を止めずに shortcuts/snippets を書き換えるため、再起動を促す
     # （docs/raycast.md 参照）。
-    - name: vicinae-notice
-      skip: &skip-not-darwin
-        - run: test -n "${AI_AGENT:-}" || [ "$(uname -s)" != Darwin ]
+    - &vicinae-notice
+      name: vicinae-notice
+      skip: *skip-not-darwin
       run: |
-        git diff --quiet ORIG_HEAD HEAD -- templates/vicinae && exit 0
+        sum_file=$(git rev-parse --git-path vicinae-notice.sum)
+        [ -f "$sum_file" ] || exit 0
+        before=$(cat "$sum_file")
+        rm -f "$sum_file"
+        after=$(cat ~/.local/share/vicinae/shortcuts/shortcuts.json ~/.local/share/vicinae/snippets/snippets.json 2>/dev/null | shasum -a 256)
+        [ "$before" = "$after" ] && exit 0
         echo "⚠️ Vicinae の shortcuts/snippets を更新しました。Vicinae を再起動してください（再起動前に shortcuts を使ったら、Vicinae を終了して mise bootstrap dotfiles apply をやり直す）" >&2
     # dotfiles-apply が配置した initialize.sh を使うため、その後に実行する。--yes を付けないため
     # setup-token と sandbox の作成/再作成は行わない。sbx は macOS 専用（Linux では mise の
@@ -102,24 +114,14 @@ post-merge:
 post-checkout:
   jobs:
     - *ensure-mise-version
+    - *vicinae-snapshot
     # branch 切り替えや worktree 作成のたびに install しないよう、post-dotfiles フックの
     # mise install を DOTFILES_SKIP_TOOLS_INSTALL=1 で抑止する。
     - name: dotfiles-apply
       skip: *skip-ai-agent
       run: MISE_HISTORY_ENABLED=0 DOTFILES_SKIP_TOOLS_INSTALL=1 mise bootstrap dotfiles apply --yes
       fail_text: *dotfiles-apply-fail-text
-    - name: vicinae-notice
-      skip: *skip-not-darwin
-      # clone・worktree 作成では直前の HEAD が 0 埋めになり比較できない。
-      run: |
-        git rev-parse -q --verify "{1}^0" >/dev/null || exit 0
-        # ファイル単位の checkout（{3} が 0）は HEAD が動かないため、HEAD 同士では差が出ない。
-        if [ "{3}" = 1 ]; then
-          git diff --quiet {1} HEAD -- templates/vicinae && exit 0
-        else
-          git diff --quiet HEAD -- templates/vicinae && exit 0
-        fi
-        echo "⚠️ Vicinae の shortcuts/snippets を更新しました。Vicinae を再起動してください（再起動前に shortcuts を使ったら、Vicinae を終了して mise bootstrap dotfiles apply をやり直す）" >&2
+    - *vicinae-notice
     - *sandbox-setup
     - *lefthook-install
 
