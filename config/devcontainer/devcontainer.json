@@ -96,7 +96,7 @@
     "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/devcontainer,target=/home/vscode/.config/devcontainer,readonly",
     // nvim 設定。read-only で渡す（書き込み可能にすると、コンテナ内のエージェントが
     // ホストの init.lua を書き換えられ、次回ホストで nvim を起動したときに実行されてしまう）。
-    // lazy.nvim の lockfile は AI_AGENT=1 のとき state dir へ逃がしている（config/nvim/init.lua）。
+    // lazy.nvim の lockfile は state dir に置いている（config/nvim/init.lua）。
     // プラグイン本体は stdpath("data") = コンテナ内の ~/.local/share/nvim に入る。
     "type=bind,source=${localEnv:HOME}/.cache/devcontainer/host-config/nvim,target=/home/vscode/.config/nvim,readonly",
     // .ssh

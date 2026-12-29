@@ -527,7 +527,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     add_mount "${HOME}/.ssh/known_hosts:ro"
     [[ "$CLAUDE_OAUTH" != true ]] && add_mount "${HOME}/.claude.json:ro"
     # nvim 設定は read-only。書き込み可にすると agent がホストの init.lua を書き換えられてしまう。
-    # lazy.nvim の lockfile は AI_AGENT が立っているとき stdpath("state") 側へ逃がしている
+    # lazy.nvim の lockfile は stdpath("state") 側に置いている
     # （config/nvim/init.lua 参照）ため、read-only でもプラグイン管理は動く。
     add_mount "${HOME}/.config/nvim:ro"
     add_mount "${HOME}/Documents/obsidian"
