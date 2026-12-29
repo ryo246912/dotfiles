@@ -113,7 +113,12 @@ post-checkout:
       # clone・worktree 作成では直前の HEAD が 0 埋めになり比較できない。
       run: |
         git rev-parse -q --verify "{1}^0" >/dev/null || exit 0
-        git diff --quiet {1} HEAD -- templates/vicinae && exit 0
+        # ファイル単位の checkout（{3} が 0）は HEAD が動かないため、HEAD 同士では差が出ない。
+        if [ "{3}" = 1 ]; then
+          git diff --quiet {1} HEAD -- templates/vicinae && exit 0
+        else
+          git diff --quiet HEAD -- templates/vicinae && exit 0
+        fi
         echo "⚠️ Vicinae の shortcuts/snippets を更新しました。Vicinae を再起動してください（再起動前に shortcuts を使ったら、Vicinae を終了して mise bootstrap dotfiles apply をやり直す）" >&2
     - *sandbox-setup
     - *lefthook-install
