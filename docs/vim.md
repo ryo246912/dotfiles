@@ -212,6 +212,18 @@ tagsファイルがあると以下が使える
 
 確実にすべての変更を反映するには、`:qa` で Neovim を終了してから再起動する。編集中のファイルがある場合は、先に `:wa` ですべて保存してから `:qa` を実行する。
 
+## プラグインの版を管理する
+
+プラグインの版は、`config/nvim/lua/plugins/*.lua` の各プラグイン定義に書いた `commit` / `tag` で固定し、Renovate の PR で更新する。`lazy-lock.json` は使わない(state dir に書き出されるだけ)。
+
+- ブランチを追う: 名前の次の行に `commit = "<40 桁の SHA>", -- renovate: branch=<ブランチ>` を書く。Renovate がそのブランチの最新コミットに書き換える
+- リリースを追う: 名前の次の行に `tag = "<タグ>",` を書く。Renovate が新しいタグに書き換える
+- 他のプラグインの `dependencies` にだけ書くプラグインは、`lua/plugins/deps.lua` に `lazy = true` を付けて固定する。`dependencies` 側には名前だけを書く
+- どちらも書かないプラグインは、`:Lazy update` のたびにブランチの最新へ進み、マシンごとに版がずれる。意図して止めているもの(`nvim-treesitter` など)は、`-- renovate:` を付けずに `commit` を書き、理由をコメントに残す
+- Renovate の PR をマージしたら、`mise bootstrap dotfiles apply` のあと `:Lazy update` を実行して、書かれたコミットに切り替える
+
+ブランチを追う更新は、Renovate がコミットの日時を取得できないため `minimumReleaseAge` を待たずに作られる。プラグインの更新は 1 つの PR にまとまる。
+
 ## プラグイン由来のエラーを調べて直す
 
 起動時やコマンド実行時に `Error in VimEnter Autocommands` のようなエラーが出たら、まずスタックトレースを下から読み、どこが原因かを切り分ける。
@@ -229,8 +241,8 @@ tagsファイルがあると以下が使える
 
 ### 直し方
 
-- 更新して直る場合: `:Lazy update <プラグイン名>` で更新する(すべて更新するなら `:Lazy update`)
-- 更新で壊れた場合: `:Lazy update` は `lazy-lock.json` も新しいコミットで書き換えるため、先に lock を更新前の内容に戻してから(git 管理していれば `git checkout <更新前のコミット> -- lazy-lock.json`) `:Lazy restore <プラグイン名>` を実行する。lock がない場合は、プラグイン定義に `commit = "<コミット>"` や `tag = "<タグ>"` を指定して一時的に固定する
+- 更新して直る場合: 対象プラグインの Renovate の PR をマージする。急ぐときは、プラグイン定義の `commit` を本家の新しいコミットに書き換えて PR にする。どちらも `mise bootstrap dotfiles apply` のあと `:Lazy update` でそのコミットに切り替える
+- 更新で壊れた場合: プラグイン定義の `commit` を更新前の値に戻し、`:Lazy update <プラグイン名>` で戻す。Renovate の PR が原因なら、その PR を revert する
 - 本家で直っていない場合: 自分の設定側で、エラーになる呼び出し方を避ける(引数やオプションを変える、対象のバッファを絞るなど)
 
 ### プラグインを更新・再インストールできないとき

@@ -211,6 +211,19 @@
       "matchPackageNames": ["ryo246912/skills", "ryo246912/skills-private"],
       "automerge": true,
       "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Neovim のプラグインの更新を 1 つの PR にまとめる",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["config/nvim/**"],
+      "groupName": "neovim plugins"
+    },
+    {
+      "description": "git-refs はコミットの日時を返さず、minimumReleaseAge を満たせないまま Pending Status Checks に残るため、Neovim のプラグインのブランチ追従は待たない",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["config/nvim/**"],
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": "0 days"
     }
   ],
   "customManagers": [
@@ -394,6 +407,26 @@
       ],
       "datasourceTemplate": "git-refs",
       "packageNameTemplate": "https://github.com/{{{packageName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義で commit を固定し、renovate: branch= のブランチの最新コミットへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*commit = \"(?<currentDigest>[0-9a-f]{40})\",[ \\t]*--[ \\t]*renovate: branch=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義で tag を固定し、新しいタグへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*tag = \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
     }
   ]
 }
