@@ -46,10 +46,19 @@
   mas CLI は `[tools]` の `aqua:mas-cli/mas` で入るが、bootstrap は packages フェーズを tools
   フェーズより先に実行するため、新しい Mac の初回は `mas:` が skipped になる。初回の後に次を行う。
   1. App Store.app で Apple アカウントにサインインする
-  2. そのアカウントでアプリを入手したことがなければ、無料アプリは `mas get <App Store ID>` で
+  2. Spotlight の索引を無効にしている場合は、範囲を絞って有効にする。mas は Spotlight で
+     導入済みのアプリを探すため、索引が無効だと mise が `mas list found no apps` で止まる。
+     Spotlight の除外はコマンドで設定する公式の手段がないため、システム設定で行う。
+     1. 「システム設定」→「Spotlight」→「検索のプライバシー」に `/Users`・`/opt/homebrew`・
+        `/Library` を追加する。`/Applications` や内蔵ディスク全体が登録済みなら削除する。
+        除外した場所のファイルは Spotlight で検索できなくなる。ホームに検索したいフォルダが
+        あれば、`/Users` ではなく、それ以外のフォルダを個別に追加する
+     2. `sudo mdutil -i on /System/Volumes/Data` で索引を有効にする
+     3. App Store アプリが `/Applications` にあれば、数分待って `mas list` に出ることを確認する
+  3. そのアカウントでアプリを入手したことがなければ、無料アプリは `mas get <App Store ID>` で
      入手し、有料アプリは App Store.app で購入する（mise が使う `mas install` は入手済みの
      アプリしか入れない）
-  3. `mise bootstrap` をもう一度実行する
+  4. `mise bootstrap` をもう一度実行する
 
 ### コマンド
 
