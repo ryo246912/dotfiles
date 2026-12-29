@@ -501,6 +501,12 @@ GitHub PRをreviewする場合はPR URLを渡します。
 $plannotator-review https://github.com/owner/repository/pull/123
 ```
 
+0.29.54以降、plan review・annotate・code reviewでは画像をクリックしてその位置にcommentを付けたり、dragで範囲を指定したりできます。
+agentには画像上の正確な位置が渡ります（[#6299](https://github.com/backnotprop/plannotator/pull/6299)）。
+0.29.55以降、code reviewに含まれる動画も同じviewerで開き、画面上の位置と再生時刻にcommentを付けられます。
+agentとGitHub / GitLabへは位置を文章で送ります。review画面の動画は、再生ボタン付きの静止画として表示されます
+（[#6374](https://github.com/backnotprop/plannotator/pull/6374)）。
+
 ### agentの最後の返答をreviewする
 
 ```text
