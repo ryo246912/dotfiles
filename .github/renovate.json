@@ -216,7 +216,8 @@
       "description": "Neovim のプラグインの更新を 1 つの PR にまとめる",
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["config/nvim/**"],
-      "groupName": "neovim plugins"
+      "groupName": "neovim plugins",
+      "separateMajorMinor": false
     },
     {
       "description": "git-refs はコミットの日時を返さず、minimumReleaseAge を満たせないまま Pending Status Checks に残るため、Neovim のプラグインのブランチ追従は待たない",
