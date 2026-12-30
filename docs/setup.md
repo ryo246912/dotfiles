@@ -186,14 +186,14 @@
     - ホストで直接コミットするときの署名。`gpg --import` を含む以下の GPG 設定は sandbox の署名には使わない。
 
     - [ ] 非公開設定ファイルの作成
-      - サンプルをコピーし、`machineId`を自分の値に編集する
+      - 雛形をコピーし、`machineId`を自分の値に編集する
 
       ```sh
       cp -n ~/dotfiles/config/git/config.secret.example ~/.config/git/config.secret
       nvim ~/.config/git/config.secret
       ```
 
-      - 仕事用の設定が必要な場合も、サンプルをコピーして`email`と`signingkey`を編集する
+      - 仕事用の設定が必要な場合も、雛形をコピーして`email`と`signingkey`を編集する
 
       ```sh
       cp -n ~/dotfiles/config/git/config.work.secret.example ~/.config/git/config.work.secret
@@ -533,7 +533,7 @@
 雛形がある場合はコピー先が未作成ならコピーし、コピー先でプレースホルダーを実際の値に置き換えます。
 既存の設定を引き継ぐ場合は、不足項目だけ追記します。
 
-雛形がある行は、ホストで次のタスクを使うと、コピーせずに編集できます。
+雛形の名前が `.example` で終わる行は、ホストで次のタスクを使うと、コピーせずに編集できます。
 
 ```sh
 cd ~/dotfiles

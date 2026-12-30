@@ -275,7 +275,8 @@ candidates() {
   done
 }
 
-selected="$(candidates | fzf --multi --prompt='ローカル設定> ')" || {
+rows="$(candidates)"
+selected="$(printf '%s\n' "$rows" | fzf --multi --prompt='ローカル設定> ')" || {
   status=$?
   # 1 は一致なし、130 は Esc / Ctrl-C。
   case "$status" in 1 | 130) exit 0 ;; *) exit "$status" ;; esac
