@@ -40,6 +40,7 @@ import urllib.parse
 from pathlib import Path
 
 AGENTS = ["github-copilot", "cursor", "codex", "claude-code"]
+VALUE_FLAGS = {"--agent", "--dir", "--pin", "--scope"}
 
 if shutil.which("gh") is None:
     print("Error: gh command is required.", file=sys.stderr)
@@ -47,10 +48,15 @@ if shutil.which("gh") is None:
 
 repo = os.environ["usage_repo"]
 install_args = shlex.split(os.environ.get("usage_install_args", ""))
-skill_is_explicit = bool(install_args and not install_args[0].startswith("-"))
-has_pin = any(arg == "--pin" or arg.startswith("--pin=") for arg in install_args) or (
-    skill_is_explicit and "@" in install_args[0]
+skill = next(
+    (
+        arg
+        for previous, arg in zip(["", *install_args], install_args)
+        if not arg.startswith("-") and previous not in VALUE_FLAGS
+    ),
+    "",
 )
+has_pin = "@" in skill or any(arg == "--pin" or arg.startswith("--pin=") for arg in install_args)
 pin_args = []
 
 if not has_pin:
@@ -96,7 +102,7 @@ if not has_pin:
 
 all_skills = "--all" in install_args
 
-if not skill_is_explicit and not all_skills:
+if not skill and not all_skills:
     with tempfile.TemporaryDirectory(prefix="gh-skill-install-") as staging_dir:
         subprocess.run(
             ["gh", "skill", "install", repo, *install_args, "--dir", staging_dir, *pin_args],
