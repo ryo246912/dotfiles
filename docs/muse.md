@@ -37,7 +37,7 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 
 ## T3 sandboxへの配置
 
-`muse:cli` はコンテナ用の `config/devcontainer/tasks/muse.toml` を正本とし、
+`muse:cli` はコンテナ用の `config/sbx/tasks/muse.toml` を正本とし、
 ホスト側の `config/mise/tasks/muse.toml` は同じファイルへのリンクにする。
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
 新しいimageにはCohallも含む。既存imageはCohall 0.16.7を実行環境へ導入し、

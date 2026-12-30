@@ -1,19 +1,18 @@
 # syntax=docker/dockerfile:1
 #
 # Docker Sandboxes 用のカスタム template。
-# devcontainer の Dockerfile と同じツール群（このディレクトリの mise.toml）を sandbox の
+# このディレクトリの mise.toml のツール群を sandbox の
 # Linux microVM 側に入れる。ホストの mise で入れたツールは macOS バイナリなので
 # sandbox（Linux）では一切使えないため、こちらで別に入れ直す必要がある。
 #
-# build context は dotfiles リポジトリ側のこのディレクトリ（config/devcontainer）。
-# 配置先（~/.config/devcontainer）を使うと、実体ファイルでない場合に BuildKit が
+# build context は dotfiles リポジトリ側のこのディレクトリ（config/sbx）。
+# 配置先（~/.config/sbx）を使うと、実体ファイルでない場合に BuildKit が
 # コンテキスト外の symlink を辿れず COPY が "not found" で失敗する:
 #   mise run sandbox:build-template
 #
-# devcontainer との対応:
-#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml は devcontainer と共有する。
-#     devcontainer が bind mount していたのと同じ `~/.config/devcontainer` 配下へ COPY するので、
-#     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/...` がそのまま解決する。
+# 配置:
+#   - lint/ / scripts/ / lefthook-local.yml を `~/.config/sbx` 配下へ COPY する（mise.toml は /mise/config.toml、tasks/ は /mise/tasks）ので、
+#     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/...` がそのまま解決する。
 #   - base image は v3 の公開 workload (docker.io/sbx/<agent>:latest)。
 #     VARIANT で agent を切り替え、ツール群入りの template を agent ごとに作る。
 #     公開 workload の agent ユーザー・Docker 起動ラベルを継承する。
@@ -45,7 +44,7 @@ RUN \
     rsync \
     zsh
 
-# 既定シェルを zsh にする（devcontainer と同じ）。
+# 既定シェルを zsh にする。
 # sbx は /etc/sandbox-persistent.sh を bash 起動時に source する作りなので、
 # zsh でも同じ内容を読むよう /etc/zsh/zshenv からも source する。
 ENV SHELL=/usr/bin/zsh
@@ -72,7 +71,7 @@ ENV MISE_DATA_DIR=/mise/data \
     MISE_CACHE_DIR=/mise/cache
 # agent セッションは sbx が起動するため、PATH は image 側で確定させる。
 # crit ラッパー（scripts/crit）を mise shim より前に置く（docs/crit.md 参照）。
-ENV PATH=${AGENT_HOME}/.config/devcontainer/scripts:/mise/data/shims:$PATH
+ENV PATH=${AGENT_HOME}/.config/sbx/scripts:/mise/data/shims:$PATH
 
 RUN install -d -o agent -g agent /mise /mise/data /mise/cache /mise/state "${AGENT_HOME}/.config"
 
@@ -140,10 +139,14 @@ RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry \
     && chown -R agent:agent /mise/cache
 
 # tasks と設定ツリーは install の後に COPY する（上記の理由でキャッシュを守るため）。
-# devcontainer が bind mount していたのと同じ ~/.config/devcontainer 配下へ置くので、
-# tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/lint/... がそのまま解決する。
+# ~/.config/sbx 配下へ置くので、
+# tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/... がそのまま解決する。
 COPY --chown=agent:agent tasks /mise/tasks
-COPY --chown=agent:agent . ${AGENT_HOME}/.config/devcontainer
+# 全体（COPY .）にしないのは、git 管理外の mcp.*.yml や allow-domains.*.txt などの環境別・私的な設定を
+# image に焼き込まないため。
+COPY --chown=agent:agent lint ${AGENT_HOME}/.config/sbx/lint
+COPY --chown=agent:agent scripts ${AGENT_HOME}/.config/sbx/scripts
+COPY --chown=agent:agent lefthook-local.yml ${AGENT_HOME}/.config/sbx/lefthook-local.yml
 
 # sandbox 内の Claude Code に、エージェント自身の設定（共有している ~/.claude.json など）にある
 # stdio サーバ（npx / uvx）を読み込ませない。sandbox で使う MCP はホストに登録した sbx mcp で、

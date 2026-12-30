@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# devcontainer から SSH 経由でホスト側 tmux の pane を参照する。
+# sandbox から SSH 経由でホスト側 tmux の pane を参照する。
 set -euo pipefail
 
 usage() {
