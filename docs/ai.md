@@ -589,7 +589,7 @@ Codex CLI・Copilot CLI には登録していません。
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
 - Docker Sandboxes（sbx）は image に入れた `config/sbx/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
-  既存の sandbox で有効にするには、`mise run sandbox:build-template` の後に
+  既存の sandbox で有効にするには、`mise run sandbox:build-template claude` の後に
   `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
   作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。

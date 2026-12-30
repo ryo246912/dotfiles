@@ -327,7 +327,7 @@ host port は自動で割り当てます。割り当てられた port は `~/.ts
 閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
 Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
 公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
-既存の sandbox は `mise run sandbox:build-template` で template を作り直してから
+既存の sandbox は使う agent を指定した `mise run sandbox:build-template <agent>` で template を作り直してから
 `mise run sandbox:recreate` で作り直すと、port の公開と記録の両方が入ります。作り直すと sandbox 内だけのデータは消えるので、
 事前に退避します。作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。

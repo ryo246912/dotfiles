@@ -101,7 +101,7 @@ return {
           cmd = cmd .. " -G " .. vim.fn.shellescape(glob)
         end
         fzf.files({
-          -- gitignore・隠しファイルも含め、sandbox で分離する生成物、Git 内部ファイル、Claude Code の worktree は除外する
+          -- gitignore・隠しファイルも含め、node_modules などの生成物、Git 内部ファイル、Claude Code の worktree は除外する
           cmd = cmd,
         })
       end, { noremap = true, silent = true, desc = "ファイル名検索" })

@@ -10,15 +10,15 @@
 
 ## 構成
 
-| 項目         | 設定                                                               | 場所                                               |
-| ------------ | ------------------------------------------------------------------ | -------------------------------------------------- |
-| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version） | `config/sbx/mise.toml` / `config/mise/config.toml` |
-| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）         | `local/bin/sbx-agent`                              |
-| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                             | `local/bin/sbx-agent`                              |
-| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）       | `local/bin/sbx-agent`                              |
-| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                           | `local/bin/sbx-agent`                              |
-| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）            | `config/sbx/scripts/sandbox-post-create.sh`        |
-| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録             | `local/bin/sbx-agent` / `sandbox-post-create.sh`   |
+| 項目         | 設定                                                               | 場所                                                                |
+| ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version） | `config/sbx/mise.toml` / `config/mise/config.toml`                  |
+| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）         | `local/bin/sbx-agent`                                               |
+| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                             | `local/bin/sbx-agent`                                               |
+| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）       | `local/bin/sbx-agent`                                               |
+| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                           | `local/bin/sbx-agent`                                               |
+| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）            | `config/sbx/scripts/sandbox-post-create.sh`                         |
+| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録             | `local/bin/sbx-agent` / `config/sbx/scripts/sandbox-post-create.sh` |
 
 `~/.crit.config.json` の内容:
 

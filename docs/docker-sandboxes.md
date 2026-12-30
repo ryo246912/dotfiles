@@ -1455,7 +1455,7 @@ sbx にも渡すには、ホストで `sbx skills import` を実行し、上記�
 >   extension は mise の shim を参照します。host では `gh-stack` / `gh-actions-lock` を直接実行します。
 > - 入り先は `~/.local/share/gh/extensions` で `~/.config/gh` とは別です。sandbox で
 >   `~/.config/gh` を mount していなくても導入後のものが見えます。
-> - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template` → `sbx-agent --new`）です。
+> - 更新は他のツールと同じく template の再ビルド（`mise run sandbox:build-template <agent>` → `mise run sandbox:recreate`）です。
 
 crit（7842）、plannotator（19433）、tsuzuri の閲覧アプリ（8770）の **host port は既定で sbx が IPv4 ループバックに自動採番します**。
 新規作成時は環境定義の `ports` で `host` を省略します。作成後と再アタッチ時は `sbx ports <sandbox>` を確認し、
