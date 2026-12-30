@@ -1339,7 +1339,7 @@ THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor          # oaut
 THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor --json   # スクリプトから見るとき
 ```
 
-`t3-sandbox` は sbx ごとの名前（`local.t3-sandbox.<sandbox 名>`）でサービスを登録する。
+`t3-sandbox` は sbx ごとの名前（`local.t3-sandbox.threebot.<sandbox 名>`）でサービスを登録する。
 `doctor` の「Background service」は既定名 `threebot.service` の unit ファイルだけを確認し、sbx 用サービスの状態は表示しない。
 既定名の unit ファイルが無い場合は未登録と表示される。
 サービスの状態は `mise run t3bot:service -- status` で確かめる。
