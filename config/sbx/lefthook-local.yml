@@ -75,7 +75,8 @@ pre-commit:
                   run: mise run lint:go
                   fail_text: "❌ [ai-only] Go lint, test, vet, or build failed."
                 - name: python
-                  glob: "**/*.py"
+                  # Ruff は Markdown 内の Python コードブロックも format するため、.md の変更でも確認する。
+                  glob: "**/*.{py,md}"
                   run: mise run lint:python
                   fail_text: "❌ [ai-only] Python lint or format check failed."
                 - name: typescript

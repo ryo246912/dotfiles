@@ -12,12 +12,19 @@ import tempfile
 import termios
 from pathlib import Path
 
-ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".claude-work3", "work3-2": ".claude-work3-2"}
+ACCOUNTS = {
+    "account1": ".claude",
+    "account2": ".claude-account2",
+    "work3": ".claude-work3",
+    "work3-2": ".claude-work3-2",
+}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
+    parser.add_argument(
+        "accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)"
+    )
     args = parser.parse_args()
     accounts = args.accounts or list(ACCOUNTS)
     if any(a not in ACCOUNTS for a in accounts):

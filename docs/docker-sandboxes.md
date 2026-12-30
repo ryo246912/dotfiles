@@ -1259,6 +1259,14 @@ template を渡すときは **`--pull missing` を付けます**。`sbx create` 
 設定共有を無効にして作成した sandbox（`--no-config` や dotfiles が見つからない場合）は、image 内のコピーを使います。
 これは sbx の実行時設定の共有で、ツールのインストール先 `/mise/data` や `/mise/config.toml` はホストと共有しません。
 
+### AI エージェント向け pre-commit の Python 検査
+
+`INSTALL_LOCAL_LEFTHOOK=1` を設定した環境で配置される `lefthook-local.yml` の Python のジョブ
+（`mise run lint:python`）は、`.py` に加えて `.md` の変更でも動きます。Ruff の `ruff format` は
+Markdown 内の `python` コードブロックも整形対象にするためです。ジョブは `ruff check` と `ruff format --check` で
+リポジトリ全体を検査するので、`.md` だけの変更でも無関係な既存の Python 違反で失敗することがあります。
+整形の指摘はファイルと位置だけを出すので、`mise run fix:python` で直します。
+
 ## ホスト連携（mac-host への SSH 経路）
 
 `mac-host` という SSH host 名でホストの sshd へ接続します。

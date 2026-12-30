@@ -108,9 +108,7 @@ def lint_terms(text: str, cwd: str | None, edited: str | None = None) -> list[st
     if edited is not None:
         # Edit の断片だけを lint すると、pre や script の内側の断片を本文と誤るので、ファイル全体を lint して書いた行に絞る。
         # 空行や記号だけの行はどの指摘にも部分一致してしまうので、日本語を含む行だけで照合する。
-        edited_lines = [
-            line.strip() for line in edited.splitlines() if has_japanese(line)
-        ]
+        edited_lines = [line.strip() for line in edited.splitlines() if has_japanese(line)]
         hits = [
             f
             for f in hits
@@ -130,9 +128,7 @@ def lint_terms(text: str, cwd: str | None, edited: str | None = None) -> list[st
 
 def html_text(source: str) -> str:
     text = TAG.sub("", BLOCK_TAG.sub("\n", HIDDEN_BLOCKS.sub("\n", source)))
-    return "\n".join(
-        line.strip() for line in html.unescape(text).splitlines() if line.strip()
-    )
+    return "\n".join(line.strip() for line in html.unescape(text).splitlines() if line.strip())
 
 
 def written_fragments(tool_name: str, tool_input: dict) -> list[str]:
@@ -208,8 +204,7 @@ def outside_hidden_blocks(
         # 同じ文字列が本文にもあれば、どちらを直したか分からないので本文とみなす。
         starts = [m.start() for m in re.finditer(re.escape(fragment), source)]
         return bool(starts) and all(
-            any(s <= start and start + len(fragment) <= e for s, e in spans)
-            for start in starts
+            any(s <= start and start + len(fragment) <= e for s, e in spans) for start in starts
         )
 
     return [f for f in fragments if not hidden(f)]
@@ -253,9 +248,7 @@ def on_post_tool_use(payload: dict) -> str | None:
         to_text = str
     else:
         return None
-    fragments = [
-        f for f in written_fragments(payload.get("tool_name") or "", tool_input) if f
-    ]
+    fragments = [f for f in written_fragments(payload.get("tool_name") or "", tool_input) if f]
     try:
         source = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:

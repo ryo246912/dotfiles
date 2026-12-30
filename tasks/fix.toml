@@ -10,6 +10,7 @@ depends = [
     "fix:yaml",
     "fix:json",
     "fix:md",
+    "fix:python",
 ]
 description = "Run all formatters"
 
@@ -53,6 +54,16 @@ run         = "oxfmt --disable-nested-config '**/*.json'"
 description = "Run fix Markdown files"
 hide        = true
 run         = "oxfmt --disable-nested-config '**/*.md'"
+
+["fix:python"]
+description = "Run fix Python files"
+hide = true
+run = [
+    "ruff check --fix --config config/sbx/lint/ruff.toml .",
+    "ruff format --config config/sbx/lint/ruff.toml .",
+]
+# Ruff は Markdown 内の Python も整形するため、fix:all で fix:md と同じファイルへ同時に書き込ませない。
+wait_for = ["fix:md"]
 
 ["fix:shell"]
 description = "Format shell scripts with shfmt"
