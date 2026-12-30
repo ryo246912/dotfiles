@@ -119,19 +119,8 @@ fi
 if [ "${INSTALL_LOCAL_LEFTHOOK:-0}" = 1 ] && mise which lefthook >/dev/null 2>&1; then
     cd "${CONTAINER_WORKSPACE:?CONTAINER_WORKSPACE is required}"
     workspace_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
-    workspace_branch=""
-    if [ -n "$workspace_root" ]; then
-        workspace_branch=$(git -C "$workspace_root" branch --show-current)
-    fi
     repo_roots=()
-    if [[ "$workspace_branch" == multi-worktree-* ]]; then
-        for child_git in "$PWD"/*/.git; do
-            [ -e "$child_git" ] || continue
-            child_root=$(dirname "$child_git")
-            git -C "$child_root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || continue
-            repo_roots+=("$child_root")
-        done
-    elif [ -n "$workspace_root" ]; then
+    if [ -n "$workspace_root" ]; then
         repo_roots+=("$workspace_root")
     fi
     for repo_root in "${repo_roots[@]}"; do

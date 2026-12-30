@@ -180,8 +180,8 @@ done
 echo "==> 完了。利用可能な template:"
 sbx template ls
 echo
-echo "sbx-agent / multi-worktree dev は agent に合わせて sbx-agent:<agent> を自動で使います"
-echo "別名を使う場合は SBX_AGENT_TEMPLATE か [settings.sandbox].template を設定してください"
+echo "sbx-agent は agent に合わせて sbx-agent:<agent> を自動で使います"
+echo "別名を使う場合は SBX_AGENT_TEMPLATE を設定してください"
 }
 
 main "$@"
@@ -682,7 +682,7 @@ main() {
   # マウント・template・ホストの設定ファイルの変更は作成時に固定されるため、既存の sandbox には
   # 作り直さないと反映されない。sbx-agent が作成時に記録した呼び出し
   # （${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<name>.sh）に --new --setup-only を付けて再実行し、
-  # 同じ指定で作り直す。アタッチはしないので、続けて使うときは multi-worktree dev 等で入る。
+  # 同じ指定で作り直す。アタッチはしないので、続けて使うときは sbx-agent で入る。
   # sandbox を省略すると sbx ls から fzf で複数選択する（Tab で選択）。
   # 作り直すと workspace（ホストと共有するディレクトリ）以外の sandbox 内のデータ（$HOME の中身や
   # 後から入れたパッケージなど）は消えるため、実行前に確認する（--yes で省略）。
@@ -749,7 +749,7 @@ main() {
       # 記録は sbx-agent が sandbox を作成したときに書く。記録を始める前に作った sandbox は、
       # 一度だけ元のコマンドで作り直せば以降はここで作り直せる。
       echo "warn: ${name} の作成時の記録がありません。元のコマンドに --new を付けて作り直してください" \
-        "（例: multi-worktree dev <task> --new / sbx-agent <agent> --new）" >&2
+        "（例: sbx-agent <agent> --new）" >&2
       failed="${failed}${failed:+, }$name"
       continue
     fi

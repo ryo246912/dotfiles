@@ -4,7 +4,7 @@
 microVM の中で動かすための Docker 製ツールです。CLI は `sbx`。
 
 このリポジトリでは、AI エージェントの実行環境に Docker Sandboxes を使います。
-`multi-worktree dev` は sandbox を起動します。
+`sbx-agent` は sandbox を起動します。
 
 ツールチェイン（mise + lint 群 / nvim / crit / plannotator など）とホスト連携は、
 カスタム template と `sbx-agent` が sandbox 側へ用意します。
@@ -120,7 +120,7 @@ secrets:
 
 ### 定義ファイルとビルドが不要
 
-sandbox は CLI 引数と `[settings.sandbox]` だけで起動し、イメージビルドもありません（ツールチェインを入れる template を除く）。
+sandbox は CLI 引数だけで起動し、イメージビルドもありません（ツールチェインを入れる template を除く）。
 宣言的に書きたい場合は `sbxenv.yaml`（後述）も選べます。
 
 ### docker daemon が最初から分離されている
@@ -153,8 +153,7 @@ sbx は隔離の対価として、sandbox ごとにリソースを使います�
 > Sandboxes trade higher resource overhead (a VM plus its own daemon) for complete isolation.
 > — [Architecture](https://docs.docker.com/ai/sandboxes/architecture/)
 
-差が出るのは **並列数** です。1 つだけ長時間動かすなら体感差は小さく、`multi-worktree` で
-複数同時に動かすほど開きます。
+差が出るのは **並列数** です。1 つだけ長時間動かすなら体感差は小さく、複数同時に動かすほど開きます。
 
 ### 構造
 
@@ -204,7 +203,7 @@ sbx
 ### このリポジトリでの実務的な指針
 
 - **並列させるなら上限を明示する。** `sbx-agent` は `--cpus` / `--memory` をそのまま渡すので、
-  `multi-worktree` で複数動かすときは既定（全 CPU・ホストの 50%）に任せず絞るのが無難です。
+  複数動かすときは既定（全 CPU・ホストの 50%）に任せず絞るのが無難です。
 - **使い終わったら止める。** ローカル sandbox には idle 停止が無いので、`sbx stop` で止めるか
   `sbx run --rm` で使い捨てにします。溜まったものは `sbx prune`（停止済みを一括削除）や
   `sbx rm` で片付けます。ディスクは sandbox 単位で増えるので、ここが一番効きます。
@@ -416,7 +415,7 @@ sbx run --name=my-sbx claude ~/dev/app ~/dev/libs:ro ~/.config/git/config:ro
 ### `sbx-agent` ラッパー
 
 `local/bin/sbx-agent`（適用後: `~/.local/bin/sbx-agent`）が **sbx 呼び出しの単一実装**です。
-ccmanager のプリセットと `multi-worktree dev` の両方がこれを経由します。
+ccmanager のプリセットがこれを経由します。
 
 ```bash
 sbx-agent claude                              # カレントディレクトリを workspace に起動
@@ -451,7 +450,7 @@ sbx-agent --help
    `--no-config` はこれらの自動 mount と Git 設定注入を止めるが、明示的な `--mount` / `SBX_AGENT_MOUNTS` は残る。
    既存 sandbox の mount/env は変わらないため、共有をやめる場合は必要なデータを保存して `--new --no-config` で再作成する。
    マウントは作成時にしか付かないため、変更したマウント（個別 Git ファイルからディレクトリへの変更を含む）を既存の sandbox に反映するには
-   `sbx-agent <agent> --new`（`multi-worktree dev ... --new`）で作り直す。
+   `sbx-agent <agent> --new` で作り直す。
    作成時の呼び出しは `${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<sandbox 名>.sh` に記録され、
    `mise run sandbox:recreate` で選んだ sandbox をまとめて同じ指定で作り直せる。記録を始める前に作った
    sandbox は記録が無いため、元のコマンドに `--new` を付けて一度だけ作り直す必要がある。
@@ -475,46 +474,6 @@ agent ごとの設定ディレクトリの対応（`--config-dir` で上書き�
 
 `SBX_AGENT_MOUNTS` に `,` 区切りでパスを並べると、追加 workspace をまとめて指定できます
 （`:` は read-only 指定の `:ro` と衝突するため区切り文字は `,`）。
-
-### `multi-worktree dev`
-
-`multi-worktree dev` のバックエンドは Docker Sandboxes です。
-task root（全リポジトリの worktree をまとめた親ディレクトリ）が primary workspace になり、
-`sbx-agent` に委譲します。
-
-```bash
-multi-worktree dev feat/add-auth                      # 既定 agent を sandbox で起動
-multi-worktree dev feat/add-auth claude               # agent を指定
-multi-worktree dev feat/add-auth codex -- --continue  # agent に引数を pass-through
-multi-worktree dev feat/add-auth claude --branch=auto # branch mode
-multi-worktree dev feat/add-auth --new                # sandbox を削除して作り直す
-multi-worktree dev feat/add-auth --rm                 # 終了時に sandbox を削除
-multi-worktree dev feat/add-auth --name=my-sbx        # sandbox 名を明示
-```
-
-設定は `~/.config/multi-worktree/config.toml` の `[settings.sandbox]` で行います。
-
-```toml
-[settings.sandbox]
-# dev サブコマンドのバックエンド
-backend = "sbx"
-# agent 名を省略したときに起動する agent
-default_agent = "claude"
-# sandbox 名の接頭辞（sandbox 名は <prefix>-<task>-<agent>）
-name_prefix = "mw"
-# 共有 skills store の扱い（off | readonly | readwrite）
-skills = "readonly"
-# sandbox template の OCI 参照（空なら sbx-agent の既定 = agent ごとの sbx-agent:<agent>）
-# 設定すると全 agent で同じ template になるため、agent と FLAVOR が合わないと kit が適用されず、作成失敗またはログインを求められる
-# template = "sbx-agent:claude"
-# リソース上限
-# cpus = "4"
-# memory = "8g"
-# 公開ポート（host:sandbox）
-# publish_ports = ["7842:7842"]
-# task root に加えてマウントする workspace（sbx-agent の既定分は書かなくてよい）
-extra_workspaces = []
-```
 
 ### ccmanager
 
@@ -811,13 +770,11 @@ sandbox で使う MCP は `config/sbx/mcp*.yml` から `mise run sandbox:mcp-add
 ### タスクごと
 
 ```bash
-# 1. worktree を一括作成（全リポジトリに同じブランチの worktree ＋ task 設定を作る）
-multi-worktree create feat/add-auth
+# 1. worktree を作って移動
+git worktree add ../feat-add-auth -b feat/add-auth
+cd ../feat-add-auth
 
-# 2. task root へ移動
-multi-worktree cd feat/add-auth
-
-# 3. ccmanager を起動して preset を選ぶ
+# 2. ccmanager を起動して preset を選ぶ
 ccm
 ```
 
@@ -836,14 +793,6 @@ ccmanager の preset 一覧で `Claude account1 (Docker Sandbox)` などの sand
 4. sandbox 内で初期化（nvim / agent-lessons の symlink と Basic Memory の登録 / `mac-host` SSH config / crit）
 5. `sbx run` でアタッチ
 
-`multi-worktree dev` から直接起動することもできます。
-
-```bash
-multi-worktree dev feat/add-auth              # 既定 agent
-multi-worktree dev feat/add-auth codex        # agent 指定
-multi-worktree dev feat/add-auth --rm         # 終了時に sandbox を削除
-```
-
 ### セッション中
 
 | やりたいこと                      | コマンド（ホスト側の別端末から）                  |
@@ -857,7 +806,7 @@ multi-worktree dev feat/add-auth --rm         # 終了時に sandbox を削除
 ### 片付け
 
 ```bash
-multi-worktree remove feat/add-auth   # worktree を一括削除
+git worktree remove ../feat-add-auth # worktree を削除
 sbx rm <sandbox-name>                 # sandbox（VM・インストール済みパッケージ・生成物）を削除
 sbx prune                             # 使っていない sandbox をまとめて削除
 ```
@@ -979,8 +928,8 @@ linked worktree の `.git` file や common git dir 側の `worktrees/<name>/gitd
 
 パスが一致するので考慮はほぼ不要ですが、
 **linked worktree の common git dir を追加 workspace として渡す**必要は残ります
-（task root だけ渡すと `.git` pointer file の指す先が見えない）。
-`sbx-agent` と `multi-worktree dev` が自動で渡します。詳細は
+（worktree だけ渡すと `.git` pointer file の指す先が見えない）。
+`sbx-agent` が自動で渡します。詳細は
 [worktree と Git metadata の mount](#worktree-と-git-metadata-の-mount) を参照してください。
 
 ### ホスト設定は symlink なので dotfiles リポジトリも渡す
@@ -1045,20 +994,6 @@ root が sandbox から見えないため、`~/.config` 配下の symlink を解
 レビュー前に何も手元へ入れたくないときや、同じリポジトリで複数エージェントを並列に走らせたいときに
 向いています。ブランチは作成時にホストが checkout している ref に追従するだけで、自動では作られません。
 
-### multi-worktree では使えない
-
-`sbx` は **main worktree 以外から `--clone` を拒否します**。
-clone mode はホストのリポジトリを read-only で bind mount してそこから clone しますが、
-linked worktree の `.git` は「ファイル」で、中身は common git dir を指す `gitdir:` という
-ポインタです。read-only マウントされた worktree ディレクトリだけでは
-このポインタの先（実体リポジトリの `.git`）に到達できず、clone 元として使えません。
-
-公式ドキュメントも「clone mode is rejected from inside a Git worktree other than the main one」
-と明記しており、`multi-worktree` の task root は linked worktree の集まりなので対象外です。
-
-そのため生成物の置き場所を分ける目的には clone mode を使えず、
-次の運用にしています。
-
 ## 生成物（`node_modules` 等）の扱い
 
 sandbox では `node_modules` / `.venv` / `target` などの生成物を**分離しません**。
@@ -1075,7 +1010,7 @@ checkout 間で混ざることはありません。
 
 | ディレクトリ                              | 生成物の持ち主 | 用途                                                     |
 | ----------------------------------------- | -------------- | -------------------------------------------------------- |
-| worktree（`multi-worktree` / ccmanager）  | sandbox        | エージェントの実装・テスト（Linux 版の `node_modules`）  |
+| worktree（ccmanager）                     | sandbox        | エージェントの実装・テスト（Linux 版の `node_modules`）  |
 | main のチェックアウト（例: `~/dotfiles`） | ホスト         | 動作確認。ブランチを checkout してホストで install・実行 |
 
 - worktree でホストから install やテストをしない（ネイティブモジュールが Linux 版 / macOS 版で
@@ -1084,15 +1019,15 @@ checkout 間で混ざることはありません。
 
 ## worktree と Git metadata の mount
 
-`multi-worktree` の task root には各リポジトリの **linked worktree** が並びます。linked worktree の
+linked worktree の
 `.git` は file であり、実体リポジトリの common git dir（`<repo>/.git`）を**絶対パス**で参照します。
-task root だけを workspace として渡すと、sandbox 内から common git dir が見えず git が壊れます
+worktree だけを workspace として渡すと、sandbox 内から common git dir が見えず git が壊れます
 （公式ドキュメントも
 [Host worktree](https://docs.docker.com/ai/sandboxes/workflows/git/) の制限として
 「`.git` pointer file を解決できず git が使えない」と明記しています）。
 
 sbx はホストと同じ絶対パスに workspace をマウントするため、common git dir を追加 workspace として
-渡せばホスト・sandbox のどちらでも同じパスで git が解決できます。`multi-worktree dev` と `sbx-agent` は
+渡せばホスト・sandbox のどちらでも同じパスで git が解決できます。`sbx-agent` は
 `git rev-parse --path-format=absolute --git-common-dir` でこれを解決して自動で渡します。
 追加で渡すのは common git dir だけで、次の点に注意します。
 
@@ -1100,8 +1035,7 @@ sbx はホストと同じ絶対パスに workspace をマウントするため�
 - relative-paths 形式の worktree（`git worktree add --relative-paths` /
   `worktree.useRelativePaths`）は絶対パス mount では解決できないため、warn を出してスキップします
 - `--clone`（clone mode）は **main 以外の worktree からは使えません**。sbx 側が
-  「read-only bind mount が worktree の `.git` pointer file を解決できない」として拒否するため、
-  multi-worktree の task root では利用できません
+  「read-only bind mount が worktree の `.git` pointer file を解決できない」として拒否します
 
 ## ホストの git 設定とコミット署名
 
@@ -1595,8 +1529,6 @@ mise run sandbox:mcp-load              # sandbox も fzf で選ぶ
 mise run sandbox:mcp-load my-sandbox   # sandbox を指定して MCP だけ選ぶ（MCP 選択で Esc すると全て unload）
 ```
 
-multi-worktree からは `[settings.sandbox].static_mcp` でも指定できます。
-
 ### 読み込みとコンテキスト
 
 登録（`sbx mcp add`）しただけで `load` していない MCP は、agent のコンテキストを使いません。
@@ -1663,7 +1595,7 @@ tmux からは `prefix + C-d` のツール選択（`config/tmux/tmux.conf`）に
 - sandbox **の中**のコンテナ管理 → `sbx exec -it <name> docker ps` のように中から操作する。
   `lazydocker` を template に足せば `sbx exec -it <name> lazydocker` で中の daemon を見られます
 - このリポジトリの運用レイヤ → `ccmanager`（セッション切り替え）と
-  `multi-worktree list` / `dev`（タスク単位の起動）
+  `sbx-agent`（sandbox の起動）
 
 ## sbx の宣言的な設定と拡張機能
 
@@ -2319,4 +2251,3 @@ OAuth / `--no-config` では `/home/agent/.claude/projects` への追加マウ�
 - [sbx CLI リファレンス](https://docs.docker.com/reference/cli/sbx/)
 - [環境ファイル（`sbxenv.yaml`）](https://docs.docker.com/ai/sandboxes/configuration/environment-files/)
 - [kits（カスタマイズ）](https://docs.docker.com/ai/sandboxes/customize/)
-- [docs/multi-worktree.md](multi-worktree.md) - multi-worktree との統合
