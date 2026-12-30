@@ -285,10 +285,11 @@ selected="$(printf '%s\n' "$rows" | fzf --multi --prompt='ローカル設定> ')
 # 新規ファイルにはトークンなどを書くため、本人だけが読める権限で作る。
 umask 077
 while IFS=$'\t' read -r _ template target <&3; do
-  mkdir -p "$(dirname "$target")"
-  # 先に cp すると、保存せず終了したときにプレースホルダのままの設定が残るため、バッファにだけ読み込む。
+  # 先に cp や mkdir をすると、保存せず終了したときにプレースホルダのままの設定や空のディレクトリが残るため、
+  # 雛形はバッファにだけ読み込み、親ディレクトリは保存時に作る。
   nvim -d "$MISE_PROJECT_ROOT/$template" "$target" \
     -c 'setlocal readonly nomodifiable nofoldenable | wincmd w | setlocal nofoldenable' \
-    -c 'if !filereadable(expand("%:p")) | call setline(1, readfile(expand("#1:p"))) | diffupdate | endif'
+    -c 'if !filereadable(expand("%:p")) | call setline(1, readfile(expand("#1:p"))) | diffupdate | endif' \
+    -c 'autocmd BufWritePre <buffer> call mkdir(expand("<afile>:p:h"), "p")'
 done 3<<<"$selected"
 '''
