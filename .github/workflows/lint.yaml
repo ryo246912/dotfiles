@@ -66,6 +66,8 @@ jobs:
               - "**/*.py"
               - "**/*.md"
               - "**/ruff.toml"
+              - "mise.toml"
+              - "mise.lock"
             toml:
               - "**/*.toml"
             actions:

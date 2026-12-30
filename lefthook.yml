@@ -133,7 +133,8 @@ pre-push:
           - name: lint:python
             run: mise run lint:python
             # Ruff は Markdown 内の Python コードブロックも整形対象にする。
-            glob: ["**/*.py", "**/*.md", "**/ruff.toml"]
+            # 既定の glob では **/*.md がルート直下に一致しないため、*.md と書く（* は / にも一致する）。
+            glob: ["*.py", "*.md", "**/ruff.toml", "mise.toml", "mise.lock"]
             fail_text: "❌ [pre-push] python lint failed. Run: mise run fix:python"
           - name: lint:arbitre
             run: mise run lint:arbitre
