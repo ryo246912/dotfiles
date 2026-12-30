@@ -6,7 +6,7 @@
 ## 対象範囲
 
 対象は拡張子が `.sh` のファイルだけ。shebang による探索は行わないため、
-`local/bin/sbx-agent` や `config/devcontainer/scripts/crit` などの拡張子なしスクリプト、
+`local/bin/sbx-agent` や `config/sbx/scripts/crit` などの拡張子なしスクリプト、
 `.bash`・`.zsh` は対象外。ShellCheck の初期導入では既存の `lint:shell` と同じ
 ファイル範囲に限定し、拡張子なしスクリプトへの検査拡大は別途扱う。
 
@@ -19,4 +19,4 @@
   グローバルの `lint:all` には含まれない。
 
 書式確認の `lint:shell`（shfmt）は別タスクで、リポジトリの `lint:all` には含まれない。
-その hook での強制は AI 用 devcontainer に限定する。
+その hook での強制は AI 用 sandbox に限定する。
