@@ -26,12 +26,12 @@
         },
         {
           "matcher": "Bash|Grep|Glob",
-          "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"$HOME/.config/sbx/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 5
         },
         {
           "matcher": "Bash",
-          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"$HOME/.config/sbx/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
         },
         {
@@ -108,12 +108,12 @@
       "preToolUse": [
         {
           "matcher": "Bash|exec_command|shell_command|shell",
-          "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"$HOME/.config/sbx/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 5
         },
         {
           "matcher": "Bash|exec_command|shell_command|shell",
-          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+          "command": "f=\"$HOME/.config/sbx/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
           "timeout": 600
         }
       ]
@@ -123,12 +123,12 @@
     "hooks": {
       "preToolUse": [
         {
-          "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
+          "command": "f=\"$HOME/.config/sbx/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
           "timeout": 5,
           "matcher": "bash"
         },
         {
-          "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
+          "command": "f=\"$HOME/.config/sbx/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\" --copilot",
           "timeout": 600,
           "matcher": "bash"
         }

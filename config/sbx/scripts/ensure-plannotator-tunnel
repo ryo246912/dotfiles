@@ -52,7 +52,7 @@ done
 
 if [ "$ready" = true ]; then
 	start_time=$(awk '{print $22}' "/proc/${pid}/stat")
-	nohup "$HOME/.config/devcontainer/scripts/monitor-plannotator-tunnel" \
+	nohup "$HOME/.config/sbx/scripts/monitor-plannotator-tunnel" \
 		"$pid" "$start_time" "$port" "$pid_file" >/dev/null 2>&1 9>&- &
 	exit 0
 fi
@@ -60,5 +60,5 @@ fi
 kill "$pid" 2>/dev/null || true
 cat "$log_file" >&2
 rm -f "$pid_file"
-printf 'Port %s may already be used by another devcontainer.\n' "$port" >&2
+printf 'Port %s may already be used by another sandbox.\n' "$port" >&2
 exit 1

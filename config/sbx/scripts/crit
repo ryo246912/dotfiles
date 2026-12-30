@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# pristineな`crit` CLIへdevcontainer固有の処理を追加するラッパー。
+# pristineな`crit` CLIへsandbox固有の処理を追加するラッパー。
 #
 # crit skill本体はupstreamの内容をそのまま利用する。リポジトリ固有の次の処理は
 # skill本文ではなく、このラッパーへ実装してエージェントのコンテキスト消費を避ける。
 #
-#   1. post-start.shが~/.crit-host-portへ記録したhost側の公開URLを追加出力する。
+#   1. sandbox-post-create.shが~/.crit-host-portへ記録したhost側の公開URLを追加出力する。
 #      crit本体の出力は変更しない。
 #   2. crit daemon起動中に次のレビューを開始したとき、mac-hostへ再レビュー待ちを通知する。
 #   3. `--detach`を先頭に付けると、レビューをエージェントのセッションから切り離して起動し、起動ログを出してすぐ戻る。
@@ -29,7 +29,7 @@ fi
 # sandbox ではプロキシ（HTTP(S)_PROXY）が設定されており、NO_PROXY に無いローカル宛ての接続も
 # プロキシ経由になって "Approval required…" が返る。/etc/sandbox-persistent.sh 側でも足しているが
 # （sandbox-post-create.sh の setup_no_proxy）、それを読まない起動経路や sbx が同ファイルを
-# 書き直した場合でも確実に効くよう、ここでも足す（devcontainer ではプロキシが無いので無害）。
+# 書き直した場合でも確実に効くよう、ここでも足す（プロキシが無い環境では無害）。
 for __np_host in 0.0.0.0 localhost 127.0.0.1 ::1; do
 	case ",${NO_PROXY:-}," in *",${__np_host},"*) ;; *) NO_PROXY="${NO_PROXY:+${NO_PROXY},}${__np_host}" ;; esac
 	case ",${no_proxy:-}," in *",${__np_host},"*) ;; *) no_proxy="${no_proxy:+${no_proxy},}${__np_host}" ;; esac

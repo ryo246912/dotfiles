@@ -484,7 +484,6 @@ agent-lessons-sync
 
 ## 制約と注意
 
-- **devcontainer の中では動かない。** Basic Memory と clone はホストにだけあるため、hook は何も出さずに終わる
 - **Docker Sandboxes（`sbx-agent`）では、同期と週次収集も sandbox 内で実行できる。** ホストの clone を `.git` を含めて
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
