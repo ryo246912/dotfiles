@@ -2,6 +2,8 @@
 description = "Install a GitHub Skill for Copilot/Cursor/Codex/Claude Code at user scope with pinning"
 run = '''
 python3 -c '
+import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -15,12 +17,8 @@ if shutil.which("gh") is None:
     print("Error: gh command is required.", file=sys.stderr)
     sys.exit(127)
 
-if len(sys.argv) < 2:
-    print("Usage: mise run gh:skill-install-all OWNER/REPO [SKILL_OR_PATH[@VERSION]] [extra gh skill install flags...]", file=sys.stderr)
-    sys.exit(0)
-
-repo = sys.argv[1]
-install_args = sys.argv[2:]
+repo = os.environ["usage_repo"]
+install_args = shlex.split(os.environ.get("usage_install_args", ""))
 has_pin = any(arg == "--pin" or arg.startswith("--pin=") for arg in install_args)
 pin_args = []
 
@@ -98,5 +96,9 @@ else:
             ["gh", "skill", "install", repo, *install_args, "--agent", agent, "--scope", "user", *pin_args],
             check=True,
         )
-' "$@"
+'
+'''
+usage = '''
+arg "<repo>" help="インストール元の OWNER/REPO"
+arg "[install_args]" var=#true double_dash="automatic" help="SKILL_OR_PATH[@VERSION] と gh skill install に渡すオプション"
 '''

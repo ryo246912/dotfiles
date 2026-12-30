@@ -4,15 +4,15 @@
 Personal-file filtering, template creation and interactive selection are kept in
 Python because embedding them in a mise shell task would obscure these checks.
 """
-import argparse
+# ruff: noqa: SIM112 -- mise exports lowercase usage_* variables.
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 
 def choose(rows, prompt):
@@ -25,7 +25,7 @@ def choose(rows, prompt):
         labels = [f"{i}\t{json.dumps(row, ensure_ascii=False)}" for i, row in enumerate(rows)]
         result = subprocess.run(["fzf", "--multi", "--delimiter=\t", "--with-nth=2..",
                                  "--prompt=" + prompt + "> "], input="\n".join(labels),
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, check=False)
         if result.returncode in (1, 130):
             raise SystemExit(0)
         result.check_returncode()
@@ -143,19 +143,15 @@ def edit(row, editor):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--list", action="store_true", help="候補のパスをJSONで表示（内容は読まない）")
-    parser.add_argument("--editor", help="エディタのコマンド（既定 VISUAL / EDITOR / vi）")
-    args = parser.parse_args()
     home = Path.home()
     rows = discover(home)
-    if args.list:
+    if os.environ.get("usage_list") == "true":
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
     labels = [f"{r['relative']}  [{'+'.join(c['environment'] for c in r['copies'])}]"
               + (" [exampleから作成]" if any(c["template"] for c in r["copies"]) else "") for r in rows]
     selected = [rows[i] for i in choose(labels, "個人設定")]
-    editor = args.editor or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
+    editor = os.environ.get("usage_editor") or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
     for row in selected:
         # Refresh candidates and existence before each edit; earlier edits may have changed them.
         if row not in discover(home):
