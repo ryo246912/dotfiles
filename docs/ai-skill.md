@@ -232,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの4 skill
+- Ponytailの3 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
@@ -713,12 +713,11 @@ Ponytailは、YAGNI、standard library、native platform機能、既存dependenc
 選ぶcoding workflowです。短いcodeを目的化するのではなく、security、accessibility、trust boundaryのvalidation、
 data lossを防ぐerror handlingは省略しません。
 
-| skill                 | 用途                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `ponytail`            | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる                                    |
-| `ponytail-review`     | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す                               |
-| `ponytail-audit`      | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する                                        |
-| `ponytail-task-to-pr` | taskからbranch・実装・PR作成まで進め、新しい`ponytail-review` agentのreviewと修正を指摘が無くなるまで繰り返す |
+| skill             | 用途                                                                            |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `ponytail`        | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる      |
+| `ponytail-review` | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す |
+| `ponytail-audit`  | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する          |
 
 ### 使い方
 
@@ -740,14 +739,7 @@ correctness、security、performanceのreviewを置き換えないため、必�
 $ponytail-review を使って、現在のdiffから削除できるabstractionを探してください。
 ```
 
-APM は4つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
-`ponytail-task-to-pr` はbranchのpush、PRの作成、reviewコメントの投稿・resolveまでGitHubへ書き込むため、
-Claude Codeでは`skillOverrides`を`user-invocable-only`にしています（upstreamも`disable-model-invocation: true`）。
-Codexでは`apm:skill-policy`が`~/.agents/skills/ponytail-task-to-pr/agents/openai.yaml`に
-`policy.allow_implicit_invocation: false`を設定し、`$ponytail-task-to-pr`で明示したときだけ呼び出せるようにします。
-この設定は`apm:install` / `apm:ci` / `apm:sync`の末尾で適用し、upstreamの本文やlockfileは変更しません。
-`/ponytail-task-to-pr <issue URL・ticket・文章>`で始め、計画の確認に答えてから進めます。開いているPRのURLを渡すと、
-そのPRの続きからreviewを回します。このリポジトリでは、PRの作成・本文の書き方をリポジトリの`CLAUDE.md`と`docs/`に従わせます。
+APM は3つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。
 Ponytail の起動・モード切替用の hooks は配布しません。
 
