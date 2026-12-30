@@ -501,6 +501,20 @@ GitHub PRをreviewする場合はPR URLを渡します。
 $plannotator-review https://github.com/owner/repository/pull/123
 ```
 
+0.29.56以降、PRに投稿せずagentにだけreviewを返すときは`--agent-only`を付けます。review画面からPRへ投稿する手段が無くなり、
+serverも投稿を拒否するため、commentとApproveはagentにだけ届きます（[#6416](https://github.com/backnotprop/plannotator/pull/6416)）。
+あわせて0.29.56から、`--agent-only`の有無にかかわらず、PRの本文やPR上のcommentに付けたnoteも個別の項目としてagentに届きます。
+
+```text
+$plannotator-review https://github.com/owner/repository/pull/123 --agent-only
+```
+
+skillを使わずに起動するときは、CLIに同じflagを渡します。
+
+```bash
+plannotator review 'https://github.com/owner/repository/pull/123' --agent-only
+```
+
 0.29.54以降、plan review・annotateでは画像をクリックしてその位置にcommentを付けたり、dragで範囲を指定したりできます。
 agentには画像上の正確な位置が渡ります（[#6299](https://github.com/backnotprop/plannotator/pull/6299)）。
 0.29.55以降、code reviewに含まれる動画も同じviewerで開き、画面上の位置と再生時刻にcommentを付けられます。
