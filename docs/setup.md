@@ -418,7 +418,7 @@
     - プロファイル名: aws-vault・Terraform・`mcp.<role>.yml` の `--profile` と揃える
 
     ```sh
-    cp ~/.aws/config.example ~/.aws/config
+    cp -n ~/.aws/config.example ~/.aws/config
     nvim ~/.aws/config
     aws sso login --sso-session work
     aws-vault list
@@ -430,8 +430,8 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp kits/work3/common/common.yaml.example kits/work3/common/common.yaml
-    cp mcp.work3.yml.example mcp.work3.yml
+    cp -n kits/work3/common/common.yaml.example kits/work3/common/common.yaml
+    cp -n mcp.work3.yml.example mcp.work3.yml
     nvim kits/work3/common/common.yaml mcp.work3.yml
     mise run sandbox:mcp-add
     # 許可ドメインは次の sandbox 作成時に反映。
@@ -443,7 +443,7 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp mcp.work2.yml.example mcp.work2.yml
+    cp -n mcp.work2.yml.example mcp.work2.yml
     nvim mcp.work2.yml
     mise run sandbox:mcp-add
     ```
