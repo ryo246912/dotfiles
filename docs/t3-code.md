@@ -367,6 +367,9 @@ template に agy が入っていない既存の Sandbox では、ログインの
 nightly `0.1.19-nightly.20261228.6911` 以降は、Settings の **Continue threads after server updates** がオンなら、
 再起動で中断した `/compact` をやり直し、その後ろにキューで待っていたメッセージも順に送る（Stop で止めたものは止めたまま）。
 以前は **Resume** を押すまで待ったままだった（[PR #67005](https://github.com/pingdotgg/t3code/pull/67005)）。
+nightly `0.1.19-nightly.20261229.6965` 以降は、再起動前に Claude が読み終えたメッセージを再起動後にもう一度送らない（[PR #68166](https://github.com/pingdotgg/t3code/pull/68166)）。
+nightly `0.1.19-nightly.20261229.6978` 以降は、再起動やエージェントの終了で失われたバックグラウンド作業（待機中の Monitor やコマンド）を次のターンでエージェントに知らせる。
+以前は通知されず、その作業を待つスレッドが止まったままになることがあった（[PR #68336](https://github.com/pingdotgg/t3code/pull/68336)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
@@ -405,6 +408,9 @@ sandbox に渡したディレクトリへ保存する。ホストの任意の別
 nightly `0.1.19-nightly.20261228.6939` 以降は、GitHub などでコピーした `git clone <URL>` や `gh repo clone <owner>/<repo>` の
 コマンドをそのまま Add project に貼り付けても clone できる
 （[PR #67569](https://github.com/pingdotgg/t3code/pull/67569) · [PR #67682](https://github.com/pingdotgg/t3code/pull/67682)）。
+nightly `0.1.19-nightly.20261229.6965` 以降は、GitHub の検索・ファイル検索ページなどの URL を貼り付けてもそのリポジトリを clone する（[PR #68010](https://github.com/pingdotgg/t3code/pull/68010)）。
+nightly `0.1.19-nightly.20261229.6978` 以降は、`gh repo clone <URL>` の形や、ファイル作成・アップロード・削除ページの URL も受け付ける
+（[PR #68360](https://github.com/pingdotgg/t3code/pull/68360) · [PR #68278](https://github.com/pingdotgg/t3code/pull/68278)）。
 
 ### 設定を全環境へそろえる（nightly 20261224 以降）
 
