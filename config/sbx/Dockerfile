@@ -142,7 +142,11 @@ RUN ln -s /mise/aqua-registry /mise/cache/aqua-registry \
 # ~/.config/sbx 配下へ置くので、
 # tasks が参照する ${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/... がそのまま解決する。
 COPY --chown=agent:agent tasks /mise/tasks
-COPY --chown=agent:agent . ${AGENT_HOME}/.config/sbx
+# 全体（COPY .）にしないのは、git 管理外の mcp.*.yml や allow-domains.*.txt などの環境別・私的な設定を
+# image に焼き込まないため。
+COPY --chown=agent:agent lint ${AGENT_HOME}/.config/sbx/lint
+COPY --chown=agent:agent scripts ${AGENT_HOME}/.config/sbx/scripts
+COPY --chown=agent:agent lefthook-local.yml ${AGENT_HOME}/.config/sbx/lefthook-local.yml
 
 # sandbox 内の Claude Code に、エージェント自身の設定（共有している ~/.claude.json など）にある
 # stdio サーバ（npx / uvx）を読み込ませない。sandbox で使う MCP はホストに登録した sbx mcp で、

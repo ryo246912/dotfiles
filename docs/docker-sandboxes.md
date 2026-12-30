@@ -818,7 +818,7 @@ multi-worktree create feat/add-auth
 multi-worktree cd feat/add-auth
 
 # 3. ccmanager を起動して preset を選ぶ
-ccmc
+ccm
 ```
 
 ccmanager の preset 一覧で `Claude account1 (Docker Sandbox)` などの sandbox preset を選ぶと、
