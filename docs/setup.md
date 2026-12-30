@@ -536,7 +536,8 @@
 雛形がある行は、ホストで次のタスクを使うと、コピーせずに編集できます。
 
 ```sh
-mise run dotfiles:config
+cd ~/dotfiles
+mise run bootstrap:dotfiles:config
 ```
 
 - `fzf` で選ぶ（Tab で複数選択）と、`nvim` の差分表示で左に雛形（読み取り専用）、右に実ファイルが開く
