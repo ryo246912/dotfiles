@@ -393,7 +393,8 @@ select_hunk_base() {
 		--header="hunkの差分のbaseを選択してください (base...HEAD)" \
 		--delimiter='\t' \
 		--with-nth=2 \
-		--preview='git log --oneline --color=always {1}...HEAD; echo; git diff --stat --color=always {1}...HEAD' \
+		--preview='git log --oneline --color=always {1}...HEAD' \
+		--preview2='git diff --stat --color=always {1}...HEAD' \
 		--preview-window="right:60%")
 
 	if [ -z "$selected" ]; then
