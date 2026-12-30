@@ -3,8 +3,6 @@ description = "Build the Docker Sandboxes template with the devcontainer toolcha
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
 
 # devcontainer と同じツール群（~/.config/devcontainer/mise.toml）を入れた sandbox template を
@@ -60,6 +58,8 @@ dockerfile="${context}/Dockerfile.sandbox"
 # template は 1 つ数 GB になるため、使う agent だけ作る。fzf が無い・端末でないときは claude だけ。
 #   mise run sandbox:build-template                # fzf で選ぶ
 #   mise run sandbox:build-template codex copilot  # 指定した agent だけ
+# usage が shell-quote した可変長引数を復元する。
+eval "set -- ${usage_agents:-}"
 agents="$*"
 [ -n "$agents" ] || agents="${SBX_TEMPLATE_AGENTS:-}"
 if [ -z "$agents" ]; then
@@ -184,7 +184,12 @@ echo "sbx-agent / multi-worktree dev は agent に合わせて sbx-agent:<agent>
 echo "別名を使う場合は SBX_AGENT_TEMPLATE か [settings.sandbox].template を設定してください"
 }
 
-main "$@"
+main
+'''
+usage = '''
+arg "[agents]" var=#true help="作成する agent（省略時は SBX_TEMPLATE_AGENTS、fzf、claude の順）" {
+  choices "claude" "codex" "copilot"
+}
 '''
 
 ["sandbox:coderabbit-login"]
@@ -218,21 +223,16 @@ sbx daemon restart
 
 ["sandbox:setup"]
 description = "Host-side setup for Docker Sandboxes (SSH, skills, Claude binding; --yes also asks y/n for setup-token and sandbox recreation)"
+raw = true
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結するため、本体を main にする。
 main() {
   # 使い方: mise run sandbox:setup [--yes]
   # lefthook の post-checkout / post-merge からも呼ぶため、既定では対話せずに setup-token と
   # sandbox の作成/再作成をスキップする。
   yes_arg=""
-  for arg in "$@"; do
-    case "$arg" in
-      -y | --yes) yes_arg=--yes ;;
-      *) echo "error: 不明な引数: $arg（usage: mise run sandbox:setup [--yes]）" >&2; exit 2 ;;
-    esac
-  done
+  if [ "${usage_yes:-false}" = true ]; then yes_arg=--yes; fi
 
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
 
@@ -263,7 +263,10 @@ echo "==> 現在の設定"
 sbx secret ls || true
 sbx policy ls || true
 }
-main "$@"
+main
+'''
+usage = '''
+flag "-y --yes" help="setup-token と sandbox の作成・再作成について対話で確認する"
 '''
 
 ["sandbox:mcp-add"]
@@ -415,8 +418,6 @@ description = "Reset loaded MCP servers in a running sandbox, then load only tho
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:mcp-load [sandbox-name]
   # sbx-agent の --static-mcp で読み込まなかった MCP を、起動済みの sandbox へ後から足す。
@@ -428,7 +429,7 @@ main() {
     command -v "$cmd" >/dev/null 2>&1 || { echo "error: $cmd が必要です（mise install）" >&2; exit 127; }
   done
 
-  sandbox="${1:-}"
+  sandbox="${usage_sandbox:-}"
   if [ -z "$sandbox" ]; then
     sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
     [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
@@ -487,7 +488,11 @@ main() {
   [ -z "$failed" ] || { echo "error: 読み込めなかった MCP サーバ: ${failed}" >&2; exit 1; }
 }
 
-main "$@"
+main
+'''
+usage = '''
+arg "[sandbox]" help="読み込み先の sandbox（省略時は fzf で選択）"
+complete "sandbox" run="sbx ls | awk 'NR > 1 { print $1 }'"
 '''
 
 ["sandbox:network-allow"]
@@ -495,16 +500,14 @@ description = "Allow a sandbox (selected with fzf) to reach <host>:<port> (https
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:network-allow [sandbox-name] [<host>:<port> | https://<host>[:<port>]]
   # sandbox を省略すると fzf で選び、宛先を省略すると入力を求める。
   # https:// で始まる場合は取り除き、ポートが無ければ 443 とする。パス（/ 以降）は無視する。
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
 
-  sandbox="${1:-}"
-  target="${2:-}"
+  sandbox="${usage_sandbox:-}"
+  target="${usage_target:-}"
   if [ -z "$sandbox" ]; then
     command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
     sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
@@ -567,7 +570,12 @@ main() {
   echo "✅ $sandbox から $host:$port への通信を許可しました"
 }
 
-main "$@"
+main
+'''
+usage = '''
+arg "[sandbox]" help="通信を許可する sandbox（省略時は fzf で選択）"
+arg "[target]" help="host:port または https://host[:port]（省略時は対話で入力）"
+complete "sandbox" run="sbx ls | awk 'NR > 1 { print $1 }'"
 '''
 
 ["sandbox:mcp-auth"]
@@ -575,21 +583,14 @@ description = "Re-run OAuth for registered MCP servers on the host (pick with fz
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:mcp-auth [name...]
   # gateway に登録した MCP は sandbox の /mcp では mcp-gateway 1 つにまとまり、サーバごとに再認証できないため、
   # ホストで sbx mcp auth する。
   # sbx mcp auth は認可済みでもやり直すので、登録し直さない（sbx mcp rm すると登録ごと認可が消える）。
   # name を省略すると fzf で複数選択する（Tab で選択）。プレビュー欄に sbx mcp auth status を出す。
-  case "${1:-}" in
-    -h | --help)
-      echo "使い方: mise run sandbox:mcp-auth [name...]"
-      echo "  name を省略すると、登録済みの MCP から fzf で選ぶ（Tab で複数選択）"
-      return 0
-      ;;
-  esac
+  # usage が shell-quote した可変長引数を復元する。
+  eval "set -- ${usage_names:-}"
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
   if [ "$#" -eq 0 ]; then
     command -v fzf >/dev/null 2>&1 || { echo "error: fzf が必要です（mise install）" >&2; exit 127; }
@@ -667,7 +668,11 @@ NAMES
   [ -z "$failed" ] || { echo "error: 再認証できなかった MCP サーバ: ${failed}" >&2; exit 1; }
 }
 
-main "$@"
+main
+'''
+usage = '''
+arg "[names]" var=#true help="再認証する MCP サーバ（省略時は fzf で複数選択）"
+complete "names" run="sbx mcp ls -q"
 '''
 
 ["sandbox:recreate"]
@@ -675,8 +680,6 @@ description = "Recreate sandboxes (selected with fzf) with the sbx-agent argumen
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:recreate [--yes] [sandbox-name...]
   # マウント・template・ホストの設定ファイルの変更は作成時に固定されるため、既存の sandbox には
@@ -687,21 +690,16 @@ main() {
   # 作り直すと workspace（ホストと共有するディレクトリ）以外の sandbox 内のデータ（$HOME の中身や
   # 後から入れたパッケージなど）は消えるため、実行前に確認する（--yes で省略）。
   # Claude / Codex の副エージェントのログインは sbx-agent が退避・復元する。
-  assume_yes=false
-  names=""
-  for arg in "$@"; do
-    case "$arg" in
-      -y | --yes) assume_yes=true ;;
-      -*) echo "error: 不明なオプション: $arg（usage: mise run sandbox:recreate [--yes] [sandbox-name...]）" >&2; exit 2 ;;
-      *) names="${names}${names:+ }$arg" ;;
-    esac
-  done
+  assume_yes="${usage_yes:-false}"
+  # usage が shell-quote した可変長引数を復元する。
+  eval "set -- ${usage_names:-}"
+  names="$*"
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
   state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sbx-agent"
 
   if [ -z "$names" ]; then
     command -v fzf >/dev/null 2>&1 \
-      || { echo "usage: mise run sandbox:recreate <sandbox-name>...（fzf があれば省略可）" >&2; exit 2; }
+      || { echo "error: sandbox の指定を省略するには fzf が必要です" >&2; exit 2; }
     sandboxes=$(sbx ls 2>/dev/null) || { echo "error: sbx ls に失敗しました" >&2; exit 1; }
     [ "$(printf '%s\n' "$sandboxes" | wc -l)" -gt 1 ] || { echo "error: sandbox がありません" >&2; exit 1; }
     names=$(printf '%s\n' "$sandboxes" \
@@ -764,7 +762,12 @@ main() {
   [ -z "$failed" ] || { echo "error: 作り直せなかった sandbox: ${failed}" >&2; exit 1; }
 }
 
-main "$@"
+main
+'''
+usage = '''
+flag "-y --yes" help="削除・再作成の確認を省略する"
+arg "[names]" var=#true help="作り直す sandbox（省略時は fzf で複数選択）" validate="!(value startsWith '-')" validate_error="sandbox 名は - で始められません"
+complete "names" run="sbx ls | awk 'NR > 1 { print $1 }'"
 '''
 
 ["sandbox:template-rm"]
@@ -772,13 +775,13 @@ description = "Remove a saved Docker Sandboxes template"
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方: mise run sandbox:template-rm [tag...]
   # tag を省略すると sbx template ls の一覧を fzf で複数選択（Tab）して削除する。
+  # usage が shell-quote した可変長引数を復元する。
+  eval "set -- ${usage_tags:-}"
   if [ $# -eq 0 ]; then
-    command -v fzf >/dev/null 2>&1 || { echo "usage: mise run sandbox:template-rm <tag>...（fzf があれば省略可）" >&2; exit 2; }
+    command -v fzf >/dev/null 2>&1 || { echo "error: tag の指定を省略するには fzf が必要です" >&2; exit 2; }
     templates=$(sbx template ls) || { echo "error: sbx template ls に失敗しました" >&2; exit 1; }
     [ "$(printf '%s\n' "$templates" | wc -l)" -gt 1 ] || { echo "error: template がありません" >&2; exit 1; }
     # 1 列目が REPOSITORY、2 列目が TAG の場合は repo:tag にする（1 列目に : を含めばそのまま使う）
@@ -801,7 +804,10 @@ main() {
   [ -z "$failed" ] || { echo "error: 削除できなかった template: ${failed}" >&2; exit 1; }
 }
 
-main "$@"
+main
+'''
+usage = '''
+arg "[tags]" var=#true help="削除する template（省略時は fzf で複数選択）"
 '''
 
 ["sandbox:disk"]
@@ -846,8 +852,6 @@ description = "Reclaim Docker Sandboxes disk space (dry-run unless --yes)"
 run = '''
 set -eu
 
-# mise は追加引数を "$@" ではなくスクリプト末尾の行に文字列として連結する。
-# 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
   # 使い方:
   #   mise run sandbox:prune                          # 何が消えるか出すだけ（既定）
@@ -860,10 +864,12 @@ main() {
   # 既定を dry-run にしているのは、消すと取り返せないものが混ざるため
   # （--build-cache-all は mise のインストール済みツールの cache mount も消す）。
 
-  apply=false
-  do_template=false
-  do_cache=false
-  cache_all=false
+  apply="${usage_yes:-false}"
+  do_template="${usage_template:-false}"
+  do_cache="${usage_build_cache:-false}"
+  cache_all="${usage_build_cache_all:-false}"
+  if [ "${usage_all:-false}" = true ]; then do_template=true; do_cache=true; fi
+  if [ "$cache_all" = true ]; then do_cache=true; fi
   failed=0
   # build-template が agent ごとに作る template（旧名の sbx-agent:local も掃除対象にする）
   tags="sbx-agent:claude sbx-agent:codex sbx-agent:copilot sbx-agent:local"
@@ -872,21 +878,6 @@ main() {
   # docker buildx prune の filter に type があり、exec.cachemount がこれに当たる
   # （buildx の docs が `--filter "type!=exec.cachemount"` をそのまま例示している）。
   cache_keep_filter='type!=exec.cachemount'
-
-  for arg in "$@"; do
-    case "$arg" in
-      -y | --yes) apply=true ;;
-      --template) do_template=true ;;
-      --build-cache) do_cache=true ;;
-      --build-cache-all) do_cache=true; cache_all=true ;;
-      --all) do_template=true; do_cache=true ;;
-      -h | --help)
-        echo "usage: mise run sandbox:prune [--yes] [--template] [--build-cache|--build-cache-all] [--all]"
-        exit 0
-        ;;
-      *) echo "error: 不明な引数: $arg" >&2; exit 2 ;;
-    esac
-  done
 
   # dry-run では「消える候補」を実際に並べる（コマンド名だけ出しても判断材料にならない）。
   # 実行時は失敗しても後続を続けるが、最後に非ゼロで終わるよう failed に記録する。
@@ -953,28 +944,59 @@ main() {
   [ "$failed" -eq 0 ] || { echo "error: 一部の削除に失敗しました（上の warn を確認してください）" >&2; exit 1; }
 }
 
-main "$@"
+main
+'''
+usage = '''
+flag "-y --yes" help="削除を実行する（省略時は dry-run）"
+flag "--template" help="ホストの template image も削除する"
+flag "--build-cache" help="cache mount を残して build cache を削除する"
+flag "--build-cache-all" help="cache mount を含む build cache を削除する"
+flag "--all" help="--template と --build-cache を有効にする"
 '''
 
 ["sandbox:claude-setup"]
 description = "Configure the Claude credential binding (--yes also asks y/n for setup-token and workspace sandbox recreation)"
-run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
+raw = true
+run = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
+usage = '''
+arg "[accounts]" var=#true help="対象アカウント（省略時はすべて）" {
+  choices "account1" "account2" "work3" "work3-2"
+}
+flag "--workspace <dir>" env="MISE_ORIGINAL_CWD" help="対象 workspace（既定は呼び出し元のディレクトリ）"
+flag "-y --yes" help="setup-token と sandbox の作成・再作成について対話で確認する"
+'''
 
 ["sandbox:claude-token"]
 description = "Generate and save Claude setup-tokens with per-account y/n confirmation"
-run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-token.py"'
+raw = true
+run = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-token.py"'
+usage = '''
+arg "[accounts]" var=#true help="対象アカウント（省略時はすべて）" {
+  choices "account1" "account2" "work3" "work3-2"
+}
+'''
 
 ["sandbox:secret-rm"]
 description = "Remove a named sbx secret (global by default; --sandbox scopes removal)"
 run = '''
 set -eu
-main() {
-  [ $# -gt 0 ] || { echo "usage: mise run sandbox:secret-rm <service> [--sandbox NAME] [--force]" >&2; exit 2; }
-  sbx secret rm "$@"
-}
-main "$@"
+set --
+if [ -n "${usage_sandbox:-}" ]; then set -- "$@" --sandbox "$usage_sandbox"; fi
+if [ "${usage_force:-false}" = true ]; then set -- "$@" --force; fi
+sbx secret rm "$@" -- "${usage_service?}"
+'''
+usage = '''
+arg "<service>" help="削除する secret の名前"
+flag "--sandbox <name>" help="指定した sandbox の secret を削除する"
+flag "--force" help="確認せずに削除する"
 '''
 
 ["sandbox:claude-auth-check"]
 description = "Look up and cache the observed organization ID once per account/token"
-run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-auth-check.py"'
+run = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-auth-check.py"'
+usage = '''
+arg "<sandbox>" validate="value matches '^[A-Za-z0-9_.-]+$' && value != '.' && value != '..'" validate_error="invalid sandbox name" help="確認する sandbox"
+flag "--model <name>" default="claude-haiku-4-5-20251001" help="確認に使う Claude モデル"
+flag "--refresh" help="キャッシュを使わず明示的に再確認する"
+complete "sandbox" run="sbx ls | awk 'NR > 1 { print $1 }'"
+'''

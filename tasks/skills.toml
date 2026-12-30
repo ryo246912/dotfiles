@@ -19,5 +19,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-exec python3 "$MISE_PROJECT_ROOT/scripts/skills-config.py" "$@"
+exec python3 "$MISE_PROJECT_ROOT/scripts/skills-config.py"
+'''
+usage = '''
+flag "--list" help="候補のパスを JSON で表示する（内容は読まない）"
+flag "--editor <command>" help="エディタのコマンド（既定 VISUAL / EDITOR / vi）"
 '''
