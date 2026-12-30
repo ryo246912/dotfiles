@@ -934,6 +934,15 @@ npx -y modern-web-guidance@latest search "animate a dialog modal backdrop"
 npx -y modern-web-guidance@latest retrieve "animate-to-from-top-layer"
 ```
 
+`search` で合うものが無いときは、分類の一覧から探します（1.0.4 から skill もこの順で探します）。
+既存の画面に古い書き方が残っていないかは `legacy-scan` で調べ、見つかった項目ごとに `retrieve` で置き換え方を読みます。
+
+```bash
+npx -y modern-web-guidance@latest list --categories      # 分類の一覧
+npx -y modern-web-guidance@latest list -c ui-components  # その分類のガイド
+npx -y modern-web-guidance@latest legacy-scan src --json  # 置き換えられる古い実装を探す
+```
+
 [Modern Web Guidance の公式ドキュメント](https://developer.chrome.com/docs/modern-web-guidance)
 
 ## desloppify（コードベースの品質改善ループ）
