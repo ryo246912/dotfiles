@@ -47,13 +47,16 @@ if shutil.which("gh") is None:
 
 repo = os.environ["usage_repo"]
 install_args = shlex.split(os.environ.get("usage_install_args", ""))
-has_pin = any(arg == "--pin" or arg.startswith("--pin=") for arg in install_args)
+skill_is_explicit = bool(install_args and not install_args[0].startswith("-"))
+has_pin = any(arg == "--pin" or arg.startswith("--pin=") for arg in install_args) or (
+    skill_is_explicit and "@" in install_args[0]
+)
 pin_args = []
 
 if not has_pin:
     resolved_ref = ""
     release = subprocess.run(
-        ["gh", "release", "view", repo, "--json", "tagName", "--jq", ".tagName"],
+        ["gh", "release", "view", "--repo", repo, "--json", "tagName", "--jq", ".tagName"],
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -91,7 +94,6 @@ if not has_pin:
 
     pin_args = ["--pin", resolved_ref]
 
-skill_is_explicit = bool(install_args and not install_args[0].startswith("-"))
 all_skills = "--all" in install_args
 
 if not skill_is_explicit and not all_skills:
