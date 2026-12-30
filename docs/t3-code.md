@@ -411,6 +411,7 @@ nightly `0.1.19-nightly.20261228.6939` 以降は、GitHub などでコピーし�
 nightly `0.1.19-nightly.20261229.6965` 以降は、GitHub の検索・ファイル検索ページなどの URL を貼り付けてもそのリポジトリを clone する（[PR #68010](https://github.com/pingdotgg/t3code/pull/68010)）。
 nightly `0.1.19-nightly.20261229.6978` 以降は、`gh repo clone <URL>` の形や、ファイル作成・アップロード・削除ページの URL も受け付ける
 （[PR #68360](https://github.com/pingdotgg/t3code/pull/68360) · [PR #68278](https://github.com/pingdotgg/t3code/pull/68278)）。
+nightly `0.1.19-nightly.20261229.6992` 以降は、Create a fork・Insights・custom properties・attestations ページの URL も受け付ける（[PR #68422](https://github.com/pingdotgg/t3code/pull/68422) · [PR #68457](https://github.com/pingdotgg/t3code/pull/68457)）。
 
 ### 設定を全環境へそろえる（nightly 20261224 以降）
 
