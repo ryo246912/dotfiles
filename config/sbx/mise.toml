@@ -33,7 +33,7 @@ experimental    = true
 "core:bun"                                                  = "1.4.2"
 "core:go"                                                   = "1.27.5"
 "core:node"                                                 = "24.23.0"
-"core:python"                                               = "3.14.7"
+"core:python"                                               = "3.15.3"
 "github:ast-grep/ast-grep"                                  = { version = "0.51.4", filter_bins = "ast-grep" }
 "github:backnotprop/plannotator"                            = "0.29.26"
 "github:betterleaks/betterleaks"                            = "2.0.3"
