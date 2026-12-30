@@ -86,7 +86,7 @@ owner・global へ広がる。そのリポジトリの領域に固有の教訓�
 会社の端末では、雛形を `~/.config/agent-lessons/` へコピーし、xxx を実際の値に置き換える。
 
 ```bash
-cp ~/dotfiles/config/agent-lessons/targets.work.yml.example ~/.config/agent-lessons/targets.work.yml
+cp -n ~/dotfiles/config/agent-lessons/targets.work.yml.example ~/.config/agent-lessons/targets.work.yml
 nvim ~/.config/agent-lessons/targets.work.yml
 ```
 

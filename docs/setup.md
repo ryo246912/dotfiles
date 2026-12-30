@@ -186,18 +186,18 @@
     - ホストで直接コミットするときの署名。`gpg --import` を含む以下の GPG 設定は sandbox の署名には使わない。
 
     - [ ] 非公開設定ファイルの作成
-      - サンプルをコピーし、`machineId`を自分の値に編集する
+      - 雛形をコピーし、`machineId`を自分の値に編集する
 
       ```sh
-      cp -n ~/dotfiles/config/git/config.secret.sample ~/.config/git/config.secret
+      cp -n ~/dotfiles/config/git/config.secret.example ~/.config/git/config.secret
       nvim ~/.config/git/config.secret
       ```
 
-      - 仕事用の設定が必要な場合も、サンプルをコピーして`email`と`signingkey`を編集する
+      - 仕事用の設定が必要な場合も、雛形をコピーして`email`と`signingkey`を編集する
 
       ```sh
-      cp -n ~/dotfiles/config/git/config.work.secret.sample ~/.config/git/config.work.secret
-      cp -n ~/dotfiles/config/git/config.work3.secret.sample ~/.config/git/config.work3.secret
+      cp -n ~/dotfiles/config/git/config.work.secret.example ~/.config/git/config.work.secret
+      cp -n ~/dotfiles/config/git/config.work3.secret.example ~/.config/git/config.work3.secret
       nvim ~/.config/git/config.work.secret ~/.config/git/config.work3.secret
       ```
 
@@ -418,7 +418,7 @@
     - プロファイル名: aws-vault・Terraform・`mcp.<role>.yml` の `--profile` と揃える
 
     ```sh
-    cp ~/.aws/config.example ~/.aws/config
+    cp -n ~/.aws/config.example ~/.aws/config
     nvim ~/.aws/config
     aws sso login --sso-session work
     aws-vault list
@@ -430,8 +430,8 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp kits/work3/common/common.yaml.example kits/work3/common/common.yaml
-    cp mcp.work3.yml.example mcp.work3.yml
+    cp -n kits/work3/common/common.yaml.example kits/work3/common/common.yaml
+    cp -n mcp.work3.yml.example mcp.work3.yml
     nvim kits/work3/common/common.yaml mcp.work3.yml
     mise run sandbox:mcp-add
     # 許可ドメインは次の sandbox 作成時に反映。
@@ -443,7 +443,7 @@
 
     ```sh
     cd ~/dotfiles/config/sbx
-    cp mcp.work2.yml.example mcp.work2.yml
+    cp -n mcp.work2.yml.example mcp.work2.yml
     nvim mcp.work2.yml
     mise run sandbox:mcp-add
     ```
@@ -533,21 +533,33 @@
 雛形がある場合はコピー先が未作成ならコピーし、コピー先でプレースホルダーを実際の値に置き換えます。
 既存の設定を引き継ぐ場合は、不足項目だけ追記します。
 
-| 用途                                     | 雛形                                                                             | コピー先・設定内容                                                                                                                                                                                 |
-| ---------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CodeRabbit の端末設定                    | `config/git/config.secret.sample`                                                | `~/.config/git/config.secret` に端末の値を設定する。[初期設定](#初期設定)を参照                                                                                                                    |
-| 仕事用 Git の署名                        | `config/git/config.work.secret.sample` / `config/git/config.work3.secret.sample` | 利用するロールの `~/.config/git/config.work.secret` / `config.work3.secret` にメールアドレスと署名鍵を設定する。[初期設定](#初期設定)を参照                                                        |
-| AWS の SSO・aws-vault                    | `aws/config.example`（配置後は `~/.aws/config.example`）                         | work2 / work3 の `~/.aws/config` に SSO セッション、アカウント、ロールとプロファイルを設定する。[初期設定](#初期設定)を参照                                                                        |
-| Sandbox の許可ドメイン                   | `config/sbx/kits/work3/common/common.yaml.example`                               | 同じディレクトリの `common.yaml` にコピーし、必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                 |
-| Sandbox の MCP サーバー                  | `config/sbx/mcp.work2.yml.example` / `config/sbx/mcp.work3.yml.example`          | 同じディレクトリの `mcp.work2.yml` / `mcp.work3.yml` に社内 URL、リポジトリパスなどを設定する。[Sandbox の設定](docker-sandboxes.md)を参照                                                         |
-| Alembic の切替前検査                     | `config/git/work3.example/`                                                      | `~/.config/git/work3/` に `config` と `guard` をコピーし、対象リポジトリの URL、パス、DB の接続先を設定する。[初期設定](#初期設定)を参照                                                           |
-| 仕事用のシェル環境変数                   | なし                                                                             | 必要に応じて `~/.zshrc.secret` / `~/.zprofile.secret` を作る。[初期設定](#初期設定)を参照                                                                                                          |
-| 仕事用のレビュー教訓の収集対象           | `config/agent-lessons/targets.work.yml.example`                                  | `~/.config/agent-lessons/targets.work.yml` にリポジトリとチーム収集の有無を設定する。[収集対象の設定](agent-lessons.md#収集対象targetsyml-と-targetsnameyml)を参照                                 |
-| 作者向けレビューのリポジトリ別追加段階   | `ryo246912/skills-private` の `skills/work3/<skill>/SKILL.md`（dotfiles 外）     | 非公開スキルとして業務別の手順を管理する。[スキルリポジトリの管理](ai-skill.md#自作スキルの管理)を参照                                                                                             |
-| PR の動作確認環境                        | `skills` リポジトリの `skills/pr-behavior-review/config.example.md`              | 初回実行時に配布先へ `config.md` を作る。個人設定は同期対象外。[動作確認スキルの設定手順](https://github.com/ryo246912/skills/blob/main/skills/pr-behavior-review/SKILL.md#入力と設定の補完)を参照 |
-| Vicinae の個人・仕事用ショートカット     | `templates/vicinae/vicinae.secret.yaml.sample`                                   | 同じディレクトリの `vicinae.secret.yaml` に URL やメールアドレスを設定する。[追加設定](#追加設定)を参照                                                                                            |
-| navi の非公開チートシート                | `config/navi/template.cheat.md`                                                  | 必要に応じて `config/navi/cheats/<名前>.secret.cheat.md` を作り、個人・仕事用のコマンドを記入する                                                                                                  |
-| Claude Code のプロジェクト別ローカル設定 | なし                                                                             | 必要に応じて対象プロジェクトの `.claude/settings.local.json` でスキル表示などを設定する。[スキル設定](ai-skill.md)を参照                                                                           |
+雛形の名前が `.example` で終わる行は、ホストで次のタスクを使うと、コピーせずに編集できます。
+
+```sh
+cd ~/dotfiles
+mise run bootstrap:dotfiles:config
+```
+
+- `fzf` で選ぶ（Tab で複数選択）と、`nvim` の差分表示で左に雛形（読み取り専用）、右に実ファイルが開く
+- 実ファイルが未作成なら、雛形の内容を入れた状態で開く。`:w` で保存するまでファイルは作られない
+- 右側で `do` を押すと、カーソル位置の差分に雛形の内容を取り込める
+- 配布済みスキルの個人設定は [`mise run skills:config`](ai-skill.md#個人設定を選んで編集する) で編集する
+
+| 用途                                     | 雛形                                                                               | コピー先・設定内容                                                                                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CodeRabbit の端末設定                    | `config/git/config.secret.example`                                                 | `~/.config/git/config.secret` に端末の値を設定する。[初期設定](#初期設定)を参照                                                                                                                    |
+| 仕事用 Git の署名                        | `config/git/config.work.secret.example` / `config/git/config.work3.secret.example` | 利用するロールの `~/.config/git/config.work.secret` / `config.work3.secret` にメールアドレスと署名鍵を設定する。[初期設定](#初期設定)を参照                                                        |
+| AWS の SSO・aws-vault                    | `aws/config.example`（配置後は `~/.aws/config.example`）                           | work2 / work3 の `~/.aws/config` に SSO セッション、アカウント、ロールとプロファイルを設定する。[初期設定](#初期設定)を参照                                                                        |
+| Sandbox の許可ドメイン                   | `config/sbx/kits/work3/common/common.yaml.example`                                 | 同じディレクトリの `common.yaml` にコピーし、必要なドメインを記入する。[Sandbox の設定](docker-sandboxes.md)を参照                                                                                 |
+| Sandbox の MCP サーバー                  | `config/sbx/mcp.work2.yml.example` / `config/sbx/mcp.work3.yml.example`            | 同じディレクトリの `mcp.work2.yml` / `mcp.work3.yml` に社内 URL、リポジトリパスなどを設定する。[Sandbox の設定](docker-sandboxes.md)を参照                                                         |
+| Alembic の切替前検査                     | `config/git/work3.example/`                                                        | `~/.config/git/work3/` に `config` と `guard` をコピーし、対象リポジトリの URL、パス、DB の接続先を設定する。[初期設定](#初期設定)を参照                                                           |
+| 仕事用のシェル環境変数                   | なし                                                                               | 必要に応じて `~/.zshrc.secret` / `~/.zprofile.secret` を作る。[初期設定](#初期設定)を参照                                                                                                          |
+| 仕事用のレビュー教訓の収集対象           | `config/agent-lessons/targets.work.yml.example`                                    | `~/.config/agent-lessons/targets.work.yml` にリポジトリとチーム収集の有無を設定する。[収集対象の設定](agent-lessons.md#収集対象targetsyml-と-targetsnameyml)を参照                                 |
+| 作者向けレビューのリポジトリ別追加段階   | `ryo246912/skills-private` の `skills/work3/<skill>/SKILL.md`（dotfiles 外）       | 非公開スキルとして業務別の手順を管理する。[スキルリポジトリの管理](ai-skill.md#自作スキルの管理)を参照                                                                                             |
+| PR の動作確認環境                        | `skills` リポジトリの `skills/pr-behavior-review/config.example.md`                | 初回実行時に配布先へ `config.md` を作る。個人設定は同期対象外。[動作確認スキルの設定手順](https://github.com/ryo246912/skills/blob/main/skills/pr-behavior-review/SKILL.md#入力と設定の補完)を参照 |
+| Vicinae の個人・仕事用ショートカット     | `templates/vicinae/vicinae.secret.yaml.example`                                    | 同じディレクトリの `vicinae.secret.yaml` に URL やメールアドレスを設定する。[追加設定](#追加設定)を参照                                                                                            |
+| navi の非公開チートシート                | `config/navi/template.cheat.md`                                                    | 必要に応じて `config/navi/cheats/<名前>.secret.cheat.md` を作り、個人・仕事用のコマンドを記入する                                                                                                  |
+| Claude Code のプロジェクト別ローカル設定 | なし                                                                               | 必要に応じて対象プロジェクトの `.claude/settings.local.json` でスキル表示などを設定する。[スキル設定](ai-skill.md)を参照                                                                           |
 
 ### 追加設定
 
@@ -650,7 +662,7 @@
 
     ```sh
     cd ~/dotfiles
-    cp -n templates/vicinae/vicinae.secret.yaml.sample templates/vicinae/vicinae.secret.yaml
+    cp -n templates/vicinae/vicinae.secret.yaml.example templates/vicinae/vicinae.secret.yaml
     ```
 
   - [ ] `vicinae.secret.yaml` に値を書く（その PC で使わない `vicinae_url_*`・`vicinae_email_other` は消すと、その項目は出ない）

@@ -254,3 +254,42 @@ while [ "$#" -gt 0 ]; do
   done
 done
 '''
+
+["bootstrap:dotfiles:config"]
+description = "git 管理外のローカル設定を雛形（.example）と左右に並べて編集する"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+candidates() {
+  git -C "$MISE_PROJECT_ROOT" ls-files -- '*.example' '*.example/*' | while IFS= read -r template; do
+    relative="${template/.example/}"
+    case "$relative" in
+      aws/* | config/git/* | config/agent-lessons/*) target="$HOME/.$relative" ;;
+      *) target="$MISE_PROJECT_ROOT/$relative" ;;
+    esac
+    state="未作成"
+    [ ! -e "$target" ] || state="作成済み"
+    printf '%s\t%s\t%s\n' "$state" "$template" "$target"
+  done
+}
+
+rows="$(candidates)"
+selected="$(printf '%s\n' "$rows" | fzf --multi --prompt='ローカル設定> ')" || {
+  status=$?
+  # 1 は一致なし、130 は Esc / Ctrl-C。
+  case "$status" in 1 | 130) exit 0 ;; *) exit "$status" ;; esac
+}
+
+# 新規ファイルにはトークンなどを書くため、本人だけが読める権限で作る。
+umask 077
+while IFS=$'\t' read -r _ template target <&3; do
+  # 先に cp や mkdir をすると、保存せず終了したときにプレースホルダのままの設定や空のディレクトリが残るため、
+  # 雛形はバッファにだけ読み込み、親ディレクトリは保存時に作る。
+  nvim -d "$MISE_PROJECT_ROOT/$template" "$target" \
+    -c 'setlocal readonly nomodifiable nofoldenable | wincmd w | setlocal nofoldenable' \
+    -c 'if !filereadable(expand("%:p")) | call setline(1, readfile(expand("#1:p"))) | diffupdate | endif' \
+    -c 'autocmd BufWritePre <buffer> call mkdir(expand("<afile>:p:h"), "p")'
+done 3<<<"$selected"
+'''
