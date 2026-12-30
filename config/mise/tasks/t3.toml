@@ -25,6 +25,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
+if [ "$#" -gt 0 ]; then exec threebot up "$@"; fi
 # usage が shell-quote した転送用引数を復元する。
 eval "set -- ${usage_args:-}"
 if [ "${usage_t3_url+x}" = x ]; then
@@ -44,7 +47,7 @@ flag "--sbx <account>" help="対象の共有 sandbox" conflicts="--t3-url" {
   choices "account1" "account2" "work3" "work3-2" "oauth"
 }
 flag "--t3-url <url>" help="sandbox を使わず指定した T3 に接続する"
-arg "[args]" var=#true double_dash="preserve" help="Threebot に渡す追加引数"
+arg "[args]" var=#true help="Threebot に渡す追加引数"
 '''
 
 ["t3bot:update"]
@@ -53,6 +56,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
+if [ "$#" -gt 0 ]; then exec "$HOME/.local/bin/threebot" update "$@"; fi
 eval "set -- ${usage_args:-}"
 if [ "${usage_check:-false}" = true ]; then
   exec "$HOME/.local/bin/threebot" update --check "$@"
@@ -66,7 +72,7 @@ fi
 '''
 usage = '''
 flag "--check" help="更新の有無だけ確認し、更新・再起動は行わない"
-arg "[args]" var=#true double_dash="preserve" help="threebot update に渡す追加引数"
+arg "[args]" var=#true help="threebot update に渡す追加引数"
 '''
 
 ["t3bot:service"]
@@ -75,6 +81,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
+if [ "$#" -gt 0 ]; then exec threebot service "$@"; fi
 eval "set -- ${usage_args:-}"
 if [ "${usage_all:-false}" = true ]; then set -- --all "$@"; fi
 if [ "${usage_action+x}" = x ]; then set -- "$usage_action" "$@"; fi
@@ -95,7 +104,7 @@ flag "--sbx <account>" help="対象の共有 sandbox" {
   choices "account1" "account2" "work3" "work3-2" "oauth"
 }
 flag "--all" help="登録済みの sandbox すべてを対象にする"
-arg "[args]" var=#true double_dash="preserve" help="Threebot に渡す追加引数"
+arg "[args]" var=#true help="Threebot に渡す追加引数"
 '''
 
 ["t3bot:tailscale"]
@@ -104,6 +113,9 @@ raw = true
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
+if [ "$#" -gt 0 ]; then exec threebot tailscale "$@"; fi
 eval "set -- ${usage_args:-}"
 set -- "${usage_action?}" "$@"
 if [ "${usage_sbx+x}" = x ]; then
@@ -122,5 +134,5 @@ arg "[action]" default="on" help="tailnet への公開操作" {
 flag "--sbx <account>" help="対象の共有 sandbox" {
   choices "account1" "account2" "work3" "work3-2" "oauth"
 }
-arg "[args]" var=#true double_dash="preserve" help="Threebot に渡す追加引数"
+arg "[args]" var=#true help="Threebot に渡す追加引数"
 '''
