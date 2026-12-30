@@ -45,9 +45,7 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 
 
 def is_root(word):
-    return word.startswith("/") and bool(
-        re.fullmatch(r"//?(\.?\*+)?", os.path.normpath(word))
-    )
+    return word.startswith("/") and bool(re.fullmatch(r"//?(\.?\*+)?", os.path.normpath(word)))
 
 
 def strip_heredocs(text):
@@ -145,9 +143,7 @@ def is_root_search(words, root_cwd):
     name = os.path.basename(words[0])
     if name in WRAPPERS:
         rest = [
-            i
-            for i, w in enumerate(words)
-            if os.path.basename(w) in SEARCHERS | SHELLS | {"eval"}
+            i for i, w in enumerate(words) if os.path.basename(w) in SEARCHERS | SHELLS | {"eval"}
         ]
         return bool(rest) and is_root_search(words[rest[0] :], root_cwd)
     args = words[1:]
@@ -248,9 +244,7 @@ def main():
         if isinstance(tool, str):
             tool = json.loads(tool)
         command = tool.get("command", tool.get("cmd", ""))
-        root_cwd = any(
-            is_root(str(d)) for d in (tool.get("workdir"), event.get("cwd")) if d
-        )
+        root_cwd = any(is_root(str(d)) for d in (tool.get("workdir"), event.get("cwd")) if d)
     except (ValueError, TypeError, AttributeError):
         return 0
     if isinstance(command, list) and all(isinstance(c, str) for c in command):
