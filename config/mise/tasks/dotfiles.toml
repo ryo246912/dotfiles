@@ -1,5 +1,5 @@
 ["dotfiles:config"]
-description = "Edit git-ignored local config files side by side with their .example / .sample templates"
+description = "Edit git-ignored local config files side by side with their .example templates"
 raw = true
 run = '''
 #!/usr/bin/env bash
@@ -15,9 +15,8 @@ if [ ! -f "$source_dir/mise.toml" ] || [ ! -d "$source_dir/config/mise/tasks" ];
 fi
 
 candidates() {
-  git -C "$source_dir" ls-files -- '*.example' '*.sample' '*.example/*' | while IFS= read -r template; do
+  git -C "$source_dir" ls-files -- '*.example' '*.example/*' | while IFS= read -r template; do
     relative="${template/.example/}"
-    relative="${relative%.sample}"
     case "$relative" in
       aws/* | config/git/* | config/agent-lessons/*) target="$HOME/.$relative" ;;
       *) target="$source_dir/$relative" ;;

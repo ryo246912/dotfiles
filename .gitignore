@@ -22,7 +22,7 @@ config/git/config.work.secret
 config/git/config.work3.secret
 config/zsh/.zprofile.secret
 config/zsh/.zshrc.secret
-# Vicinae の shortcuts/snippets テンプレートが読む PC ごとの値（雛形は *.sample）
+# Vicinae の shortcuts/snippets テンプレートが読む PC ごとの値（雛形は *.example）
 templates/vicinae/vicinae.secret.yaml
 # 環境ごとの sandbox network kit・MCP サーバ（雛形は *.example）
 config/sbx/kits/work3/common/common.yaml
