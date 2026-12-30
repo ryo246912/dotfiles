@@ -288,7 +288,7 @@ while IFS=$'\t' read -r _ template target <&3; do
   mkdir -p "$(dirname "$target")"
   # 先に cp すると、保存せず終了したときにプレースホルダのままの設定が残るため、バッファにだけ読み込む。
   nvim -d "$MISE_PROJECT_ROOT/$template" "$target" \
-    -c 'setlocal readonly nomodifiable | wincmd w' \
+    -c 'setlocal readonly nomodifiable nofoldenable | wincmd w | setlocal nofoldenable' \
     -c 'if !filereadable(expand("%:p")) | call setline(1, readfile(expand("#1:p"))) | diffupdate | endif'
 done 3<<<"$selected"
 '''
