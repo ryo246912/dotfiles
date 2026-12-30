@@ -2,25 +2,23 @@
 
 [crit](https://github.com/tomasz-tomczyk/crit) は、プラン・diff・フロントエンドをブラウザ上でレビューし、
 コメントをそのままエージェントへフィードバックできる CLI ツールです。
-**AIエージェントは devcontainer 内で実行する前提**で統合しています（devcontainer 定義は
-`config/devcontainer/` を参照）。
-Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
-`sbx ports <sandbox> --publish 7842` でレビュー UI を公開し、割り当てられた host port は
-`sbx ports <sandbox>` で確認します（host port を固定すると sandbox を複数起動したときに衝突する。
-`sbx-agent` は起動時にこの公開と host port の記録まで自動で行う。
-[docs/docker-sandboxes.md](./docker-sandboxes.md) 参照）。
+**AIエージェントは Docker Sandboxes (`sbx`) 内で実行する前提**で統合しています（sandbox の定義は
+`config/sbx/` を参照）。
+`sbx-agent` は起動時に `sbx ports <sandbox> --publish 7842` でレビュー UI を公開し、割り当てられた host port の記録まで
+自動で行います。host port を固定すると sandbox を複数起動したときに衝突するため、自動採番です
+（[docs/docker-sandboxes.md](./docker-sandboxes.md) 参照）。割り当てられた port は `sbx ports <sandbox>` でも確認できます。
 
 ## 構成
 
-| 項目         | 設定                                                                  | 場所                                                        |
-| ------------ | --------------------------------------------------------------------- | ----------------------------------------------------------- |
-| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version）    | `config/devcontainer/mise.toml` / `config/mise/config.toml` |
-| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（コンテナ内は固定）            | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
-| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                                | `config/devcontainer/devcontainer.json` (`remoteEnv`)       |
-| ポート公開   | `appPort: 127.0.0.1::7842` でホストへ publish（host port は自動採番） | `config/devcontainer/devcontainer.json`                     |
-| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                              | `config/devcontainer/devcontainer.json`                     |
-| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）               | `config/devcontainer/scripts/post-create.sh`                |
-| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録                | `config/devcontainer/scripts/post-start.sh`                 |
+| 項目         | 設定                                                               | 場所                                                                |
+| ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version） | `config/sbx/mise.toml` / `config/mise/config.toml`                  |
+| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）         | `local/bin/sbx-agent`                                               |
+| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                             | `local/bin/sbx-agent`                                               |
+| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）       | `local/bin/sbx-agent`                                               |
+| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                           | `local/bin/sbx-agent`                                               |
+| 動作設定     | `~/.crit.config.json` を生成（`no_open` / `agent_cmd`）            | `config/sbx/scripts/sandbox-post-create.sh`                         |
+| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録             | `local/bin/sbx-agent` / `config/sbx/scripts/sandbox-post-create.sh` |
 
 `~/.crit.config.json` の内容:
 
@@ -31,12 +29,12 @@ Docker Sandboxes (`sbx`) で動かす場合は `appPort` の代わりに
 }
 ```
 
-- `no_open` … コンテナ内にはブラウザが無いため自動オープンを無効化（UIはホスト側で開く）
-- `agent_cmd` … コメントの「Send to agent」で、コンテナ内の `claude` に権限スキップで処理を委譲
+- `no_open` … sandbox 内にはブラウザが無いため自動オープンを無効化（UIはホスト側で開く）
+- `agent_cmd` … コメントの「Send to agent」で、sandbox 内の `claude` に権限スキップで処理を委譲
 
 ## 使い方
 
-コンテナ内でエージェント（または自分）が crit を起動します。
+sandbox 内でエージェント（または自分）が crit を起動します。
 
 ```bash
 crit            # git の変更を自動検出してレビュー
@@ -48,35 +46,22 @@ crit resume     # ~/.crit/reviews の保存済みレビューを選んで再開
 2. `~/.crit-host-port` に記録された番号で、ホストのブラウザから `http://localhost:<port>` を開きます。
 3. コメントを送り、エージェントの修正を確認します。
 
-コンテナ内の待受は `0.0.0.0:7842`、ホスト側の公開ポートは Docker が自動採番します。
+sandbox 内の待受は `0.0.0.0:7842`、ホスト側の公開ポートは `sbx ports` が自動採番します。
 
 crit は認証機能を持たないため、非 loopback の `CRIT_HOST` を指定すると、明示的な許可がない限り起動を
 拒否します。この構成では `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1` を設定して確認を省略していますが、
-Docker がコンテナのポートをホストの `127.0.0.1` にだけ publish するため、LAN やインターネットへは
-公開されません。`appPort` を変更する場合は、ホスト側の bind address を `0.0.0.0` にしないでください。
-
-> [!IMPORTANT]
-> ポート公開には **`appPort` を使う**。`forwardPorts` は VS Code 拡張専用で、`multi-worktree` の
-> `devcontainer up`（devcontainer CLI）では解釈されず publish されない（これが当初ホストから
-> 開けなかった原因）。
+公開はホストの `127.0.0.1` にだけ行うため、LAN やインターネットへは公開されません。
+公開先の bind address を `0.0.0.0` にしないでください。
 
 ## ポートの自動採番と記録
 
-複数 devcontainer の衝突を避けるため、`appPort` は `127.0.0.1::7842` として自動採番します。
-ポートは `postCreateCommand`・`postStartCommand` より前に確定するため、コンテナ内から選べません。
-`post-start.sh` は起動ごとに次を行います。
-
-1. コンテナの `$HOSTNAME`（Docker のデフォルトで short container ID と一致）を使い、
-   `mac-host` へ SSH して `docker port "$HOSTNAME" 7842/tcp` を実行し、割り当てられた host port を取得
-2. 取得できたら `~/.crit-host-port` に書き込む
-
-`multi-worktree` に限らず、この base template (`config/devcontainer/devcontainer.json`) から
-起動する devcontainer であればどの経路（devcontainer CLI 直接、VS Code など）でも同じ仕組みが働く。
-devcontainer 外（`mac-host` に SSH できない環境）では静かにスキップされる。
+複数 sandbox の衝突を避けるため、host port は自動採番します。`sbx-agent` が `sbx ports` で割り当てを調べ、
+`SBX_CRIT_HOST_PORT` として `sandbox-post-create.sh` へ渡します。`sandbox-post-create.sh` は取得できた番号を
+`~/.crit-host-port` に書き込みます（取得できなければ記録を削除します）。
 
 ホストのブラウザで実際に開ける URL の relay は、`crit` ラッパー（後述）が `~/.crit-host-port` を
 読んで `crit UI (host): http://localhost:<port>` を追加出力することで行う（crit が出力するのは
-コンテナ内固定の `7842` であり、ホストから実際に開ける port とは異なるため）。
+sandbox 内固定の `7842` であり、ホストから実際に開ける port とは異なるため）。
 
 ## `/crit` skill（APM で upstream 依存として配布）
 
@@ -90,14 +75,14 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
 | `crit`     | レビューループ（起動 → レビュー → 反映）を自動化する `/crit`       | `~/.claude/skills/crit/`     |
 | `crit-cli` | `crit comment` / `share` / `pull` / `push` など CLI のリファレンス | `~/.claude/skills/crit-cli/` |
 
-配置された skill は devcontainer の `~/.claude` マウント経由でコンテナ内のエージェントからも利用できます。
+配置された skill は sandbox の `~/.claude` 経由で sandbox 内のエージェントからも利用できます。
 
 > [!NOTE]
-> このリポジトリ固有の devcontainer グルー（host port の URL 差し替え・再レビュー通知）は skill 本文には
+> このリポジトリ固有の sbx グルー（host port の URL 差し替え・再レビュー通知）は skill 本文には
 > 埋め込まず、`crit` ラッパー（次節）へ分離しています。そのため skill は pristine な upstream をそのまま
 > 依存として使えます。
 
-## `crit` ラッパー（devcontainer グルー）
+## `crit` ラッパー（sbx グルー）
 
 - **host URL の relay**: `~/.crit-host-port` があれば `crit UI (host): http://localhost:<port>` を
   crit 本体の出力とは別に 1 行追加する（crit の出力自体は改変しない）。
@@ -121,7 +106,7 @@ crit@crit プラグインが提供する 2 つの skill を、**APM の外部依
 ## GitHub PRとreview commentを同期する
 
 `crit pull` / `crit push`でGitHub PRとlocal review fileを同期できます。
-どちらも内部でGitHub CLI (`gh`)を使います。最初にdevcontainer内で認証状態と対象PRを確認してください。
+どちらも内部でGitHub CLI (`gh`)を使います。最初にsandbox内で認証状態と対象PRを確認してください。
 
 ```bash
 gh auth status
@@ -217,7 +202,7 @@ Viewedのチェックはreview fileに保存されるため、critを再起動�
 | 症状                      | 確認すること                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | PRを自動検出できない      | `gh pr view`を実行できるbranchか確認する。難しければPR番号を明示する                           |
-| `gh`の認証error           | devcontainer内で`gh auth status`を確認し、必要なら`gh auth login`する                          |
+| `gh`の認証error           | sandbox内で`gh auth status`を確認し、必要なら`gh auth login`する                               |
 | pull後にcommentが見えない | 対象repository / branch / active review sessionが同じか`crit status`で確認してから`crit`を開く |
 | push先や内容が不安        | `crit push --dry-run [PR番号]`を実行し、投稿先とpostable commentを確認する                     |
 | `request-changes`が失敗   | `--message`を必ず指定する                                                                      |
@@ -254,7 +239,7 @@ git rev-parse HEAD   # headRefOidと一致すること（critのcomment行番号
 # 2. agentが指摘候補を裏取りし、必要に応じてpr-behavior-reviewのHTMLレポートを作る
 
 # 3. PRの差分（merge-base..head、GitHubと同じ範囲）をcritで開き、指摘候補をline commentとして並べる
-crit --detach pr 123   # devcontainer・sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
+crit --detach pr 123   # sandbox内。ラッパーが無いホストでは crit pr 123 をバックグラウンドで起動
 crit --wait            # ラッパーがある場合だけ。バックグラウンドで待つ（T3 Codeではt3_background_waitに渡す）
 # 本文1行目は「**以下、AIでの返信**」、2行目は「No.1 [should] 一言」
 crit comment --json --file comments.json --author 'Claude Code'
@@ -278,7 +263,7 @@ crit stop
 待っている途中でスレッドにメッセージを送るなどしてターンが切れた場合は、Finish Reviewの後にスレッドで「Finishしました」と
 伝えると、agentがcommentを読むところから再開します。
 
-devcontainerの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
+sandboxの`agent_cmd`による**Send now**も使えますが、補助に留めます。Send nowで呼ばれるのは
 `claude --dangerously-skip-permissions -p`の別processで、会話の調査結果や指摘の表を知りません。また、critが渡す指示は
 「commentに対応し、必要ならcodeを編集する」なので、PRのcodeを手元で書き換えることがあります。使うときはcommentに
 「codeは変更せず回答だけ」と書きます。
@@ -551,11 +536,11 @@ stdin patchの確認や、GitHub書き戻しを必要としない一時的なloc
 
 ### 最終判断
 
-| 順位 | tool            | 判断                                                                                             |
-| ---- | --------------- | ------------------------------------------------------------------------------------------------ |
-| 1    | **crit**        | 採用継続。必須条件とGitHub双方向連携を最も明確に満たし、既存devcontainer integrationも利用できる |
-| 2    | **Plannotator** | 高機能な比較候補。PR cockpit・AI review・複数VCSが必要になった時に試験導入する                   |
-| 3    | **difit**       | 軽量viewerとしては良いが、GitHubへのwrite-back不足のため今回の主workflowには採用しない           |
+| 順位 | tool            | 判断                                                                                    |
+| ---- | --------------- | --------------------------------------------------------------------------------------- |
+| 1    | **crit**        | 採用継続。必須条件とGitHub双方向連携を最も明確に満たし、既存sbx integrationも利用できる |
+| 2    | **Plannotator** | 高機能な比較候補。PR cockpit・AI review・複数VCSが必要になった時に試験導入する          |
+| 3    | **difit**       | 軽量viewerとしては良いが、GitHubへのwrite-back不足のため今回の主workflowには採用しない  |
 
 したがって、前回案のようにdifitをcritと並ぶ常設review loopとして追加するのではなく、**現状はcritへ一本化**し、
 Plannotatorは上記の再評価条件が生じた時に検証する方針を推奨します。

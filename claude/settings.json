@@ -198,7 +198,7 @@
           },
           {
             "type": "command",
-            "command": "f=\"$HOME/.config/devcontainer/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "command": "f=\"$HOME/.config/sbx/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 600
           }
         ]
@@ -218,7 +218,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$HOME/.config/devcontainer/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "command": "f=\"$HOME/.config/sbx/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
             "timeout": 5
           }
         ]

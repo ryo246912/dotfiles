@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CLI/MCP の stdin を SSH に直結する実行ファイルなので mise task にはしない。
-# sandbox / devcontainer からホストの Yab CLI を呼ぶ（公式 CLI は macOS 用）。
+# sandbox からホストの Yab CLI を呼ぶ（公式 CLI は macOS 用）。
 set -euo pipefail
 
 ssh_config="${HOME}/.config/ssh/config"

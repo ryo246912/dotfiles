@@ -137,27 +137,27 @@ url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwi
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762072"
 
 [[tools."aqua:secretlint/secretlint"]]
-version = "15.2.0"
+version = "15.3.0"
 backend = "aqua:secretlint/secretlint"
-specifiers = ["15.2.0"]
+specifiers = ["15.3.0"]
 
 [tools."aqua:secretlint/secretlint"."platforms.linux-arm64"]
-checksum = "sha256:9cae3176d7d272d4e54a35caf75267de0d61c318382daf6bc938db58ecfa38a5"
+checksum = "sha256:81816d2a5366c34f07c20a2057d1529ede368aaa27fdaea93d11e658d43879a4"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-linux-arm64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634943"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.3.0/secretlint-15.3.0-linux-arm64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/946035242"
 
 [tools."aqua:secretlint/secretlint"."platforms.linux-x64"]
-checksum = "sha256:87f1952b0fd17a2baeda5963f46943f78b30da081f1354c201e0ad7ac1d0814f"
+checksum = "sha256:3c070de4a807a75d8898ba7627feeb7993f87d87bfd08550a80fa82a7aad33cf"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-linux-x64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634938"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.3.0/secretlint-15.3.0-linux-x64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/946035244"
 
 [tools."aqua:secretlint/secretlint"."platforms.macos-arm64"]
-checksum = "sha256:293934627b81d690ba82ada1d51fcbb6625caab28fbe541d004e8263448de08c"
+checksum = "sha256:247ca9da9e0d47aa4037128f6659e4efbbcbabb3249d1f85d193aa1429156157"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-darwin-arm64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634944"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.3.0/secretlint-15.3.0-darwin-arm64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/946035237"
 
 [[tools."aqua:suzuki-shunsuke/ghalint"]]
 version = "1.6.0"

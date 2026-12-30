@@ -29,7 +29,7 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。ソースはrules
 ```
 
 - `rtk init -g`は使いません。`~/.claude/settings.json`や`~/.claude/CLAUDE.md`を直接書き換えるため、このrepoの管理と衝突します。hookを変えるときは`config/rulesync/.rulesync/hooks.json`を編集して`mise run rulesync:generate`します（[`rulesync.md`](rulesync.md)）。
-- `command -v rtk`で囲んでいるのは、rtkが入っていない環境（devcontainerなど、同じsettings.jsonを共有する場所）でBashのたびにhook errorを出さないためです。
+- `command -v rtk`で囲んでいるのは、rtkが入っていない環境（同じsettings.jsonを共有する場所）でBashのたびにhook errorを出さないためです。
 - この書き方だとrtkは自分のhookを検出できず、`rtk gain`や`rtk discover`の先頭に`No hook installed — run rtk init -g`という警告が出ます（`rtk init --show`も「not found」と表示します）。書き換えは正しく動いているので、下の「設定file」にある`suppress_hook_warning = true`で警告を止めます。
 - hookは書き換え後のコマンドを返すだけで、permissionの判定は変えません。
 - Codexには登録しません。rtkには`rtk hook codex`がありますが、Codexのコマンドの安全判定は`rtk`を展開しないため、`git push`のような変更系のコマンドを書き換えると見分けにくくなります（[rtkのCodex hookの説明](https://github.com/rtk-ai/rtk/blob/v1.4.0/hooks/codex/README.md)）。
@@ -159,4 +159,4 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。devcontainerではホストのRTK設定fileをmountしないため、`config/devcontainer/devcontainer.json`の`remoteEnv`にこの変数を設定しています。設定変更後は既存コンテナへ再接続し、新しいターミナルでClaude Codeを起動してください。`remoteEnv`は接続ツールとその子プロセスに渡されるため、コンテナの再作成は不要です（[Dev Container仕様](https://containers.dev/implementors/json_reference/#general-devcontainerjson-properties)）。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。

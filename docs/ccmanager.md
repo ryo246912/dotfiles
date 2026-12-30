@@ -7,15 +7,11 @@
 
 zabrze の snippet で起動します。
 
-| trigger | 用途                                                                                              |
-| ------- | ------------------------------------------------------------------------------------------------- |
-| `ccm`   | ホストで起動                                                                                      |
-| `ccmc`  | devcontainer で起動（リポジトリの root で実行。詳細は [`docs/devcontainer.md`](devcontainer.md)） |
-| `ccmcm` | multi-worktree の task root を横断管理（`--multi-project`。どこからでも起動できる）               |
+| trigger | 用途         |
+| ------- | ------------ |
+| `ccm`   | ホストで起動 |
 
 `selectPresetOnStart` を有効にしているため、セッション作成時に preset（Claude account1 / account2 / Work3 / Work3-2、Codex、Copilot）を選びます。
-
-multi-worktree との組み合わせは [`docs/multi-worktree.md`](multi-worktree.md) の「ccmanager との統合」を参照してください。
 
 ## 同じ worktree で複数セッションを立ち上げる
 
