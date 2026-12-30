@@ -8,6 +8,7 @@ return {
   },
   {
     "rcarriga/nvim-notify",
+    commit = "8701bece920b38ea289b457f902e2ad184131a5d", -- renovate: branch=master
     config = function()
       if #vim.api.nvim_list_uis() == 0 then
         return
@@ -34,10 +35,15 @@ return {
   -- },
   {
     "vim-jp/vimdoc-ja",
+    commit = "ce6b8e31b06ece5d372e54829a70fd53500af6a0", -- renovate: branch=master
     lazy = true,
+    -- lazy.nvim の helptags が追跡対象の doc/tags-ja を書き換え、次の更新で local changes として止まるため戻す。
+    -- lazy.nvim が自動で戻すのは doc/tags だけ
+    build = "git checkout -- doc/tags-ja",
   },
   {
     "chrishrb/gx.nvim",
+    commit = "ba9c408fc0130fc4548760c3933a81b58fc50de8", -- renovate: branch=main
     keys = { { "gx", "<cmd>Browse<cr>", mode = { "n", "x" } } },
     opts = {
       open_browser_app = vim.fn.has("mac") == 1 and "open" or vim.fn.has("wsl") == 1 and "wslview" or "xdg-open",

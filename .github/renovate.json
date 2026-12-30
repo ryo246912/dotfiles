@@ -9,7 +9,7 @@
       "mise*.toml",
       "config/mise/**/*.toml",
       "config-mac/mise/**/*.toml",
-      "config/devcontainer/mise.toml"
+      "config/sbx/mise.toml"
     ]
   },
   "devcontainer": {
@@ -86,6 +86,16 @@
     },
     {
       "matchPackageNames": ["docker/cli", "aqua:docker/cli"],
+      "matchUpdateTypes": ["patch"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": [
+        "github:aquaproj/aqua",
+        "aquaproj/aqua",
+        "aqua:k1LoW/deck",
+        "k1LoW/deck"
+      ],
       "matchUpdateTypes": ["patch"],
       "enabled": false
     },
@@ -201,6 +211,20 @@
       "matchPackageNames": ["ryo246912/skills", "ryo246912/skills-private"],
       "automerge": true,
       "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Neovim のプラグインの更新を 1 つの PR にまとめる",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["config/nvim/**"],
+      "groupName": "neovim plugins",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "git-refs はコミットの日時を返さず、minimumReleaseAge を満たせないまま Pending Status Checks に残るため、Neovim のプラグインのブランチ追従は待たない",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["config/nvim/**"],
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": "0 days"
     }
   ],
   "customManagers": [
@@ -268,7 +292,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/devcontainer/Dockerfile*"],
+      "managerFilePatterns": ["config/sbx/Dockerfile*"],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\nARG\\s+\\w+=(?<currentValue>\\S+)"
       ]
@@ -291,13 +315,6 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["npm:@devcontainers/cli\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "devcontainers/cli",
-      "datasourceTemplate": "github-tags"
-    },
-    {
-      "customType": "regex",
       "description": "min_version は soft（推奨版）だけを上げ、hard は設定が使う機能に合わせて手で上げる。一致範囲に hard を含めると、同じ値のとき hard も置換されるため、soft を先頭に書く形だけに一致させる",
       "managerFilePatterns": ["mise*.toml", "config/mise/**/*.toml"],
       "matchStrings": ["min_version\\s*=\\s*\\{\\s*soft\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
@@ -317,7 +334,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml", "config/devcontainer/mise.toml"],
+      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [
         "\"aqua:codeberg\\.org/mergiraf/mergiraf\"\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -343,7 +360,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml", "config/devcontainer/mise.toml"],
+      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [
         "\"http:[^\"]+\"\\s*=\\s*\\{[^}]*?version = \"(?<currentDigest>[0-9a-f]{40})\"[^}]*?url = \"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/[^\n#]+[ \t]*#[ \t]*renovate: branch=(?<currentValue>main|master)"
       ],
@@ -384,6 +401,27 @@
       ],
       "datasourceTemplate": "git-refs",
       "packageNameTemplate": "https://github.com/{{{packageName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義で commit を固定し、renovate: branch= のブランチの最新コミットへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*commit = \"(?<currentDigest>[0-9a-f]{40})\",[ \\t]*--[ \\t]*renovate: branch=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義と lazy.nvim 自身の tag を固定し、新しいタグへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua", "config/nvim/init.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*tag = \"(?<currentValue>[^\"]+)\"",
+        "local lazy_tag = \"(?<currentValue>[^\"]+)\"[ \\t]*--[ \\t]*renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
     }
   ]
 }

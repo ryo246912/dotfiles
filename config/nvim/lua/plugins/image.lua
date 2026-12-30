@@ -4,12 +4,16 @@
 return {
   {
     "3rd/image.nvim",
+    commit = "365e2ace0f619164ae6fd2f6f1d2807775dd6849", -- renovate: branch=master
     -- headless（`nvim --headless`, CI）では描画バックエンドを読み込まない
     cond = function()
       return #vim.api.nvim_list_uis() > 0
     end,
     -- utils.pdf が .pdf を開いたときに lazy.load する
     lazy = true,
+    -- rockspec の magick rock は processor = "magick_cli" では使わない。
+    -- 既定の build = "rockspec" のままだと luarocks / Lua 5.1 が無い環境で更新のたびに build が失敗する
+    build = false,
     init = function()
       if #vim.api.nvim_list_uis() == 0 then
         return

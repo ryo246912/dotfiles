@@ -1,5 +1,6 @@
 return {
     "copilotlsp-nvim/copilot-lsp",
+    commit = "1b6d8273594643f51bb4c0c1d819bdb21b42159d", -- renovate: branch=main
     dependencies = {
         "nvim-lua/plenary.nvim",
     },

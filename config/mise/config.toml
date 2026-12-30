@@ -66,7 +66,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "aqua:rossmacarthur/sheldon"                                = "0.8.6"
 "aqua:rtk-ai/rtk"                                           = "1.4.0"
 "aqua:samwho/spacer"                                        = "0.5.0"
-"aqua:secretlint/secretlint"                                = "14.1.0"
+"aqua:secretlint/secretlint"                                = "15.2.0"
 "aqua:sharkdp/bat"                                          = "0.27.0"
 "aqua:sigstore/cosign"                                      = "3.1.1"
 "aqua:sinclairtarget/git-who"                               = "1.3"
@@ -92,18 +92,19 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "core:python"                                               = "3.14.7"
 "core:rust"                                                 = "1.94.1"
 "github:Morantron/tmux-fingers"                             = { version = "2.7.1", bin = "tmux-fingers" }
-"github:Ryooooooga/zabrze"                                  = "0.7.3"
+"github:Ryooooooga/zabrze"                                  = "0.7.4"
 "github:SoCkEt7/Livediff"                                   = "3.4.0"
 "github:affromero/gitpane"                                  = "0.17.1"
 "github:akavel/up"                                          = "0.4"
 "github:aquaproj/aqua"                                      = "2.66.1"
 "github:arl/gitmux"                                         = "0.11.5"
+"github:ast-grep/ast-grep"                                  = { version = "0.51.4", filter_bins = "ast-grep" }
 "github:backnotprop/plannotator"                            = "0.29.26"
 "github:betterleaks/betterleaks"                            = "2.0.3"
 "github:cesarferreira/rip"                                  = { version = "0.7.0", bin = "rip" }
 "github:ctxrs/ctx"                                          = "0.25.0"
 "github:d-kuro/gwq"                                         = "0.1.2"
-"github:dyoshikawa/rulesync"                                = "52.0.0"
+"github:dyoshikawa/rulesync"                                = "54.0.0"
 "github:github/copilot-cli"                                 = "1.0.88"
 "github:github/gh-actions-lock"                             = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:github/gh-stack"                                    = { version = "0.3.0", bin = "gh-stack" }
@@ -143,7 +144,6 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "http:tmux-fzf"                              = { version = "4cbbbbde54e1b63712d77483b83075fd712d3bb5", url = "https://github.com/sainnhe/tmux-fzf/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                                                 # renovate: branch=master
 "http:tmux-resurrect"                        = { version = "d05fd6696716bd2434c25155374dc36d21347db4", url = "https://github.com/ryo246912/tmux-resurrect/archive/{{ version }}.tar.gz", strip_components = 1 }                                                                                                                                                                                         # renovate: branch=master
 "http:tmux-yank"                             = { version = "2.3.0", url = "https://github.com/tmux-plugins/tmux-yank/archive/refs/tags/v{{ version }}.tar.gz", strip_components = 1 }
-"npm:@devcontainers/cli"                     = "0.92.0"
 "npm:@kitlangton/ghui"                       = "0.9.1"
 "npm:agentlytics"                            = "0.2.13"
 "npm:ccmanager"                              = "4.4.4"
@@ -157,7 +157,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "npm:macos-notify-mcp"                       = "0.0.8"
 "npm:open-cli"                               = "9.0.0"
 "npm:oxfmt"                                  = "0.83.0"
-"npm:oxlint"                                 = "1.98.0"
+"npm:oxlint"                                 = "1.99.0"
 "npm:pulls.review"                           = "0.3.6"
 "npm:renovate"                               = { version = "45.6.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 "npm:t3"                                     = "0.1.18-nightly.20261220.6546"
@@ -178,14 +178,14 @@ platforms.linux-x64.asset_pattern   = "tastelab-linux-x64.tar.gz"
 platforms.macos-arm64.asset_pattern = "tastelab-darwin-arm64.tar.gz"
 platforms.macos-x64.asset_pattern   = "tastelab-darwin-x64.tar.gz"
 rename_exe                          = { "tastelab-*" = "tastelab" }
-version                             = "0.1.0"
+version                             = "0.2.1"
 
 # Linux は agent/manager 同梱、macOS は ctl 専用 archive。PATH にはローカル操作用 ctl だけを出す。
 [tools."github:cicd-sensor/cicd-sensor"]
 filter_bins    = "cicd-sensorctl"
 os             = ["linux", "macos"]
 rename_exe     = { "cicd-sensorctl-*" = "cicd-sensorctl" }
-version        = "0.0.49"
+version        = "0.0.50"
 version_prefix = "releases/v"
 # cross-platform lock 時も実行ホストの OS/arch を参照しないよう、asset 名を明示する。
 platforms.linux-arm64.asset_pattern = "cicd-sensor_*_linux_arm64.tar.gz"
@@ -211,7 +211,7 @@ trusted_config_paths = [
     "~/.local/share/worktrees",
 ]
 # 未指定だと Windows・Intel Mac・musl 向けまで lock 時の provenance 検証でダウンロードする。
-# linux-arm64 は Apple Silicon 上の devcontainer / sbx 用。
+# linux-arm64 は Apple Silicon 上の sbx 用。
 # mise 2026.12.7 以前は他プロジェクトの mise.lock からも記載外の platform を消すため、mise.toml とこのファイルの min_version.soft を 2026.12.8 以上に保つ。
 lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 

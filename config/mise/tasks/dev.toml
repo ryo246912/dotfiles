@@ -138,14 +138,14 @@ mise run skills:sync
 if [ ! -f "$source_dir/mise.toml" ]; then
   echo "warning: $source_dir does not look like the dotfiles repo checkout (no mise.toml); set DOTFILES_DIR if it's cloned elsewhere. Skipping project generation." >&2
 elif [ -f "$source_dir/rulesync.jsonc" ] && [ -d "$source_dir/.rulesync" ]; then
-  (cd "$source_dir" && rulesync generate)
+  (cd "$source_dir" && rulesync generate --strict)
 else
   echo "warning: project rulesync source not found under $source_dir; skipping project generation" >&2
 fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
   # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を使うため、account2/work3 のシェルからでも ~/.claude へ生成する
-  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR rulesync generate)
+  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR rulesync generate --strict)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
 fi
@@ -568,8 +568,8 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --targets claudecode --features commands --simulate-commands
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --targets codexcli --features skills
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets claudecode --features commands --simulate-commands
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets codexcli --features skills
 '''
 shell = "bash -c"
 

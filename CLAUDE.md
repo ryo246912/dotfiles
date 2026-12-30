@@ -28,7 +28,7 @@
 
 ## コンテナの port をホストへ公開する
 
-- devcontainer や sbx で動かすツールをホストのブラウザから開けるようにするときは、そのツール専用の port を公開する。crit（7842）や tsuzuri の閲覧アプリ（8770）と同じく、`devcontainer.json` の `appPort`、`sbx-agent` の公開する port、割り当てられた host port の記録（`~/.<ツール名>-host-port`）をそろえて追加する
+- sbx で動かすツールをホストのブラウザから開けるようにするときは、そのツール専用の port を公開する。crit（7842）や tsuzuri の閲覧アプリ（8770）と同じく、`sbx-agent` の公開する port、割り当てられた host port の記録（`~/.<ツール名>-host-port`）をそろえて追加する
 - 別のツールの port や `ensure-plannotator-tunnel` などの tunnel を流用して公開しない。複数のコンテナで host port が衝突し、どのツールがその port を使うのかも分からなくなるため
 
 ## このファイルの更新方法

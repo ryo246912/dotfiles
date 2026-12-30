@@ -12,6 +12,7 @@ import plistlib
 import re
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -40,6 +41,7 @@ TARGETS = (*ACCOUNTS, HOST)
 # Threebot opens a tailnet listener on PORT + 1, so each sandbox gets two ports.
 # Not 3700: work3's last sandbox would then take 3772/3773 and collide with the host T3.
 THREEBOT_PORT_BASE = 3600
+SBX_STOP_TIMEOUT = 180
 CODEX_NETWORK = "auth.openai.com:443,chatgpt.com:443,api.openai.com:443"
 ANTIGRAVITY_NETWORK = "antigravity.google:443,antigravity.goog:443"
 ANTIGRAVITY_TOOL = "aqua:google-antigravity/antigravity-cli"
@@ -301,7 +303,7 @@ def sandbox_command(profile, arguments, interactive=False, tool="t3", stdin=Fals
 
 
 def template_tool_version(tool):
-    manifest = Path(__file__).resolve().parents[2] / "config/devcontainer/mise.toml"
+    manifest = Path(__file__).resolve().parents[2] / "config/sbx/mise.toml"
     with manifest.open("rb") as file:
         version = tomllib.load(file)["tools"].get(tool)
     if not isinstance(version, str):
@@ -472,9 +474,41 @@ def stop_sandbox(profile):
     names = {line.split()[0] for line in listing.stdout.splitlines() if line.strip()}
     if profile["name"] in names:
         print(f"{profile['name']} を停止し、sandbox 内に残った T3 サーバーを終了します", flush=True)
-        run(["sbx", "stop", profile["name"]])
+        try:
+            run(["sbx", "stop", profile["name"]], timeout=SBX_STOP_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"{profile['name']} が {SBX_STOP_TIMEOUT} 秒以内に停止しませんでした。"
+                             "sbx デーモンの状態を確認してください") from None
         return True
     return False
+
+
+def stop_then_restore(stop, restore):
+    # A caller's timeout sends SIGTERM; without this the stopped service would
+    # stay down because Python exits without running the restore.
+    previous = {number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGINT)}
+
+    def restore_uninterrupted():
+        # A second interrupt here would leave the service down again.
+        for number in previous:
+            signal.signal(number, signal.SIG_IGN)
+        restore()
+
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        try:
+            stop()
+        except BaseException:
+            # Keep the stop failure as the reported cause.
+            try:
+                restore_uninterrupted()
+            except Exception as error:
+                print(f"t3: 自動起動を戻せませんでした: {error}", file=sys.stderr)
+            raise
+        restore_uninterrupted()
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
 
 
 def service_path(label):
@@ -523,22 +557,27 @@ def install_service(profile, repository, refresh=False):
         # Ordinary setup preserves running jobs. Explicit restart repairs the
         # saved environment too; kickstart alone would retain the broken PATH.
         domain = f"gui/{os.getuid()}"
-        loaded = subprocess.run(["launchctl", "print", f"{domain}/{label}"],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if loaded.returncode == 0:
-            if not refresh:
-                print("自動起動は登録済みです。実行中の T3 は再起動しません")
-                return
-            run(["launchctl", "bootout", f"{domain}/{label}"])
-        if refresh:
-            try:
+
+        def loaded():
+            return subprocess.run(["launchctl", "print", f"{domain}/{label}"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+        def stop():
+            if loaded():
+                run(["launchctl", "bootout", f"{domain}/{label}"])
+            if refresh:
                 stop_sandbox(profile)
-            except Exception:
-                if loaded.returncode == 0:
-                    run(["launchctl", "bootstrap", domain, path])
-                raise
+
+        def restore():
+            # An interrupted bootout may leave the job registered.
+            if not loaded():
+                run(["launchctl", "bootstrap", domain, path])
+
+        if loaded() and not refresh:
+            print("自動起動は登録済みです。実行中の T3 は再起動しません")
+            return
         path.write_bytes(plistlib.dumps(payload))
-        run(["launchctl", "bootstrap", domain, path])
+        stop_then_restore(stop, restore)
     elif sys.platform == "linux":
         require("systemctl")
         path = service_path(label)
@@ -556,14 +595,12 @@ def install_service(profile, repository, refresh=False):
                         "[Install]\nWantedBy=default.target\n")
         run(["systemctl", "--user", "daemon-reload"])
         run(["systemctl", "--user", "enable", path.name])
-        if refresh:
-            run(["systemctl", "--user", "stop", path.name])
-            try:
+        def stop():
+            if refresh:
+                run(["systemctl", "--user", "stop", path.name])
                 stop_sandbox(profile)
-            except Exception:
-                run(["systemctl", "--user", "start", path.name])
-                raise
-        run(["systemctl", "--user", "start", path.name])
+
+        stop_then_restore(stop, lambda: run(["systemctl", "--user", "start", path.name]))
     else:
         raise ValueError("自動起動は sbx が動作する macOS / Linux 環境用です")
 

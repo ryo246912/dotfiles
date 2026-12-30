@@ -42,7 +42,7 @@ jobs:
     steps:
       # eBPF は VM runner が必要。checkout 前に登録し、全 lint とその後処理を監視する。
       - name: Monitor CI runtime
-        uses: cicd-sensor/cicd-sensor-action@v0.0.41
+        uses: cicd-sensor/cicd-sensor-action@v0.0.42
 
       # lint:file-mode が親コミット（PR では base）と比べるため、1 世代前まで取得する。
       - uses: actions/checkout@v7.0.1

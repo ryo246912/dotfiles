@@ -484,7 +484,6 @@ agent-lessons-sync
 
 ## 制約と注意
 
-- **devcontainer の中では動かない。** Basic Memory と clone はホストにだけあるため、hook は何も出さずに終わる
 - **Docker Sandboxes（`sbx-agent`）では、同期と週次収集も sandbox 内で実行できる。** ホストの clone を `.git` を含めて
   書き込み可でマウントするため、pull / ブランチ作成 / commit / push ができる。sandbox 内の
   `~/.local/share/agent-lessons` から symlink を張る。Basic Memory は template に入れ、project `agent-lessons` を
@@ -561,7 +560,7 @@ agent-lessons-sync
 
 ### リポジトリ別の追加レビュー
 
-公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/work3/<skill>/SKILL.md` として管理します。
+公開ソースの `work3.md.example` は設定例です。実際の業務手順は `skills-private/skills/work3/<skill>/SKILL.md` として管理します。
 既存の追加レビュー表を使う場合は配布先の `pr-author-all-review/` に個人設定として置けますが、dotfiles はそのファイルを同期しません。
 新しい端末でも再現したい手順は非公開スキルへ切り出してください。
 PR のマージ先（PR がなければ `origin`）が対象リポジトリに一致し、かつ関連ファイルが変わった行だけを実行します。

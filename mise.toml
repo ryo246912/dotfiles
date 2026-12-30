@@ -19,16 +19,16 @@ includes = ["tasks/*.toml"]
 "aqua:jdx/arbitre"               = "3.1.0"
 "aqua:loeffel-io/ls-lint"        = "2.3.2"
 "aqua:mvdan/sh"                  = "3.15.0"
-"aqua:secretlint/secretlint"     = "14.1.0"
+"aqua:secretlint/secretlint"     = "15.2.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
 "github:betterleaks/betterleaks" = "v2.0.3"
-"github:dyoshikawa/rulesync"     = "v52.0.0"
+"github:dyoshikawa/rulesync"     = "v54.0.0"
 "github:github/gh-actions-lock"  = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:superfly/flyctl"         = "0.4.29"
 "npm:oxfmt"                      = "0.83.0"
-"npm:oxlint"                     = "1.98.0"
+"npm:oxlint"                     = "1.99.0"
 
 [hooks]
 postinstall = """
@@ -119,15 +119,15 @@ mise --cd "$HOME" run rulesync:sync
 "~/.aws"                                     = { source = "aws", mode = "symlink-each" }
 "~/.claude"                                  = { source = "claude", mode = "symlink-each" }
 "~/.codex"                                   = { source = "codex", mode = "symlink-each" }
-"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template", template = "tera" }
-"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template", template = "tera" }
+"~/.config/ghostty/config"                   = { source = "templates/ghostty/config.tera", mode = "template" }
+"~/.config/git/config"                       = { source = "templates/git/config.tera", mode = "template" }
 "~/.config/hunk/extensions"                  = { source = "config/hunk/extensions", mode = "symlink" }
-"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template", template = "tera" }
+"~/.config/mise/conf.d/history-track.toml"   = { source = "templates/mise/history-track.toml.tera", mode = "template" }
 "~/.config/rtk/config.toml"                  = { source = "config/rtk/config.toml", mode = "symlink" }
 "~/.local"                                   = { source = "local", mode = "symlink-each" }
 "~/.t3/userdata/keybindings.json"            = { source = "t3/userdata/keybindings.json", mode = "symlink" }
 "~/.t3/userdata/themes/compact-sidebar.json" = { source = "t3/userdata/themes/compact-sidebar.json", mode = "copy" }
-"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.zshenv"                                  = { source = "templates/zsh/.zshenv.tera", mode = "template" }
 
 # T3 Code のテーマは copy で配る。T3 はテーマを O_NOFOLLOW で開くため symlink だと読み込まれない
 # （T3 Code 0.1.13 の readThemeFileGuarded で確認）。keybindings.json は T3 がリンク先の実体を
@@ -154,5 +154,5 @@ builtin = "history-watch"
 [bootstrap.repos]
 # Reference checkout follows main; lessons:sync continues to use ~/.local/share/agent-lessons.
 "~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "main" }
-"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.14" }
-"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.9" }
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.25" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.14" }

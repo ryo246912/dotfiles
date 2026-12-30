@@ -1,6 +1,6 @@
 ["lint:all"]
 # 独立したlint:shellタスクをリポジトリ全体の既定値へ含めないよう明示的に列挙する。
-# shellの検査をhookで強制するのはAI用devcontainerだけとする。
+# shellの検査をhookで強制するのはAI用sandboxだけとする。
 depends = [
     "lint:rulesync",
     "lint:ls",
@@ -172,7 +172,7 @@ check_dir="$(mktemp -d)"
 trap 'rm -rf "$check_dir"' EXIT
 cp rulesync.jsonc "$check_dir/"
 cp -R .rulesync "$check_dir/"
-(cd "$check_dir" && rulesync generate)
+(cd "$check_dir" && rulesync generate --strict)
 
 status=0
 for file in CLAUDE.md AGENTS.md .claude/settings.json .codex/hooks.json; do
