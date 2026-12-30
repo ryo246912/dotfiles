@@ -39,7 +39,7 @@ mise run gh:skill-install-all github/awesome-copilot git-commit --pin v2.0.0
 
 Renovate の `github-actions` manager は workflow のタグ更新と lockfile の再生成を同じ PR で行います。
 `pinDigests: false` を指定し、workflow への SHA の再埋め込みを防ぎます。
-共通の mise task（ホスト・devcontainer）は `actions.lock` があるプロジェクトでは
+共通の mise task（ホスト・sbx）は `actions.lock` があるプロジェクトでは
 `gh-actions-lock`、それ以外では pinact を使います。
 
 仕様は [GitHub の lockfile 手順](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies)と

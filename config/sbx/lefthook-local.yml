@@ -21,7 +21,7 @@ pre-commit:
               marker="$(git rev-parse --git-path lefthook-pre-commit-stash)"
               before="$(git rev-parse --verify -q refs/stash || true)"
               # bind mount された生成物ディレクトリ（.venv 等）が未追跡に見えると stash -u が削除しようとして
-              # "Device or resource busy" で失敗する。グローバル gitignore で無視しておくこと（docs/devcontainer.md 参照）。
+              # "Device or resource busy" で失敗する。グローバル gitignore で無視しておくこと。
               rc=0
               git stash push --keep-index --include-untracked -q -m "lefthook-pre-commit" || rc=$?
               after="$(git rev-parse --verify -q refs/stash || true)"

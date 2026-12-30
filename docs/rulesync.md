@@ -101,8 +101,8 @@ files rulesync writes through it land there` のような warning が出るが�
 
 CodeRabbit CLI のローカルレビューは Claude Code・Codex CLI・Copilot CLI の
 `preToolUse` に登録しています。共通の実体は
-`config/devcontainer/scripts/coderabbit-review.py`（配置先は
-`~/.config/devcontainer/scripts/coderabbit-review.py`）です。
+`config/sbx/scripts/coderabbit-review.py`（配置先は
+`~/.config/sbx/scripts/coderabbit-review.py`）です。
 Claude / Codex の `tool_input` と Copilot の `toolArgs`（オブジェクトまたは JSON 文字列）から
 コマンドを安全に分割して `git push`・`gh pr create` を判定します。
 単独のコマンドと、リテラルの `cd <path> &&` に続くコマンドを扱い、対象リポジトリで実行します。
@@ -151,7 +151,7 @@ hook は API key の環境変数やファイルを読みません。
 通信先が追加で必要な場合は kit の network policy に許可してください。
 変更後は `mise run rulesync:generate` を実行し、各 CLI を再起動してください。
 
-`config/devcontainer/scripts/root-search-guard.py`（配置先は `~/.config/devcontainer/scripts/root-search-guard.py`）も
+`config/sbx/scripts/root-search-guard.py`（配置先は `~/.config/sbx/scripts/root-search-guard.py`）も
 Claude Code・Codex CLI・Copilot CLI の `preToolUse` に登録しています。`find /`・`bfs /`・`fd ... /` のような
 ルートからのファイル全体検索を実行前に拒否し、`git ls-files` などで範囲を絞って探すよう理由を返します。
 `sudo`・`timeout`・`xargs` などの前置き、`if`・`while` の条件、`bash -c`・`bash <<<`・`eval`・`$(...)`・`find -exec`・`fd -x` で実行するコマンドも見ます。

@@ -5,7 +5,7 @@ set -uo pipefail
 # sandbox 内で `sbx exec` から実行される（sbx には postCreateCommand が無いため、
 # sbx-agent が sandbox へアタッチするたびに呼ぶ。全処理が冪等）。
 #
-# devcontainer の post-create.sh / post-start.sh のうち、sandbox 側で意味のある処理を行う。
+# git / SSH / agent 設定など、sandbox 側で必要な処理を行う。
 # git 設定は sbx-agent が GIT_CONFIG_* で注入済みなのでここでは触らない。
 #
 # 失敗しても sandbox の起動は止めない（個々の処理を best-effort で進める）。
@@ -14,13 +14,13 @@ log_ok() { printf '✓ %s\n' "$1"; }
 log_skip() { printf 'ℹ️ %s\n' "$1"; }
 log_warn() { printf '⚠️ %s\n' "$1" >&2; }
 
-scripts_dir="${HOME}/.config/devcontainer/scripts"
+scripts_dir="${HOME}/.config/sbx/scripts"
 
 # image の Linux ツール設定は維持し、実行時の設定だけマウント済み dotfiles を参照する。
 setup_shared_runtime() {
-    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/devcontainer"
+    local repo="${SBX_HOST_DOTFILES:-}" target="${HOME}/.config/sbx"
     local tasks="${MISE_CONFIG_DIR:-/mise}/tasks" file
-    [ -n "$repo" ] && [ -d "$repo/config/devcontainer/tasks" ] || return 0
+    [ -n "$repo" ] && [ -d "$repo/config/sbx/tasks" ] || return 0
     if [ ! -L "$target" ] && [ -e "$target" ]; then
         if ! mv -T "$target" "$target.image"; then
             log_warn "image の設定を退避できないためホスト共有をスキップしました"
@@ -28,7 +28,7 @@ setup_shared_runtime() {
         fi
     fi
     mkdir -p "$(dirname "$target")" || return 1
-    ln -sfnT "$repo/config/devcontainer" "$target" || return 1
+    ln -sfnT "$repo/config/sbx" "$target" || return 1
 
     # includes は /mise/tasks/*.toml。既存 image でも使えるよう参照先を差し替える。
     # 新しい task ファイルの追加・削除は次回アタッチ時に取り込む。
@@ -36,12 +36,12 @@ setup_shared_runtime() {
     for file in "$tasks"/*.toml; do
         [ -e "$file" ] || [ -L "$file" ] || continue
         local name="${file##*/}"
-        if [ ! -f "$repo/config/devcontainer/tasks/$name" ] &&
+        if [ ! -f "$repo/config/sbx/tasks/$name" ] &&
             { [ "$name" != lessons.toml ] || [ ! -f "$repo/config/mise/tasks/lessons.toml" ]; }; then
             rm "$file" || return 1
         fi
     done
-    for file in "$repo"/config/devcontainer/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
+    for file in "$repo"/config/sbx/tasks/*.toml "$repo/config/mise/tasks/lessons.toml"; do
         [ -f "$file" ] || continue
         ln -sfn "$file" "$tasks/$(basename "$file")" || return 1
     done
@@ -51,9 +51,9 @@ setup_shared_runtime() {
 # ---------------------------------------------------------------------------
 # ホストへの SSH 経路（通知 / host-tmux / plannotator tunnel が使う）
 # ---------------------------------------------------------------------------
-# devcontainer と同じ `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
+# `mac-host` という SSH host 名で、ホストの sshd へ接続できるようにする。
 # sandbox から見たホストは localhost ではなく host.docker.internal。
-# 鍵は devcontainer 専用鍵（ホストの ~/.ssh/id_docker_devcontainer）をホストから read-only で
+# 鍵は sandbox 専用鍵（ホストの ~/.ssh/id_docker_devcontainer）をホストから read-only で
 # マウントしているものを使う（個人鍵はマウントしない）。sbx はホストと同じ絶対パスに
 # マウントするため、そのパスは SBX_HOST_SSH_KEY で渡される。
 # 注意: 接続設定は ~/.config/ssh/config に書く。crit / host-tmux /
@@ -185,8 +185,7 @@ SH
 # ---------------------------------------------------------------------------
 # crit
 # ---------------------------------------------------------------------------
-# devcontainer では post-start.sh が `docker port` で host port を調べていたが、sandbox では
-# ホスト側の sbx-agent が `sbx ports` で調べて SBX_CRIT_HOST_PORT として渡す。
+# host port はホスト側の sbx-agent が `sbx ports` で調べて SBX_CRIT_HOST_PORT として渡す。
 setup_crit() {
     if [ ! -f "${HOME}/.crit.config.json" ]; then
         cat >"${HOME}/.crit.config.json" <<'EOF'
@@ -242,7 +241,7 @@ setup_agent_configs() {
 
     # CLAUDE_CONFIG_DIR はホストのパスを指す（sbx-agent が --env で設定）。
     # そのディレクトリ配下の projects / settings.json などはホストと共有されるため、
-    # devcontainer のような account2/work3 への symlink 共有は不要。
+    # account2/work3 への symlink 共有は不要。
 }
 
 # ---------------------------------------------------------------------------
