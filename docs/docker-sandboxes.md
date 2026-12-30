@@ -1207,7 +1207,7 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
    未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。
    残りは `sbx-agent` の起動・再アタッチ時に、同じ全ツール定義から非同期導入する
-4. `tasks/` / `lint/` / `scripts/` / `lefthook-local.yml` を
+4. `tasks/` を `/mise/tasks` へ、`lint/` / `scripts/` / `lefthook-local.yml` を
    **`~/.config/sbx` 配下**（sandbox 内では `/home/agent/.config/sbx`）へ COPY。
    こうすると tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/...` が
    パスの書き換え無しでそのまま解決します

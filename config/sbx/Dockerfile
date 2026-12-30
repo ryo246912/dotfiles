@@ -11,7 +11,7 @@
 #   mise run sandbox:build-template
 #
 # 配置:
-#   - mise.toml / tasks/ / lint/ / scripts/ / lefthook-local.yml を `~/.config/sbx` 配下へ COPY するので、
+#   - lint/ / scripts/ / lefthook-local.yml を `~/.config/sbx` 配下へ COPY する（mise.toml は /mise/config.toml、tasks/ は /mise/tasks）ので、
 #     tasks が参照する `${XDG_CONFIG_HOME:-$HOME/.config}/sbx/lint/...` がそのまま解決する。
 #   - base image は v3 の公開 workload (docker.io/sbx/<agent>:latest)。
 #     VARIANT で agent を切り替え、ツール群入りの template を agent ごとに作る。
