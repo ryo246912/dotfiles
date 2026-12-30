@@ -26,8 +26,8 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 # mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
-# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
-if [ "$#" -gt 0 ]; then exec threebot up "$@"; fi
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:up --help; fi
 # usage が shell-quote した転送用引数を復元する。
 eval "set -- ${usage_args:-}"
 if [ "${usage_t3_url+x}" = x ]; then
@@ -57,8 +57,8 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 # mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
-# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
-if [ "$#" -gt 0 ]; then exec "$HOME/.local/bin/threebot" update "$@"; fi
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:update --help; fi
 eval "set -- ${usage_args:-}"
 if [ "${usage_check:-false}" = true ]; then
   exec "$HOME/.local/bin/threebot" update --check "$@"
@@ -82,8 +82,8 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 # mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
-# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
-if [ "$#" -gt 0 ]; then exec threebot service "$@"; fi
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:service --help; fi
 eval "set -- ${usage_args:-}"
 if [ "${usage_all:-false}" = true ]; then set -- --all "$@"; fi
 if [ "${usage_action+x}" = x ]; then set -- "$usage_action" "$@"; fi
@@ -114,8 +114,8 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 # mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
-# その場合は上流のヘルプへ直行し、選択メニューや再起動を行わない。
-if [ "$#" -gt 0 ]; then exec threebot tailscale "$@"; fi
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:tailscale --help; fi
 eval "set -- ${usage_args:-}"
 set -- "${usage_action?}" "$@"
 if [ "${usage_sbx+x}" = x ]; then
