@@ -195,7 +195,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 
 ### sandbox ごとに起動する場合との比較
 
-このリポジトリでは `sbx-agent` で **セッションごとに sbx sandbox（microVM）** を作っています
+このリポジトリでは `sbx-agent` で **リポジトリ・ブランチ・agent ごとに sbx sandbox（microVM）** を作り、同じ組み合わせでは既存の sandbox を再利用します
 （[`docs/docker-sandboxes.md`](docker-sandboxes.md)）。agent view に寄せるとリソース的に得か、の整理です。
 
 #### 結論
