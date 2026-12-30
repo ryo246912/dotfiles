@@ -801,11 +801,15 @@ history の恩恵が薄いため対象外）に採用した。名前だけで選
   まだ無い段階では `MISE_ENV=mac`（または `linux`）を明示する（docs/setup.md 参照）。
 
   target 引数を付けると force の影響をそのエントリに閉じられるので、他エントリの
-  ライブ編集を巻き込まない。target は前方一致ではなく「宣言したキーそのもの、または
-  解決後の絶対パス」との完全一致で照合され、`symlink-each` の各ファイルへの展開は
-  照合より後に走るため、ここでは個別ファイルではなく `"~/.local"` と書く
-  （mise の `src/system/files.rs: matches_target` と
-  `src/cli/dotfiles/mod.rs: select_requests` で確認）。
+  ライブ編集を巻き込まない。target は前方一致ではなく、「宣言したキーそのもの、または
+  解決後の絶対パス」と照合される。mise 2026.12.19 からは `copy`・`symlink-each` の
+  グループやディレクトリエントリの中のファイル・ディレクトリも指定でき、その path だけが
+  `apply`・`diff`・`status` の対象になる（例: `mise bootstrap dotfiles apply ~/.config/agentsview`。
+  [#17567](https://github.com/jdx/mise/pull/17567)・[#17585](https://github.com/jdx/mise/pull/17585)）。
+  2026.12.18 以前はこの指定が `no dotfiles matched target filter` で失敗する。
+  また 2026.12.19 から、複数の target のうち 1 つでも一致しなければコマンド全体が失敗し、
+  `apply` は何も書かない（以前は一致しない target を黙って無視していた）。
+  移行では `~/.local` 配下をまとめて置き換えるため、個別ファイルではなく `"~/.local"` と書く。
   `mise bootstrap` を1コマンドで流す場合、同じ役割のフラグ名は `--force-dotfiles` に
   なる（`apply` サブコマンドは `-f`/`--force`、トップレベルの `mise bootstrap` は
   `--force-dotfiles`）。移行が済めば実ファイルは残らないので、以降の apply に force は

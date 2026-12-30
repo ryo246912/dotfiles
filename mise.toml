@@ -116,7 +116,8 @@ mise --cd "$HOME" run rulesync:sync
 # copy からの移行時は配置先だけの編集を repo に取り込み、対象を限定してリンクへ置き換える:
 #   diff -ru "$PWD/local" "$HOME/.local" | grep -v '^Only in .*/\.local[/:]'
 #   mise bootstrap dotfiles apply --force --yes "~/.local"
-# target は宣言したキーまたは解決後の絶対パスとの完全一致で指定する（前方一致ではない）。
+# target は宣言したキー（解決後の絶対パスも可）か、mise 2026.12.19 以降は symlink-each などの中のパス
+# （例: ~/.config/agentsview）で指定する。前方一致ではなく、一致しない target が 1 つでもあると何も書かずに失敗する。
 # full bootstrap のフラグ名は --force-dotfiles。移行後の通常 apply に force は不要。
 [dotfiles]
 "~/.apm"                                     = { source = "apm", mode = "symlink-each" }
