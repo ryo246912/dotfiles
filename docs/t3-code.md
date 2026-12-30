@@ -1408,7 +1408,6 @@ Renovate が base を force-push・rebase したら、Bot は追従ブランチ�
 - ccmanager
 - tmux
 - kenn-io/agentsview
-- jdx/usage
 - apm
 - basic-memory
 
