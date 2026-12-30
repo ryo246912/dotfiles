@@ -2,9 +2,9 @@
 #
 # sbx-agent: Docker Sandboxes (sbx) 経由で AI Agent を起動するラッパー
 #
-# devcontainer で行っていた「ホストの設定をマウントし、git / agent を設定した隔離環境で
-# AI エージェントを動かす」を Docker Sandboxes で再現する。
-# devcontainer 側の対応表と再現できていない項目は docs/docker-sandboxes.md を参照。
+# 「ホストの設定をマウントし、git / agent を設定した隔離環境で
+# AI エージェントを動かす」ことを Docker Sandboxes で実現する。
+# 詳細は docs/docker-sandboxes.md を参照。
 #
 # Usage:
 #   sbx-agent <agent> [options] [-- <agent-args>...]
@@ -129,7 +129,7 @@ resolve_symlink() {
 
 # 候補が「この dotfiles リポジトリ」かどうかを判定する。
 # mise.toml と .git があるだけでは、同じ構成の別プロジェクトを誤認する
-# （config/devcontainer のように mise.toml を持つサブディレクトリも引っかかる）。
+# （config/sbx のように mise.toml を持つサブディレクトリも引っかかる）。
 # このリポジトリは mise.toml の [dotfiles] で配置先を宣言しているので、それを目印にする。
 looks_like_dotfiles_repo() {
     [[ -f "$1/mise.toml" && -e "$1/.git" ]] || return 1
@@ -298,8 +298,8 @@ for _spec in ${STATIC_MCP[@]+"${STATIC_MCP[@]}"}; do REPLAY_ARGS+=(--static-mcp 
 [[ "$HOST_BRIDGE" == false ]] && REPLAY_ARGS+=(--no-host-bridge)
 
 # sandbox 内の固定パス・固定ポート
-# scripts は Dockerfile.sandbox が image 内の agent ホーム配下へ COPY している
-readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/devcontainer/scripts"
+# scripts は Dockerfile が image 内の agent ホーム配下へ COPY している
+readonly SANDBOX_SCRIPTS_DIR="/home/agent/.config/sbx/scripts"
 readonly SANDBOX_POST_CREATE="${SANDBOX_SCRIPTS_DIR}/sandbox-post-create.sh"
 # crit / plannotator / tsuzuri の閲覧アプリは sandbox 内では固定ポートで待ち受け、host port は sbx に自動採番させる
 readonly CRIT_SANDBOX_PORT=7842
@@ -357,7 +357,7 @@ case "$SKILLS" in
         ;;
 esac
 
-# agent ごとの設定ディレクトリ（devcontainer.json で bind mount していたもの）と、
+# agent ごとの設定ディレクトリと、
 # sandbox 内でそれを参照させる環境変数。sbx はホストと同じ絶対パスに workspace を
 # マウントするため、sandbox 内の $HOME はホストとは別物になる。
 AGENT_CONFIG_ENV=""
@@ -519,7 +519,7 @@ if [[ "$WRITABLE_DOTFILES" == true ]]; then
 fi
 
 if [[ "$MOUNT_CONFIG" == true ]]; then
-    # devcontainer.json の mounts に対応するホスト設定
+    # ホスト設定
     # ファイル単位では checkout や設定再生成による inode の置換に追従できない。
     add_mount "${HOME}/.config/git:ro"
     add_mount "${HOME}/.aws/config:ro"
@@ -527,7 +527,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     add_mount "${HOME}/.ssh/known_hosts:ro"
     [[ "$CLAUDE_OAUTH" != true ]] && add_mount "${HOME}/.claude.json:ro"
     # nvim 設定は read-only。書き込み可にすると agent がホストの init.lua を書き換えられてしまう。
-    # lazy.nvim の lockfile は AI_AGENT が立っているとき stdpath("state") 側へ逃がしている
+    # lazy.nvim の lockfile は stdpath("state") 側に置いている
     # （config/nvim/init.lua 参照）ため、read-only でもプラグイン管理は動く。
     add_mount "${HOME}/.config/nvim:ro"
     add_mount "${HOME}/Documents/obsidian"
@@ -564,7 +564,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # symlink で共有している（claude-share-config が作る）。sandbox 内では
     # CLAUDE_CONFIG_DIR がこのホストのパスを指し、sbx の共有 skills store
     # （/home/agent/.claude/skills）は読まれないため、リンク先もマウントしないと
-    # skills などがリンク切れで見つからなくなる。devcontainer と同じく書き込み可で渡す。
+    # skills などがリンク切れで見つからなくなる。書き込み可で渡す。
     # 対象は claude-share-config が共有する entry に限る（任意の symlink を辿ると、認証情報など
     # 意図しないホストのファイルを書き込み可で sandbox に渡しかねないため）。
     # dotfiles 内を指す子マウントは、親と同じ書き込みポリシーにする。
@@ -637,7 +637,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     fi
 fi
 
-# ホスト連携: mac-host への SSH に使う devcontainer 専用鍵
+# ホスト連携: mac-host への SSH に使う sandbox 専用鍵
 # （個人鍵は渡さない。署名はこれとは別に ssh-agent forwarding を使う）
 HOST_SSH_KEY="${HOME}/.ssh/id_docker_devcontainer"
 if [[ "$HOST_BRIDGE" == true ]] && [[ -f "$HOST_SSH_KEY" ]]; then
@@ -672,7 +672,6 @@ mount_worktree_git_dir "$WORKSPACE"
 
 # ---------------------------------------------------------------------------
 # sandbox の環境変数
-#   devcontainer.json の remoteEnv と post-create.sh の git 設定に対応する。
 #   git 設定は GIT_CONFIG_COUNT/KEY/VALUE で注入する（sandbox 内の $HOME は別物なので
 #   ホストの ~/.config/git/config は自動では読まれない）。
 # ---------------------------------------------------------------------------
@@ -754,7 +753,7 @@ if [[ "$MOUNT_CONFIG" == true ]]; then
     # HTTPS にしか効かないため。下の insteadOf は push URL には適用されない（書き換えは連鎖しない）。
     # マッチ長が同じ pushInsteadOf は先に読まれた方が勝つため、必ず include.path より前に追加する。
     add_git_config 'url.https://github.com/.pushInsteadOf' 'https://github.com/'
-    # ホストの gitconfig を include する（post-create.sh の include.path 相当）
+    # ホストの gitconfig を include する
     [[ -f "${HOME}/.config/git/config" ]] && add_git_config include.path "${HOME}/.config/git/config"
     [[ -f "${HOME}/.config/git/gitignore" ]] && add_git_config core.excludesfile "${HOME}/.config/git/gitignore"
     # mergiraf を適用するファイルの指定。sandbox の HOME はホストと違い既定パスでは読まれないため明示する
@@ -959,7 +958,7 @@ run_post_create() {
     local rc=0 shared_dotfiles=""
     [[ "$MOUNT_CONFIG" != true ]] || shared_dotfiles="${dotfiles_repo:-}"
     sbx exec --env "SBX_HOST_DOTFILES=$shared_dotfiles" --env "SBX_CRIT_HOST_PORT=$crit_host_port" --env "SBX_TSUZURI_HOST_PORT=$tsuzuri_host_port" "$SANDBOX_NAME" \
-        bash -lc 'script="$1"; [ -x "$script" ] || exit 97; shared="${SBX_HOST_DOTFILES:-}/config/devcontainer/scripts/sandbox-post-create.sh";
+        bash -lc 'script="$1"; [ -x "$script" ] || exit 97; shared="${SBX_HOST_DOTFILES:-}/config/sbx/scripts/sandbox-post-create.sh";
             if [ -n "${SBX_HOST_DOTFILES:-}" ] && [ -x "$shared" ]; then script="$shared"; fi;
             [ -x "$script" ] || exit 97; exec "$script"' bash "$SANDBOX_POST_CREATE" || rc=$?
     if [[ $rc -ne 0 ]]; then

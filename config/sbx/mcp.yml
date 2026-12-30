@@ -28,6 +28,9 @@ dependencies:
       transport: stdio
       command: tastelab
       args: ["mcp", "--port", "4179", "--strict-port"]
+      # 0.2.1 から 1 日 1 回 GitHub の新版確認と通知をする。版は mise と Renovate で管理するので止める。
+      env:
+        TASTELAB_NO_UPDATE_CHECK: "1"
     - name: deepwiki
       registry: false
       transport: http
@@ -47,7 +50,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "chrome-devtools-mcp@1.16.0", "--browser-url=http://localhost:9222"]
+      args: ["-y", "chrome-devtools-mcp@1.17.0", "--browser-url=http://localhost:9222"]
     # chrome-devtools と同じ Chrome（9222）に CDP で接続する。画面操作はこちら、コンソール・ネットワークの
     # 調査は chrome-devtools と使い分ける（docs/ai.md の「ブラウザ操作」参照）
     - name: playwright

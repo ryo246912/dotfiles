@@ -17,7 +17,7 @@
 4. `[dotfiles]` — dotfile 配置
 5. `[bootstrap.mise_shell_activate]` — シェル activation
 6. `[bootstrap.macos.defaults]`（および friendly section の `[bootstrap.macos.finder]` 等）— macOS defaults
-7. `[bootstrap.macos.launchd.agents]` — macOS LaunchAgent
+7. `[bootstrap.macos.launchd.agents]`・`[bootstrap.macos.launchd.daemons]` — macOS LaunchAgent・LaunchDaemon（LaunchDaemon は sudo が要る）
 8. `[bootstrap.linux.systemd.units]` — Linux systemd user unit
 9. `[bootstrap.user]` — ログインシェル（`chsh`）
 10. `[tools]` — mise 管理ツール（`mise install` 相当）
@@ -42,6 +42,23 @@
   ```
   `mise bootstrap packages apply` はこれらの hook を実行しない。既存の例外を標準の
   `[bootstrap.packages]` へ移す際は、対象 Mac の mise で導入を確認する。
+- cask の無い App Store 専用アプリ（work3 の WireGuard など）は `mas:<App Store ID>` で導入する。
+  mas CLI は `[tools]` の `aqua:mas-cli/mas` で入るが、bootstrap は packages フェーズを tools
+  フェーズより先に実行するため、新しい Mac の初回は `mas:` が skipped になる。初回の後に次を行う。
+  1. App Store.app で Apple アカウントにサインインする
+  2. Spotlight の索引を無効にしている場合は、範囲を絞って有効にする。mas は Spotlight で
+     導入済みのアプリを探すため、索引が無効だと mise が `mas list found no apps` で止まる。
+     Spotlight の除外はコマンドで設定する公式の手段がないため、システム設定で行う。
+     1. 「システム設定」→「Spotlight」→「検索のプライバシー」に `/Users`・`/opt/homebrew`・
+        `/Library` を追加する。`/Applications` や内蔵ディスク全体が登録済みなら削除する。
+        除外した場所のファイルは Spotlight で検索できなくなる。ホームに検索したいフォルダが
+        あれば、`/Users` ではなく、それ以外のフォルダを個別に追加する
+     2. `sudo mdutil -i on /System/Volumes/Data` で索引を有効にする
+     3. App Store アプリが `/Applications` にあれば、数分待って `mas list` に出ることを確認する
+  3. そのアカウントでアプリを入手したことがなければ、無料アプリは `mas get <App Store ID>` で
+     入手し、有料アプリは App Store.app で購入する（mise が使う `mas install` は入手済みの
+     アプリしか入れない）
+  4. `mise bootstrap` をもう一度実行する
 
 ### コマンド
 
@@ -504,7 +521,7 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 [dotfiles]
 "~/.zshrc" = { source = "config/zsh/.zshrc", mode = "copy" }
 "~/.config/starship.toml" = { source = "config/starship.toml", mode = "copy" }
-"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template", template = "tera" }
+"~/.zshenv" = { source = "templates/zsh/.zshenv.tera", mode = "template" }
 ```
 
 `source` は相対パスの場合、**その `[dotfiles]` を定義している設定ファイル自身のディレクトリ**
@@ -518,12 +535,18 @@ min_version = { soft = "2026.9.16", hard = "2026.9.16" }
 | `symlink`      | source へのシンボリックリンクを作成（デフォルト）。ディレクトリ全体も可                            |
 | `symlink-each` | ディレクトリ内の各ファイルを個別に symlink（対象ディレクトリの他ファイルは触らない）               |
 | `copy`         | source の内容をコピー。**パーミッションビット（実行属性・0600 等）も source からそのまま引き継ぐ** |
-| `template`     | `template = "tera"` を付けてテンプレートエンジンでレンダリング                                     |
+| `template`     | Tera テンプレートとしてレンダリング                                                                |
 
-パーミッションを変えたい実行可能スクリプトや秘密ファイルは、TOML 側に特別なキーを
-書く必要はなく、**source ファイル自体に `chmod` しておけば `copy`/`template` が
+実行可能スクリプトは、**source ファイル自体に `chmod` しておけば `copy`/`template` が
 そのまま反映する**（これは実機で `chmod 755`/`chmod 600` した source を copy させて
-確認済み）。
+確認済み）。ただし Git が記録するのは実行属性だけで、`0600` などの読み取り権限は保持しない
+（checkout 後の権限は umask で決まる）。秘密の値を埋め込むテンプレートなど、所有者だけに読ませたい配置先には
+`permissions = "0600"` を指定する。
+
+```toml
+[dotfiles]
+"~/.local/share/vicinae/snippets/snippets.json" = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
+```
 
 ### ディレクトリ単位で宣言する（ブランケットコピー）
 

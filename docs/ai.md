@@ -7,7 +7,6 @@
 ### ホスト
 
 初回は `~/.claude` の設定を各アカウントへ共有する symlink を作ります。
-devcontainer の initialize でも同じコマンドを実行するので、一度 devcontainer を起動していれば不要です。
 
 ```bash
 claude-share-config
@@ -23,28 +22,6 @@ CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
 # work3-2 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
 ```
-
-### devcontainer
-
-`devcontainer exec` の `--` 以降がコンテナ内で実行されます。先に `dcup` で起動しておきます。
-`~/.claude-account2`・`~/.claude-work3`・`~/.claude-work3-2` は base template でコンテナへ mount しています。
-
-```bash
-# account2 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-account2 claude --dangerously-skip-permissions
-
-# work3 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3 claude --dangerously-skip-permissions
-
-# work3-2 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3-2 claude --dangerously-skip-permissions
-```
-
-multi-worktree の task root では `--config` を省略します（task root に生成された
-`.devcontainer/devcontainer.json` が使われます）。
 
 ## セッションを分岐する（fork）
 
@@ -66,7 +43,7 @@ multi-worktree の task root では `--config` を省略します（task root �
 
 > [!NOTE]
 > 分岐しても**ファイルの作業ツリーは共有**です（`/fork` は worktree を作りません）。
-> 両方のセッションで同じファイルを編集するなら、`multi-worktree` や `git worktree` で作業場所を分けてから起動します。
+> 両方のセッションで同じファイルを編集するなら、`git worktree` で作業場所を分けてから起動します。
 > 分けずに片方で編集すると、もう片方の Edit が `File has been modified since read ... Read it again` で
 > 拒否されます（権限エラーではなく、読み直せば書ける）。
 
@@ -159,12 +136,12 @@ claude agents --permission-mode plan --model opus --effort high
 並列セッションが同じファイルを書き合わないための仕組みです。次の場合は worktree を作りません。
 
 - `←` / `/bg` で、すでに開いていたセッションをバックグラウンドに回したとき
-- すでに linked worktree の中にいるとき（`multi-worktree` の worktree はこれに当たる）
+- すでに linked worktree の中にいるとき（`git worktree` で作った worktree はこれに当たる）
 - git リポジトリではなく、`WorktreeCreate` hook も無いとき
 
 **このリポジトリでは無効化しています**（`claude/settings.json`）。dispatch したセッションも
 今の作業ディレクトリをそのまま編集するので、並列で同じファイルを触らないよう役割を分けるか、
-`multi-worktree` で worktree を分けてから起動します。
+`git worktree` で worktree を分けてから起動します。
 
 ```json
 {
@@ -220,7 +197,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 
 ### sandbox ごとに起動する場合との比較
 
-このリポジトリでは `multi-worktree dev` で **セッションごとに sbx sandbox（microVM）** を作っています
+このリポジトリでは `sbx-agent` で **リポジトリ名・ブランチ名・agent の組み合わせごとに sbx sandbox（microVM）** を作り、同じ名前なら既存の sandbox を再利用します
 （[`docs/docker-sandboxes.md`](docker-sandboxes.md)）。agent view に寄せるとリソース的に得か、の整理です。
 
 #### 結論
@@ -241,7 +218,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 | ディスク（template 等） | N 個分                        | 0                                  | 1 個分                                |
 | アイドル時の回収        | 無し（`sbx stop` を手で打つ） | 約 1 時間でプロセス停止            | プロセスは停止、VM は残る             |
 | 隔離                    | セッション間も VM で分離      | 無し（Claude Code の権限設定だけ） | ホストとは分離、セッション間は同じ VM |
-| ファイル衝突の回避      | `multi-worktree` の worktree  | 無し（`bgIsolation: none`）        | 無し（役割を分ける）                  |
+| ファイル衝突の回避      | `git worktree`                | 無し（`bgIsolation: none`）        | 無し（役割を分ける）                  |
 
 #### 使い分けの指針
 
@@ -249,13 +226,12 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
   並列させるときは `--cpus` / `--memory` を絞る。
 - **同じタスク（同じ sandbox）の中で調査・レビューを並走させたい**: sandbox の中で
   `←` / `/bg` / `claude agents` を使う。VM は 1 つのまま、Claude のセッションだけ増やせます。
-  sandbox から見えるのは `sbx-agent` が渡した workspace（task root・agent の設定ディレクトリ・
+  sandbox から見えるのは `sbx-agent` が渡した workspace（worktree・agent の設定ディレクトリ・
   git 設定などの追加 mount。[一覧](docker-sandboxes.md#sbx-agent-ラッパー)）だけなので、
   ホストとの隔離は sandbox 1 つのときと変わらず、増えるのはプロセス分のメモリだけです。ただし同じ VM 内のセッション同士は分離されないので、
   同じファイルを書き換える作業は並走させず、2 つ目以降は調査・レビューなど読むだけの役割にします。
-  sandbox の中からは `multi-worktree` を実行できず（設定ファイルが無い）、ホストで新しく作った
-  worktree も起動済みの sandbox には見えないので、編集を並列にしたいときは
-  ホストで `multi-worktree` の別タスクとして別の sandbox を立てます。
+  ホストで新しく作った worktree は起動済みの sandbox には見えないので、編集を並列にしたいときは
+  ホストで worktree を分けて別の sandbox を立てます。
 - **隔離が要らない軽い作業**（ドキュメント調査・質問など）: ホストで `claude agents` から dispatch。
   VM を立てるより圧倒的に軽量です。
 
@@ -612,9 +588,9 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
-- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+- Docker Sandboxes（sbx）は image に入れた `config/sbx/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
-  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  既存の sandbox で有効にするには、`mise run sandbox:build-template claude` の後に
   `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
   作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
@@ -623,6 +599,11 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` と `PostToolUseFailure` hook に登録しています。
+  rulesync（50.0.0）は Claude Code の `PostToolUseFailure` を生成しないため、こちらは `claude/settings.json` に直接書いています。ツール呼び出しの前の
+  途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えません。
+  英字 250 文字未満の 1 行の途中報告は上の `Stop` hook も出し直させませんが、しきい値（`JAPANESE_GUARD_MIN_LATIN_MID_LONG`）は
+  既定のままにしています。下げると、日本語の最終回答の後に前置きだけを書き直した応答がもう 1 通出るためです。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 
 ## 応答と文書の日本語を書き直させる（docs-style）
 

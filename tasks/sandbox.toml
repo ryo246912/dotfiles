@@ -1,5 +1,5 @@
 ["sandbox:build-template"]
-description = "Build the Docker Sandboxes template with the devcontainer toolchain and load it into sbx"
+description = "Build the Docker Sandboxes template with the sandbox toolchain and load it into sbx"
 run = '''
 set -eu
 
@@ -7,7 +7,7 @@ set -eu
 # 本体を関数にして最終行を `main "$@"` にしておけば、連結された引数がそのまま main に渡る。
 main() {
 
-# devcontainer と同じツール群（~/.config/devcontainer/mise.toml）を入れた sandbox template を
+# ツール群（~/.config/sbx/mise.toml）を入れた sandbox template を
 # ビルドして sbx の image store へ読み込む。詳細は docs/docker-sandboxes.md 参照。
 #
 # sbx が使う Docker daemon はホストの daemon と image store を共有しないため、
@@ -17,7 +17,7 @@ main() {
 # 解決順: MISE_PROJECT_ROOT → DOTFILES_DIR → gitignore の symlink → ~/dotfiles。
 # 同名設定を持つ別 repo を避けるため、ビルドに必要なファイルの存在で検証する。
 looks_like_dotfiles() {
-  [ -f "$1/mise.toml" ] && [ -e "$1/.git" ] && [ -f "$1/config/devcontainer/Dockerfile.sandbox" ]
+  [ -f "$1/mise.toml" ] && [ -e "$1/.git" ] && [ -f "$1/config/sbx/Dockerfile" ]
 }
 
 repo_root=""
@@ -32,7 +32,7 @@ for candidate in "${MISE_PROJECT_ROOT:-}" "${DOTFILES_DIR:-}"; do
   if looks_like_dotfiles "$candidate"; then repo_root="$candidate"; break; fi
 done
 if [ -z "$repo_root" ] && [ -L "$HOME/.config/git/gitignore" ]; then
-  # 配置済み symlink のリンク先からルートを逆算する（config/devcontainer のように
+  # 配置済み symlink のリンク先からルートを逆算する（config/sbx のように
   # mise.toml を持つサブディレクトリを誤検出しないよう .git も確認する）
   link=$(readlink "$HOME/.config/git/gitignore")
   case "$link" in /*) ;; *) link="$HOME/.config/git/$link" ;; esac
@@ -50,8 +50,8 @@ if [ -z "$repo_root" ]; then
   echo "       リポジトリ内で実行するか、DOTFILES_DIR を export してください" >&2
   exit 1
 fi
-context="${repo_root}/config/devcontainer"
-dockerfile="${context}/Dockerfile.sandbox"
+context="${repo_root}/config/sbx"
+dockerfile="${context}/Dockerfile"
 # agent ごとに公開 v3 workload をベースに template (sbx-agent:<agent>) を作る。
 # workload の認証・network capability は sbx が合成し、Dockerfile はツール群だけを追加する。
 # エージェントを含まない別の image に置き換えず、対応する公開 image を使う。
@@ -95,7 +95,7 @@ done
 
 # COPY する対象が実体として読めることを先に確かめる（symlink 切れ・未配置をここで検出する）
 missing=""
-for required in Dockerfile.sandbox mise.toml tasks lint scripts lefthook-local.yml; do
+for required in Dockerfile mise.toml tasks lint scripts lefthook-local.yml; do
   [ -e "${context}/${required}" ] || missing="${missing}${missing:+, }${required}"
 done
 if [ -n "$missing" ]; then
@@ -180,8 +180,8 @@ done
 echo "==> 完了。利用可能な template:"
 sbx template ls
 echo
-echo "sbx-agent / multi-worktree dev は agent に合わせて sbx-agent:<agent> を自動で使います"
-echo "別名を使う場合は SBX_AGENT_TEMPLATE か [settings.sandbox].template を設定してください"
+echo "sbx-agent は agent に合わせて sbx-agent:<agent> を自動で使います"
+echo "別名を使う場合は SBX_AGENT_TEMPLATE を設定してください"
 }
 
 main "$@"
@@ -189,7 +189,7 @@ main "$@"
 
 ["sandbox:coderabbit-login"]
 description = "Select a sandbox with fzf, forward its callback and open CodeRabbit browser login"
-run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-coderabbit-login.py"'
+run         = 'python3 "$MISE_PROJECT_ROOT/config/sbx/scripts/sandbox-coderabbit-login.py"'
 
 ["sandbox:sbx-settings"]
 description = "Apply recommended sbx 0.53.0 host settings and restart the daemon"
@@ -236,9 +236,9 @@ main() {
 
   command -v sbx >/dev/null 2>&1 || { echo "error: sbx が必要です（mise install）" >&2; exit 127; }
 
-  # devcontainer と同じ初期化（マウント元の作成と mac-host 用 SSH 鍵の生成）を流用する。
-  # 鍵をホストの authorized_keys へ登録する手順は docs/devcontainer.md 参照。
-  initialize="${XDG_CONFIG_HOME:-$HOME/.config}/devcontainer/scripts/initialize.sh"
+  # マウント元の作成と mac-host 用 SSH 鍵の生成を行う。
+  # 鍵をホストの authorized_keys へ登録する手順は docs/docker-sandboxes.md 参照。
+  initialize="${XDG_CONFIG_HOME:-$HOME/.config}/sbx/scripts/initialize.sh"
   # ここが無い＝dotfiles が未適用。ホスト連携（通知・crit・plannotator）に必要な SSH 鍵と
   # マウント元が用意されないため、不完全なセットアップを成功と誤認させないように止める。
   [ -f "$initialize" ] || {
@@ -682,7 +682,7 @@ main() {
   # マウント・template・ホストの設定ファイルの変更は作成時に固定されるため、既存の sandbox には
   # 作り直さないと反映されない。sbx-agent が作成時に記録した呼び出し
   # （${XDG_STATE_HOME:-~/.local/state}/sbx-agent/<name>.sh）に --new --setup-only を付けて再実行し、
-  # 同じ指定で作り直す。アタッチはしないので、続けて使うときは multi-worktree dev 等で入る。
+  # 同じ指定で作り直す。アタッチはしないので、続けて使うときは sbx-agent で入る。
   # sandbox を省略すると sbx ls から fzf で複数選択する（Tab で選択）。
   # 作り直すと workspace（ホストと共有するディレクトリ）以外の sandbox 内のデータ（$HOME の中身や
   # 後から入れたパッケージなど）は消えるため、実行前に確認する（--yes で省略）。
@@ -749,7 +749,7 @@ main() {
       # 記録は sbx-agent が sandbox を作成したときに書く。記録を始める前に作った sandbox は、
       # 一度だけ元のコマンドで作り直せば以降はここで作り直せる。
       echo "warn: ${name} の作成時の記録がありません。元のコマンドに --new を付けて作り直してください" \
-        "（例: multi-worktree dev <task> --new / sbx-agent <agent> --new）" >&2
+        "（例: sbx-agent <agent> --new）" >&2
       failed="${failed}${failed:+, }$name"
       continue
     fi
@@ -958,11 +958,11 @@ main "$@"
 
 ["sandbox:claude-setup"]
 description = "Configure the Claude credential binding (--yes also asks y/n for setup-token and workspace sandbox recreation)"
-run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-setup.py"'
+run         = 'SBX_DOTFILES_ROOT="$MISE_PROJECT_ROOT" python3 "$MISE_PROJECT_ROOT/config/sbx/scripts/sandbox-claude-setup.py"'
 
 ["sandbox:claude-token"]
 description = "Generate and save Claude setup-tokens with per-account y/n confirmation"
-run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-token.py"'
+run         = 'python3 "$MISE_PROJECT_ROOT/config/sbx/scripts/sandbox-claude-token.py"'
 
 ["sandbox:secret-rm"]
 description = "Remove a named sbx secret (global by default; --sandbox scopes removal)"
@@ -977,4 +977,4 @@ main "$@"
 
 ["sandbox:claude-auth-check"]
 description = "Look up and cache the observed organization ID once per account/token"
-run         = 'python3 "$MISE_PROJECT_ROOT/config/devcontainer/scripts/sandbox-claude-auth-check.py"'
+run         = 'python3 "$MISE_PROJECT_ROOT/config/sbx/scripts/sandbox-claude-auth-check.py"'
