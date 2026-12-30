@@ -1,6 +1,6 @@
 # 日常操作だけをまとめる。導入・ペアリングは docs/muse.md を参照。
 ["muse:cli"]
-description = "Select a Muse operation, or pass ask/retry/bots/status/doctor/inbox/answer/cancel"
+description = "Select a Muse operation, or send and track a request"
 dir = "{{cwd}}"
 raw = true
 run = '''
@@ -8,56 +8,74 @@ run = '''
 set -euo pipefail
 umask 077
 export COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}"
-usage() {
-  echo 'Usage: mise run muse:cli -- ask "@full-bot-target" "question"'
-  echo '       mise run muse:cli -- retry "@full-bot-target" "same question" <request-id> <original-deadline>'
-  echo '       mise run muse:cli -- bots|doctor|inbox'
-  echo '       mise run muse:cli -- status|cancel <task-id>'
-  echo '       mise run muse:cli -- answer <task-id> --request-id <id> --message "answer"'
-}
-if [[ $# == 0 ]]; then
-  [[ -t 0 && -t 1 ]] || { usage >&2; exit 2; }
+fail() { echo "$*" >&2; exit 2; }
+operation=${usage_cmd:-}
+if [[ -z "$operation" ]]; then
+  [[ -t 0 && -t 1 ]] || fail 'Specify an operation. See: mise run muse:cli --help'
   PS3='Muse operation: '
   select operation in ask bots status doctor inbox cancel quit; do
     case "${operation:-}" in
       quit) exit 0 ;;
       ask)
         cohall bots
-        read -r -p 'Full bot target: ' target
-        read -r -p 'Question: ' question
-        set -- ask "$target" "$question"
+        read -r -p 'Full bot target: ' usage_target
+        read -r -p 'Question: ' usage_question
         break ;;
       status|cancel)
-        read -r -p 'Task ID: ' task_id
-        set -- "$operation" "$task_id"
+        read -r -p 'Task ID: ' usage_task_id
         break ;;
-      bots|doctor|inbox) set -- "$operation"; break ;;
+      bots|doctor|inbox) break ;;
     esac
   done
-  [[ $# != 0 ]] || exit 0
+  [[ -n "$operation" ]] || exit 0
 fi
-operation=$1
-shift
 case "$operation" in
-  -h|--help|help) usage; exit 0 ;;
   ask|retry)
+    [[ ${usage_target:?} == @?* && -n ${usage_question:?} ]] || fail 'A full @bot target and question are required.'
+    [[ -f "$COHALL_CONFIG" ]] || fail 'Client is not paired. See docs/muse.md.'
     if [[ "$operation" == ask ]]; then
-      [[ $# == 2 ]] || { usage >&2; exit 2; }
       deadline=$(node -e 'process.stdout.write(new Date(Date.now()+900000).toISOString())')
       request_id=$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')
     else
-      [[ $# == 4 ]] || { usage >&2; exit 2; }
-      request_id=$3
-      deadline=$4
-      [[ "$request_id" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ ]] || { usage >&2; exit 2; }
+      request_id=${usage_request_id:?}
+      deadline=${usage_deadline:?}
+      [[ "$request_id" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ ]] || fail 'The original UUID v4 is required.'
       node -e 'const d=process.argv[1]; process.exit(/Z$/.test(d) && Number.isFinite(Date.parse(d)) ? 0 : 2)' "$deadline"
     fi
-    [[ $1 == @?* && -n $2 ]] || { usage >&2; exit 2; }
-    [[ -f "$COHALL_CONFIG" ]] || { echo 'Client is not paired. See docs/muse.md.' >&2; exit 1; }
     printf 'Cohall request ID: %s\nCohall deadline: %s\n' "$request_id" "$deadline" >&2
-    exec cohall send "$1" --prompt "$2" --no-wait --deadline "$deadline" --request-id "$request_id"
+    # stdin keeps leading dashes and the literal "-" out of Cohall's option parser.
+    printf '%s' "$usage_question" | cohall send "$usage_target" --prompt - --no-wait --deadline "$deadline" --request-id "$request_id"
     ;;
-  bots|doctor|inbox|status|cancel|answer) exec cohall "$operation" "$@" ;;
-  *) usage >&2; exit 2 ;;
+  answer)
+    printf '%s' "${usage_message?}" | cohall answer --request-id="${usage_request_id:?}" --message - -- "${usage_task_id:?}"
+    ;;
+  status|cancel) exec cohall "$operation" -- "${usage_task_id:?}" ;;
+  bots|doctor|inbox) exec cohall "$operation" ;;
 esac
+'''
+usage = '''
+cmd "ask" help="Send one question with a 15-minute deadline" {
+  arg "<target>" help="Full bot target from bots (@...)"
+  flag "--question <text>" required=#true help="Literal question; use --question=VALUE"
+}
+cmd "retry" help="Recover delivery with the original request identity" {
+  arg "<target>"
+  flag "--question <text>" required=#true
+  flag "--request-id <id>" required=#true help="Original UUID v4"
+  flag "--deadline <utc>" required=#true help="Original UTC deadline ending in Z"
+}
+cmd "bots" help="List bot targets"
+cmd "doctor" help="Check the connection"
+cmd "inbox" help="List tasks"
+cmd "status" help="Get a task's result or pending question" {
+  arg "<task-id>"
+}
+cmd "cancel" help="Cancel a task" {
+  arg "<task-id>"
+}
+cmd "answer" help="Answer a pending question on the same task" {
+  arg "<task-id>"
+  flag "--request-id <id>" required=#true help="Question ID from status"
+  flag "--message <text>" required=#true help="Literal answer; use --message=VALUE for leading dashes"
+}
 '''

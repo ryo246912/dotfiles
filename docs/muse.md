@@ -7,7 +7,7 @@ Cohall 0.16.7、Node 24以上を使う。Grok BotアカウントやExecutorは�
 ## 使えるようになるまでの流れ
 
 日常操作の入口は `mise run muse:cli` の1つ。引数なしなら操作メニューを開き、
-T3のエージェントは `mise run muse:cli -- ask ...` などを直接実行する。
+T3のエージェントは `mise run muse:cli ask ...` などを直接実行する。
 導入・ペアリングは通常1回なのでmiseタスクを作らず、以下の手順で行う。
 
 | 順序 | 作業する場所    | 作業                               | 頻度・完了条件                                   |
@@ -29,7 +29,7 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 
 - RelayはMacホストでloopbackの8787を使用。Tailscale Serveの専用HTTPSポートから到達させる。
 - T3側はclient-only、Muse側はworker-only。MuseからPCでコードを実行する権限は与えない。
-- `muse:cli -- ask` は指定した質問だけ送る。workspace、context、添付ファイル、会話履歴は送らない。
+- `muse:cli ask` は指定した質問だけ送る。workspace、context、添付ファイル、会話履歴は送らない。
 - 認証は各環境のruntime stateとして保存しGitには入れない。
   T3 clientは `~/.config/cohall-muse/client.json`。別設定は `MUSE_COHALL_CONFIG` で指定する。
 - T3のsandboxにはそのclient資格情報だけを渡す。Relayのowner-token、DB、鍵はマウントしない。
@@ -127,8 +127,8 @@ T3が実際にコマンドを実行する環境で、コードを対話入力す
 umask 077
 COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}" \
   cohall join --relay https://<Relayのtailnet名>:8443 --client-only
-mise --cd "$HOME" run muse:cli -- doctor
-mise --cd "$HOME" run muse:cli -- bots
+mise --cd "$HOME" run muse:cli doctor
+mise --cd "$HOME" run muse:cli bots
 ```
 
 sandboxの場合もRelayへのネットワーク到達性が必要。接続できなければホスト経由の経路を確認し、
@@ -146,17 +146,22 @@ sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json`
 
 ```bash
 mise run muse:cli                      # 操作メニュー
-mise run muse:cli -- bots              # 宛先一覧
-mise run muse:cli -- ask '@完全な宛先' '調査してほしい質問'
-mise run muse:cli -- status <task-id>  # 回答・進捗
-mise run muse:cli -- answer <task-id> --request-id <question-id> --message "回答"
-mise run muse:cli -- cancel <task-id>  # 中止
-mise run muse:cli -- doctor            # 接続診断
+mise run muse:cli bots              # 宛先一覧
+mise run muse:cli ask '@完全な宛先' --question='調査してほしい質問'
+mise run muse:cli status <task-id>  # 回答・進捗
+mise run muse:cli answer <task-id> --request-id=<question-id> --message="回答"
+mise run muse:cli cancel <task-id>  # 中止
+mise run muse:cli doctor            # 接続診断
 ```
 
 `status` が `needs_input` なら、その応答の質問IDを `answer --request-id` に指定して回答し、同じtaskのstatusを再確認する。
 
+引数定義はmiseの `usage` に集約し、必須チェック・ヘルプ・補完をmiseに任せる。
+`mise run muse:cli --help` と `mise run muse:cli ask --help` で確認できる。
 メニューの質問入力は1行。複数行の質問はCLIの引用した引数で渡す。
+質問・回答は `--question="$question"` / `--message="$answer"` のように `=` で渡す。
+`--help` や `-` も本文として扱い、Cohallには標準入力で渡す。
+シェル文字列を生成するときは各引数をシェル用にエスケープし、入力をコードへ直接埋め込まない。
 エージェントから実行するときは操作名を指定し、メニュー入力待ちを作らない。
 プロジェクト側のmise設定で同名タスクがある場合は `mise --cd "$HOME" run muse:cli` で呼ぶ。
 
@@ -165,23 +170,23 @@ mise run muse:cli -- doctor            # 接続診断
 `bots` に表示される**完全な宛先**をそのまま使う。
 
 ```bash
-mise --cd "$HOME" run muse:cli -- ask '@完全なMuse宛先' '疎通確認です。muse-echo-20261228-a7f9 だけをそのまま返してください。'
-mise --cd "$HOME" run muse:cli -- status <返されたtask-id>
+mise --cd "$HOME" run muse:cli ask '@完全なMuse宛先' --question='疎通確認です。muse-echo-20261228-a7f9 だけをそのまま返してください。'
+mise --cd "$HOME" run muse:cli status <返されたtask-id>
 ```
 
 15分後のUTC期限とrequest IDが自動で付く。CLI終了コードだけで成功を判定せず、
 `status: completed` と返信の完全一致を確認する。タイムアウトや送信結果不明時は
-同じtaskを確認し、`muse:cli -- ask` を再実行して二重依頼を作らない。
+同じtaskを確認し、`muse:cli ask` を再実行して二重依頼を作らない。
 タスクIDを受け取れなかった場合、送信前に表示されたrequest IDとdeadline、元と完全に同じ宛先・質問を使う:
 
 ```bash
-mise run muse:cli -- retry '@元の宛先' '元の質問' <元のrequest-id> <元のdeadline>
+mise run muse:cli retry '@元の宛先' --question='元の質問' --request-id=<元のrequest-id> --deadline=<元のdeadline>
 ```
 
 同じclient資格情報で実行する。Cohallのrequest IDによる重複排除を利用し、deadlineも延長しない。
 元の値が不明、資格情報を交換済み、またはRelayが依頼を削除済みの場合は新しいIDで再送せず、
 Muse側の実行状況を確認する。`retry` は元の内容を復元・保存する機能ではない。
-キャンセルは `muse:cli -- cancel <task-id>`。Muse自身の作業停止も必要な場合がある。
+キャンセルは `muse:cli cancel <task-id>`。Muse自身の作業停止も必要な場合がある。
 
 往復成功後はT3で「Museに○○を調べてもらって」と依頼する。
 Instagram連携の確認は別途「Museに自分の最新リールの再生数を確認して」と依頼して行う。
@@ -200,3 +205,5 @@ Macの常駐化、Tailscale policy、MuseのWatcher、ペアリング、実際�
 仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md)、
 [導入](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/install.md)、
 [アクセス制限](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/security.md)。
+
+タスク定義: [miseの引数・サブコマンド](https://mise.jdx.dev/tasks/task-arguments.html)。
