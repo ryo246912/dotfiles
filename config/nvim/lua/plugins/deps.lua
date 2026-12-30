@@ -43,7 +43,7 @@ return {
   },
   {
     "neovim/nvim-lspconfig",
-    commit = "57a0b8f0d20062ba0f8bf821f02eec96c99461d9", -- renovate: branch=master
+    commit = "37967137030908f63fe654affe22d71cd2abf7d1", -- renovate: branch=master
     lazy = true,
   },
   {
