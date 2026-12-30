@@ -13,6 +13,7 @@ experimental           = true
 includes = ["tasks/*.toml"]
 
 [tools]
+"aqua:astral-sh/ruff"            = "0.17.8"
 "aqua:awslabs/git-secrets"       = "1.3.0"
 "aqua:azu/dockerfile-pin"        = "1.7.0"
 "aqua:evilmartians/lefthook"     = "2.2.1"
