@@ -18,7 +18,7 @@
 | 分類            | ツール                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | OS              | macOS / Windows(WSL2)                                                                            |
-| Shell           | zsh + [sheldon](https://sheldon.cli.rs/)（plugin manager）、zabrze（略語展開）                   |
+| Shell           | zsh + [sheldon](https://sheldon.cli.rs/)（plugin manager）                                       |
 | Terminal        | [Ghostty](https://ghostty.org/) + [tmux](https://github.com/tmux/tmux)                           |
 | Editor          | VSCode / Neovim                                                                                  |
 | AI エージェント | Claude Code、Codex、rulesync（ルール生成）、APM（skill 配布）、Docker Sandboxes (`sbx`)、T3 Code |
