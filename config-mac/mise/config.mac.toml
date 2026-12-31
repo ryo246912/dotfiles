@@ -12,7 +12,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "github:hzqtc/taproom"       = { version = "0.9.0", bin = "taproom" }
 
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
-"http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' }
+"http:t3-fleet" = { version = "b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' } # renovate: branch=main
 
 # 公式 Cask がないため macOS の公式リリースを使い、アプリをランチャーからも開けるようにする。
 [tools."github:tobi/disktree"]
@@ -94,7 +94,7 @@ version = "1.4.0"
 "brew-cask:google-chrome"     = "latest" # 151.0.7922.72
 "brew-cask:handy"             = "latest" # 0.10.1
 # 独自 tap（[bootstrap.brew.taps]）の cask。API メタデータは無いが mise が tap の Casks/thock.rb を直接読む
-"brew-cask:kamillobinski/thock/thock"         = "latest"
+"brew-cask:kamillobinski/thock/thock"         = "latest" # 1.24.0 renovate: depName=kamillobinski/thock
 "brew-cask:karabiner-elements"                = "latest" # 13.7.0
 "brew-cask:keyboardcleantool"                 = "latest" # 7
 "brew-cask:markpad"                           = "latest" # 2.8.4
@@ -102,12 +102,12 @@ version = "1.4.0"
 "brew-cask:obsidian"                          = "latest" # 1.13.4
 "brew-cask:overview"                          = "latest" # 1.2.3-beta
 "brew-cask:rectangle"                         = "latest" # 1.100
-"brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest"
+"brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest" # 1.6.1 renovate: depName=ryan-helou/MacMemoryMonitor
 "brew-cask:slack"                             = "latest" # 4.51.180
 "brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
 "brew-cask:t3-code@nightly"                   = "latest" # 0.1.18-nightly.20261220.6533
-# 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う。Renovate の API 照会対象外なのでバージョン注記は付けない
-"brew-cask:thaw-app/tap/thaw@2" = "latest"
+# 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う
+"brew-cask:thaw-app/tap/thaw@2" = "latest" # 2.1.0 renovate: depName=thaw-app/Thaw
 "brew-cask:vicinae"             = "latest" # 0.28.2
 "brew-cask:visual-studio-code"  = "latest" # 1.106.3
 
