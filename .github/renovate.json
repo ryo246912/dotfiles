@@ -208,6 +208,12 @@
       "separateMajorMinor": false
     },
     {
+      "description": "独自 tap の cask の注記は github-releases から取得するため、depName で同じ PR にまとめる",
+      "matchDepNames": ["kamillobinski/thock", "ryan-helou/MacMemoryMonitor", "thaw-app/Thaw"],
+      "groupName": "brew version annotations",
+      "separateMajorMinor": false
+    },
+    {
       "description": "thaw@2 の Cask は 2.x 系だけを配布する",
       "matchDepNames": ["thaw-app/Thaw"],
       "allowedVersions": "<3"
