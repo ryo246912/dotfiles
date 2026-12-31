@@ -41,6 +41,8 @@ Mac側の `muse:cli` は `t3:cli` と共通のsbx選択を使い、選択先で�
 sbx側の `muse:cli` はその環境で直接実行する。共通処理は
 `config/sbx/tasks/muse-local.toml` の内部タスク `muse:run` に集約する。
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
+Macの `muse:cli` から実行する場合は、選択先のマウント済みソースから
+Muse内部タスクを先に同期するため、追加タスクを読み込むための再アタッチは不要。
 Cohallとfzfはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
 導入を待つか、sbx内で
 `mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、

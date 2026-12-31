@@ -1177,8 +1177,17 @@ def main():
         else:
             require("sbx")
             profile = load_profile(account, repository)
-            command = sandbox_command(profile, ["-c", 'exec mise --cd "$HOME" run muse:run "$@"',
-                                                "bash", *arguments], interactive=True, tool="bash")
+            # sbx exec does not run the attach hook that discovers newly added task files.
+            # Refresh this task from the mounted source before asking mise to resolve it.
+            command = sandbox_command(profile, ["-c",
+                'runtime="${SBX_HOST_DOTFILES:-$HOME/.config/sbx}/config/sbx/tasks/muse-local.toml"; '
+                'if [ -z "${SBX_HOST_DOTFILES:-}" ]; then runtime="$HOME/.config/sbx/tasks/muse-local.toml"; fi; '
+                'if [ ! -f "$runtime" ]; then '
+                'echo "Muse runtime source is missing. Check the sandbox dotfiles mount." >&2; exit 2; fi; '
+                'tasks="${MISE_CONFIG_DIR:-/mise}/tasks"; '
+                'mkdir -p "$tasks" && ln -sfn "$runtime" "$tasks/muse-local.toml" || exit; '
+                'exec mise --cd "$HOME" run muse:run "$@"',
+                "bash", *arguments], interactive=True, tool="bash")
         os.execvp(command[0], command)
     if args.action == "setup":
         if args.port is not None and not 1024 <= args.port <= 65535:
