@@ -1188,12 +1188,6 @@ def main():
             operation = arguments[0]
             if args.repo or args.sbx not in (None, HOST):
                 raise ValueError(f"{operation} はRelay管理Macで実行します。--sbx / --repo を外してください")
-            if arguments == ["relay"] and sys.stdin.isatty():
-                arguments += choose_cli_item({
-                    "start": (["start"], "Relayを前景起動（Ctrl-Cで停止）"),
-                    "status": (["status"], "保存状態とローカル接続を確認"),
-                    "url": (["url"], "Tailscale Serveの接続URLを表示"),
-                }, "Relay operation")
             command = ["mise", "--cd", str(Path.home()), "run", f"muse:{operation}", *arguments[1:]]
             os.execvp(command[0], command)
             return

@@ -72,7 +72,10 @@ mise run muse:relay start
 
 最後のコマンドはホストMacで前景起動する。起動中は依頼ごとに再実行する必要はない。
 Ctrl-C・ターミナル終了・Macのスリープで中継が止まる。
-`mise run muse:cli` の `relay` からも起動・状態・URL確認を選べる。
+`mise run` で `muse:relay` を選ぶか、`mise run muse:relay` を引数なしで実行すると、
+fzfで `start / url / status` を選べる。Escで何も実行せず終了する。
+`mise run muse:cli` の `relay` からも同じメニューを開く。
+非対話実行ではサブコマンドを明示する。
 
 ```bash
 mise run muse:relay status  # 保存状態と127.0.0.1:8787のhealthを確認

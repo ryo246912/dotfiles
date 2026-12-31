@@ -37,7 +37,20 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-case "${usage_cmd:-status}" in
+operation=${usage_cmd:-}
+if [[ -z "$operation" ]]; then
+  [[ -t 0 && -t 1 ]] || { echo 'Specify start, url, or status in a non-interactive terminal.' >&2; exit 2; }
+  operation=$(printf '%-6s  %s\n' \
+    start 'Relayを前景起動（Ctrl-Cで停止）' \
+    url 'Tailscale Serveの接続URLを表示' \
+    status '保存状態とローカル接続を確認' \
+    | fzf --no-multi --layout=reverse --prompt='Relay operation > ' --header='Enter: 確定 / Esc: 中止') || {
+    result=$?
+    case "$result" in 1|130) exit 0 ;; *) exit "$result" ;; esac
+  }
+  operation=${operation%% *}
+fi
+case "$operation" in
   start)
     export COHALL_RELAY_HOST=127.0.0.1 COHALL_RELAY_PORT=8787
     exec cohall relay
@@ -47,11 +60,12 @@ case "${usage_cmd:-status}" in
     curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8787/api/health
     ;;
   url) exec tailscale serve status ;;
+  *) echo "Unknown Relay operation: $operation" >&2; exit 2 ;;
 esac
 '''
-tools = { "npm:@akshar5/cohall" = "0.16.7" }
+tools = { "npm:@akshar5/cohall" = "0.16.7", "aqua:junegunn/fzf" = "0.77.0" }
 usage = '''
 cmd "start" help="Run Relay on 127.0.0.1:8787 in foreground; Ctrl-C stops it"
-cmd "status" help="Show Relay storage status and check local HTTP health (default)"
+cmd "status" help="Show Relay storage status and check local HTTP health"
 cmd "url" help="Show the configured Tailscale Serve HTTPS URL"
 '''
