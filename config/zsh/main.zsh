@@ -32,21 +32,10 @@ setopt APPEND_HISTORY
 # コマンド実行のたびにすぐ履歴ファイルに書き込む
 setopt INC_APPEND_HISTORY
 
-if [ "$(uname)" = "Darwin" ]; then
-  # ctrl + dは無効
-  stty eof undef
-  # ctrl + qは無効
-  stty start undef
-  # ctrl + sは無効
-  stty stop undef
-  # ctrl + zはsuspend
-  stty susp ^Z
-  # NOTE:sttyを変更するのは要注意
-  # alt + shift + cはinterrupt
-  # stty intr "^[C"
-  # alt + shift + zはsuspend
-  # stty susp "^[Z"
-  stty susp undef
+# Ctrl+D / Ctrl+Q / Ctrl+S / Ctrl+Z は ZLE のウィジェットへ渡す。
+# tty の EOF・フロー制御・suspend に先に処理させない。
+if [[ -o interactive && -t 0 ]]; then
+  stty eof undef start undef stop undef susp undef
 fi
 
 zstyle ':completion:*:default' menu select=1
