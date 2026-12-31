@@ -673,14 +673,14 @@ mise.linux.toml   # MISE_ENV に "linux" を含むとき、または Linux 上�
 
 `.miserc.toml` の `auto_env = true` で、OS 名（`linux` / `macos`）に対応する設定ファイルを追加で読んでいる。
 `MISE_ENV` 自体や `{{ mise_env }}` に OS 名が追加されるわけではない。
-mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（devcontainer・sbx・`HOST_ENV` 反映前の
+mise 2026.12.0 から、`MISE_ENV` に `linux` を含まない Linux（sbx・`HOST_ENV` 反映前の
 ホスト）では `mise.linux.toml` について「2027.6.0 から自動で読み込む」警告が mise の実行のたびに出るため、
 既定になる挙動を先に有効にした。macOS の OS 名は `macos` なので `mise.mac.toml` は今まで通り `MISE_ENV=mac`
 で読まれる。project の `auto_env = true` は global の `config.linux.toml` なども読み込ませる。
 mise 2026.12.16 からは distro 系統（`/etc/os-release` から判定。Ubuntu・Debian は `debian`）と WSL の
 `config.debian.toml`・`config.arch.toml`・`config.fedora.toml`・`config.alpine.toml`・`config.suse.toml`・
 `config.wsl.toml`（と同名の `mise.<名前>.toml`・lockfile）も読む。優先度は
-`unix` < `linux` < distro < `wsl` < `linux-x64` の順。devcontainer・sbx は Debian 系なので、
+`unix` < `linux` < distro < `wsl` < `linux-x64` の順。sbx は Debian 系なので、
 Debian 系の Linux だけ・WSL だけに効かせたい設定はこれらのファイルに置ける（本リポジトリには今は無い）。
 これらの名前は auto_env の予約名なので、別の用途の設定ファイルに付けない。
 `config.mac.toml` やロール別の設定は引き続き `MISE_ENV` で選ぶ。
@@ -906,7 +906,7 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
 ## GitHub トークン（`github.credential_command`）
 
 `aqua:` と `github:` の backend は GitHub API を使うため、token なしでは rate limit で install が途中から失敗する。
-global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）の
+global config（`config/mise/config.toml`・`config/sbx/mise.toml`）の
 `github.credential_command = "gh auth token"` で、mise が必要なときに gh から token を取る。
 以前の `GITHUB_TOKEN=$(gh auth token) mise install` のように手で渡す必要はない。
 
@@ -918,20 +918,19 @@ global config（`config/mise/config.toml`・`config/devcontainer/mise.toml`）�
 - `credential_command` は global_only の設定なので、repo 直下の `mise.toml` には書けない。
   `~/.config/mise/config.toml` が配置される前（`dotfiles apply` 前）の mise には効かない。
 
-| 環境                              | gh と認証の経路                                                            | mise が token を得る方法                                                                                                                    |
-| --------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS ホスト                      | mise で入れた gh（`aqua:cli/cli`）。token は Keychain                      | `credential_command`。`scripts/bootstrap-tools-install.sh` は gh が未ログインなら `gh auth login` を促し、それでも token が無ければ中断する |
-| Linux ホスト                      | 同上。keyring が無ければ token は `hosts.yml`                              | `credential_command`（`gh_cli_tokens` でも取れる）                                                                                          |
-| devcontainer（実行時）            | `remoteEnv` の `GH_TOKEN` と mount した `~/.config/gh`                     | `credential_command`（`gh auth token` が `GH_TOKEN` を返す）                                                                                |
-| devcontainer / sbx（image build） | gh は未ログイン                                                            | build secret から `GITHUB_TOKEN` を export する（`Dockerfile`・`Dockerfile.sandbox`）。環境変数が優先されるので gh は呼ばれない             |
-| sbx（実行時）                     | `~/.config/gh` は mount しない。token はホスト側プロキシが送信時に注入する | `gh auth token` は失敗し、mise は次の方法へ進む（API リクエストにはプロキシが token を付ける）                                              |
+| 環境               | gh と認証の経路                                                            | mise が token を得る方法                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS ホスト       | mise で入れた gh（`aqua:cli/cli`）。token は Keychain                      | `credential_command`。`scripts/bootstrap-tools-install.sh` は gh が未ログインなら `gh auth login` を促し、それでも token が無ければ中断する |
+| Linux ホスト       | 同上。keyring が無ければ token は `hosts.yml`                              | `credential_command`（`gh_cli_tokens` でも取れる）                                                                                          |
+| sbx（image build） | gh は未ログイン                                                            | build secret から `GITHUB_TOKEN` を export する（`config/sbx/Dockerfile`）。環境変数が優先されるので gh は呼ばれない                        |
+| sbx（実行時）      | `~/.config/gh` は mount しない。token はホスト側プロキシが送信時に注入する | `gh auth token` は失敗し、mise は次の方法へ進む（API リクエストにはプロキシが token を付ける）                                              |
 
 zizmor（`lint:action`）や Renovate の dry-run（navi cheat）は mise を通さず token を読むので、
 `GH_TOKEN=$(gh auth token)` などを今もそのまま渡している。
 
 ## provenance の再検証（`paranoid = ["provenance"]`）
 
-global の `config/mise/config.toml` と devcontainer の `mise.toml` で `paranoid = ["provenance"]` を有効にしている。
+global の `config/mise/config.toml` と sbx の `config/sbx/mise.toml` で `paranoid = ["provenance"]` を有効にしている。
 paranoid の 4 カテゴリのうち provenance だけを選び、次の挙動になる。
 
 - `locked_verify_provenance` が有効になり、install のたびに backend の provenance 検証（SLSA・Cosign・Minisign・

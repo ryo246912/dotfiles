@@ -167,7 +167,7 @@ else
 fi
 
 # docker-desktop: CLI を /usr/local/bin へ置く binary と、sudo で kubectl をリンクする postflight を持つ。
-# sbx・devcontainer の前提で失敗時の影響が大きいため、mise の brew-cask での導入を Mac で確認するまで実 Homebrew で入れる。
+# sbx の前提で失敗時の影響が大きいため、mise の brew-cask での導入を Mac で確認するまで実 Homebrew で入れる。
 # ログイン項目（[bootstrap.settings.macos.login_items]）は defaults フェーズで登録するので、この hook で先に入れておく。
 if ! brew list --cask docker-desktop &>/dev/null; then
   brew install --cask docker-desktop
