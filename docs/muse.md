@@ -176,8 +176,19 @@ loopbackはproxyから除外してください。資格情報は出力しない�
 MuseのWorker IDを受け取ったら、RelayのMacで自分が開いたターミナルで:
 
 ```bash
-mise run muse:cli pair --allow-device=<Muse-worker-ID> --label=t3-muse-sbx
+export MUSE_WORKER_ID="<Muse-worker-ID>"
+mise run muse:cli pair --allow-device="$MUSE_WORKER_ID" --label=t3-muse-sbx
 ```
+
+`<Muse-worker-ID>` はMuseから受け取った実際のWorker IDに置き換える。
+同じターミナルで別のT3環境用コードを発行するときも `--allow-device="$MUSE_WORKER_ID"` を使う。
+`export` はそのターミナルのセッション内だけ有効なので、新しく開いたターミナルでは再設定する。
+Worker IDは宛先の識別子であり、秘密の `pairing_token` とは別物。
+
+**`pair` → `link` はT3の実行環境（ホスト／各sbx）ごとに基本的に初回だけ。**
+登録後のclient資格情報は保存されるため、日常の依頼やターミナルの開き直しで再登録する必要はない。
+別環境を追加するときは、その環境用の新しいコードを発行して登録する。
+資格情報を失った・失効した場合は、下記の再登録手順を使う。Relayは利用中ずっと起動しておく必要がある。
 
 `pair` はRelay管理Macでclient-onlyのコードを発行する操作。対象sbxは選択しない。
 Worker IDを省略すると対話入力し、labelの既定値は `t3-muse-sbx`。
