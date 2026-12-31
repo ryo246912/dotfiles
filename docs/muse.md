@@ -44,6 +44,8 @@ sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/task
 Macの `muse:cli` から実行する場合は、選択先のマウント済みソースから
 Muse内部タスクを先に同期するため、追加タスクを読み込むための再アタッチは不要。
 Cohallとfzfはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
+Museの内部タスクにも使用バージョンを指定しているため、既存sbxのmise設定に
+ツールの宣言がなくても、そのタスクでは指定バージョンを使う。
 導入を待つか、sbx内で
 `mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、
 `mise tasks ls` に `muse:cli` が出ることを確認する。

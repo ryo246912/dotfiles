@@ -1,8 +1,9 @@
 # client登録と日常操作をまとめる。Relay側の設定は docs/muse.md を参照。
 ["muse:run"]
 description = "Select a Muse operation, or send and track a request"
-dir = "{{cwd}}"
-hide = true
+dir         = "{{cwd}}"
+hide        = true
+# Existing sbx images may not declare these tools in /mise/config.toml.
 raw = true
 run = '''
 #!/usr/bin/env bash
@@ -81,6 +82,7 @@ case "$operation" in
   bots|doctor|inbox) exec cohall "$operation" ;;
 esac
 '''
+tools = { "aqua:junegunn/fzf" = "0.77.0", "npm:@akshar5/cohall" = "0.16.7" }
 usage = '''
 cmd "link" help="Register this environment as a client; enter the token interactively" {
   flag "--relay <url>" help="Relay HTTPS URL"
