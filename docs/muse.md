@@ -6,9 +6,9 @@ Cohall 0.16.7、Node 24以上を使う。Grok BotアカウントやExecutorは�
 
 ## 使えるようになるまでの流れ
 
-日常操作の入口は `mise run muse:cli` の1つ。引数なしなら操作メニューを開き、
+日常操作の入口は `mise run muse:cli` の1つ。引数なしならfzfで操作を選び、
 T3のエージェントは `mise run muse:cli ask ...` などを直接実行する。
-導入・ペアリングは通常1回なのでmiseタスクを作らず、以下の手順で行う。
+client登録は環境ごとに `muse:cli join` で行う。Relay側の導入・コード発行は以下の手順で行う。
 
 | 順序 | 作業する場所    | 作業                               | 頻度・完了条件                                   |
 | ---- | --------------- | ---------------------------------- | ------------------------------------------------ |
@@ -40,7 +40,8 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 `muse:cli` はコンテナ用の `config/sbx/tasks/muse.toml` を正本とし、
 ホスト側の `config/mise/tasks/muse.toml` は同じファイルへのリンクにする。
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
-新しいimageにはCohallも含む。既存imageはCohall 0.16.7を実行環境へ導入し、
+新しいimageにはCohallとfzfも含む。既存imageではsbx内で
+`mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、
 `mise tasks ls` に `muse:cli` が出ることを確認してからペアリングする。
 
 ## Macに配置する
@@ -72,23 +73,52 @@ Funnelは使用しない。Tailscale policyはMuse専用タグからRelay端末�
 新規端末全体への影響を確認し、Museのタグを付けてから承認する。
 MacとMuseの両方から到達性を確認するまで接続済みと扱わない。
 
+### 管理画面で接続を限定する
+
+1. MachinesでRelayのMacのTailscale IPv4（100.x.x.x）を確認する。
+2. SettingsのDevice managementで端末の手動承認を有効にする。以後追加する端末にも適用される。
+3. Access controls → Definitions → Tagsで `tag:muse-cohall-worker` を作り、ownerを `autogroup:admin` にする。
+4. Policies → General access rulesで、MuseのタグからRelayのIPv4へ `tcp:8443` だけを許可する。
+   `tcp:*` を残さない。`tag not found` なら先に手順3を完了する。
+5. JSON editorで既存の `grants` と `acls` 全体を確認する。許可は合算されるため、
+   専用ルールを追加しても既存の全許可は打ち消せない。
+   個人ユーザー所有の端末の全許可を維持する場合、全許可のsrcを `*` から
+   `autogroup:member` にするとタグ付き端末は対象外になる。
+   既存のタグ付きサーバーには別途必要な許可を残す。ポリシー全体を例で置き換えない。
+6. Museに参加手続きを開始してもらい、Machinesで対象端末のIPと名前を確認する。
+   Actions → Edit ACL tagsで専用タグだけを付け、保存を確認してからApproveする。
+7. MuseからRelayの `/api/health` がHTTP 200、`ok: true` と期待するversionを返すことを確認する。
+   他ポートのタイムアウトだけでは制限の証明にならない。タグとポリシーの確認も必要。
+
+`127.0.0.1:8787` はMac自身の待受アドレスで、Museへ渡すURLではない。
+MuseにはTailscale ServeのHTTPS URLを渡す。adapterのポートはMuse VMのloopback限定にする。
+
 ## Muse側の設定
 
-Relay管理端末の**自分の非共有ターミナル**で実行する。ペアリングコードをチャットへ貼らない。
+Relayを起動したMacでターミナル.appやiTermを自分で開いて実行する。
+画面共有・録画・AIへの出力転送をしていないターミナルを使う。特別な設定名ではない。
+ペアリングコードをチャット本文へ貼らない。
 
 ```bash
 cohall pair --worker-only --label muse
 ```
 
 Museへ次のプロンプトを渡す。Relayの実アドレスは指定し、コードはMuseの安全な入力機能で渡す。
-安全な入力機能がなければチャット入力で代替せず、接続を止める。
+秘密入力機能が `cohall join --token-file` 用のファイルへ値を渡せるか確認する。
+Vaultへ保存できてもCLIへ取り出せない場合、その用途には使えない。
+ユーザーが添付として保存されることを了承した場合だけ、登録直前に発行した
+`pairing_token` の値だけ（項目名・引用符なし）をプレーンテキストのファイルとして渡す。
+Museは内容を表示せず所有者だけ読めるファイルとして扱い、登録後にVM内の一時ファイルを削除する。
+Mac側の一時ファイルも削除する。VM内の削除はサービス側の添付データの削除を保証しない。
+添付を了承しない場合は登録を止める。期限切れなら新しいコードを発行する。
 
 ```text
 Cohallの受信専用Workerとして接続してください。既存の接続は再利用してください。
 公式仕様: https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md#send-work-to-muse
 Node 24以上と @akshar5/cohall@0.16.7 を使ってください。
-Tailscaleコネクターで、指定したRelayのHTTPSポートだけに接続できることを確認してください。
-接続時のタグと広いACLの有無も確認してください。
+管理者側で専用タグとポリシーを確認してから端末を承認します。
+承認後、Tailscaleコネクターで指定したRelayのHTTPSポートへの接続を確認してください。
+自端末のタグやポリシーを取得できない場合は未確認と報告し、接続試験だけで制限を断定しないでください。
 専用の作業フォルダを作り、cohall join --relay <指定URL> --name muse-sandbox
 --workspace <専用フォルダの絶対パス> --providers grok-bot --token-file <安全な入力から作ったprivate file>
 でworker-onlyコードを使って登録してください。client権限は付けないでください。
@@ -115,21 +145,27 @@ loopbackはproxyから除外してください。資格情報は出力しない�
 
 ## T3側をペアリングする
 
-MuseのWorker IDを受け取ったらRelayの非共有ターミナルで:
+MuseのWorker IDを受け取ったら、RelayのMacで自分が開いたターミナルで:
 
 ```bash
 cohall pair --client-only --allow-device <Muse-worker-ID> --label t3-muse
 ```
 
-T3が実際にコマンドを実行する環境で、コードを対話入力する:
+T3がsbx内で動く場合、**同じsbx内のターミナル**で次を実行し、求められたら
+上で発行した `pairing_token` の値を対話入力する。Macで実行してもsbxへの登録にはならない。
+登録コードをmiseの引数・環境変数・Git管理ファイルに書かない。
 
 ```bash
-umask 077
-COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}" \
-  cohall join --relay https://<Relayのtailnet名>:8443 --client-only
+mise --cd "$HOME" run muse:cli join --relay=https://<Relayのtailnet名>:8443
 mise --cd "$HOME" run muse:cli doctor
 mise --cd "$HOME" run muse:cli bots
 ```
+
+引数なしの `mise run muse:cli` からfzfで `join` を選び、Relay URLを入力してもよい。
+`join` はclient-only固定で、既存のclient設定があれば上書きせず停止する。
+既存設定がある場合はまず `doctor` で確認する。失効した資格情報を再登録する場合は
+Relay側で旧clientを失効させ、既存設定を安全な場所へ退避してから実行する。
+`MUSE_COHALL_CONFIG` を使う場合はjoin後の操作にも同じ値を設定する。
 
 sandboxの場合もRelayへのネットワーク到達性が必要。接続できなければホスト経由の経路を確認し、
 公開インターネットへRelayを開放して回避しない。
@@ -145,7 +181,7 @@ sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json`
 ## 日常操作
 
 ```bash
-mise run muse:cli                      # 操作メニュー
+mise run muse:cli                      # fzfで操作を選択
 mise run muse:cli bots              # 宛先一覧
 mise run muse:cli ask '@完全な宛先' --question='調査してほしい質問'
 mise run muse:cli status <task-id>  # 回答・進捗
@@ -158,7 +194,7 @@ mise run muse:cli doctor            # 接続診断
 
 引数定義はmiseの `usage` に集約し、必須チェック・ヘルプ・補完をmiseに任せる。
 `mise run muse:cli --help` と `mise run muse:cli ask --help` で確認できる。
-メニューの質問入力は1行。複数行の質問はCLIの引用した引数で渡す。
+fzfはEsc/Ctrl-Cで何も実行せず終了する。メニューの質問・回答入力は1行。複数行の質問はCLIの引用した引数で渡す。
 質問・回答は `--question="$question"` / `--message="$answer"` のように `=` で渡す。
 `--help` や `-` も本文として扱い、Cohallには標準入力で渡す。
 シェル文字列を生成するときは各引数をシェル用にエスケープし、入力をコードへ直接埋め込まない。
@@ -198,9 +234,10 @@ Cohall 0.16.7の導入とCLIオプションを確認済み。TOML・Bash構文�
 引数転送、質問の引用文字・改行の保持、15分期限、不正引数の拒否、非TTYでのメニュー起動拒否、
 スキルの形式を検証済み。送信処理はスタブによる確認で、Museとの通信試験ではない。
 `mise bootstrap dotfiles diff` と配置予定の確認も実施済み。
-現在のLinux環境からMacはunreachableで、Macのメインcheckoutでのapplyは未実行。
-Macの常駐化、Tailscale policy、MuseのWatcher、ペアリング、実際のecho往復は
-各環境へのアクセスが揃ってから確認する。セットアップ済みとは扱わない。
+実運用での確認結果はPR本文に記録する。Relayのhealth確認・Museのworker-only登録と、
+T3 clientの登録・echo往復は別の確認項目として扱う。
+`join` のclient-only固定、TTY必須、HTTPS URL、既存設定の保護、fzfの操作選択・キャンセルを確認済み。
+登録コマンドの検証はスタブを使用し、実際のclient資格情報は発行しない。
 
 仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md)、
 [導入](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/install.md)、
