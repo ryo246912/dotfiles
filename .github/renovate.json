@@ -25,10 +25,12 @@
   },
   "customDatasources": {
     "coderabbit": {
+      "description": "CodeRabbit CLI の配布元が返す最新バージョンを取得する",
       "defaultRegistryUrlTemplate": "https://cli.coderabbit.ai/releases/latest/VERSION",
       "format": "plain"
     },
     "brew-formula": {
+      "description": "Homebrew の formula API から stable のバージョンを取得する",
       "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/formula/{{{packageName}}}.json",
       "transformTemplates": [
         "{ \"releases\": [ { \"version\": versions.stable, \"isDeprecated\": deprecated, \"digest\": urls.stable.checksum } ], \"homepage\": homepage, \"sourceUrl\": (urls.head.url ? urls.head.url : homepage), \"changelogUrl\": ($contains($string(urls.head.url ? urls.head.url : homepage), 'github.com') ? $join([$replace((urls.head.url ? urls.head.url : homepage), /\\.git$/, ''), '/releases'], '') : '') }"
@@ -36,6 +38,7 @@
       "format": "json"
     },
     "brew-cask": {
+      "description": "Homebrew の cask API からバージョンを取得する",
       "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/cask/{{{packageName}}}.json",
       "transformTemplates": [
         "{ \"releases\": [ { \"version\": version, \"isDeprecated\": deprecated, \"digest\": sha256 } ], \"homepage\": homepage, \"sourceUrl\": homepage, \"changelogUrl\": ($contains($string(homepage), 'github.com') ? $join([$replace((homepage), /\\.git$/, ''), '/releases'], '') : '') }"
@@ -67,6 +70,7 @@
       "automerge": false
     },
     {
+      "description": "これらのツールは minor と patch の更新 PR を作らない",
       "matchPackageNames": [
         "/(^|\\/)flyctl$/",
         "/(^|\\/)stripe-cli$/",
@@ -88,11 +92,13 @@
       "enabled": false
     },
     {
+      "description": "docker/cli は patch の更新 PR を作らない",
       "matchPackageNames": ["docker/cli", "aqua:docker/cli"],
       "matchUpdateTypes": ["patch"],
       "enabled": false
     },
     {
+      "description": "aqua と deck は patch リリースが頻繁で PR が増えるため、patch の更新 PR を作らない",
       "matchPackageNames": [
         "github:aquaproj/aqua",
         "aquaproj/aqua",
@@ -109,6 +115,7 @@
       "enabled": false
     },
     {
+      "description": "Go modules の更新を 1 つの PR にまとめる",
       "matchManagers": ["gomod"],
       "groupName": "Go modules"
     },
@@ -119,10 +126,12 @@
       "groupName": "pnpm"
     },
     {
+      "description": "tig のタグは tig-<version> の形式のため、接頭辞を分けてバージョンを比較する",
       "matchDepNames": ["github:jonas/tig"],
       "versionCompatibility": "^(?<compatibility>tig-)(?<version>.*)$"
     },
     {
+      "description": "Bitwarden の clients リポジトリから CLI のタグ（cli-v<version>）だけを比較する",
       "matchDepNames": ["github:bitwarden/clients"],
       "versionCompatibility": "^(?<compatibility>cli-v)(?<version>.*)$"
     },
@@ -132,6 +141,7 @@
       "minimumReleaseAge": "0 days"
     },
     {
+      "description": "Atuin の CLI とコンテナの更新を同じ PR にまとめる",
       "matchPackageNames": [
         "atuin",
         "atuinsh/atuin",
@@ -141,14 +151,17 @@
       "groupName": "atuin"
     },
     {
+      "description": "Codex のタグの接頭辞（rust- と v）を除いてバージョンにする",
       "matchDepNames": ["aqua:openai/codex", "codex"],
       "extractVersion": "^(?:rust-)?v?(?<version>.+)"
     },
     {
+      "description": "ctx の CLI と skill の更新を同じ PR にまとめる",
       "matchPackageNames": ["github:ctxrs/ctx", "ctxrs/ctx"],
       "groupName": "ctx"
     },
     {
+      "description": "crit の更新を同じ PR にまとめる",
       "matchPackageNames": [
         "github:tomasz-tomczyk/crit",
         "tomasz-tomczyk/crit",
@@ -157,6 +170,7 @@
       "groupName": "crit"
     },
     {
+      "description": "plannotator の更新を同じ PR にまとめる",
       "matchPackageNames": [
         "github:backnotprop/plannotator",
         "backnotprop/plannotator",
@@ -183,10 +197,12 @@
       "groupName": "apm"
     },
     {
+      "description": "mattpocock/skills の更新を 1 つの PR にまとめる",
       "matchPackageNames": ["mattpocock/skills"],
       "groupName": "mattpocock/skills"
     },
     {
+      "description": "apm の ponytail の skill 更新を 1 つの PR にまとめる",
       "matchManagers": ["apm"],
       "matchPackageNames": ["DietrichGebert/ponytail"],
       "groupName": "ponytail/skills"
@@ -263,6 +279,7 @@
     },
     {
       "customType": "regex",
+      "description": "aqua.yaml の registry の ref を GitHub release で更新する",
       "managerFilePatterns": ["config/aqua/aqua.yaml"],
       "matchStrings": [
         "ref:\\s*(?<currentValue>\\S+)[ \\t]*#[ \\t]*renovate: depName=(?<depName>\\S+)"
@@ -281,6 +298,7 @@
     },
     {
       "customType": "regex",
+      "description": "http:coderabbit のバージョンを更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [
         "\"http:coderabbit\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -300,6 +318,7 @@
     },
     {
       "customType": "regex",
+      "description": "タグを固定した pipx:git+https の依存を GitHub のタグで更新する",
       "managerFilePatterns": ["config/mise/config.toml"],
       "matchStrings": [
         "\"pipx:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
@@ -336,6 +355,7 @@
     },
     {
       "customType": "regex",
+      "description": "sbx の MCP サーバーを npx で起動する npm パッケージのバージョンを更新する",
       "managerFilePatterns": ["config/sbx/mcp.yml"],
       "matchStrings": [
         "command:\\s*npx\\s*\\n\\s*args:\\s*\\[[^\\]]*?\"(?<depName>(?:@[^/\"\\s]+/)?[^@\"\\s]+)@(?<currentValue>[^\"\\s]+)\""
@@ -344,6 +364,7 @@
     },
     {
       "customType": "regex",
+      "description": "sbx の MCP サーバーを uvx で起動する PyPI パッケージのバージョンを更新する",
       "managerFilePatterns": ["config/sbx/mcp.yml"],
       "matchStrings": [
         "command:\\s*uvx\\s*\\n\\s*args:\\s*\\[[^\\]]*?\"(?<depName>[^@\"\\s]+)@(?<currentValue>[^\"\\s]+)\""
@@ -352,6 +373,7 @@
     },
     {
       "customType": "regex",
+      "description": "sbx の Dockerfile で renovate: 注記を付けた ARG のバージョンを更新する",
       "managerFilePatterns": ["config/sbx/Dockerfile*"],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\nARG\\s+\\w+=(?<currentValue>\\S+)"
@@ -359,6 +381,7 @@
     },
     {
       "customType": "regex",
+      "description": "Atuin の fly.toml のコンテナイメージを更新する",
       "managerFilePatterns": ["config/atuin/fly.toml"],
       "matchStrings": [
         "image\\s*=\\s*\"(?<depName>ghcr\\.io/atuinsh/atuin):(?<currentValue>v?[^\"]+)\""
@@ -367,6 +390,7 @@
     },
     {
       "customType": "regex",
+      "description": "AgentsView の fly.toml のコンテナイメージを更新する",
       "managerFilePatterns": ["config/agentsview/fly.toml"],
       "matchStrings": [
         "image\\s*=\\s*\"(?<depName>ghcr\\.io/kenn-io/agentsview):(?<currentValue>v?[^\"]+)\""
@@ -385,6 +409,7 @@
     },
     {
       "customType": "regex",
+      "description": "gocopy と gopaste のバージョンを atotto/clipboard の Go module で更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": [
         "\"go:github\\.com/atotto/clipboard/cmd/(?:gocopy|gopaste)\"\\s*=\\s*\"(?<currentValue>.*?)\""
@@ -394,6 +419,7 @@
     },
     {
       "customType": "regex",
+      "description": "mergiraf のバージョンを Codeberg の release で更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [
         "\"aqua:codeberg\\.org/mergiraf/mergiraf\"\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -404,6 +430,7 @@
     },
     {
       "customType": "regex",
+      "description": "pipx:awslogs のバージョンを PyPI で更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
       "depNameTemplate": "awslogs",
@@ -411,6 +438,7 @@
     },
     {
       "customType": "regex",
+      "description": "GitHub のタグのアーカイブを取得する http: backend のバージョンを更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": [
         "\"http:[^\"]+\"\\s*=\\s*\\{[^}]*?version = \"(?<currentValue>[^\"]+)\"[^}]*?url = \"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/refs/tags/"
@@ -420,6 +448,7 @@
     },
     {
       "customType": "regex",
+      "description": "commit を固定してアーカイブを取得する http: backend は、renovate: branch= のブランチに追従する",
       "managerFilePatterns": [
         "config/mise/**/*.toml",
         "config-mac/mise/**/*.toml",
@@ -433,6 +462,7 @@
     },
     {
       "customType": "regex",
+      "description": "brew formula のバージョン注記を更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
         "\"brew:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
@@ -441,6 +471,7 @@
     },
     {
       "customType": "regex",
+      "description": "brew cask のバージョン注記を更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
         "\"brew-cask:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
@@ -450,6 +481,7 @@
     },
     {
       "customType": "regex",
+      "description": "sheldon のプラグインの tag を更新する",
       "managerFilePatterns": ["config/sheldon/**/*.toml"],
       "matchStrings": [
         "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+tag\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -459,6 +491,7 @@
     },
     {
       "customType": "regex",
+      "description": "commit を固定した sheldon のプラグインは、renovate: branch= のブランチに追従する",
       "managerFilePatterns": ["config/sheldon/**/*.toml"],
       "matchStrings": [
         "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+rev\\s*=\\s*\"(?<currentDigest>[0-9a-f]{40})\"[ \\t]*#[ \\t]*renovate: branch=(?<currentValue>main|master)"
