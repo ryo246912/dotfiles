@@ -20,20 +20,23 @@ mise install
 codeburn --version
 ```
 
-読み込むのは`~/.claude/projects/`、Codex、Cursorなどの既定のlog置き場です。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは、読み込んだconfig dir（既定は`~/.claude`だけ）でloginしていたaccountへcostを振り分け、そのconfig dirで最初にaccountを観測する前の分は`unattributed`にします。0.9.29からはsession単位ではなく、各callをその時点のaccountへ振り分けます（合計は変わりません）。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。0.9.28のpackage実装では、パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです。0.9.29のパネル表示条件は未確認です。
+読み込むのは`~/.claude/projects/`、Codex、Grok Build（旧Cursor）などの既定のlog置き場です。0.10.0でCursor・Cursor Agent・Grok Buildは1つのtool「Grok Build」にまとまり、JSON出力と`export`のproviderは`cursor`／`cursor-agent`ではなく`grok`になりました（`--provider cursor`は引き続き使えます）。`~/.claude-account2`／`~/.claude-work3`の`projects`は`~/.claude/projects`へのsymlinkなので（[`ai.md`](ai.md)）、全accountのClaude Code sessionがまとめて集計されます。0.9.28で`report`にaccount別の内訳（By Claude Account）が加わりました。codeburnは、読み込んだconfig dir（既定は`~/.claude`だけ）でloginしていたaccountへcostを振り分け、そのconfig dirで最初にaccountを観測する前の分は`unattributed`にします。0.9.29からはsession単位ではなく、各callをその時点のaccountへ振り分けます（合計は変わりません）。この構成では全sessionが`~/.claude`経由で読まれるため、account2／work3ごとの内訳にはなりません。0.9.28のpackage実装では、パネルが出るのは、`~/.claude`で2つ以上のaccountを観測し、振り分け先（`unattributed`を含む）が2つ以上になったときだけです。0.10.0以降の新しいdashboardでは、Breakdownの**Claude accounts**にcostが0より大きいaccountだけが並びます（packageの実装で確認）。
 
-0.9.29で追加された`codeburn claude-accounts add <folder>`は、`quota`とusage集計で読むconfig dirを増やします。config dirの重複判定はpathの文字列だけで、`projects`のsymlink先までは見ないため、`~/.claude-account2`／`~/.claude-work3`を足すと同じsessionを重ねて読むおそれがあります（未検証）。このdotfilesでは足さず、既定の`~/.claude`だけを読ませます。
+0.9.29で追加された`codeburn claude-accounts add <folder>`は、`quota`とusage集計で読むconfig dirを増やします。config dirの重複判定はpathの文字列だけで、`projects`のsymlink先までは見ないため、`~/.claude-account2`／`~/.claude-work3`を足すと同じsessionを重ねて読むおそれがあります（未検証）。このdotfilesでは足さず、既定の`~/.claude`だけを読ませます。読んでいるfolderと観測したaccountは`codeburn claude-accounts list`で確認でき、0.10.0から`--format json`も使えます。
 
-0.9.29へ上げた後の初回起動では、session履歴を全部読み直してcodeburnのcacheを作り直すため、終わるまで何も表示されません（大きい履歴で80秒ほど）。価格表の更新と集計方法の修正で、過去日の数字が変わることがあります。
+0.10.0へ上げた後の初回起動では、session履歴をもう一度全部読み直します。terminalでは読み込みの進み具合が出て、直近30日が先に開き、残りは後から読み込まれます（41GBの履歴で約35秒と50秒）。2回目以降は数秒です。価格表の更新に加え、Claude Codeがtranscriptに書かない課金call（auto modeの判定、web search helper、prompt suggestionなど）を「Background calls」として足すようになり、Codexのweb searchにも価格が付いたため、過去日のClaude Code・Codexのcostが上がることがあります。
 
-価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
+価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。0.10.0の`codeburn recap`（1年または直近30日のまとめをcard・動画・投稿文にする）もlocalのbrowser pageで、何もuploadしません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
 ## まず見るもの
 
 ```bash
-# 対話dashboard（既定は直近1週間。-p today|week|30days|month|all）
-codeburn report
+# 対話dashboard（既定は今日、今日が空なら直近7日。-p today|week|30days|month|all|lifetime）
+codeburn
 codeburn report -p 30days
+
+# 0.9.x までの dashboard
+codeburn report --classic
 
 # 今日／今月の概要を1画面で
 codeburn today
@@ -43,7 +46,9 @@ codeburn month
 codeburn overview
 ```
 
-`report`のdashboardでは次の内訳が見られます。
+0.10.0でterminal dashboardが新しくなりました。`w` `i` `s` `e` `l` `o` `c`でOverview、Live、Sessions、Breakdown、Plans、Optimize、Compareを切り替え、`/`でpage・project・model・sessionを検索、`?`で全keyを表示します。sessionを開くと、何にcostがかかったかが出ます。Claude Codeから実行した`codex exec`のようにsessionがshellから起動した別sessionは、起動元のsub sessionとして並びます。`today`／`month`／`report`は`--classic`で以前のdashboardを開きます。
+
+新しいdashboardでは、次の内訳を主にBreakdown（`e`）で見られます（Agent tools／Shell commands／MCP servers／Skills and agentsは`v`でtabを切り替える）。
 
 | 区分                           | 内容                                                                                |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
@@ -105,14 +110,14 @@ codeburn web --port 4800 --no-open   # port指定、browserを自動で開かな
 
 ### webで見られないもの
 
-次はCLIだけの機能です（codeburn 0.9.25で実行して確認。0.9.28はpackageの実装で各コマンドが残っていることを確認）。
+次はCLIだけの機能です（codeburn 0.9.25で実行して確認。0.9.28と0.10.1はpackageの実装・`--help`で各コマンドが残っていることを確認）。
 
-| 知りたいこと                     | コマンド                                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 無駄の検出と修正案（`optimize`） | `codeburn optimize`（JSONなら`--format json`）                                                       |
-| Bashコマンド別の呼び出し数       | `codeburn report`のTUIの**Shell Commands**、またはJSONの`.shellCommands`（「まず見るもの」のjqの例） |
-| sessionごとのcost・cache hit率   | `codeburn sessions --no-pager`                                                                       |
-| 期間の比較                       | `codeburn compare-periods`                                                                           |
+| 知りたいこと                     | コマンド                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 無駄の検出と修正案（`optimize`） | `codeburn optimize`（JSONなら`--format json`）                                                      |
+| Bashコマンド別の呼び出し数       | `codeburn`のBreakdownの**Shell commands**、またはJSONの`.shellCommands`（「まず見るもの」のjqの例） |
+| sessionごとのcost・cache hit率   | `codeburn sessions --no-pager`                                                                      |
+| 期間の比較                       | `codeburn compare-periods`                                                                          |
 
 webの**Tools**はtool別（Bash、Read、Editなど）の呼び出し数までで、Bashの中身のコマンド別には分かれません。
 
@@ -160,13 +165,20 @@ codeburn models -p 30days --by-task
 # 期間Aと期間Bの比較（設定変更の前後比較など）
 codeburn compare-periods --from-a 2026-09-01 --to-a 2026-09-15 --from-b 2026-09-16 --to-b 2026-09-30
 
-# spendがmainにmergeされたcommitにつながったか（experimental）。0.9.29からJSONの各sessionに根拠の強さ（`evidence`）と未merge理由（`state`: `unmerged`／`no-commit`）、判定できない理由（`reason`）が付く
+# spendがmainにmergeされたcommitにつながったか（experimental）。0.9.29からJSONの各sessionに根拠の強さ（`evidence`）と未merge理由（`state`: `unmerged`／`no-commit`）、判定できない理由（`reason`）が付く。0.10.0から`--from`／`--to`で日付範囲も指定できる
 codeburn yield -p 30days
+
+# sessionのcommitした行がmainにどれだけ残っているか（experimental、0.10.0〜）。`yield`が見つけたcommitを、書いた月ごとに数える
+codeburn lines
+codeburn lines --from 2026-07-01 --project dotfiles
+
+# 1つのsessionのcostの理由（prompt別のcost、各step）。0.10.0からCodex sessionも対象
+codeburn sessions --id <session-id> --why
 
 # 生のtoken値とcodeburnのcost計算の照合（数字が怪しいとき）
 codeburn audit
 
-# CSV／JSONで書き出す（既定はCSV）。JSONのtop-levelの`schema`は`codeburn.export.v3`で、各フィールドはcamelCaseの固定key
+# CSV／JSONで書き出す（既定はCSV）。JSONのtop-levelの`schema`は`codeburn.export.v3`で、各フィールドはcamelCaseの固定key。0.10.0から各`records`に、reasoning tokenを1回だけ数えた`totalOutputTokens`が付き、合計すると`report`と一致する
 codeburn export
 codeburn export --format json
 ```
