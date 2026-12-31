@@ -5,3 +5,26 @@ dir         = "{{cwd}}"
 quiet       = true
 raw         = true
 run         = 'exec "$HOME/.local/bin/t3-sandbox" muse-cli'
+
+# Relay管理端末だけで実行する。client用設定へ切り替えない。
+["muse:pair"]
+description = "Issue a client-only pairing code on the Relay host"
+hide = true
+quiet = true
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+[[ -t 0 && -t 1 && -t 2 ]] || { echo 'Run pair in your own interactive terminal on the Relay host.' >&2; exit 2; }
+device=${usage_allow_device:-}
+label=${usage_label:-t3-muse-sbx}
+if [[ -z "$device" ]]; then read -r -p 'Muse worker ID: ' device; fi
+[[ -n "$device" && -n "$label" ]] || { echo 'Worker ID and label are required.' >&2; exit 2; }
+exec cohall pair --client-only --allow-device="$device" --label="$label"
+'''
+tools = { "npm:@akshar5/cohall" = "0.16.7" }
+usage = '''
+flag "--allow-device <id>" help="Muse worker ID; prompted when omitted"
+flag "--label <name>" help="Client label (default: t3-muse-sbx)"
+'''

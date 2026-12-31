@@ -163,10 +163,15 @@ loopbackはproxyから除外してください。資格情報は出力しない�
 MuseのWorker IDを受け取ったら、RelayのMacで自分が開いたターミナルで:
 
 ```bash
-cohall pair --client-only --allow-device <Muse-worker-ID> --label t3-muse
+mise run muse:cli pair --allow-device=<Muse-worker-ID> --label=t3-muse-sbx
 ```
 
-**Macのターミナル**で次を実行する。`t3:cli` と同じfzfでT3の対象sbxを選び、
+`pair` はRelay管理Macでclient-onlyのコードを発行する操作。対象sbxは選択しない。
+Worker IDを省略すると対話入力し、labelの既定値は `t3-muse-sbx`。
+Relay管理用のCohall設定（既定設定または `COHALL_CONFIG`）を使用し、
+client用の `MUSE_COHALL_CONFIG` へ切り替えない。発行コードをチャットへ貼らない。
+
+続けて **Macのターミナル**で次を実行する。`t3:cli` と同じfzfでT3の対象sbxを選び、
 Relay URL、上で発行した `pairing_token` の値を順に対話入力する。
 コードは選択したsbx内のCohallへ渡され、client資格情報もそのsbxへ保存される。
 登録コードをmiseの引数・環境変数・Git管理ファイルに書かない。
