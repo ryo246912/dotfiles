@@ -662,6 +662,10 @@ cclens doctor --scope project:<slug>  # 特定の1プロジェクトだけを対
 | `cclens failures`         | 失敗したツール呼び出し                                         |
 | `cclens prompts`          | プロンプトの傾向                                               |
 | `cclens stuck`            | 行き詰まったセッション                                         |
+| `cclens rules`            | 各ルール・`CLAUDE.md` が実際に読み込まれた頻度                 |
+| `cclens hooks`            | 各 hook のコストと止めた回数                                   |
+| `cclens cache`            | プロンプトキャッシュの効き具合と崩れた原因                     |
+| `cclens effect`           | ルールなどの変更前後で失敗が減ったか                           |
 | `cclens sql '<query>'`    | ストアに対する読み取り専用 SQL（stdin からも可）               |
 | `cclens optimize`         | 指摘事項を対話的な `claude` セッションに渡して改善案を作らせる |
 
@@ -672,6 +676,10 @@ cclens doctor --scope project:<slug>  # 特定の1プロジェクトだけを対
 - `--format markdown | json`: markdown は PR への貼り付け用、json は機械処理用。
   対応形式はコマンドごとに異なる（例: `usage` は `table | markdown`、`doctor` は `table | json`）ので、
   `cclens <command> --help` で確認する
+- `--since <when>` / `--until <when>`: その期間に始まったセッションだけを対象にする
+  （`doctor` / `failures` / `waste` / `usage` / `stuck` / `prompts` / `cache` / `hooks` / `rules`）。
+  日付（`2026-01-31`、JST の 1 日全体）、日時（`2026-01-31T09:00`）、経過時間（`14d` / `12h` / `2w`）で指定する。
+  期間を指定すると、`doctor` と `waste` はその期間のどのセッションも読み込めなかった設定を対象から外す
 - `--db <path>`: DB ファイルを指定する
 - `--frozen`: ストアを更新せず、今ある内容をそのまま読む
 
@@ -722,11 +730,20 @@ cclens sql "SELECT substr(excerpt,1,110) e, COUNT(*) n FROM tool_errors WHERE ca
 #### ルールを足したあとの確認
 
 ルールはどれも毎セッション数百バイトのコンテキストを増やします。足したあとは、数日分のセッションが溜まってから
-`cclens doctor` を再実行し、該当カテゴリの件数が減っているかを見ます。減っていなければルールを削ります。
+変更日以降に絞って再実行し、該当カテゴリの件数が減っているかを見ます。減っていなければルールを削ります。
+
+```bash
+cclens doctor --since 2026-12-20                     # 変更日以降のセッションだけで診断する
+cclens failures --scope global --since 2026-12-20
+cclens effect                                        # 各ルールの最終変更の前後で失敗率を比べる
+```
+
+`effect` は既定で直近 28 日ずつを比べます（`--window <日数>` で変更、`--kind skill | claude_md | all` で対象を変更）。
 
 #### プロジェクトのスラッグ
 
 `--scope project:<slug>` の `<slug>` は、`~/.claude/projects/` 配下のディレクトリ名と一致します。
+Claude Code が作る `.claude/worktrees/<name>` と `.wt/<name>` のセッションは、作成元のリポジトリのプロジェクトにまとめて数えます。
 `doctor` の WHAT TO FIX FIRST が、そのまま貼れる形で `--scope project:<slug>` を出してくれます。
 fzf で選ぶなら次の関数が使えます。
 
