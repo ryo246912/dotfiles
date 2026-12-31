@@ -103,17 +103,17 @@ MacとMuseの両方から到達性を確認するまで接続済みと扱わな�
 
 ### 管理画面で接続を限定する
 
-1. MachinesでRelayのMacのTailscale IPv4（100.x.x.x）を確認する。
-2. SettingsのDevice managementで端末の手動承認を有効にする。以後追加する端末にも適用される。
-3. Access controls → Definitions → Tagsで `tag:muse-cohall-worker` を作り、ownerを `autogroup:admin` にする。
-4. Policies → General access rulesで、MuseのタグからRelayのIPv4へ `tcp:8443` だけを許可する。
+1. [Machines](https://console.tailscale.com/admin/machines)でRelayのMacのTailscale IPv4（100.x.x.x）を確認する。
+2. [Settings → Device management](https://console.tailscale.com/admin/settings/device-management)で端末の手動承認を有効にする。以後追加する端末にも適用される。
+3. [Access controls](https://console.tailscale.com/admin/acls) → Definitions → Tagsで `tag:muse-cohall-worker` を作り、ownerを `autogroup:admin` にする。
+4. [Access controls](https://console.tailscale.com/admin/acls) → Policies → General access rulesで、MuseのタグからRelayのIPv4へ `tcp:8443` だけを許可する。
    `tcp:*` を残さない。`tag not found` なら先に手順3を完了する。
-5. JSON editorで既存の `grants` と `acls` 全体を確認する。許可は合算されるため、
+5. [Access controls](https://console.tailscale.com/admin/acls) → JSON editorで既存の `grants` と `acls` 全体を確認する。許可は合算されるため、
    専用ルールを追加しても既存の全許可は打ち消せない。
    個人ユーザー所有の端末の全許可を維持する場合、全許可のsrcを `*` から
    `autogroup:member` にするとタグ付き端末は対象外になる。
    既存のタグ付きサーバーには別途必要な許可を残す。ポリシー全体を例で置き換えない。
-6. Museに参加手続きを開始してもらい、Machinesで対象端末のIPと名前を確認する。
+6. Museに参加手続きを開始してもらい、[Machines](https://console.tailscale.com/admin/machines)で対象端末のIPと名前を確認する。
    Actions → Edit ACL tagsで専用タグだけを付け、保存を確認してからApproveする。
 7. MuseからRelayの `/api/health` がHTTP 200、`ok: true` と期待するversionを返すことを確認する。
    他ポートのタイムアウトだけでは制限の証明にならない。タグとポリシーの確認も必要。
