@@ -241,6 +241,32 @@ SessionStart hook は `$CLAUDE_ENV_FILE` に `mise hook-env` を足し、Bash �
 - 自動更新は既定で無効。`claude plugin update mise@mise` で更新する。
 - 公式の手順: [Coding agents](https://mise.jdx.dev/agents.html)
 
+#### Codex・Copilot CLI の mise plugin
+
+mise 2026.12.20 で Codex・GitHub Copilot CLI 向けの plugin も出ました。Claude Code と違い hook は無く、
+`mise exec`・`mise run` を使うよう促す skill と、入っている mise に同梱の docs を読ませる skill が入ります
+（Bash のたびに `[env]` を読み込むわけではない）。2026.12.20 から agent が起動した mise は CI でも project を
+自動で trust せず、`mise mcp` や入れ子の mise も trust 済みの project でしか設定を読まない。sbx では
+`MISE_TRUSTED_CONFIG_PATHS` で workspace を trust 済みにしているので影響しない。
+
+- Codex は `codex/config.toml`（`~/.codex/config.toml` の実体）に `[marketplaces.mise]` と
+  `[plugins."mise@mise"]` を書いてある。rulesync の global generate はこのファイルのコメントを残さないため、
+  説明はここに書く。plugin 本体は端末ごとに一度次で取り込む（設定に同じ内容があれば書き換わらない）。
+
+  ```sh
+  codex plugin marketplace add jdx/mise --sparse .agents/plugins --sparse packaging/agents/mise
+  codex plugin add mise@mise
+  ```
+
+- Copilot CLI の設定（`~/.copilot`）は dotfiles で管理していないため、使う端末で次を実行する。
+
+  ```sh
+  copilot plugin marketplace add jdx/mise
+  copilot plugin install mise@mise
+  ```
+
+- 公式の手順: [Agent shell setup](https://mise.jdx.dev/agents/shells.html)
+
 ### 関連リンク
 
 - [Skills（Claude Code）](https://code.claude.com/docs/en/skills)

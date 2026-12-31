@@ -36,3 +36,11 @@ glob_scan_max_depth = 8
 "fnox.local.toml"    = "deny"
 id_ed25519           = "deny"
 id_rsa               = "deny"
+
+[marketplaces.mise]
+source       = "https://github.com/jdx/mise.git"
+source_type  = "git"
+sparse_paths = [".agents/plugins", "packaging/agents/mise"]
+
+[plugins."mise@mise"]
+enabled = true
