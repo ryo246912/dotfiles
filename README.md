@@ -11,17 +11,24 @@
 ![Neovim](https://img.shields.io/badge/Neovim-57A143?style=for-the-badge&logo=neovim&logoColor=white)
 ![mise](https://img.shields.io/badge/managed_by-mise-7C3AED?style=for-the-badge)
 
+<!-- 画面キャプチャ: docs/images/screenshot.png を追加してこの行を <img src="docs/images/screenshot.png" width="800" alt="Ghostty と tmux の作業画面" /> に置き換える -->
+
 </div>
 
-## 🧰 Stack
+## 🧰 What I use
 
-| 分類            | ツール                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| OS              | macOS / Windows(WSL2)                                                                            |
-| Shell           | zsh + [sheldon](https://sheldon.cli.rs/)（plugin manager）                                       |
-| Terminal        | [Ghostty](https://ghostty.org/) + [tmux](https://github.com/tmux/tmux)                           |
-| Editor          | VSCode / Neovim                                                                                  |
-| AI エージェント | Claude Code、Codex、rulesync（ルール生成）、APM（skill 配布）、Docker Sandboxes (`sbx`)、T3 Code |
+- OS: macOS / Windows(WSL2)
+- Shell: zsh + [sheldon](https://sheldon.cli.rs/)（plugin manager）
+- Terminal: [Ghostty](https://ghostty.org/) + [tmux](https://github.com/tmux/tmux)
+- Editor: VSCode / Neovim
+- AI エージェント: Claude Code / Codex / T3 Code
+- AI の周辺ツール: rulesync（ルール生成）、APM（skill 配布）、Docker Sandboxes (`sbx`)
+
+## 🧭 Principles
+
+- **設定の正本はこのリポジトリ** — 編集はここで行い、配置は mise に任せる
+- **ツールのバージョンは固定** — 更新は Renovate の PR で取り込む
+- **AI エージェントは隔離して動かす** — 実行環境に Docker Sandboxes を使う
 
 ## 🚀 Setup
 
