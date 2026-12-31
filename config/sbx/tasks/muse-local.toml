@@ -36,7 +36,7 @@ if [[ -z "$operation" ]]; then
     ask|retry)
       cohall bots
       read -r -p 'Full bot target: ' usage_target
-      read -r -p 'Question: ' usage_question
+      IFS= read -r -p 'Question: ' usage_question
       if [[ "$operation" == retry ]]; then
         read -r -p 'Original request ID: ' usage_request_id
         read -r -p 'Original UTC deadline: ' usage_deadline
@@ -46,14 +46,14 @@ if [[ -z "$operation" ]]; then
       read -r -p 'Task ID: ' usage_task_id
       if [[ "$operation" == answer ]]; then
         read -r -p 'Question ID: ' usage_request_id
-        read -r -p 'Answer: ' usage_message
+        IFS= read -r -p 'Answer: ' usage_message
       fi
       ;;
   esac
 fi
 case "$operation" in
   link)
-    [[ -t 0 && -t 1 ]] || fail 'Run link in an interactive terminal to enter the pairing token interactively.'
+    [[ -t 0 && -t 1 && -t 2 ]] || fail 'Run link in an interactive terminal to enter the pairing token interactively.'
     [[ ! -e "$COHALL_CONFIG" ]] || fail 'Client config already exists. Run doctor first; do not overwrite existing credentials.'
     if [[ -z ${usage_relay:-} ]]; then read -r -p 'Relay HTTPS URL: ' usage_relay; fi
     node -e 'try { const u=new URL(process.argv[1]); if(u.protocol!=="https:" || u.username || u.password) process.exit(2); } catch { process.exit(2); }' "${usage_relay:?}" || fail 'A valid HTTPS Relay URL without credentials is required.'

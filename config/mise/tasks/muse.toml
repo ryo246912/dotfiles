@@ -2,5 +2,6 @@
 ["muse:cli"]
 description = "Select a sandbox and run a Muse operation (--sbx / --repo like t3:cli)"
 dir         = "{{cwd}}"
+quiet       = true
 raw         = true
 run         = 'exec "$HOME/.local/bin/t3-sandbox" muse-cli'

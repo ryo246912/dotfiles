@@ -2,5 +2,6 @@
 ["muse:cli"]
 description = "Select a Muse operation in this sandbox"
 dir         = "{{cwd}}"
+quiet       = true
 raw         = true
 run         = 'exec mise run muse:run'
