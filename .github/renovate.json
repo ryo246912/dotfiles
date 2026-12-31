@@ -24,6 +24,10 @@
     }
   },
   "customDatasources": {
+    "coderabbit": {
+      "defaultRegistryUrlTemplate": "https://cli.coderabbit.ai/releases/latest/VERSION",
+      "format": "plain"
+    },
     "brew-formula": {
       "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/formula/{{{packageName}}}.json",
       "transformTemplates": [
@@ -204,6 +208,11 @@
       "groupName": "t3 nightly"
     },
     {
+      "description": "CodeRabbit CLI の VERSION は公開日時を返さないため、リリース日時による待機の対象外にする",
+      "matchDatasources": ["custom.coderabbit"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
       "description": "個人リポジトリのタグ更新を自動マージする",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
@@ -227,6 +236,15 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
+      "matchStrings": [
+        "\"http:coderabbit\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "coderabbit",
+      "datasourceTemplate": "custom.coderabbit"
+    },
     {
       "customType": "regex",
       "description": "mise bootstrap repos の個人リポジトリを GitHub の semver タグで更新する",
