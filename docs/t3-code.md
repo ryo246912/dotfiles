@@ -370,6 +370,9 @@ nightly `0.1.19-nightly.20261228.6911` 以降は、Settings の **Continue threa
 nightly `0.1.19-nightly.20261229.6965` 以降は、再起動前に Claude が読み終えたメッセージを再起動後にもう一度送らない（[PR #68166](https://github.com/pingdotgg/t3code/pull/68166)）。
 nightly `0.1.19-nightly.20261229.6978` 以降は、再起動（provider を問わない）や ACP エージェントの終了で失われたバックグラウンド作業（待機中の Monitor やコマンド）を次のターンでエージェントに知らせる。
 以前は通知されず、その作業を待つスレッドが止まったままになることがあった（[PR #68336](https://github.com/pingdotgg/t3code/pull/68336)）。
+nightly `0.1.19-nightly.20261230.7032` 以降は、子スレッドへの追加依頼（follow-up）の後に別の追加依頼が走っていても、
+エージェントのプロセス終了で失われたバックグラウンド作業を、それを始めた追加依頼に結び付けて再実行の完了まで待つ。
+以前は途中の返答で閉じてしまい、親スレッドに最終結果が届かないことがあった（[PR #69221](https://github.com/pingdotgg/t3code/pull/69221)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
@@ -908,6 +911,10 @@ T3 Connect で急につながらなくなったら、sandbox やネットワー�
 T3 Connect 側の障害が出ていないか確認する（nightly `0.1.19-nightly.20261228.6911` で案内が入った）。
 Slack やフィードリーダー向けのフィードもある
 （[PR #67424](https://github.com/pingdotgg/t3code/pull/67424) · [PR #67667](https://github.com/pingdotgg/t3code/pull/67667)）。
+nightly `0.1.19-nightly.20261230.7005` 以降は、T3 Connect のリレーが応答しない間、ホストが同じ確認をしたうえで次のログインを最大 1 日まで自分で発行するため、
+T3 Connect でサインインした端末の LAN・Tailscale の直接経路は障害中も切れない（以前は 1 時間以内に切れた）。
+端末とホストの両方をこのバージョン以降にし、その後に一度通常の T3 Connect サインインをすると有効になる。
+リレーの経路しか使えない端末は従来どおりつながらない（[PR #67352](https://github.com/pingdotgg/t3code/pull/67352)）。
 
 ### Tailscale で接続する場合
 
