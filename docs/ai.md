@@ -264,7 +264,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 - dispatch したセッションはコード変更をコミット・push するよう指示されています
   （`main` / `master` への push・force-push・merge はしない）。
 - `claude agents` がセッション一覧ではなく subagent の一覧を出す場合は、agent view が使えない古いバージョンです。
-  `DISABLE_UPDATES` で `claude update` は使えないため、`config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げて更新します。
+  `DISABLE_UPDATES` で `claude update` は使えないため、`config/mise/config.toml`（host）と `config/sbx/mise.toml`（sandbox）のバージョンを上げて更新します。
 
 参考: [Manage agents with agent view](https://code.claude.com/docs/en/agent-view) / [Run agents in parallel](https://code.claude.com/docs/en/agents)
 
@@ -684,7 +684,7 @@ Remote Control に接続していないセッションでは通知は届きま�
 Claude Code は mise と Renovate でバージョンを管理しているため、`claude/settings.json` の `env` で `DISABLE_UPDATES` を設定しています。
 `DISABLE_AUTOUPDATER` は自動更新だけを止め、`claude update` / `claude install` による手動更新は止めません。
 `DISABLE_UPDATES` は両方を止めるので、mise が固定したバージョン以外に入れ替わりません。
-更新するときは `config/mise/config.toml`（host）と `config/devcontainer/mise.toml`（sandbox）のバージョンを上げます。
+更新するときは `config/mise/config.toml`（host）と `config/sbx/mise.toml`（sandbox）のバージョンを上げます。
 
 参考: [Environment variables](https://code.claude.com/docs/en/env-vars)
 
