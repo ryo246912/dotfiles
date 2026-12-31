@@ -1047,7 +1047,7 @@ prepare_env_files() {
         log_error "--env-file には jq が必要です"
         exit 127
     }
-    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot work3_kit="" hops=0
+    local version major minor patch state_dir spec path item key value env_dir env_repo snapshot role network_kit network_kits='[]' hops=0
     log_info "sbx のバージョンと環境ファイルを確認します"
     version=$(sbx version | sed -nE 's/^sbx version v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
     IFS=. read -r major minor patch <<<"$version"
@@ -1109,13 +1109,15 @@ prepare_env_files() {
         snapshot="$state_dir/config"
         ENV_FILE="$snapshot/sbxenv.yaml"
         # ソースの common.yaml は維持し、共通 kit と descriptor stem が衝突しない名前で渡す。
-        if [[ -f "$snapshot/kits/work3/common/common.yaml" ]]; then
-            work3_kit="$snapshot/kits/work3-network"
-            if ! (umask 077; mkdir "$work3_kit" && cp "$snapshot/kits/work3/common/common.yaml" "$work3_kit/work3-network.yaml"); then
-                log_error "work3 network kit の作成に失敗しました"
+        for role in private work3; do
+            [[ -f "$snapshot/kits/$role/common/common.yaml" ]] || continue
+            network_kit="$snapshot/kits/$role-network"
+            if ! (umask 077; mkdir "$network_kit" && cp "$snapshot/kits/$role/common/common.yaml" "$network_kit/$role-network.yaml"); then
+                log_error "$role network kit の作成に失敗しました"
                 exit 1
             fi
-        fi
+            network_kits=$(jq -cn --argjson n "$network_kits" --arg k "$network_kit" '$n + [$k]') || exit 1
+        done
         if [[ -n "$SUBSCRIPTION_KIT" ]]; then
             SUBSCRIPTION_KIT="$snapshot/kits/claude-subscription"
         fi
@@ -1169,8 +1171,8 @@ PYPROJECTS
     # 引数をそのまま shell へ連結しない。特に空白・改行・引用符を保持する。
     (
         umask 077
-        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" --arg work3 "$work3_kit" \
-            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription"} end) + ([$subscription,$work3] | map(select(. != "")) | if length == 0 then {} else {kits:.} end))' >"$ENV_OVERLAY"
+        jq -n --arg a "$AGENT" --arg w "$WORKSPACE" --argjson e "$env_json" --argjson m "$mounts_json" --argjson p "$ports_json" --argjson o "$options_json" --arg subscription "$SUBSCRIPTION_KIT" --argjson network "$network_kits" \
+            '({schemaVersion:"1",agent:$a,workspace:$w,env:$e,additionalWorkspaces:$m,ports:$p,sandboxOptions:$o} + (if $subscription == "" then {} else {agent:"claude-subscription"} end) + (([$subscription] + $network) | map(select(. != "")) | if length == 0 then {} else {kits:.} end))' >"$ENV_OVERLAY"
     ) || exit 1
     # static MCP は従来の load_static_mcp で作成後に適用する。
 }
