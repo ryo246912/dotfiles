@@ -128,10 +128,7 @@
     },
     {
       "description": "Atuin と AgentsView のコンテナは releaseTimestamp を取得できないため、リリース日時による待機の対象外にする",
-      "matchPackageNames": [
-        "ghcr.io/atuinsh/atuin",
-        "ghcr.io/kenn-io/agentsview"
-      ],
+      "matchPackageNames": ["ghcr.io/atuinsh/atuin", "ghcr.io/kenn-io/agentsview"],
       "minimumReleaseAge": "0 days"
     },
     {
