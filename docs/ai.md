@@ -814,8 +814,8 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 
 | キー                                  | 理由                                                                                                                                                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/devcontainer/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う                                  |
-| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は devcontainer / sbx sandbox と共有している                                                                     |
+| `check_for_update_on_startup = false` | Codex は mise（`config/mise/config.toml` / `config/sbx/mise.toml`）でバージョンを固定し Renovate で更新するため。起動時の更新案内に従って別経路で入れると、mise の管理と食い違う                                           |
+| `[history] max_bytes = 104857600`     | `~/.codex/history.jsonl` は既定で上限なく増え続けるため、100 MiB を超えたら古い入力から捨てる。`~/.codex` は sbx sandbox と共有している                                                                                    |
 | `web_search = "live"`                 | 既定の `cached`（OpenAI が事前に取得したインデックスの結果）では、リリース直後の情報や障害報告など鮮度が要る調査で古い結果を返すため。取得したページはプロンプトインジェクションの経路になり得るので、内容は資料として扱う |
 | `[analytics] enabled = false`         | OpenAI への利用統計の送信を止める。`[feedback]`（`/feedback` での送信）は使うときに明示的に送るものなので、既定のままにしている                                                                                            |
 
@@ -829,7 +829,6 @@ rulesync の generate はコメントを保持しないため、設定の理由�
 
 - **ホスト**: mise の配置後は repo の `codex/config.toml` への symlink です。Codex はリンク先の実体を更新するため、変更は repo に残ります。
 - **`sbx-agent codex`**: ホストの設定を共有する既定構成では、リンク先の `codex/` ディレクトリを書き込み可でマウントします。TUI の保存はホストの repo にも反映されます。sandbox 内で変えた `config.toml` / `hooks.json` の hooks や MCP 起動コマンドは、次にホストで Codex を起動したときにも実行されるため、起動前にホストの checkout で `git diff -- codex/config.toml codex/hooks.json` を確認してください。独自の設定ディレクトリやマウントを指定した場合は、その保存先と書き込み権限を確認してください。
-- **devcontainer**: ホストで実体化したコピーを read-only でマウントするため、TUI からは保存できません。ホストの TUI で保存するか repo のソースを編集し、ホストで `mise bootstrap dotfiles diff` / `mise bootstrap dotfiles apply` を実行した後、devcontainer を再作成してコピーを更新します。
 
 ホストや設定を共有する sandbox で保存した後は、ホストの dotfiles checkout のルートで
 `git diff -- codex/config.toml` を確認します。残す設定は上の表に理由を追記してコミットします。
@@ -846,7 +845,7 @@ codex doctor --summary        # グループごとの結果と件数だけ表示
 codex doctor --network-only   # 設定・proxy などの network 環境・provider への HTTP・WebSocket だけ確認する
 ```
 
-sbx sandbox や devcontainer の proxy・firewall が原因かを見るときは `--network-only` を使います。
+sbx sandbox の proxy・firewall が原因かを見るときは `--network-only` を使います。
 WebSocket が失敗しても、HTTPS へのフォールバックで動く場合は警告（⚠）になります。
 設定に未知のキーがあると `config` の行も警告になります。
 
