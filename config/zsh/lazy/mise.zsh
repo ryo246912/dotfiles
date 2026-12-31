@@ -144,12 +144,9 @@ if command -v fzf >/dev/null 2>&1; then
     # キーバインド・補完（zinit 時代の key-bindings.zsh / completion.zsh 相当）
     source <(fzf --zsh)
     export FZF_DEFAULT_COMMAND='find "$PWD" -type d \( -path "$PWD/.*" -o -path "*/.claude/worktrees" \) -prune -o -not -name ".*" -type f -name "*" -print'
-    if [ "$(uname)" = "Darwin" ]; then
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
-    else
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border'
+    export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
+    if [ "$(uname)" != "Darwin" ]; then
         bindkey "^[R" fzf-history-widget # alt + shift + r
-        bindkey -r "^R"
     fi
 fi
 
