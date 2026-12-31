@@ -1,1 +1,6 @@
-../../sbx/tasks/muse.toml
+# t3:cli と同じ対象選択を使い、選択した環境へ対話端末を接続する。
+["muse:cli"]
+description = "Select a sandbox and run a Muse operation (--sbx / --repo like t3:cli)"
+dir         = "{{cwd}}"
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" muse-cli'

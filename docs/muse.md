@@ -8,7 +8,7 @@ Cohall 0.16.7、Node 24以上を使う。Grok BotアカウントやExecutorは�
 
 日常操作の入口は `mise run muse:cli` の1つ。引数なしならfzfで操作を選び、
 T3のエージェントは `mise run muse:cli ask ...` などを直接実行する。
-client登録は環境ごとに `muse:cli join` で行う。Relay側の導入・コード発行は以下の手順で行う。
+client登録は環境ごとに `muse:cli link` で行う。Relay側の導入・コード発行は以下の手順で行う。
 
 | 順序 | 作業する場所    | 作業                               | 頻度・完了条件                                   |
 | ---- | --------------- | ---------------------------------- | ------------------------------------------------ |
@@ -37,8 +37,9 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 
 ## T3 sandboxへの配置
 
-`muse:cli` はコンテナ用の `config/sbx/tasks/muse.toml` を正本とし、
-ホスト側の `config/mise/tasks/muse.toml` は同じファイルへのリンクにする。
+Mac側の `muse:cli` は `t3:cli` と共通のsbx選択を使い、選択先で操作する。
+sbx側の `muse:cli` はその環境で直接実行する。共通処理は
+`config/sbx/tasks/muse-local.toml` の内部タスク `muse:run` に集約する。
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
 Cohallとfzfはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
 導入を待つか、sbx内で
@@ -154,21 +155,33 @@ MuseのWorker IDを受け取ったら、RelayのMacで自分が開いたター�
 cohall pair --client-only --allow-device <Muse-worker-ID> --label t3-muse
 ```
 
-T3がsbx内で動く場合、**同じsbx内のターミナル**で次を実行し、求められたら
-上で発行した `pairing_token` の値を対話入力する。Macで実行してもsbxへの登録にはならない。
+**Macのターミナル**で次を実行する。`t3:cli` と同じfzfでT3の対象sbxを選び、
+Relay URL、上で発行した `pairing_token` の値を順に対話入力する。
+コードは選択したsbx内のCohallへ渡され、client資格情報もそのsbxへ保存される。
 登録コードをmiseの引数・環境変数・Git管理ファイルに書かない。
 
 ```bash
-mise --cd "$HOME" run muse:cli join --relay=https://<Relayのtailnet名>:8443
-mise --cd "$HOME" run muse:cli doctor
-mise --cd "$HOME" run muse:cli bots
+mise run muse:cli link
 ```
 
-引数なしの `mise run muse:cli` からfzfで `join` を選び、Relay URLを入力してもよい。
-`join` はclient-only固定で、既存のclient設定があれば上書きせず停止する。
+対象を固定する場合は、`t3:cli` と同様に**操作名の前**に `--sbx` を指定する。
+`work3` は実際にT3を動かしているアカウントへ置き換える。
+
+```bash
+mise run muse:cli --sbx work3 link --relay=https://<Relayのtailnet名>:8443
+mise run muse:cli --sbx work3 doctor
+mise run muse:cli --sbx work3 bots
+```
+
+リポジトリ専用sbxは、そのリポジトリで `--repo --sbx work3` を指定する。
+Mac自身のclientを使う場合は `--sbx host` を指定する。
+sbx内から実行する場合は `mise run muse:cli link` でそのsbxを直接登録できる。
+引数なしなら対象sbxを選んだ後、その環境のfzfで説明付きの操作一覧を表示する。
+`link` はclient-only固定で、既存のclient設定があれば上書きせず停止する。
 既存設定がある場合はまず `doctor` で確認する。失効した資格情報を再登録する場合は
 Relay側で旧clientを失効させ、既存設定を安全な場所へ退避してから実行する。
-`MUSE_COHALL_CONFIG` を使う場合はjoin後の操作にも同じ値を設定する。
+`MUSE_COHALL_CONFIG` を使う場合はlink後の操作にも同じ値を設定する。
+Mac側の環境変数はsbxへ転送しない。sbx内の設定を変える場合はsbx内で指定する。
 
 sandboxの場合もRelayへのネットワーク到達性が必要。接続できなければホスト経由の経路を確認し、
 公開インターネットへRelayを開放して回避しない。
@@ -183,6 +196,10 @@ sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json`
 
 ## 日常操作
 
+以下はsbx内で直接実行する例。Macから操作する場合は、
+`mise run muse:cli --sbx work3 bots` のように同じ対象を指定する。
+Macで対象指定を省略するとfzfで選ぶため、エージェントからは `--sbx` を明示する。
+
 ```bash
 mise run muse:cli                      # fzfで操作を選択
 mise run muse:cli bots              # 宛先一覧
@@ -196,7 +213,9 @@ mise run muse:cli doctor            # 接続診断
 `status` が `needs_input` なら、その応答の質問IDを `answer --request-id` に指定して回答し、同じtaskのstatusを再確認する。
 
 引数定義はmiseの `usage` に集約し、必須チェック・ヘルプ・補完をmiseに任せる。
-`mise run muse:cli --help` と `mise run muse:cli ask --help` で確認できる。
+sbx内では `mise run muse:cli -- ask --help`、Macからは
+`mise run muse:cli -- --sbx work3 ask --help` で操作の引数を確認できる。
+Mac側の対象選択オプションは `mise run muse:cli -- --help` で確認する。
 fzfはEsc/Ctrl-Cで何も実行せず終了する。メニューの質問・回答入力は1行。複数行の質問はCLIの引用した引数で渡す。
 質問・回答は `--question="$question"` / `--message="$answer"` のように `=` で渡す。
 `--help` や `-` も本文として扱い、Cohallには標準入力で渡す。
@@ -239,7 +258,7 @@ Cohall 0.16.7の導入とCLIオプションを確認済み。TOML・Bash構文�
 `mise bootstrap dotfiles diff` と配置予定の確認も実施済み。
 実運用での確認結果はPR本文に記録する。Relayのhealth確認・Museのworker-only登録と、
 T3 clientの登録・echo往復は別の確認項目として扱う。
-`join` のclient-only固定、TTY必須、HTTPS URL、既存設定の保護、fzfの操作選択・キャンセルを確認済み。
+`link` のclient-only固定、TTY必須、HTTPS URL、既存設定の保護、fzfの操作選択・キャンセルを確認済み。
 登録コマンドの検証はスタブを使用し、実際のclient資格情報は発行しない。
 
 仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md)、
