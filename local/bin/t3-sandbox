@@ -1163,7 +1163,12 @@ def main():
         if args.sbx == HOST and args.repo:
             raise ValueError("host は --repo なしで指定してください")
         repository = git_workspace(None) if args.repo else SHARED_PROFILE
-        account = args.sbx or choose_accounts(repository, multiple=False, configured_only=True)[0]
+        account = args.sbx
+        # Shared agent skills address the current environment without a selector.
+        # Keep interactive target selection, and require --sbx for repository-scoped calls.
+        if account is None and arguments and not args.repo and not sys.stdin.isatty():
+            account = HOST
+        account = account or choose_accounts(repository, multiple=False, configured_only=True)[0]
         # Use the same mise task locally and remotely; tokens are read only by Cohall's TTY.
         # Do not print arguments: questions and answers may contain private information.
         print(f"Muse target: {account}", file=sys.stderr, flush=True)

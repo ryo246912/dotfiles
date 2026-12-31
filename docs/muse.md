@@ -198,7 +198,9 @@ sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json`
 
 以下はsbx内で直接実行する例。Macから操作する場合は、
 `mise run muse:cli --sbx work3 bots` のように同じ対象を指定する。
-Macで対象指定を省略するとfzfで選ぶため、エージェントからは `--sbx` を明示する。
+Macの対話ターミナルで対象指定を省略するとfzfで選ぶ。
+非対話のエージェントが操作名を指定して実行した場合、対象省略時はMac自身を使う。
+別のsbxを操作する場合、および `--repo` を使う場合は `--sbx` を明示する。
 
 ```bash
 mise run muse:cli                      # fzfで操作を選択
