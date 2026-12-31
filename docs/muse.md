@@ -40,9 +40,12 @@ WatcherがMuseを起動できなければ、この構成でT3から依頼する�
 `muse:cli` はコンテナ用の `config/sbx/tasks/muse.toml` を正本とし、
 ホスト側の `config/mise/tasks/muse.toml` は同じファイルへのリンクにする。
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
-新しいimageにはCohallとfzfも含む。既存imageではsbx内で
+Cohallとfzfはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
+導入を待つか、sbx内で
 `mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、
-`mise tasks ls` に `muse:cli` が出ることを確認してからペアリングする。
+`mise tasks ls` に `muse:cli` が出ることを確認する。
+登録前に `mise which cohall` と `mise which fzf` が成功することも確認する。
+タスク一覧への表示だけではツールの導入完了を意味しない。
 
 ## Macに配置する
 
