@@ -98,3 +98,9 @@ else
   bindkey "^[N" history-search-forward
   bindkey "^[P" history-search-backward
 fi
+
+# Sheldon のプラグイン読込後、上のキーマップ初期化が終わってから設定する。
+if (( ${+widgets[halfpipe-toggle-live-output]} )); then
+  bindkey "^S" halfpipe-toggle-live-output
+  bindkey -M viins "^S" halfpipe-toggle-live-output
+fi
