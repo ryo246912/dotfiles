@@ -10,15 +10,15 @@
 
 ## 構成
 
-| 項目         | 設定                                                               | 場所                                                                |
-| ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version） | `config/sbx/mise.toml` / `config/mise/config.toml`                  |
-| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）         | `local/bin/sbx-agent`                                               |
-| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                             | `local/bin/sbx-agent`                                               |
-| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）       | `local/bin/sbx-agent`                                               |
-| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                           | `local/bin/sbx-agent`                                               |
+| 項目         | 設定                                                                               | 場所                                                                |
+| ------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| バイナリ     | `github:tomasz-tomczyk/crit` を mise で導入（host も同じ version）                 | `config/sbx/mise.toml` / `config/mise/config.toml`                  |
+| バインド先   | `CRIT_HOST=0.0.0.0` / `CRIT_PORT=7842`（sandbox 内は固定）                         | `local/bin/sbx-agent`                                               |
+| 非認証許可   | `CRIT_ALLOW_UNAUTHENTICATED_NETWORK=1`                                             | `local/bin/sbx-agent`                                               |
+| ポート公開   | `sbx ports <sandbox> --publish 7842`（host port は自動採番）                       | `local/bin/sbx-agent`                                               |
+| 自動起動抑止 | `CRIT_NO_UPDATE_CHECK=1`                                                           | `local/bin/sbx-agent`                                               |
 | 動作設定     | `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` を生成（`no_open` / `agent_cmd`） | `config/sbx/scripts/sandbox-post-create.sh`                         |
-| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録             | `local/bin/sbx-agent` / `config/sbx/scripts/sandbox-post-create.sh` |
+| ポート記録   | 割り当てられた host port を `~/.crit-host-port` に記録                             | `local/bin/sbx-agent` / `config/sbx/scripts/sandbox-post-create.sh` |
 
 `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` の内容（既存ファイルは保持し、`~/.crit/` がある場合は `~/.crit.config.json` に生成）:
 
@@ -40,7 +40,7 @@ v0.25.0 は XDG に対応し、新規インストールでは設定を
 `~/.crit/` があれば従来の保存先を継続します。XDG 側に対象のファイル・ディレクトリが存在すると、
 その項目は XDG 側が優先されます。プロジェクトの `.crit/` は変わりません。
 
-このリポジトリの devcontainer / sbx は、新しいコンテナで設定を XDG 側の
+このリポジトリの sbx は、新しい sandbox で設定を XDG 側の
 `${XDG_CONFIG_HOME:-~/.config}/crit/config.json` に生成します。`~/.crit` も作らないので、
 レビュー・セッションも `${XDG_STATE_HOME:-~/.local/state}/crit/` に保存されます。
 既存の設定ファイルは保持します。XDG の設定ファイルが無く `~/.crit/` がある場合は、
