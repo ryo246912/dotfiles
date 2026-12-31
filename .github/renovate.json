@@ -92,14 +92,10 @@
       "enabled": false
     },
     {
-      "description": "docker/cli は patch の更新 PR を作らない",
-      "matchPackageNames": ["docker/cli", "aqua:docker/cli"],
-      "matchUpdateTypes": ["patch"],
-      "enabled": false
-    },
-    {
-      "description": "aqua と deck は patch リリースが頻繁で PR が増えるため、patch の更新 PR を作らない",
+      "description": "aqua と deck は patch リリースが頻繁で PR が増えるため、docker/cli と合わせて patch の更新 PR を作らない",
       "matchPackageNames": [
+        "docker/cli",
+        "aqua:docker/cli",
         "github:aquaproj/aqua",
         "aquaproj/aqua",
         "aqua:k1LoW/deck",
