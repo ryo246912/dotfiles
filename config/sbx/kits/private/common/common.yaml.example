@@ -12,5 +12,5 @@ capabilities:
     config:
       runtime:
         allow:
-          # tailnet 上の端末が公開する port（<host>.<tailnet> を手元の値に書き換える）
+          # tailnet 上の端末が公開する port（<host>・<tailnet>・<port> を手元の値に書き換える）
           - "<host>.<tailnet>.ts.net:<port>"
