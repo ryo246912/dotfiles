@@ -32,11 +32,9 @@ setopt APPEND_HISTORY
 # コマンド実行のたびにすぐ履歴ファイルに書き込む
 setopt INC_APPEND_HISTORY
 
-# Ctrl+D / Ctrl+Q / Ctrl+S / Ctrl+Z は ZLE のウィジェットへ渡す。
-# tty の EOF・フロー制御・suspend に先に処理させない。
-if [[ -o interactive && -t 0 ]]; then
-  stty eof undef start undef stop undef susp undef
-fi
+# ZLE 内だけ Ctrl+Q / Ctrl+S のフロー制御を無効にし、ウィジェットへ渡す。
+# stty は変更せず、子プロセスの EOF・suspend・フロー制御を維持する。
+unsetopt FLOW_CONTROL
 
 zstyle ':completion:*:default' menu select=1
 # makeコマンド補完
