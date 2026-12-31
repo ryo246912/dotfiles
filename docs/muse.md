@@ -49,7 +49,14 @@ Museの内部タスクにも使用バージョンを指定しているため、�
 導入を待つか、sbx内で
 `mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、
 `mise tasks ls` に `muse:cli` が出ることを確認する。
-登録前に `mise which cohall` と `mise which fzf` が成功することも確認する。
+登録前に、タスクと同じバージョンを指定して起動を確認する。
+
+```bash
+mise exec npm:@akshar5/cohall@0.16.7 -- cohall --version
+mise exec aqua:junegunn/fzf@0.77.0 -- fzf --version
+```
+
+`mise which` はタスク専用の `tools` 宣言を参照しないため、この確認には使わない。
 タスク一覧への表示だけではツールの導入完了を意味しない。
 
 ## Macに配置する
