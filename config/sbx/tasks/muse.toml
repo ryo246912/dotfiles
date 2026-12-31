@@ -13,10 +13,22 @@ operation=${usage_cmd:-}
 if [[ -z "$operation" ]]; then
   [[ -t 0 && -t 1 ]] || fail 'Specify an operation. See: mise run muse:cli --help'
   command -v fzf >/dev/null || fail 'fzf is required for the menu. Install the sandbox tools first.'
-  operation=$(printf '%s\n' join ask bots status answer retry doctor inbox cancel quit | fzf --no-multi --prompt='Muse operation > ' --height=40% --layout=reverse) || {
+  operation=$(printf '%-6s  %s\n' \
+    join   'この環境を送信専用clientとして登録（初回）' \
+    ask    'Museへ新しい質問・調査を依頼（期限15分）' \
+    bots   '依頼先のbot一覧と完全な宛先を確認' \
+    status '依頼の進捗・回答・追加入力の要求を確認' \
+    answer 'Museからの追加質問に回答して同じ依頼を再開' \
+    retry  '送信結果が不明な依頼を元のID・期限・本文で再送' \
+    doctor 'Relayへの接続とclient設定を診断' \
+    inbox  '依頼の一覧を確認' \
+    cancel '指定した依頼をキャンセル' \
+    quit   '何も実行せず終了' \
+    | fzf --no-multi --prompt='Muse operation > ' --height=40% --layout=reverse --header='Enter: 確定 / Esc: 中止') || {
     result=$?
     case "$result" in 1|130) exit 0 ;; *) exit "$result" ;; esac
   }
+  operation=${operation%% *}
   case "$operation" in
     quit) exit 0 ;;
     join) read -r -p 'Relay HTTPS URL: ' usage_relay ;;
