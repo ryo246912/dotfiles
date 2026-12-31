@@ -12,27 +12,11 @@ umask 077
 export COHALL_CONFIG="${MUSE_COHALL_CONFIG:-$HOME/.config/cohall-muse/client.json}"
 fail() { echo "$*" >&2; exit 2; }
 operation=${usage_cmd:-}
-if [[ -z "$operation" ]]; then
-  [[ -t 0 && -t 1 ]] || fail 'Specify an operation. See: mise run muse:cli --help'
-  command -v fzf >/dev/null || fail 'fzf is required for the menu. Install the sandbox tools first.'
-  operation=$(printf '%-6s  %s\n' \
-    link   'この環境を送信専用clientとして登録（初回）' \
-    ask    'Museへ新しい質問・調査を依頼（期限15分）' \
-    bots   '依頼先のbot一覧と完全な宛先を確認' \
-    status '依頼の進捗・回答・追加入力の要求を確認' \
-    answer 'Museからの追加質問に回答して同じ依頼を再開' \
-    retry  '送信結果が不明な依頼を元のID・期限・本文で再送' \
-    doctor 'Relayへの接続とclient設定を診断' \
-    inbox  '依頼の一覧を確認' \
-    cancel '指定した依頼をキャンセル' \
-    quit   '何も実行せず終了' \
-    | fzf --no-multi --prompt='Muse operation > ' --height=40% --layout=reverse --header='Enter: 確定 / Esc: 中止') || {
-    result=$?
-    case "$result" in 1|130) exit 0 ;; *) exit "$result" ;; esac
-  }
-  operation=${operation%% *}
+[[ -n "$operation" ]] || fail 'Specify an operation. Open the operation menu with muse:cli on the host.'
+if [[ "$operation" == prompt ]]; then
+  [[ -t 0 && -t 1 ]] || fail 'Interactive input requires a terminal.'
+  operation=${usage_operation:?}
   case "$operation" in
-    quit) exit 0 ;;
     ask|retry)
       cohall bots
       read -r -p 'Full bot target: ' usage_target
@@ -82,8 +66,13 @@ case "$operation" in
   bots|doctor|inbox) exec cohall "$operation" ;;
 esac
 '''
-tools = { "aqua:junegunn/fzf" = "0.77.0", "npm:@akshar5/cohall" = "0.16.7" }
+tools = { "npm:@akshar5/cohall" = "0.16.7" }
 usage = '''
+cmd "prompt" help="Enter arguments for an operation selected on the host" {
+  arg "<operation>" {
+    choices "link" "ask" "bots" "status" "answer" "retry" "doctor" "inbox" "cancel"
+  }
+}
 cmd "link" help="Register this environment as a client; enter the token interactively" {
   flag "--relay <url>" help="Relay HTTPS URL"
 }

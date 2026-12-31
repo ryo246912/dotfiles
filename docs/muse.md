@@ -6,7 +6,7 @@ Cohall 0.16.7、Node 24以上を使う。Grok BotアカウントやExecutorは�
 
 ## 使えるようになるまでの流れ
 
-日常操作の入口は `mise run muse:cli` の1つ。引数なしならfzfで操作を選び、
+日常操作の入口は `mise run muse:cli` の1つ。Macで引数なしならホストのfzfで操作・対象sbxを順に選び、
 T3のエージェントは `mise run muse:cli ask ...` などを直接実行する。
 client登録は環境ごとに `muse:cli link` で行う。Relay側の導入・コード発行は以下の手順で行う。
 
@@ -43,17 +43,17 @@ sbx側の `muse:cli` はその環境で直接実行する。共通処理は
 sandboxでは既存の共有runtime設定が次回アタッチ時に `/mise/tasks` へ同期する。
 Macの `muse:cli` から実行する場合は、選択先のマウント済みソースから
 Muse内部タスクを先に同期するため、追加タスクを読み込むための再アタッチは不要。
-Cohallとfzfはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
+Cohallはimageビルド時の同梱対象ではなく、sbx起動後の非同期導入対象。
+fzfはMac側の操作・対象選択に使い、sbx内では使用しない。
 Museの内部タスクにも使用バージョンを指定しているため、既存sbxのmise設定に
 ツールの宣言がなくても、そのタスクでは指定バージョンを使う。
 導入を待つか、sbx内で
-`mise install npm:@akshar5/cohall@0.16.7 aqua:junegunn/fzf@0.77.0` を実行し、
+`mise install npm:@akshar5/cohall@0.16.7` を実行し、
 `mise tasks ls` に `muse:cli` が出ることを確認する。
 登録前に、タスクと同じバージョンを指定して起動を確認する。
 
 ```bash
 mise exec npm:@akshar5/cohall@0.16.7 -- cohall --version
-mise exec aqua:junegunn/fzf@0.77.0 -- fzf --version
 ```
 
 `mise which` はタスク専用の `tools` 宣言を参照しないため、この確認には使わない。
@@ -187,7 +187,9 @@ mise run muse:cli --sbx work3 bots
 リポジトリ専用sbxは、そのリポジトリで `--repo --sbx work3` を指定する。
 Mac自身のclientを使う場合は `--sbx host` を指定する。
 sbx内から実行する場合は `mise run muse:cli link` でそのsbxを直接登録できる。
-引数なしなら対象sbxを選んだ後、その環境のfzfで説明付きの操作一覧を表示する。
+引数なしならホストのfzfで説明付きの操作一覧を表示し、その後に対象sbxを選ぶ。
+選択後の質問・回答や登録コードの対話入力と実行だけを対象環境へ接続する。
+操作名を指定した場合は操作選択を省略し、`--sbx` 指定時は対象選択を省略する。
 `link` はclient-only固定で、既存のclient設定があれば上書きせず停止する。
 既存設定がある場合はまず `doctor` で確認する。失効した資格情報を再登録する場合は
 Relay側で旧clientを失効させ、既存設定を安全な場所へ退避してから実行する。
@@ -207,14 +209,14 @@ sandboxのclient資格情報はsandbox内の `~/.config/cohall-muse/client.json`
 
 ## 日常操作
 
-以下はsbx内で直接実行する例。Macから操作する場合は、
+Macでは `mise run muse:cli` で操作・対象選択を開く。
+以下はsbx内で操作名を指定して直接実行する例。Macから操作する場合は、
 `mise run muse:cli --sbx work3 bots` のように同じ対象を指定する。
 Macの対話ターミナルで対象指定を省略するとfzfで選ぶ。
 非対話のエージェントが操作名を指定して実行した場合、対象省略時はMac自身を使う。
 別のsbxを操作する場合、および `--repo` を使う場合は `--sbx` を明示する。
 
 ```bash
-mise run muse:cli                      # fzfで操作を選択
 mise run muse:cli bots              # 宛先一覧
 mise run muse:cli ask '@完全な宛先' --question='調査してほしい質問'
 mise run muse:cli status <task-id>  # 回答・進捗

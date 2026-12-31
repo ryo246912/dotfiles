@@ -197,6 +197,23 @@ def choose_cli_command():
     return choose_cli_item(commands, "command")
 
 
+def choose_muse_command():
+    descriptions = {
+        "link": "選択した環境を送信専用clientとして登録（初回）",
+        "ask": "Museへ新しい質問・調査を依頼（期限15分）",
+        "bots": "依頼先のbot一覧と完全な宛先を確認",
+        "status": "依頼の進捗・回答・追加入力の要求を確認",
+        "answer": "Museからの追加質問に回答して同じ依頼を再開",
+        "retry": "送信結果が不明な依頼を元のID・期限・本文で再送",
+        "doctor": "Relayへの接続とclient設定を診断",
+        "inbox": "依頼の一覧を確認",
+        "cancel": "指定した依頼をキャンセル",
+        "quit": "何も実行せず終了",
+    }
+    return choose_cli_item({key: (["prompt", key], description)
+                            for key, description in descriptions.items()}, "Muse operation")
+
+
 def choose_cli_target(account, arguments, repository):
     arguments = arguments or choose_cli_command()
     if arguments == ["login"] and account == HOST:
@@ -1162,6 +1179,9 @@ def main():
             arguments.pop(0)
         if args.sbx == HOST and args.repo:
             raise ValueError("host は --repo なしで指定してください")
+        arguments = arguments or choose_muse_command()
+        if arguments == ["prompt", "quit"]:
+            return
         repository = git_workspace(None) if args.repo else SHARED_PROFILE
         account = args.sbx
         # Shared agent skills address the current environment without a selector.
