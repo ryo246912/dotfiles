@@ -1,0 +1,71 @@
+# t3:cli と同じ対象選択を使い、選択した環境へ対話端末を接続する。
+["muse:cli"]
+description = "Select a sandbox and run a Muse operation (--sbx / --repo like t3:cli)"
+dir         = "{{cwd}}"
+quiet       = true
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" muse-cli'
+
+# Relay管理端末だけで実行する。client用設定へ切り替えない。
+["muse:pair"]
+description = "Issue a client-only pairing code on the Relay host"
+hide = true
+quiet = true
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+[[ -t 0 && -t 1 && -t 2 ]] || { echo 'Run pair in your own interactive terminal on the Relay host.' >&2; exit 2; }
+device=${usage_allow_device:-}
+label=${usage_label:-t3-muse-sbx}
+if [[ -z "$device" ]]; then read -r -p 'Muse worker ID: ' device; fi
+[[ -n "$device" && -n "$label" ]] || { echo 'Worker ID and label are required.' >&2; exit 2; }
+exec cohall pair --client-only --allow-device="$device" --label="$label"
+'''
+tools = { "npm:@akshar5/cohall" = "0.16.7" }
+usage = '''
+flag "--allow-device <id>" help="Muse worker ID; prompted when omitted"
+flag "--label <name>" help="Client label (default: t3-muse-sbx)"
+'''
+
+["muse:relay"]
+description = "Run the host Relay, check its status, or show its Tailscale URL"
+quiet = true
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+operation=${usage_cmd:-}
+if [[ -z "$operation" ]]; then
+  [[ -t 0 && -t 1 ]] || { echo 'Specify start, url, or status in a non-interactive terminal.' >&2; exit 2; }
+  operation=$(printf '%-6s  %s\n' \
+    start 'Relayを前景起動（Ctrl-Cで停止）' \
+    url 'Tailscale Serveの接続URLを表示' \
+    status '保存状態とローカル接続を確認' \
+    | fzf --no-multi --layout=reverse --prompt='Relay operation > ' --header='Enter: 確定 / Esc: 中止') || {
+    result=$?
+    case "$result" in 1|130) exit 0 ;; *) exit "$result" ;; esac
+  }
+  operation=${operation%% *}
+fi
+case "$operation" in
+  start)
+    export COHALL_RELAY_HOST=127.0.0.1 COHALL_RELAY_PORT=8787
+    exec cohall relay
+    ;;
+  status)
+    cohall relay status
+    curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8787/api/health
+    ;;
+  url) exec tailscale serve status ;;
+  *) echo "Unknown Relay operation: $operation" >&2; exit 2 ;;
+esac
+'''
+tools = { "npm:@akshar5/cohall" = "0.16.7", "aqua:junegunn/fzf" = "0.77.0" }
+usage = '''
+cmd "start" help="Run Relay on 127.0.0.1:8787 in foreground; Ctrl-C stops it"
+cmd "status" help="Show Relay storage status and check local HTTP health"
+cmd "url" help="Show the configured Tailscale Serve HTTPS URL"
+'''
