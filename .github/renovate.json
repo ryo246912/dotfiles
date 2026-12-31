@@ -127,8 +127,11 @@
       "versionCompatibility": "^(?<compatibility>cli-v)(?<version>.*)$"
     },
     {
-      "description": "Atuin のコンテナは releaseTimestamp を取得できないため、リリース日時による待機の対象外にする",
-      "matchPackageNames": ["ghcr.io/atuinsh/atuin"],
+      "description": "Atuin と AgentsView のコンテナは releaseTimestamp を取得できないため、リリース日時による待機の対象外にする",
+      "matchPackageNames": [
+        "ghcr.io/atuinsh/atuin",
+        "ghcr.io/kenn-io/agentsview"
+      ],
       "minimumReleaseAge": "0 days"
     },
     {
@@ -192,6 +195,27 @@
       "groupName": "ponytail/skills"
     },
     {
+      "description": "公開日時を返さない datasource は minimumReleaseAge を満たせず PR が作られないため、待機の対象外にする",
+      "matchDatasources": [
+        "custom.brew-cask",
+        "custom.brew-formula",
+        "custom.coderabbit",
+        "git-refs"
+      ],
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "brew のバージョン注記は導入するバージョンを変えないため、1 つの PR にまとめる",
+      "matchDatasources": ["custom.brew-cask", "custom.brew-formula"],
+      "groupName": "brew version annotations",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "thaw@2 の Cask は 2.x 系だけを配布する",
+      "matchDepNames": ["thaw-app/Thaw"],
+      "allowedVersions": "<3"
+    },
+    {
       "description": "T3 CLI はホストと sandbox を同じ PR で nightly タグのバージョンへ更新する",
       "matchManagers": ["mise"],
       "matchPackageNames": ["t3"],
@@ -208,11 +232,6 @@
       "groupName": "t3 nightly"
     },
     {
-      "description": "CodeRabbit CLI の VERSION は公開日時を返さないため、リリース日時による待機の対象外にする",
-      "matchDatasources": ["custom.coderabbit"],
-      "minimumReleaseAge": "0 days"
-    },
-    {
       "description": "個人リポジトリのタグ更新を自動マージする",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
@@ -226,16 +245,37 @@
       "matchFileNames": ["config/nvim/**"],
       "groupName": "neovim plugins",
       "separateMajorMinor": false
-    },
-    {
-      "description": "git-refs はコミットの日時を返さず、minimumReleaseAge を満たせないまま Pending Status Checks に残るため、Neovim のプラグインのブランチ追従は待たない",
-      "matchManagers": ["custom.regex"],
-      "matchFileNames": ["config/nvim/**"],
-      "matchDatasources": ["git-refs"],
-      "minimumReleaseAge": "0 days"
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "独自 tap の cask は formulae.brew.sh に無いため、注記の depName が指す GitHub release でバージョン注記を更新する",
+      "managerFilePatterns": ["config-mac/mise/**/*.toml"],
+      "matchStrings": [
+        "\"brew-cask:[^\"]+/[^\"]+\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)[ \\t]+renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["config/aqua/aqua.yaml"],
+      "matchStrings": [
+        "ref:\\s*(?<currentValue>\\S+)[ \\t]*#[ \\t]*renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "commit を固定した go: backend は mise manager が更新できないため、renovate: branch= のブランチに追従する",
+      "managerFilePatterns": ["config/sbx/mise.toml"],
+      "matchStrings": [
+        "\"go:github\\.com/(?<depName>[^/\"]+/[^/\"]+)[^\"]*\"\\s*=\\s*\"(?<currentDigest>[0-9a-f]{40})\"[ \\t]*#[ \\t]*renovate: branch=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
@@ -377,7 +417,11 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
+      "managerFilePatterns": [
+        "config/mise/**/*.toml",
+        "config-mac/mise/**/*.toml",
+        "config/sbx/mise.toml"
+      ],
       "matchStrings": [
         "\"http:[^\"]+\"\\s*=\\s*\\{[^}]*?version = \"(?<currentDigest>[0-9a-f]{40})\"[^}]*?url = \"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/[^\n#]+[ \t]*#[ \t]*renovate: branch=(?<currentValue>main|master)"
       ],
@@ -388,7 +432,7 @@
       "customType": "regex",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
-        "\"brew:(?<depName>[^\"]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
+        "\"brew:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.brew-formula"
     },
@@ -396,7 +440,7 @@
       "customType": "regex",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
-        "\"brew-cask:(?<depName>[^\"]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
+        "\"brew-cask:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.brew-cask",
       "versioningTemplate": "loose"
