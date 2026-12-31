@@ -28,3 +28,30 @@ usage = '''
 flag "--allow-device <id>" help="Muse worker ID; prompted when omitted"
 flag "--label <name>" help="Client label (default: t3-muse-sbx)"
 '''
+
+["muse:relay"]
+description = "Run the host Relay, check its status, or show its Tailscale URL"
+quiet = true
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+case "${usage_cmd:-status}" in
+  start)
+    export COHALL_RELAY_HOST=127.0.0.1 COHALL_RELAY_PORT=8787
+    exec cohall relay
+    ;;
+  status)
+    cohall relay status
+    curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8787/api/health
+    ;;
+  url) exec tailscale serve status ;;
+esac
+'''
+tools = { "npm:@akshar5/cohall" = "0.16.7" }
+usage = '''
+cmd "start" help="Run Relay on 127.0.0.1:8787 in foreground; Ctrl-C stops it"
+cmd "status" help="Show Relay storage status and check local HTTP health (default)"
+cmd "url" help="Show the configured Tailscale Serve HTTPS URL"
+'''

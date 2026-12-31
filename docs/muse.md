@@ -67,10 +67,20 @@ mise exec npm:@akshar5/cohall@0.16.7 -- cohall --version
 mise bootstrap dotfiles diff
 mise bootstrap dotfiles apply
 mise --cd "$HOME" install npm:@akshar5/cohall
-COHALL_RELAY_HOST=127.0.0.1 COHALL_RELAY_PORT=8787 cohall relay
+mise run muse:relay start
 ```
 
-最後のコマンドは前景起動で、終了・スリープすると中継が止まる。
+最後のコマンドはホストMacで前景起動する。起動中は依頼ごとに再実行する必要はない。
+Ctrl-C・ターミナル終了・Macのスリープで中継が止まる。
+`mise run muse:cli` の `relay` からも起動・状態・URL確認を選べる。
+
+```bash
+mise run muse:relay status  # 保存状態と127.0.0.1:8787のhealthを確認
+mise run muse:relay url     # Tailscale ServeのHTTPS URLを確認
+```
+
+`start` は既存Relayを停止・再起動しない。8787が使用中なら追加起動は失敗する。
+`url` は既存設定の表示のみで、Tailscaleへの公開設定を変更しない。
 Mac常駐化は未設定。既存Relayがある場合は新しく立てず、そのアドレスと管理端末を使う。
 `cohall relay status` の storage が encrypted であることを確認し、表示される鍵ファイルは
 DBバックアップと別の安全な場所へ保管する。秘密の内容はチャットに表示しない。
