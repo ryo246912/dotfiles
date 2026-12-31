@@ -349,9 +349,10 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 追加許可は `config/sbx/kits/work3/common/common.yaml.example` を同じディレクトリの
 `common.yaml` にコピーし、`config.runtime.allow` に記載します。実ファイルは gitignore 対象です。
 `sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、このファイルがあれば追加 kit として読み込みます。
-work3 という名前は用途の区別で、適用先の sandbox を限定しません。
+private 用の許可ドメインは `config/sbx/kits/private/common/common.yaml.example` を同じディレクトリの `common.yaml` にコピーして記載します。こちらも gitignore 対象で、存在すれば読み込みます。\
+private / work3 という名前は用途の区別で、適用先の sandbox を限定しません。
 このファイルや親ディレクトリを sandbox に書き込み共有すると、その sandbox から後続の標準 sandbox の通信許可も変更できます。
-`--writable-dotfiles` に限らず、`config/sbx/kits/work3/common` だけを共有する場合も同じです。
+`--writable-dotfiles` に限らず、`config/sbx/kits/private/common` や `config/sbx/kits/work3/common` だけを共有する場合も同じです。
 設定元を変更させない sandbox には、このファイルと親ディレクトリを read-only で共有してください。ホスト側の snapshot は設定元への書き込みを防ぎません。
 信頼済み agent で利用し、API/MCP の credential・role は read-only または必要最小限の権限にします。接続先の許可だけでは API 操作は制限されません。
 コピー・編集後は sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから再作成します。
@@ -1730,7 +1731,7 @@ CLAUDE_CODE_ENABLE_CFC=1 sbx-agent claude --claude-oauth --name-prefix oauth
 | 設定                                         | 管理場所・処理                                            |
 | -------------------------------------------- | --------------------------------------------------------- |
 | 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                                 |
-| 手元の追加許可ドメイン                       | `kits/work3/common/common.yaml`（標準環境で自動読み込み） |
+| 手元の追加許可ドメイン                       | `kits/{private,work3}/common/common.yaml`（自動読み込み） |
 | CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                         |
 | Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                       |
 | Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml`       |

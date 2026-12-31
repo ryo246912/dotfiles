@@ -1,0 +1,16 @@
+# syntax=docker/sandbox-kit:3
+# common.yaml.example を common.yaml にコピーして使う（実ファイルは gitignore 対象）。
+# sbx-agent が標準の sbxenv.yaml を使う場合、存在すれば全 sandbox に追加する。
+# allow は接続先の許可のみで、API 操作を read-only には制限しない。
+schemaVersion: "3"
+kind: mixin
+displayName: dotfiles-private-network
+version: "1.0.0"
+description: Additional network policy for the local private environment
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # tailnet 上の端末が公開する port（<host>.<tailnet> を手元の値に書き換える）
+          - "<host>.<tailnet>.ts.net:<port>"

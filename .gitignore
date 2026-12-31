@@ -25,6 +25,7 @@ config/zsh/.zshrc.secret
 # Vicinae の shortcuts/snippets テンプレートが読む PC ごとの値（雛形は *.example）
 templates/vicinae/vicinae.secret.yaml
 # 環境ごとの sandbox network kit・MCP サーバ（雛形は *.example）
+config/sbx/kits/private/common/common.yaml
 config/sbx/kits/work3/common/common.yaml
 # 旧形式の手元ファイルも誤ってコミットしない。
 config/sbx/allow-domains.*.txt
