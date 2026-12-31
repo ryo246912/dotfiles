@@ -1,8 +1,7 @@
 return {
   {
     "nvim-neo-tree/neo-tree.nvim",
-    commit = "1a14083046d96e88e361d1da00761c40d45012f3", -- renovate: branch=v3.x
-    branch = "v3.x",
+    tag = "3.42.0",
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-tree/nvim-web-devicons",

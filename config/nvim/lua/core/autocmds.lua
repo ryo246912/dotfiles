@@ -155,6 +155,20 @@ vim.api.nvim_create_autocmd('TermOpen', {
   end,
 })
 
+-- リポジトリ内のパスから、配置後のファイルの filetype を判定する
+local function match_config_filetype(path)
+  -- 独自の名前で include する Git 設定は、Neovim 標準では判定できない
+  if path:find('config/git/config%.[%w.]*secret$') or path:find('config/git/work3/[^/]+$') then
+    return 'gitconfig'
+  end
+  -- templates/git/config のように「置き場所のディレクトリ名/ファイル名」で決まるものは
+  -- フルパスでは判定できないため、~/.config 配下や ~/.aws などに置いた場合のパスでも判定する
+  local dir, name = vim.fs.basename(vim.fs.dirname(path)), vim.fs.basename(path)
+  return vim.filetype.match({ filename = path })
+    or vim.filetype.match({ filename = vim.fs.joinpath(vim.env.HOME, '.config', dir, name) })
+    or vim.filetype.match({ filename = vim.fs.joinpath(vim.env.HOME, '.' .. dir, name) })
+end
+
 -- mise の tera テンプレート（*.tera）は、.tera を外したファイル名から中身の filetype を判定し
 -- "<中身>.tera" の複合 filetype にする（例: history-track.toml.tera → toml.tera, git/config.tera → gitconfig.tera）。
 -- 中身の syntax の上に after/syntax/tera.vim が tera タグのハイライトを重ねる。
@@ -168,12 +182,22 @@ vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufRead' }, {
   pattern = '*.tera',
   callback = function(args)
     local path = vim.fn.fnamemodify(args.file, ':p'):gsub('%.tera$', '')
-    -- templates/git/config のように「置き場所のディレクトリ名/ファイル名」で決まるものは
-    -- フルパスでは判定できないため、~/.config 配下に置いた場合のパスでも判定する
-    local inner = vim.filetype.match({ filename = path })
-      or vim.filetype.match({
-        filename = vim.fs.joinpath(vim.env.HOME, '.config', vim.fs.basename(vim.fs.dirname(path)), vim.fs.basename(path)),
-      })
+    local inner = match_config_filetype(path)
     vim.bo[args.buf].filetype = inner and (inner .. '.tera') or 'tera'
+  end,
+})
+
+-- 雛形（*.example）は、.example を外したファイル名から filetype を判定する。
+-- Neovim 標準で判定できない Git 設定は、雛形と並べる実ファイルも対象にする。
+local example_group = vim.api.nvim_create_augroup('ExampleTemplate', { clear = true })
+vim.api.nvim_create_autocmd({ 'BufNewFile', 'BufRead' }, {
+  group = example_group,
+  pattern = { '*.example', '*.example/*', '*/config/git/config.*secret', '*/.config/git/config.*secret', '*/.config/git/work3/*' },
+  callback = function(args)
+    local path = vim.fn.fnamemodify(args.file, ':p'):gsub('%.example$', ''):gsub('%.example/', '/')
+    local filetype = match_config_filetype(path)
+    if filetype then
+      vim.bo[args.buf].filetype = filetype
+    end
   end,
 })

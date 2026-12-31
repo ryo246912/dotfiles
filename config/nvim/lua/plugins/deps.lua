@@ -48,7 +48,7 @@ return {
   },
   {
     "nvim-mini/mini.nvim",
-    commit = "f04658187acbcb5f43adda6660ae0cb34b3a02fa", -- renovate: branch=main
+    commit = "d5b9f1220858198d38b4d34c985aef086ac3e3c8", -- renovate: branch=main
     lazy = true,
   },
 }
