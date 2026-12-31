@@ -103,6 +103,32 @@ MacとMuseの両方から到達性を確認するまで接続済みと扱わな�
 
 ### 管理画面で接続を限定する
 
+この設定は、**端末の参加を承認すること**と、**参加後の接続先を制限すること**を分けて行う。
+「Museだけが参加できる」という設定ではない。手動承認は新しい端末全体に適用され、
+管理者が承認した端末が参加できる。参加後にどこへ接続できるかはACL / grantsで決まる。
+
+- **手動承認**: Museがログインした直後に通信できないようにし、専用タグを付ける時間を確保する。
+- **専用タグ**: Muse端末を個人ユーザーの端末と区別する。`tagOwners` はタグを付与できる管理者を定めるもので、通信の許可そのものではない。
+- **送信元を `autogroup:member` に変更**: 個人ユーザー所有の端末に従来の全許可を残しつつ、タグ付きMuseをその対象から外す。
+- **Muse専用ルール**: Museから開始できるtailnet内の接続を、RelayのMacのTCP 8443に限定する。
+  Museに適用される別の許可がなければ、MacのSSHやファイル共有、NAS、他のtailnet端末へは接続できない。
+
+許可は合算される。専用ルールを追加しても、Museに適用される全許可が別に残っていれば制限にならない。
+既存の `grants`・`acls` とMuseに付いたタグ全体を確認する。
+この設定で制限するのはMuseであり、別のクラウドAI端末がユーザー所有のままなら、
+`autogroup:member` の全許可対象になり得る。その端末も個別にタグと必要な接続先を設定する。
+
+サブネットルーターの経路承認と、接続先への通信許可も別の設定。
+自宅LANへの経路があってもACL / grantsは適用されるが、MuseにLAN宛ての広い許可を与えないことを確認する。
+将来の設定変更に備え、MuseからRelayの8443を許可し、SSH・NAS・自宅LAN宛ての不要な接続を
+不許可とするポリシーテストを追加すると、意図しない許可の拡大を検出できる。
+
+許可したRelayの8443自体にはMuseから到達できるため、Cohallの認証とworker-only権限も維持する。
+ネットワークへの接続許可は、サービスの認証や操作権限の代わりにはならない。
+この説明は以下の設定を満たす場合の範囲であり、現在の管理画面を自動検証するものではない。
+公式の[AIエージェント向け設定例](https://tailscale.com/blog/ai-agents-tailscale-identity-tags-policy)と
+[サブネットルーターの説明](https://tailscale.com/docs/features/subnet-routers)も参照する。
+
 1. [Machines](https://console.tailscale.com/admin/machines)でRelayのMacのTailscale IPv4（100.x.x.x）を確認する。
 2. [Settings → Device management](https://console.tailscale.com/admin/settings/device-management)で端末の手動承認を有効にする。以後追加する端末にも適用される。
 3. [Access controls](https://console.tailscale.com/admin/acls) → Definitions → Tagsで `tag:muse-cohall-worker` を作り、ownerを `autogroup:admin` にする。
