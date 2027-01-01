@@ -3,6 +3,7 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/actions-lock.yml': []
     '.github/workflows/deploy-atuin.yaml':
         - 'actions/checkout@v7.0.1'
         - 'cicd-sensor/cicd-sensor-action@v0.0.42'

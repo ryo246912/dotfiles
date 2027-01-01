@@ -1,0 +1,14 @@
+name: actions-lock-check
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: actions-lock-caller-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  actions-lock:
+    uses: ryo246912/workflow/.github/workflows/actions-lock.yml@6be7d63a60328fe27a03ff9722ac2fd75886b960 # v1.0.0

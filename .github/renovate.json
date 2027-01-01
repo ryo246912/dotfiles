@@ -16,7 +16,8 @@
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
   },
   "constraints": {
-    "apm": "1.0.0"
+    "apm": "1.0.0",
+    "ghActionsLock": "v0.5.1"
   },
   "apm": {
     "lockFileMaintenance": {
@@ -260,6 +261,15 @@
       "matchFileNames": ["config/nvim/**"],
       "groupName": "neovim plugins",
       "separateMajorMinor": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "pinDigests": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["workflow"],
+      "pinDigests": true
     }
   ],
   "customManagers": [

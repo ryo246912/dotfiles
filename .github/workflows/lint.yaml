@@ -14,24 +14,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Renovate を含む bot の PR でも、lockfile の完全性と provenance を検証する。
-  actions-lock:
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@v5.5.0
-        with:
-          install_args: "github:github/gh-actions-lock"
-      - name: Verify workflow lockfile
-        run: gh-actions-lock --verify
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   lint:
     if: ${{ ! endsWith(github.actor, '[bot]')}}
     runs-on: ubuntu-26.04
