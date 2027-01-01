@@ -373,6 +373,8 @@ nightly `0.1.19-nightly.20261229.6978` 以降は、再起動（provider を問�
 nightly `0.1.19-nightly.20261230.7032` 以降は、子スレッドへの追加依頼（follow-up）の後に別の追加依頼が走っていても、
 エージェントのプロセス終了で失われたバックグラウンド作業を、それを始めた追加依頼に結び付けて再実行の完了まで待つ。
 以前は途中の返答で閉じてしまい、親スレッドに最終結果が届かないことがあった（[PR #69221](https://github.com/pingdotgg/t3code/pull/69221)）。
+nightly `0.1.19-nightly.20261231.7058` 以降は、使用量の上限に当たった子スレッドが Starting のまま何日も止まったり、settle 済みの親の後で再開したりしない。リセットまで 5 分を超える場合は上限とリセット時刻を親へ伝え、子の結果は親が settle 中・再試行待ちの間もキューに残す（[PR #69051](https://github.com/pingdotgg/t3code/pull/69051)）。
+nightly `0.1.19-nightly.20261231.7071` 以降は、Claude へ送った直後に再起動で切れ、Claude が保存する前だったメッセージを添付ごと送り直す（`UserPromptSubmit` hook が遅いほど起きやすかった。[PR #69518](https://github.com/pingdotgg/t3code/pull/69518)）。ワークフローのエージェントのステップも、setup 中やキュー待ちの間の再起動で失われない（[PR #65120](https://github.com/pingdotgg/t3code/pull/65120)）。スヌーズ中のスレッドは、スヌーズ後にバックグラウンド作業がユーザーの操作待ちになるとサーバー側でも起き、`t3_thread_list`・`t3_thread_read` もスヌーズ解除として返す（[PR #69619](https://github.com/pingdotgg/t3code/pull/69619)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
@@ -415,6 +417,7 @@ nightly `0.1.19-nightly.20261229.6965` 以降は、GitHub の検索・ファイ�
 nightly `0.1.19-nightly.20261229.6978` 以降は、`gh repo clone <URL>` の形や、ファイル作成・アップロード・削除ページの URL も受け付ける
 （[PR #68360](https://github.com/pingdotgg/t3code/pull/68360) · [PR #68278](https://github.com/pingdotgg/t3code/pull/68278)）。
 nightly `0.1.19-nightly.20261229.6992` 以降は、Create a fork・Insights・custom properties・attestations ページの URL も受け付ける（[PR #68422](https://github.com/pingdotgg/t3code/pull/68422) · [PR #68457](https://github.com/pingdotgg/t3code/pull/68457)）。
+nightly `0.1.19-nightly.20261231.7058` 以降は `git://` の clone コマンドや GitHub の package・merge queue ページ、`0.1.19-nightly.20261231.7071` 以降は rules・contributors ページ、`0.1.19-nightly.20261231.7085` 以降は Codeberg のファイル・ダウンロード・フィードの URL も受け付ける（[PR #69501](https://github.com/pingdotgg/t3code/pull/69501) · [PR #69295](https://github.com/pingdotgg/t3code/pull/69295) · [PR #69581](https://github.com/pingdotgg/t3code/pull/69581) · [PR #69769](https://github.com/pingdotgg/t3code/pull/69769)）。
 
 ### 設定を全環境へそろえる（nightly 20261224 以降）
 
@@ -915,6 +918,7 @@ nightly `0.1.19-nightly.20261230.7005` 以降は、T3 Connect のリレーが応
 T3 Connect でサインインした端末の LAN・Tailscale の直接経路は障害中も切れない（以前は 1 時間以内に切れた）。
 端末とホストの両方をこのバージョン以降にし、その後に一度通常の T3 Connect サインインをすると有効になる。
 リレーの経路しか使えない端末は従来どおりつながらない（[PR #67352](https://github.com/pingdotgg/t3code/pull/67352)）。
+nightly `0.1.19-nightly.20261231.7071` 以降は、T3 Connect の Cloudflare への TCP 7844 の確認が失敗すると、タイムアウトか接続拒否かなど実際のエラーコードを Settings とモバイルの警告に出す（以前は拒否されても timeout と表示された。[PR #69577](https://github.com/pingdotgg/t3code/pull/69577)）。
 
 ### Tailscale で接続する場合
 
@@ -1076,6 +1080,7 @@ v0.1.14（2026-12-05）で、スレッドを会話とコードごと別のマシ
 4. アクセスは必要な権限に合わせて選ぶ。エージェントの権限は、リンクのアクセス権と自身のスレッドの権限を超えない。
    Full access 未満では、自分が開始したスレッドだけを変更でき、プロジェクトの setup script は実行しない。
    Full access 未満でも移動できるが、移動先ではリンクの権限内に制限される。
+   nightly `0.1.19-nightly.20261231.7071` 以降は、既存リンクより広い権限をエージェントが `t3_environment_link` で求めると、既存リンクをそのまま返さず承認カードを出し、承認するとリンクを張り直す。Full access 未満で張り直すと、旧リンクで始めたスレッドへの送信・中断はできなくなる（[PR #58152](https://github.com/pingdotgg/t3code/pull/58152)）。
 
 移し方:
 
