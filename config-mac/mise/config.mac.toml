@@ -31,7 +31,7 @@ fi
 ln -sfn "$MISE_TOOL_INSTALL_PATH/disktree.app" "$app"
 '''
 strip_components = 0
-version = "0.11.0"
+version = "1.6.0"
 
 # sudo が必要なインストーラーの実行前に認証し、他の導入処理とも端末の認証キャッシュを共有する。
 [tools."github:koyasi777/mozkey"]
