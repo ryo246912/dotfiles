@@ -4,17 +4,20 @@
 "aqua:biomejs/biome"              = "1.9.4"
 "aqua:keidarcy/e1s"               = "2.1.0"
 "aqua:lusingander/stu"            = "0.8.0"
+"aqua:mas-cli/mas"                = { version = "7.0.0", os = ["macos"] }
 "aqua:pre-commit/pre-commit"      = "4.7.0"
 "github:ByteNess/aws-vault"       = "7.19.2"
-"github:Genymobile/scrcpy"        = "5.1"
+"github:Genymobile/scrcpy"        = "5.2"
 "github:huseyinbabal/taws"        = "1.3.0-rc.8"
 java                              = "temurin-21"
+"npm:hog"                         = "1.3.4"
 "pipx:awslogs"                    = "0.15.0"
 
 [bootstrap.packages]
-"brew:ffmpeg"    = "latest"
+"brew:ffmpeg"    = "latest" # 9.1
 "brew:libpq"     = "latest" # 18.6
 "brew:openssl@3" = "latest" # 3.6.5
+"mas:1451685025" = "latest" # WireGuard
 
 [settings]
 trusted_config_paths = [

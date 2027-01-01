@@ -1,6 +1,6 @@
 ["lint:all"]
 # 独立したlint:shellタスクをグローバルの既定値へ含めないよう明示的に列挙する。
-# shellの検査をhookで強制するのはAI用devcontainerだけとする。
+# shellの検査をhookで強制するのはAI用sandboxだけとする。
 depends = [
     "lint:action",
     "lint:toml",
@@ -16,13 +16,13 @@ depends = [
 description = "Run all linters"
 
 ["lint:action"]
-depends     = ["lint:jactionlint", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
+depends     = ["lint:arbitre", "lint:ghalint", "lint:zizmor", "lint:action-pins"]
 description = "Run all action linters"
 
-["lint:jactionlint"]
-description = "Run jactionlint"
+["lint:arbitre"]
+description = "Run arbitre"
 dir         = "{{cwd}}"
-run         = "jactionlint --profile correctness --ignore 'SC2016:'"
+run         = "arbitre --profile correctness --ignore 'SC2016:'"
 
 ["lint:ghalint"]
 description = "Run ghalint"

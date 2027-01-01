@@ -47,7 +47,7 @@ shortcuts・snippets は `~/.local/share/vicinae/{shortcuts,snippets}/*.json` �
 仕組みがない。`templates/vicinae/{shortcuts,snippets}.json.tera` に書き、mise の template で生成する（`mise.mac.toml`）。
 
 - メールアドレスや、個人・仕事を特定できる URL（amazon のほしい物リスト・食べログ・仕事のリポジトリ）は
-  テンプレートに枠だけ置き、値を git 管理外の `templates/vicinae/vicinae.secret.yaml`（雛形は `*.sample`）に書く。
+  テンプレートに枠だけ置き、値を git 管理外の `templates/vicinae/vicinae.secret.yaml`（雛形は `*.example`）に書く。
   `mise.mac.toml` の `[vars]` で読み込み、テンプレートから `{{ vars.<key> | json_encode }}` で埋める
 - PC ごとに要る・要らないが分かれるもの（仕事用など）は枠を `{% if vars.<key> is defined %}` で囲み、
   値を書いた PC でだけ出す。名前も公開したくないものは名前ごと YAML に置く

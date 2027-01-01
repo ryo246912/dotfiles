@@ -19,6 +19,11 @@ snippet         = "mise bootstrap packages use"
 trigger-pattern = "^mbu$"
 
 [[snippets]]
+name            = "mise bootstrap packages prune"
+snippet         = "mise bootstrap packages prune"
+trigger-pattern = "^mbp$"
+
+[[snippets]]
 name            = "mise bootstrap packages status"
 snippet         = "mise bootstrap packages status"
 trigger-pattern = "^mbs$"

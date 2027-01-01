@@ -14,8 +14,8 @@ _.file = "templates/vicinae/vicinae.secret.yaml"
 "~/.config/taproom"                               = { source = "config-mac/taproom", mode = "symlink-each" }
 "~/.config/tinycast"                              = { source = "config-mac/tinycast", mode = "symlink-each" }
 "~/.config/vicinae"                               = { source = "config-mac/vicinae", mode = "symlink-each" }
-"~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", template = "tera" }
-"~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", template = "tera" }
+"~/.local/share/vicinae/shortcuts/shortcuts.json" = { source = "templates/vicinae/shortcuts.json.tera", mode = "template", permissions = "0600" }
+"~/.local/share/vicinae/snippets/snippets.json"   = { source = "templates/vicinae/snippets.json.tera", mode = "template", permissions = "0600" }
 "~/Library/Application Support/rtk/config.toml"   = { source = "config/rtk/config.toml", mode = "symlink" }
 
 [dotfiles."~/.config"]

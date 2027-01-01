@@ -111,6 +111,9 @@ pre-push:
       group:
         parallel: true
         jobs:
+          - name: lint:file-mode
+            run: mise run lint:file-mode
+            fail_text: "❌ [pre-push] file mode check failed."
           - name: lint:toml
             run: mise run lint:toml
             glob: "**/*.toml"
@@ -127,10 +130,10 @@ pre-push:
             run: mise run lint:md
             glob: "**/*.md"
             fail_text: "❌ [pre-push] markdown lint failed. Run: mise run fix:md"
-          - name: lint:jactionlint
-            run: mise run lint:jactionlint
+          - name: lint:arbitre
+            run: mise run lint:arbitre
             glob: ".github/workflows/**/*.{yaml,yml}"
-            fail_text: "❌ [pre-push] jactionlint failed."
+            fail_text: "❌ [pre-push] arbitre failed."
           - name: lint:ghalint
             run: mise run lint:ghalint
             glob: ".github/workflows/**/*.{yaml,yml}"
