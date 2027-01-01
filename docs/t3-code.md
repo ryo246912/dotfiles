@@ -375,6 +375,7 @@ nightly `0.1.19-nightly.20261230.7032` 以降は、子スレッドへの追加�
 以前は途中の返答で閉じてしまい、親スレッドに最終結果が届かないことがあった（[PR #69221](https://github.com/pingdotgg/t3code/pull/69221)）。
 nightly `0.1.19-nightly.20261231.7058` 以降は、使用量の上限に当たった子スレッドが Starting のまま何日も止まったり、settle 済みの親の後で再開したりしない。リセットまで 5 分を超える場合は上限とリセット時刻を親へ伝え、子の結果は親が settle 中・再試行待ちの間もキューに残す（[PR #69051](https://github.com/pingdotgg/t3code/pull/69051)）。
 nightly `0.1.19-nightly.20261231.7071` 以降は、Claude へ送った直後に再起動で切れ、Claude が保存する前だったメッセージを添付ごと送り直す（`UserPromptSubmit` hook が遅いほど起きやすかった。[PR #69518](https://github.com/pingdotgg/t3code/pull/69518)）。ワークフローのエージェントのステップも、setup 中やキュー待ちの間の再起動で失われない（[PR #65120](https://github.com/pingdotgg/t3code/pull/65120)）。スヌーズ中のスレッドは、スヌーズ後にバックグラウンド作業がユーザーの操作待ちになるとサーバー側でも起き、`t3_thread_list`・`t3_thread_read` もスヌーズ解除として返す（[PR #69619](https://github.com/pingdotgg/t3code/pull/69619)）。
+nightly `0.1.19-nightly.20261231.7098` 以降は、スヌーズ中に作業していたスレッドで、アプリを終了している間にスヌーズが明けた場合も、次の起動でそのターンを続ける（[PR #70257](https://github.com/pingdotgg/t3code/pull/70257)）。エージェントが `schedule_task` で作るタスクと、base を指定せずに立てるスレッドは Settings の **New worktrees start from remote** に従い、オフならローカルの既定ブランチから始める（作成済みのタスクは保存時の設定のまま。[PR #70139](https://github.com/pingdotgg/t3code/pull/70139) · [PR #70227](https://github.com/pingdotgg/t3code/pull/70227)）。タイムゾーンが変わった後の再起動で、毎日のワークフローを二重に実行しない（[PR #70178](https://github.com/pingdotgg/t3code/pull/70178)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
