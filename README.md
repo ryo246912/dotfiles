@@ -24,7 +24,7 @@
 
 ## 🚀 Setup
 
-初回は mise の導入や git の設定などの手順があるため、[setup](docs/setup.md) を上から順に実行します。
+[setup](docs/setup.md) の Mac または Windows の節から使う OS を選び、上から順に実行します（初回は mise の導入や git の設定などの手順があります）。
 
 ## 🗂️ Layout
 
