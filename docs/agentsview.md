@@ -358,9 +358,10 @@ logの最初のerror行に応じて対処する。
 - **`install: skipping file ... as it was replaced while being copied`** — `cp`／`install`はコピー前後でsourceのmetadataを比較し、動いていれば中断する。Secret ManagerのvolumeはFUSEベースでmetadataが安定しないため誤検知する。この検査を持たない`cat`でdata dirへ書き出す（`cloudrun-service.yaml`の`command`）。
 - **`schema incompatible` / `sessions table missing required columns`** — CockroachDB側に`agentsview` schemaのtableがまだない。作業9の最初の`push`が未実行のまま作業8をdeployするとこうなる。`pg serve`はread-only roleで接続するためschema migrationを自分では実行できず、compatibility checkに落ちてexitする。先に作業9の`agentsview:cockroach:push:remote`を済ませてから再deployする。
 - **`28P01` / `password authentication failed`** — `agentsview-pg-url` secretのpasswordが誤っている。CockroachDB Cloud consoleでread-only roleのpasswordを再発行し、`agentsview:cloudrun:secrets`で新versionを登録してから再deployする。
-- **TLS / certificate error** — imageは`ca-certificates`入りのdebian-slimなので、通常はCockroachDB Cloudのcertを検証できる。出る場合はDB URLのhostとsslmodeを確認する。
+- **TLS / certificate error** — imageはCA bundle（`/etc/ssl/certs/ca-certificates.crt`）入りのdebian-slimなので、通常はCockroachDB Cloudのcertを検証できる。出る場合はDB URLのhostとsslmodeを確認する。
+- **`exec: /usr/local/bin/docker-entrypoint.sh: not found`** — `cloudrun-service.yaml`の起動commandが0.52.0以前のimage向けのまま。0.53.0以降は`exec /usr/local/bin/agentsview replica pg serve "$@"`で起動する。
 
-bind addressは原因ではない。upstream imageの`CMD`は`--host 0.0.0.0 --no-browser`であり、entrypointは`agentsview pg serve "$@"`としてこれを渡す。`cloudrun-service.yaml`の`args`はこのCMDを明示的に固定しているだけで、listen先を変えるものではない。同じimageはFlyでも同じ引数で動いていた。
+bind addressは原因ではない。0.53.0以降のupstream imageは`ENTRYPOINT`が`agentsview`本体で、`AGENTSVIEW_HOST=0.0.0.0`などのdeployment変数を持つ（`docker-entrypoint.sh`は廃止された）。`cloudrun-service.yaml`は`agentsview replica pg serve "$@"`を明示して起動し、`args`の`--host 0.0.0.0 --port 8080`で同じlisten先を固定しているだけである。
 
 修正後は成功済みbuildと同じimageを明示して再deployする。
 

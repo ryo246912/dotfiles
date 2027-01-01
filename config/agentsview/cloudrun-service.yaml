@@ -52,13 +52,14 @@ spec:
               umask 077
               cat /etc/agentsview/config.toml > "$data_dir/config.toml"
               chmod 600 "$data_dir/config.toml"
-              exec /usr/local/bin/docker-entrypoint.sh "$@"
+              # 0.53.0以降のimageはdocker-entrypoint.shを持たず、ENTRYPOINTが
+              # agentsview本体になった。subcommandを明示してpg serveを起動する。
+              exec /usr/local/bin/agentsview replica pg serve "$@"
             - agentsview-cloudrun
-          # `pg serve` はbind先を127.0.0.1へ戻し、明示flagだけを見る。つまり
-          # listen先はentrypointが受け取る引数で決まる。upstreamはそれをimageの
-          # CMD（--host 0.0.0.0 --no-browser）として渡している。将来imageのCMDが
-          # 変わってCloud Runがprobeするinterfaceから外れないよう、ここで固定する。
-          # このargsはCMDを置き換えるので、CMDのsupersetを保つこと。
+          # `pg serve` はconfig.tomlのnetwork設定を読まない。imageは
+          # AGENTSVIEW_HOST=0.0.0.0などのdeployment変数を持つが、flagが最優先
+          # なので、Cloud Runがprobeするinterfaceとportをここで固定する。
+          # 将来imageの既定値が変わってもlisten先が外れないようにするため。
           args:
             - --host
             - 0.0.0.0
@@ -78,9 +79,10 @@ spec:
               cpu: "1"
               memory: 512Mi
           env:
-            # upstreamのentrypointを `agentsview pg serve` に切り替える。
-            - name: PG_SERVE
-              value: "1"
+            # deployment変数（AGENTSVIEW_HOST／REQUIRE_AUTH／NO_BROWSERなど）を
+            # pg serve向けに有効にする。imageの既定は serve。旧PG_SERVE=1の代わり。
+            - name: AGENTSVIEW_MODE
+              value: pg-serve
             - name: AGENTSVIEW_DISABLE_UPDATE_CHECK
               value: "1"
             - name: AGENTSVIEW_PG_SCHEMA
