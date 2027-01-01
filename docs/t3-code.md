@@ -1599,7 +1599,7 @@ mise install http:t3-fleet
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
-upstream の README が案内する `curl -fsSL …/install.sh | sh` と、新しい release があると Fleet の画面に出る **Update to …** ボタン（同じ install.sh を private な T3 端末で実行する）は使わない。install.sh は最新 release を `~/.t3/frontend-src/fleet` に取得して `~/.t3/frontends/t3-fleet` を上書きし、既定で T3 更新時に再ビルドする launchd の updater（`local.t3code.fleet-rebuild`）も入れるため、mise の固定 commit と二重管理になる。既定のアプリ位置も `/Applications/T3 Code (Beta).app` で、Nightly だけの環境では失敗する。更新は Renovate の PR で commit を上げ、`mise install --force http:t3-fleet` で再ビルドする。誤って実行した場合は `curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall` で updater と生成物を消し、`mise install --force http:t3-fleet` で入れ直す。
+upstream の README が案内する `curl -fsSL …/install.sh | sh` と、新しい release があると Fleet の画面に出る **Update to …** ボタン（同じ install.sh を private な T3 端末で実行する）は使わない。install.sh は最新 release を `~/.t3/frontend-src/fleet` に取得して `~/.t3/frontends/t3-fleet` を上書きし、既定で T3 更新時に再ビルドする launchd の updater（`local.t3code.fleet-rebuild`）も入れるため、mise の固定 commit と二重管理になる。既定のアプリ位置も `/Applications/T3 Code (Beta).app` で、Nightly だけの環境では失敗する。更新は Renovate の PR で commit を上げ、`mise install --force http:t3-fleet` で再ビルドする。誤って実行した場合は、先に T3 の **View → Restore Bundled Frontend** で標準表示へ戻してから（Fleet を選んだままだと `--uninstall` は中止する）、`curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall` で updater と生成物を消し、`mise install --force http:t3-fleet` で入れ直す。
 
 ### 初回の選択と確認
 
@@ -1645,10 +1645,10 @@ T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh
 
 別のアプリ位置を使う場合は、上の `T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh` を `T3_APP="/absolute/path/to/T3 Code (Nightly).app" ./build.sh` に置き換える。`T3_APP` は初回のコマンドから引き継がれないため、再導入・再ビルドのたびに指定する。
 
-ビルド用の mise task は定義しない。upstream の自動 updater は版別のソースパスを LaunchAgent に保存するため、この構成では登録せず手動で再ビルドする。
+ビルド用の mise task は定義しない。upstream の自動 updater（`install-updater.sh`）は実行した場所の `build.sh` を LaunchAgent に登録するため、commit ごとに変わる mise のインストール先では更新後に古い版を指し、install.sh 経由では mise と別のチェックアウトで生成物を上書きする。この構成では登録せず手動で再ビルドする。
 
 不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
 
-今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
+今回の検証環境は Linux で macOS アプリが無いため、ソース取得・固定 commit（`4765d56`）の upstream の 65 テスト（Node.js 24 の `node --test test/*.test.mjs`）・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
 
 仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/README.md)、[build.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/install-updater.sh)。
