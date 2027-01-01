@@ -17,18 +17,12 @@
 
 ## 🧰 What I use
 
-- OS: macOS / Windows(WSL2)
-- Shell: zsh + [sheldon](https://sheldon.cli.rs/)（plugin manager）
+- OS: [macOS](https://www.apple.com/macos/) / Windows([WSL2](https://learn.microsoft.com/windows/wsl/))
+- Shell: [zsh](https://www.zsh.org/) + [sheldon](https://sheldon.cli.rs/)（plugin manager）
 - Terminal: [Ghostty](https://ghostty.org/) + [tmux](https://github.com/tmux/tmux)
-- Editor: VSCode / Neovim
-- AI エージェント: Claude Code / Codex / T3 Code
-- AI の周辺ツール: rulesync（ルール生成）、APM（skill 配布）、Docker Sandboxes (`sbx`)
-
-## 🧭 Principles
-
-- **設定はこのリポジトリで管理** — 編集はここで行い、配置は mise に任せる
-- **ツールのバージョンは固定** — 更新は Renovate の PR で取り込む
-- **AI エージェントは隔離して動かす** — 実行環境に Docker Sandboxes を使う
+- Editor: [VSCode](https://code.visualstudio.com/) / [Neovim](https://neovim.io/)
+- AI エージェント: [Claude Code](https://code.claude.com/docs/en/overview) / [Codex](https://github.com/openai/codex) / [T3 Code](https://t3.codes/)
+- AI の周辺ツール: [rulesync](https://github.com/dyoshikawa/rulesync)（ルール生成）、[APM](https://github.com/microsoft/apm)（skill 配布）、[Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) (`sbx`)
 
 ## 🚀 Setup
 
