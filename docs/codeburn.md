@@ -24,7 +24,7 @@ codeburn --version
 
 0.9.29で追加された`codeburn claude-accounts add <folder>`は、`quota`とusage集計で読むconfig dirを増やします。config dirの重複判定はpathの文字列だけで、`projects`のsymlink先までは見ないため、`~/.claude-account2`／`~/.claude-work3`を足すと同じsessionを重ねて読むおそれがあります（未検証）。このdotfilesでは足さず、既定の`~/.claude`だけを読ませます。読んでいるfolderと観測したaccountは`codeburn claude-accounts list`で確認でき、0.10.0から`--format json`も使えます。
 
-0.10.0へ上げた後の初回起動では、session履歴をもう一度全部読み直します。terminalでは読み込みの進み具合が出て、直近30日が先に開き、残りは後から読み込まれます（41GBの履歴で約35秒と50秒）。2回目以降は数秒です。価格表の更新に加え、Claude Codeがtranscriptに書かない課金call（auto modeの判定、web search helper、prompt suggestionなど）を「Background calls」として足すようになり、Codexのweb searchにも価格が付いたため、過去日のClaude Code・Codexのcostが上がることがあります。
+0.10.0へ上げた後の初回起動では、session履歴をもう一度全部読み直します。terminalでは読み込みの進み具合が出て、直近30日が先に開き、残りは後から読み込まれます。[v0.10.0のrelease notes](https://github.com/getagentseal/codeburn/releases/tag/v0.10.0)では、41GBの履歴で約35秒と50秒、2回目以降は数秒という例が挙がっています。履歴の量とmachineで変わり、このdotfilesの環境では測っていません。価格表の更新に加え、Claude Codeがtranscriptに書かない課金call（auto modeの判定、web search helper、prompt suggestionなど）を「Background calls」として足すようになり、Codexのweb searchにも価格が付いたため、過去日のClaude Code・Codexのcostが上がることがあります。
 
 価格表はLiteLLMから取得して`~/.cache/codeburn/`にcacheします。集計はlocalで完結し、session内容は外部へ送りません。0.10.0の`codeburn recap`（1年または直近30日のまとめをcard・動画・投稿文にする）もlocalのbrowser pageで、何もuploadしません。ただし`share`／`devices`／`sync`は他端末やOTLP endpointへ送る機能なので、使う場合だけ明示的に設定します。
 
