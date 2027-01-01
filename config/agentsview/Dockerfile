@@ -1,1 +1,1 @@
-FROM ghcr.io/kenn-io/agentsview:0.39.0@sha256:0938406f9d1ee75f420c3639c01fbaec29a27d757c3ec2ddcd67c1abbf954345
+FROM ghcr.io/kenn-io/agentsview:0.53.0@sha256:9d80e8e72182d65cc458145bc21aa48254d0fc22ab041ae89855fba5b005155e
