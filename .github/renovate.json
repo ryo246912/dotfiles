@@ -177,13 +177,13 @@
     {
       "description": "agent-reach の mise と custom regex manager による更新を同じ PR にまとめる",
       "matchDepNames": [
-        "pipx:git+https://github.com/panniantong/agent-reach.git",
+        "pypi:git+https://github.com/panniantong/agent-reach.git",
         "panniantong/agent-reach"
       ],
       "groupName": "agent-reach"
     },
     {
-      "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pipx:desloppify）を同じPRで更新する",
+      "description": "desloppify の skill（apm/apm.yml の ref）と CLI（mise の pypi:desloppify）を同じPRで更新する",
       "matchPackageNames": ["desloppify", "peteromallet/desloppify"],
       "groupName": "desloppify"
     },
@@ -314,10 +314,10 @@
     },
     {
       "customType": "regex",
-      "description": "タグを固定した pipx:git+https の依存を GitHub のタグで更新する",
+      "description": "タグを固定した pypi:git+https の依存を GitHub のタグで更新する",
       "managerFilePatterns": ["config/mise/config.toml"],
       "matchStrings": [
-        "\"pipx:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
+        "\"pypi:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
@@ -423,14 +423,6 @@
       "depNameTemplate": "mergiraf/mergiraf",
       "datasourceTemplate": "gitea-releases",
       "registryUrlTemplate": "https://codeberg.org"
-    },
-    {
-      "customType": "regex",
-      "description": "pipx:awslogs のバージョンを PyPI で更新する",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "awslogs",
-      "datasourceTemplate": "pypi"
     },
     {
       "customType": "regex",

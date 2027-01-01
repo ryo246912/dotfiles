@@ -1203,6 +1203,9 @@ SBX_TEMPLATE_AGENTS="claude codex" mise run sandbox:build-template
    Docker 起動のラベルは公開 workload から継承します。旧 `-docker` タグは使用しません。
    Docker の利用可否は選択した公開イメージに依存するため、作成後に `docker info` で確認してください
 2. mise を `/usr/local/bin` に入れ、`config/sbx/mise.toml` を `/mise/config.toml` へ COPY
+   `mise trust` は実行ユーザーごとの記録で root からは効かないため、`MISE_TRUSTED_CONFIG_PATHS=/mise` を env で宣言する
+   （`sbx-agent` は workspace を足した値を `--env` で渡す）。trust 外の設定（workspace の外に clone したリポジトリなど）は
+   `MISE_SHIMS_UNTRUSTED_CONFIG=skip` で、shim がその設定を読まずに警告だけ出して動く
 3. `sandbox:tools:install-image` で8ツール（Claude Code、Codex、gh、jq、Python、Node.js、T3、CodeRabbit）を入れる。
    BuildKit の cache mount で差分ビルドし、利用可能な場合は `GH_TOKEN` を build secret で渡す。
    未認証の場合はトークン無しで続行するため、GitHub API のレート制限を受けることがある。

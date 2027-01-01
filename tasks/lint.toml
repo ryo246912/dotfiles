@@ -10,6 +10,7 @@ depends = [
     "lint:yaml",
     "lint:json",
     "lint:md",
+    "lint:mise-lock",
     "lint:secret",
     "lint:git-secrets",
     "lint:betterleaks:staged",
@@ -98,6 +99,11 @@ run         = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}'"
 description = "Run lint JSON files"
 hide        = true
 run         = "oxfmt --disable-nested-config --check '**/*.json'"
+
+["lint:mise-lock"]
+description = "Check that mise.lock matches mise.toml"
+# --quiet は 2026.12.7 以降で provenance 一覧を抑制する。hard 下限で許容する旧版でも stdout を捨て、不整合の stderr は残す。
+run = "mise lock --check --quiet >/dev/null"
 
 ["lint:md"]
 description = "Run lint Markdown files"

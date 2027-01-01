@@ -211,11 +211,61 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 
 方針:
 
-- `claude/settings.json` には今 `enabledPlugins` を書いていない（global で有効な plugin は無い）。どのプロジェクトでも使う plugin ができたら、ここで `true` にする。
+- どのプロジェクトでも使う plugin は `claude/settings.json` の `enabledPlugins` で `true` にし、marketplace も
+  `extraKnownMarketplaces` に書く。今は mise の plugin（`mise@mise`、下記）だけ。
 - 特定のプロジェクトでだけ使う plugin（例: Expo のリポジトリの `expo-deployment`）は、global には書かず、
   そのリポジトリの `.claude/settings.json`（チームで共有する）か `.claude/settings.local.json`（自分だけ）で `true` にする。
 - `enabledPlugins` は有効・無効を切り替えるだけで、plugin を入れてはくれない。plugin を使う端末ごとに
   `/plugin install <plugin>@<marketplace>`（他の marketplace なら先に `/plugin marketplace add`）で入れておく。
+
+#### mise の plugin（`mise@mise`）
+
+mise 2026.12.18 で公式の Claude Code plugin が出ました。Claude Code の Bash ツールは非対話シェルで動き、
+`mise activate` が走らないため、shim の無いツールや project の `[env]` が見えません。この plugin の
+SessionStart hook は `$CLAUDE_ENV_FILE` に `mise hook-env` を足し、Bash コマンドのたびに、そのコマンドを
+始めたディレクトリの mise のツールと `[env]` を読み込みます（`cd` で別の project に移れば次のコマンドから
+そちらに切り替わる）。あわせて、入っている mise に同梱の skill を読ませる短い skill も入ります。
+
+- marketplace（`extraKnownMarketplaces`）と `enabledPlugins` は `claude/settings.json` に書いてある。plugin 本体は
+  jdx/mise リポジトリの `packaging/claude-code/mise` から取るため、端末ごとに一度次を実行し、新しいセッションを始める
+  （`claude plugin install` だけだと、marketplace が未登録で `Plugin "mise" not found` になる）。
+
+  ```sh
+  claude plugin marketplace add https://mise.jdx.dev/claude-code/marketplace.json
+  claude plugin install mise@mise
+  ```
+
+- `claude plugin install` は `~/.claude/settings.json`（このリポジトリの `claude/settings.json` への symlink）を
+  書き直し、トップレベルのキーを Claude Code の順に並べ替える。値は変わらないので、差分は並び順だけなら戻してよい。
+- 使うのは PATH 上の mise で、mise が無いと何もしない。ツールの導入（`mise install`）と `mise trust` はしない。
+- 自動更新は既定で無効。`claude plugin update mise@mise` で更新する。
+- 公式の手順: [Coding agents](https://mise.jdx.dev/agents.html)
+
+#### Codex・Copilot CLI の mise plugin
+
+mise 2026.12.20 で Codex・GitHub Copilot CLI 向けの plugin も出ました。Claude Code と違い hook は無く、
+`mise exec`・`mise run` を使うよう促す skill と、入っている mise に同梱の docs を読ませる skill が入ります
+（Bash のたびに `[env]` を読み込むわけではない）。2026.12.20 から agent が起動した mise は CI でも project を
+自動で trust せず、`mise mcp` や入れ子の mise も trust 済みの project でしか設定を読まない。sbx では
+`MISE_TRUSTED_CONFIG_PATHS` で workspace を trust 済みにしているので影響しない。
+
+- Codex は `codex/config.toml`（`~/.codex/config.toml` の実体）に `[marketplaces.mise]` と
+  `[plugins."mise@mise"]` を書いてある。rulesync の global generate はこのファイルのコメントを残さないため、
+  説明はここに書く。plugin 本体は端末ごとに一度次で取り込む（設定に同じ内容があれば書き換わらない）。
+
+  ```sh
+  codex plugin marketplace add jdx/mise --sparse .agents/plugins --sparse packaging/agents/mise
+  codex plugin add mise@mise
+  ```
+
+- Copilot CLI の設定（`~/.copilot`）は dotfiles で管理していないため、使う端末で次を実行する。
+
+  ```sh
+  copilot plugin marketplace add jdx/mise
+  copilot plugin install mise@mise
+  ```
+
+- 公式の手順: [Agent shell setup](https://mise.jdx.dev/agents/shells.html)
 
 ### 関連リンク
 
@@ -952,11 +1002,11 @@ npx -y modern-web-guidance@latest legacy-scan src --json  # 置き換えられ�
 
 ### 導入
 
-`config/mise/config.toml` に `pipx:desloppify`（extras は `full`）を pin しています。Python 3.11 以上が必要です。
+`config/mise/config.toml` に `pypi:desloppify`（extras は `full`）を pin しています。Python 3.11 以上が必要です。
 
 ```bash
 mise bootstrap dotfiles apply
-mise --cd "$HOME" install pipx:desloppify
+mise --cd "$HOME" install pypi:desloppify
 desloppify --help
 ```
 
@@ -986,7 +1036,7 @@ desloppify を求めたときだけ使う」と書かれています。普段の
 
 `apm/apm.yml` で、CLI に同梱されている `SKILL.md` を `v1.0` tag に pin して配布しています。
 パスの末尾が `global` で配置名が skill 名にならないため、`alias: desloppify` を付けた object 形式で書いています
-（Renovate の regex manager が `ref` を読み、mise の `pipx:desloppify` と同じ PR で更新します。ただし object 形式は
+（Renovate の regex manager が `ref` を読み、mise の `pypi:desloppify` と同じ PR で更新します。ただし object 形式は
 `apm.lock.yaml` を再生成しないため、その PR のブランチで `mise run apm:lock-local` を実行します）。
 
 ```bash

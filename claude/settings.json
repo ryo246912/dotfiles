@@ -312,6 +312,17 @@
     "type": "command",
     "command": "f=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"${CLAUDE_CONFIG_DIR%/*}/.claude/subagent-statusline.sh\"; [ -x \"$f\" ] || f=\"$HOME/.claude/subagent-statusline.sh\"; \"$f\""
   },
+  "enabledPlugins": {
+    "mise@mise": true
+  },
+  "extraKnownMarketplaces": {
+    "mise": {
+      "source": {
+        "source": "url",
+        "url": "https://mise.jdx.dev/claude-code/marketplace.json"
+      }
+    }
+  },
   "autoCompactWindow": 200000,
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
