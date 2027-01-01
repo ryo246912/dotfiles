@@ -52,7 +52,7 @@ spec:
               umask 077
               cat /etc/agentsview/config.toml > "$data_dir/config.toml"
               chmod 600 "$data_dir/config.toml"
-              # 0.53.0以降のimageはdocker-entrypoint.shを持たず、ENTRYPOINTが
+              # 0.46.0以降のimageはdocker-entrypoint.shを持たず、ENTRYPOINTが
               # agentsview本体になった。subcommandを明示してpg serveを起動する。
               exec /usr/local/bin/agentsview replica pg serve "$@"
             - agentsview-cloudrun
