@@ -11,8 +11,6 @@
 ![Neovim](https://img.shields.io/badge/Neovim-57A143?style=for-the-badge&logo=neovim&logoColor=white)
 ![mise](https://img.shields.io/badge/managed_by-mise-7C3AED?style=for-the-badge)
 
-<!-- 画面キャプチャ: docs/images/screenshot.png を追加してこの行を <img src="docs/images/screenshot.png" width="800" alt="Ghostty と tmux の作業画面" /> に置き換える -->
-
 </div>
 
 ## 🧰 What I use
