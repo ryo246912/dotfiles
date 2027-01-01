@@ -19,7 +19,7 @@ includes = ["tasks/*.toml"]
 "aqua:jdx/arbitre"               = "3.2.0"
 "aqua:loeffel-io/ls-lint"        = "2.3.2"
 "aqua:mvdan/sh"                  = "3.15.0"
-"aqua:secretlint/secretlint"     = "15.4.0"
+"aqua:secretlint/secretlint"     = "15.5.0"
 "aqua:suzuki-shunsuke/ghalint"   = "1.6.0"
 "aqua:tamasfe/taplo"             = "0.10.0"
 "aqua:zizmorcore/zizmor"         = "1.33.1"
@@ -27,7 +27,7 @@ includes = ["tasks/*.toml"]
 "github:dyoshikawa/rulesync"     = "v54.0.0"
 "github:github/gh-actions-lock"  = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
 "github:superfly/flyctl"         = "0.4.29"
-"npm:oxfmt"                      = "0.84.0"
+"npm:oxfmt"                      = "0.85.0"
 "npm:oxlint"                     = "1.99.0"
 
 [hooks]
@@ -154,5 +154,5 @@ builtin = "history-watch"
 [bootstrap.repos]
 # Reference checkout follows main; lessons:sync continues to use ~/.local/share/agent-lessons.
 "~/Programming/private/agent-lessons"  = { url = "https://github.com/ryo246912/agent-lessons.git", ref = "main" }
-"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.28" }
-"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.14" }
+"~/Programming/private/skills"         = { url = "https://github.com/ryo246912/skills.git", ref = "v1.1.32" }
+"~/Programming/private/skills-private" = { url = "https://github.com/ryo246912/skills-private.git", ref = "v1.1.16" }
