@@ -744,7 +744,7 @@ cclens effect                                        # 各ルールの最終変�
 #### プロジェクトのスラッグ
 
 `--scope project:<slug>` の `<slug>` は、`~/.claude/projects/` 配下のディレクトリ名と一致します。
-Claude Code が作る `.claude/worktrees/<name>` と `.wt/<name>` のセッションは、作成元のリポジトリのプロジェクトにまとめて数えます。
+Claude Code が作る `.claude/worktrees/<name>` や、リポジトリ内の `.wt/<name>` に置いた worktree のセッションは、作成元のリポジトリのプロジェクトにまとめて数えます。
 `doctor` の WHAT TO FIX FIRST が、そのまま貼れる形で `--scope project:<slug>` を出してくれます。
 fzf で選ぶなら次の関数が使えます。
 
