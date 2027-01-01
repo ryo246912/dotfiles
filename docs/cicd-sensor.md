@@ -105,14 +105,17 @@ cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < cic
 
 ## ワークフローごとの保存先
 
-すべての workflow で、checkout 前にセンサーを起動する。Pullfrog の通常実行と retry は同じ run に属するため、保存する artifact の種類を分けて名前の衝突を避けている。
+lint・deploy-atuin・Pullfrog では、checkout 前にセンサーを起動する。Pullfrog の通常実行と retry は同じ run に属するため、保存する artifact の種類を分けて名前の衝突を避けている。
 
-| workflow / job      | 保存する artifact                      | 確認する内容                                             |
-| ------------------- | -------------------------------------- | -------------------------------------------------------- |
-| lint                | HTML report、`cicd-sensor-attestation` | lint ツール・依存取得・通信                              |
-| deploy-atuin        | HTML report、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信       |
-| Pullfrog / pullfrog | HTML report、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                    |
-| Pullfrog / retry    | `cicd-sensor-debug`                    | 再試行した agent の raw ログ・Runtime Event Log・journal |
+| workflow / job      | 保存する artifact                      | 確認する内容                                                 |
+| ------------------- | -------------------------------------- | ------------------------------------------------------------ |
+| lint                | HTML report、`cicd-sensor-attestation` | lint ツール・依存取得・通信                                  |
+| deploy-atuin        | HTML report、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信           |
+| Pullfrog / pullfrog | HTML report、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                        |
+| actions-lock-check  | なし                                   | 共通ワークフローによる lockfile 検査（センサー監視の対象外） |
+| Pullfrog / retry    | `cicd-sensor-debug`                    | 再試行した agent の raw ログ・Runtime Event Log・journal     |
+
+`actions-lock-check` は `ryo246912/workflow` の再利用ワークフローを呼び出す。共通ワークフローにはセンサーを導入しておらず、呼び出し側のジョブへ step を追加することもできないため、ランタイム監視の対象外としている。
 
 retry の HTML と attestation は自動アップロードせず、debug artifact の `cicd-sensor-result-log.json` から「取得済みログからレポートを作る」の手順で再生成する。job summary と agent の健全性確認・停止処理は、retry でも実行される。
 
