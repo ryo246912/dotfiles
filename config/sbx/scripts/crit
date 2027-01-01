@@ -38,7 +38,29 @@ unset __np_host
 export NO_PROXY no_proxy
 
 host_port_file="${HOME}/.crit-host-port"
-detach_state_file="${HOME}/.crit/detach-client"
+# --wait 用の状態はcrit本体の保存先（~/.crit や XDG の crit/）の外に置く。
+# ~/.crit を作るとcritが従来の保存先を使うインストールとみなすため（docs/crit.md 参照）。
+detach_state_dir="${HOME}/.local/state/crit-wrapper"
+if [ "${1-}" = "--detach" ] || [ "${1-}" = "--wait" ]; then
+	# コンテナの coreutils realpath で、未作成の親・..・symlink も解決して判定する。
+	legacy_dir="$(realpath -m -- "${HOME}/.crit")" || exit 1
+	default_state_dir="$(realpath -m -- "${detach_state_dir}")" || exit 1
+	case "${XDG_STATE_HOME:-}" in
+	/*) detach_state_dir="${XDG_STATE_HOME}/crit-wrapper" ;;
+	esac
+	detach_state_dir="$(realpath -m -- "${detach_state_dir}")" || exit 1
+	case "${detach_state_dir}/" in
+	"${legacy_dir}/"*) detach_state_dir="${default_state_dir}" ;;
+	esac
+	# 既定の親自体が .crit への symlink の場合も、そこには作成しない。
+	case "${detach_state_dir}/" in
+	"${legacy_dir}/"*)
+		echo "crit: --wait 用の状態を ~/.crit の外へ保存できません" >&2
+		exit 1
+		;;
+	esac
+fi
+detach_state_file="${detach_state_dir}/detach-client"
 ssh_config="${HOME}/.config/ssh/config"
 
 # 通知不要な補助subcommandではなく、レビューの開始・継続かを判定する。
