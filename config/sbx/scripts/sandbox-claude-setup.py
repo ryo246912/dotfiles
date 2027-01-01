@@ -1,6 +1,7 @@
 """Configure Claude subscription tokens, kit binding, and selected workspace sandboxes."""
 
-import argparse
+# Structured credential updates and per-account confirmation stay in Python; mise owns argument parsing.
+# ruff: noqa: SIM112 -- mise exports lowercase usage_* variables.
 import json
 import os
 import shlex
@@ -84,30 +85,19 @@ def binding():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
-    parser.add_argument("--workspace", default=os.environ.get("MISE_ORIGINAL_CWD", os.getcwd()))
-    parser.add_argument(
-        "-y",
-        "--yes",
-        action="store_true",
-        help="ask y/n for setup-token and sandbox recreation (skipped without this flag)",
-    )
-    args = parser.parse_args()
-    accounts = list(dict.fromkeys(args.accounts or ACCOUNTS))
-    if any(account not in ACCOUNTS for account in accounts):
-        parser.error("unknown account")
-    if args.yes and (not sys.stdin.isatty() or not sys.stdout.isatty()):
-        parser.error("run sandbox:setup --yes from an interactive host terminal")
-    for tool in ("sbx", "yq", "claude") if args.yes else ("sbx", "yq"):
+    accounts = list(dict.fromkeys(shlex.split(os.environ.get("usage_accounts", "")) or ACCOUNTS))
+    ask = os.environ.get("usage_yes") == "true"
+    if ask and (not sys.stdin.isatty() or not sys.stdout.isatty()):
+        sys.exit("run sandbox:setup --yes from an interactive host terminal")
+    for tool in ("sbx", "yq", "claude") if ask else ("sbx", "yq"):
         if not shutil.which(tool):
-            parser.error(tool + " is required (mise install)")
-    workspace = Path(args.workspace).expanduser().resolve(strict=True)
+            sys.exit(tool + " is required (mise install)")
+    workspace = Path(os.environ.get("usage_workspace", os.getcwd())).expanduser().resolve(strict=True)
     if not workspace.is_dir():
-        parser.error("workspace must be a directory")
+        sys.exit("workspace must be a directory")
     repo = Path(os.environ["SBX_DOTFILES_ROOT"]).resolve()
     scripts = repo / "local/bin"
-    if args.yes:
+    if ask:
         subprocess.run(
             ["mise", "-C", str(repo), "run", "sandbox:claude-token", *accounts], check=True
         )
@@ -117,7 +107,7 @@ def main():
     # Scoped setup-tokens take precedence over global secrets. Keep the global
     # OAuth login available to the dedicated Chrome sandbox.
     binding()
-    if not args.yes:
+    if not ask:
         print("==> sandbox の作成/再作成をスキップしました（y/n で確認するには --yes）")
         return
     print("==> sandbox を準備する workspace:", workspace)

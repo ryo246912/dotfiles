@@ -69,26 +69,26 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/62
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/arbitre"]]
-version = "3.1.0"
+version = "3.2.0"
 backend = "aqua:jdx/arbitre"
-specifiers = ["3.1.0"]
+specifiers = ["3.2.0"]
 
 [tools."aqua:jdx/arbitre"."platforms.linux-arm64"]
-checksum = "sha256:e0adaa491c40591e6220c27c305124bcf9dde8d0c8dfd9264965a92e7b893156"
-url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/903431484"
+checksum = "sha256:3e2674a588bcec47047b0a722b144e0712b04f93f629ad6ee4b0234356c37894"
+url = "https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/947351340"
 provenance = "github-attestations"
 
 [tools."aqua:jdx/arbitre"."platforms.linux-x64"]
-checksum = "sha256:158fc62366da34cf3461e2b606ca64026c62bbc1c85b2e4b97d31a64ed9a13e9"
-url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/903431481"
+checksum = "sha256:6773f6aa86ec80d1a613f2b5e27e93ba54100581e36499bdffa4df9325d055f3"
+url = "https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/947351335"
 provenance = "github-attestations"
 
 [tools."aqua:jdx/arbitre"."platforms.macos-arm64"]
-checksum = "sha256:930459d98e3006c5d1db3758971975f080d2e49600415a48c856d95f023f52e4"
-url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/903431399"
+checksum = "sha256:0350a73ab4ee32768699dcdf3d0d89c098061762304cc693d5ae707a78a295d8"
+url = "https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/arbitre/releases/assets/947351164"
 provenance = "github-attestations"
 
 [[tools."aqua:loeffel-io/ls-lint"]]
@@ -137,27 +137,27 @@ url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwi
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762072"
 
 [[tools."aqua:secretlint/secretlint"]]
-version = "15.2.0"
+version = "15.4.0"
 backend = "aqua:secretlint/secretlint"
-specifiers = ["15.2.0"]
+specifiers = ["15.4.0"]
 
 [tools."aqua:secretlint/secretlint"."platforms.linux-arm64"]
-checksum = "sha256:9cae3176d7d272d4e54a35caf75267de0d61c318382daf6bc938db58ecfa38a5"
+checksum = "sha256:72fe02e38929e2db44dd37c76fd3e56e3a806d06e0731abf0f0b462ac512a2ca"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-linux-arm64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634943"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.4.0/secretlint-15.4.0-linux-arm64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/950485535"
 
 [tools."aqua:secretlint/secretlint"."platforms.linux-x64"]
-checksum = "sha256:87f1952b0fd17a2baeda5963f46943f78b30da081f1354c201e0ad7ac1d0814f"
+checksum = "sha256:6465fbb443ce15a2beca3f441fdbb1f53b642ced4078034f70441e8f421c107a"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-linux-x64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634938"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.4.0/secretlint-15.4.0-linux-x64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/950485539"
 
 [tools."aqua:secretlint/secretlint"."platforms.macos-arm64"]
-checksum = "sha256:293934627b81d690ba82ada1d51fcbb6625caab28fbe541d004e8263448de08c"
+checksum = "sha256:791349328523499e8374efb50c6eaaf3d6ac94f64c01050d87f92b030f837fe5"
 checksum_source = "mise-versions"
-url = "https://github.com/secretlint/secretlint/releases/download/v15.2.0/secretlint-15.2.0-darwin-arm64"
-url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/940634944"
+url = "https://github.com/secretlint/secretlint/releases/download/v15.4.0/secretlint-15.4.0-darwin-arm64"
+url_api = "https://api.github.com/repos/secretlint/secretlint/releases/assets/950485534"
 
 [[tools."aqua:suzuki-shunsuke/ghalint"]]
 version = "1.6.0"
@@ -315,10 +315,10 @@ url = "https://github.com/superfly/flyctl/releases/download/v0.4.29/flyctl_0.4.2
 url_api = "https://api.github.com/repos/superfly/flyctl/releases/assets/385745065"
 
 [[tools."npm:oxfmt"]]
-version = "0.83.0"
-aube = { path = ".mise/locks/npm-oxfmt/0.83.0", digest = "sha256:1bc46e1d5ff8038ba265c18c8160d12397168d4f7ea6411f0ee5db32b7c1d3b9" }
+version = "0.84.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.84.0", digest = "sha256:8a833c19a096554fca4db0b7c520ce1d9127d58c1683f53d32fcdd7acfda7885" }
 backend = "npm:oxfmt"
-specifiers = ["0.83.0"]
+specifiers = ["0.84.0"]
 
 [[tools."npm:oxlint"]]
 version = "1.99.0"

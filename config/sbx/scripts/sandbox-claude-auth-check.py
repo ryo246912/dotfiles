@@ -1,6 +1,7 @@
 """Check actual proxy authentication with one small, billable model request."""
 
-import argparse
+# Locked credential caching and proxy responses stay in Python; mise owns argument parsing.
+# ruff: noqa: SIM112 -- mise exports lowercase usage_* variables.
 import fcntl
 import hashlib
 import json
@@ -36,26 +37,16 @@ except urllib.error.URLError:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("sandbox")
-    parser.add_argument(
-        "--model",
-        default="claude-haiku-4-5-20251001",
-        help="available Claude model (default: claude-haiku-4-5-20251001)",
-    )
-    parser.add_argument(
-        "--refresh", action="store_true", help="explicitly retry the one-time lookup"
-    )
-    args = parser.parse_args()
+    sandbox = os.environ["usage_sandbox"]
+    model = os.environ["usage_model"]
+    refresh = os.environ.get("usage_refresh") == "true"
     private = Path.home() / ".local/state/sbx-agent-credentials"
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", args.sandbox) or args.sandbox in (".", ".."):
-        parser.error("invalid sandbox name")
-    marker = private / "sandboxes" / args.sandbox
+    marker = private / "sandboxes" / sandbox
     if not marker.is_file():
-        parser.error("start this sandbox with sbx-agent --claude-account first")
+        sys.exit("start this sandbox with sbx-agent --claude-account first")
     account = marker.read_text().strip()
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", account):
-        parser.error("invalid account marker")
+        sys.exit("invalid account marker")
     token_file = private / (account + ".token")
     fingerprint = hashlib.sha256(token_file.read_bytes().strip()).hexdigest()
     directory = private / "organizations"
@@ -69,7 +60,7 @@ def main():
             saved = json.loads(cache.read_text())
         except (OSError, ValueError):
             saved = {}
-        if saved.get("token_sha256") == fingerprint and not args.refresh:
+        if saved.get("token_sha256") == fingerprint and not refresh:
             print(
                 "Cached organization ID:",
                 saved.get("organization_id") or "(unavailable; no new request)",
@@ -79,7 +70,7 @@ def main():
         record = {
             "account": account,
             "token_sha256": fingerprint,
-            "sandbox": args.sandbox,
+            "sandbox": sandbox,
             "organization_id": "",
             "http": None,
         }
@@ -97,7 +88,7 @@ def main():
         save()
         print("One-time max_tokens=1 inference request through the sandbox proxy.", flush=True)
         result = subprocess.run(
-            ["sbx", "exec", args.sandbox, "--", "python3", "-c", CHECK, args.model],
+            ["sbx", "exec", sandbox, "--", "python3", "-c", CHECK, model],
             capture_output=True,
             text=True,
             check=False,

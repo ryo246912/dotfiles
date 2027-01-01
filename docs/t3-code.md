@@ -1038,7 +1038,7 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
-sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/work3/common/common.yaml` の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/private/common/common.yaml`（work ホストは `config/sbx/kits/work3/common/common.yaml`）の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。再作成の前に、sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えておく。
 標準環境では `sbx-agent` がこのファイルを追加 kit として読み込み、sandbox の作成・再作成時に反映する。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
@@ -1330,6 +1330,20 @@ mise run t3bot:up -- --sbx oauth
 | `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
 | `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
+Threebot 0.1.56 からは、読み取り専用の診断 `threebot doctor` が使える。sbx ごとの Threebot は `THREEBOT_HOME` を
+付けて実行すると、その sbx の `.env`（`PORT`・`T3_URL`）を読み、gateway の応答、T3 への接続、Node の版、ディスク、
+外部公開の状態（パスワード無しで公開していないか）を確かめる。
+
+```bash
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor          # oauth は対象の sbx 名
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor --json   # スクリプトから見るとき
+```
+
+`t3-sandbox` は sbx ごとの名前（`local.t3-sandbox.threebot.<sandbox 名>`）でサービスを登録する。
+`doctor` の「Background service」は既定名 `threebot.service` の unit ファイルだけを確認し、sbx 用サービスの状態は表示しない。
+既定名の unit ファイルが無い場合は未登録と表示される。
+サービスの状態は `mise run t3bot:service -- status` で確かめる。
+
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
@@ -1408,7 +1422,6 @@ Renovate が base を force-push・rebase したら、Bot は追従ブランチ�
 - ccmanager
 - tmux
 - kenn-io/agentsview
-- jdx/usage
 - apm
 - basic-memory
 

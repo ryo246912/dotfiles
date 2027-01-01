@@ -346,19 +346,19 @@ gh ssh-key list   # TYPE が signing の行があれば OK
 
 共通の許可ドメインは `config/sbx/kits/common/common.yaml` の
 `com.docker.sandbox/network-policy@1` capability の `config.runtime.allow` に宣言しています。変更後は sandbox を作り直します。
-追加許可は `config/sbx/kits/work3/common/common.yaml.example` を同じディレクトリの
+追加許可は `config/sbx/kits/private/common/` または `config/sbx/kits/work3/common/` の `common.yaml.example` を同じディレクトリの
 `common.yaml` にコピーし、`config.runtime.allow` に記載します。実ファイルは gitignore 対象です。
-`sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、このファイルがあれば追加 kit として読み込みます。
-work3 という名前は用途の区別で、適用先の sandbox を限定しません。
+`sbx-agent` が標準の `config/sbx/sbxenv.yaml` を使う場合、存在するファイルを追加 kit として読み込みます。
+private / work3 という名前は用途の区別で、適用先の sandbox を限定しません。
 このファイルや親ディレクトリを sandbox に書き込み共有すると、その sandbox から後続の標準 sandbox の通信許可も変更できます。
-`--writable-dotfiles` に限らず、`config/sbx/kits/work3/common` だけを共有する場合も同じです。
+`--writable-dotfiles` に限らず、`config/sbx/kits/private/common` や `config/sbx/kits/work3/common` だけを共有する場合も同じです。
 設定元を変更させない sandbox には、このファイルと親ディレクトリを read-only で共有してください。ホスト側の snapshot は設定元への書き込みを防ぎません。
 信頼済み agent で利用し、API/MCP の credential・role は read-only または必要最小限の権限にします。接続先の許可だけでは API 操作は制限されません。
 コピー・編集後は sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えてから再作成します。
 作成引数が記録済みなら `mise run sandbox:recreate <sandbox-name>` を使います。記録がなければ元の `sbx-agent` の引数に `--new` を付けます。
-`sbx-agent` はホスト側のコピーを `work3-network/work3-network.yaml` として読み込み、共通 kit の descriptor 名との衝突を避けます。
+`sbx-agent` はホスト側のコピーを `<private|work3>-network/<private|work3>-network.yaml` として読み込み、共通 kit の descriptor 名との衝突を避けます。
 独自の `--env-file` を使う場合は、雛形を Git リポジトリ外のホスト管理ディレクトリに
-`work3-network/work3-network.yaml` としてコピーし、その環境ファイルの `kits` に `work3-network` ディレクトリの絶対パスを明示してください。
+`private-network/private-network.yaml` や `work3-network/work3-network.yaml` としてコピーし、その環境ファイルの `kits` に使うディレクトリの絶対パスを明示してください。
 独自 kit の配置先はこのリポジトリの gitignore では保護されません。sandbox には書き込み共有しないでください。
 一時的な許可は `sbx policy allow network <host>`、特定の sandbox だけの許可は `mise run sandbox:network-allow`、未許可通信の確認は
 `sbx policy approval ls` を使います。
@@ -1460,7 +1460,13 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "chrome-devtools-mcp@1.10.1", "--browser-url=http://localhost:9222"]
+      args:
+        [
+          "-y",
+          "chrome-devtools-mcp@1.17.0",
+          "--browser-url=http://localhost:9222",
+          "--idle-timeout=30m",
+        ]
 ```
 
 - stdio サーバはパッケージを `args` の `<package>@<version>` で固定します。Renovate が `npx` は npm、
@@ -1509,6 +1515,14 @@ OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-ad
 - `mcp*.yml` から消したサーバは自動では消しません（OAuth トークンも消えるため）。
   `sandbox:mcp-add` が「mcp*.yml に無い登録」として表示するので、不要なら `sbx mcp rm <name>` します。
 - `headers` に書いた `${VAR}` はそのまま sbx に渡り、sbx の secret（`sbx secret set`）として解決されます。
+- `context7` は `env` の `CONTEXT7_EXPERIMENTAL=1` で実験的な tool も出します。依存の更新を追うときは
+  `get-upgrade-guide`（2 つの版の間の破壊的変更・非推奨・設定変更を release notes とソースから集める）と
+  `diff-code`（2 つの git tag の間で、公開 API の変更やファイル差分を出す）を使い、ライブラリの実装を確かめるときは
+  `grep-code` / `glob-code` / `read-code` / `find-symbol` で公開 GitHub repo のソースを clone せずに読みます。
+  通常の `resolve-library-id` / `query-docs` にこれら 6 tool と `submit-docs-feedback` が加わり、合計 9 tool になります。
+  `submit-docs-feedback` はライブラリ ID・評価・コメント・任意の検索文や問題分類を Context7 へ送信します。
+  フィードバック送信を依頼されたときだけ使い、秘密情報・個人情報・非公開コードを含めません。
+  このフラグは実験機能全体を有効にするため、更新時は `tools/list` で公開 tool を再確認します。使わない作業では `context7` を読み込みません。
 
 ### sandbox への読み込み
 
@@ -1750,19 +1764,19 @@ macOS ホストで [ego lite の初回セットアップ](computer-use.md#ego-li
 
 ### 設定の管理場所
 
-| 設定                                         | 管理場所・処理                                            |
-| -------------------------------------------- | --------------------------------------------------------- |
-| 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                                 |
-| 手元の追加許可ドメイン                       | `kits/work3/common/common.yaml`（標準環境で自動読み込み） |
-| CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                         |
-| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                       |
-| Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml`       |
-| GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                         |
-| CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                                |
-| アカウント・worktree・mount・Git 設定・port  | `sbx-agent` の runtime overlay                            |
-| CLI の導入とバージョン                       | Dockerfile → mise。kit で別途インストールしない           |
-| clipboard など sbx ホスト設定                | ホストの `sandbox:sbx-settings`                           |
-| skills import・SSH 鍵の準備                  | ホストの `sandbox:setup`                                  |
+| 設定                                         | 管理場所・処理                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| 共通環境変数、許可ドメイン、SSH 通信先       | `kits/common/common.yaml`                                           |
+| 手元の追加許可ドメイン                       | `kits/{private,work3}/common/common.yaml`（標準環境で自動読み込み） |
+| CodeRabbit の認証・通信先                    | `kits/coderabbit/coderabbit.yaml`                                   |
+| Antigravity CLI の通信先                     | `kits/antigravity/antigravity.yaml`                                 |
+| Claude subscription の Bearer 認証と設定調整 | `kits/claude-subscription/claude-subscription.yaml`                 |
+| GitHub の取得元                              | `sbxenv.yaml` の `secrets.github`                                   |
+| CodeRabbit のブラウザーログイン              | `sandbox:coderabbit-login`                                          |
+| アカウント・worktree・mount・Git 設定・port  | `sbx-agent` の runtime overlay                                      |
+| CLI の導入とバージョン                       | Dockerfile → mise。kit で別途インストールしない                     |
+| clipboard など sbx ホスト設定                | ホストの `sandbox:sbx-settings`                                     |
+| skills import・SSH 鍵の準備                  | ホストの `sandbox:setup`                                            |
 
 GitHub は `gh auth token` で取得します。
 CodeRabbit は private / work3 とも、`sbx-agent` で新規作成した sandbox の初期化後に

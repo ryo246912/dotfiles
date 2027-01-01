@@ -1,10 +1,12 @@
 """Run Claude setup-token in a terminal and save each confirmed account's token."""
 
-import argparse
+# PTY handling and atomic credential writes stay in Python; mise owns argument parsing.
+# ruff: noqa: SIM112 -- mise exports lowercase usage_* variables.
 import fcntl
 import os
 import pty
 import re
+import shlex
 import shutil
 import struct
 import sys
@@ -16,17 +18,12 @@ ACCOUNTS = {"account1": ".claude", "account2": ".claude-account2", "work3": ".cl
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("accounts", nargs="*", help="account1 account2 work3 work3-2 (default: all)")
-    args = parser.parse_args()
-    accounts = args.accounts or list(ACCOUNTS)
-    if any(a not in ACCOUNTS for a in accounts):
-        parser.error("accounts must be account1, account2, work3, or work3-2")
+    accounts = shlex.split(os.environ.get("usage_accounts", "")) or list(ACCOUNTS)
     if not sys.stdin.isatty() or not sys.stdout.isatty():
-        parser.error("run from an interactive host terminal")
+        sys.exit("run from an interactive host terminal")
     claude = shutil.which("claude")
     if not claude:
-        parser.error("claude is not on PATH")
+        sys.exit("claude is not on PATH")
     home = Path.home()
     for account in dict.fromkeys(accounts):
         config = home / ACCOUNTS[account]

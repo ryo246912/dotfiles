@@ -1,0 +1,7 @@
+# sbx 内では、この環境の client 設定で実行する。
+["muse:cli"]
+description = "Select a Muse operation in this sandbox"
+dir         = "{{cwd}}"
+quiet       = true
+raw         = true
+run         = 'exec mise run muse:run'

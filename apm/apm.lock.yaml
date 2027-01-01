@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-23T00:24:09.818767+00:00'
+generated_at: '2026-12-27T00:26:51.955391+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -3991,8 +3991,8 @@ dependencies:
 - repo_url: petrkindlmann/qa-skills
   name: ai-qa-review
   host: github.com
-  resolved_commit: 9b075da4cde9e82a749a44bb9e99387c4b91688f
-  resolved_ref: v3.6.0
+  resolved_commit: 8b96d332f72c036d4782b718678948ff971d1b1d
+  resolved_ref: v3.7.0
   version: unknown
   virtual_path: skills/ai-qa-review
   is_virtual: true

@@ -349,7 +349,7 @@ trigger = "ghss"
 
 [[snippets]]
 name    = "gh skill install user scope for Copilot/Cursor/Codex/Claude Code with pin"
-snippet = "mise run gh:skill-install-all"
+snippet = "mise run skills:install-all"
 trigger = "ghsi"
 
 [[snippets]]
