@@ -12,7 +12,7 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "github:hzqtc/taproom"       = { version = "0.9.0", bin = "taproom" }
 
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
-"http:t3-fleet" = { version = "948f14ca9e1c13d0e17e87aa2c159c45c4033e4e", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' } # renovate: branch=main
+"http:t3-fleet" = { version = "948f14ca9e1c13d0e17e87aa2c159c45c4033e4e", url = "https://github.com/Lxvi101/t3-grid/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' } # renovate: branch=main
 
 # 公式 Cask がないため macOS の公式リリースを使い、アプリをランチャーからも開けるようにする。
 [tools."github:tobi/disktree"]

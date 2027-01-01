@@ -1574,19 +1574,19 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 ## Fleet Canvas（macOS のカスタムフロントエンド）
 
-[Fleet](https://github.com/Lxvi101/t3-fleet) は T3 のサイドバーに、複数マシンのエージェント・スレッド・リソースを見渡すキャンバスを追加する。現行の `main` は macOS デスクトップ用で、旧 standalone dashboard は `legacy` ブランチに分かれている。`install.sh` は現行版の導入コマンドではない。
+[Fleet](https://github.com/Lxvi101/t3-grid) は T3 のサイドバーに、複数マシンのエージェント・スレッド・リソースを見渡すキャンバスを追加する。upstream のリポジトリは `Lxvi101/t3-fleet` から `Lxvi101/t3-grid` に改名された（旧 URL は転送される）。現行の `main` は macOS デスクトップ用で、旧 standalone dashboard は `legacy` ブランチに分かれている。
 
-[upstream の画面例](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/docs/canvas.png)（README 掲載、デモデータ）。マシンを起点に各スレッドのカードを線でつなぎ、実行中・入力待ちや親子関係を表示する。
+[upstream の画面例](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/docs/canvas.png)（README 掲載）。マシンを起点に各スレッドのカードを線でつなぎ、実行中・入力待ちや親子関係を表示する。
 
 ### 前提と導入
 
-- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.16**。このリポジトリで使う Nightly との互換性は未検証。
+- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.17**。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox image へ Fleet を導入しない。
 
 `config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 
-`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
+`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
 ```bash
 cd ~
@@ -1599,6 +1599,8 @@ mise install http:t3-fleet
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
+upstream の README が案内する `curl -fsSL …/install.sh | sh` と、新しい release があると Fleet の画面に出る **Update to …** ボタン（同じ install.sh を private な T3 端末で実行する）は使わない。install.sh は最新 release を `~/.t3/frontend-src/fleet` に取得して `~/.t3/frontends/t3-fleet` を上書きし、既定で T3 更新時に再ビルドする launchd の updater（`local.t3code.fleet-rebuild`）も入れるため、mise の固定 commit と二重管理になる。既定のアプリ位置も `/Applications/T3 Code (Beta).app` で、Nightly だけの環境では失敗する。更新は Renovate の PR で commit を上げ、`mise install --force http:t3-fleet` で再ビルドする。誤って実行した場合は `curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall` で updater と生成物を消し、`mise install --force http:t3-fleet` で入れ直す。
+
 ### 初回の選択と確認
 
 1. T3 の未送信の下書きを保存する。
@@ -1608,18 +1610,19 @@ mise install http:t3-fleet
 
 ### 代表的な操作
 
-| 操作                             | 用途                                         |
-| -------------------------------- | -------------------------------------------- |
-| Live / 24h / 7d、マシン選択、`/` | 進行中・最近のスレッドを絞り込む             |
-| Needs input、スレッドのカード    | 質問・承認待ちを探し、該当スレッドを開く     |
-| ドラッグ、ピン、Projects         | スレッドを配置し、プロジェクト単位で整理する |
-| `F` / `0`、ピンチ、`+` / `−`     | 全体表示 / 実寸、ズーム                      |
-| 端末・ブランチのアイコン         | 最近の操作や Git 変更を表示する              |
-| ブラウザー・スマホのボタン       | T3 にあるセッションを閲覧専用で表示する      |
-| Note                             | ローカルのメモ・チェックリスト・画像を置く   |
-| Usage / Machines                 | 使用量・残り枠、CPU・RAM を確認する          |
+| 操作                                                 | 用途                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Home / Live / 7d、マシン選択、Projects               | 開いているスレッド・実行中と入力待ち・直近 1 週間を絞り込み、整理する |
+| スレッドのカード、右下のドラッグ                     | quick view で読んで返信する。大きくすると T3 のチャット全体を表示する |
+| カードのチェック、右クリック → Hide from canvas      | T3 で settle してキャンバスから外す / 下の shelf へ退避する           |
+| キャンバス・マシン・プロジェクト枠の右クリック、`⌘N` | セッション・端末・メモ・Web プレビューを追加する、Arrange board       |
+| カードの端末・Git・プレビュー・ブラウザー・デバイス  | 端末出力・Git 変更（worktree の Merge into main を含む）などを開く    |
+| マシンのクリック                                     | 負荷と CPU 上位のプロセスを見る。Clean up でエージェントを起動する    |
+| 右上のリング、Usage                                  | provider アカウントごとの週次・セッションの残り枠を確認する           |
+| `D`（Draw）                                          | キャンバスに手書き・図形・付箋を描く。To agent で PNG を下書きへ添付  |
+| `F`、ピンチ、`+` / `−`、Space + ドラッグ             | 全体表示、ズーム、パン                                                |
 
-地球アイコンのプレビューには、この Mac から到達できる loopback URL を指定する。サイトによっては埋め込めない。
+Web プレビューで別マシンの `localhost` を開くと、T3 のポート転送経由で届く。プレビューはそのマシンで動いている dev server などを候補に出す。サイトによっては埋め込めない。
 
 キャンバスはデスクトップ profile の local storage（`fleet.canvas.v1`）に保存され、他端末へは同期しない。再ビルドでは保持されるが、アプリの storage を消すと失われることがある。メモは Fleet からエージェントへ送信されない。認証情報・接続 secret・生成された T3 client はこのリポジトリへ追加しない。
 
@@ -1648,4 +1651,4 @@ T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh
 
 今回の検証環境は Linux で macOS アプリが無いため、ソース取得・upstream の 17 テスト・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
 
-仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/README.md)、[build.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-fleet/blob/b605bd8c20dc08b4b9f5d8bbc6fc6f30010687cc/install-updater.sh)。
+仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/README.md)、[build.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/install-updater.sh)。
