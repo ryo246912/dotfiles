@@ -48,7 +48,7 @@ codeburn overview
 
 0.10.0でterminal dashboardが新しくなりました。`w` `i` `s` `e` `l` `o` `c`でOverview、Live、Sessions、Breakdown、Plans、Optimize、Compareを切り替え、`/`でpage・project・model・sessionを検索、`?`で全keyを表示します。sessionを開くと、何にcostがかかったかが出ます。Claude Codeから実行した`codex exec`のようにsessionがshellから起動した別sessionは、起動元のsub sessionとして並びます。`today`／`month`／`report`は`--classic`で以前のdashboardを開きます。
 
-新しいdashboardでは、次の内訳を主にBreakdown（`e`）で見られます（Agent tools／Shell commands／MCP servers／Skills and agentsは`v`でtabを切り替える）。
+新しいdashboardでは、次の内訳を主にBreakdown（`e`）で見られます。Breakdownのtab（Project／Model／Tool／Activity／Branch／Day／Actions／Other）は`v`で切り替え、Agent tools／Shell commands／MCP servers／Skills and agentsはActions tabに並びます。
 
 | 区分                           | 内容                                                                                |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
