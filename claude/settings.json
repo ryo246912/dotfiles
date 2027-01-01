@@ -72,7 +72,7 @@
     "crit-cli": "on",
     "explain-with-slides": "user-invocable-only",
     "refactor-tests": "user-invocable-only",
-    "ctx-agent-history-search": "user-invocable-only",
+    "ctx": "name-only",
     "delegate": "user-invocable-only",
     "delegate-list": "user-invocable-only",
     "design-artifact": "name-only",
