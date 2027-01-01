@@ -1277,11 +1277,9 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
 - 承認を有効にする前に接続した端末は、有効にした後も信頼済みのまま残る
   （#32098 のメンテナー発言）。有効にしたら、一覧で信頼済みの端末を確認し、不明な端末は失効させる
 - 使わない端末は失効させ、使わなくなった環境は Deregister する。
-  nightly `0.1.19-nightly.20261228.6952` より前は、T3 Connect から外したマシンへ他の端末がつなぎ続けたり、
-  `t3 connect` / `t3 up` でリンクしたマシンが再起動で自分を登録し直したりした。6952 以降は、各端末が次にアカウントの一覧を
-  読んだときに外したマシンの T3 Connect 経路を捨て、再起動では既存リンクの更新だけを行う（外したマシンは「削除済み」になる）。
-  戻すときは `t3 connect link`（この構成では `mise run t3:cli` の **connect**）でリンクし直す。
-  古い端末やホストは従来の動きのままなので、外すマシンと使い続ける端末を 6952 以降にしてから外す
+  外したマシンの T3 Connect 経路は、各端末が次にアカウントの一覧を読んだときに捨てられる。
+  外したマシンは再起動しても自分を登録し直さず、既存リンクの更新だけを行う（外したマシンは「削除済み」になる）。
+  戻すときは `t3 connect link`（この構成では `mise run t3:cli` の **connect**）でリンクし直す
   （[PR #66790](https://github.com/pingdotgg/t3code/pull/66790)）
 - `t3 connect --for <メールアドレス>` による「マシンの追加要求」は、アドレスを知っていれば誰でも送れる。
   リレー側でも、同一ネットワークから同じ宛先への未承認要求の繰り返しを 24 時間単位で制限する。
@@ -1300,11 +1298,15 @@ T3 Connect に登録した環境からは、エージェントがそのホスト
   `t3-sandbox` は sandbox では `t3 serve --host 0.0.0.0`、ホスト直接では `--host 127.0.0.1` と
   `--host` を明示して起動するため、この追加の待ち受けは開かない（`--host` か `T3CODE_HOST` の指定で無効になる）。
   デスクトップアプリや `t3 up` のサービスで T3 Connect を有効にする場合は対象になるので、
-  信頼できないネットワークでは `T3CODE_HOST=127.0.0.1` を設定する。稼働中の `t3 up` サービスでは
-  `service.env` を編集した後に `t3 service restart` を実行して反映し、T3 Connect だけに絞る。
-  編集だけでは、再起動まで既存の直接待ち受けが残る。
-  [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6640/docs/user/background-service.md#local-network-access) ·
-  [変更 PR #62720](https://github.com/pingdotgg/t3code/pull/62720)
+  信頼できないネットワークでは次のとおり直接経路を閉じる。
+  - デスクトップアプリ: **Settings → Sharing & access → Network access** をオフにして再起動する。
+    デスクトップアプリは継承した `T3CODE_HOST` をサーバーへ渡さず、この設定で待ち受けアドレスを決めるため、
+    環境変数では閉じられない
+  - `t3 up` のサービス: `service.env` に `T3CODE_HOST=127.0.0.1` を書き、`t3 service restart` で反映して
+    T3 Connect だけに絞る。編集だけでは、再起動まで既存の直接待ち受けが残る
+  - 出典: [公式ドキュメント](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6640/docs/user/background-service.md#local-network-access) ·
+    [デスクトップアプリの Network access](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20261231.7085/docs/user/remote-access.md) ·
+    [変更 PR #62720](https://github.com/pingdotgg/t3code/pull/62720)
 - 公開するのは、権限を絞った sandbox（この構成では work3 など）の環境だけにする。
   認証情報を多く持つホスト本体は公開しない
 - 不安がある場合は T3 Connect を使わず、Tailscale や SSH で接続する
