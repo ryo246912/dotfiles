@@ -47,7 +47,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@upstash/context7-mcp@4.9.20"]
+      args: ["-y", "@upstash/context7-mcp@4.9.21"]
       env:
         CONTEXT7_EXPERIMENTAL: "1"
     # ホストで起動している Chrome（--remote-debugging-port=9222）に CDP で接続する
