@@ -1599,7 +1599,7 @@ mise install http:t3-fleet
 
 ビルドは署名検証・upstream のテスト・生成 JavaScript の構文確認を行い、`~/.t3/frontends/t3-fleet` を生成する。署名済みアプリ本体は変更しない。
 
-upstream の README が案内する `curl -fsSL …/install.sh | sh` と、新しい release があると Fleet の画面に出る **Update to …** ボタン（同じ install.sh を private な T3 端末で実行する）は使わない。install.sh は最新 release を `~/.t3/frontend-src/fleet` に取得して `~/.t3/frontends/t3-fleet` を上書きし、既定で T3 更新時に再ビルドする launchd の updater（`local.t3code.fleet-rebuild`）も入れるため、mise の固定 commit と二重管理になる。既定のアプリ位置も `/Applications/T3 Code (Beta).app` で、Nightly だけの環境では失敗する。更新は Renovate の PR で commit を上げ、`mise install --force http:t3-fleet` で再ビルドする。誤って実行した場合は、先に T3 の **View → Restore Bundled Frontend** で標準表示へ戻してから（Fleet を選んだままだと `--uninstall` は中止する）、`curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall` で updater と生成物を消し、`mise install --force http:t3-fleet` で入れ直す。
+upstream の README が案内する `curl -fsSL …/install.sh | sh` と、新しい release があると Fleet の画面に出る **Update to …** ボタン（同じ install.sh を private な T3 端末で実行する）は使わない。install.sh は最新 release を `~/.t3/frontend-src/fleet` に取得して `~/.t3/frontends/t3-fleet` を上書きし、既定で T3 更新時に再ビルドする launchd の updater（`local.t3code.fleet-rebuild`）も入れるため、mise の固定 commit と二重管理になる。既定のアプリ位置も `/Applications/T3 Code (Beta).app` で、Nightly だけの環境では失敗する。更新は Renovate の PR で commit を上げ、`mise install --force http:t3-fleet` で再ビルドする。誤って実行した場合は、先に T3 の **View → Restore Bundled Frontend** で標準表示へ戻してから（Fleet を選んだままだと `--uninstall` は中止する）、`curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall` で updater と生成物を消し、`mise install --force http:t3-fleet` で入れ直す。標準表示に戻したままなので、最後に「初回の選択と確認」の手順で `~/.t3/frontends/t3-fleet` を選び直す。
 
 ### 初回の選択と確認
 
