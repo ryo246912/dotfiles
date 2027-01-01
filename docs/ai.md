@@ -738,7 +738,8 @@ cclens failures --scope global --since 2026-12-20
 cclens effect                                        # 各ルールの最終変更の前後で失敗率を比べる
 ```
 
-`effect` は既定で直近 28 日ずつを比べます（`--window <日数>` で変更、`--kind skill | claude_md | all` で対象を変更）。
+`effect` は各変更の前後を同じ長さで比べます。長さは最大 28 日で、変更からの経過日数や、変更前に溜まっているセッションの期間が短ければ、それに合わせて短くなります（上限は `--window <日数>` で変更）。
+対象は `--kind rule | skill | claude_md | all` で選びます。既定の `rule` は `rules/` 配下のルールファイルだけなので、`CLAUDE.md` に足したルールは `cclens effect --kind claude_md`（まとめて見るなら `--kind all`）で比べます。
 
 #### プロジェクトのスラッグ
 
