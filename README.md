@@ -5,11 +5,11 @@
 **cross-platform dotfiles & multi-agent AI coding setup**
 
 ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)
-![WSL2](https://img.shields.io/badge/WSL2-FCC624?style=for-the-badge&logo=linux&logoColor=black)
-![zsh](https://img.shields.io/badge/zsh-4EAA25?style=for-the-badge&logo=zsh&logoColor=white)
+![WSL2](https://img.shields.io/badge/WSL2-0078D4?style=for-the-badge&logo=linux&logoColor=white)
+![zsh](https://img.shields.io/badge/zsh-F15A24?style=for-the-badge&logo=zsh&logoColor=white)
 ![tmux](https://img.shields.io/badge/tmux-1BB91F?style=for-the-badge&logo=tmux&logoColor=white)
 ![Neovim](https://img.shields.io/badge/Neovim-57A143?style=for-the-badge&logo=neovim&logoColor=white)
-![mise](https://img.shields.io/badge/managed_by-mise-7C3AED?style=for-the-badge)
+![mise](https://img.shields.io/badge/managed_by-mise-8B2252?style=for-the-badge)
 
 </div>
 
