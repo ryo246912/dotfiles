@@ -14,35 +14,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Renovate を含む bot の PR でも、lockfile の完全性と provenance を検証する。
-  actions-lock:
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@v5.5.0
-        with:
-          install_args: "github:github/gh-actions-lock"
-      - name: Verify workflow lockfile
-        run: gh-actions-lock --verify
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  lint:
+  repository-checks:
     if: ${{ ! endsWith(github.actor, '[bot]')}}
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-      pull-requests: read
     timeout-minutes: 5
     steps:
       # eBPF は VM runner が必要。checkout 前に登録し、全 lint とその後処理を監視する。
       - name: Monitor CI runtime
         uses: cicd-sensor/cicd-sensor-action@v0.0.42
+        # 共通 lint と同じ run のため artifact 名が衝突しない raw log を保存する。
+        with:
+          enable-html-report: false
+          enable-attestation-artifact: false
+          enable-debug: true
 
       # lint:file-mode が親コミット（PR では base）と比べるため、1 世代前まで取得する。
       - uses: actions/checkout@v7.0.1
@@ -50,39 +36,9 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v47.0.6
-        with:
-          files_yaml: |
-            json:
-              - "**/*.json"
-            yaml:
-              - "**/*.yaml"
-              - "**/*.yml"
-            md:
-              - "**/*.md"
-            toml:
-              - "**/*.toml"
-            actions:
-              - ".github/workflows/*"
-              - ".github/arbitre.yaml"
-              - ".github/arbitre.yml"
-            dockerfile:
-              - "**/Dockerfile*"
-              - "**/docker-compose*.yml"
-              - "**/docker-compose*.yaml"
-              - "**/compose*.yml"
-              - "**/compose*.yaml"
-            ezlo:
-              - "config/navi/cheats/**"
-              - "config/ezlo/**"
-            secret:
-              - "**/*"
-
       - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt github:dyoshikawa/rulesync"
+          install_args: "aqua:loeffel-io/ls-lint github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
@@ -108,69 +64,18 @@ jobs:
         background: true
         run: mise run lint:skills
 
-      - name: oxfmt (json)
-        id: lint-json
-        if: steps.changed-files.outputs.json_any_changed == 'true'
-        background: true
-        run: mise run lint:json
-
-      - name: oxfmt (yaml)
-        id: lint-yaml
-        if: steps.changed-files.outputs.yaml_any_changed == 'true'
-        background: true
-        run: mise run lint:yaml
-
-      - name: oxfmt (markdown)
-        id: lint-md
-        if: steps.changed-files.outputs.md_any_changed == 'true'
-        background: true
-        run: mise run lint:md
-
-      - name: taplo (toml)
-        id: lint-toml
-        if: steps.changed-files.outputs.toml_any_changed == 'true'
-        background: true
-        run: mise run lint:toml
-
-      - name: arbitre
-        id: lint-arbitre
-        if: steps.changed-files.outputs.actions_any_changed == 'true'
-        background: true
-        run: mise run lint:arbitre
-
-      - name: ghalint
-        id: lint-ghalint
-        if: steps.changed-files.outputs.actions_any_changed == 'true'
-        background: true
-        run: mise run lint:ghalint
-        env:
-          GHALINT_LOG_COLOR: always
-
-      - name: zizmor
-        id: lint-zizmor
-        if: steps.changed-files.outputs.actions_any_changed == 'true'
-        background: true
-        run: mise run lint:zizmor
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-      - name: dockerfile-pin
-        id: lint-dockerfile-pin
-        if: steps.changed-files.outputs.dockerfile_any_changed == 'true'
-        background: true
-        run: mise run lint:dockerfile-pin
-
       - name: ezlo specs
         id: lint-ezlo
-        if: steps.changed-files.outputs.ezlo_any_changed == 'true'
         background: true
         run: mise run lint:ezlo
 
-      - name: secretlint
-        id: lint-secret
-        if: steps.changed-files.outputs.secret_any_changed == 'true'
-        background: true
-        run: mise run lint:secret
-
       - name: wait for all lints
         wait-all: true
+
+  lint:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ryo246912/workflow/.github/workflows/lint.yml@4b86cd692329882c86b61465670a7042aabbc230 # v1.1.0
+    with:
+      dockerfile-pin-ignore-images: "docker/sandbox-templates:* docker.io/sbx/*"

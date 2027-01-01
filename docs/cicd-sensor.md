@@ -105,16 +105,22 @@ cicd-sensorctl report attest --output-file /tmp/cicd-sensor-predicate.json < cic
 
 ## ワークフローごとの保存先
 
-すべての workflow で、checkout 前にセンサーを起動する。Pullfrog の通常実行と retry は同じ run に属するため、保存する artifact の種類を分けて名前の衝突を避けている。
+lint・deploy-atuin・Pullfrog では、checkout 前にセンサーを起動する。Pullfrog の通常実行と retry は同じ run に属するため、保存する artifact の種類を分けて名前の衝突を避けている。
 
-| workflow / job      | 保存する artifact                      | 確認する内容                                             |
-| ------------------- | -------------------------------------- | -------------------------------------------------------- |
-| lint                | HTML report、`cicd-sensor-attestation` | lint ツール・依存取得・通信                              |
-| deploy-atuin        | HTML report、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信       |
-| Pullfrog / pullfrog | HTML report、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                    |
-| Pullfrog / retry    | `cicd-sensor-debug`                    | 再試行した agent の raw ログ・Runtime Event Log・journal |
+| workflow / job           | 保存する artifact                      | 確認する内容                                                 |
+| ------------------------ | -------------------------------------- | ------------------------------------------------------------ |
+| lint / 共通 lint         | HTML report、`cicd-sensor-attestation` | lint ツール・依存取得・通信                                  |
+| lint / repository-checks | `cicd-sensor-debug`                    | dotfiles 固有のディレクトリ・権限・生成物検査                |
+| deploy-atuin             | HTML report、`cicd-sensor-attestation` | `FLY_API_TOKEN` を使う deploy 前後の実行内容・通信           |
+| Pullfrog / pullfrog      | HTML report、`cicd-sensor-attestation` | AI agent と API credential 周辺の挙動                        |
+| actions-lock-check       | なし                                   | 共通ワークフローによる lockfile 検査（センサー監視の対象外） |
+| Pullfrog / retry         | `cicd-sensor-debug`                    | 再試行した agent の raw ログ・Runtime Event Log・journal     |
 
-retry の HTML と attestation は自動アップロードせず、debug artifact の `cicd-sensor-result-log.json` から「取得済みログからレポートを作る」の手順で再生成する。job summary と agent の健全性確認・停止処理は、retry でも実行される。
+`actions-lock-check` は `ryo246912/workflow` の再利用ワークフローを呼び出す。lockfile 検査の共通ワークフローにはセンサーを導入しておらず、呼び出し側のジョブへ step を追加することもできないため、ランタイム監視の対象外としている。
+
+共通 lint・Pullfrog は `ryo246912/workflow` の再利用ワークフローを呼び出す。dotfiles 固有の検査は `repository-checks` に残し、共通 lint と artifact 名が衝突しないよう raw log を保存する。
+
+`repository-checks` と retry の HTML と attestation は自動アップロードせず、debug artifact の `cicd-sensor-result-log.json` から「取得済みログからレポートを作る」の手順で再生成する。job summary と agent の健全性確認・停止処理は、retry でも実行される。
 
 通常実行でセンサー自体が失敗した場合は debug artifact が作られることがある。その場合はジョブが失敗し、既存の retry 条件によって再試行は起動しない。センサーの失敗を無視して再試行するよう変更する場合は、artifact の衝突対策も見直す。
 

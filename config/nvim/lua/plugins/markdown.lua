@@ -24,7 +24,7 @@ return {
   },
   {
     "folke/snacks.nvim",
-    commit = "f0b53692ffae53647b2cfd2627e8d9254994fa04", -- renovate: branch=main
+    commit = "b7ad0b6936caf42f8b62602db05b13dcad749783", -- renovate: branch=main
     priority = 1000,
     lazy = false,
     keys = {
