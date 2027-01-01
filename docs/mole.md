@@ -34,6 +34,9 @@ mo clean --whitelist     # 残したいキャッシュを設定
 ```
 
 削除するときは dry-run の結果を確認してから同じコマンドの `--dry-run` を外す。
+`mo clean --dry-run` は sudo の認証が残っていないとシステムキャッシュを候補に出さないが、
+`mo clean` で管理者権限を許可するとシステムキャッシュも削除対象になる。
+管理者権限で掃除する場合は、先に `sudo -v && mo clean --dry-run` で全体の候補を確認する。
 `mo clean` はゴミ箱も既定で空にするため、残す場合は先に whitelist で Trash を保護する。
 `clean` / `purge` は完全削除で、ゴミ箱へ移す操作ではない。
 `mo` 自体を sudo で起動せず、必要な権限要求は Mole に任せる。
