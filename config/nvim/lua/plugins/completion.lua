@@ -1,6 +1,7 @@
 return {
   {
     "hrsh7th/nvim-cmp",
+    commit = "fe29aba4117227a6df637bc41e4b4fb4e98864a0", -- renovate: branch=main
     dependencies = {
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",

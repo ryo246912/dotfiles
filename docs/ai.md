@@ -5,7 +5,6 @@
 ### ホスト
 
 初回は `~/.claude` の設定を各アカウントへ共有する symlink を作ります。
-devcontainer の initialize でも同じコマンドを実行するので、一度 devcontainer を起動していれば不要です。
 
 ```bash
 claude-share-config
@@ -17,25 +16,10 @@ CLAUDE_CONFIG_DIR=~/.claude-account2 claude --dangerously-skip-permissions
 
 # work3 のアカウント
 CLAUDE_CONFIG_DIR=~/.claude-work3 claude --dangerously-skip-permissions
+
+# work3-2 のアカウント
+CLAUDE_CONFIG_DIR=~/.claude-work3-2 claude --dangerously-skip-permissions
 ```
-
-### devcontainer
-
-`devcontainer exec` の `--` 以降がコンテナ内で実行されます。先に `dcup` で起動しておきます。
-`~/.claude-account2` と `~/.claude-work3` は base template でコンテナへ mount しています。
-
-```bash
-# account2 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-account2 claude --dangerously-skip-permissions
-
-# work3 のアカウントで Claude Code を起動
-devcontainer exec --workspace-folder . --config ~/.config/devcontainer/devcontainer.json \
-  -- env CLAUDE_CONFIG_DIR=/home/vscode/.claude-work3 claude --dangerously-skip-permissions
-```
-
-multi-worktree の task root では `--config` を省略します（task root に生成された
-`.devcontainer/devcontainer.json` が使われます）。
 
 ## セッションを分岐する（fork）
 
@@ -57,7 +41,7 @@ multi-worktree の task root では `--config` を省略します（task root �
 
 > [!NOTE]
 > 分岐しても**ファイルの作業ツリーは共有**です（`/fork` は worktree を作りません）。
-> 両方のセッションで同じファイルを編集するなら、`multi-worktree` や `git worktree` で作業場所を分けてから起動します。
+> 両方のセッションで同じファイルを編集するなら、`git worktree` で作業場所を分けてから起動します。
 > 分けずに片方で編集すると、もう片方の Edit が `File has been modified since read ... Read it again` で
 > 拒否されます（権限エラーではなく、読み直せば書ける）。
 
@@ -150,12 +134,12 @@ claude agents --permission-mode plan --model opus --effort high
 並列セッションが同じファイルを書き合わないための仕組みです。次の場合は worktree を作りません。
 
 - `←` / `/bg` で、すでに開いていたセッションをバックグラウンドに回したとき
-- すでに linked worktree の中にいるとき（`multi-worktree` の worktree はこれに当たる）
+- すでに linked worktree の中にいるとき（`git worktree` で作った worktree はこれに当たる）
 - git リポジトリではなく、`WorktreeCreate` hook も無いとき
 
 **このリポジトリでは無効化しています**（`claude/settings.json`）。dispatch したセッションも
 今の作業ディレクトリをそのまま編集するので、並列で同じファイルを触らないよう役割を分けるか、
-`multi-worktree` で worktree を分けてから起動します。
+`git worktree` で worktree を分けてから起動します。
 
 ```json
 {
@@ -211,7 +195,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 
 ### sandbox ごとに起動する場合との比較
 
-このリポジトリでは `multi-worktree dev` で **セッションごとに sbx sandbox（microVM）** を作っています
+このリポジトリでは `sbx-agent` で **リポジトリ名・ブランチ名・agent の組み合わせごとに sbx sandbox（microVM）** を作り、同じ名前なら既存の sandbox を再利用します
 （[`docs/docker-sandboxes.md`](docker-sandboxes.md)）。agent view に寄せるとリソース的に得か、の整理です。
 
 #### 結論
@@ -232,7 +216,7 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
 | ディスク（template 等） | N 個分                        | 0                                  | 1 個分                                |
 | アイドル時の回収        | 無し（`sbx stop` を手で打つ） | 約 1 時間でプロセス停止            | プロセスは停止、VM は残る             |
 | 隔離                    | セッション間も VM で分離      | 無し（Claude Code の権限設定だけ） | ホストとは分離、セッション間は同じ VM |
-| ファイル衝突の回避      | `multi-worktree` の worktree  | 無し（`bgIsolation: none`）        | 無し（役割を分ける）                  |
+| ファイル衝突の回避      | `git worktree`                | 無し（`bgIsolation: none`）        | 無し（役割を分ける）                  |
 
 #### 使い分けの指針
 
@@ -240,13 +224,12 @@ claude daemon stop --any --keep-workers   # セッションを残して supervis
   並列させるときは `--cpus` / `--memory` を絞る。
 - **同じタスク（同じ sandbox）の中で調査・レビューを並走させたい**: sandbox の中で
   `←` / `/bg` / `claude agents` を使う。VM は 1 つのまま、Claude のセッションだけ増やせます。
-  sandbox から見えるのは `sbx-agent` が渡した workspace（task root・agent の設定ディレクトリ・
+  sandbox から見えるのは `sbx-agent` が渡した workspace（worktree・agent の設定ディレクトリ・
   git 設定などの追加 mount。[一覧](docker-sandboxes.md#sbx-agent-ラッパー)）だけなので、
   ホストとの隔離は sandbox 1 つのときと変わらず、増えるのはプロセス分のメモリだけです。ただし同じ VM 内のセッション同士は分離されないので、
   同じファイルを書き換える作業は並走させず、2 つ目以降は調査・レビューなど読むだけの役割にします。
-  sandbox の中からは `multi-worktree` を実行できず（設定ファイルが無い）、ホストで新しく作った
-  worktree も起動済みの sandbox には見えないので、編集を並列にしたいときは
-  ホストで `multi-worktree` の別タスクとして別の sandbox を立てます。
+  ホストで新しく作った worktree は起動済みの sandbox には見えないので、編集を並列にしたいときは
+  ホストで worktree を分けて別の sandbox を立てます。
 - **隔離が要らない軽い作業**（ドキュメント調査・質問など）: ホストで `claude agents` から dispatch。
   VM を立てるより圧倒的に軽量です。
 
@@ -603,9 +586,9 @@ Codex CLI・Copilot CLI には登録していません。
 
 - スクリプトは `config/mise/config.toml` の `http:claude-code-japanese-guard` で commit を固定して取得し、
   Renovate が `main` の新しい commit に追従します。hook は `mise where` で取得先を探します。
-- devcontainer と Docker Sandboxes（sbx）は image に入れた `config/devcontainer/mise.toml` を使うため、
+- Docker Sandboxes（sbx）は image に入れた `config/sbx/mise.toml` を使うため、
   同じ commit をそちらにも書いています（Renovate は両方を同じ commit に更新します）。
-  既存のコンテナで有効にするには、devcontainer を作り直すか、`mise run sandbox:build-template` の後に
+  既存の sandbox で有効にするには、`mise run sandbox:build-template claude` の後に
   `mise run sandbox:recreate` で sandbox を作り直します。sandbox 内だけのデータは消えるので、事前に退避します。
   作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 - hook は `config/rulesync/.rulesync/hooks.json` の `claudecode.hooks` で定義しています（[rulesync](rulesync.md#hooksconfigrulesyncrulesynchooksjson)）。
@@ -614,23 +597,34 @@ Codex CLI・Copilot CLI には登録していません。
 - 未導入（`mise install` 前）のときは何もせず通します。
 - `claude -p` を使うスクリプトなどで止めたくないときは `JAPANESE_GUARD_DISABLE=1` を付けて起動します。
   判定のしきい値も `JAPANESE_GUARD_*` の環境変数で変えられます（upstream の README 参照）。
+- `claude/japanese-midreport-hook.py` をすべてのツールの `PostToolUse` と `PostToolUseFailure` hook に登録しています。
+  rulesync（50.0.0）は Claude Code の `PostToolUseFailure` を生成しないため、こちらは `claude/settings.json` に直接書いています。ツール呼び出しの前の
+  途中報告が英語なら、以降の報告を日本語で書くよう `additionalContext` で伝えます。画面に出た報告は書き換えません。
+  英字 250 文字未満の 1 行の途中報告は上の `Stop` hook も出し直させませんが、しきい値（`JAPANESE_GUARD_MIN_LATIN_MID_LONG`）は
+  既定のままにしています。下げると、日本語の最終回答の後に前置きだけを書き直した応答がもう 1 通出るためです。判定は japanese-guard の途中報告の判定（`is_mid_report_english`）をそのまま使います。
 
-## 英語の術語を無理に和訳した語を書き直させる（yomiyasu）
+## 応答と文書の日本語を書き直させる（docs-style）
 
-`claude/yomiyasu-stop-hook.py` を Claude Code の `Stop` hook に登録しています。最後の応答を
-[yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
-「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+`claude/docs-style-hook.py` を Claude Code の `Stop` hook と、`Write` / `Edit` / `MultiEdit` の `PostToolUse` hook に登録しています。
+
+- `Stop`: 最後の応答を [yomiyasu](https://github.com/nanaism/yomiyasu) の lint（APM で配布した skill の `yomiyasu_lint.py`）に通し、
+  「版」「台帳」「背景実行」のような、英語の術語に当てた訳語があれば終了を止めて書き直させます（1 ターンに 1 回まで）。
+- `PostToolUse`: `Write` / `Edit` / `MultiEdit` で `*.md` / `*.markdown` / `*.html` / `*.htm` を書いたら、ファイル全体を同じ lint に通し、
+  書いた行に訳語があれば直させます。HTML はタグと `script` / `style` / `pre` / `code` を外した本文を渡します。Bash のリダイレクトで
+  書いたファイルと、`script` の中の文字列から描画する本文は対象外です。あわせてファイルごとに 1 回（セッション単位）、[i-have-adhd](ai-skill.md#i-have-adhd) の書き方を文書向けにした
+  チェックリスト（冒頭に結論と次の行動、6 項目以上の箇条書き、文章でつないだ手順、あいまいな量や時間、前置きと締め）を返します。
+  Claude は該当箇所を書き出してから、違反があれば `Edit` で直します。
 
 - 拾う規則は `translated_term` / `calque` / `slop_vocabulary` / `project_term` だけです。読点や文の長さなど文体の規則は無視します。
 - コードブロックとインラインコードの中は lint が対象外にします。
 - 語の一覧は dotfiles の `config/yomiyasu/words/` の `flag.txt`（「使わない語<TAB>使う語」で指摘を足す）と `allow.txt`（候補から外す）を
-  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答から効き、apply はいりません。
+  `--words` で渡します。hook の実体と同じ checkout から読むので、編集すれば次の応答と書き込みから効き、apply はいりません。
   `--words` を渡すと yomiyasu はリポジトリの `.yomiyasu-words/` を探さないため、hook ではリポジトリごとの一覧は使いません。
 - 反映するには `mise bootstrap dotfiles apply` を実行し、Claude Code を新しく起動します。スクリプトは `claude/` 直下にあるので、
   追加アカウント（`~/.claude-<name>`）には `claude-share-config` を再実行して共有します。hook は見つからなければ
   `~/.claude` のものを使うので、再実行するまでも動きます。
 - sbx でもホストの `~/.claude` のスクリプトと skill を使うので、追加の導入はいりません。
-- skill が未導入のときは何もせず通します。止めたくないときは `YOMIYASU_STOP_HOOK_DISABLE=1` を付けて起動します。
+- yomiyasu の skill が未導入のときは語の lint を飛ばし、チェックリストだけを返します。すべて止めたいときは `DOCS_STYLE_HOOK_DISABLE=1` を付けて起動します。
 
 ## スキル
 
@@ -766,6 +760,9 @@ cclens-failures() {
 
 ## ブラウザ操作（Chrome DevTools MCP と Playwright）
 
+エージェントが試す手段の優先順は、共通ルール（`COMMON.md`）の「ブラウザ操作の手段」に従い、Claude in Chrome、
+yab browser、Chrome DevTools MCP、Playwright MCP の順です。最後の 2 つはどちらも使える場合、下の使い分けの指針（調査は Chrome DevTools MCP、画面操作は Playwright MCP）に従います。
+
 ブラウザを操作させる手段として、Chrome DevTools MCP と Playwright MCP（テストは `dev-webtest` skill が使う
 playwright-cli）を用途で使い分けます。両方の MCP を常に読み込むとツール定義でコンテキストを多く使い、
 エージェントがどちらを使うか迷う原因にもなるため、作業に合わせて片方だけ有効にするのがおすすめです。
@@ -774,7 +771,7 @@ playwright-cli）を用途で使い分けます。両方の MCP を常に読み�
 | ------------------------------------ | ------------------------------------------------ | -------------------------------------------------- |
 | ブラウザ操作（クリック・入力・遷移） | ◯                                                | ◎ アクセシビリティツリーでの要素指定が安定している |
 | コンソールログ                       | ◎ 一覧とスタックトレースまで取れる               | △ メッセージ一覧が中心                             |
-| ネットワーク                         | ◎ リクエスト一覧と各リクエストのヘッダー・ボディ | △ リクエスト一覧が中心                             |
+| ネットワーク                         | ◎ リクエスト一覧と各リクエストのヘッダー・ボディ | ◯ 一覧に加え、応答の差し替え・遮断・オフライン化   |
 | パフォーマンス                       | ◎ トレース取得、Core Web Vitals・LCP の分析      | ✕                                                  |
 | CPU・ネットワークの低速化の再現      | ◯                                                | △                                                  |
 | 対応ブラウザ                         | Chrome のみ                                      | Chromium・Firefox・WebKit                          |
@@ -808,3 +805,14 @@ sandbox へ読み込むときは、作業に合わせて片方だけ指定しま
 - `--user-data-dir` を普段のプロファイルと分けておくと、そのプロファイルでログインした状態のまま調査できます。
 - 複数の Chrome を並行して使う場合は 9223 / 9224 で起動し、`config/sbx/mcp.work2.yml.example` を参考に
   `chrome-devtools-2` / `chrome-devtools-3` を追加します。
+- `chrome-devtools` は `--idle-timeout=30m` で起動します。30 分 tool を呼ばないと CDP 接続だけを切り（Chrome は閉じない）、
+  次の呼び出しで繋ぎ直す想定です。ホスト Chrome 接続時の切断・再接続や、Chrome の再起動・profile 切り替え後の動作は未確認です。
+  切断の前に集めたコンソール・ネットワークの記録は消えるので、調査は続けて行います。
+- Chrome DevTools MCP 1.16 から DevTools コメントの tool（`get_devtools_comments` / `resolve_devtools_comment`）が既定で有効です。
+  DevTools で要素にコメントを付けてから「DevTools のコメントに対応して」と頼むと、エージェントがコメントを読んで直し、
+  対応済みにします。コメント機能が無い Chrome では、その旨を返して止まります。
+- `playwright` は `--caps=network` で起動し、`browser_route`（応答の差し替え・遮断・転送）、`browser_route_list` /
+  `browser_unroute`、`browser_network_state_set`（オフライン）を使えます。API のエラー応答やオフライン時の画面を
+  サーバを変えずに確認するときに使います。ログイン済み Chrome の認証付き通信も遮断・改変できるため、
+  信頼できる sandbox だけに読み込みます。ルートは外すまで同じ接続のタブに効き続けるため、確認が終わったら
+  `browser_unroute` でルートを外し、オフライン化した場合は `browser_network_state_set` の `state: "online"` で戻します。

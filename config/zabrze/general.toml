@@ -158,11 +158,6 @@ snippet         = "wifitui"
 trigger-pattern = "(^wf$|^wi$)"
 
 [[snippets]]
-name            = "zinit"
-snippet         = "zinit"
-trigger-pattern = "^zi$"
-
-[[snippets]]
 name            = "ji"
 snippet         = "ji"
 trigger-pattern = "^zz$"

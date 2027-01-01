@@ -1,15 +1,9 @@
 services:
   cockroach:
     image: cockroachdb/cockroach:v26.3.2@sha256:bc15746ef2c2493b2cfd46a76898a745587d068b1a259fff3c4447c3f3b36ea2
-    # local専用なので--insecure（TLSなし・password認証なし）で動かす。remoteは
-    # sslmode=verify-fullとrole別passwordを使うため、認証方式だけが本番と異なる。
-    #
-    # listen-addr・http-addr・storeは指定しない。imageのentrypoint
-    # （/cockroach/cockroach.sh）はstart-single-nodeのとき--listen-addrのhostを
-    # 127.0.0.1かlocalhostに限っており、0.0.0.0を渡すとerrorでexit 1になる。
-    # 既定値は :26257 と :8080 で全interfaceにbindするため、下のports指定だけで
-    # hostから届く。storeも既定が/cockroach/cockroach-dataで、entrypointは
-    # このpathの中身で初回起動かを判定する。
+    # local 専用の --insecure（TLS・password 認証なし）。remote は verify-full と role 別 password を使う。
+    # listen-addr は指定しない。entrypoint は 0.0.0.0 を拒否するが、既定の :26257 / :8080 は全 interface に bind する。
+    # store も既定の /cockroach/cockroach-data を使う（entrypoint が初回起動の判定に使う）。
     command:
       - start-single-node
       - --insecure

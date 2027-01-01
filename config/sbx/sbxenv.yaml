@@ -4,6 +4,7 @@ agent: claude
 kits:
   - ./kits/common
   - ./kits/coderabbit
+  - ./kits/antigravity
 sandboxOptions:
   pullPolicy: missing
   skills: readonly

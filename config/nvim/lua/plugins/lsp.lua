@@ -1,12 +1,14 @@
 return {
   {
     "williamboman/mason.nvim",
+    commit = "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d", -- renovate: branch=main
     config = function()
       require("mason").setup()
     end,
   },
   {
     "williamboman/mason-lspconfig.nvim",
+    commit = "761d376b5fbe6b21f659432ffadc1205c660176c", -- renovate: branch=main
     dependencies = {
       "williamboman/mason.nvim",
       "neovim/nvim-lspconfig",
@@ -114,7 +116,7 @@ return {
           },
           -- root_dir がサブディレクトリ（requirements.txt 等）に決まっても親の .venv を見つけるため
           before_init = function(_, config)
-            local venv = vim.fs.find(".venv", { upward = true, path = config.root_dir, type = "directory" })[1]
+            local venv = vim.fs.find(".venv", { upward = true, path = config.root_dir, type = "directory", follow = true })[1]
             if venv then
               config.settings.python = config.settings.python or {}
               config.settings.python.pythonPath = venv .. "/bin/python"
