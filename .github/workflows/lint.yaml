@@ -72,3 +72,5 @@ jobs:
       contents: read
       pull-requests: read
     uses: ryo246912/workflow/.github/workflows/lint.yml@4b86cd692329882c86b61465670a7042aabbc230 # v1.1.0
+    with:
+      dockerfile-pin-ignore-images: "docker/sandbox-templates:* docker.io/sbx/*"
