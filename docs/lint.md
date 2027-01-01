@@ -1,7 +1,7 @@
 # ShellCheck による検査
 
 `mise run lint:shellcheck` は ShellCheck 0.12.0 で Git 管理下の `*.sh` を検査する。
-`git ls-files` の出力を `--files-from=-` で渡すため、空白を含むパスも引数展開で分割されない。
+`git ls-files -z` の NUL 区切りの出力を `xargs -0` で渡すため、空白・非 ASCII 文字・先頭の `#` を含むパスもそのまま検査する。
 
 ## 対象範囲
 

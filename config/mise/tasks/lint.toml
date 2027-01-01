@@ -101,8 +101,8 @@ run         = "betterleaks git . --redact"
 ["lint:shellcheck"]
 description = "Run ShellCheck on git-tracked *.sh files"
 dir         = "{{cwd}}"
-# 0.12 の --files-from=- で、git 管理下の *.sh だけを渡す（拡張子なし・.bash・.zsh 等は対象外）。
-run   = "set -o pipefail; git ls-files '*.sh' | shellcheck --files-from=-"
+# --files-from=- は git の引用したパス（非 ASCII）を戻さず、`#` で始まる行をコメントとして読み飛ばすため、NUL 区切りで引数に渡す（拡張子なし・.bash・.zsh 等は対象外）。
+run   = "set -o pipefail; git ls-files -z '*.sh' | xargs -0 -r shellcheck"
 shell = "bash -c"
 
 ["lint:shell"]
