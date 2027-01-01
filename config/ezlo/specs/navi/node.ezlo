@@ -39,5 +39,11 @@ recipe "[npx] tsc : show config"
 recipe "[npx] sort package-json"
   $ npx sort-package-json
 
+recipe "[concurrently] concurrently : run commands in parallel, show only the named ones [ex:concurrently -n api,web --show web \"npm:dev:api\" \"npm:dev:web\"]"
+  $ concurrently -n <names> --show <shown_names> <commands>
+
+recipe "[concurrently] concurrently : run commands in parallel, hide the named ones"
+  $ concurrently -n <names> --hide <hidden_names> <commands>
+
 recipe "[storybook] storybook : run local-server"
   $ npm run build-storybook ; echo "入力待ちです" ; read ; cd ./storybook-static && python -m http.server 8888

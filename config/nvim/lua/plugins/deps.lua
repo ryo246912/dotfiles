@@ -43,12 +43,12 @@ return {
   },
   {
     "neovim/nvim-lspconfig",
-    commit = "57a0b8f0d20062ba0f8bf821f02eec96c99461d9", -- renovate: branch=master
+    commit = "37967137030908f63fe654affe22d71cd2abf7d1", -- renovate: branch=master
     lazy = true,
   },
   {
     "nvim-mini/mini.nvim",
-    commit = "f04658187acbcb5f43adda6660ae0cb34b3a02fa", -- renovate: branch=main
+    commit = "d5b9f1220858198d38b4d34c985aef086ac3e3c8", -- renovate: branch=main
     lazy = true,
   },
 }

@@ -218,6 +218,7 @@ tagsファイルがあると以下が使える
 
 - ブランチを追う: 名前の次の行に `commit = "<40 桁の SHA>", -- renovate: branch=<ブランチ>` を書く。Renovate がそのブランチの最新コミットに書き換える
 - リリースを追う: 名前の次の行に `tag = "<タグ>",` を書く。Renovate が新しいタグに書き換える
+- `v3.x` のように版の形をしたリリース用ブランチ(neo-tree.nvim など)は、`renovate: branch=` では追わずに `tag` で固定する。Renovate の git-refs はこの名前を版とみなし、最新タグのコミットと `branch=<タグ>` に書き換えてしまうため
 - 他のプラグインの `dependencies` にだけ書くプラグインは、`lua/plugins/deps.lua` に `lazy = true` を付けて固定する。`dependencies` 側には名前だけを書く
 - lazy.nvim 自身の版は `config/nvim/init.lua` の `lazy_tag` に書く。初回の clone と spec の `tag` の両方がこの値を使う
 - どちらも書かないプラグインは、`:Lazy update` のたびにブランチの最新へ進み、マシンごとに版がずれる。意図して止めているもの(`nvim-treesitter` など)は、`-- renovate:` を付けずに `commit` を書き、理由をコメントに残す

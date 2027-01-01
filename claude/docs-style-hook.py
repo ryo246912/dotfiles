@@ -11,7 +11,7 @@
 # yomiyasu の lint は APM で配布した skill のものを使う。skill は追加アカウントと sbx へ skills ディレクトリごと
 # 共有されるので、mise で別に取得しない（バージョンも skill と揃う）。
 # 文体の規則（読点や長文など）は応答では誤検知が多いので、術語の規則だけを拾う。
-# 語の一覧は dotfiles の config/yomiyasu/words を使う。devcontainer では ~/.config が配置されないため、
+# 語の一覧は dotfiles の config/yomiyasu/words を使う。sandbox では ~/.config が配置されないため、
 # hook の実体（dotfiles の checkout）から探す。
 from __future__ import annotations
 

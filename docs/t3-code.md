@@ -87,7 +87,7 @@ T3 Code アプリ
 
 Docker Sandboxes の `sbx` が利用できる PC が必要。通常の Docker Engine だけでは足りない。
 ホストの Python 3.9 以上、mise、Git、T3 Code デスクトップアプリも必要。
-`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/devcontainer/mise.toml`）で nightly の具体的なバージョンに固定する。Renovate の `followTag: "nightly"` で nightly タグを追跡し、ホストと sandbox を同じ PR で更新する。nightly は頻繁に更新されるため、T3 CLI とアプリの Cask に限り、通常の公開後 3 日の待機を適用しない。
+`npm:t3` はホストと sandbox の mise 設定（`config/mise/config.toml`・`config/sbx/mise.toml`）で nightly の具体的なバージョンに固定する。Renovate の `followTag: "nightly"` で nightly タグを追跡し、ホストと sandbox を同じ PR で更新する。nightly は頻繁に更新されるため、T3 CLI とアプリの Cask に限り、通常の公開後 3 日の待機を適用しない。
 初回実行時に公式の実行ファイルを取得し、SHA256SUMS で確認する。
 
 ```bash
@@ -315,7 +315,7 @@ mise run t3:cli
 
 **login → Antigravity → 対象 Sandbox** を選ぶ。
 表示された URL をホストのブラウザで開いて Google アカウントで認可し、表示された認可コードをターミナルに貼り付ける。
-template に agy が入っていない既存の Sandbox では、ログインの前に `config/devcontainer/mise.toml` と同じ版を mise で導入する。
+template に agy が入っていない既存の Sandbox では、ログインの前に `config/sbx/mise.toml` と同じ版を mise で導入する。
 
 ## デスクトップアプリを最初に接続する
 
@@ -1038,7 +1038,7 @@ v0.1.14 より後の変更（公式 main の [remote-access.md、コミット 1c
 ホストの T3 が移動元のときは sandbox のネットワーク制限が無いため、2 は不要。
 
 MagicDNS 名は `<マシン名>.<tailnet 名>.ts.net` で、マシン名か tailnet 名を変えない限り変わらない。
-sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/work3/common/common.yaml` の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。
+sandbox の公開ポートも環境ごとに固定なので、よく使う宛先は `config/sbx/kits/private/common/common.yaml`（work ホストは `config/sbx/kits/work3/common/common.yaml`）の `config.runtime.allow` に `"<MagicDNS名>:<公開ポート>"` の形で書いておける。雛形は同じディレクトリの `common.yaml.example`。変更後は sandbox を再作成する。再作成の前に、sandbox 内だけのデータ・未 push の作業・必要な認証情報を退避し、作業を終えておく。
 標準環境では `sbx-agent` がこのファイルを追加 kit として読み込み、sandbox の作成・再作成時に反映する。特定の sandbox だけに許可するなら `sandbox:network-allow` を使う。
 
 その他の方法:
@@ -1330,6 +1330,20 @@ mise run t3bot:up -- --sbx oauth
 | `mise run t3bot:service -- <操作>`   | sbx ごとの Threebot のサービス。`status`（`--sbx` が無ければ全 sbx）・`start`・`stop`・`restart`・`uninstall`。操作を省くと fzf で選ぶ（端末でなければ `status`）。`--all` で登録済みすべて。`stop` は登録を残すので次回ログイン時に起動する |
 | `mise run t3bot:tailscale -- <操作>` | sbx ごとの Threebot の `threebot tailscale`。`on`（既定）・`off`・`status`                                                                                                                                                                   |
 
+Threebot 0.1.56 からは、読み取り専用の診断 `threebot doctor` が使える。sbx ごとの Threebot は `THREEBOT_HOME` を
+付けて実行すると、その sbx の `.env`（`PORT`・`T3_URL`）を読み、gateway の応答、T3 への接続、Node の版、ディスク、
+外部公開の状態（パスワード無しで公開していないか）を確かめる。
+
+```bash
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor          # oauth は対象の sbx 名
+THREEBOT_HOME=~/.threebot/sbx/oauth mise exec -- threebot doctor --json   # スクリプトから見るとき
+```
+
+`t3-sandbox` は sbx ごとの名前（`local.t3-sandbox.threebot.<sandbox 名>`）でサービスを登録する。
+`doctor` の「Background service」は既定名 `threebot.service` の unit ファイルだけを確認し、sbx 用サービスの状態は表示しない。
+既定名の unit ファイルが無い場合は未登録と表示される。
+サービスの状態は `mise run t3bot:service -- status` で確かめる。
+
 ### 使い方
 
 1. T3 Code を起動し、プロバイダーにサインインしておく。
@@ -1408,7 +1422,6 @@ Renovate が base を force-push・rebase したら、Bot は追従ブランチ�
 - ccmanager
 - tmux
 - kenn-io/agentsview
-- jdx/usage
 - apm
 - basic-memory
 
@@ -1569,7 +1582,7 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 - 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.16**。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
-- ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox / devcontainer image へ Fleet を導入しない。
+- ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox image へ Fleet を導入しない。
 
 `config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 

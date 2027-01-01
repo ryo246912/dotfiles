@@ -44,7 +44,20 @@ __generate_and_load_completion() {
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "mise")
-            [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
+            # 補完 script の中身は mise の版で変わる（以前は usage CLI の complete-word を呼び、
+            # 今は mise 自身の __complete_word__ を呼ぶ）。mise 本体が更新されたら作り直す。
+            # `mise` は上で function に置き換えているため、実体の path は $commands から引く。
+            if [[ ! -s "$completion_file" || "${commands[mise]}" -nt "$completion_file" ]]; then
+                local completion_tmp
+                if completion_tmp=$(command mktemp "${completion_file}.XXXXXX") &&
+                    mise completion zsh > "$completion_tmp" 2>/dev/null &&
+                    [[ -s "$completion_tmp" ]] &&
+                    command mv -f -- "$completion_tmp" "$completion_file"; then
+                    :
+                else
+                    [[ -n "$completion_tmp" ]] && command rm -f -- "$completion_tmp"
+                fi
+            fi
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "docker")
@@ -155,12 +168,9 @@ if command -v fzf >/dev/null 2>&1; then
     # キーバインド・補完（zinit 時代の key-bindings.zsh / completion.zsh 相当）
     source <(fzf --zsh)
     export FZF_DEFAULT_COMMAND='find "$PWD" -type d \( -path "$PWD/.*" -o -path "*/.claude/worktrees" \) -prune -o -not -name ".*" -type f -name "*" -print'
-    if [ "$(uname)" = "Darwin" ]; then
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
-    else
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border'
+    export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
+    if [ "$(uname)" != "Darwin" ]; then
         bindkey "^[R" fzf-history-widget # alt + shift + r
-        bindkey -r "^R"
     fi
 fi
 
