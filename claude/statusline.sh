@@ -82,7 +82,9 @@ if [ -n "$rl_now" ]; then
 	if [ "$rl_merged" != "$rl_saved" ]; then
 		# 書き込めない環境（読み取り専用 mount 等）では保存しないだけで表示は続ける。
 		tmp="$rl_file.$$"
-		{ printf '%s' "$rl_merged" >"$tmp" && mv -f "$tmp" "$rl_file" || rm -f "$tmp"; } 2>/dev/null
+		if ! { printf '%s' "$rl_merged" >"$tmp" && mv -f "$tmp" "$rl_file"; } 2>/dev/null; then
+			rm -f "$tmp" 2>/dev/null
+		fi
 	fi
 	rl_saved="$rl_merged"
 fi
@@ -218,7 +220,9 @@ else
 	# 書き込めない環境（読み取り専用 mount 等）では保存しないだけで表示は続ける。
 	if [ -f "$account_file" ]; then
 		tmp="$email_cache.$$"
-		{ printf '%s' "$email" >"$tmp" && mv -f "$tmp" "$email_cache" || rm -f "$tmp"; } 2>/dev/null
+		if ! { printf '%s' "$email" >"$tmp" && mv -f "$tmp" "$email_cache"; } 2>/dev/null; then
+			rm -f "$tmp" 2>/dev/null
+		fi
 	fi
 fi
 account=$(printf '%b %s \033[0m' "$account_color" "$account_label")

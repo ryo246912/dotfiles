@@ -38,7 +38,7 @@ jobs:
 
       - uses: jdx/mise-action@v5.5.0
         with:
-          install_args: "aqua:loeffel-io/ls-lint github:dyoshikawa/rulesync"
+          install_args: "aqua:koalaman/shellcheck aqua:loeffel-io/ls-lint github:dyoshikawa/rulesync"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
 
@@ -63,6 +63,12 @@ jobs:
         id: lint-skills
         background: true
         run: mise run lint:skills
+
+      # 共通ワークフローに ShellCheck が無いため、この job で git 管理下の *.sh を検査する。
+      - name: shellcheck
+        id: lint-shellcheck
+        background: true
+        run: mise run lint:shellcheck
 
       - name: wait for all lints
         wait-all: true
