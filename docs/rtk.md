@@ -13,7 +13,7 @@ mise install
 rtk --version
 ```
 
-hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
+hookは`PreToolUse`の`Bash` matcherで登録しています。ソースはrulesyncのglobal source（`config/rulesync/.rulesync/hooks.json`の`claudecode.hooks.preToolUse`）で、`mise run rulesync:generate`で`~/.claude/settings.json`（＝`claude/settings.json`）へ生成されます。生成後の形は次のとおりです。
 
 ```json
 {
@@ -29,12 +29,39 @@ hookは`PreToolUse`の`Bash` matcherで登録しています。正本はrulesync
 ```
 
 - `rtk init -g`は使いません。`~/.claude/settings.json`や`~/.claude/CLAUDE.md`を直接書き換えるため、このrepoの管理と衝突します。hookを変えるときは`config/rulesync/.rulesync/hooks.json`を編集して`mise run rulesync:generate`します（[`rulesync.md`](rulesync.md)）。
-- `command -v rtk`で囲んでいるのは、rtkが入っていない環境（devcontainerなど、同じsettings.jsonを共有する場所）でBashのたびにhook errorを出さないためです。
+- `command -v rtk`で囲んでいるのは、rtkが入っていない環境（同じsettings.jsonを共有する場所）でBashのたびにhook errorを出さないためです。
 - この書き方だとrtkは自分のhookを検出できず、`rtk gain`や`rtk discover`の先頭に`No hook installed — run rtk init -g`という警告が出ます（`rtk init --show`も「not found」と表示します）。書き換えは正しく動いているので、下の「設定file」にある`suppress_hook_warning = true`で警告を止めます。
 - hookは書き換え後のコマンドを返すだけで、permissionの判定は変えません。
+- Codexには登録しません。rtkには`rtk hook codex`がありますが、Codexのコマンドの安全判定は`rtk`を展開しないため、`git push`のような変更系のコマンドを書き換えると見分けにくくなります（[rtkのCodex hookの説明](https://github.com/rtk-ai/rtk/blob/v1.4.0/hooks/codex/README.md)）。
 - telemetryは既定で無効です（`rtk telemetry status`で確認できます）。
 
-hookを入れたあとはClaude Codeを再起動します。
+### 同期後のhook登録確認
+
+警告の抑制はhook登録の成功を保証しません。rulesyncの同期に失敗した場合はそのエラーを解消し、同期後に、Claude Codeが読む設定にBash用のRTK hookがあることと、`rtk`が実行可能なことを確認します。
+
+```bash
+command -v rtk &&
+jq -e 'any(.hooks.PreToolUse[]?;
+  .matcher == "Bash" and any(.hooks[]?;
+    .type == "command" and (.command | contains("rtk hook claude"))))' \
+  "$HOME/.claude/settings.json"
+```
+
+`command -v`が成功し、`jq`が`true`を出して終了コード0になれば登録済みです。`false`や非0終了なら、`config/rulesync/.rulesync/hooks.json`と同期結果を確認してください。`rtk init --show`は上記のguard付きhookを検出できないため、この確認の代わりにはなりません。
+
+登録確認後はClaude Codeを再起動し、新しいセッションで`git status`を実行して`rtk gain`の利用回数が増えることを確認します。登録確認だけでは、Claude Codeによる実際の呼び出しまで保証しません。
+
+hookがコマンドをどう書き換えるかは、実行せずに確かめられます。`config/rtk/config.toml`を変えたあとは、設定が読み込めているかも確認します。
+
+```bash
+rtk hook check git status    # 書き換え後のコマンドを表示する（dry-run。例: rtk git status）
+rtk config                   # config.tomlの読み込み結果を確認する
+rtk pipeline status          # 記録済みの問題を表示し、記録がなければ現在の設定を読み込む
+```
+
+pipelineファイルを変更した場合は、`rtk pipeline validate`で検証します。`rtk pipeline test`では、
+読み込み・参照解決・検証をまとめて確認できます。`pipeline status`は問題の記録があるときはその記録を表示し、
+現在の設定を再検証しません。記録がないときは現在の設定を読み込み、読み込み時の問題を表示します。
 
 ## 何が変わるか
 
@@ -103,6 +130,12 @@ rtk session                # 直近sessionごとのrtk利用率と出力量
 RTK_DISABLED=1 git log -n 3
 ```
 
+素の出力を受け取りつつ`rtk gain`の集計には残したい場合は`rtk bypass <コマンド>`を使います。
+
+```bash
+rtk bypass git log -n 3
+```
+
 特定のコマンドを常に書き換えの対象外にする場合は、rtkの設定fileに`exclude_commands`を書きます（次の「設定file」を参照）。
 
 完全に止める場合は、`config/rulesync/.rulesync/hooks.json`から上記のhookを削除して`mise run rulesync:generate`します。
@@ -116,7 +149,7 @@ RTK_DISABLED=1 git log -n 3
 | macOS | `~/Library/Application Support/rtk/config.toml` |
 | Linux | `~/.config/rtk/config.toml`                     |
 
-既定では存在しないので、`rtk config --create`で作るか、直接書きます。このdotfilesでは設定fileをrepoで管理していません（macOSの保存先が`~/.config`配下ではないため）。
+このdotfilesでは`config/rtk/config.toml`を元ファイルとして管理し、`mise bootstrap dotfiles apply`で配置します。macOSでは`mise.mac.toml`で`~/Library/Application Support/rtk/config.toml`にもリンクします。rulesync管理のhookがrtkの自動検出に引っかからないため、`suppress_hook_warning = true`を設定済みです。変更するときは配置先ではなくrepoの`config/rtk/config.toml`を編集してください。
 
 ```toml
 [hooks]
@@ -126,4 +159,4 @@ suppress_hook_warning = true
 exclude_commands = ["git diff"]
 ```
 
-設定fileを作らずに一時的に警告だけ止める場合は、環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。
+環境変数`RTK_SUPPRESS_HOOK_WARNING=1`でも同じ効果があります。現在の設定は`rtk config`で確認できます。

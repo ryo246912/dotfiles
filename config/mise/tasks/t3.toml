@@ -1,0 +1,138 @@
+# T3 Code: initial setup and occasional CLI operations.
+["t3:setup"]
+description = "Select and configure T3 sandboxes for the selected account"
+# Preserve the caller's repository when invoked as a global task.
+dir = "{{cwd}}"
+raw = true
+run = 'exec "$HOME/.local/bin/t3-sandbox" setup'
+
+["t3:cli"]
+description = "Select a T3 operation for the selected account"
+dir         = "{{cwd}}"
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" cli'
+
+["t3:reset"]
+description = "Remove a T3 sandbox and its registration for the selected account"
+dir         = "{{cwd}}"
+raw         = true
+run         = 'exec "$HOME/.local/bin/t3-sandbox" reset'
+
+# Threebot: タスクが使うフラグは usage で解析し、追加引数は上流 CLI へ転送する。
+["t3bot:up"]
+description = "Set up the Threebot for a T3 sandbox and start it (fzf picks the sandbox unless --sbx or --t3-url is given)"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:up --help; fi
+# usage が shell-quote した転送用引数を復元する。
+eval "set -- ${usage_args:-}"
+if [ "${usage_t3_url+x}" = x ]; then
+  exec threebot up --t3-url "$usage_t3_url" "$@"
+fi
+if [ "${usage_sbx+x}" = x ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot up --sbx "$usage_sbx" "$@"
+fi
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot up "$@"
+fi
+exec threebot up "$@"
+'''
+usage = '''
+flag "--sbx <account>" help="対象の共有 sandbox" conflicts="--t3-url" {
+  choices "account1" "account2" "work3" "work3-2" "oauth"
+}
+flag "--t3-url <url>" help="sandbox を使わず指定した T3 に接続する"
+arg "[args]" var=#true help="Threebot に渡す追加引数"
+'''
+
+["t3bot:update"]
+description = "Update the official installer version of Threebot and restart every sandbox's Threebot"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:update --help; fi
+eval "set -- ${usage_args:-}"
+if [ "${usage_check:-false}" = true ]; then
+  exec "$HOME/.local/bin/threebot" update --check "$@"
+fi
+"$HOME/.local/bin/threebot" update "$@"
+# threebot update が再起動するのは既定の ~/.threebot のサービスだけ。
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
+  "$HOME/.local/bin/t3-sandbox" threebot service restart --all
+fi
+'''
+usage = '''
+flag "--check" help="更新の有無だけ確認し、更新・再起動は行わない"
+arg "[args]" var=#true help="threebot update に渡す追加引数"
+'''
+
+["t3bot:service"]
+description = "Manage a sandbox's Threebot service (fzf picks status, start, stop, restart or uninstall unless given)"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:service --help; fi
+eval "set -- ${usage_args:-}"
+if [ "${usage_all:-false}" = true ]; then set -- --all "$@"; fi
+if [ "${usage_action+x}" = x ]; then set -- "$usage_action" "$@"; fi
+if [ "${usage_sbx+x}" = x ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot service --sbx "$usage_sbx" "$@"
+fi
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot service "$@"
+fi
+exec threebot service "$@"
+'''
+usage = '''
+arg "[action]" help="操作（省略時は選択メニュー）" {
+  choices "status" "start" "stop" "restart" "uninstall"
+}
+flag "--sbx <account>" help="対象の共有 sandbox" {
+  choices "account1" "account2" "work3" "work3-2" "oauth"
+}
+flag "--all" help="登録済みの sandbox すべてを対象にする"
+arg "[args]" var=#true help="Threebot に渡す追加引数"
+'''
+
+["t3bot:tailscale"]
+description = "Serve a sandbox's Threebot on your tailnet (on is the default; off, status)"
+raw = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# mise は -- の後のヘルプ指定を usage で解析せず、生の引数で渡す。
+# その場合も mise のタスクヘルプを表示し、--sbx などの定義を案内する。
+if [ "$#" -gt 0 ]; then exec mise run t3bot:tailscale --help; fi
+eval "set -- ${usage_args:-}"
+set -- "${usage_action?}" "$@"
+if [ "${usage_sbx+x}" = x ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot tailscale --sbx "$usage_sbx" "$@"
+fi
+profiles=$("$HOME/.local/bin/t3-sandbox" list-threebot-profiles)
+if [ -n "$profiles" ]; then
+  exec "$HOME/.local/bin/t3-sandbox" threebot tailscale "$@"
+fi
+exec threebot tailscale "$@"
+'''
+usage = '''
+arg "[action]" default="on" help="tailnet への公開操作" {
+  choices "on" "off" "status"
+}
+flag "--sbx <account>" help="対象の共有 sandbox" {
+  choices "account1" "account2" "work3" "work3-2" "oauth"
+}
+arg "[args]" var=#true help="Threebot に渡す追加引数"
+'''

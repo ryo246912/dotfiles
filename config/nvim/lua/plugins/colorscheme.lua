@@ -1,6 +1,7 @@
 return {
   {
     "tomasr/molokai",
+    commit = "c67bdfcdb31415aa0ade7f8c003261700a885476", -- renovate: branch=master
     priority = 1000,
     config = function()
       -- 256色

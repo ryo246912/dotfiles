@@ -1,4 +1,5 @@
 {
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
   "targets": {
     "claudecode": ["rules", "skills", "commands", "hooks", "permissions"],
     "codexcli": ["rules", "skills", "hooks", "permissions"],
@@ -10,7 +11,6 @@
   "silent": false,
   "global": true,
   "simulateCommands": true,
-  // rulesync は既定で hooks 一覧を丸ごと置き換えるため、APM が merge した plugin の hooks
-  // （ponytail 等）が generate のたびに消えてしまう。rulesync 管理外の hooks は残す。
+  // generate 時に、手動設定などで追加した rulesync 管理外の hooks を保持する。
   "preserveUnownedHooks": true,
 }

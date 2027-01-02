@@ -1,0 +1,7 @@
+{
+  "targets": {
+    "claudecode": ["skills"],
+    "codexcli": ["skills"]
+  },
+  "delete": false
+}

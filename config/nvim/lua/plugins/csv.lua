@@ -1,6 +1,7 @@
 return {
   {
     "hat0uma/csvview.nvim",
+    commit = "f61cdcd2053f23df2620cc4f2c6b15bcd19725fa", -- renovate: branch=main
     dependencies = { "nvim-treesitter/nvim-treesitter", "ibhagwan/fzf-lua" },
     ft = { "csv", "tsv" },
     cmd = { "CsvViewEnable", "CsvViewDisable", "CsvViewToggle", "CsvViewInfo" },

@@ -2,7 +2,6 @@ import { ifApp, map, rule, withCondition } from "karabiner.ts";
 
 // アプリケーション定義
 const APPLICATIONS = {
-  alacritty: "^org\\.alacritty$",
   arc: "^company\\.thebrowser\\.Browser$",
   chrome: "^com\\.google\\.Chrome$",
   dbeaver: "^org\\.jkiss\\.dbeaver\\.core\\.product$",

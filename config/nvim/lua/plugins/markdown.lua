@@ -5,6 +5,7 @@
 return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
+    commit = "980585a14875971b375d7736e1ac35152834fce0", -- renovate: branch=main
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.nvim" },
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
@@ -23,6 +24,7 @@ return {
   },
   {
     "folke/snacks.nvim",
+    commit = "b7ad0b6936caf42f8b62602db05b13dcad749783", -- renovate: branch=main
     priority = 1000,
     lazy = false,
     keys = {
@@ -46,6 +48,7 @@ return {
   },
   {
     "HakonHarnes/img-clip.nvim",
+    commit = "99848daf801789dbebe2192b475eb887d375002c", -- renovate: branch=main
     cmd = "PasteImage",
     keys = {
       { "<leader>ip", "<cmd>PasteImage<cr>", desc = "クリップボード画像を貼り付け" },

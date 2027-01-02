@@ -1,7 +1,18 @@
 # MEMO: taplo.tomlのreloadには、拡張機能の再起動が必要
+# プロジェクト設定を持たないリポジトリでも、Git・ツールの作業領域とローカルの plan を走査しない。
+# リポジトリ直下の taplo.toml と除外対象をそろえる。
+exclude = ["**/.git/**", "**/.claude/worktrees/**", "**/.mise/locks/**", "plan/**"]
+
 [formatting]
 align_entries       = true
 allowed_blank_lines = 1
 array_auto_collapse = false
 indent_string       = "    "
 reorder_keys        = true
+
+# Renovate は github → tag/rev の順でプラグインを抽出する。
+[[rule]]
+include = ["**/sheldon/plugins.toml"]
+
+[rule.formatting]
+reorder_keys = false

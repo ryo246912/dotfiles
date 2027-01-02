@@ -16,14 +16,24 @@ mise*.lock
 # 追加しても git add で無視されないようにするため）。
 !templates/
 !templates/**
+/config/git/work3/
 config/git/config.secret
 config/git/config.work.secret
 config/git/config.work3.secret
 config/zsh/.zprofile.secret
 config/zsh/.zshrc.secret
-# 環境ごとの sandbox 許可ドメイン・MCP サーバ（雛形は *.<name>.*.example）
+# Vicinae の shortcuts/snippets テンプレートが読む PC ごとの値（雛形は *.example）
+templates/vicinae/vicinae.secret.yaml
+# 環境ごとの sandbox network kit・MCP サーバ（雛形は *.example）
+config/sbx/kits/private/common/common.yaml
+config/sbx/kits/work3/common/common.yaml
+# 旧形式の手元ファイルも誤ってコミットしない。
 config/sbx/allow-domains.*.txt
 config/sbx/mcp.*.yml
+# 会社などのリポジトリを並べた agent-lessons の収集対象（雛形は targets.work.yml.example）
+config/agent-lessons/targets.*.yml
+# コミットしたくない固有名詞を含む navi チートシート（例: <name>.secret.cheat.md）
+config/navi/cheats/*.secret.cheat.md
 
 ## APM: Renovate の apm manager が lockfile 更新時に apm/ で実行する project scope の
 ## `apm install` の生成物（.claude/・.agents/・apm_modules/ など）を PR に含めない。
@@ -33,9 +43,6 @@ config/sbx/mcp.*.yml
 
 ## claude
 settings.local.json
-
-## rulesync 配布先（ソースは .rulesync/rules/ 配下）
-/CLAUDE.md
 
 ## VSCode
 mcp.json

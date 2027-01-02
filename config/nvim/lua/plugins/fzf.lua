@@ -1,6 +1,7 @@
 return {
   {
     "ibhagwan/fzf-lua",
+    commit = "9ca4fe84a8edebf498043fedff653079403d8e26", -- renovate: branch=main
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       require("fzf-lua").setup({
@@ -79,7 +80,31 @@ return {
       end
 
       -- ファイル名で検索（VSCode Ctrl+P 相当）
-      keymap("n", "<leader>p", fzf.files, { noremap = true, silent = true, desc = "ファイル名検索" })
+      keymap("n", "<leader>p", function()
+        if vim.fn.executable("rg") == 0 then
+          vim.notify("rg がないため、標準のファイル検索を使用します", vim.log.levels.WARN)
+          fzf.files()
+          return
+        end
+        -- 除外は ripgrep 16 の -G/--glob-not で書く（-g '!…' と同じ意味で、! の付け忘れや shell の解釈を避ける）
+        local cmd = "rg --files --hidden --no-ignore --follow -G 'node_modules/' -G '.venv/' -G '.gradle/' -G '.terraform/' -G '.git' -G '**/.claude/worktrees/'"
+        -- Rust/Maven の manifest がある場所の target だけ除外する。
+        local manifests = vim.fn.systemlist(cmd .. " -G 'target/' --glob Cargo.toml --glob pom.xml")
+        if vim.v.shell_error > 1 then
+          vim.notify("生成物の除外対象を取得できなかったため、target の追加除外をスキップします", vim.log.levels.WARN)
+          manifests = {}
+        end
+        for _, manifest in ipairs(manifests) do
+          local directory = manifest:match("^(.*)/[^/]+$")
+          local target = directory and (directory .. "/target/") or "target/"
+          local glob = "/" .. vim.fn.escape(target, "\\*?[]{}")
+          cmd = cmd .. " -G " .. vim.fn.shellescape(glob)
+        end
+        fzf.files({
+          -- gitignore・隠しファイルも含め、node_modules などの生成物、Git 内部ファイル、Claude Code の worktree は除外する
+          cmd = cmd,
+        })
+      end, { noremap = true, silent = true, desc = "ファイル名検索" })
 
       -- 現在のファイル内でワード検索 → マッチ位置にジャンプ
       keymap("n", "<leader>f", function()
