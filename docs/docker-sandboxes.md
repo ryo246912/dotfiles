@@ -1515,8 +1515,9 @@ OAuth を使わない remote サーバ（deepwiki など）や、`sandbox:mcp-ad
 - `headers` に書いた `${VAR}` はそのまま sbx に渡り、sbx の secret（`sbx secret set`）として解決されます。
 - `context7` は `env` の `CONTEXT7_EXPERIMENTAL=1` で実験的な tool も出します。依存の更新を追うときは
   `get-upgrade-guide`（2 つの版の間の破壊的変更・非推奨・設定変更を release notes とソースから集める。
-  `query` に使っている設定キー・API 名・エラーをカンマ区切りで渡すとそれに関わる変更だけを、`overview` を渡すと
-  壊れる変更の要約を返す。`query` にも秘密情報・非公開コードは含めない）と
+  `query` に調べたい API・オプション・ファイル・エラー・挙動の変化を重要な順にカンマ区切りで最大 10 件（1,000 文字まで）渡すと
+  それに関わる変更だけを、`overview` を渡すと壊れる変更の要約を返す。`query` は Context7 へ送信されるため、
+  秘密情報・個人情報・非公開コードを含めない）と
   `diff-code`（2 つの git tag の間で、公開 API の変更やファイル差分を出す）を使い、ライブラリの実装を確かめるときは
   `grep-code` / `glob-code` / `read-code` / `find-symbol` で公開 GitHub repo のソースを clone せずに読みます。
   通常の `resolve-library-id` / `query-docs` にこれら 6 tool と `submit-docs-feedback` が加わり、合計 9 tool になります。
