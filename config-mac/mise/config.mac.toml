@@ -59,57 +59,57 @@ version = "1.4.0"
 # バージョン部分のコメントは実インストールには使われず、renovate が新バージョンを検知して
 # PR を作成するためのマーカー。実際のアップグレードは "latest" 指定によりツール自身に任せる。
 "brew:bash"         = "latest" # 5.3.20
-"brew:blueutil"     = "latest" # 2.13.0
+"brew:blueutil"     = "latest" # 2.14.0
 "brew:colordiff"    = "latest" # 1.0.22
-"brew:coreutils"    = "latest" # 9.11
+"brew:coreutils"    = "latest" # 9.13
 "brew:findutils"    = "latest" # 4.11.0
-"brew:git"          = "latest" # 2.55.0
+"brew:git"          = "latest" # 2.98.0
 "brew:gnu-sed"      = "latest" # 4.10
-"brew:gnupg"        = "latest" # 2.5.21
-"brew:goaccess"     = "latest" # 1.11
+"brew:gnupg"        = "latest" # 2.5.24
+"brew:goaccess"     = "latest" # 1.13.1
 "brew:grep"         = "latest" # 3.12
 "brew:imagemagick"  = "latest" # 7.1.2-29
 "brew:openssl@4"    = "latest" # 4.1.1
 "brew:pinentry-mac" = "latest" # 1.3.1.1
 "brew:pngpaste"     = "latest" # 0.2.3
-"brew:poppler"      = "latest" # 26.08.0
-"brew:silicon"      = "latest" # 0.5.3
+"brew:poppler"      = "latest" # 26.12.0
+"brew:silicon"      = "latest" # 0.6.0
 "brew:tig"          = "latest" # 2.6.1
 "brew:tree"         = "latest" # 2.3.2
-"brew:ugrep"        = "latest" # 7.8.3
+"brew:ugrep"        = "latest" # 7.8.5
 
 # 下記にない既存の例外 cask は post-packages hook で実 Homebrew から導入する。
 # command_wrapper・auto_updates・独自 tap・Rosetta・対話的な同意を使う既存設定は維持し、
 # 標準の brew-cask への移行は対象 Mac での導入確認後に行う。
 "brew-cask:battery"           = "latest" # 1.4.0
-"brew-cask:bitwarden"         = "latest" # 2026.7.0
-"brew-cask:capso"             = "latest" # 1.2.7
-"brew-cask:chatgpt"           = "latest" # 26.727.51351
-"brew-cask:claude"            = "latest" # 1.24012.11,09114b681f6f333d10cf1a08df130fe7080ddc9b
-"brew-cask:codexbar"          = "latest" # 0.47.0
-"brew-cask:dbeaver-community" = "latest" # 26.1.4
+"brew-cask:bitwarden"         = "latest" # 2026.11.2
+"brew-cask:capso"             = "latest" # 1.8.1
+"brew-cask:chatgpt"           = "latest" # 26.1218.151242
+"brew-cask:claude"            = "latest" # 20.12914.0,c0a659259ee1fa5e00247be63d1a97ab0588ab31
+"brew-cask:codexbar"          = "latest" # 0.88.3
+"brew-cask:dbeaver-community" = "latest" # 26.3.1
 "brew-cask:font-hackgen"      = "latest" # 2.10.0
 "brew-cask:font-hackgen-nerd" = "latest" # 2.10.0
-"brew-cask:ghostty"           = "latest" # 1.3.1
-"brew-cask:google-chrome"     = "latest" # 151.0.7922.72
-"brew-cask:handy"             = "latest" # 0.10.1
+"brew-cask:ghostty"           = "latest" # 1.4.0
+"brew-cask:google-chrome"     = "latest" # 159.0.8154.113
+"brew-cask:handy"             = "latest" # 0.10.4
 # 独自 tap（[bootstrap.brew.taps]）の cask。API メタデータは無いが mise が tap の Casks/thock.rb を直接読む
 "brew-cask:kamillobinski/thock/thock"         = "latest" # 1.24.0 renovate: depName=kamillobinski/thock
-"brew-cask:karabiner-elements"                = "latest" # 13.7.0
-"brew-cask:keyboardcleantool"                 = "latest" # 7
-"brew-cask:markpad"                           = "latest" # 2.8.4
-"brew-cask:memory-cleaner"                    = "latest" # 5.5.3,271
-"brew-cask:obsidian"                          = "latest" # 1.13.4
-"brew-cask:overview"                          = "latest" # 1.2.3-beta
-"brew-cask:rectangle"                         = "latest" # 1.100
+"brew-cask:karabiner-elements"                = "latest" # 17.0.0
+"brew-cask:keyboardcleantool"                 = "latest" # 9.0
+"brew-cask:markpad"                           = "latest" # 2.9.5
+"brew-cask:memory-cleaner"                    = "latest" # 5.5.6,285
+"brew-cask:obsidian"                          = "latest" # 1.16.2
+"brew-cask:overview"                          = "latest" # 1.4.2
+"brew-cask:rectangle"                         = "latest" # 2.0.7
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest" # 1.6.1 renovate: depName=ryan-helou/MacMemoryMonitor
-"brew-cask:slack"                             = "latest" # 4.51.180
-"brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
+"brew-cask:slack"                             = "latest" # 4.53.304
+"brew-cask:syncthing-app"                     = "latest" # 2.2.0-1
 "brew-cask:t3-code@nightly"                   = "latest" # 0.1.18-nightly.20261220.6533
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う
 "brew-cask:thaw-app/tap/thaw@2" = "latest" # 2.1.0 renovate: depName=thaw-app/Thaw
-"brew-cask:vicinae"             = "latest" # 0.28.2
-"brew-cask:visual-studio-code"  = "latest" # 1.106.3
+"brew-cask:vicinae"             = "latest" # 0.31.3
+"brew-cask:visual-studio-code"  = "latest" # 1.151.1
 
 # 公式 tap。mise 2026.12.8 の Mac で app・command_wrapper の実導入を確認済み。
 "brew-cask:yetanotherbrowser/tap/yab" = "latest"
