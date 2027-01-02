@@ -75,6 +75,79 @@ shell = "bash -c"
 ["agentsview:cockroach:push:remote".env]
 AGENTSVIEW_PG_SCHEMA = "{{ env.AGENTSVIEW_PG_SCHEMA | default(value='agentsview') }}"
 
+["agentsview:cockroach:push:daemon"]
+description = "Non-interactive periodic push to remote CockroachDB for launchd/systemd timers"
+# launchd / systemd timer から 15 分ごとに叩く想定の非対話 push。push 自体は
+# agentsview:cockroach:push:remote と同じ（fnox で AGENTSVIEW_COCKROACH_PUSH_PG_URL を解決し
+# AGENTSVIEW_PG_URL 経由で agentsview pg push --no-vectors）。それに加えて daemon 用に
+# 多重起動防止ロック・machine 名の補完・ログを行う。設定は docs/agentsview.md 参照。
+run = '''
+set -eu
+
+# secret 未解決なら fnox で解決して自身を再実行する（push:remote と同じ流儀）。
+# launchd/systemd の最小 PATH でも辿れるよう mise は絶対パスで指定する。
+if [ -z "${AGENTSVIEW_COCKROACH_PUSH_PG_URL:-}" ] && [ -z "${_FNOX_REEXEC:-}" ]; then
+  export _FNOX_REEXEC=1
+  mise_bin="$(command -v mise 2>/dev/null || printf '%s' "$HOME/.local/bin/mise")"
+  exec fnox exec -- "$mise_bin" run agentsview:cockroach:push:daemon -- "$@"
+fi
+
+: "${AGENTSVIEW_COCKROACH_PUSH_PG_URL:?fnox が未解決です}"
+
+# machine 名は templates/zsh/.zshenv.tera と同じく host-env.map から導出し、対話 push と揃える。
+# zsh を経ない launchd/systemd 起動でも DB 上の machine が分裂しないようにする。
+if [ -z "${HOST_ENV:-}" ] && [ -z "${AGENTSVIEW_PG_MACHINE:-}" ]; then
+  _host_id="${MISE_HOST_ID:-$(scutil --get LocalHostName 2>/dev/null || hostname -s 2>/dev/null)}"
+  _host_env="$(awk -F'[[:space:]]*=[[:space:]]*' -v h="$_host_id" \
+      '!/^[[:space:]]*(#|$)/ && $1 == h {print $2; exit}' \
+      "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/host-env.map" 2>/dev/null || true)"
+  [ -n "$_host_env" ] && export AGENTSVIEW_PG_MACHINE="$(printf '%s' "$_host_env" | tr ',' '-')"
+fi
+
+# macOS/Linux 共通の advisory lock。flock コマンドではなく Python 標準の fcntl を使う。
+# ファイルを削除すると別 inode へ同時に lock できるため、取得・解放時とも unlink しない。
+# lock は exec 後の push 自身へ継承する。停止中も保持し、異常終了時は OS が解放する。
+exec python3 - "$@" <<'PYLOCK'
+import fcntl
+import os
+from pathlib import Path
+import socket
+import sys
+from datetime import datetime
+from urllib.parse import unquote, urlsplit, urlunsplit
+
+
+def log(message):
+    print(f"{datetime.now().astimezone().isoformat(timespec='seconds')} agentsview-push: {message}", flush=True)
+
+
+state_dir = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+lock_path = state_dir / "agentsview/push.flock"
+lock_path.parent.mkdir(parents=True, exist_ok=True)
+with lock_path.open("a") as lock:
+    try:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        log("another push is still running. Skipping.")
+        sys.exit(0)
+    os.set_inheritable(lock.fileno(), True)
+    log(f"pushing (machine={os.environ.get('AGENTSVIEW_PG_MACHINE') or socket.gethostname()})")
+    # 既存値・重複を除去し、CockroachDB 向けの実行モードを一意にする。
+    parts = urlsplit(os.environ["AGENTSVIEW_COCKROACH_PUSH_PG_URL"])
+    # mode のキーだけ decode して比較し、他の値（%20・+ 等）は再encodeしない。
+    query = [field for field in (parts.query.split("&") if parts.query else [])
+             if unquote(field.partition("=")[0]) != "default_query_exec_mode"]
+    query.append("default_query_exec_mode=simple_protocol")
+    push_url = urlunsplit((parts.scheme, parts.netloc, parts.path, "&".join(query), parts.fragment))
+    env = dict(os.environ, AGENTSVIEW_PG_URL=push_url)
+    os.execvpe("agentsview", ["agentsview", "pg", "push", "--no-vectors", *sys.argv[1:]], env)
+PYLOCK
+'''
+shell = "bash -c"
+
+["agentsview:cockroach:push:daemon".env]
+AGENTSVIEW_PG_SCHEMA = "{{ env.AGENTSVIEW_PG_SCHEMA | default(value='agentsview') }}"
+
 ["agentsview:cockroach:dump:remote"]
 description = "Export CockroachDB AgentsView rows as PostgreSQL-compatible column INSERT statements"
 run = '''
