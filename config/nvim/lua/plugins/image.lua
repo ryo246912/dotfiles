@@ -4,7 +4,7 @@
 return {
   {
     "3rd/image.nvim",
-    commit = "365e2ace0f619164ae6fd2f6f1d2807775dd6849", -- renovate: branch=master
+    commit = "d7f126c2fd57e91a9e22e2865053cab6dc499165", -- renovate: branch=master
     -- headless（`nvim --headless`, CI）では描画バックエンドを読み込まない
     cond = function()
       return #vim.api.nvim_list_uis() > 0

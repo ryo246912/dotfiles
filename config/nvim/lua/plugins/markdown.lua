@@ -5,7 +5,7 @@
 return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
-    commit = "980585a14875971b375d7736e1ac35152834fce0", -- renovate: branch=main
+    commit = "f6d579ceed98828e998d4888354802af2cc1de3c", -- renovate: branch=main
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.nvim" },
     ---@module 'render-markdown'
     ---@type render.md.UserConfig

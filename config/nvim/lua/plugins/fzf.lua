@@ -1,7 +1,7 @@
 return {
   {
     "ibhagwan/fzf-lua",
-    commit = "9ca4fe84a8edebf498043fedff653079403d8e26", -- renovate: branch=main
+    commit = "5d7e5a353f33dae100c8d245c2ead60d012fbb35", -- renovate: branch=main
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       require("fzf-lua").setup({
