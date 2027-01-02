@@ -144,8 +144,9 @@ else
 fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
-  # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を使うため、account2/work3 のシェルからでも ~/.claude へ生成する
-  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR rulesync generate --strict)
+  # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を、v57+ は CODEX_HOME を使うため、
+  # ホストの account2/work3 のシェルからでも ~/.claude・~/.codex へ生成する
+  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
 fi
@@ -314,7 +315,7 @@ from pathlib import Path, PurePosixPath
 # module_path: ~/.apm/apm_modules からの相対path
 # namespace: Rulesyncへ渡すcommand名のprefix
 # generated_outputs: Rulesyncの生成先と成果物の種類（command fileまたはskill directory）
-# codex_skills: commandをCodexから呼び出せるskillとしても生成するか
+# Codex向けのskillはRulesync v56+がcommandから生成する（rulesync:generate-commands参照）。
 command_sources = [
     {
         "module_path": "classmethod/tsumiki/commands",
@@ -323,7 +324,6 @@ command_sources = [
             {"directory": ".claude/commands", "type": "command"},
             {"directory": ".agents/skills", "type": "skill"},
         ],
-        "codex_skills": True,
     },
 ]
 # Claude Code plugin形式のpackageは、APM 0.38+がClaude向けにnative pluginとして配布し、そのmarketplace名が
@@ -337,14 +337,14 @@ skill_sources = [
 # 現在の設定から外れた生成先・コピー先。state manifestに残る旧pathを削除できるよう管理対象に含める。
 # Rulesync v9.1.0でCodex skillsの生成先が`.codex/skills`から`.agents/skills`へ移動した。
 # `.claude/skills`はskill_sourcesからpackageを外した後も、前回コピーしたskillを削除できるよう常に含める。
-legacy_generated_directories = [".codex/skills", ".claude/skills"]
+# `.config/rulesync/.rulesync/skills`は、Rulesync v56でCodex向けskillをcommandから生成するようになる前に
+# このtaskが変換して置いたskill sourceを削除するため含める。
+legacy_generated_directories = [".codex/skills", ".claude/skills", ".config/rulesync/.rulesync/skills"]
 
 home = Path.home()
 modules_dir = home / ".apm" / "apm_modules"
 rulesync_dir = home / ".config" / "rulesync" / ".rulesync" / "commands"
-rulesync_skills_dir = home / ".config" / "rulesync" / ".rulesync" / "skills"
 rulesync_dir.mkdir(parents=True, exist_ok=True)
-rulesync_skills_dir.mkdir(parents=True, exist_ok=True)
 
 # 前回このtaskが所有したpathだけを記録する。prefix一致では削除せず、同名のユーザー作成物を保護する。
 state_dir = home / ".local" / "state" / "apm-command-sync"
@@ -369,7 +369,6 @@ prepared_sources = []
 generated_command_owners = {}
 managed_roots = {
     PurePosixPath(rulesync_dir.relative_to(home).as_posix()),
-    PurePosixPath(rulesync_skills_dir.relative_to(home).as_posix()),
     *(PurePosixPath(directory) for directory in legacy_generated_directories),
 }
 for command_source in command_sources:
@@ -506,25 +505,6 @@ for command_source, namespace, source_dir, generated_commands, generated_outputs
         destination_file.write_text(command_text)
         owned_paths.add(destination_file.relative_to(home).as_posix())
 
-        # Codexはcommandを扱わないため、指定されたpackageでは同じ本文をAgent Skillへ変換する。
-        if command_source["codex_skills"]:
-            skill_name = f"{namespace}-{command_name.removesuffix('.md')}"
-            skill_dir = rulesync_skills_dir / skill_name
-            # state導入前に生成されたdirectoryが残っていても、初回migrationを継続できるよう再利用する。
-            skill_dir.mkdir(parents=True, exist_ok=True)
-            command_body = source_file.read_text()
-            # command固有のfrontmatterはskillで使えないため除去し、skill用frontmatterへ置き換える。
-            if command_body.startswith("---\n"):
-                _, separator, command_body = command_body[4:].partition("\n---\n")
-                if not separator:
-                    command_body = source_file.read_text()
-            description = f"Run the {namespace} {command_name.removesuffix('.md')} workflow."
-            (skill_dir / "SKILL.md").write_text(
-                f'---\nname: {skill_name}\ndescription: "{description}"\n---\n\n'
-                f"{command_body.lstrip()}"
-            )
-            owned_paths.add(skill_dir.relative_to(home).as_posix())
-
         # 次回削除できるよう、Rulesyncが生成するagent側のpathも所有manifestへ記録する。
         for generated_output in generated_outputs:
             destination = home.joinpath(*PurePosixPath(generated_output["directory"]).parts)
@@ -557,7 +537,7 @@ PY
 '''
 
 ["rulesync:generate-commands"]
-description = "Generate Claude commands and Codex skills from external commands"
+description = "Generate Claude commands and Codex user-invoked skills from external commands"
 # apm:install/apm:ci から呼ばれる。apm と rulesync は独立に導入されうる
 # rulesync はAPMとは独立に導入されうるため、rulesync 未導入でも apm:install
 # 自体は完了できるよう、ここで黙ってスキップする（rulesync 導入後の apm:sync/
@@ -568,8 +548,9 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets claudecode --features commands --simulate-commands
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets codexcli --features skills
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict --targets claudecode --features commands --simulate-commands
+# Rulesync v56+ は Codex CLI の command を、ユーザーだけが `$<name>` で呼び出せる skill として ~/.agents/skills/ へ書く。
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict --targets codexcli --features commands
 '''
 shell = "bash -c"
 

@@ -167,23 +167,26 @@ run = '''
 set -euo pipefail
 
 cd "$MISE_PROJECT_ROOT"
-repo_dir="$PWD"
+status=0
+# --check は書き込まずに生成物を比較し、--diff は差分を unified diff で表示する（rulesync v55+）。
+# --delete は rulesync が管理する出力先に残った余分なファイルも差分として報告する。
+if ! rulesync generate --strict --check --diff --delete; then
+	echo 'rulesync の生成物に差分があります。リポジトリ直下で rulesync generate を実行してください。' >&2
+	status=1
+fi
+# --delete は skill の生成先に残った隠しファイルや skill 外のファイル・symlink を報告しないため、
+# skill の生成先は一時ディレクトリへ生成した結果と丸ごと比べる。
 check_dir="$(mktemp -d)"
 trap 'rm -rf "$check_dir"' EXIT
 cp rulesync.jsonc "$check_dir/"
 cp -R .rulesync "$check_dir/"
-(cd "$check_dir" && rulesync generate --strict)
-
-status=0
-for file in CLAUDE.md AGENTS.md .claude/settings.json .codex/hooks.json; do
-	diff -u "$repo_dir/$file" "$check_dir/$file" || status=1
-done
+(cd "$check_dir" && rulesync generate --strict >/dev/null)
 for dir in .claude/skills .agents/skills; do
-	diff -ruN "$repo_dir/$dir" "$check_dir/$dir" || status=1
+	if ! diff -ruN "$dir" "$check_dir/$dir"; then
+		echo "$dir に rulesync の生成結果と異なるファイルがあります。余分なファイルを削除して rulesync generate を実行してください。" >&2
+		status=1
+	fi
 done
-if [ "$status" -ne 0 ]; then
-	echo 'rulesync の生成物に差分があります。リポジトリ直下で rulesync generate を実行してください。' >&2
-fi
 rulesync doctor --strict || status=1
 (cd config/rulesync && rulesync doctor --strict) || status=1
 exit "$status"

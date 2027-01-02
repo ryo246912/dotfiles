@@ -39,9 +39,10 @@ worktree では apply・グローバル生成を実行しないでください�
 tsumiki は例外的に、APM が取得した plugin package の `commands/` を
 `mise run apm:sync-commands` で `~/.config/rulesync/.rulesync/commands/` へ同期します。APM は
 command namespace と Codex commands に対応しないためです。Claude Code向けには各ファイルを
-`tsumiki-<name>.md`へ変換し、`/tsumiki-<name>`として利用できるようにします。Codex向けには同じ内容を
-Agent Skillへ変換するため、`$tsumiki-<name>`として利用できます。deprecatedなCodex custom promptの
-`/prompts:...`形式には依存しません。同期対象はmise task内のPython `command_sources`で宣言し、他の外部packageも
+`tsumiki-<name>.md`へ変換し、`/tsumiki-<name>`として利用できるようにします。Codex向けには、rulesync v56.0.0以降がcommandを
+`~/.agents/skills/tsumiki-<name>/`のskillとして生成するため、`$tsumiki-<name>`として利用できます。この skill は
+`disable-model-invocation: true`と`agents/openai.yaml`の`policy.allow_implicit_invocation: false`を持ち、Codexが自動では選ばず
+ユーザーが呼び出したときだけ使います。Codexで廃止されたcustom prompt（`/prompts:...`）には依存しません。同期対象はmise task内のPython `command_sources`で宣言し、他の外部packageも
 module path・namespace・APMが生成したnamespaceなしcommandの削除先を追加して配布できます。sourceの同期と生成は
 `mise run apm:install` がまとめて実行します。
 
@@ -51,8 +52,9 @@ module path・namespace・APMが生成したnamespaceなしcommandの削除先�
 ただし、プロジェクト単位の `CLAUDE.md` と `AGENTS.md` は、初回 clone やクラウド環境で
 生成前から指示を参照できるよう、実ファイルを Git 管理します。ソースは `.rulesync/rules/CLAUDE.md` です。
 変更後はリポジトリ直下で `rulesync generate` を実行してください。
-`mise run lint:rulesync` は一時ディレクトリで `rulesync generate --strict` を実行して再生成し、`CLAUDE.md`・`AGENTS.md`・
-`.claude/settings.json`・`.codex/hooks.json` の4ファイルと、`.claude/skills/`・`.agents/skills/` を比較して、不足や差分で失敗します。
+`mise run lint:rulesync` は `rulesync generate --strict --check --diff --delete` で、書き込まずに生成物（`CLAUDE.md`・`AGENTS.md`・
+`.claude/settings.json`・`.codex/hooks.json`・`.claude/skills/`・`.agents/skills/`）を比較し、不足・差分・余分なファイルがあれば unified diff を表示して失敗します
+（`--diff` は rulesync v55.0.0 以降）。
 `--strict`（rulesync v53.1.0 以降）は、`rulesync.jsonc` で指定した target が指定した feature を生成できずに skip したとき終了コード 1 にします。
 rulesync v54.0.0 以降は、既定の target・feature は「指定した」に数えず、出力先（`outputRoots`）の無い target も失敗にします。
 続けてプロジェクト単位（リポジトリ直下）とグローバル（`config/rulesync/`）の両方で `rulesync doctor --strict` を実行し、
@@ -94,8 +96,8 @@ Git 管理されないため、必要な内容をリポジトリ側へ移して�
 rulesync v43.13.0 以降、これらを更新する generate では `"~/.claude/settings.json" is a symbolic link to ...;
 files rulesync writes through it land there` のような warning が出るが、repo へ書き込む想定どおりの動作なので無視してよい。
 一方、checkout が `$HOME` の外にあり symlink の参照先が `$HOME` の外になる場合、rulesync は
-`Refusing to write ... through a symbolic link` として書き込みを拒否する（最後に `All files are up to date` と出ても
-実際には更新されていない）。その場合は `~/dotfiles` など `$HOME` 配下の checkout から apply する。
+`Refusing to write ... through a symbolic link` として書き込みを拒否し、rulesync v55.0.0 以降は `generate`（`--check` を含む）が
+終了コード 1 で失敗する（v54 以前は `All files are up to date` と出て成功扱いだった）。その場合は `~/dotfiles` など `$HOME` 配下の checkout から apply する。
 
 ### hooks（`config/rulesync/.rulesync/hooks.json`）
 
@@ -237,12 +239,15 @@ rulesync v54.0.0 以降は `--strict` が無くても、安全に更新できな
   呼び出した → プロジェクト単位なら `cd ~/dotfiles`（`DOTFILES_DIR`）、グローバルなら
   `cd ~/.config/rulesync` してから実行する
 
-### グローバル生成物が `~/.claude` ではなく別の設定ディレクトリに出る
+### グローバル生成物が `~/.claude`・`~/.codex` ではなく別の設定ディレクトリに出る
 
-rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。
-`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` を外して実行するため、
-`~/.claude-account2` などを指すシェルから実行しても `~/.claude` へ生成されます。
-グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR rulesync generate` を使ってください。
+rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従います。rulesync v57.0.0 からは、Codex CLI の
+グローバル出力（`config.toml` の `mcp_servers`・`hooks.json`・`AGENTS.md` など）も `CODEX_HOME` に従います
+（skill と command は引き続き `~/.agents/skills/`）。
+`mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` と `CODEX_HOME` を外して実行するため、
+ホストで `CLAUDE_CONFIG_DIR`・`CODEX_HOME` が `~/.claude-account2` などを指すシェルから実行しても `~/.claude`・`~/.codex` へ生成されます。
+`sbx-agent` の sandbox の中では `HOME` が `/home/agent` で、ホストの `~/.config/rulesync` も無いため、グローバル生成はホストのシェルで実行してください。
+グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate` を使ってください。
 
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`
 
