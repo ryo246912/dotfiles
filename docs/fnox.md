@@ -46,6 +46,46 @@ Bitwarden は 2 系統あります（Password Manager と Secrets Manager の違
 | `"exec"`       | `fnox exec -- <command>` 実行時にだけ解決される。シェルには自動注入しない |
 | `false`        | 自動注入されない。`fnox get <NAME>` で明示的に取得した時だけ解決される    |
 
+既存の secret の `env` は、TOML を手で書き換えずに `fnox set` のフラグでも変えられます（1.54.0 以降）。
+値を渡さずにフラグだけ指定すると、値はそのままでそのフィールドだけ書き換わります。
+グローバル設定はデプロイ先ではなく git 管理下のソースに書き込むため、`FNOX_CONFIG_DIR` を
+dotfiles のソースディレクトリに向けます（理由は [セットアップ手順](#1-bitwarden-secrets-manager-bitwarden-sm-provider-bws) を参照）。
+
+```sh
+FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global SOME_TOKEN --env exec
+```
+
+同じ形で `--read-only`、`--as-file`、`--cache-ttl`、`--expires`、`--description` なども設定できます。
+secret 名だけを変える場合は、同じく `FNOX_CONFIG_DIR` を向けて `fnox rename --global OLD NEW` を使います（値・provider・他のフィールドは保たれます）。
+
+## Bitwarden Secrets Manager で管理する secret（`read_only`）
+
+`provider = "bws"` の secret は、Bitwarden Secrets Manager の UI で登録・ローテーションします。
+`TF_VAR_cockroach_*` や `AGENTSVIEW_COCKROACH_*_PG_URL` は infra リポジトリの Terraform や Cloud Run の
+secret とも値をそろえる必要があるため、fnox から単独で書き換えると不整合になります。
+
+そのため `config/fnox/config.toml` の bws の secret にはすべて `read_only = true` を付けています。
+`fnox set` / `fnox edit` / `fnox import` / `fnox tui` からの値の書き込みは拒否され、読み取り
+（`fnox get` / `fnox exec` / `fnox activate`）や `--description` などメタデータだけの `fnox set` はそのまま使えます。
+新しく bws の secret を追加するときも `read_only = true` を付けてください。fnox から値を書き込みたい場合は、
+その secret の `read_only` を外してから行います。
+
+### `BWS_ACCESS_TOKEN` をシェルに出さない（`env = false`）
+
+bws provider の access token（`BWS_ACCESS_TOKEN`）は `config/fnox/config.toml` に age で暗号化して置いています。
+fnox は bws の secret を読む前にこの設定側の token を復号して使います（1.55.0 以降は `fnox get` / `exec` /
+`export` / `check` / `ci-redact` に加え、`fnox activate` が呼ぶ `hook-env` でも同じ）。環境変数に別の
+`BWS_ACCESS_TOKEN` があっても設定側が優先され、設定側を解決できないときだけ環境変数の値が使われます
+（`FNOX_BWS_ACCESS_TOKEN` を export している場合はそちらが優先）。
+
+そのため shell 起動時に token を手で export する必要はなく、`BWS_ACCESS_TOKEN` には `env = false` を付けて
+シェルや `fnox exec` で起動したコマンドに machine account の token を渡さないようにしています。
+`bws` CLI を直接使うなど token そのものが必要なときは、そのコマンドにだけ渡します:
+
+```sh
+BWS_ACCESS_TOKEN="$(fnox get BWS_ACCESS_TOKEN)" bws secret list
+```
+
 ## グローバル設定と work profile の分割
 
 `config/fnox/config.toml`（グローバル）から、`config.work.toml`（共通 work profile）を import しています。mise が `config.toml` + `config.work2.toml` のように役割ごとにファイルを
@@ -90,9 +130,14 @@ secret 側の `if_missing = "ignore"` / `"warn"` に関係なく `exec` / `expor
 このリポジトリの provider（`age` / `bitwarden` / `bitwarden-sm`）は設定値を直接書いているので影響しません。
 provider の設定値を secret から読む構成を足すときは、その secret を必ず設定するか `default` を付けてください。
 
+1.55.0 で、macOS の `fnox proxy run --sandbox` が Keychain を既定で遮断するようになり、
+daemon は provider の読み込みに失敗したときの `default` 値をキャッシュしなくなりました。
+`bitwarden`（`bw`）provider の読み込みは fnox プロセスをまたいで 1 つずつ実行されます。
+このリポジトリは proxy / daemon を使わず、`bitwarden` provider を参照する secret も無いので影響しません。
+
 `fnox exec` の出力マスクは `--redact` / `redact_exec = true` / `FNOX_EXEC_REDACT=1` で
 明示的に有効化する機能です。既定では既存の出力を変えません。
-MCP / proxy / `fnox push` は、このリポジトリの設定では使っていません。
+MCP / proxy / daemon / `fnox forward` / `fnox push` は、このリポジトリの設定では使っていません。
 
 ## CodeRabbit
 
@@ -152,6 +197,7 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    ```
 2. Bitwarden の Web Vault → **Secrets Manager** → **Machine accounts** で新規 machine account を
    作成し、そこから access token を発行する（有効期限は要件に応じて設定。無期限も可）。
+
 3. 発行したトークンを age で暗号化して保存する（この1回だけ hidden prompt に平文を入力する。
    トークンをコマンド引数にそのまま渡すと shell history や `ps` に残るため避ける）。
 
@@ -164,7 +210,15 @@ exec + fnox exec) を参照してください。`fne` は global snippet のた�
    FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global --provider age BWS_ACCESS_TOKEN
    ```
 
-   書き込んだら `git diff` で追加された ciphertext 行だけの差分になっているか確認してから
+   有効期限を付けた場合は、保存したトークンの期限を `expires` として記録しておく。
+   `fnox check` が期限の 14 日前から警告し（`--strict` ではこの警告でも exit 1）、`fnox list` の Expires 列にも
+   表示される:
+
+   ```sh
+   FNOX_CONFIG_DIR="$HOME/dotfiles/config/fnox" fnox set --global BWS_ACCESS_TOKEN --expires 2027-12-31
+   ```
+
+   書き込んだら `git diff` で追加された ciphertext 行と、期限を記録した場合の `expires` メタデータだけの差分になっているか確認してから
    commit・push し、`mise bootstrap dotfiles apply` してください。
 
 4. 動作確認:
