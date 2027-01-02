@@ -113,7 +113,7 @@ ASDF_FFMPEG_ENABLE = "gpl libx264"
 "github:kyu08/fzf-make"                                     = "0.76.0"
 "github:lambdalisue/cclens"                                 = "0.7.0"
 "github:masasuzu/clrnd"                                     = "0.8.2"
-"github:max-sixty/worktrunk"                                = "0.85.1"
+"github:max-sixty/worktrunk"                                = "0.86.0"
 "github:philschmid/mcp-cli"                                 = "0.3.0"
 "github:rcieri/glab-tui"                                    = "0.10.0"
 "github:rivolink/leaf"                                      = { version = "1.29.4", bin = "leaf" }
