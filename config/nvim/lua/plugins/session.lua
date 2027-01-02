@@ -1,6 +1,7 @@
 return {
   {
     "rmagatti/auto-session",
+    commit = "02a5588f677970a9bc784115c62bef9e5855499b", -- renovate: branch=main
     lazy = false,
     dependencies = { "ibhagwan/fzf-lua" },
     config = function()

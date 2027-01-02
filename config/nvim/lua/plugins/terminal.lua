@@ -1,7 +1,7 @@
 return {
   {
     "akinsho/toggleterm.nvim",
-    version = "*",
+    tag = "v2.13.1",
     config = function()
       require("toggleterm").setup({
         start_in_insert = true,

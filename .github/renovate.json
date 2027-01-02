@@ -9,14 +9,15 @@
       "mise*.toml",
       "config/mise/**/*.toml",
       "config-mac/mise/**/*.toml",
-      "config/devcontainer/mise.toml"
+      "config/sbx/mise.toml"
     ]
   },
   "devcontainer": {
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
   },
   "constraints": {
-    "apm": "0.33.0"
+    "apm": "1.0.0",
+    "ghActionsLock": "v0.5.1"
   },
   "apm": {
     "lockFileMaintenance": {
@@ -24,7 +25,13 @@
     }
   },
   "customDatasources": {
+    "coderabbit": {
+      "description": "CodeRabbit CLI の配布元が返す最新バージョンを取得する",
+      "defaultRegistryUrlTemplate": "https://cli.coderabbit.ai/releases/latest/VERSION",
+      "format": "plain"
+    },
     "brew-formula": {
+      "description": "Homebrew の formula API から stable のバージョンを取得する",
       "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/formula/{{{packageName}}}.json",
       "transformTemplates": [
         "{ \"releases\": [ { \"version\": versions.stable, \"isDeprecated\": deprecated, \"digest\": urls.stable.checksum } ], \"homepage\": homepage, \"sourceUrl\": (urls.head.url ? urls.head.url : homepage), \"changelogUrl\": ($contains($string(urls.head.url ? urls.head.url : homepage), 'github.com') ? $join([$replace((urls.head.url ? urls.head.url : homepage), /\\.git$/, ''), '/releases'], '') : '') }"
@@ -32,22 +39,21 @@
       "format": "json"
     },
     "brew-cask": {
+      "description": "Homebrew の cask API からバージョンを取得する",
       "defaultRegistryUrlTemplate": "https://formulae.brew.sh/api/cask/{{{packageName}}}.json",
       "transformTemplates": [
         "{ \"releases\": [ { \"version\": version, \"isDeprecated\": deprecated, \"digest\": sha256 } ], \"homepage\": homepage, \"sourceUrl\": homepage, \"changelogUrl\": ($contains($string(homepage), 'github.com') ? $join([$replace((homepage), /\\.git$/, ''), '/releases'], '') : '') }"
       ],
       "format": "json"
-    },
-    "opencode-deepseek-flash-free": {
-      "description": "models.dev の OpenCode Zen 無料モデル deepseek-v<version>-flash-free の version を返す",
-      "defaultRegistryUrlTemplate": "https://models.dev/api.json",
-      "transformTemplates": [
-        "{ \"releases\": [ $each(opencode.models, function($v, $k) { $contains($k, /^deepseek-v[0-9.]+-flash-free$/) ? { \"version\": $replace($k, /^deepseek-v([0-9.]+)-flash-free$/, \"$1\"), \"releaseTimestamp\": $v.release_date } }) ], \"homepage\": \"https://opencode.ai/docs/zen\" }"
-      ],
-      "format": "json"
     }
   },
   "packageRules": [
+    {
+      "description": "Actions の commit は actions.lock で固定し、workflow にはバージョンタグを維持する",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "pinDigests": false
+    },
     {
       "description": "固定した GitHub-hosted runner の OS 世代を更新する。kernel とツール互換性を確認して手動でマージする",
       "matchManagers": ["github-actions"],
@@ -57,10 +63,10 @@
       "automerge": false
     },
     {
+      "description": "これらのツールは minor と patch の更新 PR を作らない",
       "matchPackageNames": [
         "/(^|\\/)flyctl$/",
         "/(^|\\/)stripe-cli$/",
-        "/(^|\\/)usage$/",
         "render-oss/cli",
         "renovate",
         "/(^|\\/)aws-cli$/",
@@ -79,7 +85,15 @@
       "enabled": false
     },
     {
-      "matchPackageNames": ["docker/cli", "aqua:docker/cli"],
+      "description": "aqua と deck は patch リリースが頻繁で PR が増えるため、docker/cli と合わせて patch の更新 PR を作らない",
+      "matchPackageNames": [
+        "docker/cli",
+        "aqua:docker/cli",
+        "github:aquaproj/aqua",
+        "aquaproj/aqua",
+        "aqua:k1LoW/deck",
+        "k1LoW/deck"
+      ],
       "matchUpdateTypes": ["patch"],
       "enabled": false
     },
@@ -90,6 +104,7 @@
       "enabled": false
     },
     {
+      "description": "Go modules の更新を 1 つの PR にまとめる",
       "matchManagers": ["gomod"],
       "groupName": "Go modules"
     },
@@ -100,18 +115,22 @@
       "groupName": "pnpm"
     },
     {
+      "description": "tig のタグは tig-<version> の形式のため、接頭辞を分けてバージョンを比較する",
       "matchDepNames": ["github:jonas/tig"],
       "versionCompatibility": "^(?<compatibility>tig-)(?<version>.*)$"
     },
     {
+      "description": "Bitwarden の clients リポジトリから CLI のタグ（cli-v<version>）だけを比較する",
       "matchDepNames": ["github:bitwarden/clients"],
       "versionCompatibility": "^(?<compatibility>cli-v)(?<version>.*)$"
     },
     {
-      "matchPackageNames": ["ghcr.io/atuinsh/atuin"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
+      "description": "Atuin と AgentsView のコンテナは releaseTimestamp を取得できないため、リリース日時による待機の対象外にする",
+      "matchPackageNames": ["ghcr.io/atuinsh/atuin", "ghcr.io/kenn-io/agentsview"],
+      "minimumReleaseAge": "0 days"
     },
     {
+      "description": "Atuin の CLI とコンテナの更新を同じ PR にまとめる",
       "matchPackageNames": [
         "atuin",
         "atuinsh/atuin",
@@ -121,14 +140,17 @@
       "groupName": "atuin"
     },
     {
+      "description": "Codex のタグの接頭辞（rust- と v）を除いてバージョンにする",
       "matchDepNames": ["aqua:openai/codex", "codex"],
       "extractVersion": "^(?:rust-)?v?(?<version>.+)"
     },
     {
+      "description": "ctx の CLI と skill の更新を同じ PR にまとめる",
       "matchPackageNames": ["github:ctxrs/ctx", "ctxrs/ctx"],
       "groupName": "ctx"
     },
     {
+      "description": "crit の更新を同じ PR にまとめる",
       "matchPackageNames": [
         "github:tomasz-tomczyk/crit",
         "tomasz-tomczyk/crit",
@@ -137,6 +159,7 @@
       "groupName": "crit"
     },
     {
+      "description": "plannotator の更新を同じ PR にまとめる",
       "matchPackageNames": [
         "github:backnotprop/plannotator",
         "backnotprop/plannotator",
@@ -163,13 +186,42 @@
       "groupName": "apm"
     },
     {
+      "description": "mattpocock/skills の更新を 1 つの PR にまとめる",
       "matchPackageNames": ["mattpocock/skills"],
       "groupName": "mattpocock/skills"
     },
     {
+      "description": "apm の ponytail の skill 更新を 1 つの PR にまとめる",
       "matchManagers": ["apm"],
       "matchPackageNames": ["DietrichGebert/ponytail"],
       "groupName": "ponytail/skills"
+    },
+    {
+      "description": "公開日時を返さない datasource は minimumReleaseAge を満たせず PR が作られないため、待機の対象外にする",
+      "matchDatasources": [
+        "custom.brew-cask",
+        "custom.brew-formula",
+        "custom.coderabbit",
+        "git-refs"
+      ],
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "brew のバージョン注記は導入するバージョンを変えないため、1 つの PR にまとめる",
+      "matchDatasources": ["custom.brew-cask", "custom.brew-formula"],
+      "groupName": "brew version annotations",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "独自 tap の cask の注記は github-releases から取得するため、depName で同じ PR にまとめる",
+      "matchDepNames": ["kamillobinski/thock", "ryan-helou/MacMemoryMonitor", "thaw-app/Thaw"],
+      "groupName": "brew version annotations",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "thaw@2 の Cask は 2.x 系だけを配布する",
+      "matchDepNames": ["thaw-app/Thaw"],
+      "allowedVersions": "<3"
     },
     {
       "description": "T3 CLI はホストと sandbox を同じ PR で nightly タグのバージョンへ更新する",
@@ -191,43 +243,82 @@
       "description": "個人リポジトリのタグ更新を自動マージする",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
-      "matchPackageNames": [
-        "ryo246912/skills",
-        "ryo246912/skills-private",
-        "ryo246912/agent-lessons"
-      ],
+      "matchPackageNames": ["ryo246912/skills", "ryo246912/skills-private"],
       "automerge": true,
       "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "Neovim のプラグインの更新を 1 つの PR にまとめる",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["config/nvim/**"],
+      "groupName": "neovim plugins",
+      "separateMajorMinor": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["workflow"],
+      "pinDigests": true
     }
   ],
   "customManagers": [
     {
       "customType": "regex",
+      "description": "独自 tap の cask は formulae.brew.sh に無いため、注記の depName が指す GitHub release でバージョン注記を更新する",
+      "managerFilePatterns": ["config-mac/mise/**/*.toml"],
+      "matchStrings": [
+        "\"brew-cask:[^\"]+/[^\"]+\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)[ \\t]+renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "aqua.yaml の registry の ref を GitHub release で更新する",
+      "managerFilePatterns": ["config/aqua/aqua.yaml"],
+      "matchStrings": [
+        "ref:\\s*(?<currentValue>\\S+)[ \\t]*#[ \\t]*renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "commit を固定した go: backend は mise manager が更新できないため、renovate: branch= のブランチに追従する",
+      "managerFilePatterns": ["config/sbx/mise.toml"],
+      "matchStrings": [
+        "\"go:github\\.com/(?<depName>[^/\"]+/[^/\"]+)[^\"]*\"\\s*=\\s*\"(?<currentDigest>[0-9a-f]{40})\"[ \\t]*#[ \\t]*renovate: branch=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "http:coderabbit のバージョンを更新する",
+      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
+      "matchStrings": [
+        "\"http:coderabbit\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "coderabbit",
+      "datasourceTemplate": "custom.coderabbit"
+    },
+    {
+      "customType": "regex",
       "description": "mise bootstrap repos の個人リポジトリを GitHub の semver タグで更新する",
       "managerFilePatterns": ["/^mise\\.toml$/"],
       "matchStrings": [
-        "\"~/Programming/private/(?:skills|skills-private|agent-lessons)\"\\s*=\\s*\\{\\s*url\\s*=\\s*\"https://github\\.com/(?<depName>ryo246912/(?:skills|skills-private|agent-lessons))\\.git\",\\s*ref\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
+        "\"~/Programming/private/(?:skills|skills-private)\"\\s*=\\s*\\{\\s*url\\s*=\\s*\"https://github\\.com/(?<depName>ryo246912/(?:skills|skills-private))\\.git\",\\s*ref\\s*=\\s*\"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\""
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
     },
     {
       "customType": "regex",
+      "description": "タグを固定した pipx:git+https の依存を GitHub のタグで更新する",
       "managerFilePatterns": ["config/mise/config.toml"],
       "matchStrings": [
         "\"pipx:git\\+https://github\\.com/(?<depName>[^/]+/[^\"]+)\\.git\"\\s*=\\s*\\{\\s*version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
-    },
-    {
-      "customType": "regex",
-      "description": "Pullfrog の無料モデル opencode/deepseek-v<version>-flash-free を新しい version に上げる",
-      "managerFilePatterns": [".github/workflows/pullfrog.yml"],
-      "matchStrings": ["model:\\s*opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"],
-      "depNameTemplate": "opencode/deepseek-flash-free",
-      "datasourceTemplate": "custom.opencode-deepseek-flash-free",
-      "versioningTemplate": "loose"
     },
     {
       "customType": "regex",
@@ -249,6 +340,7 @@
     },
     {
       "customType": "regex",
+      "description": "sbx の MCP サーバーを npx で起動する npm パッケージのバージョンを更新する",
       "managerFilePatterns": ["config/sbx/mcp.yml"],
       "matchStrings": [
         "command:\\s*npx\\s*\\n\\s*args:\\s*\\[[^\\]]*?\"(?<depName>(?:@[^/\"\\s]+/)?[^@\"\\s]+)@(?<currentValue>[^\"\\s]+)\""
@@ -257,6 +349,7 @@
     },
     {
       "customType": "regex",
+      "description": "sbx の MCP サーバーを uvx で起動する PyPI パッケージのバージョンを更新する",
       "managerFilePatterns": ["config/sbx/mcp.yml"],
       "matchStrings": [
         "command:\\s*uvx\\s*\\n\\s*args:\\s*\\[[^\\]]*?\"(?<depName>[^@\"\\s]+)@(?<currentValue>[^\"\\s]+)\""
@@ -265,13 +358,15 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/devcontainer/Dockerfile*"],
+      "description": "sbx の Dockerfile で renovate: 注記を付けた ARG のバージョンを更新する",
+      "managerFilePatterns": ["config/sbx/Dockerfile*"],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\nARG\\s+\\w+=(?<currentValue>\\S+)"
       ]
     },
     {
       "customType": "regex",
+      "description": "Atuin の fly.toml のコンテナイメージを更新する",
       "managerFilePatterns": ["config/atuin/fly.toml"],
       "matchStrings": [
         "image\\s*=\\s*\"(?<depName>ghcr\\.io/atuinsh/atuin):(?<currentValue>v?[^\"]+)\""
@@ -280,18 +375,12 @@
     },
     {
       "customType": "regex",
+      "description": "AgentsView の fly.toml のコンテナイメージを更新する",
       "managerFilePatterns": ["config/agentsview/fly.toml"],
       "matchStrings": [
         "image\\s*=\\s*\"(?<depName>ghcr\\.io/kenn-io/agentsview):(?<currentValue>v?[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml"],
-      "matchStrings": ["npm:@devcontainers/cli\\s*=\\s*\"(?<currentValue>.*?)\""],
-      "depNameTemplate": "devcontainers/cli",
-      "datasourceTemplate": "github-tags"
     },
     {
       "customType": "regex",
@@ -305,6 +394,7 @@
     },
     {
       "customType": "regex",
+      "description": "gocopy と gopaste のバージョンを atotto/clipboard の Go module で更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": [
         "\"go:github\\.com/atotto/clipboard/cmd/(?:gocopy|gopaste)\"\\s*=\\s*\"(?<currentValue>.*?)\""
@@ -314,7 +404,8 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml", "config/devcontainer/mise.toml"],
+      "description": "mergiraf のバージョンを Codeberg の release で更新する",
+      "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [
         "\"aqua:codeberg\\.org/mergiraf/mergiraf\"\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -324,6 +415,7 @@
     },
     {
       "customType": "regex",
+      "description": "pipx:awslogs のバージョンを PyPI で更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": ["pipx:awslogs\\s*=\\s*\"(?<currentValue>.*?)\""],
       "depNameTemplate": "awslogs",
@@ -331,6 +423,7 @@
     },
     {
       "customType": "regex",
+      "description": "GitHub のタグのアーカイブを取得する http: backend のバージョンを更新する",
       "managerFilePatterns": ["config/mise/**/*.toml"],
       "matchStrings": [
         "\"http:[^\"]+\"\\s*=\\s*\\{[^}]*?version = \"(?<currentValue>[^\"]+)\"[^}]*?url = \"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/refs/tags/"
@@ -340,7 +433,12 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["config/mise/**/*.toml", "config/devcontainer/mise.toml"],
+      "description": "commit を固定してアーカイブを取得する http: backend は、renovate: branch= のブランチに追従する",
+      "managerFilePatterns": [
+        "config/mise/**/*.toml",
+        "config-mac/mise/**/*.toml",
+        "config/sbx/mise.toml"
+      ],
       "matchStrings": [
         "\"http:[^\"]+\"\\s*=\\s*\\{[^}]*?version = \"(?<currentDigest>[0-9a-f]{40})\"[^}]*?url = \"https://github\\.com/(?<depName>[^/]+/[^/]+)/archive/[^\n#]+[ \t]*#[ \t]*renovate: branch=(?<currentValue>main|master)"
       ],
@@ -349,23 +447,26 @@
     },
     {
       "customType": "regex",
+      "description": "brew formula のバージョン注記を更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
-        "\"brew:(?<depName>[^\"]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
+        "\"brew:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.brew-formula"
     },
     {
       "customType": "regex",
+      "description": "brew cask のバージョン注記を更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config-mac/mise/**/*.toml"],
       "matchStrings": [
-        "\"brew-cask:(?<depName>[^\"]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
+        "\"brew-cask:(?<depName>[^\"/]+)\"[ \\t]*=[ \\t]*\"latest\"[ \\t]*#[ \\t]*(?<currentValue>\\S+)"
       ],
       "datasourceTemplate": "custom.brew-cask",
       "versioningTemplate": "loose"
     },
     {
       "customType": "regex",
+      "description": "sheldon のプラグインの tag を更新する",
       "managerFilePatterns": ["config/sheldon/**/*.toml"],
       "matchStrings": [
         "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+tag\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -375,12 +476,34 @@
     },
     {
       "customType": "regex",
+      "description": "commit を固定した sheldon のプラグインは、renovate: branch= のブランチに追従する",
       "managerFilePatterns": ["config/sheldon/**/*.toml"],
       "matchStrings": [
         "\\[plugins\\.(?<depName>[^\\]]+)\\]\\s+github\\s*=\\s*\"(?<packageName>[^\"]+)\"\\s+rev\\s*=\\s*\"(?<currentDigest>[0-9a-f]{40})\"[ \\t]*#[ \\t]*renovate: branch=(?<currentValue>main|master)"
       ],
       "datasourceTemplate": "git-refs",
       "packageNameTemplate": "https://github.com/{{{packageName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義で commit を固定し、renovate: branch= のブランチの最新コミットへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*commit = \"(?<currentDigest>[0-9a-f]{40})\",[ \\t]*--[ \\t]*renovate: branch=(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Neovim のプラグイン定義と lazy.nvim 自身の tag を固定し、新しいタグへ更新する",
+      "managerFilePatterns": ["config/nvim/lua/plugins/*.lua", "config/nvim/init.lua"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\",\\n\\s*tag = \"(?<currentValue>[^\"]+)\"",
+        "local lazy_tag = \"(?<currentValue>[^\"]+)\"[ \\t]*--[ \\t]*renovate: depName=(?<depName>\\S+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
     }
   ]
 }

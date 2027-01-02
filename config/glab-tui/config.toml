@@ -1,6 +1,11 @@
 # nvim と揃えて tokyonight 系にする
 theme_preset = "tokyo-night"
 
+# 0.10 で追加された Dashboard タブ（既定は無効）。自分宛てのレビュー待ち・差し戻し・マージ可能な MR/PR、
+# 期限切れの issue、pipeline の状態を 1 画面で見る。起動時のタブは従来どおり
+[dashboard]
+enabled = true
+
 [issues]
 columns = ["ID", "State", "Title", "Labels", "Assignees"]
 

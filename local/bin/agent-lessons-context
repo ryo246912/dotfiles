@@ -52,17 +52,31 @@ if [ -z "$(find "$SYNC_STAMP" -mmin -1440 2>/dev/null)" ] &&
 	# 次の lessons:sync の git add --all で commit されるため。汚れていれば pull は何もせず失敗し、次のセッションで再試行する。
 	# rebase --abort は別セッションが進行中の rebase も中止してしまうので、mkdir のロックを持つ間だけ pull と abort を行う。
 	# ロックは clone の .git 内に置く。sandbox とホストは clone だけを共有し、$HOME 配下の state は共有しないため。
-	# 残ったロックは自動回収せず、全ホスト・sandbox で同期が停止したことを確認して手動で消す。
+	# 残ったロックは lessons:sync が所有者（端末名・boot_id と PID）を見て回収する。回収された後に他人のロックを外さないよう、
+	# 解放は所有者が自分か、まだ書いていないときだけ行う。dash は SIGTERM で終わると EXIT の trap を実行しないため、exit に置き換える。
+	# HUP と INT は nohup とバックグラウンド実行で無視され、trap できない。
 	# shellcheck disable=SC2016 # $1 / $2 は子の sh で展開する
 	nohup sh -c '
 		gitdir=$(git -C "$1" rev-parse --absolute-git-dir) || exit 0
 		lock="$gitdir/sync.lock"
 		mkdir "$lock" 2>/dev/null || exit 0
-		trap "rmdir \"\$lock\"" EXIT
+		token="$(uname -n)/$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) $$ $(date +%s)"
+		release() {
+			owner=$(cat "$lock/owner" 2>/dev/null)
+			if [ -z "$owner" ] || [ "$owner" = "$token" ]; then
+				rm -f "$lock/owner"
+				rmdir "$lock"
+			fi
+		}
+		trap release EXIT
+		trap "exit 1" TERM
+		printf "%s\n" "$token" >"$lock/owner"
 		for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
 			[ ! -e "$gitdir/$state" ] || exit 0
 		done
 		git -C "$1" pull --rebase --no-autostash --quiet origin main || { git -C "$1" rebase --abort; exit 1; }
+		release
+		trap - EXIT
 		basic-memory reindex --search -p agent-lessons && touch "$2"
 	' sh "$LESSONS_DIR" "$SYNC_STAMP" >/dev/null 2>&1 &
 fi
@@ -73,10 +87,10 @@ repo=$(printf '%s' "$keys" | jq -r 'if length == 3 then .[2] else empty end')
 # given（自分が書いた指摘）はレビュー観点なので、review 系 skill でだけ読む
 search() {
 	local filter
-	filter=$(jq -cn --argjson keys "$1" '{scope_key: {"$in": $keys}, source: {"$in": ["received", "team"]}}')
+	filter=$(jq -cn --argjson keys "$1" '{scope_key: {"$in": $keys}, source: {"$in": ["received", "team"]}, status: "active"}')
 	# 2 回直列に呼ぶので、合計が hook の打ち切り（40 秒）に収まるようにする
-	timeout 15 basic-memory tool search-notes --type lesson --status active --filter "$filter" \
-		--project agent-lessons --page-size "$2" --json 2>/dev/null
+	timeout 15 basic-memory tool search --note-types lesson --filters "$filter" \
+		--project agent-lessons --page-size "$2" --compact --json 2>/dev/null
 }
 
 # リポジトリ固有の教訓（地図の座標の扱いなど）が広く効く教訓に押し出されないよう、別に引いて先に出す

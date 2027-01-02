@@ -64,28 +64,3 @@ trigger = "gwsa"
 name    = "git worktree sync all(--delete)"
 snippet = "MAIN_WORKTREE_DIR=\"$(git worktree list --porcelain | head -n 1 | sed -e 's/^worktree //')\" && git -C \"$MAIN_WORKTREE_DIR\" checkout --detach \"$(git rev-parse HEAD)\" && rsync -a --delete --exclude '.git' \"$PWD/\" \"$MAIN_WORKTREE_DIR/\""
 trigger = "gwsad"
-
-[[snippets]]
-name            = "multi-worktree"
-snippet         = "multi-worktree"
-trigger-pattern = "^mw$"
-
-[[snippets]]
-name            = "multi-worktree exec"
-snippet         = "multi-worktree exec"
-trigger-pattern = "^mwe$"
-
-[[snippets]]
-name            = "multi-worktree list"
-snippet         = "multi-worktree list"
-trigger-pattern = "^mwl$"
-
-[[snippets]]
-name            = "multi-worktree remove"
-snippet         = "multi-worktree remove"
-trigger-pattern = "^mwr$"
-
-[[snippets]]
-name            = "multi-worktree sync"
-snippet         = "multi-worktree sync"
-trigger-pattern = "^mws$"

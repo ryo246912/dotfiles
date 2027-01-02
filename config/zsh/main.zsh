@@ -32,22 +32,9 @@ setopt APPEND_HISTORY
 # コマンド実行のたびにすぐ履歴ファイルに書き込む
 setopt INC_APPEND_HISTORY
 
-if [ "$(uname)" = "Darwin" ]; then
-  # ctrl + dは無効
-  stty eof undef
-  # ctrl + qは無効
-  stty start undef
-  # ctrl + sは無効
-  stty stop undef
-  # ctrl + zはsuspend
-  stty susp ^Z
-  # NOTE:sttyを変更するのは要注意
-  # alt + shift + cはinterrupt
-  # stty intr "^[C"
-  # alt + shift + zはsuspend
-  # stty susp "^[Z"
-  stty susp undef
-fi
+# ZLE 内だけ Ctrl+Q / Ctrl+S のフロー制御を無効にし、ウィジェットへ渡す。
+# stty は変更せず、子プロセスの EOF・suspend・フロー制御を維持する。
+unsetopt FLOW_CONTROL
 
 zstyle ':completion:*:default' menu select=1
 # makeコマンド補完

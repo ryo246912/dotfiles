@@ -4,14 +4,14 @@
 
 ## 自作スキルの管理
 
-| 対象          | 正本                                                                                       | 公開範囲            |
-| ------------- | ------------------------------------------------------------------------------------------ | ------------------- |
-| 汎用スキル    | [skills](https://github.com/ryo246912/skills) の `skills/<name>/SKILL.md`                  | public              |
-| 個人用スキル  | [skills-private](https://github.com/ryo246912/skills-private) の `private/<name>/SKILL.md` | private             |
-| 業務用スキル  | 同じリポジトリの `work3/<name>/SKILL.md`                                                   | private             |
-| dotfiles 専用 | `.rulesync/skills/`                                                                        | dotfiles の公開範囲 |
+| 対象          | 正本                                                                                              | 公開範囲            |
+| ------------- | ------------------------------------------------------------------------------------------------- | ------------------- |
+| 汎用スキル    | [skills](https://github.com/ryo246912/skills) の `skills/<name>/SKILL.md`                         | public              |
+| 個人用スキル  | [skills-private](https://github.com/ryo246912/skills-private) の `skills/private/<name>/SKILL.md` | private             |
+| 業務用スキル  | 同じリポジトリの `skills/work3/<name>/SKILL.md`                                                   | private             |
+| dotfiles 専用 | `.rulesync/skills/`                                                                               | dotfiles の公開範囲 |
 
-`private/` と `work3/` は用途別の分類です。同じリポジトリの閲覧者は両方を読めます。閲覧権限を分ける必要があればリポジトリも分けます。
+`skills/private/` と `skills/work3/` は用途別の分類です。同じリポジトリの閲覧者は両方を読めます。閲覧権限を分ける必要があればリポジトリも分けます。
 添付スクリプトや資料もスキルと同じディレクトリに置き、配置済みの `~/.claude/skills`・`~/.agents/skills` を正本として編集しません。
 APM は引き続きサードパーティのスキルと tsumiki の commands を管理します。rules、hooks、permissions は dotfiles に残します。
 
@@ -25,10 +25,12 @@ mise run skills:sync
 
 `mise.toml` の `[bootstrap.repos]` に両リポジトリのURLとリリースタグを宣言します。配置先は `~/Programming/private/skills` と `~/Programming/private/skills-private` です。親ディレクトリの `~/Programming/private` は既存の `~/Programming/work3` の隣です。このホスト側の配置と、後述のスキルリポジトリ内のグループは別です。非公開リポジトリを読めるGit認証が必要です（例: `gh auth setup-git`）。認証情報は設定に書きません。
 
-1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` の全checkout（追加の `agent-lessons` を含む）を指定タグで用意します。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
+Renovate による private リポジトリのタグ更新には、手元の Git 認証とは別に [Mend の PAT・Host Rule 設定](renovate.md#private-リポジトリのタグを取得する) が必要です。
+
+1. `mise bootstrap repos apply --yes` で `[bootstrap.repos]` のcheckoutを用意します。`skills`・`skills-private` は指定タグ、参照用の `agent-lessons` は `main` の最新コミットに揃えます。どれかのcheckoutに変更があると、強制上書きせず `skills:sync` 全体が停止します。
 2. `tasks/skills.toml` の `--input-roots`（Rulesyncの `inputRoots`）と `config/rulesync/skills.json` の設定から `rulesync generate --global` で `~/.claude/skills`・`~/.agents/skills` に生成します。
 
-公開側はリポジトリ直下、非公開側では用途別の `private/` と `work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `private/`・`work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
+公開側はリポジトリ直下、非公開側では用途別の `skills/private/` と `skills/work3/` が並列し、`.rulesync/private`・`.rulesync/work3` を入力にします。非公開側の各 `skills` は正本の `skills/private/`・`skills/work3/` への相対symlinkで、入力用コピーは不要です。後の入力に同名スキルがあればRulesyncの標準動作で上書きされるため、グループ間では名前を重複させないでください。
 
 通常入力なのでツール固有frontmatterを保持します。指定タグの更新時にソースと設定をレビューしてください。独自のキャッシュ、lockfile、所有ファイル台帳は持ちません。
 
@@ -46,7 +48,9 @@ mise run skills:config -- --editor 'code --wait'
 
 ClaudeとCodexの同じ相対パスのファイルは1件にまとめて表示します。Claude側（なければCodex側）を開き、編集後の内容をもう一方へ同じ内容でコピーします。両者の内容が異なる場合は警告を出し、編集結果で上書きします。`--list` は候補の相対パス・環境名・パス・作成元をJSON表示し、内容は出力しません。
 
-Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/` を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`config.md`、統合レビューの環境別Markdown、`pr-behavior-review/lessons/`、host のプリセット（`host/presets/*.md`。skills リポジトリで配布する `dotfiles-apply.md` などは同期で上書きされるため除く）を候補にします。`SKILL.md`、example、キャッシュ、ファイル・子ディレクトリのsymlinkは編集対象外です。対象の `*.example.md`・`*.md.example` は、対応する個人設定が存在しない場合だけ作成元として表示します。
+
+host のプリセットは、公開 skills の checkout（`~/Programming/private/skills/skills/host/SKILL.md`）を確認できる場合だけ候補にします。確認できない場合は警告を出して host のプリセットを除外します。`mise run skills:sync` を実行してから選び直してください。他の個人設定は引き続き編集できます。
 
 個人設定はホストの各配置先で編集します。sbxではホストのスキル共有を利用する前提です。このタスクはホストの編集だけを担当し、sandboxへの接続・コピー・同期は行いません。
 
@@ -56,8 +60,6 @@ Claudeは `~/.claude/skills`、Codexは `~/.agents/skills` が対象です。`co
 2. ソースと生成物をcommit・pushし、`v1.2.3` 形式の新しいタグを作成する。公開済みタグは付け替えない。
 3. RenovateがGitHubのタグを検出し、dotfiles の `mise.toml` の `ref` を更新するPRを作成する。
 4. Renovateの更新PRが自動マージされたら、`mise run skills:sync` を実行する。
-
-Renovateは `.github/renovate.json` のcustom manager（`github-tags`）で3リポジトリのタグを追跡します。これら3リポジトリはリリース待機期間を0日に設定し、タグ更新を自動マージ対象にしています。非公開リポジトリのタグを取得するには、Renovate側にもread権限が必要です。認証情報は公開設定へ記載しません。ブランチの新しいコミットだけでは更新されません。`skills:update` や独自lockfileの更新操作は不要です。公開dotfilesにはリポジトリURLとタグが載りますが、非公開スキル本文・個別のスキル名は含めません。
 
 ### Claude.ai / Codex Cloud
 
@@ -230,7 +232,7 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `understand`
 - `crit` / `crit-cli`
 - Tsumiki skills
-- Ponytailの6 skill
+- Ponytailの3 skill
 - `ctx-agent-history-search`
 - `grill-me`（内部で `grilling` を使用）
 - `diagram-design`
@@ -238,6 +240,8 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 - `last30days`
 - `modern-web-guidance`
 - [`impeccable`](#impeccableimpeccable)
+- [TasteLab と `viewport-audit`](#tastelab-と-viewport-audit)
+- [`ui-research`](#ui-research)
 - `prompt-master`
 - `desloppify`
 - [`i-have-adhd`](#i-have-adhd)
@@ -260,6 +264,31 @@ Claude Code の plugin は、skill とは別に `enabledPlugins` で管理しま
 Claude Code の配布先は `~/.claude/skills/`、Codex・Cursor は共通の `~/.agents/skills/` です。
 自作 skill は rulesync、外部 skill は APM が生成します。APM の `targets` に Copilot は含めていません。
 依存先の固定・更新方法は [APM](apm.md#pin-と-renovate-による更新)を参照してください。
+
+## TasteLab と `viewport-audit`
+
+`pr-uiux-review` は、代替案を具体化した後、動き・操作感・文言・情報密度の選好で推奨が変わる場合だけ [TasteLab](https://github.com/PostHog/tastelab) で案をすり合わせます。現 PR 案と代替案を同じ条件で比較し、提出済みの選好や文言修正を最終比較に渡します。回答がなくても指摘と暫定推奨を返します。未導入環境では画像とチャットで続行します。
+
+通常 checkout の `~/dotfiles` で `mise bootstrap dotfiles diff` と `mise bootstrap dotfiles apply` を実行し、`mise install github:PostHog/tastelab`、`mise run skills:sync`、`mise --cd "$HOME" run apm:install` で CLI とスキルを反映します。
+
+TasteLab CLI は mise、MCP は `config/sbx/mcp.yml` のホスト側 stdio サーバーとして管理します。`mise run sandbox:mcp-add` で登録後、通常の sandbox MCP 読み込み手順で利用します。Web UI はホストの `http://127.0.0.1:4179/` で開きます。port が使用中なら起動を失敗させ、別セッションの画面を使うことを防ぎます。コンテナの port 公開は不要です。ホスト権限で `project_dir` 配下のファイルを読み書きし、回答・スケッチを `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）へ保存します。どちらも sandbox のファイルシステム隔離は適用されません。0.2.1 から入った 1 日 1 回の新版確認と通知、`tastelab update` による自己更新は使いません。版は mise と Renovate で管理するため、MCP サーバーには `TASTELAB_NO_UPDATE_CHECK=1` を渡して新版確認を止めています。信頼できる agent/task の sandbox にだけ読み込み、信頼できないコードや指示を扱う task には読み込まないでください。
+
+レビューの round と試作は MCP サーバー側の一時ディレクトリへ保存し、`project_dir` にそのホスト側パスを指定します。コンテナ内だけのパスは渡しません。回答・スケッチはサーバー側の `TASTELAB_CONFIG_DIR`（既定 `~/.config/tastelab`）配下に保存されます。回答待ちの間は round の一時領域を残し、最終レポートに比較画像と選定理由を保存してから後片付けします。対象リポジトリへの設定・履歴追加は行いません。試作での選好は、実装済み画面の検証とは区別します。
+
+[viewport-audit](https://interfaces.dev/skills/viewport-audit) は APM で配布します。単体では全ルートの監査と修正を行う upstream スキルです。`pr-uiux-review` から使う場合は PR の影響画面・状態に絞り、狭幅から広幅、ブレークポイントの境界で崩れを確認し、画像・発生幅・原因を返します。自動修正・テスト追加は行いません。実機のタッチ操作は `pr-mobile-review` に残し、同じ条件の確認記録を再利用します。
+
+## `ui-research`
+
+[ui-research](https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md) は、設計を決める前に他製品・OSS・アクセシビリティ指針を調べ、出典と確認方法を付けて推奨案をまとめるスキルです。既存 UI やレビューの原則だけでは操作方式を決めにくい場合に使います。
+
+```text
+/ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて    # Claude Code
+$ui-research 検索欄に入力する前に何を表示するべきか、既存 UI の制約も踏まえて調べて     # Codex
+```
+
+Claude Code では `name-only` で登録しているため、スキル一覧には名前だけが表示されます。必要なときに上記のように明示的に呼び出します。
+
+上流が調査後の候補として挙げる `prototype` と `animation-vocabulary` は、この構成では導入していません。案内された場合は、そのスキルの実行を前提にせず、調査結果を使って通常の実装・モック作成を依頼するか、必要なスキルの追加を別途検討します。
 
 ## `i-have-adhd`
 
@@ -292,13 +321,13 @@ skill はアプリをセッションから切り離して起動し、ブラウ�
 初回起動時と、lockfile の commit が更新されて取得済みのものと一致しなくなったときに、APM の lockfile で固定した commit（release tag と同じバージョン）のリポジトリを取得します。
 Python は既存の mise 管理のものを使用します。
 
-devcontainer と Docker Sandboxes（sbx）では、crit と同じくコンテナの 8770 を mac の loopback へ公開し、
+Docker Sandboxes（sbx）では、crit と同じく sandbox の 8770 を mac の loopback へ公開し、
 host port は自動で割り当てます。割り当てられた port は `~/.tsuzuri-host-port` に記録され
-（devcontainer は `post-start.sh`、sbx は `sbx-agent` と `sandbox-post-create.sh`）、skill はその port の URL を出します。
+（`sbx-agent` と `sandbox-post-create.sh` が行います）、skill はその port の URL を出します。
 閲覧アプリは `127.0.0.1` でしか待ち受けないため、skill は 8770 から閲覧アプリへの中継も起動します。
 Host と Origin はブラウザの `localhost:<host port>` のまま届くので、閲覧アプリの確認は通ります。
 公開する port は1つなので、コンテナの中で起動し直すと、前に起動した閲覧アプリは止まります。
-既存の devcontainer は作り直すと port が公開されます。sbx は `mise run sandbox:build-template` で template を作り直してから
+既存の sandbox は使う agent を指定した `mise run sandbox:build-template <agent>` で template を作り直してから
 `mise run sandbox:recreate` で作り直すと、port の公開と記録の両方が入ります。作り直すと sandbox 内だけのデータは消えるので、
 事前に退避します。作成時の起動引数が記録されていない sandbox は、元の起動コマンドに `--new` を付けて作り直します。
 sbx には `~/.apm` が無いので、ホストと同じパスにマウントされた `~/dotfiles/apm/apm.lock.yaml` を読みます。
@@ -343,8 +372,8 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
 
 ### 導入構成
 
-- Plannotator CLIはhostとdevcontainer / sbxの両方でmise toolとしてインストールします。
-  devcontainer / sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
+- Plannotator CLIはhostとsbxの両方でmise toolとしてインストールします。
+  sbxでは`PLANNOTATOR_UPDATE_CHECK=0`を渡し、Plannotator自身の更新通知と`plannotator update`の案内を止めます。
   あわせて`NO_ANON_PING=1`を渡し、0.28.48から既定で送られる匿名の日次pingと、0.29.15から既定で送られる利用統計を止めます
   （0.29.15以降、`DO_NOT_TRACK`は利用統計だけを止め、pingは止めません）。hostのInbox Settings → About → Privacyは利用統計だけを止めるため、pingも止めるにはPlannotatorの起動環境に`NO_ANON_PING=1`を設定します。
 - `plannotator-review`、`plannotator-annotate`、`plannotator-last`とEffective HTMLの6 skillsは
@@ -395,7 +424,7 @@ plannotator annotate path/to/artifact.html
 
 ### 開発中のfrontendをreviewする
 
-devcontainer内でfrontendのdev serverを起動します。Expo Webの例では次を実行します。
+sbx内でfrontendのdev serverを起動します。Expo Webの例では次を実行します。
 
 ```bash
 npx expo start --web --host lan
@@ -447,9 +476,9 @@ ps -ef | grep '[s]sh.*127.0.0.1:19433'
 cat ~/.cache/plannotator-tunnels/19433.log
 ```
 
-`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のdevcontainerが同時に
-Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするcontainerは1つだけにしてください。
-`19433`は`devcontainer.json`の`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
+`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のsandboxが同時に
+Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするsandboxは1つだけにしてください。
+`19433`は`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
 
 ### code diffをreviewする
@@ -493,7 +522,7 @@ $plannotator-last
 $crit を使って、現在のgit diffをreviewできるようにしてください。
 ```
 
-devcontainerでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
+sbxでは`crit`を起動した後、表示されたhost側URLをbrowserで開きます。commentを送信するとエージェントが
 修正し、再reviewできます。CLIの構成、PR commentのpull / push、tool比較は[`docs/crit.md`](crit.md)を参照してください。
 
 ## Tsumiki skills
@@ -664,7 +693,7 @@ Dev Skills以外にも、目的別のcommandを使用できます。
 | error対応           | `auto-debug`、`build-fix`、`env-fix`、`flaky-fix`、`timeout-fix`         | test、build、環境、flaky test、timeoutの修正             |
 | reverse engineering | `rev-tasks`、`rev-design`、`rev-specs`、`rev-requirements`               | 既存codeからtask、設計、test仕様、要件を逆生成           |
 
-このdotfilesではTsumiki commandをRulesync経由でも配布します。Claude Codeでは`/tsumiki-<name>`、Codexでは
+このdotfilesではTsumiki commandをRulesync経由で配布します。Claude Codeでは`/tsumiki-<name>`、Codexでは
 `$tsumiki-<name>`として呼び出します。たとえばhelpは`/tsumiki-help`または`$tsumiki-help`です。詳細は
 [`docs/rulesync.md`](rulesync.md)を参照してください。
 
@@ -684,14 +713,11 @@ Ponytailは、YAGNI、standard library、native platform機能、既存dependenc
 選ぶcoding workflowです。短いcodeを目的化するのではなく、security、accessibility、trust boundaryのvalidation、
 data lossを防ぐerror handlingは省略しません。
 
-| skill             | 用途                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| `ponytail`        | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる          |
-| `ponytail-review` | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す     |
-| `ponytail-audit`  | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する              |
-| `ponytail-debt`   | source内の`ponytail:` commentを収集し、意図的に先送りした制約と改善条件を一覧化する |
-| `ponytail-gain`   | 公開benchmarkに基づくcode量、cost、処理時間への影響をscoreboardで表示する           |
-| `ponytail-help`   | mode、skill、command、無効化方法をquick referenceとして表示する                     |
+| skill             | 用途                                                                            |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `ponytail`        | 最小の正しい実装を選ぶmode。`lite`、`full`、`ultra`の3段階を切り替えられる      |
+| `ponytail-review` | 現在のdiffから過剰なabstraction、不要なdependency、再実装されたstdlibなどを探す |
+| `ponytail-audit`  | repository全体を対象に、削除・単純化できる箇所を優先順位付きで報告する          |
 
 ### 使い方
 
@@ -713,7 +739,7 @@ correctness、security、performanceのreviewを置き換えないため、必�
 $ponytail-review を使って、現在のdiffから削除できるabstractionを探してください。
 ```
 
-APM は6つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
+APM は3つのスキルを個別に配布します。必要なときにスキルを直接呼び出してください。
 `pr-author-all-review` は一般レビューのあとに、同じ差分を `ponytail-review` で確認します。
 Ponytail の起動・モード切替用の hooks は配布しません。
 
@@ -906,6 +932,15 @@ Claude Code では既定で `name-only` にしており、スキル一覧に名�
 ```bash
 npx -y modern-web-guidance@latest search "animate a dialog modal backdrop"
 npx -y modern-web-guidance@latest retrieve "animate-to-from-top-layer"
+```
+
+`search` で合うものが無いときは、分類の一覧から探します（1.0.4 から skill もこの順で探します）。
+既存の画面に古い書き方が残っていないかは `legacy-scan` で調べ、見つかった項目ごとに `retrieve` で置き換え方を読みます。
+
+```bash
+npx -y modern-web-guidance@latest list --categories      # 分類の一覧
+npx -y modern-web-guidance@latest list -c ui-components  # その分類のガイド
+npx -y modern-web-guidance@latest legacy-scan src --json  # 置き換えられる古い実装を探す
 ```
 
 [Modern Web Guidance の公式ドキュメント](https://developer.chrome.com/docs/modern-web-guidance)

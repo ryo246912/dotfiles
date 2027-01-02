@@ -1,0 +1,14 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: antigravity
+version: 1.0.0
+description: Antigravity CLI network policy for the mise-based template
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # *.googleapis.com（cloudcode-pa など）は Balanced preset で許可済み。
+          - "antigravity.google:443"
+          - "antigravity.goog:443"
