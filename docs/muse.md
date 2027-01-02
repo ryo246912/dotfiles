@@ -70,9 +70,19 @@ mise --cd "$HOME" install npm:@akshar5/cohall
 mise run muse:relay start
 ```
 
-Cohallを更新するときはRelayを先に上げる。前景のRelayをCtrl-Cで止め、`mise run muse:relay start` で
-新しいバージョンを起動してから `mise run muse:relay status` で storage が encrypted のままか確認する。
-その後にsbxのclientとMuseのWorkerを上げる。既存のペアリングはそのまま使える。
+Cohallを更新するときはRelayを先に上げる。
+
+1. 起動中と同じ旧バージョンでRelayのバックアップを取る。新しいバージョンはRelayのDBを変えることがあるため。
+   Relayは起動したままでよい。出力の `encrypted` が true か確認し、バックアップは鍵ファイルと別の安全な場所へ保管する。
+
+   ```bash
+   mise exec npm:@akshar5/cohall@<旧バージョン> -- cohall relay backup <バックアップ先>
+   ```
+
+2. 前景のRelayをCtrl-Cで止め、同じターミナルで `mise run muse:relay start` を実行して新しいバージョンを起動する。
+3. Relayは前景で動き続けるため、別のターミナルで `mise run muse:relay status` を実行し、storage が encrypted のままか確認する。
+4. sbxのclientとMuseのWorkerを上げる。既存のペアリングはそのまま使える。
+
 手順は[Cohallの更新](https://github.com/AksharP5/cohall/blob/v0.16.18/docs/upgrade.md)を参照。
 
 最後のコマンドはホストMacで前景起動する。起動中は依頼ごとに再実行する必要はない。
