@@ -105,7 +105,7 @@ version = "1.4.0"
 "brew-cask:ryan-helou/tap/mac-memory-monitor" = "latest" # 1.6.1 renovate: depName=ryan-helou/MacMemoryMonitor
 "brew-cask:slack"                             = "latest" # 4.51.180
 "brew-cask:syncthing-app"                     = "latest" # 2.1.2-1
-"brew-cask:t3-code@nightly"                   = "latest" # 0.1.18-nightly.20261220.6533
+"brew-cask:t3-code@nightly"                   = "latest" # 0.1.19-nightly.20270102.7171
 # 独自 tap の cask。Thaw 3 は macOS 27 必須のため、macOS 26 では 2.x を使う
 "brew-cask:thaw-app/tap/thaw@2" = "latest" # 2.1.0 renovate: depName=thaw-app/Thaw
 "brew-cask:vicinae"             = "latest" # 0.28.2
