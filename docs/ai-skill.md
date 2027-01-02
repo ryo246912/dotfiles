@@ -382,6 +382,9 @@ $explain-with-slides pr 123 日本語でレビュー担当者向けに、変更�
   Plannotator用のslash command fileを別途管理しません。
 - Claude Codeのplan review hookはRulesyncのglobal hook、Codexのplan review hookは`~/.codex/hooks.json`で
   設定します。どちらもplan終了時にCLIを呼び、Plannotatorが未インストールのhostでは何もせず終了します。
+  Claude Codeのterminal CLIから開いたplan reviewでは、Approveメニュー末尾の**Decide in Claude Code instead**で
+  承認せずにPlannotatorを閉じ、Claude Code自身のplan dialogで決められます（書いたcommentは送られません）。
+  T3 Code、desktop appのCode tab、`claude -p`、VS Code、Inboxが起動したsessionでは表示されません。
 - code、HTML、agent responseのreviewはhookでは自動起動せず、次のskillを明示的に呼び出します。
 
 ### HTML artifactを作成してreviewする
@@ -450,8 +453,9 @@ plannotator annotate 'http://localhost:8081' --app
 plannotator annotate 'http://localhost:5173/admin?tab=users' --app
 ```
 
-Plannotatorはdev serverを内部のrandom portでreverse proxyします。review起動時にeditor portと
-このlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、browserで自動的に開きます。
+Plannotatorはdev serverを内部のlive-app proxy port（`PLANNOTATOR_LIVE_PORT`の`19434`）でreverse proxyします。
+review起動時にeditor port（`19433`）とこのlive-app proxy portを同じport番号のままSSH reverse tunnelでmacOSへ公開し、
+browserで自動的に開きます。
 URLとCSPのoriginがcontainer内とhost側で一致するため、live iframeも表示できます。
 review中もnavigation、form操作、hot reload、WebSocketを利用できます。pen toolで要素をclickするか
 textを選択してcommentを付け、**Send Annotations**でfeedbackをagentへ戻します。
@@ -472,13 +476,15 @@ plannotator annotate 'http://localhost:8081' --static --no-jina
 host側のPlannotator URLで「接続が拒否されました」と表示される場合は、tunnelの状態とlogを確認します。
 
 ```bash
-ps -ef | grep '[s]sh.*127.0.0.1:19433'
+ps -ef | grep -E '[s]sh.*127.0.0.1:(19433|19434)'
 cat ~/.cache/plannotator-tunnels/19433.log
+cat ~/.cache/plannotator-tunnels/19434.log
 ```
 
-`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。複数のsandboxが同時に
-Plannotatorを使うとeditor portの`19433`が衝突するため、reviewするsandboxは1つだけにしてください。
-`19433`は`PLANNOTATOR_PORT`です。変更する場合は、この確認commandも同じ値に読み替えます。
+`plannotator-browser`はreview起動ごとに必要な2本のtunnelを起動します。同じmac-hostへ接続するsandboxは、
+editor portの`19433`とlive-app proxy portの`19434`を共有するため、同時にreviewするsandboxは1つだけにしてください。
+`19433`は`PLANNOTATOR_PORT`、`19434`は`PLANNOTATOR_LIVE_PORT`です（どちらも`sbx-agent`が渡します）。
+変更する場合は、この確認commandも同じ値に読み替えます。
 Plannotatorとdev serverのprocessは、review中はterminalで終了させないでください。
 
 ### code diffをreviewする
@@ -494,6 +500,26 @@ GitHub PRをreviewする場合はPR URLを渡します。
 ```text
 $plannotator-review https://github.com/owner/repository/pull/123
 ```
+
+0.29.56以降、PRに投稿せずagentにだけreviewを返すときは`--agent-only`を付けます。review画面からPRへ投稿する手段が無くなり、
+serverも投稿を拒否するため、commentとApproveはagentにだけ届きます（[#6416](https://github.com/backnotprop/plannotator/pull/6416)）。
+あわせて0.29.56から、`--agent-only`の有無にかかわらず、PRの本文やPR上のcommentに付けたnoteも個別の項目としてagentに届きます。
+
+```text
+$plannotator-review https://github.com/owner/repository/pull/123 --agent-only
+```
+
+skillを使わずに起動するときは、CLIに同じflagを渡します。
+
+```bash
+plannotator review 'https://github.com/owner/repository/pull/123' --agent-only
+```
+
+0.29.54以降、plan review・annotateでは画像をクリックしてその位置にcommentを付けたり、dragで範囲を指定したりできます。
+agentには画像上の正確な位置が渡ります（[#6299](https://github.com/backnotprop/plannotator/pull/6299)）。
+0.29.55以降、code reviewに含まれる動画も同じviewerで開き、画面上の位置と再生時刻にcommentを付けられます。
+agentとGitHub / GitLabへは位置と再生時刻を文章で送ります。review画面の動画は、再生ボタン付きの静止画として表示されます
+（[#6374](https://github.com/backnotprop/plannotator/pull/6374)）。
 
 ### agentの最後の返答をreviewする
 
