@@ -245,7 +245,8 @@ rulesync v47 から、グローバル出力は `CLAUDE_CONFIG_DIR` に従いま�
 グローバル出力（`config.toml` の `mcp_servers`・`hooks.json`・`AGENTS.md` など）も `CODEX_HOME` に従います
 （skill と command は引き続き `~/.agents/skills/`）。
 `mise run rulesync:generate` と `mise run rulesync:generate-commands` はグローバル生成のときだけ `CLAUDE_CONFIG_DIR` と `CODEX_HOME` を外して実行するため、
-`~/.claude-account2` などを指すシェルや、`sbx-agent` が `CODEX_HOME` を設定した sandbox から実行しても `~/.claude`・`~/.codex` へ生成されます。
+ホストで `CLAUDE_CONFIG_DIR`・`CODEX_HOME` が `~/.claude-account2` などを指すシェルから実行しても `~/.claude`・`~/.codex` へ生成されます。
+`sbx-agent` の sandbox の中では `HOME` が `/home/agent` で、ホストの `~/.config/rulesync` も無いため、グローバル生成はホストのシェルで実行してください。
 グローバル生成を `rulesync generate` で直接実行するときは、`env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate` を使ってください。
 
 ### `'baseDirs' config field is deprecated; use 'outputRoots' instead.`

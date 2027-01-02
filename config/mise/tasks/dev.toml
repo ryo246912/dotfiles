@@ -145,7 +145,7 @@ fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
   # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を、v57+ は CODEX_HOME を使うため、
-  # account2/work3 のシェルや sbx-agent の sandbox からでも ~/.claude・~/.codex へ生成する
+  # ホストの account2/work3 のシェルからでも ~/.claude・~/.codex へ生成する
   (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
