@@ -23,7 +23,7 @@ if [[ -z "$device" ]]; then read -r -p 'Muse worker ID: ' device; fi
 [[ -n "$device" && -n "$label" ]] || { echo 'Worker ID and label are required.' >&2; exit 2; }
 exec cohall pair --client-only --allow-device="$device" --label="$label"
 '''
-tools = { "npm:@akshar5/cohall" = "0.16.7" }
+tools = { "npm:@akshar5/cohall" = "0.16.18" }
 usage = '''
 flag "--allow-device <id>" help="Muse worker ID; prompted when omitted"
 flag "--label <name>" help="Client label (default: t3-muse-sbx)"
@@ -63,7 +63,7 @@ case "$operation" in
   *) echo "Unknown Relay operation: $operation" >&2; exit 2 ;;
 esac
 '''
-tools = { "npm:@akshar5/cohall" = "0.16.7", "aqua:junegunn/fzf" = "0.77.0" }
+tools = { "npm:@akshar5/cohall" = "0.16.18", "aqua:junegunn/fzf" = "0.77.0" }
 usage = '''
 cmd "start" help="Run Relay on 127.0.0.1:8787 in foreground; Ctrl-C stops it"
 cmd "status" help="Show Relay storage status and check local HTTP health"
