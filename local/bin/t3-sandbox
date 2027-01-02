@@ -205,6 +205,7 @@ def choose_muse_command():
         "ask": "Museへ新しい質問・調査を依頼（期限15分）",
         "bots": "依頼先のbot一覧と完全な宛先を確認",
         "status": "依頼の進捗・回答・追加入力の要求を確認",
+        "wait": "依頼の完了を待って回答を受け取る（再送しない、既定15分）",
         "answer": "Museからの追加質問に回答して同じ依頼を再開",
         "retry": "送信結果が不明な依頼を元のID・期限・本文で再送",
         "doctor": "Relayへの接続とclient設定を診断",
@@ -1155,7 +1156,7 @@ def main():
     cli.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はホストの T3）。省略時は fzf で選択")
     cli.add_argument("arguments", nargs=argparse.REMAINDER, help="操作または T3 CLI の引数")
     muse = sub.add_parser("muse-cli", allow_abbrev=False,
-                          description="Muse 操作: relay / pair / link / ask / bots / status / answer / retry / doctor / inbox / cancel")
+                          description="Muse 操作: relay / pair / link / ask / bots / status / wait / answer / retry / doctor / inbox / cancel")
     muse.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     muse.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はこの Mac）。省略時は fzf で選択")
     muse.add_argument("arguments", nargs=argparse.REMAINDER, help="Muse 操作と引数。link は対話登録")

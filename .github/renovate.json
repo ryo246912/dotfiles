@@ -294,6 +294,25 @@
     },
     {
       "customType": "regex",
+      "description": "mise タスクの tools に固定した npm パッケージを更新する。mise manager はタスクの tools を読まないため。depName を mise manager と揃え、config.toml と同じ PR にまとめる。config/mise/tasks/muse-local.toml は sbx 側への symlink なので対象にしない",
+      "managerFilePatterns": ["config/mise/tasks/muse.toml", "config/sbx/tasks/*.toml"],
+      "matchStrings": ["\"npm:(?<packageName>[^\"]+)\"\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "npm:{{{packageName}}}",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "mise タスクの tools に固定した aqua: の GitHub リリースを更新する。depName を mise manager と揃え、config.toml と同じ PR にまとめる。config/mise/tasks/muse-local.toml は sbx 側への symlink なので対象にしない",
+      "managerFilePatterns": ["config/mise/tasks/muse.toml", "config/sbx/tasks/*.toml"],
+      "matchStrings": [
+        "\"aqua:(?<packageName>[^/\"]+/[^/\"]+)\"\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "aqua:{{{packageName}}}",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
       "description": "http:coderabbit のバージョンを更新する",
       "managerFilePatterns": ["config/mise/**/*.toml", "config/sbx/mise.toml"],
       "matchStrings": [

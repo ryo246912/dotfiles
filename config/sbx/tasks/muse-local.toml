@@ -26,7 +26,7 @@ if [[ "$operation" == prompt ]]; then
         read -r -p 'Original UTC deadline: ' usage_deadline
       fi
       ;;
-    status|cancel|answer)
+    status|wait|cancel|answer)
       read -r -p 'Task ID: ' usage_task_id
       if [[ "$operation" == answer ]]; then
         read -r -p 'Question ID: ' usage_request_id
@@ -63,14 +63,19 @@ case "$operation" in
     printf '%s' "${usage_message?}" | cohall answer --request-id="${usage_request_id:?}" --message - -- "${usage_task_id:?}"
     ;;
   status|cancel) exec cohall "$operation" -- "${usage_task_id:?}" ;;
+  wait)
+    timeout=${usage_timeout:-900}
+    [[ "$timeout" =~ ^[1-9][0-9]*$ ]] && (( timeout >= 5 && timeout <= 86400 )) || fail 'Timeout must be 5-86400 seconds.'
+    exec cohall wait --timeout "$timeout" -- "${usage_task_id:?}"
+    ;;
   bots|doctor|inbox) exec cohall "$operation" ;;
 esac
 '''
-tools = { "npm:@akshar5/cohall" = "0.16.7" }
+tools = { "npm:@akshar5/cohall" = "0.16.18" }
 usage = '''
 cmd "prompt" help="Enter arguments for an operation selected on the host" {
   arg "<operation>" {
-    choices "link" "ask" "bots" "status" "answer" "retry" "doctor" "inbox" "cancel"
+    choices "link" "ask" "bots" "status" "wait" "answer" "retry" "doctor" "inbox" "cancel"
   }
 }
 cmd "link" help="Register this environment as a client; enter the token interactively" {
@@ -91,6 +96,10 @@ cmd "doctor" help="Check the connection"
 cmd "inbox" help="List tasks"
 cmd "status" help="Get a task's result or pending question" {
   arg "<task-id>"
+}
+cmd "wait" help="Wait for a task's result without resending; Ctrl-C stops only the wait" {
+  arg "<task-id>"
+  flag "--timeout <seconds>" help="Seconds to wait, 5-86400 (default: 900)"
 }
 cmd "cancel" help="Cancel a task" {
   arg "<task-id>"

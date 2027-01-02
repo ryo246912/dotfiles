@@ -2,7 +2,7 @@
 
 T3のCodex / Claude → Cohall Relay → Muse Worker → adapter / Watcher → Muse
 という経路で依頼し、同じCohall taskの結果をT3へ持ち帰る。
-Cohall 0.16.7、Node 24以上を使う。Grok BotアカウントやExecutorは不要。
+Cohall 0.16.18、Node 24以上を使う。Grok BotアカウントやExecutorは不要。
 
 ## 使えるようになるまでの流れ
 
@@ -48,12 +48,12 @@ fzfはMac側の操作・対象選択に使い、sbx内では使用しない。
 Museの内部タスクにも使用バージョンを指定しているため、既存sbxのmise設定に
 ツールの宣言がなくても、そのタスクでは指定バージョンを使う。
 導入を待つか、sbx内で
-`mise install npm:@akshar5/cohall@0.16.7` を実行し、
+`mise install npm:@akshar5/cohall@0.16.18` を実行し、
 `mise tasks ls` に `muse:cli` が出ることを確認する。
 登録前に、タスクと同じバージョンを指定して起動を確認する。
 
 ```bash
-mise exec npm:@akshar5/cohall@0.16.7 -- cohall --version
+mise exec npm:@akshar5/cohall@0.16.18 -- cohall --version
 ```
 
 `mise which` はタスク専用の `tools` 宣言を参照しないため、この確認には使わない。
@@ -69,6 +69,21 @@ mise bootstrap dotfiles apply
 mise --cd "$HOME" install npm:@akshar5/cohall
 mise run muse:relay start
 ```
+
+Cohallを更新するときはRelayを先に上げる。
+
+1. 起動中と同じ旧バージョンでRelayのバックアップを取る。新しいバージョンはRelayのDBを変えることがあるため。
+   Relayは起動したままでよい。出力の `encrypted` が true か確認し、バックアップは鍵ファイルと別の安全な場所へ保管する。
+
+   ```bash
+   mise exec npm:@akshar5/cohall@<旧バージョン> -- cohall relay backup <バックアップ先>
+   ```
+
+2. 前景のRelayをCtrl-Cで止め、同じターミナルで `mise run muse:relay start` を実行して新しいバージョンを起動する。
+3. Relayは前景で動き続けるため、別のターミナルで `mise run muse:relay status` を実行し、storage が encrypted のままか確認する。
+4. sbxのclientとMuseのWorkerを上げる。既存のペアリングはそのまま使える。
+
+手順は[Cohallの更新](https://github.com/AksharP5/cohall/blob/v0.16.18/docs/upgrade.md)を参照。
 
 最後のコマンドはホストMacで前景起動する。起動中は依頼ごとに再実行する必要はない。
 Ctrl-C・ターミナル終了・Macのスリープで中継が止まる。
@@ -157,8 +172,8 @@ MuseにはTailscale ServeのHTTPS URLを渡す。adapterのポートはMuse VM�
 
 ```text
 Cohallの受信専用Workerになるための準備をしてください。
-公式仕様: https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md#send-work-to-muse
-Node 24以上と @akshar5/cohall@0.16.7 を使ってください。
+公式仕様: https://github.com/AksharP5/cohall/blob/v0.16.18/docs/muse.md#send-work-to-muse
+Node 24以上と @akshar5/cohall@0.16.18 を使ってください。
 既存の設定・プロセスがあれば確認して再利用し、再登録や二重起動はしないでください。
 この段階ではTailscaleへの新規参加とCohall登録は行わず、準備完了後に止めてください。
 
@@ -320,12 +335,15 @@ Macの対話ターミナルで対象指定を省略するとfzfで選ぶ。
 mise run muse:cli bots              # 宛先一覧
 mise run muse:cli ask '@完全な宛先' --question='調査してほしい質問'
 mise run muse:cli status <task-id>  # 回答・進捗
+mise run muse:cli wait <task-id>    # 完了まで待って回答を受け取る（既定15分、--timeout=<秒>）
 mise run muse:cli answer <task-id> --request-id=<question-id> --message="回答"
 mise run muse:cli cancel <task-id>  # 中止
 mise run muse:cli doctor            # 接続診断
 ```
 
 `status` が `needs_input` なら、その応答の質問IDを `answer --request-id` に指定して回答し、同じtaskのstatusを再確認する。
+`ask` は依頼を送ってすぐ戻る。回答を待つときは `wait` を使う。Ctrl-Cやタイムアウトで止まるのは待機だけで、
+依頼は続く。同じ `wait` を再実行すれば再送せずに待ち直せる。`--timeout` は5〜86400秒。
 
 引数定義はmiseの `usage` に集約し、必須チェック・ヘルプ・補完をmiseに任せる。
 sbx内では `mise run muse:cli -- ask --help`、Macからは
@@ -367,7 +385,7 @@ Instagram連携の確認は別途「Museに自分の最新リールの再生数�
 
 ## 検証範囲
 
-Cohall 0.16.7の導入とCLIオプションを確認済み。TOML・Bash構文、miseでのタスク検出と
+Cohall 0.16.18の導入とCLIオプションを確認済み。TOML・Bash構文、miseでのタスク検出と
 引数転送、質問の引用文字・改行の保持、15分期限、不正引数の拒否、非TTYでのメニュー起動拒否、
 スキルの形式を検証済み。送信処理はスタブによる確認で、Museとの通信試験ではない。
 `mise bootstrap dotfiles diff` と配置予定の確認も実施済み。
@@ -376,8 +394,8 @@ T3 clientの登録・echo往復は別の確認項目として扱う。
 `link` のclient-only固定、TTY必須、HTTPS URL、既存設定の保護、fzfの操作選択・キャンセルを確認済み。
 登録コマンドの検証はスタブを使用し、実際のclient資格情報は発行しない。
 
-仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/muse.md)、
-[導入](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/install.md)、
-[アクセス制限](https://github.com/AksharP5/cohall/blob/v0.16.7/docs/security.md)。
+仕様: [Cohall Muse](https://github.com/AksharP5/cohall/blob/v0.16.18/docs/muse.md)、
+[導入](https://github.com/AksharP5/cohall/blob/v0.16.18/docs/install.md)、
+[アクセス制限](https://github.com/AksharP5/cohall/blob/v0.16.18/docs/security.md)。
 
 タスク定義: [miseの引数・サブコマンド](https://mise.jdx.dev/tasks/task-arguments.html)。
