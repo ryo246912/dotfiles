@@ -69,6 +69,30 @@ storeがインストール・設定されるため、通常はDocker Desktopが�
 Docker Desktopを使わないLinux環境では、環境に応じて`docker-credential-pass`や
 `docker-credential-secretservice`などを用意する。
 
+### Linux/WSL2 で pass を使う場合
+
+`pass` と `docker-credential-pass` を Docker CLI と同じ環境に導入し、使用する GPG 秘密鍵を
+インポートしてから、認証情報を保存する前に store を初期化する。`pass` は Linux 用の
+`mise bootstrap` で導入されるが、Docker helper の導入と store の初期化は手動で行う。
+Windows ではこの手順を WSL2 内で実行する。ネイティブ Windows の Docker 設定は配布しない。
+
+```sh
+command -v pass
+command -v docker-credential-pass
+gpg --list-secret-keys --keyid-format LONG
+```
+
+未初期化の場合は、上で確認した鍵の ID または fingerprint を指定して `pass init <GPG_KEY_ID>` を
+一度実行する。Git 用に同じ store を初期化済みなら再実行は不要。`PASSWORD_STORE_DIR` や
+`GNUPGHOME` を指定している場合は、初期化時と Docker 実行時で同じ値を使う。
+
+初期化後、ローカルの Docker 設定で `"credsStore": "pass"` を設定する。他のキーや既存の
+`credHelpers` は保持し、レジストリ別の指定が優先される点に注意する。`docker login` の前に
+`docker-credential-pass list` が成功することを確認する。
+
+詳細は [Docker credential helpers](https://github.com/docker/docker-credential-helpers#usage) と
+[Docker login](https://docs.docker.com/reference/cli/docker/login/#credential-stores) を参照。
+
 ### このリポジトリでの扱い
 
 `~/.docker/config.json`にはcredential設定だけでなく、`auths`、`currentContext`、`plugins`、
