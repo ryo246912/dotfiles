@@ -1,0 +1,13 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[django] show migration app [ex:python manage.py showmigrations issues]"
+  $ python manage.py showmigrations <app_name>
+
+recipe "[django] make migration"
+  $ python manage.py makemigrations --name <name>
+
+recipe "[django] migrate [ex:python manage.py migrate concierges 0031][zero:all reset,ex:python manage.py migrate concierges zero]"
+  $ python manage.py migrate <app_name> <migration_name>
+
+recipe "[django] check migration [ex:python manage.py sqlmigrate issues 0035]"
+  $ python manage.py sqlmigrate <app_name> <migration_name>

@@ -2,8 +2,8 @@
 % gh
 
 # pr list search[--search:1)commithash,2)'created:<2011-01-01',3)'word in:title''word in:title,body',4)'involves:USERNAME',5)'reviewed-by:USERNAME'][--author:USERNAME][-s:open|closed|merged|all][--limit:--state all --limit 100]
-gh pr list --author "" --assignee "" --search "<pr_search>" --state all --limit 100
-  --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName
+gh pr list --author "" --assignee "" --search "<pr_search>" --state all --limit 100 \
+  --json number,title,author,state,isDraft,updatedAt,createdAt,headRefName \
   --jq '
     ["no","title","author","state","draft","updatedAt","createdAt","branch"],
     ( .[] |

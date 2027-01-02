@@ -1,0 +1,22 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+recipe "[windows] scoop : list"
+  $ scoop list
+
+recipe "[windows] scoop : update"
+  $ scoop update <name>
+
+recipe "[windows] scoop : search"
+  $ scoop search <name>
+
+recipe "[windows] scoop : export"
+  $ scoop export > config/scoop/installed_apps.json
+
+recipe "[windows] winget : install [ex:winget install “A5:SQL Mk-2” –id “9NSBB9XTJW86”]"
+  $ winget install <package>
+
+recipe "[powershell] ls"
+  $ dir
+
+recipe "[powershell] rm"
+  $ del

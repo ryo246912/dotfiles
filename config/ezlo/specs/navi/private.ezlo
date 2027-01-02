@@ -1,0 +1,38 @@
+# navi-to-ezlo.py で config/navi/cheats から生成したファイル。直接編集せず `mise run ezlo:sync` で更新する。
+
+type cloudflare__project_name
+  $ zsh -f -c '( echo -e "blog\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type cloudflare__environment
+  $ zsh -f -c '( echo -e "production\npreview" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+type blog__branch
+  $ zsh -f -c '( echo -e "preview\n" ) | awk -F '\''[[:space:]][[:space:]]+'\'' '\''{ v = $0; d = $0; gsub(/\t/, "  ", v); gsub(/\t/, "  ", d); if (v != "") print v "\t" d }'\'''
+  cols value line
+  insert value
+  show line
+
+recipe "[cloudflare] pages : display project list"
+  $ wrangler pages project list
+
+recipe "[cloudflare] pages : display deploy list"
+  $ wrangler pages deployment list --project-name <project_name>
+  arg <project_name> cloudflare__project_name
+
+recipe "[cloudflare] pages : display deploy detail [--environment:\"production/preview\"]"
+  $ wrangler pages deployment tail --environment <environment>
+  arg <environment> cloudflare__environment
+
+recipe "[blog] git : create preview branch"
+  $ git branch -f <branch>
+  arg <branch> blog__branch
+
+recipe "[blog] git : push preview branch(deploy)"
+  $ git push -f origin <branch>
+  arg <branch> blog__branch

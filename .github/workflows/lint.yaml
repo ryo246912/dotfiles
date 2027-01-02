@@ -64,6 +64,11 @@ jobs:
         background: true
         run: mise run lint:skills
 
+      - name: ezlo specs
+        id: lint-ezlo
+        background: true
+        run: mise run lint:ezlo
+
       - name: wait for all lints
         wait-all: true
 

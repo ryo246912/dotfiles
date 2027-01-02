@@ -5,7 +5,7 @@
 ssh -i <private_key> -p <port> <user>@<host>
 
 # ssh : login by .ssh/config [-l:login user][-A:Forward Agent][ex:ssh -A user@example.com]
-ssh -AT <user>@<host>
+ssh -A -l <user> <host>
 
 # ssh : locale [SendEnv LANG LC_*:take over local locale]
 vim /etc/ssh/ssh_config

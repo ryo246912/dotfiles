@@ -1,5 +1,6 @@
 ```sh
 % SQL(BigQuery)
+; ezlo:skip
 
 # show tables [ex:dataset=logs, xx='appengine_googleapis_com_request_log_%']
 SELECT * FROM <dataset>.INFORMATION_SCHEMA.TABLES where table_name like '<xx>_%';

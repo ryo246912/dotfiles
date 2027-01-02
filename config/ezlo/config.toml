@@ -1,0 +1,6 @@
+# ezlo の設定。既定値は https://github.com/denisidoro/ezlo/blob/main/docs/configuration.md を参照する。
+# spec は既定の ~/.config/ezlo/specs（config/ezlo/specs）から読む。navi/ は ezlo:sync で生成する。
+
+[generators]
+# navi から変換した generator は gh や AWS などの API を呼ぶため、既定の 1s では打ち切られる
+timeout = "10s"

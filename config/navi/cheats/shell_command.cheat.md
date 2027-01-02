@@ -51,7 +51,7 @@ df -h<_--total>
 du -csh
 
 # find : find path (option) [ex:find . -name '*.app'][-depth,-maxdepth,-mindepth:directory depth][-printf:print format]
-find . --depth 1
+find . -maxdepth 1
 
 # find : output directory [-type:d,f,l=link][-path:pathname ex:./app/src/models/users][-not:not operator]
 find . -type d -path '*' -not -path '.*'
