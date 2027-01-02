@@ -859,6 +859,64 @@ secretを含むファイルを新たに track する場合は、`encrypt = true`
 `[history.encryption].recipients` を最初の checkpoint から設定すること
 （後から暗号化しても、それ以前の平文履歴は残る）。
 
+### history の暗号化
+
+track entry はすべて `encrypt = true` にしてあり（`config/mise/config.toml` の個別ファイルと、
+`templates/mise/history-track.toml.tera` が生成する `~/.config` の entry）、history
+（ローカルの `repo.git` と origin）には age で暗号化した内容だけが入る。手元の
+`history diff`・`rollback` は復号して動くので、操作はこれまでと同じ（実機確認済み）。
+
+- **例外は `~/.config/mise`。** mise は自身の設定の暗号化を
+  `encrypt an external dotfile source instead of configuration` で拒否する
+  （新しいマシンが復号前に読む必要があるため。実機確認済み）。そのためテンプレートは
+  `mise/` を暗号化する `~/.config` の include から外し、平文の `"~/.config/mise"` entry として
+  別に宣言する。中身は公開 repo の `config/mise` と同じで、`config.local.toml` は mise が
+  常に記録しない。
+- **秘密鍵は `~/.config/mise/age.txt`。** mise の既定の identity パスで、
+  `[history] exclude` で明示的に除外している。
+- **recipients は公開鍵。** 公開 repo に置いてよい。不正な値（初期値のプレースホルダ）の
+  間は `cannot save: invalid age recipient` で保存が失敗し、平文にはフォールバックしない。
+- `age1yubikey1...` のような plugin recipient やパスフレーズ付き SSH 鍵は、background で
+  動く history-watch が扱えず自動保存が止まるので使わない。
+
+#### 初回セットアップ（平文の history がすでに origin にある場合）
+
+暗号化を有効にしても過去の平文 checkpoint は残り、mise は push 前の検査でそれを
+見つけると sync を拒否する。過去の checkpoint を引き継ぐ必要は薄いので、history を
+作り直す。
+
+```sh
+# 0) すべてのマシンで watcher を止める（作り直しの途中で古い store が書き戻さないように）
+mise bootstrap services remove mise-history
+
+# 1) 各マシンで age 鍵を作り、表示された公開鍵（age1...）を控える
+mise exec -- age-keygen -o ~/.config/mise/age.txt
+chmod 600 ~/.config/mise/age.txt
+#    別途 recovery 用の鍵を1つ作り、秘密鍵はオフライン（パスワードマネージャー等）に保管する
+
+# 2) config/mise/config.toml の [history.encryption].recipients を公開鍵に置き換えて
+#    push し、全マシンで pull する（post-merge の apply で conf.d も再生成される）
+
+# 3) 平文が入っていたか確認する（入っていたらトークンをローテートする）
+repo="${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}/history/repo.git"
+git --git-dir="$repo" log --all --name-only --format= | sort -u
+
+# 4) 1台目: store を退避して暗号化した最初の checkpoint を作り、空にした origin へ送る
+#    （GitHub 上で dotfiles-history を作り直すか、別名の空の private repo を用意する。
+#    mise は無関係な履歴で origin を置き換えないため）
+mv "$(dirname "$repo")" "$(dirname "$repo").bak-plaintext"
+mise bootstrap dotfiles save --description "start encrypted history"
+mise bootstrap dotfiles origin set https://github.com/ryo246912/dotfiles-history.git
+mise bootstrap dotfiles sync
+
+# 5) 2台目以降: store を退避して origin から取り込む
+mv "$(dirname "$repo")" "$(dirname "$repo").bak-plaintext"
+mise bootstrap --adopt https://github.com/ryo246912/dotfiles-history.git
+
+# 6) 全マシンが済んだら watcher を戻す。動作を確認したら *.bak-plaintext を削除する
+mise bootstrap services apply
+```
+
 ## ハマりどころ
 
 - `add`/`edit` はデフォルトで**グローバル設定**（`~/.config/mise/config.toml`）に書く。

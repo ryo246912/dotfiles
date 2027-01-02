@@ -219,9 +219,13 @@ lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 includes = ["tasks/*.toml"]
 
 # 会社のリポジトリを並べた agent-lessons の収集対象（targets.<name>.yml）は、~/.config に実ファイルとして置くため、
-# mise history（dotfiles-history への同期を含む）に記録しない
+# mise history（dotfiles-history への同期を含む）に記録しない。
+# age.txt は history の暗号化（下の [history.encryption]）に使う秘密鍵なので記録しない。
 [history]
-exclude = ["~/.config/agent-lessons/targets.*.yml"]
+exclude = [
+    "~/.config/agent-lessons/targets.*.yml",
+    "~/.config/mise/age.txt",
+]
 
 [settings.pipx]
 uvx = true
@@ -257,13 +261,33 @@ value  = 10
 # symlink-each はリンクだけが history に残り、内容の履歴は repo の Git で追う。
 # ~/.apm・~/.claude・~/.codex は下記の個別ファイルだけを対象とし、ディレクトリ全体は track しない。
 # ~/.local は個別ファイルも対象外。ログ・キャッシュ・認証情報の記録や origin 同期への混入を防ぐ。
+#
+# 秘匿化: track entry はすべて encrypt = true にし、history（ローカル git と origin）には
+# age で暗号化した内容だけを保存する（手元の history diff/rollback は復号して使える）。
+# 例外は ~/.config/mise で、mise は自身の設定の暗号化を拒否する
+# （`encrypt an external dotfile source instead of configuration`。新しいマシンが復号前に
+# 読む必要があるため）。conf.d/history-track.toml が平文の entry として別に宣言する。
+# recipients は公開鍵なので公開 repo に置いてよい。秘密鍵は各マシンの
+# ~/.config/mise/age.txt（mise の既定 identity パス）に置き、上の [history] exclude で除外する。
+# background の history-watch が止まるため、plugin recipient（age1yubikey1... 等）や
+# パスフレーズ付き SSH 鍵は使わない。手順は docs/mise.md の「history の暗号化」参照。
+[history.encryption]
+# TODO: 各マシンの age 公開鍵（age-keygen が表示する "Public key: age1..."）と、
+# オフライン保管する recovery 鍵の公開鍵に置き換える。不正な recipient の間は
+# history の保存が失敗する（mise は平文へフォールバックしない）。
+recipients = [
+    "age1REPLACE_WITH_MAC_PUBLIC_KEY",
+    "age1REPLACE_WITH_LINUX_PUBLIC_KEY",
+    "age1REPLACE_WITH_RECOVERY_PUBLIC_KEY",
+]
+
 [dotfiles]
-"~/.apm/apm.lock.yaml"                       = { mode = "track" }
-"~/.apm/apm.yml"                             = { mode = "track" }
-"~/.claude/settings.json"                    = { mode = "track" }
-"~/.codex/config.toml"                       = { mode = "track" }
-"~/.codex/hooks.json"                        = { mode = "track" }
-"~/.config/ghostty/config"                   = { mode = "track" }
-"~/.config/git/config"                       = { mode = "track" }
-"~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track" }
-"~/.zshenv"                                  = { mode = "track" }
+"~/.apm/apm.lock.yaml"                       = { mode = "track", encrypt = true }
+"~/.apm/apm.yml"                             = { mode = "track", encrypt = true }
+"~/.claude/settings.json"                    = { mode = "track", encrypt = true }
+"~/.codex/config.toml"                       = { mode = "track", encrypt = true }
+"~/.codex/hooks.json"                        = { mode = "track", encrypt = true }
+"~/.config/ghostty/config"                   = { mode = "track", encrypt = true }
+"~/.config/git/config"                       = { mode = "track", encrypt = true }
+"~/.t3/userdata/themes/compact-sidebar.json" = { mode = "track", encrypt = true }
+"~/.zshenv"                                  = { mode = "track", encrypt = true }

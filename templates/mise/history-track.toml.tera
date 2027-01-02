@@ -13,18 +13,26 @@
 #   混ぜると ~/.config 全体を walk するようになるため（実機確認済み）、直下のファイルは
 #   include ではなく個別の track entry にしている。
 # - exec は repo の checkout ルートで実行される前提（`mise bootstrap` 全般と同じ制約）。
+# - 内容は age で暗号化して history に保存する（encrypt = true。recipients は
+#   config/mise/config.toml の [history.encryption]）。mise は自身の設定の暗号化を拒否する
+#   ため、mise/ だけは include から外し、平文の "~/.config/mise" entry で track する。
 [dotfiles."~/.config"]
 mode = "track"
+encrypt = true
 include = [
 {%- for name in exec(command="find config config-mac config-linux -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sed 's|.*/||' | sort -u") | trim | split(pat="\n") %}
-{%- if name != "" %}
+{%- if name != "" and name != "mise" %}
   "{{ name }}/**",
 {%- endif %}
 {%- endfor %}
 ]
+
+[dotfiles."~/.config/mise"]
+mode = "track"
 {% for name in exec(command="find config config-mac config-linux -mindepth 1 -maxdepth 1 ! -type d 2>/dev/null | sed 's|.*/||' | sort -u") | trim | split(pat="\n") %}
 {%- if name != "" %}
 [dotfiles."~/.config/{{ name }}"]
 mode = "track"
+encrypt = true
 {% endif %}
 {%- endfor %}
