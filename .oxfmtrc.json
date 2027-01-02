@@ -10,6 +10,7 @@
     "config/navi/**",
     "unmanaged/rectangle/**",
     "unmanaged/thaw/**",
+    "config-mac/tinycast/**",
     "config-mac/vicinae/**",
     "**/bun.lock",
     ".claude/skills/**",

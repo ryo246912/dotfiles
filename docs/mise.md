@@ -106,7 +106,7 @@ mise bootstrap packages upgrade
 mise bootstrap packages prune --dry-run
 ```
 
-zabrze abbr（`config/zabrze/mise.toml`）: `mba` = apply、`mbu` = use、`mbs` = status。
+zabrze abbr（`config/zabrze/mise.toml`）: `mba` = apply、`mbu` = use、`mbs` = status、`mbup` = upgrade。
 
 macOS defaults:
 

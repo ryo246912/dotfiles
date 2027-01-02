@@ -29,6 +29,11 @@ snippet         = "mise bootstrap packages status"
 trigger-pattern = "^mbs$"
 
 [[snippets]]
+name            = "mise bootstrap packages upgrade"
+snippet         = "mise bootstrap packages upgrade"
+trigger-pattern = "^mbup$"
+
+[[snippets]]
 name    = "mise ls --current"
 snippet = "mise ls --current"
 trigger = "mls"
