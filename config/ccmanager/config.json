@@ -22,7 +22,9 @@
     "autoDirectory": true,
     "autoDirectoryPattern": "../worktrees/{project}-{branch}",
     "copySessionData": true,
-    "sortByLastSession": false
+    "sortByLastSession": true,
+    "autoUseDefaultBranch": false,
+    "includeRemoteBranches": true
   },
   "command": {
     "command": "claude"
@@ -57,6 +59,16 @@
         "detectionStrategy": "claude"
       },
       {
+        "id": "11",
+        "name": "Claude Work3-2",
+        "command": "sh",
+        "args": [
+          "-c",
+          "CLAUDE_CONFIG_DIR=\"$HOME/.claude-work3-2\" exec claude --dangerously-skip-permissions"
+        ],
+        "detectionStrategy": "claude"
+      },
+      {
         "id": "codex",
         "name": "Codex",
         "command": "codex",
@@ -76,8 +88,32 @@
         "id": "sbx",
         "name": "Claude account1 (Docker Sandbox)",
         "command": "zsh",
-        "args": ["-c", "exec sbx-agent claude -- \"$@\"", "sbx-agent"],
-        "fallbackArgs": ["-c", "exec sbx-agent claude -- \"$@\"", "sbx-agent"],
+        "args": [
+          "-c",
+          "exec sbx-agent claude --claude-account account1 --name-prefix a1 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "fallbackArgs": [
+          "-c",
+          "exec sbx-agent claude --claude-account account1 --name-prefix a1 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "detectionStrategy": "claude"
+      },
+      {
+        "id": "sbx-oauth-chrome",
+        "name": "Claude OAuth(Docker Sandbox)",
+        "command": "zsh",
+        "args": [
+          "-c",
+          "CLAUDE_CODE_ENABLE_CFC=1 exec sbx-agent claude --claude-oauth --name-prefix oauth -- \"$@\"",
+          "sbx-agent"
+        ],
+        "fallbackArgs": [
+          "-c",
+          "CLAUDE_CODE_ENABLE_CFC=1 exec sbx-agent claude --claude-oauth --name-prefix oauth -- \"$@\"",
+          "sbx-agent"
+        ],
         "detectionStrategy": "claude"
       },
       {
@@ -86,12 +122,12 @@
         "command": "zsh",
         "args": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-account2\" --name-suffix a2 -- \"$@\"",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-account2\" --claude-account account2 --name-prefix a2 -- \"$@\"",
           "sbx-agent"
         ],
         "fallbackArgs": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-account2\" --name-suffix a2 -- \"$@\"",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-account2\" --claude-account account2 --name-prefix a2 -- \"$@\"",
           "sbx-agent"
         ],
         "detectionStrategy": "claude"
@@ -102,12 +138,28 @@
         "command": "zsh",
         "args": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3\" --name-suffix w3 -- \"$@\"",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3\" --claude-account work3 --name-prefix w3 -- \"$@\"",
           "sbx-agent"
         ],
         "fallbackArgs": [
           "-c",
-          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3\" --name-suffix w3 -- \"$@\"",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3\" --claude-account work3 --name-prefix w3 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "detectionStrategy": "claude"
+      },
+      {
+        "id": "sbx-work3-2",
+        "name": "Claude Work3-2 (Docker Sandbox)",
+        "command": "zsh",
+        "args": [
+          "-c",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
+          "sbx-agent"
+        ],
+        "fallbackArgs": [
+          "-c",
+          "exec sbx-agent claude --config-dir \"$HOME/.claude-work3-2\" --claude-account work3-2 --name-prefix w32 -- \"$@\"",
           "sbx-agent"
         ],
         "detectionStrategy": "claude"
@@ -132,5 +184,14 @@
     "defaultPresetId": "1",
     "selectPresetOnStart": true
   },
-  "worktreeHooks": {}
+  "worktreeHooks": {
+    "post_creation": {
+      "command": "",
+      "enabled": false
+    }
+  },
+  "autoApproval": {
+    "enabled": false,
+    "timeout": 120
+  }
 }

@@ -44,7 +44,45 @@ __generate_and_load_completion() {
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "mise")
-            [ ! -f "$completion_file" ] && mise completion zsh > "$completion_file" 2>/dev/null
+            # 補完 script の中身は mise の版で変わる（以前は usage CLI の complete-word を呼び、
+            # 今は mise 自身の __complete_word__ を呼ぶ）。mise 本体が更新されたら作り直す。
+            # `mise` は上で function に置き換えているため、実体の path は $commands から引く。
+            if [[ ! -s "$completion_file" || "${commands[mise]}" -nt "$completion_file" ]]; then
+                local completion_tmp
+                if completion_tmp=$(command mktemp "${completion_file}.XXXXXX") &&
+                    mise completion zsh > "$completion_tmp" 2>/dev/null &&
+                    [[ -s "$completion_tmp" ]] &&
+                    command mv -f -- "$completion_tmp" "$completion_file"; then
+                    :
+                else
+                    [[ -n "$completion_tmp" ]] && command rm -f -- "$completion_tmp"
+                fi
+            fi
+            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            ;;
+        "docker")
+            if [[ ! -s "$completion_file" ]]; then
+                # 旧い空 stub は共有 fpath に残っていてもシステム補完を隠さないよう除く。
+                [[ -f "$completion_file" ]] && command rm -f -- "$completion_file"
+                local completion_tmp
+                completion_tmp=$(command mktemp "${completion_file}.XXXXXX") || return 1
+                if docker completion zsh > "$completion_tmp" 2>/dev/null && [[ -s "$completion_tmp" ]]; then
+                    command mv -f -- "$completion_tmp" "$completion_file" || {
+                        command rm -f -- "$completion_tmp"
+                        return 1
+                    }
+                else
+                    command rm -f -- "$completion_tmp"
+                    return 1
+                fi
+            fi
+            fpath=("$MISE_COMPLETIONS_DIR" $fpath)
+            # compinit は main.zsh で実行済みなので、初回生成時も登録する。
+            autoload -Uz _docker
+            compdef _docker docker
+            ;;
+        "ov")
+            [ ! -s "$completion_file" ] && ov --completion zsh > "$completion_file" 2>/dev/null
             fpath=("$MISE_COMPLETIONS_DIR" $fpath)
             ;;
         "taws")
@@ -56,16 +94,11 @@ __generate_and_load_completion() {
 
 # atuin
 if command -v atuin >/dev/null 2>&1; then
-    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r)"
+    # 18.13.0 以降は既定で ? が Atuin AI にbindされるため無効化する
+    eval "$(atuin init zsh --disable-up-arrow --disable-ctrl-r --disable-ai)"
     export ATUIN_CONFIG_DIR="$HOME/.config/atuin"
     __generate_and_load_completion "atuin"
-    # daemon.autostart は atuin 18.13.0 以降の機能で、18.8.0 では無視される。
-    # daemon.enabled = true だとコマンド記録時に daemon へ接続するため、未起動ならここで起動する。
-    # 18.8.0 の daemon は起動時に古いソケットを消さないので、プロセスが無ければ残骸を消してから起動する。
-    if ! pgrep -f "atuin daemon" >/dev/null 2>&1; then
-        rm -f "${XDG_RUNTIME_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/atuin}/atuin.sock"
-        (atuin daemon >/dev/null 2>&1 &)
-    fi
+    # daemon は config.toml の daemon.autostart で必要時に自動起動される
 fi
 
 # aws-vault
@@ -89,6 +122,11 @@ if command -v delta >/dev/null 2>&1; then
     compdef _gnu_generic delta
 fi
 
+# docker
+if command -v docker >/dev/null 2>&1; then
+    __generate_and_load_completion "docker"
+fi
+
 # fnox
 if command -v fnox >/dev/null 2>&1; then
     # BWS_ACCESS_TOKEN は bws provider 自体が要求する bootstrap 値なので、fnox activate より前に
@@ -103,13 +141,12 @@ fi
 
 # fzf
 if command -v fzf >/dev/null 2>&1; then
-    export FZF_DEFAULT_COMMAND='find $PWD -type d -path "$PWD/.*" -prune -o -not -name ".*" -type f -name "*" -print'
-    if [ "$(uname)" = "Darwin" ]; then
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
-    else
-        export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border'
+    # キーバインド・補完（zinit 時代の key-bindings.zsh / completion.zsh 相当）
+    source <(fzf --zsh)
+    export FZF_DEFAULT_COMMAND='find "$PWD" -type d \( -path "$PWD/.*" -o -path "*/.claude/worktrees" \) -prune -o -not -name ".*" -type f -name "*" -print'
+    export FZF_DEFAULT_OPTS='-m --height 40% --layout=reverse --border --bind ctrl-k:kill-line,alt-right:forward-word,alt-left:backward-word'
+    if [ "$(uname)" != "Darwin" ]; then
         bindkey "^[R" fzf-history-widget # alt + shift + r
-        bindkey -r "^R"
     fi
 fi
 
@@ -133,6 +170,12 @@ fi
 # mise
 if command -v mise >/dev/null 2>&1; then
     __generate_and_load_completion "mise"
+fi
+
+# ov
+if command -v ov >/dev/null 2>&1; then
+    __generate_and_load_completion "ov"
+    source "$MISE_COMPLETIONS_DIR/_ov"
 fi
 
 # taws

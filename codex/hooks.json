@@ -1,22 +1,16 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
+    "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30,
-            "statusMessage": "Checking rule update suggestions"
-          }
-        ]
-      },
-      {
-        "hooks": [
+            "command": "if command -v agent-lessons-context >/dev/null 2>&1; then agent-lessons-context; fi",
+            "timeout": 40
+          },
           {
             "type": "command",
-            "statusMessage": "Tracking ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-mode-tracker.js'))\"",
+            "command": "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] || exit 0; awk 'BEGIN { print \"ADHD MODE ACTIVE. Follow the rules below until the user says stop adhd mode or normal mode.\"; print \"\" } NR == 1 && /^---[[:space:]]*$/ { header = 1; next } header && /^---[[:space:]]*$/ { header = 0; next } !header { print }' \"$f\"",
             "timeout": 5
           }
         ]
@@ -26,41 +20,27 @@
       {
         "hooks": [
           {
+            "statusMessage": "Opening plan in Plannotator",
             "type": "command",
-            "command": "\"$HOME/.config/devcontainer/scripts/ai-rule-hook.sh\" --tool codex",
-            "timeout": 30,
-            "statusMessage": "Reviewing recent transcript for rule updates"
+            "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
+            "timeout": 345600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|exec_command|shell_command|shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.config/sbx/scripts/root-search-guard.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 5
           },
           {
             "type": "command",
-            "command": "if command -v plannotator >/dev/null 2>&1; then plannotator; fi",
-            "timeout": 345600,
-            "statusMessage": "Opening plan in Plannotator"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-activate.js'))\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "statusMessage": "Loading ponytail mode...",
-            "command": "node -e \"require(require('node:path').join(process.env.CLAUDE_PLUGIN_ROOT.replaceAll(String.fromCharCode(92), '/'), 'hooks/ponytail-subagent.js'))\"",
-            "timeout": 5
+            "command": "f=\"$HOME/.config/sbx/scripts/coderabbit-review.py\"; [ -x \"$f\" ] || exit 0; \"$f\"",
+            "timeout": 600
           }
         ]
       }

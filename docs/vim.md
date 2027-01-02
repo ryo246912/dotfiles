@@ -107,9 +107,9 @@ fzf のようなあいまい検索 UI でレジスタ一覧から選んでペー
   - `gbprod/yanky.nvim` : ヤンク履歴を保持するプラグイン。telescope/Snacks.picker/vim.ui.select と連携してヒストリーから選択してペーストできる(fzf-lua と組み合わせるには `vim.ui.select` を fzf-lua に登録する必要がある)
   - `AckslD/nvim-neoclip.lua` : クリップボード(ヤンク)履歴管理プラグイン。telescope/fzf-lua の picker 経由でインタラクティブに選択・ペースト可能
 
-まとめると、標準機能だけでは直近数件しか追えないので、履歴からインタラクティブに選びたいなら `yanky.nvim` か `nvim-neoclip.lua` を telescope/fzf-lua と組み合わせるのが定番。
-
 このdotfilesでは `nvim-neoclip.lua` を導入済み(`config/nvim/lua/plugins/neoclip.lua`)。`<leader>y` で fzf-lua 経由のヤンク履歴ピッカーを開く。`<CR>`で`"`レジスタに設定し、直接ペーストする場合はfzf内で`<C-p>`を押す。
+
+ヤンク・ペーストした範囲は一瞬ハイライトされる(nvim 0.13 の `vim.hl.hl_op` を `TextYankPost` / `TextPutPost` で呼ぶ。`config/nvim/lua/core/autocmds.lua`)。
 
 ## コメントアウトの toggle
 
@@ -147,6 +147,45 @@ PDF は snacks.nvim ではなく image.nvim の簡易ビューア(`config/nvim/l
 - 必要なコマンド : mac は `pngpaste`(`config-mac/mise/config.mac.toml` の `brew:pngpaste`)、Linux は `xclip`(X11)か `wl-clipboard`(Wayland)
 - 動かないときは `:checkhealth img-clip` で依存コマンドを確認する
 
+## LSP の表示(inlay hint / hover)と保存時の format
+
+`config/nvim/lua/plugins/lsp.lua` と `config/nvim/lua/core/file_actions.lua` で設定している。
+
+### inlay hint
+
+引数名や推論された型などを、コードの横に薄い文字で表示する。デフォルトで有効。
+
+- `<leader>xh`(`:InlayHintsToggle`) : 表示/非表示を切り替える(状態は保存されないので、再起動すると有効に戻る)
+- Python は basedpyright を使う。pyright は inlay hint に未対応のため(Mason が basedpyright を自動インストールする)
+  - basedpyright は `basedpyright.analysis` の設定を読むので、`python.analysis` の設定(`typeCheckingMode = "basic"` など)を同じ内容で渡している
+
+### カーソル位置の hover(型・ドキュメント)
+
+VSCode のように、シンボルの上でカーソルを止めると型やドキュメントを popup で表示する。デフォルトで有効。
+
+- 表示までの待ち時間は `updatetime`(500ms、`config/nvim/lua/core/options.lua`)
+- カーソルを動かすと閉じる。popup にフォーカスは移らないので、そのまま編集を続けられる
+- ノーマルモードのときだけ表示する。情報が無い場所では何も表示しない
+- `<leader>xk`(`:AutoHoverToggle`) : 有効/無効を切り替える
+- popup の中を読みたい・スクロールしたいときは `K` で開く(こちらはフォーカスできる)
+
+### 保存時の format(save hook)
+
+`:w` で保存すると、ファイルタイプに応じた formatter が自動で実行される(gofmt / ruff / oxfmt / taplo / LSP format など)。
+
+- `<leader>xs`(`:SaveHooksToggle`) : 保存時の format の有効/無効を切り替える
+- `<leader>xf`(`:FormatBuffer`) : 現在のバッファを手動で format する
+- CLI の formatter はファイルを書き換えた後にバッファを読み直す。読み直しで消える syntax ハイライトと LSP の接続(inlay hint・診断)は自動で復元している
+
+## 行の由来・履歴を lazygit で見る
+
+lazygit 0.68 の `--blame` / `--line-range` を使い、`<leader>gg` と同じフローティングの lazygit で表示する(`config/nvim/lua/plugins/git.lua`)。
+
+- `<leader>gh`(ノーマル) : カーソル行を最後に変えたコミットを開き、diff のその行を選ぶ。diff で `-` 行や前後の行を選んで `<enter>` を押すとさらに前のコミットへ遡れる。`<alt+left>` / `<alt+right>` で遡った位置を行き来する
+- `<leader>gh`(ビジュアル) : 選択した行を変えたコミットだけに絞って表示する(`git log -L` 相当)。絞り込みは lazygit の `Reset` で外す
+- lazygit は `--listen` で nvim ごとのソケットを待ち受けており、起動中(引っ込めた状態を含む)ならそこへ依頼を送る。入力途中のコミットメッセージなどは残る。lazygit がポップアップを開いている間や処理中は依頼が断られ、理由が通知される。ソケットのパスが約 100 バイトを超える環境では待ち受けず、毎回 lazygit を起動し直す(起動中の lazygit の状態は残らない)
+- 行番号は保存済みのファイルで数えるため、未保存の変更があるときは止める。ステージしていない変更の行は、その前の内容の由来を表示する
+
 ## help
 
 tagsファイルがあると以下が使える
@@ -173,6 +212,20 @@ tagsファイルがあると以下が使える
 
 確実にすべての変更を反映するには、`:qa` で Neovim を終了してから再起動する。編集中のファイルがある場合は、先に `:wa` ですべて保存してから `:qa` を実行する。
 
+## プラグインの版を管理する
+
+プラグインの版は、`config/nvim/lua/plugins/*.lua` の各プラグイン定義に書いた `commit` / `tag` で固定し、Renovate の PR で更新する。`lazy-lock.json` はリポジトリで管理せず、state dir に置く。版の正本は spec で、lockfile は起動時の自動インストールと `:Lazy restore` が読むだけ。
+
+- ブランチを追う: 名前の次の行に `commit = "<40 桁の SHA>", -- renovate: branch=<ブランチ>` を書く。Renovate がそのブランチの最新コミットに書き換える
+- リリースを追う: 名前の次の行に `tag = "<タグ>",` を書く。Renovate が新しいタグに書き換える
+- `v3.x` のように版の形をしたリリース用ブランチ(neo-tree.nvim など)は、`renovate: branch=` では追わずに `tag` で固定する。Renovate の git-refs はこの名前を版とみなし、最新タグのコミットと `branch=<タグ>` に書き換えてしまうため
+- 他のプラグインの `dependencies` にだけ書くプラグインは、`lua/plugins/deps.lua` に `lazy = true` を付けて固定する。`dependencies` 側には名前だけを書く
+- lazy.nvim 自身の版は `config/nvim/init.lua` の `lazy_tag` に書く。初回の clone と spec の `tag` の両方がこの値を使う
+- どちらも書かないプラグインは、`:Lazy update` のたびにブランチの最新へ進み、マシンごとに版がずれる。意図して止めているもの(`nvim-treesitter` など)は、`-- renovate:` を付けずに `commit` を書き、理由をコメントに残す
+- Renovate の PR をマージしたら、`mise bootstrap dotfiles apply` のあと Neovim を起動し直してから `:Lazy update` を実行して書かれたコミットに切り替え、終わったらもう一度起動し直す。`init.lua` の `lazy_tag` は起動中に読み直されず、読み込み済みのプラグインは更新後も古いコードのまま動くため、更新の前と後の両方で起動し直す
+
+ブランチを追う更新は、Renovate がコミットの日時を取得できないため `minimumReleaseAge` を待たずに作られる。プラグインの更新は 1 つの PR にまとまる。
+
 ## プラグイン由来のエラーを調べて直す
 
 起動時やコマンド実行時に `Error in VimEnter Autocommands` のようなエラーが出たら、まずスタックトレースを下から読み、どこが原因かを切り分ける。
@@ -190,8 +243,8 @@ tagsファイルがあると以下が使える
 
 ### 直し方
 
-- 更新して直る場合: `:Lazy update <プラグイン名>` で更新する(すべて更新するなら `:Lazy update`)
-- 更新で壊れた場合: `:Lazy update` は `lazy-lock.json` も新しいコミットで書き換えるため、先に lock を更新前の内容に戻してから(git 管理していれば `git checkout <更新前のコミット> -- lazy-lock.json`) `:Lazy restore <プラグイン名>` を実行する。lock がない場合は、プラグイン定義に `commit = "<コミット>"` や `tag = "<タグ>"` を指定して一時的に固定する
+- 更新して直る場合: 対象プラグインの Renovate の PR をマージする。急ぐときは、プラグイン定義の `commit` を本家の新しいコミットに書き換えて PR にする。どちらも上と同じく、apply のあと起動し直して `:Lazy update` を実行し、終わったらもう一度起動し直す
+- 更新で壊れた場合: プラグイン定義の `commit` / `tag` のうち書いてある方を更新前の値に戻し、同じ手順で `:Lazy update <プラグイン名>` を実行する。Renovate の PR が原因なら、その PR を revert する
 - 本家で直っていない場合: 自分の設定側で、エラーになる呼び出し方を避ける(引数やオプションを変える、対象のバッファを絞るなど)
 
 ### プラグインを更新・再インストールできないとき
@@ -199,7 +252,7 @@ tagsファイルがあると以下が使える
 `:Lazy update` で `You have local changes in ... Please remove them to update.` と出る場合は、プラグインのディレクトリ(`~/.local/share/nvim/lazy/<プラグイン名>/`)内のファイルが書き換わっていて、lazy.nvim が上書きを避けて更新を止めている。
 
 1. 何が変わったかを確認する: `git -C ~/.local/share/nvim/lazy/<プラグイン名> status --short`(`??` は追加されたファイルで、`diff` には出ない)と `git -C ~/.local/share/nvim/lazy/<プラグイン名> diff --stat`
-2. プラグイン本体を自分で直していないなら、中身は本家から取り直せばよい。Neovim をすべて終了してからディレクトリごと消し、起動して `:Lazy install`(または `:Lazy sync`)で入れ直す
+2. プラグイン本体を自分で直していないなら、中身は本家から取り直せばよい。Neovim をすべて終了してからディレクトリごと消し、起動して `:Lazy update <プラグイン名>` を実行する。起動時の自動インストールは state dir の lockfile に残る古いコミットを入れることがあり、`:Lazy install` はインストール済みとして何もしないため、`:Lazy update` で spec の `commit` / `tag` に合わせる
 
    ```sh
    rm -rf ~/.local/share/nvim/lazy/<プラグイン名>

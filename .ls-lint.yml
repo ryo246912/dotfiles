@@ -1,0 +1,10 @@
+# ディレクトリ配置は不必要に広げない。既存の配置先を優先し、許可名の追加は必要な場合だけ行う。
+ls:
+  "*":
+    .dir: regex:(\.agents|\.cicd-sensor|\.claude|\.codex|\.github|\.mise|\.rulesync|\.vscode|apm|aws|claude|codex|config|config-linux|config-mac|docs|local|scripts|t3|tasks|templates|unmanaged)
+    "*":
+      .dir: regex:.*
+ignore:
+  - .git
+  - .venv
+  - plan

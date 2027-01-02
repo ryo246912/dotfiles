@@ -54,17 +54,11 @@ cache_line=$(printf '%s' "$input" | jq -r --argjson now "$(date +%s)" '
   end
 ' 2>/dev/null)
 
-# rate limit（5h / weekly）の残り割合とリセットまでの時間を表示する。
-# claude.ai Pro/Max のみ、最初の API 応答後に現れる。window ごとに独立して欠けうるため、無い window はスキップする。
-# rate limit はアカウント単位なので、受け取った値を config dir ごとに保存し、
-# prompt を送る前（rate_limits がまだ無い間）はリセット前の保存値を表示する。
-# 複数セッションが同じファイルを更新するため、各セッションは自分が最後に受け取った（古いかもしれない）値で
-# 定期更新する。同じ枠（resets_at が同じ）なら使用率は増える一方なので、使用率の大きい方を新しい観測として残し、
-# resets_at が後の値は新しい枠として採用する。表示もこのマージ後の値を使う。
-# 青を基本に、残り 20% 未満で黄色、5% 未満で赤。
-# 予測: ここまでの消費ペース（使用率 ÷ 経過時間）が続くと仮定し、リセットまで持つなら ✓、
-# リセット前に尽きるなら ⚠ empty <尽きるまでの時間>（黄色、リセットまでの半分も持たないなら赤）。
-# window 開始直後（経過 10% 未満）はペースが不安定なため予測しない。
+# Pro/Max の 5h / weekly rate limit を表示する。欠けている window は省略する。
+# config dir ごとに保存し、API 応答前はリセット前の保存値を使う。
+# 複数セッションの古い観測で巻き戻さないよう、同じ resets_at では最大使用率、新しい枠では後の resets_at を採用する。
+# 残り 20% 未満は黄、5% 未満は赤。消費ペースからリセット前に尽きると予測したら ⚠ empty を表示する。
+# リセットまでの半分も持たない予測は赤。経過 10% 未満は予測しない。
 # 参照: https://code.claude.com/docs/en/statusline#rate-limit-usage
 now=$(date +%s)
 rl_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline-rate-limits.json"
@@ -124,10 +118,22 @@ limit_line=$(printf '%s' "$input" | jq -r --argjson now "$now" --argjson saved "
   | join(" · ")
 ' 2>/dev/null)
 
-# モデル名と reasoning effort（例: Opus 5.5 xhigh）。effort 非対応モデルではモデル名のみ。
+# モデル名（紫）と reasoning effort。effort 非対応モデル（`effort` が無い）ではモデル名のみ。
+# effort は 5 段階のゲージと色で表示する（low 灰・medium 緑・high シアン・xhigh 黄・max 赤）。
+# fast mode が有効なら ⚡ を付ける。`/effort` の変更はセッション中でも次の更新で反映される。
+# 参照: https://code.claude.com/docs/en/model-config#adjust-effort-level
 model_line=$(printf '%s' "$input" | jq -r '
-  [.model.display_name // empty, .effort.level // empty]
-  | if length > 0 then "\u001b[35m\(join(" "))\u001b[0m" else empty end
+  (.effort.level // null) as $lv
+  | ({"low": 1, "medium": 2, "high": 3, "xhigh": 4, "max": 5}[$lv // ""]) as $n
+  | ({"low": "90", "medium": "32", "high": "36", "xhigh": "33", "max": "1;31"}[$lv // ""] // "0") as $c
+  | [
+      (if .model.display_name != null then "\u001b[35m\(.model.display_name)\u001b[0m" else empty end),
+      (if .fast_mode == true then "\u001b[33m⚡\u001b[0m" else empty end),
+      (if $lv == null then empty
+       elif $n != null then "\u001b[\($c)m\("▰" * $n)\("▱" * (5 - $n)) \($lv)\u001b[0m"
+       else "\u001b[\($c)m\($lv)\u001b[0m" end)
+    ]
+  | if length > 0 then join(" ") else empty end
 ' 2>/dev/null)
 
 # コンテキストウィンドウの残り。最初の API 応答前・/compact 直後は null のため灰色で waiting を表示する。
@@ -161,6 +167,83 @@ if [ -n "$cwd" ]; then
 fi
 [ -n "$branch" ] && branch=$(printf '\033[36m%s\033[0m' "$branch")
 
+# ログイン中のアカウントを先頭にバッジで表示する（例: [account2] foo@example.com）。
+# ラベルは config dir 名から決める: ~/.claude → account1、~/.claude-<name> → <name>。
+# バッジの色はアカウントごとに固定（account1 青・account2 紫・work3 黄・work3-2 水色・その他 灰）。
+# メールアドレスは Claude Code の global config（CLAUDE_CONFIG_DIR 指定時は <dir>/.claude.json、
+# 未指定時は ~/.claude.json）の oauthAccount.emailAddress。API キー利用などで無い場合はラベルのみ。
+config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+config_dir="${config_dir%/}"
+config_name="${config_dir##*/}"
+case "$config_name" in
+.claude) account_label="account1" ;;
+.claude-*) account_label="${config_name#.claude-}" ;;
+*) account_label="$config_name" ;;
+esac
+# sbx labels identify the selected preset, not a verified OAuth identity.
+[ -n "${SBX_CLAUDE_ACCOUNT:-}" ] && account_label="$SBX_CLAUDE_ACCOUNT"
+# OAuth のアカウントは host 共通のログイン先。config dir 名から account1 と断定しない。
+if [ "${SBX_CLAUDE_AUTH_METHOD:-}" = oauth ]; then
+	account_label="sbx"
+fi
+auth_label=""
+case "${SBX_CLAUDE_AUTH_METHOD:-}" in
+setup-token) auth_label="setup-token" ;;
+oauth) auth_label="OAuth" ;;
+esac
+case "$account_label" in
+account1) account_color='\033[1;97;44m' ;;
+account2) account_color='\033[1;97;45m' ;;
+work3) account_color='\033[1;30;43m' ;;
+work3-2) account_color='\033[1;30;46m' ;;
+*) account_color='\033[1;97;100m' ;;
+esac
+if [ -n "$CLAUDE_CONFIG_DIR" ]; then
+	account_file="$config_dir/.claude.json"
+else
+	account_file="$HOME/.claude.json"
+fi
+# global config は projects の履歴などで数 MB になりうるため、毎回 parse せず、
+# config dir に保存したメールアドレスを global config が更新されるまで使う。
+email_cache="$config_dir/statusline-account-email"
+email=""
+if [ -n "${SBX_CLAUDE_ACCOUNT:-}" ]; then
+	# Proxy credentials differ from the local Claude login metadata.
+	# Never present a stale oauthAccount email as the active proxy identity.
+	email=""
+elif [ -f "$email_cache" ] && [ -f "$account_file" ] && [ "$email_cache" -nt "$account_file" ]; then
+	email=$(cat "$email_cache" 2>/dev/null)
+else
+	email=$(jq -r '.oauthAccount.emailAddress // empty' "$account_file" 2>/dev/null)
+	# 書き込めない環境（読み取り専用 mount 等）では保存しないだけで表示は続ける。
+	if [ -f "$account_file" ]; then
+		tmp="$email_cache.$$"
+		{ printf '%s' "$email" >"$tmp" && mv -f "$tmp" "$email_cache" || rm -f "$tmp"; } 2>/dev/null
+	fi
+fi
+account=$(printf '%b %s \033[0m' "$account_color" "$account_label")
+[ -n "$auth_label" ] && account="$account $auth_label"
+if [ -n "${SBX_CLAUDE_ACCOUNT:-}" ]; then
+	if [ -n "${SBX_CLAUDE_ORG_ID:-}" ]; then
+		# Names are resolved from the observed organization ID, never the preset.
+		case "$SBX_CLAUDE_ORG_ID" in
+		e0076032-6106-4cfc-bc96-3d6979b65bab) org_label="account1" ;;
+		8f7aef31-aba6-4818-ae21-0c05f2a275c7) org_label="account2" ;;
+		b66e7858-51ce-459c-b706-aea172801fe7) org_label="work3" ;;
+		d3aefd3d-db8f-4ee4-a0a8-30cb1b84d57b) org_label="work3-2" ;;
+		*) org_label="不明" ;;
+		esac
+		account="$account org: $org_label"
+	else
+		account="$account [sbx: 組織ID未取得]"
+	fi
+fi
+[ -n "$email" ] && account="$account $(printf '\033[1m%s\033[0m' "$email")"
+
+# session id（`claude --resume <id>` 用）を灰色で表示する。
+session=$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)
+[ -n "$session" ] && session=$(printf '\033[90m%s\033[0m' "$session")
+
 # 空でない引数を " · " で連結する。
 join_parts() {
 	local out="" p
@@ -171,9 +254,9 @@ join_parts() {
 	printf '%s' "$out"
 }
 
-# 1 行目: branch・モデル・コンテキスト / 2 行目: rate limit・cache
-line1=$(join_parts "$branch" "$model_line" "$ctx_line")
-line2=$(join_parts "$limit_line" "$cache_line")
+# 1 行目: アカウント・branch・モデル / 2 行目: コンテキスト・session id・rate limit・cache
+line1=$(join_parts "$account" "$branch" "$model_line")
+line2=$(join_parts "$ctx_line" "$session" "$limit_line" "$cache_line")
 [ -n "$line1" ] && printf '%s\n' "$line1"
 [ -n "$line2" ] && printf '%s\n' "$line2"
 exit 0

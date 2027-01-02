@@ -44,7 +44,6 @@ install_package() {
 
 install_scoop_package() {
 	local PACKAGES=(
-		alacritty
 		bitwarden
 		firefox
 		obsidian

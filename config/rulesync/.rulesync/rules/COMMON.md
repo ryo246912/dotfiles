@@ -13,15 +13,56 @@ globs:
 
 - 必ず日本語で回答してください。
 
+## AI が作成するコメントの表記
+
+- スキルの利用有無を問わず、AI が作成したコメントは、AI が書いた部分の直前に独立した行で `**以下、AIでの返信**` を 1 回入れる。PR のインラインコメント、レビュー総評（Approve / Comment / Request changes の本文）、PR・Issue への通常コメントやスレッド返信、レビュー用ツール上のコメントに適用する
+- 投稿用に提示する下書きにも同じ表記を入れる。人が書く欄や既存の人の文面がある場合は、AI が書いた部分の直前に入れる。ユーザーが書いた本文をそのまま投稿する場合は表記を追加しない
+- AI が作成したコメントでコミット SHA・`#123`・`owner/repo@<SHA>`・`owner/repo#123` を書くときは、前後を必ず半角スペースか行頭・行末にする。読点・句点・括弧などの全角文字と隣り合うと GitHub がリンクにしないため、`方で、 4c745220b0 で直しました` のように全角文字の直後・直前にも半角スペースを入れる（`方で、4c745220b0 で` は NG）。投稿前に本文中のすべての SHA・番号の前後を確認する
+
+## チャット報告での PR・Issue・コメントのリンク
+
+- ユーザーへのチャットの報告で PR・Issue の番号を書くときは、PR は `[#4388](https://github.com/<owner>/<repo>/pull/4388)`、Issue は `[#4410](https://github.com/<owner>/<repo>/issues/4410)` の形の Markdown リンクにする。番号だけではクリックで開けないため
+- 特定のコメント・レビュー・スレッドを指すときは、PR へのリンクではなく、そのコメントの URL（`#discussion_r…`・`#pullrequestreview-…`・`#issuecomment-…`）へのリンクにする
+- 判断待ちの一覧、転送・ack の報告、完了報告など、ユーザーに見せる文すべてに適用する。リストや表の中も含む
+- GitHub へ投稿する本文（PR 本文・レビュー返信など）と、チャットで提示する投稿用の下書きは対象外とする。GitHub が `#123` を自動でリンクにするため、前節の半角スペースの規則に従う
+
 ## コードレビュー・技術調査後のメモ記録
 
-- PR レビューや技術調査が一区切りついたら、理解した内容を `plan/` ディレクトリ配下の `10-memo-xxx.md` のようなメモファイルに加筆する。該当するメモファイルがあれば追記し、無ければ新規に作成する。ただし、追記先のファイルが指定された場合はそのファイルに加筆する
 - 「マークダウンに加筆して」「メモして」などと指示されたら、`plan/` ディレクトリ配下の `10-memo-xxx.md` のようなメモファイルに加筆する。該当するメモファイルがあれば追記し、無ければ新規に作成する。ただし、追記先のファイルが指定された場合はそのファイルに加筆する
+
+## worktree で作った計画・レポートの保存
+
+- linked worktree で作成・更新した `plan/` 配下のファイル（メモ・計画・HTML レポートなど）と、`plan/` 外の HTML レポートも、worktree の削除で消えないよう元の checkout の同じ相対パスにもコピーする。skill が出力するもの（memo / planning / html 系 / pr-brief / pr-behavior-review / pr-verify-dotfiles など）も対象にする。HTML レポートは、ユーザーや skill による出力先の指定がなければ worktree の `plan/` 配下に作る。指定された出力先は変更せず、`.pr-reviewer-artifacts/` など `plan/` 外でも後述の ignore 検査と安全条件を満たす HTML レポートはコピー対象にし、条件を満たさずコピーしなかった場合はその理由を伝える
+- worktree の root・git dir・common git dir は `git rev-parse --show-toplevel` と `git rev-parse --path-format=absolute --git-dir --git-common-dir` で取得し、実体パスで比較する。git dir と common git dir が同じなら対象外とする。元の checkout は common git dir の親と決めつけず、`git worktree list --porcelain` の main worktree 候補を検証する。候補自身に `.git` が存在し、`git -C <候補> rev-parse --show-toplevel` が候補の実体パスと一致し、git dir が worktree と同じ common git dir に一致する実在の非 bare 作業ツリーだけを使う
+- 元の checkout を一意に特定できない場合（`--separate-git-dir` など）、bare、未マウント、アクセス不能、Git コマンド失敗の場合はコピーしない。common git dir の親を作成して代用したり、別環境の同名パスを保存先とみなしたりしない。元の checkout で追跡ファイルの実体が確認できない場合も中止し、worktree 側にしか保存できていないことを伝える
+- コピー元・先はそれぞれの root 内の通常ファイルに限る。絶対パスや `..` を含む相対パス、対象や root 以下の祖先に symlink がある経路、別 worktree や root 外へ解決される経路は拒否する。root と既存の祖先を実体パスで検証し、親ディレクトリ作成後とコピー直前にも同じ経路であることを再確認する。安全な経路を維持できなければ中止する
+- コピー先の各相対パスを `git -C <元の checkout> check-ignore -- <相対パス>` に渡し、終了コード 0 のときだけコピーする。1（除外対象外）と 128 などのエラーは成功と扱わず、コピーしなかった理由を伝える。別名で保存する場合も、その別名を再確認する。検証済みの root 内でのみ不足する親ディレクトリを作る
+- コピー先の既存ファイルは、この worktree から以前コピーしたものも含めて一切上書きしない。同じ内容ならコピー不要とし、内容が異なる・比較できない場合は worktree 名と一意な接尾辞を付けた別名に保存する。存在確認後の通常の `cp` では並行コピーを防げないため、排他的な新規作成（`O_CREAT | O_EXCL` など）で保存先を確保し、衝突したら別名で再試行する。これによりコピー先のユーザー編集と他プロセスの保存を保護し、由来の推測による上書きをしない
+- コピーの終了とコピー元・先の内容一致を確認してから保存成功と報告する。エラーや検証中の内容・経路の変化があれば成功扱いせず、worktree を削除せずに未保存の理由を伝える。完了報告では worktree 側と、実際に保存できた元の checkout 側の両方のパス（別名を含む）を示す
+
+## 人が読むレポートの書き方
+
+- HTML・Markdown のレポートや解説を書くときは、skill の利用有無を問わず `ticket-catchup-review` skill の `references/report-writing.md` に従う（追加の説明は該当する節に入れる、名称と物理名を対にする、処理の図に ①② を付けて本文と番号をそろえる）。Claude Code では `~/.claude/skills/ticket-catchup-review/references/report-writing.md`、Codex CLI では `~/.agents/skills/ticket-catchup-review/references/report-writing.md` にある。skill が配布されない Copilot / Copilot CLI では対象外とする
+- 使っている skill に書き方の指示があれば、それを優先する
 
 ## 同種ファイルへの修正適用
 
 - 複数の同種ファイルに同じ修正を適用する場合、Glob ツールで対象ファイルを先に全件洗い出してから修正する
 - 修正対象の一部だけに適用してユーザーへの確認なしに完了報告しない
+
+## ツール呼び出しの失敗を減らす
+
+- Claude Code では Bash の作業ディレクトリが呼び出しをまたいで保持されるため、毎回 `cd <dir> && ...` を前置せず、現在地を確認してから実行する。別ディレクトリのコマンドは絶対パスか `git -C <dir>` / `pnpm -C <dir>` などで指定する。Codex CLI など、呼び出しごとに作業ディレクトリを指定するツールでは `workdir` を明示する
+- パスは推測しない。Glob / `git ls-files` で実在を確認してから Read / Edit する
+- 関数・クラス・import・呼び出しなどコードの構造を検索・置換するときは、`grep -A` や `sed -n '/^def x/,/^def /p'`、使い捨ての `ast` スクリプトではなく `ast-grep`（`ast-grep run -l <言語> -p '<パターン>'`、置換は `-r` を付けて `--update-all` の前に差分を確認する）を使う。文字列やコメントの中の一致を拾わず、関数の中身をまとめて取り出せるため。`.github` などの隠しディレクトリは既定で走査しないため、含めるときは `--no-ignore hidden` を付ける。`ast-grep` は拡張子で言語を判定するため、未対応の言語や拡張子のないスクリプト（`local/bin/*` など）は対象から漏れる。これらと `ast-grep` が無い環境では `git grep` で補う（未追跡のファイルも含めるときは `git grep --untracked`）
+- `find /`・`bfs /`・`fd ... /` のようなルートからのファイル全体検索をしない。ディスク全体を走査して I/O を占有し、同じマシンの sandbox や install が極端に遅くなるため。リポジトリ配下は `git ls-files` / `git grep`、ライブラリや実行ファイルは `ldconfig -p`・`pkg-config`・`mise where`・`which` などで場所を確かめ、ディレクトリを絞って探す（Claude Code・Codex CLI・Copilot CLI では PreToolUse hook がこの検索を拒否する）
+- Edit が失敗したら、同じ `old_string` を再試行せず、Read し直して現在の内容から指定する
+- 呼べるツールは、このセッションの一覧にあるものだけ。Claude Code で遅延ロードされるツールは ToolSearch で先に読み込む（他のツールでは対象外）
+- コマンドが無い（command not found）場合は、同じ呼び出しを繰り返さず `mise ls` / `which` で確認し、無いことをユーザーに報告する
+- 長くかかるコマンドは、`timeout` を明示するか、対象を絞って分割する
+- `MISE_DATA_DIR` を scratchpad や `/tmp` へ向け直して mise を実行しない。導入済みのツールが見えなくなり、PATH に残った元の shim から mise を呼び直して再帰するため。`MISE_CACHE_DIR` も、sandbox の `/tmp` は容量が小さく hardlink も効かないため向け直さない。ツールが足りなければ、その repo の `mise.toml` で `mise install` するか、ユーザーに報告する
+- `git commit` / `git push` / `gh pr create` は、`&&` やパイプで他のコマンドと連結せず、1 回の呼び出しにつき 1 つだけ実行する（CodeRabbit の PreToolUse hook が複合コマンドを拒否するため）
+- hook や deny ルールにブロックされたら、同じ操作を繰り返さず、ブロックの理由を読む。ブロックを回避する手段は取らず、許可された範囲で別の方法を検討し、解決できなければユーザーに報告する
 
 ## コード変更の前に確認する
 
@@ -35,27 +76,15 @@ globs:
   - 特に、コードの内容をそのまま書き出しただけのHowのコメントやドキュメントは書かない
 - 明示的な指示がなく、後方互換が必要ないリポジトリでは、後方互換の維持やデータ移行は行わず、常に理想的かつKISSなコードに書き換える
 
-## ユーザーへのコードレビュー依頼
+## ブラウザ操作の手段
 
-- 実装やプランが一区切りつき、ユーザーのレビューが必要なタイミングになったら、ユーザーの指示を待たずに自律的に crit を起動してレビューを依頼する
-
-## Local development environment
-
-- devcontainer内でPlannotatorのreview画面を起動したら、reviewerがfeedbackを送信するかsessionを閉じるまで、`plannotator annotate`のprocessを終了、background化、または再起動せずに待つ
-- frontend、backend、databaseなど、host browserからaccessされるlocal serviceを起動するときは、次の順序を守る
-  1. frontendとbackendのdevelopment server、およびSupabaseなど依存するlocal serviceを起動し、それぞれがcontainer内でlistenしていることを確認する
-  2. host browserからaccessするすべてのportについて、`~/.config/devcontainer/scripts/ensure-plannotator-tunnel <port>`を実行し、SSH reverse tunnelを準備する
-  3. 必要なportをすべて準備してから`plannotator annotate <URL> --app`をforegroundで起動する
-- Plannotatorが自動で転送するのはannotation editorとlive-app proxyのportだけである。live appがbrowserから直接accessするAPI、Supabase、asset serverなどのportは自動転送されないため、漏れなく個別に`ensure-plannotator-tunnel`を実行する
-- container内の`curl`だけで動作確認を完了しない。host browserと同じ経路でも画面操作、API request、認証などを確認する
-- 例: Expo Webが`8081`、APIが`3000`、Supabase APIが`54321`でlistenする場合は、各serviceの起動後、Plannotatorの起動前に次を実行する
-
-  ```bash
-  ~/.config/devcontainer/scripts/ensure-plannotator-tunnel 8081
-  ~/.config/devcontainer/scripts/ensure-plannotator-tunnel 3000
-  ~/.config/devcontainer/scripts/ensure-plannotator-tunnel 54321
-  plannotator annotate http://localhost:8081 --app
-  ```
+- ブラウザ操作が必要なときは、次の順に使えるか試し、使えない場合だけ次の手段へ進む
+  1. sbx で有効化した Claude in Chrome。コードレビューや動作確認では最優先で使う
+  2. sbx の mcp gateway 経由の yab browser（`yab-browser`）。ホストのログイン済みブラウザを操作できるため、信頼できる agent / task の sandbox にだけ読み込む
+  3. chrome-devtools MCP（コンソール・ネットワークの調査向け）
+  4. Playwright MCP（画面の操作向け。3 と 4 の使い分けは `docs/ai.md` の「ブラウザ操作」に従う）
+- sbx の外では MCP に接続できないため、`yab` CLI または `playwright-cli` を使う
+- 上位の手段が使えないときは、その理由（未接続・未認証など）を 1 行で伝えてから次へ進む。黙って下位の手段へ切り替えない
 
 ## コミットの粒度
 
@@ -68,18 +97,32 @@ globs:
 - 大きな実装は、準備的なリファクタリング、機能実装、テスト、ドキュメントなど、レビュー可能で依存関係が自然な順序のコミットに分割する。ただし、各コミットが壊れた中間状態にならないようにする
 - コミットの実行を禁止された場合、またはユーザーによる確認が必要な場合はコミットせず、その理由と推奨するコミット分割を報告する
 
+## 過去の指摘から学ぶ（agent-lessons）
+
+- SessionStart で「agent-lessons: 過去のレビュー指摘から学んだ教訓」が注入されていたら、該当する作業ではそれに従って実装する
+- Claude Code / Codex CLI で実装が一区切りして push・PR 作成に進む前に、pr-author-all-review skill でローカルレビューを実施する（diff と過去の指摘の突き合わせ＝教訓照合を含む）
+- Claude Code / Codex CLI でレビュー指摘を採用して直したとき、またはユーザーに実装を訂正されたときは、lessons-record skill で教訓を記録する
+
 ## PR作成後のレビュー対応
 
 - git push と PR 作成までを依頼された場合は、PR を作成した時点で完了とせず、レビュー対応が終わるまで自律的に対応を続ける
-  - この自律対応では、修正・コミット・push のたびにユーザーの承認を求めない。ユーザーが `review-fix` skill を明示的に呼び出した場合は、skill の確認手順に従う
-  1. PR のレビューコメント（人間・bot の両方）と CI の結果を監視する
-  2. レビュー指摘ごとに妥当性を確認し、妥当なものは修正してコミット・push する。修正しない指摘には、その理由をレビューのスレッドに返信する
+  - この自律対応では、修正・コミット・push のたびにユーザーの承認を求めない
+  - `pr-fix` の呼び出しでも、修正・コミット・push・CI と再レビュー待ちを自律的に行う
+  1. PR のレビューコメント（人間・bot の両方）、CI、ベースブランチとのマージ可否を監視する。競合は pr-fix の手順に従って解消する。ユーザーが明示的に不要または延期と指定した場合は競合解消をスキップし、残っている競合を報告する
+  2. レビュー指摘ごとに妥当性を確認し、妥当なものは修正してコミット・push し、lessons-record skill で記録する。修正しない指摘には、その理由をレビューのスレッドに返信する
   3. CI が失敗した場合は、ログから原因を調査して修正し、コミット・push する
   4. push 後は再びレビューと CI を監視し、新しい指摘があれば 2 に、CI の失敗があれば 3 に戻る
-  5. 依頼済みのレビュー（人間・bot の両方）がすべて届き、未対応のレビュー指摘が無く、CI が通った状態になったら、対応内容をまとめてユーザーに報告して終了する。CI が通っただけで、まだ届いていないレビューがある段階では終了しない。ただし、一定時間待っても届かないレビューは未着として報告し、終了する
+  5. 依頼済みのレビュー（人間・bot の両方）がすべて届き、未対応のレビュー指摘が無く、競合が解消済みか明示的にスキップされ、CI が通った状態になったら、対応内容をまとめてユーザーに報告して終了する。CI が通っただけで、まだ届いていないレビューがある段階では終了しない。ただし、一定時間待っても届かないレビューは未着として報告し、終了する
 - 監視は `gh pr view` / `gh pr checks` / `gh api` などで状態を確認し、反映を待つ間は一定間隔で再確認する。短い間隔で無限にポーリングし続けない
 - 次の場合は自己判断で進めず、状況と選択肢をまとめてユーザーに確認する
   - 設計方針の変更や大規模なリファクタリングなど、PR の範囲を大きく超える指摘
   - 指摘同士が矛盾している、または指摘の意図が読み取れない
   - 同じ指摘や CI の失敗が修正後も繰り返し発生し、原因を特定できない
 - テストの skip・無効化や、force push による履歴の書き換えでレビューや CI を通そうとしない
+
+## マージコミット作成後の確認
+
+- マージコミット `M` を作ったら push 前に、やり直したマージ（`git merge-tree --write-tree M^1 M^2`。元のマージで `-X` を指定した場合は、`git merge-tree -h` で対応を確認して同じオプションを付ける。未対応なら対応する Git に更新してから検証する）の出力先頭の tree と `M` を `git diff --stat <tree> M` で比べる。コンフリクトしたファイル以外に差分が出たら、差分ごとに意図を確認し、フックの書き換えなどの意図しない変更だけを戻す。意味的な競合の解消などに必要な意図した変更は残す
+- コンフリクトしたファイルは `git diff M^2 M -- <file>` で、相手側の変更がマーカーの外も含めて残っているかを確かめる
+- コンフリクトしたファイルは `git diff M^1 M -- <file>` でも、第1親側の変更がマーカーの外も含めて意図せず失われていないかを確かめる
+- リネームを含むファイルは各親の元のパスとマージ結果のパスを対応付け、`git diff -M M^1 M -- <第1親の元パス> <結果のパス>` と `git diff -M M^2 M -- <第2親の元パス> <結果のパス>` で確認する。リネームとして検出されない場合も、`git show M^1:<元パス>` / `git show M^2:<元パス>` と `git show M:<結果のパス>` の内容を比較する

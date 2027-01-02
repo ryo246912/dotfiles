@@ -2,7 +2,7 @@
 # ツール一覧はここだけで定義する。tmux popup の中身は別プロセスの shell で
 # 評価されるため zsh の変数はそのままでは見えない。popup へ渡す文字列を
 # 組み立てる時点で zsh に展開させ、リテラルとして埋め込む。
-_SELECT_TOOL_LIST="lazygit\ne1s\nlazydocker\nd4s\nlazychezmoi\ngh-dash\nghui\nyazi"
+_SELECT_TOOL_LIST="lazygit\ne1s\nlazydocker\nd4s\nlazychezmoi\nghui\nyazi"
 
 _select_tool() {
   if [ -n "$TMUX" ]; then
@@ -28,9 +28,8 @@ _select_tool() {
   fi
 }
 zle -N _select_tool
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey "^D" _select_tool
-else
+bindkey "^D" _select_tool
+if [ "$(uname)" != "Darwin" ]; then
   bindkey "^[D" _select_tool
 fi
 
@@ -54,9 +53,8 @@ _yazi() {
   fi
 }
 zle -N _yazi
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey "^Y" _yazi
-else
+bindkey "^Y" _yazi
+if [ "$(uname)" != "Darwin" ]; then
   bindkey "^[Y" _yazi
 fi
 
@@ -105,9 +103,8 @@ _custom_navi_widget() {
   fi
 }
 zle -N _custom_navi_widget
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey '^G' _custom_navi_widget
-else
+bindkey '^G' _custom_navi_widget
+if [ "$(uname)" != "Darwin" ]; then
   bindkey '^[G' _custom_navi_widget
 fi
 
@@ -149,9 +146,8 @@ _navi_insert_pipe_snippet() {
   zle redisplay
 }
 zle -N _navi_insert_pipe_snippet
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey '^Q^Q' _navi_insert_pipe_snippet
-else
+bindkey '^Q^Q' _navi_insert_pipe_snippet
+if [ "$(uname)" != "Darwin" ]; then
   bindkey '^[Q^[Q' _navi_insert_pipe_snippet
 fi
 
@@ -166,9 +162,8 @@ _delete_space() {
   zle redisplay
 }
 zle -N _delete_space
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey '^Q^A' _delete_space
-else
+bindkey '^Q^A' _delete_space
+if [ "$(uname)" != "Darwin" ]; then
   bindkey '^[Q^[A' _delete_space
 fi
 
@@ -186,9 +181,8 @@ _insert_comment() {
   zle redisplay
 }
 zle -N _insert_comment
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey '^Q^Z' _insert_comment
-else
+bindkey '^Q^Z' _insert_comment
+if [ "$(uname)" != "Darwin" ]; then
   bindkey '^[Q^[Z' _insert_comment
 fi
 
@@ -239,9 +233,8 @@ _navi_copy_snippet() {
   fi
 }
 zle -N _navi_copy_snippet
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey '^Q^G' _navi_copy_snippet
-else
+bindkey '^Q^G' _navi_copy_snippet
+if [ "$(uname)" != "Darwin" ]; then
   bindkey '^[Q^[G' _navi_copy_snippet
 fi
 
@@ -264,9 +257,8 @@ _git_worktree_manager() {
   fi
 }
 zle -N _git_worktree_manager
-if [ "$(uname)" = "Darwin" ]; then
-  bindkey "^Q^W" _git_worktree_manager
-else
+bindkey "^Q^W" _git_worktree_manager
+if [ "$(uname)" != "Darwin" ]; then
   bindkey "^[Q^[W" _git_worktree_manager
 fi
 

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# 配置済みの skill が使う旧コマンドを残し、処理は mise task に集約する。
+set -euo pipefail
+exec mise run lessons:sync "$@"

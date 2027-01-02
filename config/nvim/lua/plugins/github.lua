@@ -1,6 +1,7 @@
 return {
   {
     "pwntester/octo.nvim",
+    commit = "4b229445735c394ad9659ab28dc9285a26782356", -- renovate: branch=master
     dependencies = {
       "nvim-lua/plenary.nvim",
       "ibhagwan/fzf-lua",
