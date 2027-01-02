@@ -16,7 +16,7 @@
     "managerFilePatterns": ["config/devcontainer/**/devcontainer.json"]
   },
   "constraints": {
-    "apm": "1.0.0",
+    "apm": "1.0.2",
     "ghActionsLock": "v0.5.1"
   },
   "apm": {
