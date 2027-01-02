@@ -144,8 +144,9 @@ else
 fi
 
 if [ -f "$global_dir/rulesync.jsonc" ] && [ -d "$global_dir/.rulesync" ]; then
-  # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を使うため、account2/work3 のシェルからでも ~/.claude へ生成する
-  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR rulesync generate --strict)
+  # rulesync v47+ はグローバル出力先に CLAUDE_CONFIG_DIR を、v57+ は CODEX_HOME を使うため、
+  # account2/work3 のシェルや sbx-agent の sandbox からでも ~/.claude・~/.codex へ生成する
+  (cd "$global_dir" && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict)
 else
   echo "warning: global rulesync source not found under $global_dir; skipping global generation" >&2
 fi
@@ -547,9 +548,9 @@ if ! command -v rulesync >/dev/null 2>&1; then
   exit 0
 fi
 set -e
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets claudecode --features commands --simulate-commands
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict --targets claudecode --features commands --simulate-commands
 # Rulesync v56+ は Codex CLI の command を、ユーザーだけが `$<name>` で呼び出せる skill として ~/.agents/skills/ へ書く。
-cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR rulesync generate --strict --targets codexcli --features commands
+cd ~/.config/rulesync && env -u CLAUDE_CONFIG_DIR -u CODEX_HOME rulesync generate --strict --targets codexcli --features commands
 '''
 shell = "bash -c"
 
