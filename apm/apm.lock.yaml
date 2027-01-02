@@ -1,5 +1,5 @@
 lockfile_version: '4'
-generated_at: '2026-12-27T00:26:51.955391+00:00'
+generated_at: '2027-01-02T11:29:59.990296+00:00'
 apm_version: 1.0.0
 manifest_targets:
 - claude
@@ -4220,6 +4220,151 @@ dependencies:
   - path: LICENSE
     source: LICENSE
     hash: sha256:7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d
+- repo_url: reylosql/database-deslop
+  name: database-deslop
+  host: github.com
+  resolved_commit: d79d5ceb0a00e710ef14632f2f11011355267879
+  version: unknown
+  virtual_path: skills/database-deslop
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/database-deslop
+  - .agents/skills/database-deslop/LICENSE
+  - .agents/skills/database-deslop/SKILL.md
+  - .agents/skills/database-deslop/agents/openai.yaml
+  - .agents/skills/database-deslop/references/access-and-tenancy.md
+  - .agents/skills/database-deslop/references/dialect/mysql.md
+  - .agents/skills/database-deslop/references/dialect/postgres.md
+  - .agents/skills/database-deslop/references/dialect/sqlite.md
+  - .agents/skills/database-deslop/references/dialects-and-indexing.md
+  - .agents/skills/database-deslop/references/driver/better-sqlite3.md
+  - .agents/skills/database-deslop/references/driver/libsql.md
+  - .agents/skills/database-deslop/references/driver/mysql2.md
+  - .agents/skills/database-deslop/references/driver/node-sqlite.md
+  - .agents/skills/database-deslop/references/driver/pg.md
+  - .agents/skills/database-deslop/references/driver/planetscale.md
+  - .agents/skills/database-deslop/references/driver/postgres-js.md
+  - .agents/skills/database-deslop/references/driver/supabase-js.md
+  - .agents/skills/database-deslop/references/migrations-and-ddl.md
+  - .agents/skills/database-deslop/references/modeling-and-primitives.md
+  - .agents/skills/database-deslop/references/orm-and-round-trips.md
+  - .agents/skills/database-deslop/references/orm/drizzle.md
+  - .agents/skills/database-deslop/references/orm/knex.md
+  - .agents/skills/database-deslop/references/orm/kysely.md
+  - .agents/skills/database-deslop/references/orm/mikro-orm.md
+  - .agents/skills/database-deslop/references/orm/prisma.md
+  - .agents/skills/database-deslop/references/orm/reylo.md
+  - .agents/skills/database-deslop/references/orm/sequelize.md
+  - .agents/skills/database-deslop/references/orm/typeorm.md
+  - .agents/skills/database-deslop/references/platform/cloudflare.md
+  - .agents/skills/database-deslop/references/platform/nextjs.md
+  - .agents/skills/database-deslop/references/platform/pgbouncer.md
+  - .agents/skills/database-deslop/references/platform/vercel.md
+  - .agents/skills/database-deslop/references/transactions-and-concurrency.md
+  - .claude/skills/database-deslop
+  - .claude/skills/database-deslop/LICENSE
+  - .claude/skills/database-deslop/SKILL.md
+  - .claude/skills/database-deslop/agents/openai.yaml
+  - .claude/skills/database-deslop/references/access-and-tenancy.md
+  - .claude/skills/database-deslop/references/dialect/mysql.md
+  - .claude/skills/database-deslop/references/dialect/postgres.md
+  - .claude/skills/database-deslop/references/dialect/sqlite.md
+  - .claude/skills/database-deslop/references/dialects-and-indexing.md
+  - .claude/skills/database-deslop/references/driver/better-sqlite3.md
+  - .claude/skills/database-deslop/references/driver/libsql.md
+  - .claude/skills/database-deslop/references/driver/mysql2.md
+  - .claude/skills/database-deslop/references/driver/node-sqlite.md
+  - .claude/skills/database-deslop/references/driver/pg.md
+  - .claude/skills/database-deslop/references/driver/planetscale.md
+  - .claude/skills/database-deslop/references/driver/postgres-js.md
+  - .claude/skills/database-deslop/references/driver/supabase-js.md
+  - .claude/skills/database-deslop/references/migrations-and-ddl.md
+  - .claude/skills/database-deslop/references/modeling-and-primitives.md
+  - .claude/skills/database-deslop/references/orm-and-round-trips.md
+  - .claude/skills/database-deslop/references/orm/drizzle.md
+  - .claude/skills/database-deslop/references/orm/knex.md
+  - .claude/skills/database-deslop/references/orm/kysely.md
+  - .claude/skills/database-deslop/references/orm/mikro-orm.md
+  - .claude/skills/database-deslop/references/orm/prisma.md
+  - .claude/skills/database-deslop/references/orm/reylo.md
+  - .claude/skills/database-deslop/references/orm/sequelize.md
+  - .claude/skills/database-deslop/references/orm/typeorm.md
+  - .claude/skills/database-deslop/references/platform/cloudflare.md
+  - .claude/skills/database-deslop/references/platform/nextjs.md
+  - .claude/skills/database-deslop/references/platform/pgbouncer.md
+  - .claude/skills/database-deslop/references/platform/vercel.md
+  - .claude/skills/database-deslop/references/transactions-and-concurrency.md
+  deployed_file_hashes:
+    .agents/skills/database-deslop/LICENSE: sha256:2d2ab1ee4e564bf907f6958c68eeeec000d5ee385a6e36680c96301938d51920
+    .agents/skills/database-deslop/SKILL.md: sha256:3ea471a213efbfe8d88c9dc7e8ae6b61ddd45e52589686861be5527bc06211d0
+    .agents/skills/database-deslop/agents/openai.yaml: sha256:9b6d7ceefe89b9914545163764175b44da9e9778408e79219fdb820e13165646
+    .agents/skills/database-deslop/references/access-and-tenancy.md: sha256:e34ced35ee458839c54cac8fa46f9b0773f6ef63dc30251053a4a0761bc739df
+    .agents/skills/database-deslop/references/dialect/mysql.md: sha256:24a5ad0fbbc3a6d4319a0a76da3c493493bcea52fb66b3f7120110f07d32605d
+    .agents/skills/database-deslop/references/dialect/postgres.md: sha256:85e752de16ad0bd706f8659e1701adec6e0df03199519e4eca0a061ee0d1a3d9
+    .agents/skills/database-deslop/references/dialect/sqlite.md: sha256:cff6729133dbbb9e6c1569dbb592971b5339c8dff6f5db65943e2b27f4f87bfe
+    .agents/skills/database-deslop/references/dialects-and-indexing.md: sha256:ee566da54555f8a76ef36abc59cbcdbd7f8926125a0eb54509f9012f8515972a
+    .agents/skills/database-deslop/references/driver/better-sqlite3.md: sha256:724a449dd223d26b27009f2a167376baa899bb7de5d74d2adf76b6bc0652f62a
+    .agents/skills/database-deslop/references/driver/libsql.md: sha256:f52f6391b9d7df03677070c45921e9f96fcc74ccdaf11ff8928f6e631c9974ae
+    .agents/skills/database-deslop/references/driver/mysql2.md: sha256:54a7df11dc034effd17e59286be828ebe3e05878e5202f588e0f9de45cd6a389
+    .agents/skills/database-deslop/references/driver/node-sqlite.md: sha256:2896a2026a3f3951ef0035b8dd8e07afab14802cf699b7e54cebb1ad7e6b8849
+    .agents/skills/database-deslop/references/driver/pg.md: sha256:a373977402e1c116a4f7d2a697f0f65914c2349d8f3f65095ff9f429b9a9e201
+    .agents/skills/database-deslop/references/driver/planetscale.md: sha256:d9f13ccc92e4edba775f3374ff6c40a785547f492379337a35914679805ec655
+    .agents/skills/database-deslop/references/driver/postgres-js.md: sha256:73e019a3b470ac25b94fa3de5269592f47247e3ef0b339a50712868d53315bce
+    .agents/skills/database-deslop/references/driver/supabase-js.md: sha256:fa34445024885a6bfb73a21e528fcdd09160daaffd6f78aa00d30cb47c143a33
+    .agents/skills/database-deslop/references/migrations-and-ddl.md: sha256:bec2e5f39180a7156c6108c22f6c5837244f2688b2120fa25dac548a555fa43e
+    .agents/skills/database-deslop/references/modeling-and-primitives.md: sha256:7734b2f09a2cc66ccd91e0923410e41e7c9f86c5fa9997cb1d6debbeeeefc476
+    .agents/skills/database-deslop/references/orm-and-round-trips.md: sha256:8e8d88bd34f55429758da04bc1048af3531d1e215987de9737d248285c7cb2ad
+    .agents/skills/database-deslop/references/orm/drizzle.md: sha256:fb6140c2f7da3f27693041b4b200e8931da2e062afd87848b92545ecb8707bcd
+    .agents/skills/database-deslop/references/orm/knex.md: sha256:9b28eab52a83d3219ba3876dececda806f56e4ef09275a82c4763f750bc093c1
+    .agents/skills/database-deslop/references/orm/kysely.md: sha256:986a9a18a6e8215d94529e4f35aff881eff9b276fd71e5c6de808f60699f5eb3
+    .agents/skills/database-deslop/references/orm/mikro-orm.md: sha256:86cab25df8fcfe648513691793b3b222beb0b63e0720755709212326df7e5ff4
+    .agents/skills/database-deslop/references/orm/prisma.md: sha256:c95451f4646e8facc73dd4e4980fd0d2ffb2ef4c9c7bb71eeed07bf5d36b0fd3
+    .agents/skills/database-deslop/references/orm/reylo.md: sha256:e76058dfbd8fad2228a7723ec6e7c333aaa560503eb2d2ac1d07c1d8bb681a6b
+    .agents/skills/database-deslop/references/orm/sequelize.md: sha256:366974c45b21ffafb12fce2632e3e7557d3dfc0088865366ced2a8e8596b2e98
+    .agents/skills/database-deslop/references/orm/typeorm.md: sha256:39e753f22dfbf1f28a31563c7a835604631feb957e3f075fb5ea01fa05036bb4
+    .agents/skills/database-deslop/references/platform/cloudflare.md: sha256:56f963af46751c27951d65bfbca6dd1b73391c4b0e95562a751a7c5fc4b02936
+    .agents/skills/database-deslop/references/platform/nextjs.md: sha256:f1eed089cbfa228afb2368827af403dc69124e249b808af45f0f93e548bc8f3b
+    .agents/skills/database-deslop/references/platform/pgbouncer.md: sha256:bd3b8be64927c5d2a6d58da4e145f05ee04f9f66435f009a85096b55c3acea5e
+    .agents/skills/database-deslop/references/platform/vercel.md: sha256:27e9fa1d78c52d802903df381259f7a270b724465ef9fc0377a5edc96fa359d2
+    .agents/skills/database-deslop/references/transactions-and-concurrency.md: sha256:ea7280e28023fb4fbe5a1e746f0173da2eba985661c98e22161466d2d20b32e8
+    .claude/skills/database-deslop/LICENSE: sha256:2d2ab1ee4e564bf907f6958c68eeeec000d5ee385a6e36680c96301938d51920
+    .claude/skills/database-deslop/SKILL.md: sha256:3ea471a213efbfe8d88c9dc7e8ae6b61ddd45e52589686861be5527bc06211d0
+    .claude/skills/database-deslop/agents/openai.yaml: sha256:9b6d7ceefe89b9914545163764175b44da9e9778408e79219fdb820e13165646
+    .claude/skills/database-deslop/references/access-and-tenancy.md: sha256:e34ced35ee458839c54cac8fa46f9b0773f6ef63dc30251053a4a0761bc739df
+    .claude/skills/database-deslop/references/dialect/mysql.md: sha256:24a5ad0fbbc3a6d4319a0a76da3c493493bcea52fb66b3f7120110f07d32605d
+    .claude/skills/database-deslop/references/dialect/postgres.md: sha256:85e752de16ad0bd706f8659e1701adec6e0df03199519e4eca0a061ee0d1a3d9
+    .claude/skills/database-deslop/references/dialect/sqlite.md: sha256:cff6729133dbbb9e6c1569dbb592971b5339c8dff6f5db65943e2b27f4f87bfe
+    .claude/skills/database-deslop/references/dialects-and-indexing.md: sha256:ee566da54555f8a76ef36abc59cbcdbd7f8926125a0eb54509f9012f8515972a
+    .claude/skills/database-deslop/references/driver/better-sqlite3.md: sha256:724a449dd223d26b27009f2a167376baa899bb7de5d74d2adf76b6bc0652f62a
+    .claude/skills/database-deslop/references/driver/libsql.md: sha256:f52f6391b9d7df03677070c45921e9f96fcc74ccdaf11ff8928f6e631c9974ae
+    .claude/skills/database-deslop/references/driver/mysql2.md: sha256:54a7df11dc034effd17e59286be828ebe3e05878e5202f588e0f9de45cd6a389
+    .claude/skills/database-deslop/references/driver/node-sqlite.md: sha256:2896a2026a3f3951ef0035b8dd8e07afab14802cf699b7e54cebb1ad7e6b8849
+    .claude/skills/database-deslop/references/driver/pg.md: sha256:a373977402e1c116a4f7d2a697f0f65914c2349d8f3f65095ff9f429b9a9e201
+    .claude/skills/database-deslop/references/driver/planetscale.md: sha256:d9f13ccc92e4edba775f3374ff6c40a785547f492379337a35914679805ec655
+    .claude/skills/database-deslop/references/driver/postgres-js.md: sha256:73e019a3b470ac25b94fa3de5269592f47247e3ef0b339a50712868d53315bce
+    .claude/skills/database-deslop/references/driver/supabase-js.md: sha256:fa34445024885a6bfb73a21e528fcdd09160daaffd6f78aa00d30cb47c143a33
+    .claude/skills/database-deslop/references/migrations-and-ddl.md: sha256:bec2e5f39180a7156c6108c22f6c5837244f2688b2120fa25dac548a555fa43e
+    .claude/skills/database-deslop/references/modeling-and-primitives.md: sha256:7734b2f09a2cc66ccd91e0923410e41e7c9f86c5fa9997cb1d6debbeeeefc476
+    .claude/skills/database-deslop/references/orm-and-round-trips.md: sha256:8e8d88bd34f55429758da04bc1048af3531d1e215987de9737d248285c7cb2ad
+    .claude/skills/database-deslop/references/orm/drizzle.md: sha256:fb6140c2f7da3f27693041b4b200e8931da2e062afd87848b92545ecb8707bcd
+    .claude/skills/database-deslop/references/orm/knex.md: sha256:9b28eab52a83d3219ba3876dececda806f56e4ef09275a82c4763f750bc093c1
+    .claude/skills/database-deslop/references/orm/kysely.md: sha256:986a9a18a6e8215d94529e4f35aff881eff9b276fd71e5c6de808f60699f5eb3
+    .claude/skills/database-deslop/references/orm/mikro-orm.md: sha256:86cab25df8fcfe648513691793b3b222beb0b63e0720755709212326df7e5ff4
+    .claude/skills/database-deslop/references/orm/prisma.md: sha256:c95451f4646e8facc73dd4e4980fd0d2ffb2ef4c9c7bb71eeed07bf5d36b0fd3
+    .claude/skills/database-deslop/references/orm/reylo.md: sha256:e76058dfbd8fad2228a7723ec6e7c333aaa560503eb2d2ac1d07c1d8bb681a6b
+    .claude/skills/database-deslop/references/orm/sequelize.md: sha256:366974c45b21ffafb12fce2632e3e7557d3dfc0088865366ced2a8e8596b2e98
+    .claude/skills/database-deslop/references/orm/typeorm.md: sha256:39e753f22dfbf1f28a31563c7a835604631feb957e3f075fb5ea01fa05036bb4
+    .claude/skills/database-deslop/references/platform/cloudflare.md: sha256:56f963af46751c27951d65bfbca6dd1b73391c4b0e95562a751a7c5fc4b02936
+    .claude/skills/database-deslop/references/platform/nextjs.md: sha256:f1eed089cbfa228afb2368827af403dc69124e249b808af45f0f93e548bc8f3b
+    .claude/skills/database-deslop/references/platform/pgbouncer.md: sha256:bd3b8be64927c5d2a6d58da4e145f05ee04f9f66435f009a85096b55c3acea5e
+    .claude/skills/database-deslop/references/platform/vercel.md: sha256:27e9fa1d78c52d802903df381259f7a270b724465ef9fc0377a5edc96fa359d2
+    .claude/skills/database-deslop/references/transactions-and-concurrency.md: sha256:ea7280e28023fb4fbe5a1e746f0173da2eba985661c98e22161466d2d20b32e8
+  content_hash: sha256:56dda76f9f71c04d1b43c467136c1e7113e9ed25d7fc125bd04d7134ef130dcb
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:2d2ab1ee4e564bf907f6958c68eeeec000d5ee385a6e36680c96301938d51920
 - repo_url: soudai/postgresql-use-improve-agents-skill
   name: postgres-config-tuning
   host: github.com
@@ -5379,6 +5524,303 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:2d2ab1ee4e564bf907f6958c68eeeec000d5ee385a6e36680c96301938d51920
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:3ea471a213efbfe8d88c9dc7e8ae6b61ddd45e52589686861be5527bc06211d0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:9b6d7ceefe89b9914545163764175b44da9e9778408e79219fdb820e13165646
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/access-and-tenancy.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:e34ced35ee458839c54cac8fa46f9b0773f6ef63dc30251053a4a0761bc739df
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/dialect/mysql.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:24a5ad0fbbc3a6d4319a0a76da3c493493bcea52fb66b3f7120110f07d32605d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/dialect/postgres.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:85e752de16ad0bd706f8659e1701adec6e0df03199519e4eca0a061ee0d1a3d9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/dialect/sqlite.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:cff6729133dbbb9e6c1569dbb592971b5339c8dff6f5db65943e2b27f4f87bfe
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/dialects-and-indexing.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:ee566da54555f8a76ef36abc59cbcdbd7f8926125a0eb54509f9012f8515972a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/better-sqlite3.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:724a449dd223d26b27009f2a167376baa899bb7de5d74d2adf76b6bc0652f62a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/libsql.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:f52f6391b9d7df03677070c45921e9f96fcc74ccdaf11ff8928f6e631c9974ae
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/mysql2.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:54a7df11dc034effd17e59286be828ebe3e05878e5202f588e0f9de45cd6a389
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/node-sqlite.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:2896a2026a3f3951ef0035b8dd8e07afab14802cf699b7e54cebb1ad7e6b8849
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/pg.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:a373977402e1c116a4f7d2a697f0f65914c2349d8f3f65095ff9f429b9a9e201
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/planetscale.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:d9f13ccc92e4edba775f3374ff6c40a785547f492379337a35914679805ec655
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/postgres-js.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:73e019a3b470ac25b94fa3de5269592f47247e3ef0b339a50712868d53315bce
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/driver/supabase-js.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:fa34445024885a6bfb73a21e528fcdd09160daaffd6f78aa00d30cb47c143a33
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/migrations-and-ddl.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:bec2e5f39180a7156c6108c22f6c5837244f2688b2120fa25dac548a555fa43e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/modeling-and-primitives.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:7734b2f09a2cc66ccd91e0923410e41e7c9f86c5fa9997cb1d6debbeeeefc476
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm-and-round-trips.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:8e8d88bd34f55429758da04bc1048af3531d1e215987de9737d248285c7cb2ad
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/drizzle.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:fb6140c2f7da3f27693041b4b200e8931da2e062afd87848b92545ecb8707bcd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/knex.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:9b28eab52a83d3219ba3876dececda806f56e4ef09275a82c4763f750bc093c1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/kysely.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:986a9a18a6e8215d94529e4f35aff881eff9b276fd71e5c6de808f60699f5eb3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/mikro-orm.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:86cab25df8fcfe648513691793b3b222beb0b63e0720755709212326df7e5ff4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/prisma.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:c95451f4646e8facc73dd4e4980fd0d2ffb2ef4c9c7bb71eeed07bf5d36b0fd3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/reylo.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:e76058dfbd8fad2228a7723ec6e7c333aaa560503eb2d2ac1d07c1d8bb681a6b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/sequelize.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:366974c45b21ffafb12fce2632e3e7557d3dfc0088865366ced2a8e8596b2e98
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/orm/typeorm.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:39e753f22dfbf1f28a31563c7a835604631feb957e3f075fb5ea01fa05036bb4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/platform/cloudflare.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:56f963af46751c27951d65bfbca6dd1b73391c4b0e95562a751a7c5fc4b02936
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/platform/nextjs.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:f1eed089cbfa228afb2368827af403dc69124e249b808af45f0f93e548bc8f3b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/platform/pgbouncer.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:bd3b8be64927c5d2a6d58da4e145f05ee04f9f66435f009a85096b55c3acea5e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/platform/vercel.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:27e9fa1d78c52d802903df381259f7a270b724465ef9fc0377a5edc96fa359d2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/database-deslop/references/transactions-and-concurrency.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:ea7280e28023fb4fbe5a1e746f0173da2eba985661c98e22161466d2d20b32e8
 - kind: project-relative
   target: claude
   value: .claude/skills/design-artifact
@@ -15054,6 +15496,303 @@ deployments:
   - ctxrs/ctx/skills/ctx-agent-history-search
   active_owner: ctxrs/ctx/skills/ctx-agent-history-search
   content_hash: sha256:d76cd55f506f6d8605f2fed933a16e4ab995b3a4ab8e6d96bfd84d469872b3d6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:2d2ab1ee4e564bf907f6958c68eeeec000d5ee385a6e36680c96301938d51920
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:3ea471a213efbfe8d88c9dc7e8ae6b61ddd45e52589686861be5527bc06211d0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:9b6d7ceefe89b9914545163764175b44da9e9778408e79219fdb820e13165646
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/access-and-tenancy.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:e34ced35ee458839c54cac8fa46f9b0773f6ef63dc30251053a4a0761bc739df
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/dialect/mysql.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:24a5ad0fbbc3a6d4319a0a76da3c493493bcea52fb66b3f7120110f07d32605d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/dialect/postgres.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:85e752de16ad0bd706f8659e1701adec6e0df03199519e4eca0a061ee0d1a3d9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/dialect/sqlite.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:cff6729133dbbb9e6c1569dbb592971b5339c8dff6f5db65943e2b27f4f87bfe
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/dialects-and-indexing.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:ee566da54555f8a76ef36abc59cbcdbd7f8926125a0eb54509f9012f8515972a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/better-sqlite3.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:724a449dd223d26b27009f2a167376baa899bb7de5d74d2adf76b6bc0652f62a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/libsql.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:f52f6391b9d7df03677070c45921e9f96fcc74ccdaf11ff8928f6e631c9974ae
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/mysql2.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:54a7df11dc034effd17e59286be828ebe3e05878e5202f588e0f9de45cd6a389
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/node-sqlite.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:2896a2026a3f3951ef0035b8dd8e07afab14802cf699b7e54cebb1ad7e6b8849
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/pg.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:a373977402e1c116a4f7d2a697f0f65914c2349d8f3f65095ff9f429b9a9e201
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/planetscale.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:d9f13ccc92e4edba775f3374ff6c40a785547f492379337a35914679805ec655
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/postgres-js.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:73e019a3b470ac25b94fa3de5269592f47247e3ef0b339a50712868d53315bce
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/driver/supabase-js.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:fa34445024885a6bfb73a21e528fcdd09160daaffd6f78aa00d30cb47c143a33
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/migrations-and-ddl.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:bec2e5f39180a7156c6108c22f6c5837244f2688b2120fa25dac548a555fa43e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/modeling-and-primitives.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:7734b2f09a2cc66ccd91e0923410e41e7c9f86c5fa9997cb1d6debbeeeefc476
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm-and-round-trips.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:8e8d88bd34f55429758da04bc1048af3531d1e215987de9737d248285c7cb2ad
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/drizzle.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:fb6140c2f7da3f27693041b4b200e8931da2e062afd87848b92545ecb8707bcd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/knex.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:9b28eab52a83d3219ba3876dececda806f56e4ef09275a82c4763f750bc093c1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/kysely.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:986a9a18a6e8215d94529e4f35aff881eff9b276fd71e5c6de808f60699f5eb3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/mikro-orm.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:86cab25df8fcfe648513691793b3b222beb0b63e0720755709212326df7e5ff4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/prisma.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:c95451f4646e8facc73dd4e4980fd0d2ffb2ef4c9c7bb71eeed07bf5d36b0fd3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/reylo.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:e76058dfbd8fad2228a7723ec6e7c333aaa560503eb2d2ac1d07c1d8bb681a6b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/sequelize.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:366974c45b21ffafb12fce2632e3e7557d3dfc0088865366ced2a8e8596b2e98
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/orm/typeorm.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:39e753f22dfbf1f28a31563c7a835604631feb957e3f075fb5ea01fa05036bb4
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/platform/cloudflare.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:56f963af46751c27951d65bfbca6dd1b73391c4b0e95562a751a7c5fc4b02936
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/platform/nextjs.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:f1eed089cbfa228afb2368827af403dc69124e249b808af45f0f93e548bc8f3b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/platform/pgbouncer.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:bd3b8be64927c5d2a6d58da4e145f05ee04f9f66435f009a85096b55c3acea5e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/platform/vercel.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:27e9fa1d78c52d802903df381259f7a270b724465ef9fc0377a5edc96fa359d2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/database-deslop/references/transactions-and-concurrency.md
+  runtime: null
+  scope: project
+  owners:
+  - reylosql/database-deslop/skills/database-deslop
+  active_owner: reylosql/database-deslop/skills/database-deslop
+  content_hash: sha256:ea7280e28023fb4fbe5a1e746f0173da2eba985661c98e22161466d2d20b32e8
 - kind: project-relative
   target: codex
   value: .agents/skills/design-artifact

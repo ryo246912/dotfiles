@@ -137,6 +137,7 @@
     "search-youtube": "on",
     "silent-failure-hunter": "name-only",
     "suggest-rules": "user-invocable-only",
+    "database-deslop": "name-only",
     "supabase-postgres-best-practices": "name-only",
     "postgres-performance-diagnostics": "name-only",
     "postgres-config-tuning": "name-only",
