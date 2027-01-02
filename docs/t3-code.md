@@ -376,6 +376,7 @@ nightly `0.1.19-nightly.20261230.7032` 以降は、子スレッドへの追加�
 nightly `0.1.19-nightly.20261231.7058` 以降は、使用量の上限に当たった子スレッドが Starting のまま何日も止まったり、settle 済みの親の後で再開したりしない。リセットまで 5 分を超える場合は上限とリセット時刻を親へ伝え、子の結果は親が settle 中・再試行待ちの間もキューに残す（[PR #69051](https://github.com/pingdotgg/t3code/pull/69051)）。
 nightly `0.1.19-nightly.20261231.7071` 以降は、Claude へ送った直後に再起動で切れ、Claude が保存する前だったメッセージを添付ごと送り直す（`UserPromptSubmit` hook が遅いほど起きやすかった。[PR #69518](https://github.com/pingdotgg/t3code/pull/69518)）。ワークフローのエージェントのステップも、setup 中やキュー待ちの間の再起動で失われない（[PR #65120](https://github.com/pingdotgg/t3code/pull/65120)）。スヌーズ中のスレッドは、スヌーズ後にバックグラウンド作業がユーザーの操作待ちになるとサーバー側でも起き、`t3_thread_list`・`t3_thread_read` もスヌーズ解除として返す（[PR #69619](https://github.com/pingdotgg/t3code/pull/69619)）。
 nightly `0.1.19-nightly.20261231.7098` 以降は、スヌーズ中に作業していたスレッドで、アプリを終了している間にスヌーズが明けた場合も、Settings の **Continue threads after server updates** がオンなら次の起動でそのターンを続ける（オフならターンは取り消されたまま。[PR #70257](https://github.com/pingdotgg/t3code/pull/70257)）。エージェントが `schedule_task` で作るタスクと、base を指定せずに立てるスレッドは Settings の **New worktrees start from remote** に従い、オフならローカルの既定ブランチから始める（作成済みのタスクは保存時の設定のまま。[PR #70139](https://github.com/pingdotgg/t3code/pull/70139) · [PR #70227](https://github.com/pingdotgg/t3code/pull/70227)）。タイムゾーンが変わった後の再起動で、毎日のワークフローを二重に実行しない（[PR #70178](https://github.com/pingdotgg/t3code/pull/70178)）。
+nightly `0.1.19-nightly.20270101.7137` 以降は、リモートも `main`・`master` も無くローカルブランチが 1 つだけのリポジトリで、`schedule_task` がそのブランチを開始ブランチとして保存する（以前は存在しない `main` を保存し、実行時に checkout 中のブランチから始まった。[PR #70615](https://github.com/pingdotgg/t3code/pull/70615)）。`0.1.19-nightly.20270101.7146` 以降は、既定のモデルを保存していなくても、`t3 thread start`（`t3_thread_launch`）・ワークフローのエージェントのステップ・スレッド外からの `schedule_task` がサインイン済み provider の既定モデルで始まる（以前は `modelSelection` を渡すよう求めて拒否した。保存した既定モデルがあればそちらを使う。[PR #71024](https://github.com/pingdotgg/t3code/pull/71024)）。
 `--no-autostart` で設定したアカウントでは、自動起動を勝手に登録せずエラーにする。
 自動起動が必要なら `t3:setup` を `--no-autostart` なしで再実行する。
 
@@ -583,6 +584,7 @@ nightly `0.1.19-nightly.20261227.6859` 以降は、Claude・Codex のように�
 親が結果を読む前に T3 サーバーが再起動しても、未受信の子の結果を再送する。
 Pi・OpenCode・ACP では送信直後から最初の応答までの短い間に再起動すると、結果を失う場合が残る。
 受信済みの記録を保存する前の再起動では、結果が重複して届くこともある。
+nightly `0.1.19-nightly.20270101.7124` 以降は、`target.projectId` に同じマシンの別プロジェクトを指定して子を作れる（以前はリンクしたマシンのプロジェクトだけで、同じマシンの別プロジェクトは拒否され、`t3_thread_launch` の独立したスレッドにするしかなかった）。子はそのプロジェクトのフォルダか、そのプロジェクトの既定ブランチから作った worktree で動き（親のコミットは引き継がない）、親の子のまま質問・取り消し・結果が親に届く。親を別のプロジェクトへ移しても、この子は元のプロジェクトに残る。**親を削除するか親のプロジェクトを削除すると、別プロジェクトで動く子も削除され、実行中の作業も止まる**（削除の確認ダイアログの件数には出ない。[PR #70330](https://github.com/pingdotgg/t3code/pull/70330) · [subagents.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/subagents.md)）。`0.1.19-nightly.20270101.7111` 以降は、スレッドを別のプロジェクトへ移すと、同じプロジェクト内のサイドチャットとサブエージェントも一緒に移る（[PR #70440](https://github.com/pingdotgg/t3code/pull/70440)）。
 
 ```text
 司令塔スレッド
@@ -643,6 +645,7 @@ skill を使わずに、チャットで頼んでもよい。たとえば次の�
 Claude の `Agent` や Codex の `spawn_agent` など、provider 自体のサブエージェントでも作業は分けられる。
 ただし、これらは途中でユーザーに質問できず、最終レポートを 1 本返すだけになる。
 候補の選択を待つ `pr-reviewer-all-review` には向かないため、`delegate_task` を使う。
+nightly `0.1.19-nightly.20270101.7146` 以降は、T3 が Claude・Codex に渡す指示で、`run_in_background: false` の `Agent` は終わるまで自分の作業が止まると明記し、子の実行中に自分も作業を続けるときは `Agent` ではなく `delegate_task` を使うよう案内する（[PR #70813](https://github.com/pingdotgg/t3code/pull/70813)）。
 `t3_thread_launch` / `create_threads` は独立したトップレベルのスレッドを作るだけで、結果は親に戻らない。
 Codex が `spawn_agent` のサブエージェントを動かしたまま返信を終えると、スレッドに Waiting の行が残る。
 nightly `0.1.18-nightly.20261225.6774` 以降は、その行の **Stop** でサブエージェントと実行中のコマンドが止まる
@@ -660,6 +663,7 @@ nightly `0.1.18-nightly.20261225.6774` 以降は、その行の **Stop** でサ�
   `gh pr merge` でマージした場合や、エージェントがマージを知らない場合はこの指示が出ない。
   「マージしてから、デプロイ前に確認して」のような依頼は `pull_request_merge` でマージさせる
   （[PR #64594](https://github.com/pingdotgg/t3code/pull/64594)）。
+  nightly `0.1.19-nightly.20270101.7146` 以降は、監視中の PR がマージ・close として保存されると数秒でスレッドが起きる（以前は最大 2 分ほど次の確認を待った）。キューにメッセージがある状態で auto-settle しても PR の監視は外れない（[PR #70629](https://github.com/pingdotgg/t3code/pull/70629) · [PR #70816](https://github.com/pingdotgg/t3code/pull/70816)）。`0.1.19-nightly.20270101.7137` 以降は、監視を始めた直後の 1 秒以内のコメントも取りこぼさない（[PR #70828](https://github.com/pingdotgg/t3code/pull/70828)）。
 
 [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/subagents.md) ·
 [delegate_task の定義](https://github.com/pingdotgg/t3code/blob/v0.1.13/apps/server/src/mcp/toolkits/orchestrator/tools.ts#L89-L101)
@@ -723,6 +727,8 @@ nightly `0.1.19-nightly.20261226.6833` 以降は cherry-pick・revert（`sequenc
 旧版ではクリーンアップでその編集を失うことがあった。reftable を使うリポジトリで 1 コミットだけの cherry-pick・revert が
 止まっている場合も、`CHERRY_PICK_HEAD`・`REVERT_HEAD` の ref を調べて保護する。この構成での実行は未確認。
 [PR #65736](https://github.com/pingdotgg/t3code/pull/65736)
+
+nightly `0.1.19-nightly.20270101.7137` 以降は、worktree を削除できなかったとき、Settings → Storage・スレッド削除後の通知・ログに `Permission denied` などの理由が出る（以前は `failed to delete '<path>'` だけだった）。コンテナが別ユーザーで作ったファイルなど権限が原因のことが多いため、理由を見て該当ファイルの所有者・権限を直してから再実行する（[PR #70601](https://github.com/pingdotgg/t3code/pull/70601)）。
 
 **スレッドを削除したとき**は、削除時の自動クリーンアップ設定によって変わる。
 
@@ -910,6 +916,8 @@ Settings → Sharing & access で新しい端末のコードを確認して承�
 PC・sandbox・T3 サーバーは起動した状態を維持する。
 T3 Connect の標準上限は 3 環境。同じ T3 Connect アカウントでは、全リポジトリの環境を合わせて
 モバイルから使う環境を 3 つまで選ぶ。PC のローカル接続は T3 Connect の枠を使わない。
+
+nightly `0.1.19-nightly.20270101.7111` 以降は、PC（Web・デスクトップ）で T3 Code を操作している間、終わったターンのスマホ通知を最大 2 分遅らせ、その間にどの端末かでスレッドを読めば通知しない。承認・質問・失敗はすぐ通知し、PC を使っていないときも従来どおりすぐ通知する。完了もすぐ通知したい場合は、PC の **Settings → General**（スマホでは **Settings → Notifications**）の **Hold phone alerts while you're at your computer** をオフにする。サーバー側の設定で、接続しているすべての環境に効く（[PR #70434](https://github.com/pingdotgg/t3code/pull/70434) · [remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/remote-access.md)）。
 
 T3 Connect で急につながらなくなったら、sandbox やネットワーク設定を疑う前に https://status.t3.codes で
 T3 Connect 側の障害が出ていないか確認する（nightly `0.1.19-nightly.20261228.6911` で案内が入った）。
