@@ -1576,17 +1576,17 @@ Threebot は既定で `127.0.0.1` だけを待ち受け、サインインはな�
 
 [Fleet](https://github.com/Lxvi101/t3-grid) は T3 のサイドバーに、複数マシンのエージェント・スレッド・リソースを見渡すキャンバスを追加する。upstream のリポジトリは `Lxvi101/t3-fleet` から `Lxvi101/t3-grid` に改名された（旧 URL は転送される）。現行の `main` は macOS デスクトップ用で、旧 standalone dashboard は `legacy` ブランチに分かれている。
 
-[upstream の画面例](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/docs/canvas.png)（README 掲載）。マシンを起点に各スレッドのカードを線でつなぎ、実行中・入力待ちや親子関係を表示する。
+[upstream の画面例](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/docs/canvas.png)（README 掲載）。マシンを起点に各スレッドのカードを線でつなぎ、実行中・入力待ちや親子関係を表示する。
 
 ### 前提と導入
 
-- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.17**。このリポジトリで使う Nightly との互換性は未検証。
+- 署名済みの **T3 Code (Nightly)** macOS アプリと、**View → Use Custom Frontend…** メニューが必要。upstream の動作確認対象は Beta の T3 **0.1.18**（Grid 1.6.1 で、T3 0.1.18 で `T3 embedded chat bindings changed` になってビルドが失敗する問題と、使用量リングの Codex・Claude ロゴが消える問題が直った）。このリポジトリで使う Nightly との互換性は未検証。
 - 既存の T3 デスクトップに接続済みのマシンを使う。リモート側は macOS 以外でもよく、sandbox の接続は本書の `t3:setup` / `t3:cli` の手順で先に済ませる。
 - ビルドは T3 アプリ内の Electron runtime を使う。Node・Bun の追加導入、MCP 登録、サーバー起動、専用ポートの公開は不要。sandbox image へ Fleet を導入しない。
 
 `config-mac/mise/config.mac.toml` の `http:t3-fleet` でソースの取得とビルドを管理する。`postinstall` は T3 Code (Nightly) アプリがある場合に、そのパスを `T3_APP` として upstream の `build.sh` に渡す。初期セットアップでアプリがまだ無い場合はソースの取得だけで完了し、ビルドをスキップした旨を表示する。ビルドには**署名済み T3 Code macOS アプリが必要**で、署名が不正、互換性チェックが通らない場合は mise のインストールも失敗する。
 
-`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
+`mise install` はアプリがあれば取得直後にビルドも実行するため、実行前に固定 commit の [`build.sh`](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/build.sh) を確認する。ビルドはホームの `~/.t3/frontends/t3-fleet` を更新する。dotfiles の配置と同様、配置を伴う実行は worktree から行わず、通常の配置を `~/dotfiles` checkout で済ませた後、Mac のホームから実行する。
 
 ```bash
 cd ~
@@ -1649,6 +1649,6 @@ T3_APP="/Applications/T3 Code (Nightly).app" ./build.sh
 
 不具合時は **View → Restore Bundled Frontend** で標準表示へ戻す。Fleet は T3 内部 API に依存するため、ビルド成功だけでは実画面の互換性まで保証できない。
 
-今回の検証環境は Linux で macOS アプリが無いため、ソース取得・固定 commit（`4765d56`）の upstream の 65 テスト（Node.js 24 の `node --test test/*.test.mjs`）・掲載したシェル構文を確認した。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
+今回の検証環境は Linux で macOS アプリが無いため、ソース取得・固定 commit（1.6.0 の `4765d56`）の upstream の 65 テスト（Node.js 24 の `node --test test/*.test.mjs`）・掲載したシェル構文を確認した。1.6.1（`948f14c`）の変更は `bridge.cjs` の T3 バンドル照合の追加・README・install.sh の既定版・`test/rebuild.sh` だけで、`build.sh`・`rebuild.sh`・`install-updater.sh` は変わっていない（1.6.1 のテストは未実行）。postinstall は一時ディレクトリの代替 build.sh で実行パスと失敗の伝搬を確認した。署名検証を含む実ビルド、Trust and Use、接続済みマシンの実画面操作は **未検証**。
 
-仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/README.md)、[build.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-grid/blob/4765d566bb8420725b0a18634048d44511720699/install-updater.sh)。
+仕様の根拠: [upstream README（固定 commit）](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/README.md)、[build.sh](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/build.sh)、[rebuild.sh](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/rebuild.sh)、[updater](https://github.com/Lxvi101/t3-grid/blob/948f14ca9e1c13d0e17e87aa2c159c45c4033e4e/install-updater.sh)。
