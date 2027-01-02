@@ -38,7 +38,7 @@ dependencies:
       registry: false
       transport: http
       url: https://iconmcp.com/mcp
-    # CONTEXT7_EXPERIMENTAL=1 で get-upgrade-guide（版間の破壊的変更・移行手順）、diff-code（2 つの tag 間の
+    # CONTEXT7_EXPERIMENTAL=1 で get-upgrade-guide（版間の破壊的変更・移行手順。query で関係する変更だけに絞れる）、diff-code（2 つの tag 間の
     # ソース差分）、grep-code / glob-code / read-code / find-symbol（公開 GitHub repo のソース確認）も出す。
     # submit-docs-feedback（ライブラリ ID・評価・コメント・任意の検索文や問題分類を Context7 へ送信）も公開する。
     # 送信は依頼されたときだけ行い、秘密情報・個人情報・非公開コードは含めない。全実験機能が対象なので更新時に tools/list を再確認する。
@@ -47,7 +47,7 @@ dependencies:
       registry: false
       transport: stdio
       command: npx
-      args: ["-y", "@upstash/context7-mcp@4.9.20"]
+      args: ["-y", "@upstash/context7-mcp@4.9.21"]
       env:
         CONTEXT7_EXPERIMENTAL: "1"
     # ホストで起動している Chrome（--remote-debugging-port=9222）に CDP で接続する

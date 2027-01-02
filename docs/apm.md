@@ -279,9 +279,9 @@ Claude Code 向け skill のコピーは行われないため、`mise run apm:in
 `apm install -g` は cwd に依存せず `~/.apm/apm.yml` を読み、`targets` に応じた各エージェントの user scope
 ディレクトリ（`claude` なら `~/.claude/skills/`、その他は `~/.agents/skills/`）へスキルを配置します。
 `mise run apm:install` は続けて tsumiki commands を rulesync source へ同期し、Claude Codeにはcommand、
-Codexにはskillとして配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
+Codexにはrulesync v56+がcommandから生成するskill（ユーザーが呼び出したときだけ使う）として配布します。tsumiki の skill は Claude Code 向けに `~/.claude/skills/` へコピーします
 （理由は「Renovate が lockfile を生成する仕組みと制約」を参照）。Claude Codeでは `/tsumiki-init-tech-stack`、Codexでは新しいセッションから
-`$tsumiki-init-tech-stack` のように呼び出します。Codexのcustom prompt（`/prompts:...`）には依存しません。
+`$tsumiki-init-tech-stack` のように呼び出します（Codexが自動では選びません）。Codexで廃止されたcustom prompt（`/prompts:...`）には依存しません。
 `mise bootstrap` の post-dotfiles / post-tools hook が呼ぶ `apm:sync` は、`~/.apm/apm.yml` と `~/.apm/apm.lock.yaml` の内容を
 前回の成功時と比較し、変更がない場合はこの install・command 同期・command生成をスキップします。
 手動の `mise --cd "$HOME" run apm:install` はこの判定に関係なく常に実行できます。
