@@ -584,7 +584,7 @@ nightly `0.1.19-nightly.20261227.6859` 以降は、Claude・Codex のように�
 親が結果を読む前に T3 サーバーが再起動しても、未受信の子の結果を再送する。
 Pi・OpenCode・ACP では送信直後から最初の応答までの短い間に再起動すると、結果を失う場合が残る。
 受信済みの記録を保存する前の再起動では、結果が重複して届くこともある。
-nightly `0.1.19-nightly.20270101.7124` 以降は、`target.projectId` に同じマシンの別プロジェクトを指定して子を作れる（以前はリンクしたマシンのプロジェクトだけで、同じマシンの別プロジェクトは拒否され、`t3_thread_launch` の独立したスレッドにするしかなかった）。子はそのプロジェクトのフォルダか、そのプロジェクトの既定ブランチから作った worktree で動き（親のコミットは引き継がない）、親の子のまま質問・取り消し・結果が親に届く。親を別のプロジェクトへ移しても、この子は元のプロジェクトに残る。**親を削除するか親のプロジェクトを削除すると、別プロジェクトで動く子も削除され、実行中の作業も止まる**（削除の確認ダイアログの件数には出ない。[PR #70330](https://github.com/pingdotgg/t3code/pull/70330) · [subagents.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/subagents.md)）。`0.1.19-nightly.20270101.7111` 以降は、スレッドを別のプロジェクトへ移すと、同じプロジェクト内のサイドチャットとサブエージェントも一緒に移る（[PR #70440](https://github.com/pingdotgg/t3code/pull/70440)）。
+nightly `0.1.19-nightly.20270101.7124` 以降は、`target.projectId` に同じマシンの別プロジェクトを指定して子を作れる（以前はリンクしたマシンのプロジェクトだけで、同じマシンの別プロジェクトは拒否され、`t3_thread_launch` の独立したスレッドにするしかなかった）。子はそのプロジェクトのフォルダか、そのプロジェクトの既定ブランチから作った worktree で動き（親のコミットは引き継がない）、親の子のまま質問・取り消し・結果が親に届く。親を別のプロジェクトへ移しても、この子は元のプロジェクトに残る。**親を削除するか親のプロジェクトを削除すると、別プロジェクトで動く子も削除され、実行中の作業も止まる**（削除の確認ダイアログの件数には出ない。[PR #70330](https://github.com/pingdotgg/t3code/pull/70330) · [subagents.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/subagents.md)）。`0.1.19-nightly.20270101.7111` 以降は、スレッドを別のプロジェクトへ移すと、同じプロジェクト内のサイドチャットとサブエージェント（その下の子も含む）も一緒に移る。ただし、サイドチャットやサブエージェントが作業中・チェックポイントの保存中・バックグラウンド作業の実行中のときや、専用の worktree を持つサブエージェントがいるときは、何も変えずに移動全体を拒否し、エラーに原因のスレッド名を出す（[PR #70440](https://github.com/pingdotgg/t3code/pull/70440)）。
 
 ```text
 司令塔スレッド
@@ -917,7 +917,7 @@ PC・sandbox・T3 サーバーは起動した状態を維持する。
 T3 Connect の標準上限は 3 環境。同じ T3 Connect アカウントでは、全リポジトリの環境を合わせて
 モバイルから使う環境を 3 つまで選ぶ。PC のローカル接続は T3 Connect の枠を使わない。
 
-nightly `0.1.19-nightly.20270101.7111` 以降は、PC（Web・デスクトップ）で T3 Code を操作している間、終わったターンのスマホ通知を最大 2 分遅らせ、その間にどの端末かでスレッドを読めば通知しない。承認・質問・失敗はすぐ通知し、PC を使っていないときも従来どおりすぐ通知する。完了もすぐ通知したい場合は、PC の **Settings → General**（スマホでは **Settings → Notifications**）の **Hold phone alerts while you're at your computer** をオフにする。サーバー側の設定で、接続しているすべての環境に効く（[PR #70434](https://github.com/pingdotgg/t3code/pull/70434) · [remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/remote-access.md)）。
+nightly `0.1.19-nightly.20270101.7111` 以降は、PC（Web・デスクトップ）で T3 Code を操作している間、終わったターンのスマホ通知を最大 2 分遅らせ、その間にどの端末かでスレッドを読めば通知しない。承認・質問・失敗はすぐ通知し、PC を使っていないときも従来どおりすぐ通知する。完了もすぐ通知したい場合は、PC の **Settings → General → Notifications**（スマホでは **Settings → Notifications**）の **Hold phone alerts while you're at your computer** をオフにする。サーバー側の設定で、接続している環境のうちエージェントの動作状況を公開している（**Publish agent activity** をオンにした）環境に効く。それ以外の環境と古いサーバーでは、このスイッチは表示されない（[PR #70434](https://github.com/pingdotgg/t3code/pull/70434) · [remote-access.md](https://github.com/pingdotgg/t3code/blob/v0.1.19-nightly.20270101.7146/docs/user/remote-access.md)）。
 
 T3 Connect で急につながらなくなったら、sandbox やネットワーク設定を疑う前に https://status.t3.codes で
 T3 Connect 側の障害が出ていないか確認する（nightly `0.1.19-nightly.20261228.6911` で案内が入った）。
