@@ -15,7 +15,7 @@ java                              = "temurin-21"
 
 [bootstrap.packages]
 "brew:ffmpeg"    = "latest" # 9.1
-"brew:libpq"     = "latest" # 18.6
+"brew:libpq"     = "latest" # 19.0
 "brew:openssl@3" = "latest" # 3.6.5
 "mas:1451685025" = "latest" # WireGuard
 
