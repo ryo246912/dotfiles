@@ -466,6 +466,8 @@
   ```
 
 - [ ] karabiner-elements
+  - [ ] 「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」で Karabiner-Core-Service を ON にする
+        （Karabiner-Elements 16.0.0 以降で必須。既存の Mac も更新後に一度確認する）
   - [ ] 「Default profile」というProfileがあることを確認（Karabiner-Elements の初回起動時に自動で作られる既定名。無ければ作成 or リネーム）
   - [ ] `karabiner.ts`を実行
     ```sh
