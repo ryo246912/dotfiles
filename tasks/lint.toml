@@ -174,11 +174,16 @@ if ! rulesync generate --strict --check --diff --delete; then
 	echo 'rulesync の生成物に差分があります。リポジトリ直下で rulesync generate を実行してください。' >&2
 	status=1
 fi
-# --delete は生成先に残った隠しファイル（隠しディレクトリ内を含む）を報告しないため、skill の隠しファイルの一覧はソースと別に比べる。
-hidden_files() { (cd "$1" && find . -path '*/.*' -type f | LC_ALL=C sort); }
+# --delete は skill の生成先に残った隠しファイルや skill 外のファイル・symlink を報告しないため、
+# skill の生成先は一時ディレクトリへ生成した結果と丸ごと比べる。
+check_dir="$(mktemp -d)"
+trap 'rm -rf "$check_dir"' EXIT
+cp rulesync.jsonc "$check_dir/"
+cp -R .rulesync "$check_dir/"
+(cd "$check_dir" && rulesync generate --strict >/dev/null)
 for dir in .claude/skills .agents/skills; do
-	if ! diff -u --label .rulesync/skills --label "$dir" <(hidden_files .rulesync/skills) <(hidden_files "$dir"); then
-		echo "$dir の隠しファイルが .rulesync/skills と一致しません。余分なファイルを削除して rulesync generate を実行してください。" >&2
+	if ! diff -ruN "$dir" "$check_dir/$dir"; then
+		echo "$dir に rulesync の生成結果と異なるファイルがあります。余分なファイルを削除して rulesync generate を実行してください。" >&2
 		status=1
 	fi
 done
