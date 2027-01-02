@@ -1156,7 +1156,7 @@ def main():
     cli.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はホストの T3）。省略時は fzf で選択")
     cli.add_argument("arguments", nargs=argparse.REMAINDER, help="操作または T3 CLI の引数")
     muse = sub.add_parser("muse-cli", allow_abbrev=False,
-                          description="Muse 操作: relay / pair / link / ask / bots / status / answer / retry / doctor / inbox / cancel")
+                          description="Muse 操作: relay / pair / link / ask / bots / status / wait / answer / retry / doctor / inbox / cancel")
     muse.add_argument("--repo", action="store_true", help="カレント Git リポジトリ専用の sandbox を操作")
     muse.add_argument("--sbx", choices=TARGETS, help="対象 sandbox（host はこの Mac）。省略時は fzf で選択")
     muse.add_argument("arguments", nargs=argparse.REMAINDER, help="Muse 操作と引数。link は対話登録")
