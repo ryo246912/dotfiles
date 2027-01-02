@@ -11,6 +11,11 @@ PGSSLROOTCERT = "/etc/ssl/cert.pem"
 "github:docker/sbx-releases" = { version = "0.55.0", platforms.macos-arm64 = { asset_pattern = "DockerSandboxes-darwin.tar.gz", bin_path = "bin" } }
 "github:hzqtc/taproom"       = { version = "0.9.0", bin = "taproom" }
 
+# fsearch（macOS 専用の全ディスクファイル検索。名前の fuzzy 検索と内容の grep）。Apple Silicon 専用。
+# 初回の検索で daemon が起動して索引を作る。常駐させる場合は `fsearch install --login`
+# （~/.local/bin/fsearch へコピーして login agent を登録。Full Disk Access を ~/.local/bin/fsearch に付与する）。
+"github:noahdunnagan/fsearch" = { version = "0.2.2", os = ["macos/arm64"], platforms.macos-arm64 = { asset_pattern = "fsearch-aarch64-apple-darwin.tar.gz" } }
+
 # Fleet は macOS 版 T3 のカスタムフロントエンド。release/CLI が無いためソースを commit 固定で取得する。
 "http:t3-fleet" = { version = "4765d566bb8420725b0a18634048d44511720699", url = "https://github.com/Lxvi101/t3-fleet/archive/{{ version }}.tar.gz", strip_components = 1, postinstall = 'export T3_APP="${T3_APP:-/Applications/T3 Code (Nightly).app}"; if [ -d "$T3_APP" ]; then cd "$MISE_TOOL_INSTALL_PATH" && ./build.sh; else echo "Fleet build skipped: install T3 Code (Nightly), then run mise install --force http:t3-fleet"; fi' } # renovate: branch=main
 
